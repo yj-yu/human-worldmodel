@@ -1,0 +1,436 @@
+{
+  "plan": "d0dc67419339794dc22df534f7a0f45fd5febc21",
+  "manifest": "2bb7ba43abd719ab0814061976b25117f878f2f19e0b56acf2faf6d04630165f",
+  "settings": {
+    "history": {
+      "k": 8,
+      "penalty": 0.1
+    },
+    "augmented": {
+      "k": 4,
+      "penalty": 0.1
+    },
+    "comparator": "history"
+  },
+  "selection_mae_ms": {
+    "history": [
+      {
+        "k": 2,
+        "penalty": 10.0,
+        "mae": 33.01201122
+      },
+      {
+        "k": 2,
+        "penalty": 1.0,
+        "mae": 31.14896277
+      },
+      {
+        "k": 2,
+        "penalty": 0.1,
+        "mae": 31.29093357
+      },
+      {
+        "k": 2,
+        "penalty": 0.01,
+        "mae": 31.5645118
+      },
+      {
+        "k": 2,
+        "penalty": 0.001,
+        "mae": 31.61310024
+      },
+      {
+        "k": 4,
+        "penalty": 10.0,
+        "mae": 32.90908034
+      },
+      {
+        "k": 4,
+        "penalty": 1.0,
+        "mae": 30.67242616
+      },
+      {
+        "k": 4,
+        "penalty": 0.1,
+        "mae": 30.28677184
+      },
+      {
+        "k": 4,
+        "penalty": 0.01,
+        "mae": 30.48353743
+      },
+      {
+        "k": 4,
+        "penalty": 0.001,
+        "mae": 30.52939832
+      },
+      {
+        "k": 8,
+        "penalty": 10.0,
+        "mae": 32.81396226
+      },
+      {
+        "k": 8,
+        "penalty": 1.0,
+        "mae": 30.42140941
+      },
+      {
+        "k": 8,
+        "penalty": 0.1,
+        "mae": 30.09656315
+      },
+      {
+        "k": 8,
+        "penalty": 0.01,
+        "mae": 30.70134712
+      },
+      {
+        "k": 8,
+        "penalty": 0.001,
+        "mae": 30.85718564
+      },
+      {
+        "k": 12,
+        "penalty": 10.0,
+        "mae": 32.80375199
+      },
+      {
+        "k": 12,
+        "penalty": 1.0,
+        "mae": 30.57361989
+      },
+      {
+        "k": 12,
+        "penalty": 0.1,
+        "mae": 30.6901258
+      },
+      {
+        "k": 12,
+        "penalty": 0.01,
+        "mae": 31.59428249
+      },
+      {
+        "k": 12,
+        "penalty": 0.001,
+        "mae": 31.81065329
+      }
+    ],
+    "augmented": [
+      {
+        "k": 2,
+        "penalty": 10.0,
+        "mae": 31.8044082
+      },
+      {
+        "k": 2,
+        "penalty": 1.0,
+        "mae": 28.13906656
+      },
+      {
+        "k": 2,
+        "penalty": 0.1,
+        "mae": 27.8517342
+      },
+      {
+        "k": 2,
+        "penalty": 0.01,
+        "mae": 28.04898747
+      },
+      {
+        "k": 2,
+        "penalty": 0.001,
+        "mae": 28.23992067
+      },
+      {
+        "k": 4,
+        "penalty": 10.0,
+        "mae": 31.72845636
+      },
+      {
+        "k": 4,
+        "penalty": 1.0,
+        "mae": 28.05235456
+      },
+      {
+        "k": 4,
+        "penalty": 0.1,
+        "mae": 27.79722556
+      },
+      {
+        "k": 4,
+        "penalty": 0.01,
+        "mae": 28.08956952
+      },
+      {
+        "k": 4,
+        "penalty": 0.001,
+        "mae": 28.32940147
+      },
+      {
+        "k": 8,
+        "penalty": 10.0,
+        "mae": 31.65483014
+      },
+      {
+        "k": 8,
+        "penalty": 1.0,
+        "mae": 28.03589254
+      },
+      {
+        "k": 8,
+        "penalty": 0.1,
+        "mae": 28.12963627
+      },
+      {
+        "k": 8,
+        "penalty": 0.01,
+        "mae": 28.90308118
+      },
+      {
+        "k": 8,
+        "penalty": 0.001,
+        "mae": 29.18279565
+      },
+      {
+        "k": 12,
+        "penalty": 10.0,
+        "mae": 31.65608855
+      },
+      {
+        "k": 12,
+        "penalty": 1.0,
+        "mae": 28.16873309
+      },
+      {
+        "k": 12,
+        "penalty": 0.1,
+        "mae": 28.5915193
+      },
+      {
+        "k": 12,
+        "penalty": 0.01,
+        "mae": 29.61002247
+      },
+      {
+        "k": 12,
+        "penalty": 0.001,
+        "mae": 29.9572881
+      }
+    ]
+  },
+  "development": {
+    "coverage": {
+      "people": 40,
+      "status": {
+        "eligible": 40
+      },
+      "calibration": {
+        "triggers": 4215,
+        "available": 4175,
+        "complete": 4154
+      },
+      "test": {
+        "triggers": 5838,
+        "available": 5838,
+        "complete": 5771
+      }
+    },
+    "all": {
+      "people": 40,
+      "rows": 5771,
+      "min_rows": 98,
+      "max_rows": 193,
+      "mae_ms": {
+        "persistence": 33.81790608,
+        "history": 30.09656315,
+        "fresh": 27.79722556,
+        "matched": 30.28677184,
+        "delayed": 31.11180915
+      },
+      "comparator": "history",
+      "difference_ms": {
+        "mean": -2.29933759,
+        "median": -1.43749467,
+        "ci95": [
+          -3.44213396,
+          -1.23929444
+        ],
+        "win": 33,
+        "tie": 0,
+        "loss": 7
+      }
+    },
+    "restricted": {
+      "people": 40,
+      "rows": 5743,
+      "min_rows": 89,
+      "max_rows": 193,
+      "mae_ms": {
+        "persistence": 33.21686891,
+        "history": 29.04648907,
+        "fresh": 26.7337948,
+        "matched": 29.21834308,
+        "delayed": 30.01204263
+      },
+      "comparator": "history",
+      "difference_ms": {
+        "mean": -2.31269427,
+        "median": -1.43749467,
+        "ci95": [
+          -3.46014484,
+          -1.25073483
+        ],
+        "win": 33,
+        "tie": 0,
+        "loss": 7
+      }
+    }
+  },
+  "descriptive": {
+    "people": 37,
+    "omitted": 3,
+    "fraction_q25_q50_q75": [
+      0.01083457,
+      0.02025151,
+      0.03881732
+    ]
+  },
+  "age_groups": {
+    "older": {
+      "coverage": {
+        "people": 20,
+        "status": {
+          "eligible": 20
+        },
+        "calibration": {
+          "triggers": 2028,
+          "available": 2008,
+          "complete": 2000
+        },
+        "test": {
+          "triggers": 2823,
+          "available": 2823,
+          "complete": 2823
+        }
+      },
+      "all": {
+        "people": 20,
+        "rows": 2823,
+        "min_rows": 98,
+        "max_rows": 193,
+        "mae_ms": {
+          "persistence": 24.971656,
+          "history": 22.10476772,
+          "fresh": 21.24468712,
+          "matched": 21.89398251,
+          "delayed": 22.58430511
+        },
+        "comparator": "history",
+        "difference_ms": {
+          "mean": -0.8600806,
+          "median": -1.00649573,
+          "ci95": [
+            -1.49279546,
+            -0.19143171
+          ],
+          "win": 16,
+          "tie": 0,
+          "loss": 4
+        }
+      },
+      "restricted": {
+        "people": 20,
+        "rows": 2823,
+        "min_rows": 98,
+        "max_rows": 193,
+        "mae_ms": {
+          "persistence": 24.971656,
+          "history": 22.10476772,
+          "fresh": 21.24468712,
+          "matched": 21.89398251,
+          "delayed": 22.58430511
+        },
+        "comparator": "history",
+        "difference_ms": {
+          "mean": -0.8600806,
+          "median": -1.00649573,
+          "ci95": [
+            -1.49279546,
+            -0.19143171
+          ],
+          "win": 16,
+          "tie": 0,
+          "loss": 4
+        }
+      }
+    },
+    "younger": {
+      "coverage": {
+        "people": 20,
+        "status": {
+          "eligible": 20
+        },
+        "calibration": {
+          "triggers": 2187,
+          "available": 2167,
+          "complete": 2154
+        },
+        "test": {
+          "triggers": 3015,
+          "available": 3015,
+          "complete": 2948
+        }
+      },
+      "all": {
+        "people": 20,
+        "rows": 2948,
+        "min_rows": 106,
+        "max_rows": 183,
+        "mae_ms": {
+          "persistence": 42.66415615,
+          "history": 38.08835858,
+          "fresh": 34.349764,
+          "matched": 38.67956118,
+          "delayed": 39.63931318
+        },
+        "comparator": "history",
+        "difference_ms": {
+          "mean": -3.73859458,
+          "median": -2.92276416,
+          "ci95": [
+            -5.63609996,
+            -1.79309285
+          ],
+          "win": 17,
+          "tie": 0,
+          "loss": 3
+        }
+      },
+      "restricted": {
+        "people": 20,
+        "rows": 2920,
+        "min_rows": 89,
+        "max_rows": 183,
+        "mae_ms": {
+          "persistence": 41.46208182,
+          "history": 35.98821043,
+          "fresh": 32.22290249,
+          "matched": 36.54270365,
+          "delayed": 37.43978016
+        },
+        "comparator": "history",
+        "difference_ms": {
+          "mean": -3.76530794,
+          "median": -3.18989772,
+          "ci95": [
+            -5.66008073,
+            -1.81896051
+          ],
+          "win": 17,
+          "tie": 0,
+          "loss": 3
+        }
+      }
+    }
+  }
+}
