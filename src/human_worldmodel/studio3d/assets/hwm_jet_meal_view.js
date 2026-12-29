@@ -37,11 +37,12 @@
      ['tube', '요관 단면', 'Ureter section'],
      ['outlet', '방광 안', 'Bladder'],
    ])}
-   ${button('cues', t('표식', 'Marks'), t('경로와 수치 표시', 'Show paths and values'))}
+   ${button('map', '<span class="jo-label">'+t('유입 지도','Entry map')+'</span><span class="jo-short">'+t('지도','Map')+'</span>', t('혈중 유입과 요관 분출 시각 비교', 'Compare blood entry and jet peak times'))}
+   ${button('cues','<span class="jo-label">'+t('표식','Marks')+'</span><svg width="16" height="16" viewBox="0 0 20 20" class="jo-short" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="5" cy="14" r="3"/><path d="m7 12 7-7H19M12 9H19"/></svg>', t('경로와 수치 표시', 'Show paths and values'))}
    ${button('results', '↓', t('고정한 검체와 식사 구간 보기', 'View pinned target and meal intervals'))}
    <span class="jt-advance"></span><span id="jt-m-now"></span>
   </div>
-  <div id="jt-m-pair">${stage(2, t, t('식사 뒤 전신 상태', 'Whole body after a meal'))}${stage(3, t, t('표식이 든 소변의 이동', 'Transport of the labelled fraction'))}</div>
+  <div id="jt-m-pair">${stage(2, t, t('식사 뒤 전신 상태', 'Whole body after a meal'))}${stage(3, t, t('표식이 든 소변의 이동', 'Transport of the labelled fraction'))}${S.JetMap.plane(l)}</div>
   <div class="jm-cook" id="jt-m-cook" hidden>
    <label for="jt-m-draft">${t('무엇을 언제 먹었나요?', 'What did you eat, and when?')}</label>
    <div class="jt-line"><input type="text" id="jt-m-draft" autocomplete="off" maxlength="${S.ScenarioPrompt.MAX_LENGTH - 24}">${button('run', t('일정에 추가', 'Add to day'))}</div>
@@ -66,6 +67,7 @@
   </div>
  </div>
  <div class="jt-info jm-info">
+  ${S.JetMap.cards(l)}
   <section class="jt-block" id="jt-m-empty" hidden><strong>${t('표식이 없습니다', 'No meal mark')}</strong>
    <p id="jt-m-hint"></p>${button('compose', t('상황 입력으로', 'Back to prompt'))}
   </section>

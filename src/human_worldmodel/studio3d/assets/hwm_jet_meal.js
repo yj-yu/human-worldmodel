@@ -18,6 +18,9 @@
     const coupled = run.person.renal && audit.renal.coupled;
     const enabled = !!(coupled && items.length);
     const layer = S.JetMealScene.create(ui, l, opts);
+    const map = enabled ? S.JetMap.create(ui, l, { ...opts, parcel, follow }) : null;
+    E('map').hidden = !enabled;
+    if (enabled && opts.tab === 'map') layer.command('m-map');
     const plot = S.JetMealPlot.create(ui, l, { time, select, replay: follow });
     const channel = (side) => (side === 'left' ? t('좌', 'Left') : t('우', 'Right'));
     const kind = (q) =>
@@ -173,6 +176,11 @@
         pinAt(at, at === o.at && o.after);
       }
     }
+    function parcel(i, explicit) {
+      selected = explicit && i >= 0;
+      chosen = i;
+      contribution();
+    }
     function select(i, fast = false) {
       if (!history?.rows[i]) return;
       selected = true;
@@ -190,7 +198,7 @@
     }
     function snapshot(o) {
       const q = enabled ? trace.at(o.at, o.after) : null;
-      return { ...o, q, trace, history, bounds, pin, chosen };
+      return { ...o, q, trace, history, bounds, pin, chosen, selected };
     }
     function draw(o) {
       if (enabled && trace?.plan !== o.plan) build(o);
@@ -218,6 +226,8 @@
           'balance',
         ])
           write('live-' + k, mass(Math.abs(q[k]) < 1e-7 ? 0 : q[k]));
+        map.draw(frame);
+        frame.chosen = chosen;
         plot.render(frame, o.at);
       }
       layer.draw(frame);
@@ -255,7 +265,7 @@
       }
     }
     function command(k) {
-      if (layer.command(k)) return true;
+      if (map?.command(k) || layer.command(k)) return true;
       if (!k.startsWith('m-')) return false;
       k = k.slice(2);
       const o = clockState();
@@ -263,9 +273,10 @@
       else if (k === 'run' && E('draft').value.trim()) opts.compose(E('draft').value.trim());
       else if (!enabled) return true;
       else if (k === 'results') {
-        const card = E('card');
+        const card = map.shown() ? el('o-pick') : E('card');
+        page.querySelector('.jm-info').scrollTop = 0;
         el('area').scrollTop += card.getBoundingClientRect().top - el('area').getBoundingClientRect().top - 6;
-        E('up').focus({ preventScroll: true });
+        (map.shown() ? el('o-up') : E('up')).focus({ preventScroll: true });
       } else if (k === 'up') {
         el('area').scrollTop = 0;
         E('results').focus({ preventScroll: true });
@@ -354,6 +365,7 @@
       info: layer.info,
       dispose() {
         disposed = true;
+        map?.dispose();
         layer.dispose();
       },
     };

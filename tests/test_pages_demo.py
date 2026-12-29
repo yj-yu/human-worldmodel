@@ -5927,6 +5927,110 @@ def test_inside_airways_register_wall_pins_and_return_to_the_same_station(staged
     assert not requests
 
 
+def test_blood_entry_map_rewinds_actual_parcels_and_counterfactuals_offline(staged_page):
+    page, base, _, _ = staged_page
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.set_default_timeout(90000)
+    page.goto(base + "#world/jets/map", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    panel = page.locator("#jt-meal-page")
+
+    def ready():
+        page.wait_for_selector('#w-jets[data-tab="meal"][data-ready=true][data-pending=false]')
+        return float(page.locator("#w-jets").get_attribute("data-second"))
+
+    def field(key):
+        return panel.locator("#jt-o-" + key)
+
+    def read(key):
+        return float(panel.get_attribute("data-" + key))
+
+    def data(key):
+        with page.expect_download() as saved:
+            field(key).click()
+        return saved.value.path().read_bytes()
+
+    ready()
+    assert panel.get_attribute("data-pane") == "map"
+    assert field("chart").is_visible()
+    assert panel.locator(".jt-view:visible").count() == 1
+    page.context.set_offline(True)
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#w-jets", state="detached")
+    if not page.is_visible("#w-prompt"):
+        page.locator('[data-w="tab-entry"]:visible').first.click()
+    page.fill("#w-prompt", "탄수화물 75g을 20분 동안 먹고 2시간 뒤에 소변, 유입 지도 보여줘")
+    page.press("#w-prompt", "Enter")
+    assert ready() == read("sample") == 8400
+    pin = read("mark")
+    assert pin == pytest.approx(3.28302449)
+    assert read("cross") == pytest.approx(82.475827)
+    assert read("center") == pytest.approx(-11.16917)
+    assert read("shift") == pytest.approx(3.975576)
+    assert read("prior") == 4800
+    assert [read(k) for k in ("entry-peak", "kept-peak")] == [41, 31]
+    field("entry").click()
+    assert ready() == 41.5 * 60
+    assert read("entry") == 41
+    field("chart").press("ArrowLeft")
+    assert ready() == 40.5 * 60
+    assert read("chosen") == read("origin") and read("joint") > 0
+    field("peak").click()
+    assert 40.5 * 60 < ready() <= 8400
+    field("chart").click(position={"x": 110, "y": 105})
+    ready()
+    assert read("entry") < 32
+    assert read("joint") > 0
+    assert read("sample") == 8400 and read("mark") == pin
+    for p, shift in [(82, -0.0962494), (83, 0.107)]:
+        field("part").fill(str(p))
+        ready()
+        assert read("shift") == pytest.approx(shift, abs=0.001)
+    entries = list(csv.DictReader(io.StringIO(data("csv").decode())))
+    sweep = list(csv.DictReader(io.StringIO(data("sweep").decode())))
+    assert len(entries) == 140 and len(sweep) == 101
+    assert sum(float(r["marked_retained_mg"]) for r in entries) == pytest.approx(pin)
+    assert all(float(r["exchange_5_mg"]) <= float(r["exchange_0_mg"]) + 1e-10 for r in entries)
+    assert sum(float(r["changed_retained_mg"]) for r in entries) == pytest.approx(read("remain"))
+    assert float(entries[int(read("entry"))]["via_jet_mg"]) == pytest.approx(read("joint"))
+    assert float(sweep[83]["marked_mg"]) == pytest.approx(read("remain"))
+    assert float(sweep[83]["marked_fraction"]) == pytest.approx(read("proportion"))
+    assert float(sweep[82]["shift_min"]) < 0 < float(sweep[83]["shift_min"])
+    image = data("png")
+    assert image.startswith(b"\x89PNG") and int.from_bytes(image[16:20], "big") == 2144
+    field("when").fill("60")
+    field("visit").click()
+    assert ready() == 3600 and read("sample") == 8400
+    field("part").fill("0")
+    ready()
+    assert read("shift") == read("center")
+    assert read("remain") == pytest.approx(pin)
+    page.select_option("#jt-m-pick", "r8400")
+    ready()
+    assert read("mark") == 0 and panel.get_attribute("data-shift") == "null"
+    page.select_option("#jt-m-pick", "8400")
+    ready()
+    assert read("mark") == pin
+    page.set_viewport_size({"width": 320, "height": 568})
+    field("up").click()
+    ready()
+    assert panel.locator(".jt-view:visible").count() == 0
+    assert field("chart").is_visible()
+    assert panel.evaluate(
+        """e => [e, ...e.querySelectorAll('.jm-tools, .jm-work, .jo-only, .jo-compare, .jm-info')]
+            .every(x => x.scrollWidth <= x.clientWidth + 1)"""
+    )
+    page.click("#jt-m-main")
+    ready()
+    assert panel.locator("#jt-view-2").is_visible()
+    assert not field("chart").is_visible()
+    page.click("#jt-m-map")
+    ready()
+    assert field("chart").is_visible()
+    assert read("mark") == pin
+    assert page.evaluate("__HWM_STUDIO_API__.world.diagnostics().minute") == 140
+
+
 def test_pinned_meal_origins_are_independent_of_the_body_clock_offline(staged_page):
     page, base, _, _ = staged_page
     page.set_viewport_size({"width": 1280, "height": 836})

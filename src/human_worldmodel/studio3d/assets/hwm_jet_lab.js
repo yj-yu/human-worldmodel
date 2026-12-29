@@ -133,7 +133,7 @@
           replay,
           chooseSide: command,
         });
-        for (const k of ['view-2', 'view-3', 'm-bars']) resize.observe(el(k));
+        for (const k of ['view-2', 'view-3', 'm-bars', 'o-chart', 'o-response']) resize.observe(el(k));
       }
       for (const k of ['watch', 'grid', 'study', 'meal']) {
         pressed(k, tab === k);
@@ -503,7 +503,7 @@
     });
     const resize = new ResizeObserver(() => refresh());
     for (const k of ['view-0', 'view-1', 'timing']) resize.observe(el(k));
-    panel(opts.tab ?? 'watch');
+    panel(opts.tab === 'map' ? 'meal' : (opts.tab ?? 'watch'));
     return {
       minute: () => Math.round(at / 60),
       info: () => (tab === 'meal' ? meal.info() : stage.info()),

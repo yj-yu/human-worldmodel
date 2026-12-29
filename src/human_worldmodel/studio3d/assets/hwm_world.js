@@ -1045,6 +1045,7 @@
     ['state', ['hv-open','hv-cell'], '간세포|간세포단면|간세포내부|hepatocyte|liver cell|inside the liver cell'],
     ['state', ['jets-lab'], '요관흐름|요관분출|요관제트|요관연동|양쪽요관|양쪽요관흐름|두요관|요관구|방광속분출|요관과방광|ureter flow|ureteral flow|ureter jets|ureteral jets|ureteric jets|ureter and bladder|bladder jets'],
     ['state', ['jets-tube-lab'], '요관단면|요관안쪽|요관내부|요관추적|요관파동|ureter section|ureter cutaway|inside ureter|inside the ureter|ureter tracking'],
+    ['state', ['jets-map-lab'], '유입지도|식사유입지도|요당유입지도|혈중유입지도|entry map|meal entry map|blood entry map|arrival map'],
     ['state', ['jets-meal-lab'], '한끼추적|한끼의경로|분출추적|요당검체추적|검체추적|식사와요관|meal origins|meal in urine|trace meal jets|urinary glucose origin|sample origins'],
     ['state', ['jets-grid-lab'], '요관비교|요관조건비교|요관위상|요관분출비교|compare ureter jets|ureter comparison|jet timing|ureter timing'],
     ['state', ['jets-study-lab'], '검체연구|소변량예측|두번째소변|두번째검체|소변검체비교|urine volume prediction|second collection|second urine sample|collection study'],
@@ -1249,7 +1250,7 @@
       const name = compare ? '아킬레스건힘비교' : climates ? '두환경비교' : recovery ? '회복비교' : (ko?.[1] ?? en?.[1]);
       const short = clean.replace(/ /g, '').replace(/비교해(?:줘|주세요)$/u, '비교');
       const direct = bodyNames.get(short) ?? bodyNames.get(clean);
-      const bare = ['jets-lab', 'jets-tube-lab', 'jets-grid-lab', 'jets-study-lab', 'jets-meal-lab', 'beats-lab', 'beats-study-lab', 'beats-train-lab', 'tidal-lab', 'tidal-inside-lab', 'tidal-tag-lab', 'expiration-lab', 'expiration-inside-lab', 'expiration-edit-lab', 'expiration-train-lab', 'expiration-study-lab',
+      const bare = ['jets-lab', 'jets-tube-lab', 'jets-grid-lab', 'jets-study-lab', 'jets-meal-lab', 'jets-map-lab', 'beats-lab', 'beats-study-lab', 'beats-train-lab', 'tidal-lab', 'tidal-inside-lab', 'tidal-tag-lab', 'expiration-lab', 'expiration-inside-lab', 'expiration-edit-lab', 'expiration-train-lab', 'expiration-study-lab',
         'projection-lab', 'projection-head-lab', 'projection-chest-lab', 'projection-abdomen-lab', 'projection-pelvis-lab', 'projection-hand-lab', 'projection-knees-lab', 'projection-feet-lab',
         'brain-sequence-lab', 'brain-sequence-edit-lab', 'brain-sequence-study-lab',
         'brain-time-lab', 'brain-time-study-lab', 'brain-time-edit-lab',
@@ -3542,12 +3543,12 @@
         add,
         restoreScenario,
         applyPlan,
-        mealPrompt(text) {
+        mealPrompt(text, map = false) {
           tab('entry');
           const field = $('prompt');
           if (!text || field.value.trim()) return field.focus();
           $('append').checked = st.events.length > 0;
-          field.value = text + t(', 한 끼 추적 보여줘', ', show meal origins');
+          field.value = text + (map ? t(', 유입 지도 보여줘', ', show entry map') : t(', 한 끼 추적 보여줘', ', show meal origins'));
           interpret();
         },
         applyHome(day, key) {
@@ -3612,7 +3613,7 @@
         brainFrames: panels.brainFrames,
         covered:
           deferScene ||
-          ['#world/jets', '#world/jets/tube', '#world/jets/grid', '#world/jets/study', '#world/jets/meal'].includes(location.hash) ||
+          ['#world/jets', '#world/jets/tube', '#world/jets/grid', '#world/jets/study', '#world/jets/meal', '#world/jets/map'].includes(location.hash) ||
           ['#world/beats', '#world/beats/train', '#world/beats/study'].includes(location.hash) ||
           !!S.HanRoute.readLink(location.hash) ||
           [
@@ -3822,6 +3823,7 @@
       ['#world/jets/tube', ['jets-tube-lab']],
       ['#world/jets/grid', ['jets-grid-lab']],
       ['#world/jets/meal', ['jets-meal-lab']],
+      ['#world/jets/map', ['jets-map-lab']],
       ['#world/jets/study', ['jets-study-lab']],
       ['#world/beats', ['beats-lab']],
       ['#world/beats/train', ['beats-train-lab']],

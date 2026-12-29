@@ -206,15 +206,19 @@
     let marks = true,
       scene,
       bodyKey;
+    function main() {
+      if (el('meal-page').dataset.pane === 'map' && body.host.clientWidth > 0) refresh();
+      else swap('main');
+    }
     function swap(k) {
       el('meal-page').dataset.pane = k;
-      for (const s of ['main', 'detail']) pressed('m-' + s, s === k);
+      for (const s of ['main', 'detail', 'map']) pressed('m-' + s, s === k);
       refresh();
     }
     function hit(h) {
       if (h.system) {
         system.value = h.system === system.value ? 'state' : h.system;
-        swap('main');
+        main();
       }
       if (h.side) {
         chooseSide(h.side);
@@ -237,7 +241,7 @@
     );
     const lens = S.JetStage.bind(ui, hit, refresh, 3);
     const both = [body, lens];
-    on(system, 'change', () => swap('main'));
+    on(system, 'change', main);
     on(mode, 'change', () => swap('detail'));
     swap('main');
     const frame = (d, index, name, info, frames) => {
@@ -340,7 +344,10 @@
     }
     function command(k) {
       if (k === 'm-main' || k === 'm-detail') swap(k.slice(2));
-      else if (k === 'm-cues') {
+      else if (k === 'm-map') {
+        swap(el('meal-page').dataset.pane === 'map' ? 'main' : 'map');
+        el('meal-page').querySelector('.jm-info').scrollTop = 0;
+      } else if (k === 'm-cues') {
         marks = !marks;
         refresh();
       } else {

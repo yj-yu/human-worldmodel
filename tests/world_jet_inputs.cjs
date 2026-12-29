@@ -1,6 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
-for (const mod of 'math food_data foods dynamics world_view body_sparks prompt gait_rig muscle_follow sole_support liver_data liver jet_clock jet_input jet_markup jet_grid jet_files specimen oral_label jet_allocation jet_trace jet_meal_files world'.split(
+for (const mod of 'math food_data foods dynamics world_view body_sparks prompt gait_rig muscle_follow sole_support liver_data liver jet_clock jet_input jet_markup jet_grid jet_files specimen oral_label jet_allocation jet_trace jet_meal_files jet_sources jet_map_files world'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + mod + '.js');
@@ -13,6 +13,10 @@ for (const [raw, route] of [
   ['second collection', 'jets-study-lab'],
   ['한 끼 추적 보여줘', 'jets-meal-lab'],
   ['Show meal origins', 'jets-meal-lab'],
+  ['유입 지도 보여줘', 'jets-map-lab'],
+  ['식사 유입 지도', 'jets-map-lab'],
+  ['Show blood entry map', 'jets-map-lab'],
+  ['Entry map', 'jets-map-lab'],
   ['식사 추적 보여줘', 'ol-open'],
   ['Show meal tracer', 'ol-open'],
   ['요관 단면', 'jets-tube-lab'],
@@ -106,6 +110,28 @@ async function contributionExports() {
       const history = trace.history(pin);
       const bounds = trace.bounds(pin, history);
       const data = { plan, trace, history, bounds, pin };
+      if (at > 0) {
+        const { JetSources: U, JetMapFiles: M } = globalThis.HWMStudio;
+        const book = U.sheet(trace, pin, history);
+        const gate = U.earlier(trace, pin, book, at * 0.537);
+        const draft = gate.at(52.6);
+        const pick = book.select(Math.max(0, book.kept.peak));
+        const state = { frame: data, book, gate, pick, draft };
+        const rows = await decode(M.csv(state, 'csv'));
+        const sweep = await decode(M.csv(state, 'sweep'));
+        assert.equal(rows.length, Math.ceil(at / 60));
+        assert.equal(sweep.length, 101);
+        near(+rows.at(-1).to_s, at);
+        near(+sweep.at(-1).marked_mg, gate.at(100).marked);
+        near(+sweep[0].marked_mg, pin.target.marked);
+        for (let i = 0; i < rows.length; i++) {
+          const a = rows[i];
+          near(+a.marked_entry_mg, book.c.input[i]);
+          near(+a.marked_retained_mg, book.c.minutes[i]);
+          near(+a.changed_retained_mg, draft.minutes[i]);
+          near(+a.via_jet_mg, pick.row[i]);
+        }
+      }
       const jets = await decode(JetMealFiles.csv('pulses', data));
       const steps = await decode(JetMealFiles.csv('bounds', data));
       assert.equal(jets.length, history.rows.length + 1);

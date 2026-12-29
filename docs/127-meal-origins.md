@@ -1,6 +1,6 @@
 # 한 끼가 나중의 검체에 남기는 몫
 
-[전신에서 문장 입력](https://yj-yu.github.io/human-worldmodel/#world) · [한 끼 추적](https://yj-yu.github.io/human-worldmodel/#world/jets/meal) · [두 요관의 시계](126-ureter-jets.md) · [식사 표식](90-meal-tracer.md) · [가정과 독립 검산](../tools/evidence/JET_ORIGINS.md)
+[전신에서 문장 입력](https://yj-yu.github.io/human-worldmodel/#world) · [혈중 유입 지도](128-entry-map.md) · [한 끼 추적](https://yj-yu.github.io/human-worldmodel/#world/jets/meal) · [두 요관의 시계](126-ureter-jets.md) · [식사 표식](90-meal-tracer.md) · [가정과 독립 검산](../tools/evidence/JET_ORIGINS.md)
 
 ## 몸을 되감아도 검체는 그대로
 
