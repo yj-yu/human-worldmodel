@@ -2013,10 +2013,6 @@ dialog h2 {
   }
 }
 @media (max-width: 370px) {
-  .identity {
-    font-size: 15px;
-    gap: 3px;
-  }
   .scale-btn {
     font-size: 11px;
   }
@@ -2455,9 +2451,6 @@ dialog h2 {
 @media (max-height: 560px) and (orientation: landscape) and (max-width: 540px) {
   :root {
     --rail: 45px;
-  }
-  .identity {
-    display: none;
   }
   .scale-btn {
     font-size: 11px;
@@ -5090,23 +5083,66 @@ html[lang='ko'] .key-guide {
     display: none;
   }
 }
-@media (max-width: 385px) {
-  .app-tools {
-    gap: 0;
+/* Leave room for all five actions, including the wider EN switch in Korean. */
+@media (max-width: 410px) and (orientation: portrait) {
+  #hwm-topbar {
+    padding-inline: 8px;
+    column-gap: 6px;
   }
   .identity {
-    font-size: 14px;
+    font-size: clamp(13px, 3.72vw, 15px);
+    gap: 4px;
   }
   .identity > svg {
     width: 24px;
+  }
+}
+@media (max-width: 385px) {
+  .app-tools {
+    gap: 0;
   }
   #language {
     min-width: 30px;
   }
 }
-@media (max-width: 350px) {
+@media (min-width: 320px) and (max-width: 359px) and (orientation: portrait) {
   .identity > svg {
     display: none;
+  }
+}
+@media (max-width: 319px) {
+  .identity > span {
+    display: none;
+  }
+}
+/* In a short landscape viewport keep the index reachable. Use the level
+   numbers with the full scale names available to assistive technology. */
+@media (max-width: 460px) and (orientation: landscape) {
+  #hwm-topbar {
+    padding-inline: 3px;
+    gap: 2px;
+  }
+  .identity > svg {
+    width: 23px;
+  }
+  .scale-btn span {
+    display: inline;
+    font-size: 12px;
+    opacity: 1;
+  }
+  .scale-btn b {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .scale-switcher {
+    gap: 0;
+  }
+  .scale-btn {
+    flex: 1;
+    padding-inline: 0;
   }
 }
 html[lang='ko'] .inspect-actions button {

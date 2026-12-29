@@ -118,12 +118,38 @@
       turn = 2 * PI;
     const byKey = new Map();
     let seed = 31810,
-      pts,
-      faces,
-      shades,
       detailCount,
-      solids,
-      coords;
+      solids;
+    // Reuse scratch space between tissues. Keep the original millimetres
+    // at double precision until the last shape adjustment, then copy only
+    // the occupied portion of each field to the part's own buffers.
+    const fibers = single || !coarse;
+    let pointCount = 0,
+      indexCount = 0;
+    let pts = new Float64Array(0),
+      shades = new Float32Array(0),
+      coords = new Float32Array(0),
+      faces = new Uint32Array(0);
+    function grow(array, size) {
+      const next = new array.constructor(size);
+      next.set(array);
+      return next;
+    }
+    function reserve(n) {
+      if (n <= shades.length) return;
+      const limit = max(n, 2 * shades.length, 1024);
+      pts = grow(pts, 3 * limit);
+      shades = grow(shades, limit);
+      if (fibers) coords = grow(coords, 4 * limit);
+    }
+    function roomFor(size) {
+      if (size > faces.length) faces = grow(faces, max(6144, size, 2 * faces.length));
+    }
+    function cap(...indices) {
+      roomFor(indexCount + indices.length);
+      faces.set(indices, indexCount);
+      indexCount += indices.length;
+    }
     function rnd() {
       seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
       return seed / 4294967296;
@@ -139,34 +165,36 @@
       return a.map((t) => t / m);
     }
     function begin() {
-      pts = [];
-      faces = [];
-      shades = [];
-      coords = [];
+      pointCount = 0;
+      indexCount = 0;
       detailCount = 0;
       solids = [];
     }
     // Intersect independently built volumes separately. An overlap between
     // two lobules is still tissue, not a hole through the entire layer.
     function solid() {
-      const start = faces.length,
-        first = pts.length;
-      return () => solids.push({ first, last: pts.length, start, m: (faces.length - start) / 3 });
+      const start = indexCount,
+        first = 3 * pointCount;
+      return () => solids.push({ first, last: 3 * pointCount, start, m: (indexCount - start) / 3 });
     }
     function primaryDetail() {
-      detailCount = pts.length;
+      detailCount = 3 * pointCount;
     }
     function end(slug) {
       const key = 'skin-' + slug,
         id = startId + byKey.size;
       const data = tissueByKey.get(key);
-      const vertices = new Float32Array(pts.map((x) => x * 0.001));
-      const idx = new Uint32Array(faces);
-      const uvs = new Float32Array(2 * shades.length);
-      shades.forEach((shade, i) => {
+      const vertices = new Float32Array(3 * pointCount);
+      const idx = faces.slice(0, indexCount);
+      const uvs = new Float32Array(2 * pointCount);
+      for (let i = 0; i < pointCount; ++i) {
+        const p = i * 3;
+        vertices[p] = pts[p] * 0.001;
+        vertices[p + 1] = pts[p + 1] * 0.001;
+        vertices[p + 2] = pts[p + 2] * 0.001;
         uvs[2 * i] = id;
-        uvs[2 * i + 1] = Math.min(1, shade);
-      });
+        uvs[2 * i + 1] = Math.min(1, shades[i]);
+      }
       const geometry = {
         positions: vertices,
         indices: idx,
@@ -175,7 +203,7 @@
       };
       // Keep the material tied to local features while rotating or peeling
       // the model. Each shape stores four coordinates per detailed vertex.
-      if (single || !coarse) geometry.fibers = new Float32Array(coords);
+      if (fibers) geometry.fibers = coords.slice(0, 4 * pointCount);
       const sections = solids.map(({ first, last, start, m }) => ({
         id,
         key,
@@ -192,7 +220,7 @@
         id,
         group: key,
         skinStudy: true,
-        n: shades.length,
+        n: pointCount,
         m: idx.length / 3,
         vertex: 0,
         start: 0,
@@ -204,21 +232,41 @@
         geometry,
       });
     }
+    function addPoint(x, y, z, light, a, b, c, d) {
+      if (pointCount === shades.length) reserve(pointCount + 1);
+      const index = pointCount++;
+      const t = index * 3;
+      pts[t] = x;
+      pts[t + 1] = y;
+      pts[t + 2] = z;
+      shades[index] = light;
+      if (fibers) {
+        const j = index * 4;
+        coords[j] = a;
+        coords[j + 1] = b;
+        coords[j + 2] = c;
+        coords[j + 3] = d;
+      }
+    }
     function vertex(p, light = 1, a = 0, b = 0, c = 0, d = 0) {
-      pts.push(...p);
-      shades.push(light);
-      if (single || !coarse) coords.push(a, b, c, d);
+      addPoint(p[0], p[1], p[2], light, a, b, c, d);
     }
     function strip(n, m, fn, flip = false, wrap = false) {
-      const index = pts.length / 3,
+      const index = pointCount,
         cols = wrap ? n : n + 1;
+      reserve(index + (m + 1) * cols);
       for (let j = 0; j <= m; j++) for (let i = 0; i < cols; i++) fn(i / n, j / m, i, j);
+      roomFor(indexCount + n * m * 6);
       for (let j = 0; j < m; j++)
         for (let i = 0; i < n; i++) {
           const a = index + j * cols + i,
             b = index + j * cols + ((i + 1) % cols);
-          if (flip) faces.push(a, a + cols, b, b, a + cols, b + cols);
-          else faces.push(a, b, a + cols, b, b + cols, a + cols);
+          faces[indexCount++] = a;
+          faces[indexCount++] = flip ? a + cols : b;
+          faces[indexCount++] = flip ? b : a + cols;
+          faces[indexCount++] = b;
+          faces[indexCount++] = flip ? a + cols : b + cols;
+          faces[indexCount++] = flip ? b + cols : a + cols;
         }
     }
     function ellipsoid(center, radii, taper = 0, glow = 1, n = 12, m = 9, tag = 0) {
@@ -233,14 +281,19 @@
         (u, v) => {
           const a = u * turn,
             b = v * PI;
-          const d = 1 + taper * (sin(a * 3.0 + 2 * b) + sin(5 * b + 4 * a) * 0.45) * sin(b);
-          const p = [sin(b) * cos(a), cos(b), sin(b) * sin(a)];
-          vertex(
-            p.map((t, i) => center[i] + t * radii[i] * d),
-            (0.84 + 0.16 * max(0, p[2]) + 0.04 * p[1]) * glow,
-            p[0],
-            p[1],
-            p[2],
+          const sb = sin(b);
+          const d = taper ? 1 + taper * (sin(a * 3.0 + 2 * b) + sin(5 * b + 4 * a) * 0.45) * sb : 1;
+          const x = sb * cos(a),
+            y = cos(b),
+            z = sb * sin(a);
+          addPoint(
+            center[0] + x * radii[0] * d,
+            center[1] + y * radii[1] * d,
+            center[2] + z * radii[2] * d,
+            (0.84 + 0.16 * max(0, z) + 0.04 * y) * glow,
+            x,
+            y,
+            z,
             tag,
           );
         },
@@ -251,7 +304,7 @@
     }
     function tube(curve, radius, n = 32, m = 10, tag = 0, bore = null) {
       const finish = solid();
-      const first = pts.length / 3;
+      const first = pointCount;
       if (coarse) {
         n = max(7, Math.ceil(n * 0.389));
         m = max(4, Math.round(m * 0.41));
@@ -278,12 +331,19 @@
             const [s, b, arc] = frame[j];
             const scale = inner ? bore(t) : 1;
             const r = scale * (typeof radius === 'function' ? radius(t) : radius);
-            const d = s.map((x, k) => x * cos(turn * u) + b[k] * sin(turn * u));
-            vertex(
-              rows[j].map((x, k) => x + r * d[k]),
-              inner ? 0.51 : 0.88 + 0.12 * d[2],
-              scale * cos(turn * u),
-              scale * sin(turn * u),
+            const cs = cos(turn * u),
+              sn = sin(turn * u),
+              row = rows[j];
+            const x = s[0] * cs + b[0] * sn,
+              y = s[1] * cs + b[1] * sn,
+              z = s[2] * cs + b[2] * sn;
+            addPoint(
+              row[0] + r * x,
+              row[1] + r * y,
+              row[2] + r * z,
+              inner ? 0.51 : 0.88 + 0.12 * z,
+              scale * cs,
+              scale * sn,
               arc,
               mark(t),
             );
@@ -303,19 +363,19 @@
             const a = first + m * j + i,
               b = first + m * j + ((i + 1) % m);
             const rim = [a, b, b + stride, a, b + stride, a + stride];
-            faces.push(...(j === 0 ? rim.reverse() : rim));
+            cap(...(j === 0 ? rim.reverse() : rim));
           }
         finish();
         return;
       }
       for (const j of [0, n]) {
-        const mid = pts.length / 3;
+        const mid = pointCount;
         vertex(rows[j], 0.91, 0, 0, frame[j][2], mark(j / n));
         const k = first + j * m;
         for (let i = 0; i < m; i++) {
           const pair = [k + i, k + ((i + 1) % m)];
           if (j === 0) pair.reverse();
-          faces.push(mid, ...pair);
+          cap(mid, ...pair);
         }
       }
       finish();
@@ -610,7 +670,7 @@
     }
     // Displace the front lobules behind the follicle. Compress depth
     // continuously, including the septa, to keep every solid watertight.
-    for (let i = 0; i < pts.length; i += 3) {
+    for (let i = 0; i < 3 * pointCount; i += 3) {
       const x = pts[i],
         y = pts[i + 1],
         z = pts[i + 2];
@@ -648,7 +708,7 @@
       // A swept annular sector leaves the inside visible at the cut face.
       // Close its two rims and both ends so a moving section stays solid.
       const finish = solid(),
-        first = pts.length / 3,
+        first = pointCount,
         n = coarse ? 14 : 38,
         m = coarse ? 33 : 96;
       const edge = 2 * (n + 1);
@@ -682,7 +742,7 @@
           const a = start + k,
             b = start + edge - k - 1;
           const rim = [a, a + 1, b, b, a + 1, b - 1];
-          faces.push(...(row === 0 ? rim.reverse() : rim));
+          cap(...(row === 0 ? rim.reverse() : rim));
         }
       }
       finish();
@@ -1327,14 +1387,14 @@
         inner = outer - 0.039;
       const cols = coarse ? 22 : 76,
         levels = coarse ? 5 : 16;
-      let previous = pts.length / 3;
+      let previous = pointCount;
       const height = (r) => 0.018 + 0.061 * (1 - r * r);
       function pole(r) {
         vertex(capsule(0, 0, height(r) - r * (0.144 + 0.044 * r)), 0.81, 0, 0, -1, 1);
       }
       pole(outer);
       function ring(r, angle, bevel = 0) {
-        const start = pts.length / 3;
+        const start = pointCount;
         const f = sin(angle),
           z = -cos(angle);
         for (let j = 0; j < cols; j++) {
@@ -1357,8 +1417,8 @@
         }
         for (let j = 0; j < cols; j++) {
           const k = (j + 1) % cols;
-          if (start - previous === 1) faces.push(previous, start + k, start + j);
-          else faces.push(previous + j, previous + k, start + j, start + j, previous + k, start + k);
+          if (start - previous === 1) cap(previous, start + k, start + j);
+          else cap(previous + j, previous + k, start + j, start + j, previous + k, start + k);
         }
         previous = start;
       }
@@ -1366,9 +1426,9 @@
       ring(outer - 0.013, 0.5 * PI, 0.0038);
       ring(outer - 0.027, 0.5 * PI, 0.0033);
       for (let j = levels; j >= 1; j--) ring(inner, (0.5 * PI * j) / levels);
-      const end = pts.length / 3;
+      const end = pointCount;
       pole(inner);
-      for (let j = 0; j < cols; j++) faces.push(previous + j, previous + ((j + 1) % cols), end);
+      for (let j = 0; j < cols; j++) cap(previous + j, previous + ((j + 1) % cols), end);
       finish();
     }
     for (let i = 0; i < 14; i++) lamella(i);

@@ -2740,6 +2740,24 @@ def test_gallery_search_hint_fits_in_both_languages(staged_page):
                 return input.clientWidth >= g.measureText(input.placeholder).width + parseFloat(style.fontSize);
             }"""), (lang, width, height)
             assert page.locator("#close-atlas").evaluate("el => el.getBoundingClientRect().right <= innerWidth")
+        # In both locales the index opener and its label remain clear of
+        # the body-state action, including when the two tool rows collapse.
+        for width, height in [(320, 620), (351, 760), (371, 820), (390, 844), (390, 320), (480, 320)]:
+            page.set_viewport_size({"width": width, "height": height})
+            assert page.locator("#hwm-topbar").evaluate("""bar => {
+                const box = s => bar.querySelector(s).getBoundingClientRect();
+                const mark = box('#open-atlas');
+                const scale = box('.scale-switcher');
+                const world = box('#open-world');
+                const label = document.createRange();
+                label.selectNodeContents(bar.querySelector('.identity > span'));
+                const oneRow = scale.top < world.bottom;
+                const edge = oneRow ? scale.left : world.left;
+                return mark.width >= 24 && mark.left >= 0 &&
+                    Math.max(mark.right, label.getBoundingClientRect().right) < edge &&
+                    (!oneRow || scale.right <= world.left) &&
+                    box('#btn-export-html').right <= innerWidth;
+            }"""), (lang, width, height)
 
 
 def test_data_saver_requests_only_the_selected_specimen(staged_page):
@@ -18894,7 +18912,9 @@ def test_webgl_home_overlay_picks_in_place_without_advancing_or_loading_atlas(
     page.mouse.click(132, 518)
     page.wait_for_selector('#hm-section[data-part=""]')
     assert page.locator("[data-hm=section-solo]").is_disabled()
-    page.mouse.click(666, 389)
+    # Hit the interior of the upper lobe. At (666, 389) the software
+    # raster borders the middle lobe and either one can cover that tap.
+    page.mouse.click(678, 366)
     page.wait_for_selector('#hm-section[data-part="lung-right-upper"]')
     # The selector must work even for a small or covered structure.
     press("section-3")

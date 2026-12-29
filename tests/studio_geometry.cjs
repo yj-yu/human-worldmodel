@@ -924,8 +924,21 @@ function checkSkinRanges(part) {
 }
 let simpleTriangles = 0;
 let skinTriangles = 0;
+// Geometry returned to the renderer owns just the occupied range. A
+// transfer or another call to begin() must not invalidate a prior layer.
+const layerBuffers = new Set();
+let fullVertices = 0, mobileVertices = 0;
 for (const [key, part] of ref.tissue) {
   const small = mobileSkin.get(key);
+  fullVertices += part.n;
+  mobileVertices += small.n;
+  for (const layer of [part, small]) {
+    for (const data of Object.values(layer.geometry)) {
+      assert.equal(data.buffer.byteLength, data.byteLength, key);
+      assert.ok(!layerBuffers.has(data.buffer), key);
+      layerBuffers.add(data.buffer);
+    }
+  }
   assert.equal(part.id, small.id);
   checkGeometry(small, small.geometry);
   assert.equal(part.geometry.fibers.length, part.n * 4);
@@ -941,6 +954,8 @@ for (const [key, part] of ref.tissue) {
   checkSkinRanges(part);
   checkSkinRanges(small);
 }
+assert.equal(fullVertices, 391444);
+assert.equal(mobileVertices, 56001);
 assert.equal(skinTriangles, 759116);
 assert.equal(simpleTriangles, 102412);
 assert.ok(simpleTriangles < skinTriangles / 5);
