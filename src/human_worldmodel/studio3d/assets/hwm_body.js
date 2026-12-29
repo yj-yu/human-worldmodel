@@ -282,6 +282,8 @@
   // in opacity alone can reuse the cached geometry. Keep skin as a landmark.
   function layerMask(s) {
     if (s.sharedMask != null) return s.sharedMask;
+    // Isolated heart planes have no skin, reveal map or pose landmarks.
+    if (s.heart && !s.layerSplit) return 1 << 6;
     const base = visibleLayers(s.levels);
     return s.layerSplit ? base | visibleLayers(s.layerSplit.levels) : base;
   }
@@ -412,7 +414,7 @@
       gl_Position=vec4((q.xy+uFrame.xy)*uFrame.zw,-q.z-bias,1.);
     }
 `;
-  const fs = (registerHeight, digestion, lumen = false, part = false) =>
+  const fs = (registerHeight, digestion, lumen = false, part = false, cardiac = false) =>
     '#version 300 es\n' +
     String.raw`
     precision highp float;
@@ -626,7 +628,7 @@
       }
       ${digestion && S.SwallowMesh?.material ? S.SwallowMesh.material + ' else ' : ''}
       ${digestion?.wallMaterial ?? ''}
-      ${digestion ? (S.BodyHeart?.material ?? '') : ''}
+      ${digestion || cardiac ? (S.BodyHeart?.material ?? '') : ''}
       ${digestion ? (S.PulseMesh?.material ?? '') : ''}
       ${digestion ? (S.AchillesMesh?.material ?? '') : ''}
       ${digestion || part ? (S.HandMesh?.material ?? '') : ''}
@@ -1153,11 +1155,11 @@
   }
   // Cache the nearest lit surface, depth and element ID *per system*, so a
   // change in opacity or simulation minute does not resubmit every triangle.
-  function graphics(gl, layers, overlay, rig, partOnly) {
+  function graphics(gl, layers, overlay, rig, partOnly, cardiac) {
     // The home view stays on the static shader until the first walk.
     // Compile just the requested variant. Both use the same geometry,
     // ID attachments, camera, compositing and hit testing.
-    const fragment = fs(overlay?.registerHeight, layers[4]?.gut ? S.BodyDigestive : null, false, partOnly);
+    const fragment = fs(overlay?.registerHeight, layers[4]?.gut ? S.BodyDigestive : null, false, partOnly, cardiac);
     let stationary, walking, lumen;
     let attachBase,
       attachRun,
@@ -2192,7 +2194,7 @@
           g += (artery ? 32 : 28) * wave;
           b += (artery ? 12 : 59) * wave;
         }
-        if (i === 6) r += s.pump * 31;
+        if (i === 6 && !s.heart) r += s.pump * 31;
         if (i === 5) {
           g += 14 * (1 - s.air);
           b += 16 * (1 - s.air);
@@ -2357,11 +2359,12 @@
       (!s.gutMode || (tracer && s.gutMode === 'route' && !s.wave)) &&
       !s.window3d && (!s.plane || (!s.plane[0] && !s.plane[1] && !s.plane[2] && s.plane[3] > 0));
   }
-  function softwareRenderer(canvas, layers, overlay, rig) {
+  function softwareRenderer(canvas, layersFor, overlay, rig) {
     const ctx = canvas.getContext('2d');
-    let scratch = new Float32Array(Math.max(...layers.map((l) => l.count)) * 8);
+    let scratch = new Float32Array(0);
     let buffers,
       finishing,
+      heartHits,
       previewAA,
       selection,
       image,
@@ -2374,6 +2377,7 @@
       air = -1,
       circulation = -1;
     function draw(f, s, slot = 0, columns = 1) {
+      const layers = layersFor(s);
       const w = f.width,
         h = f.height,
         n = w * h;
@@ -2387,7 +2391,7 @@
         }));
         selection = Array.from({ length: columns }, () => new Uint16Array(n));
         image = ctx.createImageData(w, h);
-        previewAA = null;
+        heartHits = previewAA = null;
         finishing = null;
         stamp = '';
       }
@@ -2501,7 +2505,9 @@
           for (let k = 0, j = 6; k < bind.length; k += 12, j += 8)
             scratch[j] = Math.abs(bind[k]) < 0.194 ? Math.min(1, bind[k + 1]) : 1;
         }
+        const native = i === 6 && s.heart && S.BodyFinish;
         const capture = finish && i > 0 && i < 7 ? finish.begin() : null;
+        if (native) heartHits ??= new Uint32Array(n * 2);
         rasterize(
           i === 7 && field ? S.ThermalMesh.subset(source, field) : source,
           scratch,
@@ -2512,7 +2518,7 @@
           i === 4 && !animated && s.gastricOpen ? s.wave?.x : null,
           !!s.regional,
           s.aperture,
-          capture,
+          native ? heartHits : capture,
           s.layerSplit?.only ? splitBounds(s.layerSplit, w, h) : null,
         );
         // Follow the posed normals while keeping material coordinates in
@@ -2529,8 +2535,15 @@
           const cap = s.heart.cap;
           if (scratch.length < cap.count * 8) scratch = new Float32Array(cap.count * 8);
           projectVertices(cap, scratch, f, 0, 0, [0, 0, 0, 1]);
+          // Unlike the live walls, these triangles have no bind surface.
+          // The extra interpolant distinguishes myocardium on the cut.
+          if (native) {
+            for (let k = 0; k < cap.count; k++)
+              scratch[k * 8 + 6] = cap.vertices[k * 12 + 6] ? 1 : 254 / 255;
+          }
           rasterize(cap, scratch, w, h, buffers[i], false);
         }
+        if (native) S.BodyHeart.finish(buffers[i], row, heartHits, f);
         if (tract && !animated && !s.gutMode) {
           const section = tract.section(s.bladder, s.plane);
           if (section) {
@@ -2554,7 +2567,7 @@
       air = s.air;
       if (overlay) overlay.paint(f, s, buffers[0], image, selection[slot]);
       else compositeImage(f, s, buffers, image, selection[slot], finish);
-      if (s.smoothPreview) {
+      if (s.smoothPreview || (s.heart && S.BodyFinish)) {
         previewAA ??= new Uint8ClampedArray(4 * n);
         S.BodyFinish.resolve(image.data, selection[slot], w, h, previewAA);
       }
@@ -2565,6 +2578,7 @@
     function playback(f, s) {
       const { width, height } = f;
       const pipeline = s.playback;
+      const layers = layersFor(s);
       const columns = s.reference ? 2 : 1;
       if (!pipeline || !s.chest || !layers.every((row) => row.vent)) return false;
       const pair = pipeline.present(f, s, layers, {
@@ -2588,7 +2602,7 @@
       software: true,
       pick: (x, y, slot) => selection[slot][y * image.width + x],
       dispose() {
-        buffers = finishing = previewAA = null;
+        buffers = finishing = heartHits = previewAA = null;
         selection = null;
         image = null;
       },
@@ -2604,7 +2618,7 @@
       const base = options.tract ? S.BodyTract.layers(anatomy) : anatomy;
       return options.thorax ? S.Thorax.layers(base) : base;
     }
-    function breathe(s) {
+    function breathe(s, reference = false) {
       s.pump = wave(s.beat);
       s.air = expiration(s.breath, s.tidal);
       s.limb = s.hand ?? s.achilles ?? s.pedaling;
@@ -2617,7 +2631,7 @@
         return;
       }
       if (s.heart) {
-        s.heart = S.BodyHeart.scene(s.heart.mode, s.pump, s.heart.depth);
+        s.heart = S.BodyHeart.scene(s.heart.mode, s.pump, s.heart.depth, reference);
         s.levels = S.BodyHeart.levels;
         s.plane = s.heart.clip;
         s.reveal = false;
@@ -2641,11 +2655,23 @@
     }
     // A specimen panel always supplies a posed local mesh. Keep the
     // limb depth slot and avoid uploading unrelated static anatomy there.
-    const layers = options.partOnly
+    const fixed = options.partOnly
       ? keys.map(() => ({ count: 0, triangles: 0, vertices: new Float32Array(0), indices: new Uint32Array(0) }))
-      : overlay ? allLayers.slice(0, 1) : options.studyLayers || bodyLayers(allLayers);
-    const triangleCount = layers.reduce((n, layer) => n + layer.triangles, 0),
-      shaderErrors = [];
+      : overlay ? allLayers.slice(0, 1) : options.studyLayers;
+    // The software heart uses its own dynamic positions and section caps.
+    // Bind chest, digestive and urinary fields on the first body draw, even
+    // when the first interaction is a drag with the reduced geometry.
+    let layers = fixed, reduced = fixed;
+    const isolated = (s) => s?.heart && layerMask(s) === (1 << 6);
+    function fullLayers(s) {
+      if (!layers && isolated(s)) return allLayers;
+      return (layers ??= bodyLayers(allLayers));
+    }
+    function previewLayers(s) {
+      if (!reduced && isolated(s)) return allLayers;
+      return (reduced ??= bodyLayers(anatomy(true).layers));
+    }
+    const shaderErrors = [];
     let lost = false;
     let canvas,
       engine,
@@ -2685,7 +2711,7 @@
           });
       if (gl) {
         try {
-          engine = graphics(gl, layers, overlay, options.rig, options.partOnly);
+          engine = graphics(gl, fullLayers(), overlay, options.rig, options.partOnly, options.cardiac);
         } catch (err) {
           shaderErrors.push(String(err.message || err));
           console.warn('3D', err);
@@ -2703,7 +2729,7 @@
         });
       } else {
         backend = 'Canvas 2D';
-        engine = softwareRenderer(canvas, layers, overlay, options.rig);
+        engine = softwareRenderer(canvas, fullLayers, overlay, options.rig);
       }
       host.appendChild(canvas);
     }
@@ -2727,7 +2753,7 @@
         dropAux();
         if (mode) {
           auxCanvas = canvas.cloneNode(false);
-          auxiliary = scope ? S.DepthRaster.create(auxCanvas) : softwareRenderer(auxCanvas, layers, overlay, options.rig);
+          auxiliary = scope ? S.DepthRaster.create(auxCanvas) : softwareRenderer(auxCanvas, fullLayers, overlay, options.rig);
           host.insertBefore(auxCanvas, canvas);
           auxMode = mode;
         }
@@ -2737,12 +2763,7 @@
       if (auxCanvas) auxCanvas.style.display = coarse ? 'none' : 'block';
       if (coarse && !preview) {
         small = canvas.cloneNode(false);
-        preview = softwareRenderer(
-          small,
-          overlay || options.studyLayers || options.partOnly ? layers : bodyLayers(anatomy(true).layers),
-          overlay,
-          options.rig,
-        );
+        preview = softwareRenderer(small, previewLayers, overlay, options.rig);
         host.appendChild(small);
       }
       active = coarse ? preview : auxiliary || engine;
@@ -2805,7 +2826,7 @@
         } else {
           if (snapshot.reference) {
             const other = { ...s, ...snapshot.reference };
-            breathe(other);
+            breathe(other, true);
             const left = other.camera ? frame(other.camera, w, h) : f;
             // With matched thermal cameras only the composited field
             // differs. One full-depth pass suffices for both palettes.
@@ -2885,7 +2906,7 @@
         columns: projection?.columns ?? 1,
         h,
         drawCalls,
-        triangleCount,
+        triangleCount: (layers || allLayers).reduce((n, layer) => n + layer.triangles, 0),
         contextLost: lost || Boolean(engine.contextLost?.()),
         shaderErrors: [...shaderErrors],
         parts: parts.length,

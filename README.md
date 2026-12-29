@@ -4,6 +4,8 @@
 
 **[전신에서 네 지표를 함께 보기](https://yj-yu.github.io/human-worldmodel/#world)** · 몸 옆의 그래프에서 시간을 움직이거나 표적을 눌러 관련 부위를 확대하세요. `초코파이 한 상자 먹고 한 시간 뒤에 소변, 배뇨 지표 보여줘`를 입력하면 콩팥이 배설한 포도당 누계와 검체에 든 양을 비교할 수 있습니다. [지표 9가지와 수지 계산](docs/92-body-signals.md) · [전신 재질과 그래픽 가속](docs/93-body-rendering.md)
 
+**[두 심장을 같은 시각에 비교](https://yj-yu.github.io/human-worldmodel/#world/beats)** · `10분 달리기, 호흡에 따라 심박수 5% 변화`를 입력하세요. [이 기기에서 다음 박동을 학습](https://yj-yu.github.io/human-worldmodel/#world/beats/train)하고 [새 참가자에서 이득이 재현되지 않은 결과와 한계](https://yj-yu.github.io/human-worldmodel/research/beat.html)를 살펴볼 수 있습니다. [사용법과 CSV 규격](docs/125-breath-and-beat.md)
+
 **[하루 속 한 호흡](https://yj-yu.github.io/human-worldmodel/#world/tidal)** · `10분 달리기, 들숨 첫 100mL 표시`를 입력하고 안정 시와 달릴 때를 비교하세요. [기도 안쪽](https://yj-yu.github.io/human-worldmodel/#world/tidal/inside)에서 금색 공기의 이동을 따라가고, 표시한 양이 한 번의 날숨에 얼마나 돌아왔는지 확인합니다. [사용법과 모형의 한계](docs/124-tidal.md)
 
 **[기도 안쪽에서 두 점을 찍고 날숨 재생](https://yj-yu.github.io/human-worldmodel/#world/expiration/inside)** · `기도 안쪽 오른쪽 하엽 120 mm 거리 지도`를 입력해 91개 경로를 탐색합니다. 가상 벽에 두 점을 고정하고 모형에서의 거리 변화를 [61시점 CSV로 비교](docs/123-airways.md)할 수 있습니다. 내부 표면과 조명은 합성입니다.

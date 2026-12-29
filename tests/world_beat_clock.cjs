@@ -146,6 +146,8 @@ for (const q of [
     list = C.events(q);
   assert.equal(rows.length, list.length);
   for (const [i, v] of rows.entries()) {
+    assert.equal(v.display_beat, i + 1);
+    assert.equal(v.cycle_id, list[i].id);
     within(v.shift_ms, 1000 * (v.varying_onset_s - v.fixed_onset_s), 0.000002);
     within(v.varying_interval_ms, 1000 * (v.varying_next_s - v.varying_onset_s), 0.000002);
     assert.equal(v.next_beyond_plot, Number(v.varying_next_s > q.seconds + 1e-9));

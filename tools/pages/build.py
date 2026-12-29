@@ -147,6 +147,14 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
         "hwm_pathway_mesh.js", "hwm_wrist_mesh.js", "hwm_thermal_mesh.js",
         "hwm_achilles_data.js", "hwm_achilles_speeds.js", "hwm_hand_data.js",
         "hwm_body.js", "hwm_body_finish.js", "hwm_thorax.js", "hwm_body_digestive.js",
+        # The motion kernels share the native heart, ventricle and arterial
+        # surfaces. Keep labels, controls and editable fits in the UI packs.
+        "hwm_cardiac_motion.js", "hwm_body_heart.js", "hwm_cardio_clock.js",
+        "hwm_lv.js", "hwm_lv_data.js", "hwm_lv_render.js",
+        "hwm_pulse_wave.js", "hwm_pulse_data.js", "hwm_pulse_width.js", "hwm_pulse_width_data.js",
+        "hwm_body_response.js", "hwm_body_ray.js", "hwm_body_sparks.js", "hwm_body_playback.js",
+        "hwm_urinary.js", "hwm_urinary_render.js", "hwm_body_tract.js",
+        "hwm_void_clock.js", "hwm_void_curve_data.js",
     }
     # Bundle stable microscopic geometry with the standalone islet array.
     # Keep these bytes out of the small code packs and the much larger

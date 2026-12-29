@@ -178,6 +178,11 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     for name in ("hand_data", "hand_mesh", "muscle_oxygen_data", "muscle_oxygen_mesh", "arch_mesh"):
         assert sources["hwm_" + name + ".js"] == "hwm_body_geometry.js"
     assert sources["hwm_urinary_data.js"] == "hwm_body_geometry.js"
+    for name in ("body_heart", "cardiac_motion", "lv_render", "pulse_wave", "body_tract"):
+        assert sources[f"hwm_{name}.js"] == "hwm_body_geometry.js"
+    for name in ("beat_lab", "beat_scene", "beat_fit_lab", "beat_markup", "beat_fit_view", "beat_review"):
+        assert sources[f"hwm_{name}.js"].startswith("hwm_pack_")
+    assert sources["hwm_beat_data.js"].startswith("hwm_tables_")
     for name in ("hwm_islet_data.js", "hwm_glomerulus_data.js", "hwm_sglt2_data.js"):
         assert sources[name] == "hwm_micro_geometry.js"
     for name in ("hwm_liver_mesh.js", "hwm_liver_detail.js", "hwm_glycogen_mesh.js",
@@ -5911,6 +5916,112 @@ def test_inside_airways_register_wall_pins_and_return_to_the_same_station(staged
     page.wait_for_selector("#w-expiration", state="detached")
     assert page.evaluate(stats + ".minute") == minute
     assert not requests
+
+
+def test_breath_linked_clocks_and_local_interval_training_offline(staged_page):
+    page, base, _, _ = staged_page
+    page.set_viewport_size({"width": 1340, "height": 900})
+    page.goto(base + "#world/beats", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden", timeout=65000)
+    root = page.locator("#w-beats")
+    train = root.locator("#btl-train")
+
+    def attr(k):
+        return root.get_attribute("data-" + k)
+
+    def ready():
+        page.wait_for_selector(
+            "#w-beats[data-tab=compare][data-backend][data-pending=false]", timeout=65000
+        )
+        assert attr("shader-errors") == "0"
+
+    def click(k):
+        root.locator(f'[data-btl="{k}"]').click()
+
+    def press(k):
+        train.locator(f'[data-btf="{k}"]').click()
+
+    def download(k, action=click):
+        with page.expect_download() as saved:
+            action(k)
+        return saved.value.path().read_bytes()
+
+    ready()
+    page.context.set_offline(True)
+    diag = "__HWM_STUDIO_API__.world.diagnostics()"
+    before = page.evaluate(diag + ".minute")
+    assert page.evaluate(diag + ".bodyFrames") == 0
+    assert int(attr("minute")) == before
+    assert attr("layer") == "four" and int(attr("traces")) == 8
+    click("flat")
+    ready()
+    assert attr("beat") == attr("base-beat")
+    assert attr("ml") == attr("base-ml") and float(attr("shift")) == 0
+    click("study")
+    assert page.locator('#btl-study a[href="./research/beat.html"]').is_visible()
+    assert root.locator(".btr-result strong").inner_text() == "+0.729 ms"
+    assert root.locator(".btr-axis").count() == 5
+    click("from-study-2")
+    ready()
+    assert float(attr("gain")) == pytest.approx(0.03881732)
+    assert abs(float(attr("ml")) - float(attr("base-ml"))) > 1
+    click("atA")
+    ready()
+    index = root.locator("#btl-number").inner_text()
+    assert float(attr("cursor")) == pytest.approx(float(attr("fixed")))
+    click("atB")
+    ready()
+    assert root.locator("#btl-number").inner_text() == index
+    assert float(attr("cursor")) == pytest.approx(float(attr("onset")))
+    beats = list(csv.DictReader(io.StringIO(download("events").decode())))
+    assert len(beats) == int(attr("events"))
+    match = beats[int(index.split()[0][1:]) - 1]
+    assert float(match["shift_ms"]) == pytest.approx(float(attr("shift")), abs=1e-7)
+    click("layer-wall")
+    ready()
+    assert attr("layer") == "wall" and len(attr("cavity").split(",")) == 2
+    report = download("png")
+    assert report.startswith(b"\x89PNG\r\n\x1a\n") and int.from_bytes(report[16:20], "big") == 1920
+
+    # A fixed reference cycle is stretched independently on the two sides.
+    click("train")
+    page.wait_for_selector("#btl-train[data-rows]")
+    delta = float(train.get_attribute("data-delta"))
+    assert train.get_attribute("data-mode") == "synthetic"
+    assert train.locator("[data-method]").count() == 5
+    press("worst")
+    layer = page.locator("#btf-ventricle")
+    assert layer.get_attribute("data-mode") == "wall"
+    pair = [layer.get_attribute("data-" + k) for k in ("observed", "prediction")]
+    assert all(pair) and pair[0] != pair[1]
+    page.select_option("#btf-layer", "four")
+    assert layer.get_attribute("data-mode") == "four"
+    assert [layer.get_attribute("data-" + k) for k in ("observed", "prediction")] == pair
+    example = download("example", press)
+    model = download("weights", press)
+    rows = list(csv.DictReader(io.StringIO(download("export", press).decode())))
+    assert len(rows) == int(train.get_attribute("data-rows")) >= 50
+
+    def error(k):
+        return sum(abs(float(v[k]) - float(v["observed_ms"])) for v in rows) / len(rows)
+
+    assert error("fresh_ms") - error("history_ms") == pytest.approx(delta, abs=1e-7)
+    press("local")
+    assert train.get_attribute("data-rows") is None
+    page.set_input_files("#btf-input", {"name": "example.csv", "mimeType": "text/csv", "buffer": example})
+    page.set_input_files("#btf-json", {"name": "fit.json", "mimeType": "application/json", "buffer": model})
+    press("frozen")
+    page.wait_for_selector('#btl-train[data-locked="true"]')
+    assert float(train.get_attribute("data-delta")) == pytest.approx(delta, abs=1e-7)
+    press("clear")
+    assert not page.input_value("#btf-json") and not page.input_value("#btf-input")
+    assert train.get_attribute("data-rows") is None and not layer.get_attribute("data-observed")
+    assert page.evaluate(diag + ".minute") == before
+    assert page.evaluate(diag + ".bodyFrames") == 0
+    page.keyboard.press("Escape")
+    page.wait_for_function(diag + ".bodyFrames > 0")
+    assert page.evaluate(diag + ".minute") == before
+    assert page.evaluate("location.hash") == "#world"
 
 
 def test_tidal_breath_keeps_phase_and_accounts_for_the_air_at_both_minutes(staged_page):

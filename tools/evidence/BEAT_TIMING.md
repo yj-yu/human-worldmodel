@@ -37,4 +37,14 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 /tmp/hwm-beat/bin/python tools/evidence/beat_study.py transfer /tmp/hwm-signals --fetch --check
 ```
 
+With the original downloads in place, the following command compares the JavaScript calculations against Python. The [comparison code](https://github.com/yj-yu/human-worldmodel/blob/47794e29/tools/evidence/beat_browser.py) verified the sample and target, 94,205 predictions (18,841 test rows across five methods) and block MAEs, including both repeated leads. Maximum absolute discrepancy was below 6 × 10⁻¹³ ms. This is a numerical check using the same recordings.
+
+```sh
+/tmp/hwm-beat/bin/python tools/evidence/beat_browser.py /tmp/hwm-signals
+python tools/evidence/beat_report.py
+python -m tools.evidence.beat_paper --check
+```
+
+[Read the study in Korean or English](https://yj-yu.github.io/human-worldmodel/research/beat.html) · [Inspect a simulated fit or a local file](https://yj-yu.github.io/human-worldmodel/#world/beats/train)
+
 The public data come from Iyengar et al., [Fantasia 1.0.0](https://physionet.org/content/fantasia/1.0.0/) and García-González and Argelagós-Palau, [CEBS 1.0.0](https://physionet.org/content/cebsdb/1.0.0/) on [PhysioNet](https://physionet.org/), under [ODC-By 1.0](https://opendatacommons.org/licenses/by/1-0/). See the release pages for original publications. Raw traces, fitted coefficients and individual errors remain outside this repository. Neither online beat detection nor a feedback controller has been tested.

@@ -892,6 +892,22 @@
         show(k, t('소장 융모와 흡수', 'Intestinal villi and uptake'), S.AbsorptionLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'w-absorption-dialog');
         studyViewer = S.AbsorptionLab.create(dialog, l, st, opts);
+      } else if (/^beats(?:-study|-train)?-lab$/.test(k)) {
+        show(k, t('호흡과 박동', 'Breath and beat'), S.BeatLab.markup(l), '', true);
+        dialog.classList.add('w-region-dialog', 'btl-dialog');
+        studyViewer = S.BeatLab.create(dialog.querySelector('#w-beats'), l, {
+          save, minute: st.minute, run: st.result.current, breath: st.breath, beat: st.beat,
+          tab: k === 'beats-lab' ? 'compare' : k.split('-')[1], gain: data?.gain,
+          software: a.stageInfo().backend === 'Canvas 2D',
+          clock: m => clock(st.start + m),
+          apply(at, phase, beat) {
+            close();
+            st.breath = phase;
+            st.beat = beat;
+            a.setTime(at);
+            $('surface').focus({ preventScroll: true });
+          },
+        });
       } else if (/^tidal(?:-inside|-tag)?-lab$/.test(k)) {
         const minute = active === 'lung-lab' ? studyViewer.minute() : st.minute;
         show(k, t('일상 호흡과 공기 추적', 'Air movement in one breath'), S.ExpirationLab.markup(l, true), '', true);

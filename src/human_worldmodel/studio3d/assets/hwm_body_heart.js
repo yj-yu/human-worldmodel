@@ -59,12 +59,14 @@
     const records = m.parts.filter((p) => selected(p, mode));
     const count = records.reduce((s, p) => s + p.n, 0);
     const vertices = new Float32Array(12 * count);
+    const bind = new Float32Array(3 * count);
     const indices = new Uint32Array(records.reduce((s, p) => s + 3 * p.m, 0));
     let first = 0,
       head = 0;
     for (const p of records) {
       const { indices: f, uvs: uv } = p.geometry;
       const [kind, rgb] = p.material;
+      bind.set(p.geometry.positions, first * 3);
       for (let i = 0; i < p.n; i++) {
         const j = 12 * (first + i),
           z = i * 4;
@@ -90,7 +92,7 @@
       for (let i = 0; i < f.length; i++) indices[head++] = f[i] + first;
       first += p.n;
     }
-    return { mode, records, vertices, indices, count, triangles: head / 3, pump: -1 };
+    return { mode, records, vertices, bind, indices, count, triangles: head / 3, pump: -1 };
   }
   // Accumulate area-weighted normals after deformation. Shared vertex
   // indexing preserves the valve edges and fine trabeculae.
@@ -232,17 +234,113 @@
     }
     return { vertices, count, indices, areas, markers };
   }
-  let batch, last;
-  function scene(mode, pump, depth = 0) {
+  // The two columns are prepared before either is drawn. Keep their
+  // deformable positions and normals independent. Identical topology
+  // can share an index buffer, even across subsequent animation frames.
+  const frames = [null, null];
+  function scene(mode, pump, depth = 0, reference = false) {
+    const slot = reference ? 1 : 0;
+    const last = frames[slot];
     if (!Number.isFinite(pump) || pump < 0 || pump > 1) throw RangeError('Cardiac contraction');
     if (last && last.mode === mode && last.pump === pump && last.depth === depth) return last;
     const clip = plane(mode, depth);
     const m = S.CardiacMotion.model();
-    if (batch?.mode !== mode) batch = layout(mode);
+    let batch = last?.layer;
+    if (batch?.mode !== mode) {
+      const peer = frames[1 - slot]?.layer;
+      batch = peer?.mode === mode ? { ...peer, vertices: peer.vertices.slice() } : layout(mode);
+    }
     if (batch.pump !== pump) deform(batch, pump, m);
     const cap = planes[mode] ? cut(batch, m, clip) : null;
-    last = { mode, pump, depth, clip, layer: batch, cap, read: m.read(pump) };
-    return last;
+    frames[slot] = { mode, pump, depth, clip, layer: batch, cap, read: m.read(pump) };
+    return frames[slot];
+  }
+  // Appearance only. Never modify depth, part ID or the underlying
+  // surfaces. Match cut tissue in atlas coordinates and attach the
+  // finer patterns on the inner and outer walls to their material points.
+  function finish(buffer, layer, hits, f) {
+    const { depth, ids, rgba } = buffer;
+    const { indices, vertices: v, bind } = layer;
+    const { width: w, height: h, m, scale } = f;
+    const { grain, noise, shadows } = S.BodyFinish;
+    grain();
+    const shadow = shadows(f);
+    const fine = Math.max(0, Math.min(1, (scale - 480) / 1220));
+    const detail = Math.max(0, Math.min(1, (scale - 1400) / 1950));
+    for (let y = 0, i = 0; y < h; y++) {
+      const up = (h * 0.5 - y - 0.5) / scale - f.y;
+      for (let x = 0; x < w; x++, i++) {
+        if (!ids[i]) continue;
+        const j = 4 * i,
+          z = depth[i];
+        let r = rgba[j],
+          g = rgba[j + 1],
+          b = rgba[j + 2];
+        const onPlane = rgba[j + 3] > 253;
+        const shade = shadow(buffer, i, x, y);
+        if (onPlane) {
+          // One continuous face across every strip in the section cap.
+          // The pigmentation cues are illustrative, not tissue labels.
+          const u = (x + 0.5 - w * 0.5) / scale - f.x;
+          const X = m[0] * u + m[1] * up + m[2] * z;
+          const Y = m[4] * up + m[5] * z - 0.443;
+          const Z = m[6] * u + m[7] * up + m[8] * z;
+          const a = 0.74 * X + 0.67 * Z,
+            d = 0.5 * X - 0.63 * Y - 0.55 * Z;
+          const clouds = noise(X * 114, Y * 114, Z * 114);
+          const strands = noise(a * 631 + 1.1 * clouds, d * 104, Y * 437);
+          const pores = noise(X * 1460, Y * 1230, Z * 1420);
+          const lines = Math.sin(1670 * (a - 0.17 * d) + clouds * 6 + strands * 2);
+          const texture = 0.21 * clouds + fine * (0.34 * strands + 0.042 * lines) + detail * 0.29 * pores;
+          const band = Math.max(0, strands + 0.18 * pores - 0.13) * fine;
+          const light = 0.9 + texture;
+          if (rgba[j + 3] === 255) {
+            r = (r * 0.59 + 61) * light + 55 * band;
+            g = (g * 0.58 + 12) * light + 74 * band;
+            b = (b * 0.61 + 13) * light + 60 * band;
+          } else {
+            r *= light;
+            g *= light;
+            b *= light;
+          }
+        } else {
+          const face = hits[2 * i],
+            uv = hits[2 * i + 1];
+          const a = indices[face],
+            c = indices[face + 1],
+            d = indices[face + 2];
+          const U = (uv & 65535) / 65535,
+            V = (uv >>> 16) / 65535,
+            W = 1 - U - V;
+          const X = W * bind[a * 3] + U * bind[c * 3] + V * bind[d * 3];
+          const Y = W * bind[a * 3 + 1] + U * bind[c * 3 + 1] + V * bind[d * 3 + 1];
+          const Z = W * bind[a * 3 + 2] + U * bind[c * 3 + 2] + V * bind[d * 3 + 2];
+          const kind = v[a * 12 + 10] >> 12;
+          const coarse = noise(X * 209, Y * 209, Z * 209);
+          const micro = noise(X * 836, Y * 836, Z * 836);
+          let texture = coarse * 0.17 + micro * 0.24 * fine;
+          let sheen = 0;
+          if (kind === 21) {
+            const bundle = W * v[a * 12 + 8] + U * v[c * 12 + 8] + V * v[d * 12 + 8] + coarse * 3.7 + micro;
+            const grain = Math.sin(bundle) * 0.057 + Math.cos(bundle * 1.97) * 0.031;
+            const relief = noise((X + 0.45 * Z) * 603, Y * 215, (Z - 0.31 * X) * 548);
+            texture += grain * detail + 0.19 * relief * fine;
+            sheen = Math.max(0, relief + 0.26 * micro - 0.22) * fine * 73;
+          } else if (kind === 22) {
+            texture += 0.14 * noise(1350 * X, 270 * Y, 745 * Z) * fine;
+            sheen = 34 * Math.max(0, micro);
+          }
+          r = r * (0.98 + texture) + sheen;
+          g = g * (0.94 + texture) + sheen;
+          b = b * (0.96 + texture) + sheen;
+        }
+        // Occlusion is computed from the final geometry, including the
+        // leaflet tips and trabeculae, with two physical sampling radii.
+        rgba[j] = r * (1 - 0.6 * shade);
+        rgba[j + 1] = g * (1 - 0.76 * shade);
+        rgba[j + 2] = b * (1 - 0.78 * shade);
+      }
+    }
   }
   // Fibre phase and leaflet coordinates are defined in the undeformed
   // atlas so the fine features stay attached as the ventricle twists.
@@ -270,9 +368,11 @@
    }else if(kind==23.){
      float ring=sin(1754.*(local.x+.41*local.y-.21*local.z)+textureValue*8.);
      float thread=rough(local*vec3(943.,318.,753.));
-     color=mix(base,vec3(1.,.59,.406),.47*fibre.x);
-     grain+=(.19*(thread-.5)+.057*ring)*fine;
-     relief=.000108*(thread-.5)*fine+.000044*ring*closeUp;
+     float pores=rough(local*vec3(1460.,1230.,1420.))-.5;
+     float fleck=smoothstep(.67,.96,thread+.18*pores)*fine;
+     color=mix(base,vec3(.87,.435,.358),.75*fibre.x)+fleck*vec3(.067,.096,.088);
+     grain+=(.31*(thread-.5)+.048*ring)*fine+.235*pores*closeUp;
+     relief=.000135*(thread-.5)*fine+.000046*(ring+pores)*closeUp;
      spec=.12;power=32.;scatter=.19;
    }else if(kind==24.||kind==25.){
      color=mix(color,color*vec3(1.23,1.25,1.17),.5+.42*textureValue);
@@ -281,5 +381,5 @@
      glint=.095*pow(shine,9.);
    }`;
   const levels = Object.freeze([0, 0, 0, 0, 0, 0, 1, 0]);
-  S.BodyHeart = Object.freeze({ material, modes: Object.freeze(modes), plane, scene, levels, cm2 });
+  S.BodyHeart = Object.freeze({ material, finish, modes: Object.freeze(modes), plane, scene, levels, cm2 });
 })(globalThis.HWMStudio);

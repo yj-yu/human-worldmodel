@@ -12,7 +12,7 @@
       fields +
         (series
           ? ',time_s,breaths,phase,lung_change_ml,lung_flow_ml_per_s,fixed_cycles,varying_cycles,varying_bpm,fixed_lv_ml,varying_lv_ml,delta_lv_ml'
-          : ',cycle_id,fixed_onset_s,varying_onset_s,shift_ms,fixed_interval_ms,varying_interval_ms,varying_next_s,next_beyond_plot'),
+          : ',cycle_id,fixed_onset_s,varying_onset_s,shift_ms,fixed_interval_ms,varying_interval_ms,varying_next_s,next_beyond_plot,display_beat'),
     ];
     const put = (row) =>
       lines.push([...base, ...row].map((x) => (Number.isInteger(x) ? x : x.toFixed(9))).join(','));
@@ -37,7 +37,7 @@
       }
     } else {
       const dt = q.breath.seconds;
-      for (const e of C.events(q))
+      for (const [i, e] of C.events(q).entries())
         put([
           e.id,
           e.fixed * dt,
@@ -47,6 +47,7 @@
           e.coupledMs,
           e.until * dt,
           Number(e.until > q.horizon),
+          i + 1,
         ]);
     }
     return lines.join('\r\n') + '\r\n';

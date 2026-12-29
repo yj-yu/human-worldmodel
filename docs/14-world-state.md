@@ -4,6 +4,10 @@ The studio computes paired trajectories for simulated adults. Both runs share th
 
 This model explores hypotheses. It has no clinical or individual predictive validation. Do not use it for diagnosis, triage, treatment, food or medication dosing, exercise clearance or decisions about a real person's safety. It does not simulate medications, illness, pregnancy, children or specific chronic disorders. A simulated high or low value is not a laboratory result.
 
+## One heartbeat at a time
+
+[Breath and beat](125-breath-and-beat.md) compares two clocks on the same simulated minute. Try `Walk 10 minutes, vary heart rate by 3% with each breath`. The day keeps its original mean rate. The user sets an illustrative modulation. A separate local model can fit annotated intervals and respiration on the device. [The external test](../tools/evidence/BEAT_TIMING.md) failed its transfer criterion, so it has no control over the default clock.
+
 ## Branch at the playhead
 
 Choose **Branch here** (`Y`) or start a prompt with “from now” or “지금부터”. Time offsets run from the selected minute. A draft may add events, end specific current exposures or exercise, or replace the remaining plan while preserving meals and drinks already in progress. For example, try “From now stop walking and drink 250 mL of water” during a walk. Check the times, interpreted amounts and optional model suggestions before applying.

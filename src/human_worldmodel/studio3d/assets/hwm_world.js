@@ -476,6 +476,7 @@
       ${['glucose', 'insulin'].includes(k) ? btn('humet-lab', t('대사 학습 (Shift+I)', 'Metabolic lab (Shift+I)'), icon('ai', 16) + '<span>' + t('대사 학습', 'Metabolic lab') + '</span><b>HuMet</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${k === 'glucose' ? btn('meal-walk', t('식후 걷기 실험에서 혈당 차이와 오차 보기', 'Compare walking trials and errors'), icon('meal', 16) + '<span>' + t('식후 걷기', 'After breakfast') + '</span><b>' + t('6가지 식사', '6 comparisons') + '</b>' + icon('right', 14), 'w-lv-open w-meal-link') : ''}
       ${['breaths', 'ventilation', 'tidal', 'oxygen', 'stepRate', 'steps'].includes(k) ? btn('rhythm-lab', t('걸음과 호흡 (Shift+B)', 'Walking and breathing (Shift+B)'), icon('walk', 16) + '<span>' + t('걸음과 호흡', 'Walk & breathe') + '</span><b>Shift+B</b>' + icon('more', 14), 'w-lv-open w-lung-open') : ''}
+      ${['hr', 'flow', 'stroke', 'ventilation', 'breaths', 'tidal', 'o2Pulse'].includes(k) ? btn('beats-lab', t('호흡에 따른 심박 간격 비교', 'Compare beat intervals across breaths'), icon('pulse', 16) + '<span>' + t('호흡과 박동', 'Breath & beat') + '</span><b>' + t('3D 비교', '3D pair') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['breaths', 'ventilation', 'tidal', 'oxygen'].includes(k) ? btn('tidal-lab', t('이번 호흡에 들어온 공기 추적','Trace the intake in this breath'), icon('lungs', 16) + '<span>' + t('일상 호흡', 'Tidal breath') + '</span><b>' + t('공기 추적', 'Track air') + '</b>' + icon('more', 14), 'w-lv-open w-lung-open') : ''}
       ${['breaths', 'ventilation', 'tidal', 'oxygen'].includes(k) ? btn('lung-lab', t('폐의 호흡 운동을 3D로 보기 (B)', '3D lung movement (B)'), icon('lungs', 16) + '<span>' + t('폐와 호흡', 'Lung movement') + '</span><b>' + t('3D 확대', '3D view') + '</b>' + icon('more', 14), 'w-lv-open w-lung-open') : ''}
       ${['hr', 'stroke', 'flow', 'o2Pulse'].includes(k) ? btn('lv-lab', t('좌심실의 박동을 3D로 보기 (H)', '3D ventricular beat (H)'), icon('pulse', 16) + '<span>' + t('좌심실 박동', 'Ventricular beat') + '</span><b>' + t('3D 단면', '3D section') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
@@ -1038,6 +1039,9 @@
     ['state', ['hv-open','hv-vessels'], '간혈류|간혈관|간소엽혈관|간의혈관|문맥가지|간소엽문맥|hepatic vessels|portal triad|portal branch|liver blood flow'],
     ['state', ['hv-open','hv-sinusoid'], '간굴모세혈관|굴모세혈관|간굴혈관|간미세혈관|간유동혈|sinusoid|liver sinusoid|hepatic sinusoid'],
     ['state', ['hv-open','hv-cell'], '간세포|간세포단면|간세포내부|hepatocyte|liver cell|inside the liver cell'],
+    ['state', ['beats-lab'], '호흡과박동|호흡과박동비교|호흡과심박|호흡과심박비교|심박과호흡|숨과심박|박동간격|심박간격|심장과호흡|호흡성심박변이|breath and beat|compare breath and beat|breathing and heartbeat|heart rate and breathing|beat intervals|respiratory heart rate variability'],
+    ['state', ['beats-train-lab'], '다음박동예측|다음심박예측|심박간격학습|박동예측학습|train beat model|predict next beat|predict the next beat|fit beat model'],
+    ['state', ['beats-study-lab'], '다음박동검증|심박예측결과|호흡과박동연구|beat study|beat validation|breath and beat study'],
     ['state', ['tidal-lab'], '일상호흡|호흡추적|한호흡추적|들숨날숨|공기추적|공기이동|들숨과날숨|tidal breathing|tidal breath|daily breathing|follow air|breath tracking'],
     ['state', ['tidal-inside-lab'], '기도호흡|기도안쪽호흡|기도안쪽에서호흡|기관지호흡|일상호흡안쪽|기도안쪽공기추적|기도안에서공기추적|숨길안쪽|breathing inside airways|inside tidal breath|daily airway|inside tidal breathing'],
     ['state', ['tidal-tag-lab'], '공기표식|들숨표식|들숨추적|들어온공기|air tag|tagged air|tag air|inspired air'],
@@ -1167,6 +1171,9 @@
   }
   function bodyRequest(input) {
     if (typeof input !== 'string' || input.length > (S.ScenarioPrompt?.MAX_LENGTH ?? 480)) return null;
+    const timing = S.BeatInput?.request(input);
+    if (timing && !timing.invalid)
+      return { text: timing.text, view: bodyNames.get('호흡과박동'), detail: { gain: timing.gain } };
     const breath = S.TidalInput?.request(input);
     if (breath && !breath.invalid)
       return {
@@ -1230,7 +1237,7 @@
       const name = compare ? '아킬레스건힘비교' : climates ? '두환경비교' : recovery ? '회복비교' : (ko?.[1] ?? en?.[1]);
       const short = clean.replace(/ /g, '').replace(/비교해(?:줘|주세요)$/u, '비교');
       const direct = bodyNames.get(short) ?? bodyNames.get(clean);
-      const bare = ['tidal-lab', 'tidal-inside-lab', 'tidal-tag-lab', 'expiration-lab', 'expiration-inside-lab', 'expiration-edit-lab', 'expiration-train-lab', 'expiration-study-lab',
+      const bare = ['beats-lab', 'beats-study-lab', 'beats-train-lab', 'tidal-lab', 'tidal-inside-lab', 'tidal-tag-lab', 'expiration-lab', 'expiration-inside-lab', 'expiration-edit-lab', 'expiration-train-lab', 'expiration-study-lab',
         'projection-lab', 'projection-head-lab', 'projection-chest-lab', 'projection-abdomen-lab', 'projection-pelvis-lab', 'projection-hand-lab', 'projection-knees-lab', 'projection-feet-lab',
         'brain-sequence-lab', 'brain-sequence-edit-lab', 'brain-sequence-study-lab',
         'brain-time-lab', 'brain-time-study-lab', 'brain-time-edit-lab',
@@ -2000,10 +2007,13 @@
         if (updateTimer) compute(false, true);
         return command(st.sequence ? 'sequence-restart' : 'sequence');
       }
+      const timing = useDemo ? null : S.BeatInput?.request(text);
+      if (timing?.invalid)
+        return message(t('호흡에 따른 심박 변동 폭은 0~20% 사이에서 소수점 두 자리까지 입력하세요.', 'Use 0–20% for breath-linked variation, with up to two decimals.'));
       const breath = useDemo ? null : S.TidalInput?.request(text);
       if (breath?.invalid)
         return message(t('들숨 표식은 1~5000 mL 또는 1~100% 범위의 정수로 지정하세요.', 'Use whole mL from 1 to 5000, or whole percentages from 1 to 100.'));
-      if (!useDemo && !breath && S.ExpirationInput?.recognizes(text) && !/일상\s*호흡|기도\s*안(?:쪽)?(?:에서)?\s*(?:호흡|공기\s*추적)|tidal\s*breath/i.test(text)) {
+      if (!useDemo && !timing && !breath && S.ExpirationInput?.recognizes(text) && !/일상\s*호흡|기도\s*안(?:쪽)?(?:에서)?\s*(?:호흡|공기\s*추적)|tidal\s*breath/i.test(text)) {
         if (updateTimer) compute(false, true);
         message('');
         return panels.open('expiration-lab', { text: text.trim() });
@@ -2925,6 +2935,7 @@
       if (k === 'region-achilles' || k === 'detail-achilles') return command('achilles-open');
       if (k === 'detail-heart') return command('heart-four');
       if (k === 'detail-depth') return command('dp-open');
+      if (k === 'beats-lab' && detail?.gain != null) return panels.open(k, detail);
       if ((k === 'tidal-inside-lab' || k === 'tidal-tag-lab') && detail?.tag)
         return panels.open(k, detail);
       if (k === 'tidal-inside-lab' && node?.id === 'wdp-airway') {
@@ -3477,7 +3488,7 @@
         command('play');
       }
     }
-    function mount() {
+    function mount(deferScene = false) {
       const thermal = stage?.thermalState();
       const live = stage?.liveState();
       const recovery = stage?.recoveryState();
@@ -3574,6 +3585,8 @@
         moleculeFrames: panels.moleculeFrames,
         brainFrames: panels.brainFrames,
         covered:
+          deferScene ||
+          ['#world/beats', '#world/beats/train', '#world/beats/study'].includes(location.hash) ||
           !!S.HanRoute.readLink(location.hash) ||
           [
             '#world/plasma',
@@ -3778,6 +3791,9 @@
       ['#world/pathway', ['pathway-lab']],
       ['#world/absorption', ['absorption-lab']],
       ['#world/liquid-order', ['liquid-lab']],
+      ['#world/beats', ['beats-lab']],
+      ['#world/beats/train', ['beats-train-lab']],
+      ['#world/beats/study', ['beats-study-lab']],
       ['#world/tidal', ['tidal-lab']],
       ['#world/tidal/inside', ['tidal-inside-lab']],
       ['#world/tidal/tag', ['tidal-tag-lab']],
@@ -3911,14 +3927,19 @@
         !!destination ||
         location.hash === '#world' ||
         (!location.hash && config.defaultView);
+      // A direct body link applies one or more commands synchronously.
+      // Build the controls and run first, then paint only the requested view.
+      let deferScene = false;
       if (need !== st.active) {
         st.active = need;
         host.hidden = !need;
         shell.toggleAttribute('data-world', need);
         config.setActive(need);
         if (need) {
-          if (!stage || st.l.ko !== (document.documentElement.lang === 'ko')) mount();
-          else {
+          if (!stage || st.l.ko !== (document.documentElement.lang === 'ko')) {
+            deferScene = !!system || layers;
+            mount(deferScene);
+          } else {
             layout();
             stage.sync();
             values();
@@ -4053,6 +4074,7 @@
       ) {
         command('preset-state');
       }
+      if (deferScene) stage.reveal();
     }
     const entry = document.getElementById('open-world');
     if (entry)

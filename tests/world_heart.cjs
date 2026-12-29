@@ -170,6 +170,23 @@ assert.throws(() => H.scene('unknown', 0.5), RangeError);
 assert.throws(() => H.scene('four', 0.5, 25), RangeError);
 assert.throws(() => H.scene('short', -1), RangeError);
 assert.throws(() => H.scene('casts', NaN), RangeError);
+// Preparing a second phase must never overwrite the first panel.
+const bytes = (v) => Buffer.from(v.buffer, v.byteOffset, v.byteLength);
+for (const mode of ['four', 'short', 'surface', 'casts', 'valves']) {
+  const main = H.scene(mode, 0.1);
+  const before = main.layer.vertices.slice();
+  const reference = H.scene(mode, 0.96, 0, true);
+  assert.equal(reference.layer.indices, main.layer.indices);
+  assert.notEqual(reference.layer.vertices.buffer, main.layer.vertices.buffer);
+  assert.equal(main.layer.pump, 0.1);
+  assert.ok(bytes(main.layer.vertices).equals(bytes(before)));
+  assert.equal(H.scene(mode, 0.1), main);
+  assert.ok(!bytes(reference.layer.vertices).equals(bytes(main.layer.vertices)));
+  const second = reference.layer.vertices.slice();
+  H.scene(mode, 0.4);
+  assert.ok(bytes(reference.layer.vertices).equals(bytes(second)));
+  assert.equal(H.scene(mode, 0.96, 0, true), reference);
+}
 const view = S.HeartView;
 const breath = { hr: 92, rate: 21, phase: 0.93 };
 const forward = view.seek(breath, 0.1, 0.6);
