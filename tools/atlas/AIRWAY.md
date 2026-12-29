@@ -39,7 +39,32 @@ The following published abstracts informed the choice and the limits of the illu
 - [Tawhai et al., 2004](https://doi.org/10.1152/japplphysiol.00520.2004) extend observed conducting-airway geometry with a volume-filling method.
 - [Abadi et al., 2018](https://doi.org/10.1109/tmi.2017.2769640) address airways and arterial and venous structures together. Their results do not establish vascular clearance for this overlay.
 
-## Regeneration
+## Looking inside the reference branches
+
+The interior viewer turns the **outside** of two closed atlas parts into a navigable cavity. Both surfaces, the centerlines and the [added connector](airway_joint.json) are derivatives of BodyParts3D 3.0, © The Database Center for Life Science, CC BY 4.0. Atlas caps remain at the ends of the illustrated branches. The pink finish, small surface markings, specular reflections and illumination are procedural. They convey depth and have no diagnostic interpretation. NHANES supplies no patient mesh, endoscopic imagery, flow field or local tissue properties.
+
+### Geometry and movement
+
+- The [connector builder](airway_passage.py) removes small disconnected specks and inserts two convex bridges at the overlapping caps of the trachea and main bronchi. The meshes otherwise meet at narrow slits and pinholes. Only changed triangles and new coordinates are packaged. The junction view identifies replacement faces in cyan and fades across the adjacent faces. The outside view retains the originals.
+- The rebuild checks one connected component, positive triangle areas, opposite half-edges and Euler characteristic two after serialization. There are 53,096 triangles at the base resolution and 208,034 at the subdivided resolution. The audit also checks every reference segment for intersections and 20,100 positions for containment on each mesh. These are geometric tests in the reference frame. They do not establish clinical patency or absence of self-intersections.
+- Each centerline segment is covered by ten equal balls centered on consecutive subinterval midpoints. Distance to a triangle is 1-Lipschitz. Subtracting the cover radius from the smallest point-to-triangle distance at a midpoint gives a lower bound for that interval. The search starts at a truncated nearest-vertex distance and excludes triangles by their bounding spheres. The minimum bound across the 2,009 segments was 0.590 and 0.601 mm respectively. These are computational margins in the proxy.
+- Take the smaller bound on every incident edge in both meshes, truncate at 6.375 mm and round down to a multiple of 0.025 mm. This gives one safe reference radius for each of 2,010 points. The interior tracer centers use at most 72% of those radii. Both endpoints of every interpolated offset obey the same edge bound. The marker positions use the 91-tip route clock above. Their apparent sizes and the trail length are illustrative. Depth testing hides marks behind walls.
+- The eye follows straight segments. The viewing frame uses parallel transport along smoothed tangents, which avoids changing the eye position when looking around a bend. Route distance is arc length on the **rest** polyline. The 10,160 added fine segments have no corresponding triangle wall and cannot carry an interior camera.
+- The optical frame follows the same free deformation as the exterior. Distance bands use the Euclidean distance from the current eye along each ray. The interval is 5 mm on the moving model. An anchored surface point reuses its barycentric motion across the breath, including at the vertical anchor plane. The straight span of two points can cross air or tissue. None of these distances estimates a person's airway caliber, tissue thickness or pathology.
+
+### Reproducing the checks
+
+Use the environment for the route generator below with `manifold3d==3.2.1` added to rebuild the connector. The application requires no Python geometry packages. The standalone renderer check uses Playwright and Chromium with SwiftShader.
+
+```sh
+python -m tools.atlas.airway_passage --check
+python -m pytest -q tests/test_airway_interior.py
+python -m tools.atlas.airway_compare
+```
+
+The [JavaScript test](../../tests/airway_interior.cjs) independently decodes both surfaces, checks camera and tracer geometry and compares the CPU depth buffer with rays intersecting individual triangles. The [browser comparison](airway_compare.py) exercises three materials, both resolutions, camera turns, expiration and the tracer overlay. It reports the per-channel mean absolute difference in 8-bit units and counts pixels with any difference above 16. Silhouettes and narrow seams can differ at rasterization boundaries. Its fail thresholds are engineering checks. The optional `--output DIRECTORY` writes 16 WebGL2 views.
+
+## Regenerating the route and distal layers
 
 Python 3.12, NumPy, SciPy and Node are sufficient. The builder does not download any clinical material. Use the same SciPy release when reproducing shortest-path ties. The checked asset used SciPy 1.18.1. Runtime drawing uses JavaScript. The [offline predictor](../evidence/expiration_predict.py) requires only the Python standard library.
 

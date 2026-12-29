@@ -1,0 +1,29 @@
+{
+  "source": "BodyParts3D 3.0, © The Database Center for Life Science, CC BY 4.0",
+  "base": {
+    "vertices": 26550,
+    "triangles": 53096,
+    "degenerate": 0,
+    "interior": 20100,
+    "crossings": 0,
+    "minClearanceMM": 0.59,
+    "bridgeMM3": 77.9501,
+    "addedVertices": 821,
+    "replacedTriangles": 527
+  },
+  "batch": {
+    "vertices": 104019,
+    "triangles": 208034,
+    "degenerate": 0,
+    "interior": 20100,
+    "crossings": 0,
+    "minClearanceMM": 0.601,
+    "bridgeMM3": 75.9564,
+    "addedVertices": 1219,
+    "replacedTriangles": 1926
+  },
+  "offsetRadiiMM": [
+    0.575,
+    6.375
+  ]
+}
