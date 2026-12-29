@@ -222,3 +222,39 @@ def test_bad_manifest_prevents_loading_waveforms(tmp_path):
 
     with pytest.raises(ValueError, match="PhysioNet"):
         fetch_file(bad, "SHA256SUMS.txt", study.beat_source.MANIFESTS["fantasia"], False)
+
+
+def test_transfer_summary_preserves_all_checks_and_negative_result():
+    import hashlib
+    import json
+
+    raw = study.TRANSFER.read_bytes()
+    assert (
+        hashlib.sha256(raw).hexdigest()
+        == "46883d39f8b2b7fb74942ddc66f4ad77d6ca97106a6672758c5dc91eb19c9956"
+    )
+    transfer = json.loads(raw)
+    assert transfer["plan"] == study.PLAN
+    assert transfer["manifest"] == study.beat_source.MANIFESTS["cebsdb"]
+    assert transfer["settings"] == json.loads(study.DEVELOPMENT.read_text())["settings"]
+    assert transfer["primary_lead"] == "I"
+    assert transfer["criteria"] == study.gates(transfer["basal"]["all"])
+    assert {key for key, passed in transfer["criteria"].items() if not passed} == {
+        "at_least_one_ms",
+        "upper_below_zero",
+        "win_at_least_twelve",
+    }
+    assert not transfer["encouraging"]
+    for report in (transfer, transfer["lead_ii"]):
+        for key, count in (("basal", 3305), ("later", 3230)):
+            entry = report[key]
+            assert entry["coverage"]["status"] == {"eligible": 20}
+            assert entry["coverage"]["test"]["complete"] == count
+            block = entry["all"]
+            assert block == entry["restricted"]
+            assert block["people"] == 20 and block["rows"] == count
+            assert block["comparator"] == "history"
+            d = block["difference_ms"]
+            assert d["win"] + d["loss"] + d["tie"] == 20
+            assert d["ci95"][0] < 0 < d["mean"] < d["ci95"][1]
+            assert d["mean"] == pytest.approx(block["mae_ms"]["fresh"] - block["mae_ms"]["history"])

@@ -1,0 +1,299 @@
+{
+  "plan": "d0dc67419339794dc22df534f7a0f45fd5febc21",
+  "manifest": "75db8c9b809ef307aabeff2c0d1b780e1bb80d4df1044272ba0f980ed06f205e",
+  "settings": {
+    "history": {
+      "k": 8,
+      "penalty": 0.1
+    },
+    "augmented": {
+      "k": 4,
+      "penalty": 0.1
+    },
+    "comparator": "history"
+  },
+  "primary_lead": "I",
+  "basal": {
+    "coverage": {
+      "people": 20,
+      "status": {
+        "eligible": 20
+      },
+      "calibration": {
+        "triggers": 2348,
+        "available": 2328,
+        "complete": 2328
+      },
+      "test": {
+        "triggers": 3305,
+        "available": 3305,
+        "complete": 3305
+      }
+    },
+    "all": {
+      "people": 20,
+      "rows": 3305,
+      "min_rows": 133,
+      "max_rows": 234,
+      "mae_ms": {
+        "persistence": 30.88494392,
+        "history": 23.90931579,
+        "fresh": 24.63864141,
+        "matched": 24.23870202,
+        "delayed": 24.67426538
+      },
+      "comparator": "history",
+      "difference_ms": {
+        "mean": 0.72932563,
+        "median": 0.57173598,
+        "ci95": [
+          -0.16420469,
+          1.59400697
+        ],
+        "win": 4,
+        "tie": 0,
+        "loss": 16
+      }
+    },
+    "restricted": {
+      "people": 20,
+      "rows": 3305,
+      "min_rows": 133,
+      "max_rows": 234,
+      "mae_ms": {
+        "persistence": 30.88494392,
+        "history": 23.90931579,
+        "fresh": 24.63864141,
+        "matched": 24.23870202,
+        "delayed": 24.67426538
+      },
+      "comparator": "history",
+      "difference_ms": {
+        "mean": 0.72932563,
+        "median": 0.57173598,
+        "ci95": [
+          -0.16420469,
+          1.59400697
+        ],
+        "win": 4,
+        "tie": 0,
+        "loss": 16
+      }
+    }
+  },
+  "later": {
+    "coverage": {
+      "people": 20,
+      "status": {
+        "eligible": 20
+      },
+      "calibration": {
+        "triggers": 2348,
+        "available": 2328,
+        "complete": 2328
+      },
+      "test": {
+        "triggers": 3230,
+        "available": 3230,
+        "complete": 3230
+      }
+    },
+    "all": {
+      "people": 20,
+      "rows": 3230,
+      "min_rows": 128,
+      "max_rows": 227,
+      "mae_ms": {
+        "persistence": 35.16480681,
+        "history": 29.97265837,
+        "fresh": 31.09768543,
+        "matched": 29.56082207,
+        "delayed": 30.45316573
+      },
+      "comparator": "history",
+      "difference_ms": {
+        "mean": 1.12502706,
+        "median": 0.74384327,
+        "ci95": [
+          -0.26117259,
+          2.92399319
+        ],
+        "win": 8,
+        "tie": 0,
+        "loss": 12
+      }
+    },
+    "restricted": {
+      "people": 20,
+      "rows": 3230,
+      "min_rows": 128,
+      "max_rows": 227,
+      "mae_ms": {
+        "persistence": 35.16480681,
+        "history": 29.97265837,
+        "fresh": 31.09768543,
+        "matched": 29.56082207,
+        "delayed": 30.45316573
+      },
+      "comparator": "history",
+      "difference_ms": {
+        "mean": 1.12502706,
+        "median": 0.74384327,
+        "ci95": [
+          -0.26117259,
+          2.92399319
+        ],
+        "win": 8,
+        "tie": 0,
+        "loss": 12
+      }
+    }
+  },
+  "lead_ii": {
+    "basal": {
+      "coverage": {
+        "people": 20,
+        "status": {
+          "eligible": 20
+        },
+        "calibration": {
+          "triggers": 2348,
+          "available": 2328,
+          "complete": 2328
+        },
+        "test": {
+          "triggers": 3305,
+          "available": 3305,
+          "complete": 3305
+        }
+      },
+      "all": {
+        "people": 20,
+        "rows": 3305,
+        "min_rows": 133,
+        "max_rows": 234,
+        "mae_ms": {
+          "persistence": 30.8860689,
+          "history": 23.90459795,
+          "fresh": 24.62463355,
+          "matched": 24.23383403,
+          "delayed": 24.67620501
+        },
+        "comparator": "history",
+        "difference_ms": {
+          "mean": 0.7200356,
+          "median": 0.60992562,
+          "ci95": [
+            -0.1751436,
+            1.58620455
+          ],
+          "win": 5,
+          "tie": 0,
+          "loss": 15
+        }
+      },
+      "restricted": {
+        "people": 20,
+        "rows": 3305,
+        "min_rows": 133,
+        "max_rows": 234,
+        "mae_ms": {
+          "persistence": 30.8860689,
+          "history": 23.90459795,
+          "fresh": 24.62463355,
+          "matched": 24.23383403,
+          "delayed": 24.67620501
+        },
+        "comparator": "history",
+        "difference_ms": {
+          "mean": 0.7200356,
+          "median": 0.60992562,
+          "ci95": [
+            -0.1751436,
+            1.58620455
+          ],
+          "win": 5,
+          "tie": 0,
+          "loss": 15
+        }
+      }
+    },
+    "later": {
+      "coverage": {
+        "people": 20,
+        "status": {
+          "eligible": 20
+        },
+        "calibration": {
+          "triggers": 2348,
+          "available": 2328,
+          "complete": 2328
+        },
+        "test": {
+          "triggers": 3230,
+          "available": 3230,
+          "complete": 3230
+        }
+      },
+      "all": {
+        "people": 20,
+        "rows": 3230,
+        "min_rows": 128,
+        "max_rows": 227,
+        "mae_ms": {
+          "persistence": 35.05744488,
+          "history": 29.77841204,
+          "fresh": 30.94060234,
+          "matched": 29.39599822,
+          "delayed": 30.28273747
+        },
+        "comparator": "history",
+        "difference_ms": {
+          "mean": 1.16219031,
+          "median": 0.9864987,
+          "ci95": [
+            -0.23597563,
+            2.94766471
+          ],
+          "win": 8,
+          "tie": 0,
+          "loss": 12
+        }
+      },
+      "restricted": {
+        "people": 20,
+        "rows": 3230,
+        "min_rows": 128,
+        "max_rows": 227,
+        "mae_ms": {
+          "persistence": 35.05744488,
+          "history": 29.77841204,
+          "fresh": 30.94060234,
+          "matched": 29.39599822,
+          "delayed": 30.28273747
+        },
+        "comparator": "history",
+        "difference_ms": {
+          "mean": 1.16219031,
+          "median": 0.9864987,
+          "ci95": [
+            -0.23597563,
+            2.94766471
+          ],
+          "win": 8,
+          "tie": 0,
+          "loss": 12
+        }
+      }
+    }
+  },
+  "criteria": {
+    "eligible": true,
+    "at_least_one_ms": false,
+    "upper_below_zero": false,
+    "win_at_least_twelve": false,
+    "beats_persistence": true,
+    "beats_delayed": true
+  },
+  "encouraging": false
+}
