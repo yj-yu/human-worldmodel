@@ -24,3 +24,10 @@ def test_airway_interior_keeps_the_camera_in_the_closed_atlas_derivative():
         pytest.skip("Install Node for the interior camera geometry checks")
     result = subprocess.check_output([node, TESTS / "airway_interior.cjs"], timeout=100)
     assert b"91 paths and two walls verified" in result
+
+
+def test_inside_controls_walk_every_fork_and_export_the_observed_wall():
+    if not (node := shutil.which("node")):
+        pytest.skip("Install Node for the route and export checks")
+    output = subprocess.check_output([node, TESTS / "airway_navigation.cjs"], timeout=100)
+    assert b"navigation and 61 model rows verified" in output

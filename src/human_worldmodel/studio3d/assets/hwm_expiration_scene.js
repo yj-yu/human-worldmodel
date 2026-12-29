@@ -62,7 +62,8 @@
       if (disposed) return;
       const { sample, prior, remaining, volume } = frame(series, t);
       const { state, stream, extent } = settings(view, volume);
-      const tracked = view.track && stream && dots.node(view.focus);
+      const site = view.station?.id === view.focus ? view.station : null;
+      const tracked = view.track && stream && (site || dots.node(view.focus));
       if (tracked && result) {
         const L = S.Lung,
           f = new Float32Array(4),
@@ -75,9 +76,10 @@
       if (!render) return;
       let m;
       if (stream) {
-        m = dots.draw(render, volume, sample, view.selected, view.focus, moving, !!view.fine);
+        m = dots.draw(render, volume, sample, view.selected, view.focus, moving, !!view.fine, site);
       } else dots.clear();
-      const focus = stream && view.focus > 0 ? dots.node(view.focus) : null;
+      const node = stream && view.focus > 0 ? dots.node(view.focus) : null;
+      const focus = node && site ? { ...node, ...site } : node;
       result = {
         sample,
         prior,
@@ -101,9 +103,11 @@
     return {
       draw,
       pick,
-      refine: () => (scene.canRefine() ? scene.refine() : false),
+      refine: (inside) => (scene.canRefine(inside) ? scene.refine(inside) : false),
       node: (i) => dots.node(i),
       part: (i) => scene.part(i),
+      template: scene.template,
+      software: scene.software,
       dispose() {
         disposed = true;
         result = null;

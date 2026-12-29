@@ -5814,6 +5814,86 @@ def test_expiration_keeps_one_clock_and_exports_the_edited_fit(staged_page):
     close()
 
 
+def test_inside_airways_register_wall_pins_and_return_to_the_same_station(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    hold["lung"].set()
+    page.set_viewport_size({"width": 1240, "height": 874})
+    page.goto(base + "#world/expiration/inside", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden", timeout=65000)
+    page.wait_for_selector('#w-expiration[data-inside-detail="full"][data-pending="false"]', timeout=65000)
+    root = page.locator("#w-expiration")
+
+    def attr(name):
+        return root.get_attribute("data-" + name)
+
+    def ready():
+        page.wait_for_selector('#w-expiration[data-pending="false"]')
+
+    def button(name):
+        root.locator(f'[data-xp="{name}"]').click()
+        ready()
+
+    def slider(key, number):
+        page.locator("#xp-" + key).evaluate("""(a,value)=>{
+          a.value=value;
+          for (const k of ['input','change']) a.dispatchEvent(new Event(k,{bubbles:true}));
+        }""", number)
+        ready()
+
+    stats = "__HWM_STUDIO_API__.world.diagnostics()"
+    minute = page.evaluate(stats + ".minute")
+    assert started["lung"].is_set() and not started["body"].is_set()
+    assert attr("layer") == "inside" and 78 < float(attr("arc")) < 83
+    assert page.inner_text("#xp-node").find("80.5 mm") >= 0
+    assert 15 < float(attr("wall")) < 40
+    requests = []
+    page.on("request", lambda r: requests.append(r.url))
+    page.context.set_offline(True)
+    button("aw-choice-0")
+    assert int(attr("selected")) in (3, 4)
+    assert int(attr("node")) < 2010
+    slider("time", 300)
+    button("aw-measure")
+    bounds = page.locator("#xp-screen").bounding_box()
+    for u in (0.38, 0.6):
+        page.mouse.click(bounds["x"] + bounds["width"] * u, bounds["y"] + bounds["height"] * 0.45)
+        ready()
+    assert attr("pins") == "2"
+    before = float(attr("span"))
+    assert before > 0
+    slider("time", 2100)
+    assert 0 < float(attr("span")) < before
+    with page.expect_download() as saved:
+        button("csv")
+    rows = list(csv.DictReader(saved.value.path().read_text().splitlines()))
+    assert len(rows) == 61 and {r["mesh"] for r in rows} == {"full"}
+    assert float(rows[3]["display_AB_mm"]) == pytest.approx(before, abs=1e-5)
+    assert float(rows[21]["display_AB_mm"]) == pytest.approx(float(attr("span")), abs=1e-5)
+    assert float(rows[21]["display_center_ray_mm"]) == pytest.approx(float(attr("wall")), abs=1e-5)
+    with page.expect_download() as image:
+        button("png")
+    assert image.value.path().read_bytes()[:4] == b"\x89PNG"
+    slider("distance", 121.7)
+    trial = [attr(k) for k in ("time", "arc", "path", "span", "end")]
+    button("aw-return")
+    assert attr("layer") == "stream" and "121.7 mm" in page.inner_text("#xp-node")
+    button("layer-inside")
+    assert [attr(k) for k in ("time", "arc", "path", "span", "end")] == trial
+    button("aw-measure")
+    page.select_option("#xp-aw-mode", "2")
+    ready()
+    page.set_viewport_size({"width": 320, "height": 568})
+    ready()
+    assert root.evaluate("""e=>[e,...e.querySelectorAll('.xp-head,.xp-body,.xp-tools,.xp-play,.aw-travel,.xp-side')]
+          .every(b=>b.scrollWidth<=b.clientWidth+2)""")
+    page.press("#xp-screen", "Escape")
+    page.wait_for_selector("#w-expiration", state="detached")
+    assert page.evaluate(stats + ".minute") == minute
+    assert not requests
+
+
 def test_projection_uses_one_pose_for_ray_cut_and_void_comparison(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

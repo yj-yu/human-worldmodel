@@ -71,11 +71,20 @@
     M.check(inputs);
     return { ...state, inputs, base: inputs.x.slice(), tilt: 0, source: 'forecast', step: state.step + 1 };
   }
+  const inside =
+    /(?:기관지|기도|기관)\s*(?:의\s*)?(?:안쪽|안으로|내부|속으로|내시경|속\s*(?:보기|탐색))|(?:inside|into)\s+(?:the\s+)?(?:airways?|bronchi(?:al\s+tubes?)?|trachea|bronchus)\b|bronchoscopy|airway\s+(?:scope|interior)/i;
+  const lobes = [
+    /우상엽|오른쪽\s*(?:폐\s*)?상엽|right\s+upper(?:\s+lobe)?/,
+    /우중엽|오른쪽\s*(?:폐\s*)?중엽|right\s+middle(?:\s+lobe)?/,
+    /우하엽|오른쪽\s*(?:폐\s*)?하엽|right\s+lower(?:\s+lobe)?/,
+    /좌상엽|왼쪽\s*(?:폐\s*)?상엽|left\s+upper(?:\s+lobe)?/,
+    /좌하엽|왼쪽\s*(?:폐\s*)?하엽|left\s+lower(?:\s+lobe)?/,
+  ];
   const command =
     /(?:강제\s*(?:날숨|호기)|날숨\s*(?:모델|실험|비교|곡선|시뮬레이션|예측)|폐(?:활량|기능)\s*(?:곡선|모형|실험|검사)|세기관지\s*(?:보기|확대|모형)|기관지\s*기류|(?:세게|힘껏|최대한\s*세게|강하게|한껏)\s*(?:숨\s*을?\s*)?(?:내쉬|내뱉|불어)|(?:forced|forceful)\s+(?:exhalation|expiration|breath)|spirometry|exhale\s+(?:hard|forcefully)|blow\s+out\s+(?:hard|forcefully)|expiratory\s+(?:flow|curve)|airway\s+(?:flow|tracers?))/i;
   function recognizes(raw) {
     const s = raw.normalize('NFKC').replace(/들이\s*마시/g, '');
-    if (!command.test(s)) return false;
+    if (!command.test(s) && !inside.test(s)) return false;
     // Combined meals, activity or delays should stay with the day parser.
     return !/(?:먹|마시|운동|산책|걷기|달리|커피|소변|분\s*뒤|시간\s*(?:뒤|후)|\b(?:meal|drink|walk|coffee|run|after|minutes|hours)\b)/i.test(
       s,
@@ -112,6 +121,19 @@
     if (/세기관지|기관지\s*기류|airway/.test(s)) request.layer = 'tree';
     if (/혈관|vessel/.test(s)) request.layer = 'vessels';
     if (/폐엽|lobes/.test(s)) request.layer = 'lobes';
+    if (inside.test(s)) {
+      request.layer = 'inside';
+      const lobe = lobes.findIndex((re) => re.test(s));
+      if (lobe >= 0) request.lobe = lobe;
+      if (/좌중엽|왼쪽\s*(?:폐\s*)?중엽|left\s+middle/.test(s)) return { error: 'target' };
+      const d = s.match(/([+-]?(?:\d+(?:\.\d*)?|\.\d+))\s*(?:mm(?![a-z])|밀리미터)/);
+      if (d) {
+        request.distance = Number(d[1]);
+        if (!Number.isFinite(request.distance) || request.distance < 0) return { error: 'distance' };
+      }
+      if (/거리\s*(?:띠|지도)|깊이|depth|range\s+map/.test(s)) request.mode = 2;
+      if (/연결부|보완\s*(?:면|구역)|junction|connector/.test(s)) request.mode = 1;
+    }
     if (/검증|논문|study|result/.test(s)) request.tab = 'study';
     if (/학습|훈련|train|fit model/.test(s)) request.tab = 'train';
     if (!Object.keys(request).length && (!command.test(s) || /\d/.test(s))) return { error: 'units' };

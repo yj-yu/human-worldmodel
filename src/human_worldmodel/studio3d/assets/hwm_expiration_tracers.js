@@ -95,6 +95,7 @@
       focus,
       moving,
       fine = false,
+      site = null,
     ) {
       const bank = cache[Number(fine)];
       if (!bank.has(calibration)) bank.set(calibration, R.prepare(calibration, fine));
@@ -141,9 +142,29 @@
       let anchor = null;
       if (focus > 0 && focus < nodes.length) {
         const list = R.branch(tree, focus);
-        const i = focus * 3,
-          x = p[i],
+        const i = focus * 3;
+        let x = p[i],
           y = p[i + 1];
+        if (site) {
+          const L = S.Lung,
+            field = L.field(calibration.a, site.x, site.y, site.z, new Float32Array(4));
+          const q = L.point(site.x, site.y, site.z, field, 0, L.frame(calibration, volume), []);
+          const dx = q[0] - origin[0],
+            dy = q[1] - origin[1],
+            dz = q[2] - origin[2],
+            m = cam.m;
+          x = cam.width * 0.5 + cam.scale * (m[0] * dx + m[3] * dy + m[6] * dz);
+          y = cam.height * 0.5 - cam.scale * (m[1] * dx + m[4] * dy + m[7] * dz);
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          for (const id of site.remaining) ctx.lineTo(p[3 * id], p[3 * id + 1]);
+          ctx.lineWidth = 1.45 * px;
+          ctx.strokeStyle = '#ffdd9bd0';
+          ctx.setLineDash([4 * px, 5 * px]);
+          ctx.stroke();
+          ctx.restore();
+        }
         ctx.beginPath();
         ctx.moveTo(x, y);
         for (const id of list) ctx.lineTo(p[3 * nodes[id].up], p[3 * nodes[id].up + 1]);

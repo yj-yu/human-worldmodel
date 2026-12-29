@@ -1038,6 +1038,7 @@
     ['state', ['hv-open','hv-sinusoid'], '간굴모세혈관|굴모세혈관|간굴혈관|간미세혈관|간유동혈|sinusoid|liver sinusoid|hepatic sinusoid'],
     ['state', ['hv-open','hv-cell'], '간세포|간세포단면|간세포내부|hepatocyte|liver cell|inside the liver cell'],
     ['state', ['expiration-lab'], '강제날숨|날숨실험|날숨예측|날숨과기관지|기관지기류|forced expiration|spirometry|airway flow'],
+    ['state', ['expiration-inside-lab'], '기도안쪽|기관지안쪽|기관지내부|기관지내시경|inside airways|airway interior|bronchoscopy'],
     ['state', ['expiration-edit-lab'], '날숨편집|날숨입력|edit expiration'],
     ['state', ['expiration-train-lab'], '날숨학습|날숨훈련|train expiration model'],
     ['state', ['expiration-study-lab'], '날숨검증|날숨논문|expiration study'],
@@ -1218,7 +1219,7 @@
       const name = compare ? '아킬레스건힘비교' : climates ? '두환경비교' : recovery ? '회복비교' : (ko?.[1] ?? en?.[1]);
       const short = clean.replace(/ /g, '').replace(/비교해(?:줘|주세요)$/u, '비교');
       const direct = bodyNames.get(short) ?? bodyNames.get(clean);
-      const bare = ['expiration-lab', 'expiration-edit-lab', 'expiration-train-lab', 'expiration-study-lab',
+      const bare = ['expiration-lab', 'expiration-inside-lab', 'expiration-edit-lab', 'expiration-train-lab', 'expiration-study-lab',
         'projection-lab', 'projection-head-lab', 'projection-chest-lab', 'projection-abdomen-lab', 'projection-pelvis-lab', 'projection-hand-lab', 'projection-knees-lab', 'projection-feet-lab',
         'brain-sequence-lab', 'brain-sequence-edit-lab', 'brain-sequence-study-lab',
         'brain-time-lab', 'brain-time-study-lab', 'brain-time-edit-lab',
@@ -3758,6 +3759,7 @@
       ['#world/absorption', ['absorption-lab']],
       ['#world/liquid-order', ['liquid-lab']],
       ['#world/expiration', ['expiration-lab']],
+      ['#world/expiration/inside', ['expiration-inside-lab']],
       ['#world/expiration/edit', ['expiration-edit-lab']],
       ['#world/expiration/train', ['expiration-train-lab']],
       ['#world/expiration/study', ['expiration-study-lab']],

@@ -184,7 +184,8 @@
         route: String(active),
         node: f?.id || 0,
       });
-      el('inspector').hidden = el('node').hidden = !f;
+      el('inspector').hidden = !f || !!result.inside;
+      el('node').hidden = !f;
       if (f) {
         const tag = f.id >= S.AirwayData.nodes ? t('추정 가지', 'Synthetic') : t('기관지', 'Airway');
         const lobes = l.lobes.filter((_, i) => f.mask & (1 << i));
@@ -192,11 +193,12 @@
         say('route-label', id);
         say('node-title', id);
         const q = s.flow * f.weight * 1000;
-        say('path', Math.round(f.distance) + ' mm  ·  ' + q.toFixed(1) + ' mL/s');
+        const distance = result.inside?.cam.d ?? f.distance;
+        say('path', Math.round(distance) + ' mm  ·  ' + q.toFixed(1) + ' mL/s');
         if (c.tab === 'route')
           field(
             el('node'),
-            [t('입구에서 경로 길이', 'Route from inlet'), f.distance.toFixed(1) + ' mm'],
+            [t('입구에서 경로 길이', 'Route from inlet'), distance.toFixed(1) + ' mm'],
             [t('모의 지류 비율', 'Model share'), (f.weight * 100).toFixed(3) + '%'],
           );
       } else say('node-title', l.marker);

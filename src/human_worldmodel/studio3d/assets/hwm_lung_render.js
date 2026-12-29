@@ -657,10 +657,13 @@ void main(){
       draw,
       part: (id) => source.parts[id],
       calibration: (mode) => geometry(true).setup(mode),
-      canRefine: () => !cpu && !!source?.refine,
-      async refine() {
-        if (disposed || cpu || !source.refine) return false;
-        if (!(await source.refine()) || disposed || cpu) return false;
+      template: (low) => geometry(low || !!source.refine),
+      software: () => cpu || softwareMotion === true,
+      canRefine: (interior = false) => (!cpu || interior) && !!source?.refine,
+      async refine(interior = false) {
+        if (disposed || (cpu && !interior) || !source.refine) return false;
+        const previous = source;
+        if (!(await source.refine()) || disposed || source !== previous || (cpu && !interior)) return false;
         source = S.AtlasRenderer.pulmonaryStudy();
         redraw();
         return true;

@@ -47,22 +47,32 @@
       preview = false,
       last = 0,
       result,
-      refined = false,
+      refined = 0,
       path = 0;
     const scene = A.create(el('mesh'), el('overlay'), () => refresh());
+    const inside = S.AirwayControls.create({ root, el, btn, c, t, l, scene, ui, refresh, pause, notice });
     function notice(msg = '', error = false) {
       const panel = el('notice');
       panel.hidden = !msg;
       panel.textContent = msg;
       panel.dataset.error = String(error);
     }
-    function paint(moving) {
-      result = scene.draw(c.run, c.time, view, moving);
-      if (result) ui.clock(result);
+    function paint(moving, exporting = false) {
+      if (inside.active() && inside.first() && !exporting && !moving) {
+        moving = true;
+        clearTimeout(still);
+        still = setTimeout(() => refresh(), 125);
+      }
+      result = inside.active() ? inside.paint(moving) : scene.draw(c.run, c.time, view, moving);
+      if (result) {
+        ui.clock(result);
+        if (result.inside) inside.read(result.inside);
+      }
       root.dataset.pending = String(moving);
-      if (result && !refined) {
-        refined = true;
-        Promise.resolve(scene.refine()).catch(() => {
+      const resolution = inside.active() ? 2 : 1;
+      if (result && refined < resolution) {
+        refined = resolution;
+        Promise.resolve(scene.refine(inside.active())).catch(() => {
           if (!disposed) root.dataset.refinement = 'unavailable';
         });
       }
@@ -80,8 +90,9 @@
           preview = false;
         }
       }
-      paint(c.playing || preview);
-      if (c.playing) raf = requestAnimationFrame(tick);
+      inside.tick(stamp);
+      paint(c.playing || preview || inside.running());
+      if (c.playing || inside.running()) raf = requestAnimationFrame(tick);
     }
     function refresh(moving = false) {
       if (disposed) return;
@@ -136,21 +147,30 @@
       recalculate();
     }
     function reset() {
+      if (inside.active()) {
+        inside.reset();
+        refresh();
+        return;
+      }
       const { yaw, pitch, zoom } = A.initial();
       Object.assign(view, { yaw, pitch, zoom, track: false });
       refresh();
     }
     function clear() {
       view.focus = 0;
+      view.station = null;
       if (view.track) reset();
     }
     function lobe(id) {
+      if (inside.active()) return inside.choose(id);
       clear();
       view.selected = id;
       ui.layers();
       refresh();
     }
-    function layer(id) {
+    function layer(id, q) {
+      if (id === 'inside') return inside.enter(q);
+      if (inside.active()) inside.leave();
       if (!['stream', 'tree'].includes(id)) clear();
       view.layer = id;
       ui.layers();
@@ -158,6 +178,7 @@
     }
     function pick(event) {
       if (!result) return;
+      if (inside.active()) return inside.pick(event);
       const point = scene.pick(event);
       if (!point.node) {
         if (view.focus) {
@@ -166,6 +187,7 @@
         } else lobe(point.lobe === view.selected ? -1 : point.lobe);
         return;
       }
+      view.station = null;
       view.focus = point.node;
       refresh();
     }
@@ -181,6 +203,7 @@
         }
         if (!tips.length) return;
         const j = Math.floor(tips.length * ((0.127 + path++ * 0.61803398875) % 1));
+        view.station = null;
         view.focus = tips[j] === view.focus ? tips[(j + 1) % tips.length] : tips[j];
       }
       if (!next) focus();
@@ -192,12 +215,22 @@
       view.zoom = Math.max(view.zoom, 2.85);
       refresh();
     }
-    const motion = S.ExpirationGestures.attach({ el, signal, view, refresh, pick, seek, toggle, reset });
+    const motion = S.ExpirationGestures.attach({
+      el,
+      signal,
+      view,
+      refresh,
+      pick,
+      seek,
+      toggle,
+      reset,
+      inside,
+    });
     function prompt(raw) {
       const q = I.parse(raw);
       change((state) => I.apply(state, q));
       if (q.error) return;
-      if (q.layer) layer(q.layer);
+      if (q.layer) layer(q.layer, q);
       if (q.tab) ui.tab(q.tab);
     }
     function train() {
@@ -214,10 +247,23 @@
         notice();
         if (kind === 'png') {
           pause();
-          paint(false);
-          const item = await F.report(el('mesh'), el('overlay'), c.run, view, result, l, t, c.custom());
+          inside.stop();
+          paint(false, true);
+          const item = await F.report(
+            el(inside.active() ? 'lumen' : 'mesh'),
+            el('overlay'),
+            c.run,
+            view,
+            result,
+            l,
+            t,
+            c.custom(),
+          );
           if (!disposed) save(...item);
-        } else save(...F.file(kind, c.state, c.run, c.config));
+        } else {
+          if (kind === 'csv' && inside.active() && !inside.observation()) paint(false, true);
+          save(...F.file(kind, c.state, c.run, c.config, inside.observation()));
+        }
       } catch (e) {
         if (!disposed)
           notice(
@@ -280,6 +326,8 @@
       const k = b.dataset.xp;
       if (Object.hasOwn(actions, k)) actions[k]();
       else if (k.startsWith('layer-')) layer(k.slice(6));
+      else if (k === 'aw-return') layer('stream');
+      else if (k.startsWith('aw-') && inside.active()) inside.action(k);
       else if (k.startsWith('lobe-')) {
         const i = Number(k.slice(5));
         lobe(i === view.selected ? -1 : i);
@@ -302,7 +350,10 @@
       if (a.hasAttribute('data-bin')) change((s) => I.edit(s, Number(a.dataset.bin), a.valueAsNumber), true);
       else if (a.id === 'xp-shape') change((s) => I.shape(s, a.valueAsNumber / 100), true);
       else if (a.id === 'xp-horizon') seek(1 + a.valueAsNumber / 10, true);
-      else if (a.id === 'xp-time') seek(a.valueAsNumber / 1000, true);
+      else if (a.id === 'xp-distance' && inside.active()) {
+        inside.place(a.valueAsNumber);
+        refresh(true);
+      } else if (a.id === 'xp-time') seek(a.valueAsNumber / 1000, true);
       else if (a.id === 'xp-opacity') {
         view.opacity = a.valueAsNumber / 100;
         refresh(true);
@@ -323,6 +374,7 @@
       else if (a.id === 'xp-lambda')
         el('trained').textContent = t('재학습을 누르면 적용됩니다.', 'Press Refit to apply.');
       else if (a.type === 'range') refresh();
+      else inside.change(a);
     });
     on(root, 'keydown', (e) => {
       if (e.key === 'Enter' && e.target.type === 'number') {
@@ -332,6 +384,7 @@
     });
     on(document, 'visibilitychange', () => {
       if (document.hidden) {
+        inside.stop();
         pause();
         refresh();
       }
@@ -343,6 +396,7 @@
     ui.play();
     ui.layers();
     recalculate();
+    if (start.inside) layer('inside');
     if (start.text) {
       el('prompt').value = start.text;
       prompt(start.text);
@@ -355,6 +409,7 @@
         clearTimeout(still);
         cancelAnimationFrame(raf);
         result = null;
+        inside.dispose();
         scene.dispose();
       },
     };

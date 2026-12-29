@@ -40,6 +40,8 @@
         forecast: t('앞선 예측', 'Prior simulation'),
       },
       errors: {
+        target: t('왼쪽 폐는 상엽이나 하엽을 선택하세요.', 'Choose the upper or lower lobe on the left.'),
+        distance: t('입구부터의 경로 길이를 0 mm 이상으로 입력하세요.', 'Use a nonnegative route length in mm.'),
         volume: t('첫 1초의 부피는 0.5~6.3 L로 입력하세요.', 'Use 0.5–6.3 L for the first second.'),
         units: t('부피에 L 또는 mL를 붙이세요.', 'Specify a volume in L or mL.'),
         labels: t('두 수치 앞에 직전, 이번을 붙이세요.', 'Label volumes previous and current.'),
@@ -77,6 +79,7 @@
       { icon } = V;
     const b = (key, text, attr = '') => `<button type="button" data-xp="${key}" ${attr}>${text}</button>`;
     const tool = (key, symbol, title) => b(key, icon(symbol, 17), `aria-label="${title}" title="${title}"`);
+    const inside = S.AirwayMarkup.markup(t, b, icon);
     const opts = (items, sel) =>
       Object.entries(items)
         .map(
@@ -113,8 +116,8 @@
  <div class="xp-body">
   <section class="xp-main" aria-label="${t('날숨과 공기 흐름', 'Exhalation and airflow')}">
    <div class="xp-screen" id="xp-screen" tabindex="0" role="group" aria-label="${t('화살표로 회전, 더하기와 빼기로 확대 축소', 'Arrow keys to orbit, plus and minus to zoom')}">
-    <div id="xp-mesh"></div><canvas id="xp-overlay" aria-hidden="true"></canvas>
-    <div class="xp-live" aria-hidden="true"><span id="xp-phase"></span>
+    <div id="xp-mesh"></div>${inside.view}<canvas id="xp-overlay" aria-hidden="true"></canvas>
+    ${inside.screen}<div class="xp-live" aria-hidden="true"><span id="xp-phase"></span>
        <div><b id="xp-flow"></b> L/s</div><div><strong id="xp-volume"></strong> L</div>
     </div>
     <div class="xp-orbit">${tool('in', 'add', t('확대', 'Zoom in'))}${tool('out', 'remove', t('축소', 'Zoom out'))}${tool('turn', 'rotate', t('90° 회전', 'Rotate 90°'))}${tool('camera', 'reset', t('정면으로', 'Front view'))}</div>
@@ -122,10 +125,12 @@
     <div id="xp-inspector" hidden><div><b id="xp-route-label"></b><span id="xp-path"></span></div>${tool('focus', 'focus', t('경로 확대', 'Zoom to path'))}${tool('clear', 'close', t('선택 해제', 'Clear selection'))}</div>
     <span class="xp-tips" id="xp-tip"></span>
    </div>
+   ${inside.travel}
    <div class="xp-tools">
     <select id="xp-lobe" aria-label="${t('폐엽 선택', 'Select lobe')}"><option value="-1">${t('전체 폐', 'Both lungs')}</option>${opts(ui.lobes)}</select>
     <label id="xp-opacity-label">${t('표면', 'Shell')}<input id="xp-opacity" type="range" min="0" max="100" value="32"></label>
     ${b('fine', t('추정 가지', 'Fine model'), 'aria-pressed="true"')}
+    ${inside.tools}
     ${b('clean', t('크게 보기', 'Enlarge'), 'aria-pressed="false"')}
    </div>
    <div class="xp-play">
@@ -170,7 +175,8 @@
    <div data-pane="route" hidden>
     <h3 id="xp-node-title">${ui.marker}</h3>
     <div class="xp-mini" id="xp-node" hidden></div>
-    <div class="xp-row">${b('route', t('한 경로 따라가기', 'Trace a path'))}${b('other', t('다른 경로', 'Another branch'))}</div>
+    ${inside.details}
+    <div class="xp-row xp-outer">${b('route', t('한 경로 따라가기', 'Trace a path'))}${b('other', t('다른 경로', 'Another branch'))}</div>
     <h4>${t('폐엽별 모의 유량', 'Simulated lobar flow')}</h4>
     <div id="xp-shares">${ui.lobes.map((label, i) => b('lobe-' + i, `<i style="background:${S.ExpirationTracers.ink[i]}"></i><span>${label}</span><b id="xp-share-${i}"></b>`)).join('')}</div>
     <p>${t('폐엽별 부피 변화 비율로 나눈 예시입니다. 실제 부위별 유량은 주어진 자료로 알 수 없습니다.', 'Shares follow the template’s geometric expansion. No regional flow is available in the survey.')}</p>
@@ -196,7 +202,7 @@
    <div id="xp-notice" role="status" hidden></div>
   </section>
  </div>
- <div class="xp-foot"><span>${ui.note}</span><span>NHANES · BodyParts3D 3.0 / DBCLS · CC BY 4.0</span></div>
+ <div class="xp-foot"><span id="xp-caution">${ui.note}</span><span>NHANES · BodyParts3D 3.0 / DBCLS · CC BY 4.0</span></div>
 </div>`;
   }
   S.ExpirationUI = Object.freeze({ markup, labels });
