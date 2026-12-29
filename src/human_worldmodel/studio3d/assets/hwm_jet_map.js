@@ -57,6 +57,14 @@
    <canvas id="jt-o-response" aria-hidden="true"></canvas>
    <b id="jt-o-cross"></b>
   </div>
+  <div class="jo-recovery">
+   <label for="jt-o-width">${t('기록 간격', 'Group entries by')}</label>
+   <select id="jt-o-width" aria-describedby="jt-o-note">${S.JetResolution.widths.map((d) => `<option value="${d}">${d}${t('분', ' min')}</option>`).join('')}</select>
+   <strong id="jt-o-decision" aria-live="polite"></strong>
+   <div id="jt-o-span"></div>
+   <small id="jt-o-window"></small>
+   <small id="jt-o-note">${t('구간별 유입량과 회수량만 남겼을 때 가능한 평균 차이입니다. 방금 바꾼 비율에 적용되며, 구간 안에서 이동한 순서는 쓰지 않습니다.', 'Possible mean shifts at the selected withdrawal when only grouped input and recovery masses are known. Timing inside bins is discarded.')}</small>
+  </div>
   <p id="jt-o-why"></p>
   <p>${t('원래 일정은 유지합니다. 이미 배뇨가 있으면 직후 잔량에서 빼고, 콩팥의 생산량은 그대로 둡니다.', 'The original day stays intact. Remove a fraction of the residual after any existing void. Kidney output stays fixed.')}</p>
   <div class="jt-line">${button('png', t('지도 PNG', 'Map PNG'))}${button('csv', t('유입 CSV', 'Entry CSV'))}${button('sweep', t('비교 CSV', 'Sweep CSV'))}</div>
@@ -94,6 +102,8 @@
       seen = -2,
       at = null,
       part = 100,
+      spacing = 1,
+      resolution,
       xy,
       dirty = true,
       w0,
@@ -111,6 +121,7 @@
       clock,
       time,
       t,
+      resolution,
       changed: true,
       warning: opts.warning,
     });
@@ -125,6 +136,33 @@
       if (!gate) return;
       draft = gate.at(part);
       const { stock, crossing } = gate;
+      const range = resolution.at(part);
+      const missing = t('회수한 표식 없음', 'No recovered mark');
+      const decision =
+        range == null
+          ? missing
+          : range.direction === 0
+            ? t('방향을 알 수 없음', 'Direction unresolved')
+            : range.direction < 0
+              ? t('더 이른 유입', 'Earlier entry')
+              : t('더 늦은 유입', 'Later entry');
+      E('decision').dataset.sign = range?.direction ?? '';
+      write('decision', decision);
+      write(
+        'span',
+        range
+          ? t('가능한 차이   ', 'Mean Δ range   ') + sign(range.low) + ' – ' + sign(range.high) + minute
+          : t('평균을 정의할 수 없습니다.', 'Mean undefined.'),
+      );
+      const band = resolution.windows.map(([x, y]) => fmt(x, 1) + '–' + fmt(y, 1) + '%').join(' · ');
+      write('window', band ? t('주황 띠 · 방향 미정   ', 'Amber · unresolved at   ') + band : '');
+      E('window').hidden = !band;
+      Object.assign(page.dataset, {
+        spacing: resolution.width,
+        lower: range?.low ?? '',
+        upper: range?.high ?? '',
+        decision: range?.direction ?? '',
+      });
       const r = (d) => fmt(d, 2);
       scale('when', at, clock(at));
       scale('part', part, part + '%');
@@ -174,12 +212,13 @@
     }
     function earlier(m) {
       if (!frame.pin.t) {
-        gate = draft = base = null;
+        gate = draft = base = resolution = null;
         return;
       }
       at = clip(m, 0, book.c.n - 1);
       gate = U.earlier(frame.trace, frame.pin, book, at * 60);
       base = gate.at(0);
+      resolution = S.JetResolution.from(book, gate, frame.pin, spacing);
       compare();
     }
     function inspect(m, j = -1) {
@@ -257,7 +296,19 @@
       earlier(previous?.t === o.pin.t && at != null ? at : c.n > 60 ? c.n - 60 : Math.floor(c.n / 2));
       Object.assign(page.dataset, { entryPeak: book.entry.peak, keptPeak: book.kept.peak, grid: g.count });
       if (!c.n) {
-        for (const key of ['prior', 'fraction', 'cross', 'center', 'shift', 'remain', 'proportion'])
+        for (const key of [
+          'prior',
+          'fraction',
+          'cross',
+          'center',
+          'shift',
+          'remain',
+          'proportion',
+          'lower',
+          'upper',
+          'spacing',
+          'decision',
+        ])
           delete page.dataset[key];
       }
       if (o.selected) return choose(o.chosen);
@@ -340,6 +391,13 @@
       e.stopPropagation();
     });
     on(E('minute'), 'input', (e) => focus(+e.target.value, -1, true));
+    on(E('width'), 'change', (e) => {
+      spacing = +e.target.value;
+      if (!gate) return;
+      resolution = S.JetResolution.from(book, gate, frame.pin, spacing);
+      compare();
+      refresh();
+    });
     on(E('when'), 'input', (e) => {
       earlier(+e.target.value);
       refresh();

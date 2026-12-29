@@ -269,7 +269,7 @@
 
   // Plot the response for a fraction withdrawn, hiding a missing mean
   // when all of the mark has been removed at the endpoint.
-  function response(c, w, h, { gate, base, draft, t }) {
+  function response(c, w, h, { gate, base, draft, t, resolution }) {
     c.save();
     c.textBaseline = 'middle';
     c.fillStyle = '#081924';
@@ -293,6 +293,10 @@
       upper = Math.max(0, ...vals.map((v) => v ?? 0)) + 0.09 * scale;
     const x = (p) => x0 + ((x1 - x0) * p) / 100,
       y = (v) => y1 - ((v - lower) * (y1 - y0)) / (upper - lower);
+    if (resolution) {
+      c.fillStyle = '#ffae5147';
+      for (const [l, r] of resolution.windows) c.fillRect(x(l), y0, x(r) - x(l), y1 - y0);
+    }
     line(c, x0, y(0), x1, y(0), '#6f879a');
     for (const p of [0, 50, 100]) {
       line(c, x(p), y1, x(p), y0, '#243d52');

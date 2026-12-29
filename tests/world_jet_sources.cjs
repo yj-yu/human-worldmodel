@@ -213,6 +213,18 @@ const cup = seventyFive.at(8400);
 const book = U.sheet(seventyFive, cup);
 const alternative = U.earlier(seventyFive, cup, book, 4800);
 near(alternative.crossing, 82.4758271754);
+require('../src/human_worldmodel/studio3d/assets/hwm_jet_resolution.js');
+const intervals = globalThis.HWMStudio.JetResolution.from(book, alternative, cup);
+assert.equal(intervals.windows.length, 1);
+near(intervals.windows[0][0], 77.3953684609);
+near(intervals.windows[0][1], 87.2626392331);
+for (let i = 0; i <= 100; i++) {
+  const span = intervals.at(i);
+  const v = alternative.at(i);
+  near(span.center, v.delta);
+  near((span.high - span.low) / 2, 1 - v.marked / book.entry.mg);
+  assert.equal(span.direction, i < 78 ? -1 : i > 87 ? 1 : 0);
+}
 near(alternative.at(0).delta, -11.169169765);
 near(alternative.at(100).delta, 3.975575957);
 assert.throws(() => alternative.at(Infinity), RangeError);

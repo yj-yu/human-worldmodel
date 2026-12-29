@@ -1,6 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
-for (const mod of 'math food_data foods dynamics world_view body_sparks prompt gait_rig muscle_follow sole_support liver_data liver jet_clock jet_input jet_markup jet_grid jet_files specimen oral_label jet_allocation jet_trace jet_meal_files jet_sources jet_map_files world'.split(
+for (const mod of 'math food_data foods dynamics world_view body_sparks prompt gait_rig muscle_follow sole_support liver_data liver jet_clock jet_input jet_markup jet_grid jet_files specimen oral_label jet_allocation jet_trace jet_meal_files jet_sources jet_resolution jet_map_files world'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + mod + '.js');
@@ -121,6 +121,15 @@ async function contributionExports() {
         const sweep = await decode(M.csv(state, 'sweep'));
         assert.equal(rows.length, Math.ceil(at / 60));
         assert.equal(sweep.length, 101);
+        for (const i of [0, 54, 100]) {
+          const interval = globalThis.HWMStudio.JetResolution.from(book, gate, pin).at(i);
+          assert.equal(+sweep[i].group_width_min, 1);
+          if (interval) {
+            near(+sweep[i].shift_lower_min, interval.low);
+            near(+sweep[i].shift_upper_min, interval.high);
+            assert.equal(+sweep[i].grouped_sign, interval.direction);
+          } else assert.equal(sweep[i].grouped_sign, '');
+        }
         near(+rows.at(-1).to_s, at);
         near(+sweep.at(-1).marked_mg, gate.at(100).marked);
         near(+sweep[0].marked_mg, pin.target.marked);

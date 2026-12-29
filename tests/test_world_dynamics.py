@@ -337,6 +337,10 @@ def test_meal_label_follows_fractional_arrivals_and_bounds_known_inventory() -> 
     subprocess.run(["node", str(Path(__file__).with_name("world_jet_trace.cjs"))], check=True, timeout=60)
 
 
+def test_grouped_entry_intervals_preserve_shared_mass_and_clip_last_bin() -> None:
+    subprocess.run(["node", str(Path(__file__).with_name("world_jet_resolution.cjs"))], check=True, timeout=30)
+
+
 def test_joint_arrival_weights_match_individually_marked_minutes() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_jet_sources.cjs"))], check=True, timeout=90)
 

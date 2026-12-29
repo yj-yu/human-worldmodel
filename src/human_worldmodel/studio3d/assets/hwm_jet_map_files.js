@@ -1,7 +1,7 @@
 /* Model outputs only. No prompt text or personal identifiers in files. */
 (function (S) {
   'use strict';
-  function csv({ frame: f, book: b, gate, pick: p, draft: a }, kind) {
+  function csv({ frame: f, book: b, gate, pick: p, draft: a, resolution }, kind) {
     const { pin, trace, history } = f,
       { source: s } = trace.v;
     const columns = [
@@ -36,12 +36,27 @@
     ];
     const totals = (z) => [z.percent, z.ml, z.mg, z.marked, z.share, z.mgDl, z.center, z.delta];
     if (kind === 'sweep') {
-      const head = [...columns, ...stats, 'entry_mean_min', 'zero_crossing_percent'];
+      const sample = resolution || S.JetResolution.from(b, gate, pin);
+      const interval = (i) => {
+        const z = sample.at(i);
+        return [sample.width, z?.low, z?.high, z?.direction];
+      };
+      const head = [
+        ...columns,
+        ...stats,
+        'entry_mean_min',
+        'zero_crossing_percent',
+        'group_width_min',
+        'shift_lower_min',
+        'shift_upper_min',
+        'grouped_sign',
+      ];
       const rows = Array.from({ length: 101 }, (_, i) => [
         ...fields,
         ...totals(gate.at(i)),
         b.entry.center,
         gate.crossing,
+        ...interval(i),
       ]);
       return S.JetFiles.file(head, rows, 'meal-prior-void');
     }
@@ -241,17 +256,38 @@
         ? t('평균 차이의 부호가 바뀌지 않습니다.', 'No change of sign over this range.')
         : t('평균 차이가 0이 되는 비율  ', 'Mean Δ is zero at  ') + fmt(gate.crossing, 3) + '%',
       674,
-      585,
+      578,
       gold,
       13,
       true,
       'left',
       350,
     );
+    const span = state.resolution?.at(draft.percent);
+    if (span) {
+      label(
+        t('집계 ', 'Bins ') +
+          state.resolution.width +
+          min +
+          '  ·  ' +
+          t('가능 범위 ', 'Δ range ') +
+          shift(span.low) +
+          ' … ' +
+          shift(span.high) +
+          min,
+        674,
+        603,
+        white,
+        12.3,
+        true,
+        'left',
+        350,
+      );
+    }
     label(
       t(
-        '평균 차이는 표본에 남은 표식과 전체 표식의 혈중 유입 시각 차이입니다. 상대 곡선은 각 최댓값에 맞추고 보라색은 원래 잔류 눈금을 씁니다.',
-        'Mean Δ compares mean entry of retained and all incoming marks. Curves use separate peaks. Purple uses the original retained scale.',
+        '평균 차이는 남은 표식과 전체 표식의 혈중 유입 시각 차이입니다. 주황 띠는 집계량만으로 방향을 판별할 수 없는 구간입니다.',
+        'Mean Δ compares retained and all input times. The amber band shows where grouped masses leave the direction unresolved.',
       ),
       30,
       648,

@@ -5969,6 +5969,16 @@ def test_blood_entry_map_rewinds_actual_parcels_and_counterfactuals_offline(stag
     assert read("center") == pytest.approx(-11.16917)
     assert read("shift") == pytest.approx(3.975576)
     assert read("prior") == 4800
+    assert read("spacing") == 1 and read("decision") == 1
+    assert read("lower") < read("shift") < read("upper")
+    assert "77.4" in field("window").inner_text()
+    field("width").select_option("15")
+    ready()
+    assert read("spacing") == 15 and read("decision") == 0
+    assert read("lower") < 0 < read("upper")
+    assert read("sample") == 8400 and read("mark") == pin
+    field("width").select_option("1")
+    ready()
     assert [read(k) for k in ("entry-peak", "kept-peak")] == [41, 31]
     field("entry").click()
     assert ready() == 41.5 * 60
@@ -5997,6 +6007,11 @@ def test_blood_entry_map_rewinds_actual_parcels_and_counterfactuals_offline(stag
     assert float(sweep[83]["marked_mg"]) == pytest.approx(read("remain"))
     assert float(sweep[83]["marked_fraction"]) == pytest.approx(read("proportion"))
     assert float(sweep[82]["shift_min"]) < 0 < float(sweep[83]["shift_min"])
+    assert read("decision") == 0
+    assert float(sweep[83]["shift_lower_min"]) == pytest.approx(read("lower"))
+    assert float(sweep[83]["shift_upper_min"]) == pytest.approx(read("upper"))
+    assert {int(r["group_width_min"]) for r in sweep} == {1}
+    assert [int(sweep[i]["grouped_sign"]) for i in (77, 78, 87, 88)] == [-1, 0, 0, 1]
     image = data("png")
     assert image.startswith(b"\x89PNG") and int.from_bytes(image[16:20], "big") == 2144
     field("when").fill("60")
