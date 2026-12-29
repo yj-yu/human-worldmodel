@@ -82,6 +82,24 @@ Each entry is MAE in mmol/L. Holding the smaller gain fixed, adding relaxation l
 
 For a future experiment, measure the late gain and test its transfer independently of the transient shape. Freeze a second, genuinely independent site with known acquisition start and end times, explicit venous/plasma units, an independently recorded input trajectory, and a disjoint participant list before looking at outcomes. Include a descending input and an oral challenge to test the symmetry assumed by the linear model. This post hoc result does not select a production predictor.
 
+## Could the unknown axis scale reverse the comparison?
+
+This **post hoc** check uses only the frozen predictions and the two published group curves. Both models are linear in the baseline-centred input. Changing the displayed plasma scale by a common positive factor *s* therefore multiplies both predicted changes by *s*. We examined 1 ≤ *s* ≤ 10 as a stress test spanning the two scale readings. Values in between are not proposed corrections.
+
+For predicted changes *r* (gradual) and *i* (instant) and reading *y*, the error gap is |*sr* − *y*| − |*si* − *y*|. Its slope can change only at *y/r* and *y/i*, omitting zero denominators. The average gap is affine between consecutive breakpoints. [The calculation](occipital_scale.py) uses rational arithmetic on the transcribed pixel coordinates and the printed-scale predictions stored to ten decimal places. It evaluates all vertices and interpolates every zero crossing. [All vertices, extrema and perturbation results](occipital_scale.json) are available for each visit, clock and pairing.
+
+|Two visits with equal weights|Minimum MAE gap|Maximum MAE gap|Interior scale range favouring gradual response|
+|---|---:|---:|---|
+|Window means, printed times|+0.00379|+0.10000|None|
+|Window means, first point in place of minute 10|+0.00379|+0.08773|None|
+|Window means, mean of first two readings|+0.00379|+0.09386|None|
+|Window means, ordinal|−0.03213|+0.01612|5.709 to 9.267|
+|Endpoint fit, printed times|−0.01371|+0.07427|6.214 to 8.418|
+
+**Conditional result.** With 10-minute means and printed times, the gap is positive in each visit throughout the scale range. The smallest gaps are +0.00360 and +0.00399 mmol/L. This still holds if the first observation varies anywhere between its 5- and 10-minute readings independently at each visit. For fixed predictions the difference of two absolute distances is monotone in that observation. Its minimum occurs at one of the two endpoints. The other eleven times remain matched. This argument does not extend to shifting every target by a whole window, changing the clock or adjusting the gain.
+
+We repeated the original 1,000 pixel perturbations. For each draw we allowed the two visits to use different multipliers and different first-point weights. The minimum equal-visit gap across those choices stayed positive in all draws. Its smallest value was +0.00358 mmol/L. With endpoint fits and matched times every draw admitted a negative value somewhere in the scale range. These are stress tests on the same digitized series. They cannot resolve the actual axis, MRS clock, biological lag or statistical uncertainty. No fitted model uses a multiplier selected here.
+
 ## Reproduction
 
 From a checkout with the development dependencies installed, run
@@ -91,6 +109,8 @@ python -m tools.evidence.occipital --check
 python -m tools.evidence.occipital_score --check
 python -m tools.evidence.occipital_extra --check
 python -m tools.evidence.occipital_components --check
+python -m tools.evidence.occipital_scale --check
+python -m tools.evidence.occipital_browser --check
 python -m pytest -q tests/test_occipital*.py
 ```
 
