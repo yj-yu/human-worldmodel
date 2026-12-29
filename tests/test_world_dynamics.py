@@ -221,6 +221,10 @@ def test_plasma_counts_motion_and_external_scores_agree() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_plasma.cjs"))], check=True, timeout=30)
 
 
+def test_glut3_structure_alignment_glucose_contacts_and_atom_picking() -> None:
+    subprocess.run(["node", str(Path(__file__).with_name("world_glut3.cjs"))], check=True, timeout=30)
+
+
 def test_glucan_coordinates_density_and_atom_picking_agree() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_glucan.cjs"))], check=True, timeout=30)
 

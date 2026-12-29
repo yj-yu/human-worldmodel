@@ -121,8 +121,18 @@
     const m = data.map,
       level = 1 + sigma * m.perSigma;
     if (cached?.level === level && cached.link === link) return cached.segments;
-    const grid = map(),
-      [nx, ny] = m.shape,
+    const grid = map();
+    const segments = gridContours(
+      m,
+      grid,
+      level,
+      link && ((i) => nearest[i] === link.acceptor || nearest[i] === link.donor),
+    );
+    cached = { level, link, segments };
+    return segments;
+  }
+  function gridContours(m, grid, level, keep = null) {
+    const [nx, ny] = m.shape,
       strides = [1, nx, nx * ny];
     const segments = [],
       pos = [0, 0, 0],
@@ -144,7 +154,7 @@
       }
       for (let i = 0; i < grid.length; i++) {
         if (!grid[i]) continue;
-        if (link && nearest[i] !== link.acceptor && nearest[i] !== link.donor) continue;
+        if (keep && !keep(i)) continue;
         pos[0] = i % nx;
         pos[1] = Math.floor(i / nx) % ny;
         pos[2] = Math.floor(i / (nx * ny));
@@ -153,7 +163,6 @@
         square(grid[i], grid[i + ds], grid[i + ds + dt], grid[i + dt], level, emit);
       }
     }
-    cached = { level, link, segments };
     return segments;
   }
   function cameraBasis(yaw, pitch, roll = 0) {
@@ -229,6 +238,7 @@
     angle,
     unpack,
     square,
+    gridContours,
     contours,
     camera,
   });
