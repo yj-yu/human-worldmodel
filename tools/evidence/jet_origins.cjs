@@ -17,7 +17,8 @@ const person = {
   flow: 3.7,
   renal: D.kidney(),
 };
-const detailed = process.argv.includes('--constraints');
+const resolution = process.argv.includes('--resolution');
+const detailed = process.argv.includes('--constraints') || resolution;
 const clocks = [{}, { mode: 'fill', left: 37, right: 63, width: 3.8, phaseL: 20, phaseR: 80, share: 42 }];
 function emit(settings, trace, at) {
   const q = trace.at(at),
@@ -36,7 +37,7 @@ function emit(settings, trace, at) {
     high: bounds.high.mg,
     top,
   };
-  if (process.argv.includes('--appearance')) {
+  if (resolution || process.argv.includes('--appearance')) {
     const c = globalThis.HWMStudio.JetSources.clock(trace, q, hist);
     row.cohorts = {
       input: Array.from(c.input),
@@ -44,6 +45,17 @@ function emit(settings, trace, at) {
       jets: Array.from(c.jets),
       direct: hist.rows.map((r) => r.marked),
     };
+    if (
+      resolution &&
+      settings.grams === 75 &&
+      settings.minute === 140 &&
+      settings.exchange === 0 &&
+      [0, 60].includes(settings.gap)
+    ) {
+      const { grid } = globalThis.HWMStudio.JetSources.sheet(trace, q, hist, 30);
+      const { first, step, count, w } = grid;
+      row.map = { first, step, count, w: Array.from(w) };
+    }
   }
   if (detailed) {
     const p = trace.plan;
@@ -72,6 +84,25 @@ for (const grams of [30, 75, 120, 300]) {
     0,
     grams === 300 ? F.meal([F.entry('pie', 1, 'box')]) : { amount: grams, duration: 20, gi: 0.65 },
   );
+  if (resolution) {
+    // Match the exploratory turn grid. Reuse a no-void reference only
+    // across gaps with identical meals, clocks, targets and exchanges.
+    for (const minute of [50, 80, 140, 200, 260]) {
+      for (const gap of [0, 90, 60, 45, 30, 15, 5, 1]) {
+        if (gap >= minute) continue;
+        const list = [meal];
+        if (gap) list.push(e('void', minute - gap));
+        list.push(e('void', minute));
+        const day = D.plan(person, list, minute + 1);
+        const audit = D.metabolism(day);
+        const plan = J.create(audit.renal);
+        for (const exchange of [0, 5]) {
+          emit({ grams, minute, gap, exchange }, T.create(day, plan, { exchange, audit }), minute * 60);
+        }
+      }
+    }
+    continue;
+  }
   for (const wait of [30, 60, 120]) {
     for (const prior of [false, true]) {
       const list = [meal];
