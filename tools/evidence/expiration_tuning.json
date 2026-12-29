@@ -1,0 +1,150 @@
+{
+  "plan": "531b3acf6350f62288bf267132519f1af5e54ddd",
+  "sources": {
+    "DEMO_E.xpt": "02b8e97703d04bc99769c751881bece51ac9ba68cf18a2992a45d3bdfb856147",
+    "DEMO_F.xpt": "78c4d4a6e5eafa9da3bbb24a90d140fef5d8c0cda932a7ff8ee609288d4fae07",
+    "DEMO_G.xpt": "eaf0525d1952626885af3e935415a1f66ad62c18698080e7354789c125af252d",
+    "SPXRAW_E.zip": "190f2e8bfc82f0b5a3bf7ba1277cdab34a9ea3fea3b8be5ca8a9ecee8c957a2e",
+    "SPXRAW_F.zip": "e266b2a1d3ad7cb705f2560851e42560381c5f4697f626d1ce78170c5cb4d706",
+    "SPXRAW_G.zip": "e10fda23ead8cb7efcbc6169b03f4ecc1b952de7c2cf380f84cadcc290f7b3ae"
+  },
+  "development": {
+    "records": 34857,
+    "mecPeople": 9762,
+    "mecAdults": 5318,
+    "adultBaselineCurves": 20630,
+    "standingAcceptablePlateaus": 15673,
+    "eligibleGrade": 11219,
+    "short": 30,
+    "otherInvalid": 0,
+    "validCurves": 11189,
+    "firstPeople": 3954,
+    "pairedPeople": 3527
+  },
+  "tuning": {
+    "records": 36421,
+    "mecPeople": 10253,
+    "mecAdults": 5663,
+    "adultBaselineCurves": 22269,
+    "standingAcceptablePlateaus": 16773,
+    "eligibleGrade": 12944,
+    "short": 16,
+    "otherInvalid": 0,
+    "validCurves": 12928,
+    "firstPeople": 4562,
+    "pairedPeople": 4136
+  },
+  "penalties": [
+    1e-05,
+    0.0001,
+    0.001,
+    0.01,
+    0.1,
+    1.0
+  ],
+  "fractions": [
+    0.0,
+    0.25,
+    0.5,
+    0.75,
+    1.0
+  ],
+  "tuningMAE": {
+    "summary": [
+      99.5747551,
+      99.5244564,
+      99.6331894,
+      101.4500157,
+      108.9239297,
+      125.9850925
+    ],
+    "history": [
+      101.2695382,
+      100.7464529,
+      99.8797234,
+      100.2838959,
+      104.1777832,
+      116.7861761
+    ],
+    "memory": [
+      99.8797234,
+      84.2829116,
+      73.4327784,
+      69.1415171,
+      73.0543492
+    ],
+    "blend": [
+      99.8797234,
+      79.1234785,
+      62.4657875,
+      52.6399887,
+      54.5439389
+    ]
+  },
+  "lambda": {
+    "summary": 0.0001,
+    "history": 0.001
+  },
+  "alpha": 0.75,
+  "blend": 0.75,
+  "changes": {
+    "grid": {
+      "volume": [
+        53.8623546,
+        53.8623244,
+        53.8620243,
+        53.8591101,
+        53.8377308,
+        53.8790018
+      ],
+      "last": [
+        52.4031728,
+        52.4031877,
+        52.4033392,
+        52.4049644,
+        52.4317585,
+        52.8957076
+      ],
+      "two": [
+        51.8166644,
+        51.8164727,
+        51.8145633,
+        51.7963278,
+        51.6873195,
+        52.2501289
+      ],
+      "profile": [
+        51.9294427,
+        51.9288445,
+        51.9229368,
+        51.8687934,
+        51.5914786,
+        51.7706425
+      ],
+      "prior": [
+        53.097557,
+        53.0940837,
+        53.0713904,
+        53.0955884,
+        53.4478362,
+        53.6549528
+      ],
+      "joint": [
+        49.3174252,
+        49.2986886,
+        49.1656911,
+        49.0499215,
+        49.7097688,
+        50.8545354
+      ]
+    },
+    "lambda": {
+      "volume": 0.1,
+      "last": 1e-05,
+      "two": 0.1,
+      "profile": 0.1,
+      "prior": 0.001,
+      "joint": 0.01
+    }
+  }
+}
