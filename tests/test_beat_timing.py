@@ -258,3 +258,18 @@ def test_transfer_summary_preserves_all_checks_and_negative_result():
             assert d["win"] + d["loss"] + d["tie"] == 20
             assert d["ci95"][0] < 0 < d["mean"] < d["ci95"][1]
             assert d["mean"] == pytest.approx(block["mae_ms"]["fresh"] - block["mae_ms"]["history"])
+
+
+def test_in_browser_training_and_single_lead_file_round_trip():
+    from tools.evidence import beat_browser
+    import subprocess
+
+    subprocess.run(
+        ["node", str(beat_browser.HERE.parents[1] / "tests/world_beat_fit.cjs")], check=True, timeout=50
+    )
+    for fs in (250, 333):
+        first = series(fs)
+        after = (first[0][::-1], first[1][::2], fs)
+        result = beat_browser.compare(first, after)
+        assert len(result) == 2
+        assert all(n >= 50 and diff < 1e-7 for n, diff in result)

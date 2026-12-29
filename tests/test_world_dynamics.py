@@ -150,6 +150,10 @@ def test_second_clock_matches_day_boundaries_and_numerical_integrals() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_cardio_clock.cjs"))], check=True, timeout=60)
 
 
+def test_breath_modulated_beat_clock_and_matched_interval_boundaries() -> None:
+    subprocess.run(["node", str(Path(__file__).with_name("world_beat_clock.cjs"))], check=True, timeout=45)
+
+
 def test_native_heart_volume_fit_and_orientation() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_heart.cjs"))], check=True, timeout=45)
 
