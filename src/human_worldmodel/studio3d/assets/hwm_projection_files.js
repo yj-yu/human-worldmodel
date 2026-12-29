@@ -384,7 +384,7 @@
       'left',
       754,
     );
-    text('yj-yu.github.io/human-worldmodel/', 976, y + 276, 11, mint, 540, 'right', 186);
+    text('Human World Model   /   #world/projection', 976, y + 276, 11, mint, 540, 'right', 186);
     image.toBlob((blob) => {
       if (blob) save(blob, 'body-projection.png');
     }, 'image/png');

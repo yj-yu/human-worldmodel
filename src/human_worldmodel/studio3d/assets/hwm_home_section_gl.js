@@ -821,9 +821,9 @@
       if (!matrix || !blocks?.length) return false;
       const { mode, air, pump, volume, transit, peel, contrast } = section;
       const scale = Math.min(
-        // Fall back to the native sampling grid only after a sustained
-        // software stall. The colour and pick passes use the same grid.
-        software && (moving || limited()) ? 1 : 2,
+        // A subpixel duct and its foreground must stay on the same
+        // grid when a pick closes the window, even after a slow frame.
+        software && (moving || (!section.refined && limited())) ? 1 : 2,
         Math.sqrt((moving ? 1840000 : 4200000) / (w * h)),
         limit / Math.max(w, h),
       );

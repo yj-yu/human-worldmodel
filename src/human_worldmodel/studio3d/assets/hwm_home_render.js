@@ -298,7 +298,8 @@
   }
   function pixelBudget(room, scene, moving, stillMap) {
     if (moving) return stillMap ? 360000 : Math.min(125000, Math.max(84000, room / 5));
-    if (scene.wrist || scene.airField || scene.cabinet) return 2250000;
+    // A settled fine duct must keep the same detector grid across taps.
+    if (scene.wrist || scene.airField || scene.cabinet || scene.section?.refined) return 2250000;
     if (scene.section || scene.sway || scene.strideStudy) return Math.max(810000, room);
     if (scene.portrait) return Math.max(560000, room);
     return scene.plan ? Math.max(640000, room) : room;
@@ -1790,8 +1791,9 @@
         (dew || scene.sky === 'rain' || scene.sky === 'snow') &&
         (windows.info().windows || windows.info().streetWeather);
       const focus = !!(
+        // The preview is already pixel-limited. Keep the focus plane
+        // attached to the bite or face when movement changes the pass.
         (scene.portrait?.snack || scene.portrait?.autoFocus) &&
-        !quick &&
         !plan &&
         view.body &&
         !scene.section &&

@@ -814,6 +814,9 @@ for (const [target, dt, speed, elapsed] of [
   assert.equal(retired, id);
   assert.equal(Render.pixelBudget(360000, { portrait: {} }, false, false), 560000);
   assert.equal(Render.pixelBudget(360000, { section: {} }, false, false), 810000);
+  const fine = { section: { refined: true } };
+  assert.equal(Render.pixelBudget(360000, fine, false, false), 2250000);
+  assert.equal(Render.pixelBudget(360000, fine, true, false), 84000);
   assert.equal(Render.pixelBudget(360000, { wrist: {} }, false, false), 2250000);
   assert.equal(Render.pixelBudget(360000, {}, true, false), 84000);
   assert.equal(Render.pixelBudget(2250000, {}, false, false), 2250000);
