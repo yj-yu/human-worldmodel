@@ -4,6 +4,8 @@
 
 **[전신에서 네 지표를 함께 보기](https://yj-yu.github.io/human-worldmodel/#world)** · 몸 옆의 그래프에서 시간을 움직이거나 표적을 눌러 관련 부위를 확대하세요. `초코파이 한 상자 먹고 한 시간 뒤에 소변, 배뇨 지표 보여줘`를 입력하면 콩팥이 배설한 포도당 누계와 검체에 든 양을 비교할 수 있습니다. [지표 9가지와 수지 계산](docs/92-body-signals.md) · [전신 재질과 그래픽 가속](docs/93-body-rendering.md)
 
+**[콩팥에서 방광까지 한 방울 따라가기](https://yj-yu.github.io/human-worldmodel/#world/jets)** · `초코파이 한 상자 먹고 한 시간 뒤에 소변, 요관 흐름 보여줘`를 입력해 배뇨 전후의 포도당 농도와 질량을 확인하세요. [양쪽 분출 시점 64쌍](https://yj-yu.github.io/human-worldmodel/#world/jets/grid)을 비교하거나 [공개 검체 자료로 모델을 다시 학습](https://yj-yu.github.io/human-worldmodel/#world/jets/study)할 수 있습니다. [사용법과 가정](docs/126-ureter-jets.md) · [연구 초안](https://yj-yu.github.io/human-worldmodel/research/collection.html)
+
 **[두 심장을 같은 시각에 비교](https://yj-yu.github.io/human-worldmodel/#world/beats)** · `10분 달리기, 호흡에 따라 심박수 5% 변화`를 입력하세요. [이 기기에서 다음 박동을 학습](https://yj-yu.github.io/human-worldmodel/#world/beats/train)하고 [새 참가자에서 이득이 재현되지 않은 결과와 한계](https://yj-yu.github.io/human-worldmodel/research/beat.html)를 살펴볼 수 있습니다. [사용법과 CSV 규격](docs/125-breath-and-beat.md)
 
 **[하루 속 한 호흡](https://yj-yu.github.io/human-worldmodel/#world/tidal)** · `10분 달리기, 들숨 첫 100mL 표시`를 입력하고 안정 시와 달릴 때를 비교하세요. [기도 안쪽](https://yj-yu.github.io/human-worldmodel/#world/tidal/inside)에서 금색 공기의 이동을 따라가고, 표시한 양이 한 번의 날숨에 얼마나 돌아왔는지 확인합니다. [사용법과 모형의 한계](docs/124-tidal.md)

@@ -325,6 +325,10 @@ def test_bilateral_ureter_delivery_preserves_water_and_glucose_across_voids() ->
     subprocess.run(["node", str(Path(__file__).with_name("world_jet_clock.cjs"))], check=True, timeout=60)
 
 
+def test_ureter_routes_clock_edits_and_collection_exports() -> None:
+    subprocess.run(["node", str(Path(__file__).with_name("world_jet_inputs.cjs"))], check=True, timeout=45)
+
+
 def test_ureter_centrelines_adapt_to_bladder_growth_at_their_wall_crossings() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_jet_path.cjs"))], check=True, timeout=60)
 

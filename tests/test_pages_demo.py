@@ -178,10 +178,12 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     for name in ("hand_data", "hand_mesh", "muscle_oxygen_data", "muscle_oxygen_mesh", "arch_mesh"):
         assert sources["hwm_" + name + ".js"] == "hwm_body_geometry.js"
     assert sources["hwm_urinary_data.js"] == "hwm_body_geometry.js"
-    for name in ("jet_trigone", "jet_path", "jet_mesh", "jet_render", "jet_clock"):
+    for name in ("jet_trigone", "jet_path", "jet_mesh", "jet_render", "jet_clock", "jet_draw"):
         assert sources[f"hwm_{name}.js"] == "hwm_body_geometry.js"
     for name in ("body_heart", "cardiac_motion", "lv_render", "pulse_wave", "body_tract"):
         assert sources[f"hwm_{name}.js"] == "hwm_body_geometry.js"
+    for name in ("jet_input", "jet_lab", "jet_markup", "jet_grid", "jet_stage", "jet_files", "second_cup"):
+        assert sources[f"hwm_{name}.js"].startswith("hwm_pack_")
     for name in ("beat_lab", "beat_scene", "beat_fit_lab", "beat_markup", "beat_fit_view", "beat_review"):
         assert sources[f"hwm_{name}.js"].startswith("hwm_pack_")
     assert sources["hwm_beat_data.js"].startswith("hwm_tables_")
@@ -5920,6 +5922,117 @@ def test_inside_airways_register_wall_pins_and_return_to_the_same_station(staged
     page.wait_for_selector("#w-expiration", state="detached")
     assert page.evaluate(stats + ".minute") == minute
     assert not requests
+
+
+def test_ureter_views_timing_models_and_refits_stay_offline(staged_page):
+    page, base, _, _ = staged_page
+    page.set_viewport_size({"width": 1380, "height": 900})
+    page.goto(base + "#world/jets", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden", timeout=75000)
+    root = page.locator("#w-jets")
+    diag = "__HWM_STUDIO_API__.world.diagnostics()"
+
+    def ready(view):
+        page.wait_for_selector(f'#w-jets[data-tab="{view}"][data-ready=true][data-pending=false]', timeout=78000)
+
+    def el(name):
+        return root.locator("#jt-" + name)
+
+    def action(name):
+        el(name).click()
+
+    def download(name):
+        with page.expect_download() as saved:
+            action(name)
+        return saved.value.path().read_bytes()
+
+    def rows(name):
+        return list(csv.DictReader(io.StringIO(download(name).decode())))
+
+    ready("watch")
+    minute = page.evaluate(diag + ".minute")
+    assert page.evaluate(diag + ".bodyFrames") == 0
+    assert int(root.get_attribute("data-second")) == 60 * minute
+    assert root.locator('[data-backend="cpu"] canvas:visible').count() == 2
+    page.context.set_offline(True)
+    action("tube")
+    ready("watch")
+    assert root.get_attribute("data-detail") == "tube"
+    el("view-1").press("ArrowRight")
+    action("reset-1")
+    action("right")
+    action("next")
+    ready("watch")
+    assert float(root.get_attribute("data-second")) > 60 * minute
+    assert float(el("rate-right").inner_text().split()[0]) > 0
+    assert el("u").is_visible()
+    action("grid")
+    ready("grid")
+    el("mode").select_option("fill")
+    el("tiles").locator("button").nth(19).click()
+    ready("grid")
+    assert el("in-phaseL").input_value() == "25"
+    assert el("in-phaseR").input_value() == "37.5"
+    phases = rows("grid-save")
+    assert len(phases) == 64
+    assert float(phases[19]["pre_mg_dl"]) == pytest.approx(float(el("now").inner_text().split()[0]), abs=1e-5)
+    mass = {r["stage"]: r for r in rows("ledger-save")}
+    for what in ("volume_ml", "glucose_mg"):
+        assert abs(float(mass["residual"][what])) < 1e-7
+    action("study")
+    ready("study")
+    original = el("fit-values").inner_text()
+    assert "100.88" in original and "3125" in original
+    action("wave-G")
+    el("penalty").select_option("1")
+    model = json.loads(download("fit-save"))
+    assert model["waves"] == "FH" and model["n"] == 2185
+    assert model["alpha"] == 1 and len(model["beta"]) == 6
+    assert el("fit-values").inner_text() != original
+    assert len(rows("study-save")) == 10
+    action("fit-reset")
+    assert original == el("fit-values").inner_text()
+    assert page.evaluate(diag + ".bodyFrames") == 0
+    assert page.evaluate(diag + ".minute") == minute
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#w-jets", state="detached")
+    assert page.evaluate("location.hash") == "#world"
+
+    if not page.is_visible("#w-prompt"):
+        page.locator('[data-w="tab-entry"]:visible').first.click()
+    page.fill("#w-prompt", "초코파이 한 상자 먹고 한 시간 뒤에 소변, 요관 흐름 보여줘")
+    page.press("#w-prompt", "Enter")
+    ready("watch")
+    assert int(root.get_attribute("data-second")) == 4800
+    assert el("volume").inner_text() == "164.00"
+    assert el("percent").inner_text() == "0.005975 % w/v"
+    assert "160" in el("note").inner_text()
+    action("after")
+    ready("watch")
+    assert el("volume").inner_text() == "0.00"
+    assert el("sugar").inner_text() == "—"
+    el("timing").press("ArrowLeft")
+    ready("watch")
+    assert root.get_attribute("data-second") == "4799.9"
+    el("event").select_option("4800")
+    ready("watch")
+    assert el("volume").inner_text() == "164.00"
+    action("dye")
+    ready("watch")
+    image = download("image")
+    assert image.startswith(b"\x89PNG") and int.from_bytes(image[16:20], "big") == 1920
+    left = next(q for q in rows("csv") if q["peak_s"] == "4800")
+    assert left["side"] == "left" and float(left["peak_ml_s"]) == pytest.approx(0.2)
+    page.set_viewport_size({"width": 320, "height": 740})
+    page.wait_for_selector("#jt-pocket:visible")
+    assert el("pocket-sugar").inner_text() == el("sugar").inner_text()
+    assert root.locator(".jt-view:visible").count() == 1
+    assert el("area").evaluate("el => el.scrollWidth === el.clientWidth")
+    assert page.evaluate(diag + ".minute") == 80
+    action("more")
+    action("apply")
+    page.wait_for_selector("#w-jets", state="detached")
+    assert page.evaluate(diag + ".minute") == 80
 
 
 def test_breath_linked_clocks_and_local_interval_training_offline(staged_page):

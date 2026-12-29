@@ -4,6 +4,10 @@ The studio computes paired trajectories for simulated adults. Both runs share th
 
 This model explores hypotheses. It has no clinical or individual predictive validation. Do not use it for diagnosis, triage, treatment, food or medication dosing, exercise clearance or decisions about a real person's safety. It does not simulate medications, illness, pregnancy, children or specific chronic disorders. A simulated high or low value is not a laboratory result.
 
+## From two kidneys to a timed specimen
+
+[Ureter jets](126-ureter-jets.md) replay the day’s renal flux at two outlets. Try `Drink 500 ml of water, wait one hour, set left ureter jets every 37 s and right every 63 s`. Follow one bolus, change the two initial phases and compare pre-void concentration, volume and mass. [Transport and geometry](../tools/evidence/JETS.md) are illustrative. The [second collection study](../tools/evidence/SECOND_COLLECTION.md) tests conditional volume estimates separately and leaves the day’s parameters intact.
+
 ## One heartbeat at a time
 
 [Breath and beat](125-breath-and-beat.md) compares two clocks on the same simulated minute. Try `Walk 10 minutes, vary heart rate by 3% with each breath`. The day keeps its original mean rate. The user sets an illustrative modulation. A separate local model can fit annotated intervals and respiration on the device. [The external test](../tools/evidence/BEAT_TIMING.md) failed its transfer criterion, so it has no control over the default clock.

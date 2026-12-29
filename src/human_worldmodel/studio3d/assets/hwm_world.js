@@ -464,6 +464,7 @@
       ${['glucose', 'insulin', 'gut'].includes(k) ? btn('hv-open', t('간소엽의 단백질 분포와 글리코겐 변화', 'Liver proteins and glycogen changes'), icon('lens', 16) + '<span>' + t('간소엽', 'Liver') + '</span><b>' + t('간세포 · 당 저장', 'Cells · Glycogen') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['glucose', 'bladder', 'voided', 'glucoseLoss'].includes(k) ? btn('tu-open', t('근위세뇨관과 포도당 재흡수', 'Proximal tubule and glucose return'), icon('lens', 16) + '<span>' + t('세뇨관', 'Renal tubule') + '</span><b>' + t('재흡수 · SGLT2', 'SGLT2') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['glucose', 'insulin', 'gut', 'bladder', 'voided', 'glucoseLoss'].includes(k) ? btn('pathway-lab', t('포도당의 이동 (F)', 'Glucose pathways (F)'), icon('pulse', 16) + '<span>' + t('포도당 경로', 'Glucose pathways') + '</span><b>' + t('식사 → 요당', 'Meal → urine') + '</b>' + icon('more', 14), 'w-lv-open w-path-open') : ''}
+      ${['water', 'retained', 'diuresis', 'sweat', 'bladder', 'voided', 'glucoseLoss'].includes(k) ? btn('jets-lab', t('양쪽 요관의 흐름을 추적', 'Trace both ureters'), icon('water', 16) + '<span>' + t('요관과 방광','Ureter jets') + '</span><b>' + t('두 경로', 'Both sides') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['water', 'retained', 'diuresis', 'sweat'].includes(k) ? btn('water-lab', t('신장과 방광 (R)', 'Kidneys and bladder (R)'), icon('water', 16) + '<span>' + t('신장과 방광', 'Urinary tract') + '</span><b>' + t('3D 단면', '3D section') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${k === 'pressure' ? btn('sleep-lab', t('수면과 뇌파 (N)', 'Sleep and EEG (N)'), icon('sleep', 16) + '<span>' + t('수면과 뇌파', 'Sleep and EEG') + '</span><b>' + t('두피 전극', 'Scalp EEG') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['gut', 'glucose', 'insulin'].includes(k) ? btn('gastric-lab', t('위장 운동과 소화 과정 (D)', 'Digestion and gastric motion (D)'), icon('stomach', 16) + '<span>' + t('위와 소화', 'Digestion') + '</span><b>' + t('3D 절개', '3D cutaway') + '</b>' + icon('more', 14), 'w-lv-open w-gastric-link') : ''}
@@ -1039,6 +1040,10 @@
     ['state', ['hv-open','hv-vessels'], '간혈류|간혈관|간소엽혈관|간의혈관|문맥가지|간소엽문맥|hepatic vessels|portal triad|portal branch|liver blood flow'],
     ['state', ['hv-open','hv-sinusoid'], '간굴모세혈관|굴모세혈관|간굴혈관|간미세혈관|간유동혈|sinusoid|liver sinusoid|hepatic sinusoid'],
     ['state', ['hv-open','hv-cell'], '간세포|간세포단면|간세포내부|hepatocyte|liver cell|inside the liver cell'],
+    ['state', ['jets-lab'], '요관흐름|요관분출|요관제트|요관연동|양쪽요관|양쪽요관흐름|두요관|요관구|방광속분출|요관과방광|ureter flow|ureteral flow|ureter jets|ureteral jets|ureteric jets|ureter and bladder|bladder jets'],
+    ['state', ['jets-tube-lab'], '요관단면|요관안쪽|요관내부|요관추적|요관파동|ureter section|ureter cutaway|inside ureter|inside the ureter|ureter tracking'],
+    ['state', ['jets-grid-lab'], '요관비교|요관조건비교|요관위상|요관분출비교|compare ureter jets|ureter comparison|jet timing|ureter timing'],
+    ['state', ['jets-study-lab'], '검체연구|소변량예측|두번째소변|두번째검체|소변검체비교|urine volume prediction|second collection|second urine sample|collection study'],
     ['state', ['beats-lab'], '호흡과박동|호흡과박동비교|호흡과심박|호흡과심박비교|심박과호흡|숨과심박|박동간격|심박간격|심장과호흡|호흡성심박변이|breath and beat|compare breath and beat|breathing and heartbeat|heart rate and breathing|beat intervals|respiratory heart rate variability'],
     ['state', ['beats-train-lab'], '다음박동예측|다음심박예측|심박간격학습|박동예측학습|train beat model|predict next beat|predict the next beat|fit beat model'],
     ['state', ['beats-study-lab'], '다음박동검증|심박예측결과|호흡과박동연구|beat study|beat validation|breath and beat study'],
@@ -1171,6 +1176,9 @@
   }
   function bodyRequest(input) {
     if (typeof input !== 'string' || input.length > (S.ScenarioPrompt?.MAX_LENGTH ?? 480)) return null;
+    const jets = S.JetInput?.request(input);
+    if (jets && !jets.invalid)
+      return { text: jets.text, view: bodyNames.get('요관흐름'), detail: { changes: jets.changes } };
     const timing = S.BeatInput?.request(input);
     if (timing && !timing.invalid)
       return { text: timing.text, view: bodyNames.get('호흡과박동'), detail: { gain: timing.gain } };
@@ -1237,7 +1245,7 @@
       const name = compare ? '아킬레스건힘비교' : climates ? '두환경비교' : recovery ? '회복비교' : (ko?.[1] ?? en?.[1]);
       const short = clean.replace(/ /g, '').replace(/비교해(?:줘|주세요)$/u, '비교');
       const direct = bodyNames.get(short) ?? bodyNames.get(clean);
-      const bare = ['beats-lab', 'beats-study-lab', 'beats-train-lab', 'tidal-lab', 'tidal-inside-lab', 'tidal-tag-lab', 'expiration-lab', 'expiration-inside-lab', 'expiration-edit-lab', 'expiration-train-lab', 'expiration-study-lab',
+      const bare = ['jets-lab', 'jets-tube-lab', 'jets-grid-lab', 'jets-study-lab', 'beats-lab', 'beats-study-lab', 'beats-train-lab', 'tidal-lab', 'tidal-inside-lab', 'tidal-tag-lab', 'expiration-lab', 'expiration-inside-lab', 'expiration-edit-lab', 'expiration-train-lab', 'expiration-study-lab',
         'projection-lab', 'projection-head-lab', 'projection-chest-lab', 'projection-abdomen-lab', 'projection-pelvis-lab', 'projection-hand-lab', 'projection-knees-lab', 'projection-feet-lab',
         'brain-sequence-lab', 'brain-sequence-edit-lab', 'brain-sequence-study-lab',
         'brain-time-lab', 'brain-time-study-lab', 'brain-time-edit-lab',
@@ -2007,13 +2015,16 @@
         if (updateTimer) compute(false, true);
         return command(st.sequence ? 'sequence-restart' : 'sequence');
       }
+      const jets = useDemo ? null : S.JetInput?.request(text);
+      if (jets?.invalid)
+        return message(t('요관 간격은 좌우 각각 12~150초 사이에서 소수점 한 자리까지 입력하세요.', 'Use 12–150 s for each ureter interval, with up to one decimal.'));
       const timing = useDemo ? null : S.BeatInput?.request(text);
       if (timing?.invalid)
         return message(t('호흡에 따른 심박 변동 폭은 0~20% 사이에서 소수점 두 자리까지 입력하세요.', 'Use 0–20% for breath-linked variation, with up to two decimals.'));
       const breath = useDemo ? null : S.TidalInput?.request(text);
       if (breath?.invalid)
         return message(t('들숨 표식은 1~5000 mL 또는 1~100% 범위의 정수로 지정하세요.', 'Use whole mL from 1 to 5000, or whole percentages from 1 to 100.'));
-      if (!useDemo && !timing && !breath && S.ExpirationInput?.recognizes(text) && !/일상\s*호흡|기도\s*안(?:쪽)?(?:에서)?\s*(?:호흡|공기\s*추적)|tidal\s*breath/i.test(text)) {
+      if (!useDemo && !jets && !timing && !breath && S.ExpirationInput?.recognizes(text) && !/일상\s*호흡|기도\s*안(?:쪽)?(?:에서)?\s*(?:호흡|공기\s*추적)|tidal\s*breath/i.test(text)) {
         if (updateTimer) compute(false, true);
         message('');
         return panels.open('expiration-lab', { text: text.trim() });
@@ -2935,6 +2946,7 @@
       if (k === 'region-achilles' || k === 'detail-achilles') return command('achilles-open');
       if (k === 'detail-heart') return command('heart-four');
       if (k === 'detail-depth') return command('dp-open');
+      if (k === 'jets-lab' && detail?.changes) return panels.open(k, detail);
       if (k === 'beats-lab' && detail?.gain != null) return panels.open(k, detail);
       if ((k === 'tidal-inside-lab' || k === 'tidal-tag-lab') && detail?.tag)
         return panels.open(k, detail);
@@ -3586,6 +3598,7 @@
         brainFrames: panels.brainFrames,
         covered:
           deferScene ||
+          ['#world/jets', '#world/jets/tube', '#world/jets/grid', '#world/jets/study'].includes(location.hash) ||
           ['#world/beats', '#world/beats/train', '#world/beats/study'].includes(location.hash) ||
           !!S.HanRoute.readLink(location.hash) ||
           [
@@ -3791,6 +3804,10 @@
       ['#world/pathway', ['pathway-lab']],
       ['#world/absorption', ['absorption-lab']],
       ['#world/liquid-order', ['liquid-lab']],
+      ['#world/jets', ['jets-lab']],
+      ['#world/jets/tube', ['jets-tube-lab']],
+      ['#world/jets/grid', ['jets-grid-lab']],
+      ['#world/jets/study', ['jets-study-lab']],
       ['#world/beats', ['beats-lab']],
       ['#world/beats/train', ['beats-train-lab']],
       ['#world/beats/study', ['beats-study-lab']],
