@@ -37,6 +37,7 @@
    <span id="tg-flow"></span>
    </div>
    <div class="tg-meta"><strong id="tg-heading"></strong><span id="tg-caption"></span></div>
+   ${S.MealProbe.markup(t)}
    </section>`;
   }
   function create(root, t) {

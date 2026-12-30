@@ -26181,11 +26181,42 @@ def test_prior_day_cgm_is_local_reversible_and_does_not_revise_a_past_issue(stag
     upload(template + "120,125.789\n")
     page.wait_for_selector("#md-warning")
     assert download("mh-csv") == result
-    upload(template.replace("60,125", "60,124.796"))
+    upload(template.replace("60,125", "58.25,124.796"))
     page.wait_for_function("document.querySelector('#mh-input3').value==='124.796'")
     assert page.is_hidden("#md-warning")
     assert "private-source" not in page.inner_text("#mh-shell")
     assert "124.796" not in download("mh-csv")
+    # A file point keeps its true time in the 3D overlay. A new value in
+    # another field cannot silently move that point to the end of its window.
+    page.click("#mh-probe")
+    page.wait_for_selector("#ms-time")
+    assert page.evaluate("document.activeElement.id") == "ms-time"
+    dots = page.locator(".ms-dots circle")
+    assert dots.count() == 4 and page.inner_text("#ms-sensor") == "+28.8"
+    assert "58.25" in page.inner_text("#ms-note")
+    page.click("[data-tg-mode=capillary]")
+    page.fill("#mh-input1", "107")
+    page.click("#mh-apply")
+    assert "58.25" in page.inner_text("#ms-note")
+    page.locator("#ms-time").press("ArrowLeft")
+    assert dots.count() == 3 and page.inner_text("#ms-sensor") == "—"
+    assert "58.25" not in page.inner_text("#ms-note")
+    assert not page.input_value("#mh-input3")
+    page.click("[data-ms-at='60']")
+    prior_chart = page.inner_html("#ms-chart")
+    estimates = forecast()
+    page.check("#mh-reveal")
+    page.fill("#mh-outcome", "174.5")
+    assert dots.count() == 5 and page.inner_text("#ms-sensor") == "+78.5"
+    page.click("[data-ms-at='60']")
+    assert dots.count() == 4 and page.inner_html("#ms-chart") == prior_chart
+    assert not page.input_value("#mh-outcome") and forecast() == estimates
+    assert page.locator(".mh-line").evaluate_all(
+        "els => els.every(el => !el.style.getPropertyValue('--goal'))"
+    )
+    page.click("#mu-whole")
+    assert page.is_hidden("#ms-card") and not page.inner_html("#ms-chart")
+    assert body() == snapshot
     page.set_viewport_size({"width": 320, "height": 672})
     page.click("#md-explain summary")
     assert "124.796" not in download("md-weights")

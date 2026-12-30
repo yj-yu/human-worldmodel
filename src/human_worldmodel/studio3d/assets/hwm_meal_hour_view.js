@@ -37,7 +37,9 @@
           [30, 60, 120].map((v) => [v, v + minutes]),
         )}
       </div>
-      <p id="mh-note"></p>
+      <div class="ms-open"><p id="mh-note"></p>
+        ${button('probe',t('센서와 3D 대조','Compare in 3D'),'show','tg-primary')}
+      </div>
     </div>
     ${S.MealDayView.inputs(t)}
     <div class="mu-card">

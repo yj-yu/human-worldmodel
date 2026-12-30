@@ -59,7 +59,10 @@
       small.hidden = active && !detail;
       q('whole').hidden = !active || !detail;
       body.show(active && !detail);
-      if (active && lap) show();
+      if (active && lap) {
+        show();
+        if (mode !== 'first') forecast();
+      }
     }
     function schedule() {
       const agenda = q('agenda');
@@ -148,7 +151,7 @@
     }
     function forecast() {
       if (!active || !lap) return;
-      if (mode !== 'first') return hour.update(lap, age, mode === 'day');
+      if (mode !== 'first') return hour.update(lap, age, mode === 'day', micro);
       const sim = source === 'sim';
       const count = Math.floor(Math.min(age, cutoff) / 15);
       const values = sim ? lap.mock(count) : raw?.slice(0, count + 1);
@@ -418,6 +421,13 @@
       forecast();
     });
     click('whole', () => optics(false));
+    on(root.querySelector('#mh-probe'), 'click', () => {
+      if (!active || mode === 'first') return;
+      play(false);
+      optics(true);
+      root.querySelector('#ms-time').focus({ preventScroll: true });
+      small.scrollIntoView({ block: 'nearest' });
+    });
     click('apply', apply);
     click('clear', () => {
       play(false);

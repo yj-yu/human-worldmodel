@@ -33,8 +33,12 @@
       age = 0,
       raw = null,
       rows = [],
-      zero = null;
-    let useDay = false;
+      zero = null,
+      moments = null,
+      fileSource = null;
+    let useDay = false,
+      micro = false;
+    const probe = S.MealProbe.create(root, l, on, seek);
     const day = S.MealDayLab.create(
       root,
       t,
@@ -47,8 +51,10 @@
         evidence();
         draw();
       },
-      (input) => {
+      (input, at) => {
         sim = false;
+        moments = at;
+        fileSource = day.origin();
         raw = input;
         clearCheck();
         note('error');
@@ -134,9 +140,23 @@
         }
       }
     }
+    function readings() {
+      const clock = H.time(age);
+      return sim ? clock.map(lap.reading) : raw?.slice(0, clock.length);
+    }
     function bands() {
       terms();
       const outcome = check();
+      if (micro && lap) {
+        const prefix = readings();
+        const values = prefix?.every((v) => v >= 20 && v <= 600) ? prefix : null;
+        const label = sim
+          ? t('모의 센서', 'CGM sim')
+          : useDay
+            ? fileSource ?? day.origin()
+            : t('입력 센서', 'Input CGM');
+        probe.draw(lap, age, values, moments?.slice(0, values?.length || 0), outcome, label);
+      } else probe.clear();
       const points = [0, ...rows.flatMap((r) => [r.low, r.high])];
       if (outcome !== null) points.push(outcome);
       const a = Math.min(...points) - 3;
@@ -165,6 +185,7 @@
         line.style.setProperty('--zero', x(0));
         line.querySelector('em').hidden = outcome === null;
         if (outcome !== null) line.style.setProperty('--goal', x(outcome));
+        else line.style.removeProperty('--goal');
       }
       note(
         'shift',
@@ -180,7 +201,7 @@
     function draw() {
       if (!lap) return;
       const clock = H.time(age);
-      const use = sim ? clock.map(lap.reading) : raw?.slice(0, clock.length);
+      const use = readings();
       press('source', sim ? 'sim' : 'local');
       press('jump', age);
       q('at').textContent = l.at(lap.body.start, lap.start + age) + ' · +' + age + mins;
@@ -218,7 +239,7 @@
             (sim
               ? t('가상 센서', 'Simulated CGM')
               : useDay
-                ? day.origin()
+                ? fileSource ?? day.origin()
                 : t('직접 입력', 'Your readings')) +
             ' · ' +
             (useDay
@@ -245,6 +266,8 @@
       note('error');
       for (const el of fields) el.value = '';
       raw = null;
+      moments = null;
+      fileSource = null;
       rows = [];
       zero = null;
       q('csv').disabled = true;
@@ -278,6 +301,11 @@
         if (useDay) day.discard();
         // Editing only the fourth reading leaves the first issue intact.
         raw = i === 3 && raw ? raw.slice(0, 3) : null;
+        if (moments) {
+          // Preserve the actual file time for every unedited reading.
+          moments[i] = H.clock[i];
+          fileSource = t('수정 센서', 'Edited CGM');
+        }
         clearCheck();
         note('error');
         draw();
@@ -342,7 +370,8 @@
         'hwm-meal-hour.json',
       );
     });
-    function update(next, at, prior = false) {
+    function update(next, at, prior = false, detail = false) {
+      micro = detail;
       if (prior !== useDay) {
         useDay = prior;
         if (prior && !['brno', 'duke'].includes(site)) site = 'duke';
@@ -359,6 +388,7 @@
       lap = null;
       q('components').open = q('explain').open = false;
       useDay = false;
+      micro = false;
       day.activate(false);
       sim = true;
       clear();
@@ -368,6 +398,7 @@
       close,
       dispose() {
         close();
+        probe.dispose();
         ctrl.abort();
       },
     };

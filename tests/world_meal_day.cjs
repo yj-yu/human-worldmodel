@@ -1,7 +1,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 globalThis.HWMStudio = {};
-for (const name of ['meal_hour_data', 'meal_hour_model', 'meal_day_data', 'meal_day_model'])
+for (const name of ['meal_hour_data', 'meal_hour_model', 'meal_day_data', 'meal_day_model', 'meal_probe'])
   require('../src/human_worldmodel/studio3d/assets/hwm_' + name + '.js');
 const { MealDayModel: D, MealHourModel: H } = globalThis.HWMStudio;
 const prompt = D.request('식전 하루 보정 초코파이 두 개 먹고 30분 뒤 20분 걷기');
@@ -43,6 +43,50 @@ const test = D.read(file([...day, ...tail].reverse()));
 assert.deepEqual(test.raw, [92.5, 116, 118, 145]);
 assert.equal(test.median, 107.5);
 assert.equal(test.iqr, 37.5);
+assert.deepEqual(a.moments, [0, 15, 30, 60]);
+assert.deepEqual(test.moments, [0, 15, 25.01, 60]);
+const { align } = globalThis.HWMStudio.MealProbe;
+// Only simulation rows at or before the cursor may be read. Observation
+// times are a display attribute. The inputs to the fit are still a prefix.
+for (let minute = 0; minute <= 120; minute++) {
+  const visits = [];
+  const sample = (at) => {
+    visits.push(at);
+    assert.ok(at <= minute && Number.isInteger(at));
+    return { blood: 80 + 2 * at, fluid: 105 + at };
+  };
+  const count = H.time(minute).length;
+  const row = align(sample, minute, test.raw.slice(0, count), test.moments.slice(0, count), null);
+  assert.equal(row.path.length, minute + 1);
+  assert.deepEqual(
+    visits,
+    Array.from({ length: minute + 1 }, (_, i) => i),
+  );
+  assert.equal(row.dots.length, count);
+  assert.equal(row.current.sensor === undefined, !H.clock.includes(minute));
+  if (minute === 30) {
+    assert.equal(row.current.sensor, 25.5);
+    assert.equal(row.current.at, 25.01);
+    assert.ok(Math.abs(row.current.fluid - 25.01) < 1e-10);
+    assert.ok(Math.abs(row.current.difference - 0.49) < 1e-10);
+    assert.ok(Math.abs(row.current.blood - 50.02) < 1e-10);
+  }
+  if (minute === 120) {
+    const checked = align(sample, 120, test.raw, test.moments, -7);
+    assert.deepEqual(checked.path, row.path);
+    assert.deepEqual(checked.dots.slice(0, 4), row.dots);
+    assert.equal(checked.current.difference, -127);
+  }
+}
+const steady = () => ({ blood: 90, fluid: 84 });
+assert.throws(() => align(steady, 59, a.raw, a.moments, null), /future/);
+assert.throws(() => align(steady, 119, a.raw, a.moments, 33), /outcome/);
+assert.throws(() => align(steady, 120, null, null, 1), /outcome/);
+for (const bad of [NaN, 55, 60.01]) {
+  assert.throws(() => align(steady, 60, a.raw, [0, 15, 30, bad], null), /time/);
+}
+assert.equal(align(steady, 60, null, null, null).dots.length, 0);
+
 assert.equal(test.timeline.filter((x) => x === null).length, 19);
 assert.equal(D.read(file([...day.slice(0, 75), [-15.01, 145], ...tail])).filled, 76);
 for (const [key, f] of [

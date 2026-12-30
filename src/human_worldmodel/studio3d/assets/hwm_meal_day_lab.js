@@ -179,7 +179,7 @@
       q('iqr').value = String(Number(next.iqr.toFixed(4)));
       q('graph').innerHTML = V.chart(t, next);
       q('graph').hidden = false;
-      install(next.raw.slice());
+      install(next.raw.slice(), next.moments.slice());
     }
     const messages = {
       size: t('128 KiB, 4096행 이내 CSV를 사용하세요.', 'Use a CSV up to 128 KiB and 4,096 rows.'),

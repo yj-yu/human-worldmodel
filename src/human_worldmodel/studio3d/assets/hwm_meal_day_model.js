@@ -90,14 +90,18 @@
     const [left, right] = A.window;
     const bins = Array.from({ length: (right - left) / A.minutes_per_bin }, () => []);
     const base = [],
-      latest = [];
+      latest = [],
+      moments = [0];
     for (const time of Array.from(byTime.keys()).sort(compare)) {
       const val = middle(byTime.get(time));
       if (time < right) bins[Math.floor(time / A.minutes_per_bin) - left / A.minutes_per_bin].push(val);
       else if (time < 0) base.push(val);
       else
         H.clock.slice(1).forEach((minute, i) => {
-          if (time > minute - 5 && time <= minute) latest[i] = val;
+          if (time > minute - 5 && time <= minute) {
+            latest[i] = val;
+            moments[i + 1] = time;
+          }
         });
     }
     const timeline = bins.map((v) => (v.length ? middle(v) : null));
@@ -107,6 +111,7 @@
     require(latest.length === 3 && Array.from(latest).every(level), 'early');
     return {
       timeline,
+      moments,
       filled: history.length,
       median: quantile(history),
       iqr: quantile(history, 0.75) - quantile(history, 0.25),
