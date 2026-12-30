@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+import base64
 import http.client
 import json
-import math
 from pathlib import Path
+import re
 import shutil
 import socket
 import subprocess
@@ -18,7 +19,6 @@ from urllib.request import Request, urlopen
 
 import pytest
 
-from human_worldmodel.core.state import Intervention
 from human_worldmodel.studio3d import (
     HONEST_CALIBRATION_ABSTRACT,
     HONEST_CALIBRATION_SUBJECT,
@@ -31,6 +31,7 @@ from human_worldmodel.studio3d import (
     create_studio_server,
     dumps_strict_json,
     read_studio_asset,
+    read_studio_asset_bytes,
     safe_basename,
     sanitize_json_value,
     serialize_embedded_json,
@@ -38,6 +39,7 @@ from human_worldmodel.studio3d import (
     verify_zero_cdn_html,
     write_studio_html,
 )
+from human_worldmodel.studio3d.bundle import LIVE_SCRIPT_PACKS
 from human_worldmodel.twin.store import TwinStore
 from human_worldmodel.twin.updater import TwinUpdater
 
@@ -301,6 +303,11 @@ def test_bundle_standalone_and_live_zero_cdn_and_xss_safe(tmp_path: Path) -> Non
     assert verify_zero_cdn_html(live_html) == []
     assert '<link rel="stylesheet" href="/assets/studio.css">' in live_html
     assert '<script src="/assets/hwm_studio_app.js"></script>' in live_html
+    poster = base64.b64encode((ASSETS_DIR / "whole.webp").read_bytes()).decode("ascii")
+    for document in (live_html, standalone_html):
+        assert document.count('<section id="hwm-opening"') == 1
+        assert f'src="data:image/webp;base64,{poster}"' in document
+        assert document.index('id="hwm-opening"') < document.index('id="hwm-studio-root"')
 
     out_file = write_studio_html(payload, tmp_path / "out" / "studio_snapshot.html", standalone=True)
     assert out_file.exists()
@@ -311,6 +318,43 @@ def test_bundle_standalone_and_live_zero_cdn_and_xss_safe(tmp_path: Path) -> Non
         read_studio_asset("../payload.py")
     with pytest.raises(ValueError):
         read_studio_asset("unknown_asset.js")
+
+
+def test_zero_cdn_scan_keeps_packed_table_edges_and_surrounding_code() -> None:
+    data = "ABcd0123+/" * 1000
+    tables = f'const mesh = "{data}=="; const map = {{tex:\t\'{data}=\'}};'
+    assert verify_zero_cdn_html(tables) == []
+    cases = {
+        "external_js_fetch": "fetch('//example.invalid')",
+        "external_js_import": "import(`//example.invalid`)",
+        "external_js_src_assign": f'image.src = "//{data}";',
+        "external_js_xhr_open": 'xhr.open("' + "A" * 9000 + '", "//example.invalid");',
+        "external_css_url": "background:URL(//example.invalid)",
+        "external_css_import": "@import '//example.invalid';",
+        "external_http_url": f'const label = "{data}https://example.invalid/{data}";',
+        "external_ws_url": "new WebSocket('wss://example.invalid')",
+        "external_media_src": f'<img src="//{data}">',
+    }
+    for expected, code in cases.items():
+        for snippet in (code + tables, tables + code + tables, tables + code):
+            errors = verify_zero_cdn_html(snippet)
+            assert any(expected in error for error in errors), expected
+
+
+def test_zero_cdn_scan_handles_multiple_bootstraps_between_large_scripts() -> None:
+    data = "A" * 16384
+    script = f'<script>const mesh = "{data}";</script>'
+    bootstrap = (
+        '<script data-hwm-bootstrap="1">\n'
+        'window.__HWM_INITIAL_STATE__ = {"note":"https://example.invalid"};\n'
+        "</script>"
+    )
+    assert verify_zero_cdn_html(script + bootstrap + script + bootstrap + script) == []
+    mixed = bootstrap.replace("</script>", 'fetch(\n"//example.invalid");\n</script>')
+    errors = verify_zero_cdn_html(script + bootstrap + script + mixed + script)
+    assert any("bootstrap_non_json_statement" in error for error in errors)
+    assert any("external_js_fetch" in error for error in errors)
+    assert not any("external_http_url" in error for error in errors)
 
 
 # ---------------------------------------------------------------------------
@@ -327,6 +371,29 @@ def test_server_loopback_host_validation() -> None:
         validate_loopback_host("0.0.0.0")
     with pytest.raises(ValueError, match="non-loopback"):
         validate_loopback_host("192.168.1.50")
+
+
+def test_local_server_batches_the_same_scripts_in_source_order(studio_server) -> None:
+    srv, _ = studio_server
+    base = srv.server_url
+    status, _, page = _http_json(f"{base}/")
+    assert status == 200
+    names = re.findall(r'<script src="/assets/([^"]+)"></script>', page)
+    assert 1 < len(names) <= 36
+    assert names[-1] == "hwm_studio_app.js"
+    assert "hwm_atlas_data.js" in names
+    assert [member for name in names for member in LIVE_SCRIPT_PACKS.get(name, (name,))] == list(STUDIO_JS_ASSETS)
+    assert verify_zero_cdn_html(page) == []
+    for pack, members in LIVE_SCRIPT_PACKS.items():
+        url = f"{base}/assets/{pack}"
+        with urlopen(url, timeout=15) as response:
+            assert response.headers.get_content_type() == "application/javascript"
+            content = response.read()
+        assert content == b"\n;\n".join(map(read_studio_asset_bytes, members))
+        with urlopen(Request(url, method="HEAD"), timeout=15) as response:
+            assert int(response.headers["Content-Length"]) == len(content)
+            assert not response.read()
+    assert _http_json(f"{base}/assets/hwm_modules_999999.js")[0] == 404
 
 
 def test_server_rest_routes_security_and_non_mutation(studio_server) -> None:
@@ -1266,6 +1333,26 @@ const trackedRenderer = {
     };
   },
 };
+// Opening a body or a reference surface needs fades, not a second set of meshes.
+const lazyScene = new Scenes.SceneGraph5Scale(trackedRenderer, { lazyGeometry: true });
+const skinOpacity = lazyScene.layerOpacities.skin;
+lazyScene.targetLayerOpacities.skin = skinOpacity > 0.5 ? 0 : 1;
+const layersOnly = lazyScene.update(0.016, 0.5, {}, { layersOnly: true });
+assert.notStrictEqual(lazyScene.layerOpacities.skin, skinOpacity);
+assert.deepStrictEqual(layersOnly, { drawItems: [], particleSystems: [] });
+lazyScene.rebuildGPUResources();
+assert.strictEqual(uploadCount, 0);
+assert.deepStrictEqual(lazyScene.particleSystems, {});
+lazyScene.setScale(5, null, true);
+const firstCell = lazyScene.update(0.016, 0.6, {});
+assert(firstCell.drawItems.length && uploadCount > 0);
+assert.strictEqual(firstCell.particleSystems.length, 4);
+const firstBlood = lazyScene.particleSystems.blood;
+lazyScene.update(0.016, 0.7, {});
+assert.strictEqual(lazyScene.particleSystems.blood, firstBlood);
+lazyScene.rebuildGPUResources();
+assert.notStrictEqual(lazyScene.particleSystems.blood, firstBlood);
+
 const scene2 = new Scenes.SceneGraph5Scale(trackedRenderer);
 scene2.replaceSlotMesh('organ_heart', binRes, 'custom_heart.stl');
 const beforeRebuild = uploadCount;

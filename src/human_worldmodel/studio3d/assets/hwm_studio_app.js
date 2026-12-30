@@ -197,7 +197,7 @@
     const { createExplorer } = root.HWMStudio.Explorer;
     const { t,language } = root.HWMStudio.Language;
     const { OVERVIEW, shortName } = root.HWMStudio.AnatomyBook;
-    const renderer = new PBR.PBRRenderer(canvas);
+    const renderer = new PBR.PBRRenderer(canvas, { lazyPrograms: true });
     const camera = new MathLib.OrbitCamera(Scenes5.CAMERA_PRESETS.L1);
     const scene = new Scenes5.SceneGraph5Scale(renderer, { lazyGeometry: true });
 
@@ -728,18 +728,23 @@
       }
     }
 
-    function renderFrameNow(timeSec) {
-      if (state.onWorld) return;
-      const t = timeSec !== undefined ? timeSec : state.simTime;
-      state.simTime = t;
-      camera.update(0.016);
-      const { drawItems, particleSystems } = scene.update(0.016, t, state.payload);
+    function drawScene(dt) {
+      camera.update(dt);
+      const { drawItems, particleSystems } = scene.update(dt, state.simTime, state.payload, {
+        layersOnly: explorer.api.isReference(),
+      });
       explorer.draw(drawItems, particleSystems, {
-        time: t,
+        time: state.simTime,
         floorY: 0.0,
         activeScale: state.activeScale,
         loadedMeshes: Array.from(scene.customMeshes.keys()),
       });
+    }
+
+    function renderFrameNow(timeSec) {
+      if (state.onWorld) return;
+      if (timeSec !== undefined) state.simTime = timeSec;
+      drawScene(0.016);
       updateCalloutsDOM();
     }
 
@@ -965,14 +970,7 @@
       state.lastTs = ts;
       state.simTime += dt;
       const t0 = typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now();
-      camera.update(dt);
-      const { drawItems, particleSystems } = scene.update(dt, state.simTime, state.payload);
-      explorer.draw(drawItems, particleSystems, {
-        time: state.simTime,
-        floorY: 0.0,
-        activeScale: state.activeScale,
-        loadedMeshes: Array.from(scene.customMeshes.keys()),
-      });
+      drawScene(dt);
       if (renderer.stats.frameCount % 3 === 0 || camera._fly || state.isSoftwareRenderer || !explorer.needsAnimation()) {
         updateCalloutsDOM();
       }
@@ -1091,11 +1089,29 @@
     module.exports = API;
   }
 
+  function launch() {
+    const opening = document.getElementById('hwm-opening');
+    // Pages has its own loader and waits for a synchronous API handoff.
+    if (!opening) return bootStudioApp();
+    const korean = navigator.language.startsWith('ko');
+    const status = opening.querySelector('p');
+    status.textContent = korean ? '3D 전신 모델 준비 중' : 'Loading 3D anatomy';
+    // Let the local document finish loading before creating WebGL contexts.
+    setTimeout(() => {
+      try {
+        bootStudioApp();
+        opening.remove();
+      } catch (error) {
+        status.textContent = korean
+          ? '3D 화면을 열지 못했습니다. 페이지를 다시 열어 주세요.'
+          : 'Could not start the 3D view. Reopen the page to try again.';
+        throw error;
+      }
+    }, 0);
+  }
+
   if (typeof document !== 'undefined') {
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', bootStudioApp);
-    } else {
-      bootStudioApp();
-    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', launch, { once: true });
+    else launch();
   }
 })(typeof window !== 'undefined' ? window : (typeof globalThis !== 'undefined' ? globalThis : this));

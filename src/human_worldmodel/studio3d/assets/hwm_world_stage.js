@@ -264,6 +264,7 @@
     // A full-size dialog can cover the body on first load. Keep the simulation
     // live but leave the body undrawn until the first reveal.
     let covered = actions.covered;
+    let firstLayout = !covered && document.readyState === 'interactive';
     const stride = S.WorldStride.create(host, st);
     const sequence = S.WorldSequence.create(host, st, actions);
     const airflow = S.Airflow.create(host, st);
@@ -919,6 +920,9 @@
       const playback = clockTick === true && (liveMode() || recoveryMode());
       if (playback) study().tick();
       else refreshViews();
+      // Set the current movement and schedule controls immediately. During
+      // document startup, paint the body at its first observed viewport size.
+      if (firstLayout) return;
       const effects = signals();
       walkPose = liveMode() ? live.pose() : st.sequence ? sequence.pose() : reach.pose() || rig.walk(stride.pose());
       referencePose = st.pair
@@ -2113,7 +2117,7 @@
       return true;
     }
     const resize = new ResizeObserver(() => {
-      // The initial observation normally follows an already sized sync().
+      firstLayout = false;
       if (
         st.active &&
         !disposed &&

@@ -7529,7 +7529,11 @@
         ...withImageOutput(cpu.render),
       };
     }
-    prepare();
+    // Browsing the body only needs the catalog. Keep the atlas programs,
+    // picking targets and material textures out of the first body frame.
+    function ensurePasses() {
+      if (!detail && !renderer.contextLost) prepare();
+    }
     // A visibility pass can sit behind several expensive frames. Request
     // an asynchronous transfer and return to the UI before waiting for it.
     // Only an explicit single-pixel pick needs an immediate answer.
@@ -7598,6 +7602,7 @@
       return render(camera, previous, { x, y });
     }
     function render(camera, opt, tap) {
+      ensurePasses();
       if (!detail || renderer.contextLost) return;
       const shared = tap ? selection : opt.motion ? interactive : null;
       const moving = !opt.only && !opt.flow && !tap && opt.motion && !(opt.study && opt.plane);
@@ -8033,7 +8038,11 @@
       inCircle: (key) => circleParts.has(key),
       ...withImageOutput(render),
       prepare,
-      pickCell: (...args) => cellPick(...args),
+      pickCell(...args) {
+        if (renderer.contextLost) return null;
+        ensurePasses();
+        return cellPick(...args);
+      },
       visibility: (camera) => (previous ? render(camera, previous, { map: true }) : null),
       requestVisibility: (camera, ready) => (previous ? render(camera, previous, { map: true, ready }) : null),
       pick,

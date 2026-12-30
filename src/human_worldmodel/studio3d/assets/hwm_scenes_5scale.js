@@ -516,7 +516,7 @@
       this.macroFade = 1.0;
       this.microFade = 0.0;
       this._buildAllNodes();
-      this._initParticles();
+      if (!lazyGeometry) this._initParticles();
     }
 
     _registerNode(spec, create) {
@@ -1283,7 +1283,7 @@
         node.proceduralGpuMesh = node.proceduralGeometry ? this.renderer.uploadMesh(node.proceduralGeometry) : null;
         node.gpuMesh = hasCustom ? this.renderer.uploadMesh(node.geometry) : node.proceduralGpuMesh;
       }
-      this._initParticles();
+      if (this.particleSystems.blood) this._initParticles();
     }
 
     setScale(scaleLevel, subFocus, immediate) {
@@ -1634,7 +1634,7 @@
       }
     }
 
-    update(dtSec, timeSec, payload) {
+    update(dtSec, timeSec, payload, { layersOnly = false } = {}) {
       const dt = MathLib.clamp(dtSec || 0.016, 0.0, 0.25);
       const alpha = 1.0 - Math.exp(-dt / 0.28);
 
@@ -1650,6 +1650,11 @@
       this.microFade = MathLib.lerp(this.microFade, tgtMicro, alpha);
       if (Math.abs(this.macroFade - tgtMacro) < 0.002) this.macroFade = tgtMacro;
       if (Math.abs(this.microFade - tgtMicro) < 0.002) this.microFade = tgtMicro;
+
+      // The reference atlas shares layer fades but draws its own anatomy.
+      // Do not create procedural meshes or particles until they are visible.
+      if (layersOnly) return { drawItems: [], particleSystems: [] };
+      if (!this.particleSystems.blood) this._initParticles();
 
       const sv = (payload && payload.scale_views) || {};
       const l1 = sv.L1_surface || {};

@@ -158,6 +158,10 @@ def test_small_table_tail_can_share_a_code_pack_at_the_request_limit(tmp_path):
 def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     html = (demo / "index.html").read_text(encoding="utf-8")
     assert '<html lang="ko" data-revision="a123456">' in html
+    assert '<section id="hwm-opening"' not in html
+    assert html.count('<section data-demo id="opening"') == 1
+    poster = Path(__file__).resolve().parents[1] / "src/human_worldmodel/studio3d/assets/whole.webp"
+    assert f'src="data:image/webp;base64,{base64.b64encode(poster.read_bytes()).decode("ascii")}"' in html
 
     def embedded(label):
         return json.loads(re.search(re.escape(label) + r" = (.+);\n", html).group(1))
@@ -5965,6 +5969,56 @@ def test_inside_airways_register_wall_pins_and_return_to_the_same_station(staged
     page.wait_for_selector("#w-expiration", state="detached")
     assert page.evaluate(stats + ".minute") == minute
     assert not requests
+
+
+def test_lab_comparison_defers_hidden_renderers_until_each_view_is_open(staged_page):
+    fallback, base, hold, _ = staged_page
+    page = fallback.context.browser.new_page(
+        viewport={"width": 1180, "height": 760}, reduced_motion="reduce"
+    )
+    errors = []
+    page.on("pageerror", errors.append)
+    page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(base) else r.abort())
+    page.set_default_timeout(90000)
+    try:
+        if not page.evaluate("!!document.createElement('canvas').getContext('webgl2')"):
+            pytest.skip("WebGL 2 is unavailable")
+        page.add_init_script("""(() => {
+            const touched = new WeakSet();
+            for (const key of ['createProgram','createBuffer']) {
+                const create = WebGL2RenderingContext.prototype[key];
+                WebGL2RenderingContext.prototype[key] = function(...args) {
+                    touched.add(this.canvas);
+                    return create.apply(this, args);
+                };
+            }
+            window.allocated = css => [...document.querySelectorAll(css)].some(c => touched.has(c));
+        })()""")
+        page.goto(base + "?lang=auto#world/jets/compare", wait_until="domcontentloaded")
+        page.wait_for_selector("#opening", state="hidden")
+        page.wait_for_selector("#w-jets[data-tab=meal][data-ready=true][data-pending=false]")
+        diag = "__HWM_STUDIO_API__.world.diagnostics()"
+        assert page.evaluate(diag + ".frames") == 0
+        assert not page.evaluate("allocated('#hwm-gl-canvas, #w-surface > canvas')")
+
+        # The heart uses the full GL path even on an emulated GPU.
+        page.evaluate("location.hash='world/heart'")
+        page.wait_for_selector("#hwm-world[data-heart=true] #wh-dock:visible")
+        page.wait_for_function(diag + ".frames > 0")
+        assert page.evaluate("allocated('#w-surface > canvas')")
+        assert not page.evaluate("allocated('#hwm-gl-canvas')")
+        assert not page.evaluate(diag + ".shaderErrors")
+
+        for release in hold.values():
+            release.set()
+        page.evaluate("__HWM_STUDIO_API__.world.overview()")
+        page.wait_for_selector("#hwm-gl-canvas:visible")
+        page.wait_for_function("__HWM_STUDIO_API__.getDiagnostics().triangleCount > 0")
+        assert page.evaluate("allocated('#hwm-gl-canvas')")
+        assert not page.evaluate("__HWM_STUDIO_API__.getDiagnostics().shaderErrors")
+        assert not errors
+    finally:
+        page.close()
 
 
 def test_body_comparison_reuses_the_atlas_and_returns_to_the_same_bite(staged_page):

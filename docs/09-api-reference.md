@@ -77,7 +77,7 @@
 
 ### 2.7 `human_worldmodel.studio3d`
 - **텔레메트리 빌더 (`studio3d/payload.py`):** `STUDIO_PAYLOAD_SCHEMA_VERSION` (`"1.0.0"`), `HONEST_CALIBRATION_ABSTRACT`, `HONEST_CALIBRATION_SUBJECT`, `ALARA_NOTICE`, `build_studio_payload`, `dumps_strict_json`, `safe_basename`, `sanitize_json_value`.
-- **Zero-CDN HTML 번들러 (`studio3d/bundle.py`):** `STUDIO_ASSET_FILES` (9개 에셋: HTML, CSS, 7개 JS), `STUDIO_HTML_ASSET`, `STUDIO_CSS_ASSET`, `STUDIO_JS_ASSETS` (`hwm_atlas_loader.js`를 `hwm_mesh_loaders.js` 직후에 등록), `build_studio_html`, `write_studio_html`, `get_studio_inline_assets`, `read_studio_asset`, `read_studio_asset_bytes`, `serialize_embedded_json`, `verify_zero_cdn_html`.
+- **Zero-CDN HTML 번들러** `studio3d/bundle.py`의 `STUDIO_HTML_ASSET`은 템플릿이고 `STUDIO_ASSET_FILES`는 `STUDIO_CSS_ASSET`과 `STUDIO_JS_ASSETS`의 원본 파일명 집합이다. `build_studio_html`, `write_studio_html`, `get_studio_inline_assets`, `read_studio_asset`, `read_studio_asset_bytes`, `serialize_embedded_json`, `verify_zero_cdn_html`을 제공한다.
 - **로컬호스트 서버 (`studio3d/server.py`):** `LOOPBACK_HOSTS`, `MAX_REQUEST_BODY_BYTES` (`2097152`), `StudioServerConfig`, `StudioServerState`, `StudioThreadingHTTPServer`, `create_studio_server`, `serve_studio`, `validate_loopback_host`.
 - **BodyParts3D 4.0 아틀라스 매니저 (`studio3d/atlas.py`):** `DEFAULT_ATLAS_SUBDIR`, `EXPECTED_CHUNK_COUNT` (`15`), `ATLAS_ATTRIBUTION_SUMMARY`, `TOTALSEGMENTATOR_AND_SLOT_TO_FMA`, `FMA_TO_SLOT_ID`, `resolve_atlas_dir`, `resolve_organ_fma_and_slot`, `validate_chunk_index`, `inspect_atlas_status`, `verify_atlas_pack`, `fetch_atlas_pack`, `build_synthetic_test_atlas`.
 
@@ -106,7 +106,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | `GET` / `HEAD` | `/`, `/index.html` | — | `200 text/html; charset=utf-8` (라이브 3D Studio HTML) | `405` |
 | `GET` / `HEAD` | `/favicon.ico` | — | `204 No Content` | — |
-| `GET` / `HEAD` | `/assets/<file>` | 허용 목록(`STUDIO_ASSET_FILES`) | `200 text/css` 또는 `application/javascript` | `403`, `404` |
+| `GET` / `HEAD` | `/assets/<file>` | `STUDIO_ASSET_FILES`의 원본 또는 `LIVE_SCRIPT_PACKS`의 묶음 | `200 text/css` 또는 `application/javascript` | `403`, `404` |
 | `GET` / `HEAD` | `/api/health` | — | `200 JSON`: `{status, service, version, schema_version, store_dir, has_store, subject_pseudonym, loopback_only}` | — |
 | `GET` / `HEAD` | `/api/state`, `/api/snapshot` | `?days=1..90&optimize=true\|false` | `200 JSON`: `StudioStatePayload` v1.0.0 (비변경 읽기 전용) | `400` |
 | `GET` / `HEAD` | `/api/export/html` | `?days=1..90&optimize=true\|false` | `200 text/html` (`Content-Disposition: attachment; filename="hwm_studio_snapshot.html"`) | `400` |
@@ -132,35 +132,54 @@
 
 ---
 
-## 5. Frontend WebGL2 & Browser Automation API (`HWMStudio.*` & `window.__HWM_STUDIO_API__`)
+## 5. 전신 시뮬레이션과 3D 아틀라스
 
-### 5.1 `window.HWMStudio.AtlasLoader` (`hwm_atlas_loader.js`)
-- **상수:** `ATLAS_TEX_SIZE` (`64`), `ATLAS_MAX_PARTS` (`4096`), `ANATOMICAL_SYSTEMS` (15개 계통), `ANATOMICAL_SYSTEM_BY_ID`, `SYSTEM_BY_ID`, `ATLAS_PRESETS` (6종: `all`, `skeleton`, `organs`, `muscles`, `vasculature`, `nerves`), `ATLAS_PRESET_LIST`, `KOREAN_ANATOMY_GLOSSARY`.
-- **스트리밍 & 바이너리 파싱:** `isOfflineOrStandalone(config, loc)`, `decodeChunkResponse(arrayBuffer, expectedBytes)`, `parseAtlasChunkBinary(arrayBuffer, chunkIndex, manifest)`, `AtlasStreamManager`.
-- **2단계 연속 분해도:** `computeExplodedLayout(visibleParts, aspect)`, `computeExplodedOffsets(atlas, visibleMask, explodeAmount, aspect, outOffsetFloat32, layoutCache)`.
-- **FMA 계층(Partonomy) & 이중언어 검색:** `buildPartonomyIndex(atlas)`, `getPartonomy(index, conceptIdOrPartId)`, `getKoreanNameForConcept(nameEn, conceptId)`, `searchConcepts(atlas, query, limit)`.
-- **9-BioPlugin 텔레메트리 매퍼:** `extractBiophysicalMetrics(payload)`, `computeTelemetryForParts(atlas, payload, outTelemetryFloat32, timeSec)`, `getPartTelemetrySummary(part, payload)`.
+[랩에서 소개하는 실험](https://pi.snu.ac.kr/projects.html#human-world-model)의 출발점은 [전신](https://yj-yu.github.io/human-worldmodel/?lang=auto#world), [두 식사 비교](https://yj-yu.github.io/human-worldmodel/?lang=auto#world/jets/compare), [한입부터 소변 시료까지](https://yj-yu.github.io/human-worldmodel/?lang=auto#world/jets/tour) 세 곳이다. 공개 데모는 합성 데이터로 시작한다. 예측값은 개인의 진단이나 치료 결정에 쓸 수 없다.
 
-### 5.2 `PBRRenderer` Wave 7 Atlas, 3-Axis Clipping & GPU Picking (`hwm_gl_pbr.js`)
-- **상수 및 셰이더:** `ATLAS_TEX_SIZE`, `ATLAS_MAX_PARTS`, `CLIP_AXIS_BOUNDS`, `VS_ATLAS_SOURCE`, `FS_ATLAS_SOURCE`, `VS_ATLAS_PICK_SOURCE`, `FS_ATLAS_PICK_SOURCE`, `buildPickZoomMatrix(x, y, width, height)`.
-- **메서드:** `uploadAtlasBatch(batch)`, `disposeAtlasBatch(batch)`, `disposeAtlasBatches()` (`clearAtlasBatches`), `updateAtlasTextures(offsetF32, styleU8, telemetryF32)`, `setClippingPlanes(clipState)`, `getClippingPlanes()`, `isClippingActive()`, `pickAtlasPartAt(canvasX, canvasY, cameraOrBatches, clipOrViewProj, ...)`, `getDiagnostics()` (기존 11키 + `atlasBatchCount`, `atlasTriangleCount`, `clippingActive`).
+### 5.1 화면이 준비됐는지 확인하기
 
-### 5.3 `window.__HWM_STUDIO_API__` (기존 16개 + Wave 7 확장 14개 메서드)
+브라우저에서 `window.__HWM_STUDIO_API__`가 생기면 컨트롤을 사용할 수 있다. 첫 3D 프레임과 문서 로드는 서로 다른 시점에 끝날 수 있다. 전신 화면을 직접 열었다면 다음과 같이 확인한다.
 
-| 메서드 | 파라미터 | 반환 / 동작 |
-| :--- | :--- | :--- |
-| `isWebGL2Ready` / `getActiveScale` / `getSubFocus` | — | WebGL2 준비 여부, 현재 스케일(`1..5`), L3 서브포커스 |
-| `setScale` / `setSubFocus` / `setLayerOpacity` | `(level, immediate)` / `(subFocusId, immediate)` / `(layer, value)` | 5-스케일 전환, L3 장기/FEM 포커스, 6-레이어 투명도 제어 |
-| `selectComponent` / `getSelectedComponent` | `(componentId)` / — | 절차적/L5 컴포넌트 선택 및 정밀도 메타데이터 조회 |
-| `getPayload` / `runWhatIfSimulation` | — | 현재 `StudioStatePayload` 조회 및 What-If 시뮬레이션 실행 |
-| `getSceneStats` / `getDiagnostics` | — | 씬 통계(`slotCount === 15`) 및 WebGL2/Atlas 진단(`atlasMode`, `atlasStructureCount`, `atlasBatchCount`, `atlasTriangleCount`, `clippingActive`) |
-| `loadMeshArrayBuffer` / `revertSlotMesh` | `(slotId, filename, buf)` / `(slotId)` | 15개 공식 드롭인 슬롯 로컬 메모리 메쉬 교체/복원 |
-| `renderFrameNow` / `setAnimationPaused` | `(timeSec)` / `(paused)` | 결정론적 즉시 렌더 및 애니메이션 루프 일시정지 제어 |
-| `getAtlasStatus` | — | `{mode, available, loaded, fallback, loading, progress, chunksLoaded, chunksTotal, structureCount, partCount, visibleStructureCount, visibleCount, hiddenStructureCount, hiddenCount, conceptCount, systemCount, batchCount, triangleCount, explodeAmount, activePreset, selectedConceptId, selectedPartId, selectedPartIndex, hiddenStackDepth, overrideCount, overriddenFmaIds, fallbackReason, systems, clipping}` |
-| `setSystemVisible` / `applySystemPreset` | `(systemId, visible)` / `(presetId)` | 15개 해부 계통 개별 토글 및 6종 프리셋(`all`, `skeleton`, `organs`, `muscles`, `vasculature`, `nerves`) 적용 |
-| `setExplodeAmount` | `(amount01)` | 연속 분해도(`0.0..1.0`) 즉시 반영 및 `uAtlasOffsetTex` 갱신 |
-| `setClippingPlane` | `(axis, enabled, value01, invert)` 또는 `('reset')` | Axial(Y) / Sagittal(X) / Coronal(Z) 3축 단면 클리핑 제어 및 초기화 |
-| `searchAtlas` / `selectAtlasConcept` | `(query, limit)` / `(conceptOrPartId, opts)` | 한·영·FMA 이중언어 검색 및 FMA 컨셉/파트 선택·카메라 포커스 |
-| `isolateSelected` / `hideSelected` / `undoHide` / `restoreAllParts` | — | 가상 해부: 격리, 박리/숨김, 실행취소 스택 복원, 전체 복원 |
-| `zoomSelectedToCellularL5` / `returnFromCellularL5` | `(immediate)` | 선택된 아틀라스 장기/근육에서 L5 세포 마이크로월드로 전환 및 복귀 |
-| `overrideAtlasFmaMesh` / `revertAtlasFmaMesh` | `(fmaOrPartOrSlotId, filename, buf)` / `(fmaOrPartOrSlotId)` | SNUH MRI `.stl`/`.obj`/`.glb` FMA 오버라이드(`L0 Reference Atlas` → `L2–L4 Subject-Calibrated (SNUH MRI)`) 및 원복 |
+```js
+await page.waitForFunction(() => window.__HWM_STUDIO_API__?.world?.diagnostics()?.frames > 0)
+const state = await page.evaluate(() => {
+  const { minute, metric, surfaceBackend, frames } = window.__HWM_STUDIO_API__.world.diagnostics()
+  return { minute, metric, surfaceBackend, frames }
+})
+```
+
+위 코드는 Playwright의 JavaScript API를 사용한다. `minute`은 시뮬레이션 시작 후 경과한 분이다. `surfaceBackend`는 현재 화면의 그리기 방식이다. WebGL 2를 지원해도 소프트웨어 렌더링 환경에서는 전신을 Canvas 2D에 그릴 수 있다.
+
+비교 창이 전신을 가리면 불필요한 렌더링을 생략하므로 `frames`가 0일 수 있다. 식사 비교와 투어에서는 아래와 같이 **해당 창**이 준비되기를 기다린다.
+
+```js
+await page.locator('#w-jets[data-tab=meal][data-ready=true][data-pending=false]').waitFor()
+```
+
+### 5.2 화면별 API
+
+아래에서 `app`은 `window.__HWM_STUDIO_API__`를 가리킨다. [앱 진입점](../src/human_worldmodel/studio3d/assets/hwm_studio_app.js), [전신](../src/human_worldmodel/studio3d/assets/hwm_world.js), [아틀라스](../src/human_worldmodel/studio3d/assets/hwm_explorer.js)에서 구현을 확인할 수 있다.
+
+| 호출 | 동작 |
+| --- | --- |
+| `app.world.active()` · `app.world.diagnostics()` | 전신 작업 공간의 활성 여부와 현재 시각, 지표, 표면 렌더러, 프레임 수를 확인한다. 전신을 한 번도 열지 않았다면 진단 결과는 `null`일 수 있다. |
+| `app.world.overview()` | 전신에서 3D 아틀라스로 이동한다. |
+| `app.getDiagnostics()` · `app.isWebGL2Ready()` | 활성 화면의 프레임 수, 삼각형 수, 그리기 영역, 셰이더 오류와 WebGL 2 사용 가능 여부를 확인한다. |
+| `app.getActiveScale()` · `app.getSubFocus()` | 현재 단계와 세부 초점을 조회한다. 전신 작업 공간의 단계는 1이다. |
+| `app.setScale(level, immediate)` · `app.setSubFocus(id, immediate)` | 아틀라스의 1~5단계 또는 3단계 장기·역학 보기로 전환한다. `immediate`를 켜면 카메라 이동을 생략한다. |
+| `app.setLayerOpacity(layer, value)` · `app.explorer.getLayers()` | 아틀라스 레이어의 불투명도를 0~1 사이로 설정하고 각 레이어의 목표값을 읽는다. |
+| `app.explorer.search(query)` · `app.explorer.visit(key)` | 검색 결과의 키 목록을 받아 해당 구조로 이동한다. |
+| `app.explorer.getSelection()` · `app.explorer.pick(x, y)` | 선택한 키를 읽거나, 뷰포트 기준 CSS 픽셀 좌표에서 구조를 찾는다. 형상을 불러오는 중이거나 빈 곳을 누르면 키가 없을 수 있다. |
+| `app.explorer.getCamera()` · `app.explorer.getSlice()` · `app.explorer.back()` | 카메라와 단면을 조회하거나 이전 보기로 돌아간다. |
+| `app.explorer.getPartCount()` · `app.explorer.isReference()` | 기본 해부 구조 수와 참조 메쉬 사용 여부를 확인한다. |
+| `app.selectComponent(id)` · `app.getSelectedComponent()` | 절차적으로 생성한 모델의 구성 요소를 선택하고 정밀도, 보정 상태 및 메쉬 슬롯을 확인한다. |
+| `app.getPayload()` · `app.runWhatIfSimulation()` | 현재 Studio 데이터를 읽거나 슬라이더 설정으로 시뮬레이션을 실행한다. 단일 HTML에서는 내장 근사 모델로 미리 본다. |
+| `app.loadMeshArrayBuffer(slotId, filename, buffer)` · `app.revertSlotMesh(slotId)` | 브라우저 메모리에서 슬롯의 형상을 교체하거나 원래 모델을 복원한다. 교체한 파일은 내보내기에서 제외한다. |
+| `app.getSceneStats()` · `app.renderFrameNow(t)` · `app.setAnimationPaused(value)` | 절차적 장면 통계를 조회하거나, 현재 화면을 다시 그리거나, 애니메이션을 일시 정지한다. 전신에서 다시 그리기는 시뮬레이션 시각을 바꾸지 않는다. |
+
+### 5.3 라이브 화면과 오프라인 파일
+
+- `hwm studio`의 로컬 서버는 작은 스크립트를 실행 순서대로 묶는다. 원본 파일도 `/assets/<file>`에서 각각 받을 수 있다. 묶음 이름은 빌드에 따라 달라질 수 있으므로 실행할 스크립트는 루트 HTML을 따른다.
+- `build_studio_html(payload, standalone=False)`의 기본 출력은 개별 파일을 참조한다. `group_scripts=True`는 위 로컬 서버처럼 묶음 경로를 제공할 때 사용한다.
+- `/api/export/html`과 `build_studio_html(payload, standalone=True)`는 CSS와 모든 스크립트를 한 HTML에 넣는다. 데이터 표와 메쉬도 포함하므로 첫 화면을 띄운 뒤 네트워크 연결 없이 다른 단계를 열 수 있다. 개인 데이터로 만든 파일을 공개하기 전에 포함된 상태값을 확인한다.
+- GitHub Pages 데모는 선택한 화면에 필요한 메쉬를 순서대로 가져온다. [배포 빌더](../tools/pages/build.py)와 [로더](../tools/pages/load.js)가 이 동작을 담당한다.

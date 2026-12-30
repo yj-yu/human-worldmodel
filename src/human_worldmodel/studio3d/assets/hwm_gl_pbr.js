@@ -604,7 +604,10 @@ void main() {
         ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || gl.getParameter(gl.RENDERER))
         : String(gl.getParameter(gl.RENDERER) || 'WebGL2');
 
-      this._compilePrograms();
+      // The anatomical atlas and body use their own programs. Only the
+      // procedural scene needs these shaders, including the particle pass.
+      this._programsPending = Boolean(this.opts.lazyPrograms);
+      if (!this._programsPending) this._compilePrograms();
 
       if (typeof this.canvas.addEventListener === 'function') {
         this.canvas.addEventListener('webglcontextlost', (e) => {
@@ -658,6 +661,7 @@ void main() {
     _compilePrograms() {
       const gl = this.gl;
       if (!gl) return;
+      this._programsPending = false;
       this.shaderErrors = [];
       this.pbrProgram = this._linkProgram(VS_PBR_SOURCE, FS_PBR_SOURCE, 'PBR');
       this.particleProgram = this._linkProgram(VS_PARTICLE_SOURCE, FS_PARTICLE_SOURCE, 'Particle');
@@ -998,6 +1002,7 @@ void main() {
       if (fs.activeScale !== undefined) this.activeScale = fs.activeScale;
       if (fs.loadedMeshes) this.loadedMeshes = fs.loadedMeshes;
 
+      if (this._programsPending && !this.contextLost) this._compilePrograms();
       if (!this.gl || this.contextLost || !this.pbrProgram) {
         this._renderCanvas2DFallback(fs);
         return;

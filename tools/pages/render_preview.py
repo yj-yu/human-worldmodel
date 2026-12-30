@@ -106,7 +106,10 @@ def render(output: Path, chromium: str | None) -> None:
             return result;
         }""")
         page.close()
-        output.with_name("whole.webp").write_bytes(base64.b64decode(art.pop("preview"), validate=True))
+        body_path = output.with_name("whole.webp")
+        if output.resolve() == Path(__file__).resolve().with_name("atlas.jpg"):
+            body_path = Path(__file__).resolve().parents[2] / "src/human_worldmodel/studio3d/assets/whole.webp"
+        body_path.write_bytes(base64.b64decode(art.pop("preview"), validate=True))
         card = browser.new_page(viewport={"width": 1200, "height": 630})
         card.set_content(CARD)
         card.evaluate("""async ({image,logo,hr,glucose}) => {

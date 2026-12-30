@@ -3488,7 +3488,7 @@
       if (!ui.free && (catalog.concepts.has(ui.focus) || spineStudy(ui.focus))) fit(ui.focus, true);
       refreshFrame();
     }
-    let lastScale = 0,
+    let lastScale = null,
       waitingFor = null;
     function draw(items, particles, frame) {
       if (renderer.contextLost) return;
@@ -3519,11 +3519,11 @@
       const top = frameArea.offsetTop;
       camera.setFrameInsets(top, canvas.clientHeight - top - frameArea.clientHeight, canvas.clientHeight);
       const active = canUseMesh();
-      // Keep quick scale changes responsive even when no camera flight
-      // is requested. Leave the first frame and targeted views intact.
+      // Share the interaction preview during camera moves and switches
+      // from the body. Direct atlas links still open at full detail.
       if (
-        lastScale &&
-        lastScale !== state.activeScale &&
+        lastScale !== null &&
+        (lastScale !== state.activeScale || camera._fly) &&
         active &&
         renderer.webgl2 &&
         state.isSoftwareRenderer &&
@@ -4904,6 +4904,7 @@
       setWorldVisible(visible) {
         state.onWorld = visible;
         if (visible) {
+          lastScale = 0;
           waitingFor?.dismiss();
           waitingFor = null;
         } else {

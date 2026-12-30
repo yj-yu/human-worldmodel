@@ -607,11 +607,16 @@ def build(output: Path, revision: str, with_language: bool = False, pack: Path |
         raise ValueError("Missing reference geometry")
     if not cover or not cover.startswith("data:image/webp;base64,"):
         raise ValueError("Missing atlas preview")
-    whole = "data:image/webp;base64," + base64.b64encode((HERE / "whole.webp").read_bytes()).decode("ascii")
+    # Reuse the packaged body preview but replace the local opening with
+    # the hosted loader, which tracks per-file downloads and retries.
+    opening = html[html.index('<section id="hwm-opening"'):html.index('<div id="hwm-studio-root">')]
+    whole = re.search(r'src="(data:image/webp;base64,[A-Za-z0-9+/=]+)"', opening)
+    if not whole:
+        raise ValueError("Missing body preview")
     home = "data:image/webp;base64," + base64.b64encode((HERE / "home.webp").read_bytes()).decode("ascii")
     cover_html = (
         (HERE / "cover.html").read_text(encoding="utf-8")
-        .replace("@PREVIEW@", whole)
+        .replace("@PREVIEW@", whole.group(1))
         .replace("@SKIN@", cover)
         .replace("@HOME@", home)
     )
@@ -623,7 +628,7 @@ def build(output: Path, revision: str, with_language: bool = False, pack: Path |
     if with_language or pack:
         loader = loader.replace("/*@LANGUAGE@*/ false", "true")
     html = html[:start] + '<script data-demo>\n' + loader + '\n</script>' + html[cursor:]
-    html = html.replace("<body>", "<body>\n" + cover_html, 1)
+    html = html.replace(opening, cover_html, 1)
     if "data-hwm-asset=" in html or "window.__HWM_INITIAL_STATE__" not in html:
         raise ValueError("Unexpected Studio template")
     (output / "index.html").write_text(html, encoding="utf-8")

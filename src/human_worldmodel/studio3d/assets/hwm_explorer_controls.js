@@ -531,14 +531,25 @@
       else framePreset(activeCamera());
       if (ctx.vessels.mode()) refresh();
     }
-    let settle = 0;
-    function moving() {
-      ui.motion = true;
-      clearTimeout(settle);
+    let settle = 0, paint = null;
+    function afterPreview() {
+      paint = null;
       settle = setTimeout(() => {
         ui.motion = false;
         refreshFrame();
       }, 150);
+    }
+    function moving() {
+      ui.motion = true;
+      clearTimeout(settle);
+      if (paint !== null) cancelAnimationFrame(paint);
+      if (state.isSoftwareRenderer && ctx.renderer.webgl2) {
+        // An emulated GPU can spend longer than the idle delay drawing
+        // the preview. Give it a paint before scheduling full lighting.
+        paint = requestAnimationFrame(() => {
+          paint = requestAnimationFrame(afterPreview);
+        });
+      } else afterPreview();
     }
     function zoom(factor) {
       moving();

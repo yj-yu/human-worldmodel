@@ -1179,7 +1179,8 @@
     gl.linkProgram(program);
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
     const result = { program };
-    for (let i = 0; i < gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS); i++) {
+    const count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS);
+    for (let i = 0; i < count; i++) {
       const { name } = gl.getActiveUniform(program, i);
       result[name.replace('[0]', '')] = gl.getUniformLocation(program, name);
     }
@@ -1731,9 +1732,6 @@
       gl.deleteRenderbuffer(depth);
       for (const m of [stationary, walking, lumen, mix, resolve]) if (m) gl.deleteProgram(m.program);
     }
-    const ext = gl.getExtension('WEBGL_debug_renderer_info');
-    const software =
-      ext && /swiftshader|llvmpipe|software/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL));
     return {
       draw,
       dispose,
@@ -1743,8 +1741,6 @@
         if (slot !== activeSlot) draw(shownFrame[slot], shown[slot], slot, shown.length, false);
         return composite(x, h - 1 - y);
       },
-      software,
-      contextLost: () => gl.isContextLost(),
     };
   }
 
@@ -2751,14 +2747,28 @@
             powerPreference: 'low-power',
           });
       if (gl) {
-        try {
-          engine = graphics(gl, fullLayers(), overlay, options.rig, options.partOnly, options.cardiac);
-        } catch (err) {
-          shaderErrors.push(String(err.message || err));
-          console.warn('3D', err);
-          gl.getExtension('WEBGL_lose_context')?.loseContext();
-          return mount(true);
-        }
+        // A covered body or a depth-sorted CPU view may never use WebGL.
+        // Detect the backend now but only upload layer buffers on a GL draw.
+        const ext = gl.getExtension('WEBGL_debug_renderer_info');
+        let gpu;
+        engine = {
+          software: ext && /swiftshader|llvmpipe|software/i.test(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)),
+          contextLost: () => gl.isContextLost(),
+          dispose: () => gpu?.dispose(),
+          pick: (...args) => gpu?.pick(...args) ?? 0,
+          draw(...args) {
+            if (!gpu) {
+              try {
+                gpu = graphics(gl, fullLayers(), overlay, options.rig, options.partOnly, options.cardiac);
+              } catch (err) {
+                shaderErrors.push(String(err.message || err));
+                gl.getExtension('WEBGL_lose_context')?.loseContext();
+                throw err; // The draw handler remounts and replays in Canvas 2D.
+              }
+            }
+            return gpu.draw(...args);
+          },
+        };
         backend = engine.software ? 'WebGL 2 · software' : 'WebGL 2';
         canvas.addEventListener('webglcontextlost', (event) => {
           event.preventDefault();

@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import base64
+from functools import cache
 import html
 import importlib.resources
+from importlib.resources.abc import Traversable
 import json
 import os
 from pathlib import Path
@@ -938,8 +941,22 @@ STUDIO_JS_ASSETS: tuple[str, ...] = (
 )
 STUDIO_ASSET_FILES: frozenset[str] = frozenset({STUDIO_CSS_ASSET, *STUDIO_JS_ASSETS})
 
+# Keep the large reference tables and the final app entry independently
+# addressable. Batch the intervening classic scripts in dependency order.
+# The local server serves these virtual files. Static and offline exports
+# can still use the original individual assets without a pack server.
+_LIVE_HEAD = STUDIO_JS_ASSETS.index("hwm_world_data.js") + 1
+_LIVE_MODULES = STUDIO_JS_ASSETS[_LIVE_HEAD:-1]
+_PACK_SIZE = 56
+LIVE_SCRIPT_PACKS = {
+    f"hwm_modules_{start}.js": _LIVE_MODULES[start:start + _PACK_SIZE]
+    for start in range(0, len(_LIVE_MODULES), _PACK_SIZE)
+}
+_LIVE_SOURCES = (*STUDIO_JS_ASSETS[:_LIVE_HEAD], *LIVE_SCRIPT_PACKS, STUDIO_JS_ASSETS[-1])
+
 _TEMPLATE_PLACEHOLDERS: tuple[str, ...] = (
     "<!-- HWM_STUDIO_TITLE -->",
+    "<!-- HWM_STUDIO_PREVIEW -->",
     "<!-- HWM_STUDIO_CSS -->",
     "<!-- HWM_STUDIO_BOOTSTRAP -->",
     "<!-- HWM_STUDIO_SCRIPTS -->",
@@ -976,6 +993,12 @@ _EXTERNAL_URL_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     *_EXTERNAL_HTML_TAG_PATTERNS,
     *_EXTERNAL_CSS_URL_PATTERNS,
     *_EXTERNAL_JS_URL_PATTERNS,
+)
+
+# Geometry tables contain tens of MiB of quoted base64. Match a complete
+# assignment or object value, never an argument (e.g. the method in xhr.open).
+_PACKED_VALUE_RE = re.compile(
+    r"""[=:][ \t]*(?P<quote>["'])(?P<data>[A-Za-z0-9+/]{8192,}={0,2})(?P=quote)"""
 )
 
 _BOOTSTRAP_OPEN_TAG_RE = re.compile(
@@ -1032,22 +1055,27 @@ def _validate_asset_filename(filename: str, *, allow_html: bool) -> str:
         raise ValueError("Asset filename must be a non-empty string.")
     if any(bad in filename for bad in ("/", "\\", "..", "\x00")):
         raise ValueError(f"Forbidden path characters in studio asset filename: {filename!r}")
-    allowed = STUDIO_ASSET_FILES | ({STUDIO_HTML_ASSET} if allow_html else set())
-    if filename not in allowed:
+    if filename not in STUDIO_ASSET_FILES and not (allow_html and filename == STUDIO_HTML_ASSET):
         raise ValueError(f"Unknown studio asset filename: {filename!r}")
     return filename
+
+
+@cache
+def _asset_directory() -> Traversable:
+    """Resolve the package once, but read current contents on every request."""
+    return importlib.resources.files(ASSET_PACKAGE) / ASSET_SUBDIR
 
 
 def read_studio_asset(filename: str) -> str:
     """Read a packaged studio3d text asset via importlib.resources using a strict allowlist."""
     safe_name = _validate_asset_filename(filename, allow_html=True)
-    return (importlib.resources.files(ASSET_PACKAGE) / ASSET_SUBDIR / safe_name).read_text(encoding="utf-8")
+    return (_asset_directory() / safe_name).read_text(encoding="utf-8")
 
 
 def read_studio_asset_bytes(filename: str) -> bytes:
     """Read a packaged static CSS/JS asset as raw bytes (strict allowlist for HTTP serving)."""
     safe_name = _validate_asset_filename(filename, allow_html=False)
-    return (importlib.resources.files(ASSET_PACKAGE) / ASSET_SUBDIR / safe_name).read_bytes()
+    return (_asset_directory() / safe_name).read_bytes()
 
 
 def get_studio_inline_assets() -> dict[str, Any]:
@@ -1074,15 +1102,27 @@ def serialize_embedded_json(payload: Any) -> str:
     return escaped
 
 
-def _strip_bootstrap_json_assignments(html_text: str, violations: list[str]) -> str:
-    """Verify bootstrap script integrity and strip ONLY verified pure-JSON state assignments before URL scans."""
+def _resource_scan_ranges(html_text: str, violations: list[str]) -> list[tuple[str, int, int]]:
+    """Verify bootstrap blocks and bound CSS/JS searches without copying the atlas."""
+    spans: list[tuple[str, int, int]] = []
+
+    def include_code(start: int, end: int) -> None:
+        # Packed values contain no colon, opening parenthesis, quote, @ or
+        # whitespace. A protocol-relative URL can start at the opening quote
+        # (src="//..."). Keep both edges, including padding, in context.
+        for packed in _PACKED_VALUE_RE.finditer(html_text, start, end):
+            spans.append((html_text, start, packed.start("data") + 32))
+            start = packed.end("data") - 32
+        spans.append((html_text, start, end))
+
     open_count = len(_BOOTSTRAP_OPEN_TAG_RE.findall(html_text))
     matched_count = 0
-
-    def _repl(match: re.Match[str]) -> str:
-        nonlocal matched_count
+    cursor = 0
+    for match in _BOOTSTRAP_SCRIPT_RE.finditer(html_text):
+        include_code(cursor, match.start(2))
+        cursor = match.end(2)
         matched_count += 1
-        open_tag, body, close_tag = match.group(1), match.group(2), match.group(3)
+        open_tag, body = match.group(1, 2)
         if re.search(r"\bsrc\s*=", open_tag, re.I):
             violations.append("Bootstrap script tag must not contain src attribute.")
         if re.search(r"</script", body, re.I):
@@ -1114,12 +1154,14 @@ def _strip_bootstrap_json_assignments(html_text: str, violations: list[str]) -> 
         if non_empty_lines == 0:
             violations.append("Empty bootstrap script block detected: bootstrap_non_json_statement")
 
-        return f"{open_tag}\n" + "\n".join(kept_lines) + f"\n{close_tag}"
+        if kept_lines:
+            code = "\n".join(kept_lines)
+            spans.append((code, 0, len(code)))
 
-    stripped_html = _BOOTSTRAP_SCRIPT_RE.sub(_repl, html_text)
+    include_code(cursor, len(html_text))
     if open_count != matched_count:
         violations.append("Unclosed or malformed bootstrap script block detected: bootstrap_non_json_statement")
-    return stripped_html
+    return spans
 
 
 def verify_zero_cdn_html(html_text: str) -> list[str]:
@@ -1129,9 +1171,9 @@ def verify_zero_cdn_html(html_text: str) -> list[str]:
         if pattern.search(html_text):
             violations.append(f"Detected forbidden external resource pattern: {label}")
 
-    html_for_scan = _strip_bootstrap_json_assignments(html_text, violations)
+    spans = _resource_scan_ranges(html_text, violations)
     for label, pattern in (*_EXTERNAL_CSS_URL_PATTERNS, *_EXTERNAL_JS_URL_PATTERNS):
-        if pattern.search(html_for_scan):
+        if any(pattern.search(*span) for span in spans):
             violations.append(f"Detected forbidden external resource pattern: {label}")
 
     for marker in _TEMPLATE_PLACEHOLDERS:
@@ -1151,6 +1193,7 @@ def build_studio_html(
     standalone: bool = True,
     api_base: str = "",
     title: str = "human-worldmodel — 5-Scale 3D Multiscale Studio",
+    group_scripts: bool = False,
 ) -> str:
     """Assemble live or standalone zero-CDN HTML from studio.html and packaged assets."""
     safe_api_base = _validate_api_base(api_base)
@@ -1171,27 +1214,36 @@ def build_studio_html(
         "</script>"
     )
 
+    escaped_prefix = html.escape(safe_api_base, quote=True)
     if standalone:
         css_text = read_studio_asset(STUDIO_CSS_ASSET).replace("</style", "<\\/style")
         css_block = f"<style>\n{css_text}\n</style>"
-        scripts_parts = [
-            f'<script data-hwm-asset="{name}">\n{_sanitize_inline_js(read_studio_asset(name))}\n</script>'
-            for name in STUDIO_JS_ASSETS
-        ]
-        scripts_block = "\n".join(scripts_parts)
     else:
-        escaped_prefix = html.escape(safe_api_base, quote=True)
         css_block = f'<link rel="stylesheet" href="{escaped_prefix}/assets/{STUDIO_CSS_ASSET}">'
-        scripts_block = "\n".join(
-            f'<script src="{escaped_prefix}/assets/{name}"></script>' for name in STUDIO_JS_ASSETS
-        )
 
-    rendered = (
+    poster = base64.b64encode((_asset_directory() / "whole.webp").read_bytes()).decode("ascii")
+    before, after = (
         template.replace("<!-- HWM_STUDIO_TITLE -->", safe_title)
+        .replace("<!-- HWM_STUDIO_PREVIEW -->", "data:image/webp;base64," + poster)
         .replace("<!-- HWM_STUDIO_CSS -->", css_block)
         .replace("<!-- HWM_STUDIO_BOOTSTRAP -->", bootstrap_block)
-        .replace("<!-- HWM_STUDIO_SCRIPTS -->", scripts_block)
+        .split("<!-- HWM_STUDIO_SCRIPTS -->")
     )
+    # One join keeps large ASCII mesh tables narrow until final assembly.
+    parts = [before]
+    sources = _LIVE_SOURCES if group_scripts and not standalone else STUDIO_JS_ASSETS
+    for index, name in enumerate(sources):
+        if index:
+            parts.append("\n")
+        if standalone:
+            parts.append(f'<script data-hwm-asset="{name}">\n')
+            parts.append(_sanitize_inline_js(read_studio_asset(name)))
+            parts.append("\n</script>")
+        else:
+            parts.append(f'<script src="{escaped_prefix}/assets/{name}"></script>')
+    parts.append(after)
+    rendered = "".join(parts)
+    del parts
 
     violations = verify_zero_cdn_html(rendered)
     if violations:

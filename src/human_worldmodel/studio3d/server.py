@@ -33,6 +33,7 @@ from human_worldmodel.studio3d.atlas import (
     validate_chunk_index,
 )
 from human_worldmodel.studio3d.bundle import (
+    LIVE_SCRIPT_PACKS,
     STUDIO_ASSET_FILES,
     build_studio_html,
     read_studio_asset_bytes,
@@ -286,7 +287,7 @@ def _resolve_asset_filename(raw_path: str) -> str:
     if not raw_rem or "/" in raw_rem or "/" in unq_rem or raw_rem != unq_rem:
         raise _HTTPError(403, "forbidden_asset_path", "Nested or encoded asset paths are forbidden.")
 
-    if raw_rem not in STUDIO_ASSET_FILES:
+    if raw_rem not in STUDIO_ASSET_FILES and raw_rem not in LIVE_SCRIPT_PACKS:
         raise _HTTPError(404, "asset_not_found", f"Unknown studio asset: {raw_rem!r}")
     return raw_rem
 
@@ -593,6 +594,7 @@ class StudioThreadingHTTPServer(ThreadingHTTPServer):
 def _build_handler_class() -> type[BaseHTTPRequestHandler]:
     class StudioRequestHandler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
+        disable_nagle_algorithm = True
 
         def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
             server = self.server
@@ -741,7 +743,7 @@ def _build_handler_class() -> type[BaseHTTPRequestHandler]:
                             evolution_config=cfg.evolution_config,
                             atlas_dir=st.atlas_dir,
                         )
-                    html_doc = build_studio_html(payload, standalone=False, api_base="")
+                    html_doc = build_studio_html(payload, standalone=False, group_scripts=True)
                     self._send_bytes(
                         200,
                         html_doc.encode("utf-8"),
@@ -753,7 +755,12 @@ def _build_handler_class() -> type[BaseHTTPRequestHandler]:
 
                 if path.startswith("/assets/"):
                     filename = _resolve_asset_filename(path)
-                    raw_bytes = read_studio_asset_bytes(filename)
+                    if filename in LIVE_SCRIPT_PACKS:
+                        # Terminate trailing line comments and expression statements
+                        # before the next module's immediately invoked function.
+                        raw_bytes = b"\n;\n".join(map(read_studio_asset_bytes, LIVE_SCRIPT_PACKS[filename]))
+                    else:
+                        raw_bytes = read_studio_asset_bytes(filename)
                     ext = Path(filename).suffix.lower()
                     mime = ASSET_MIME_TYPES.get(ext, "application/octet-stream")
                     self._send_bytes(

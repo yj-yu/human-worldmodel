@@ -176,6 +176,53 @@ output,
   justify-content: space-between;
   gap: 10px;
 }
+#hwm-opening {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: clamp(8px, 2vh, 18px);
+  padding: 20px;
+  overflow: auto;
+  color: var(--ink);
+  background: radial-gradient(ellipse at 50% 42%, #183642, #0a1620 46%, #060e15 80%);
+  text-align: center;
+}
+#hwm-opening ~ #hwm-studio-root {
+  visibility: hidden;
+}
+.hwm-opening-figure {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: min(53vh, calc(100vw - 40px), 422px);
+  aspect-ratio: 1;
+  background: repeating-radial-gradient(circle, transparent 0 22%, #90dbc218 22% calc(22% + 1px));
+}
+.hwm-opening-figure img {
+  position: absolute;
+  height: 100%;
+  width: auto;
+  filter: drop-shadow(0 10px 20px #01182480);
+}
+#hwm-opening h1 {
+  margin: 0;
+  font: 300 clamp(21px, 5vw, 31px)/1.2 system-ui, sans-serif;
+  letter-spacing: -0.04em;
+}
+#hwm-opening p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--accent);
+}
+#hwm-opening p span {
+  display: block;
+}
+#hwm-opening p span + span {
+  color: #b0c8ce;
+}
 #hwm-studio-root {
   position: relative;
   width: 100%;
