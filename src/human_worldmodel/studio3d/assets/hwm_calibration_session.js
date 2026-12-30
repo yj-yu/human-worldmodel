@@ -16,7 +16,7 @@
   function request(input) {
     if (typeof input !== 'string' || input.length > 480) return null;
     const match =
-      /^(?:ai\s*보정|센서\s*보정|실측\s*보정|개인\s*보정|calibrate(?:\s+sensors)?|sensor\s+calibration)(?=$|[\s:·])(?:[\s:·]+([\s\S]*))?$/iu.exec(
+      /^(?:ai\s*보정|센서\s*보정|실측\s*보정|개인\s*센서\s*보정|calibrate(?:\s+sensors)?|sensor\s+calibration)(?=$|[\s:·])(?:[\s:·]+([\s\S]*))?$/iu.exec(
         input.trim(),
       );
     return match ? { text: match[1] || '' } : null;

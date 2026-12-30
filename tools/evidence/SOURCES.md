@@ -6,6 +6,20 @@ abstracts, personal measurements, affiliation details or licensed article
 figures are included. A bibliographic match establishes identity. It
 does not establish scientific validity or a treatment effect.
 
+## Glucose and forecast scoring references added on 2026-12-30
+
+We checked five paper records and one correction against Europe PMC and
+both versioned datasets against DataCite. These cover the
+[scoring rule](PERSONAL_FEEDBACK.md), the [sensor comparison](SENSOR_GAP.md)
+and the [Bath crossover](FRUIT_TRANSFER.md). Only bibliographic records,
+short project notes and links enter the viewer.
+
+The [full correction](https://doi.org/10.1371/journal.pcbi.1010592) to
+Bracher et al. changes the two scores for an example with 11 intervals
+in section 3.2 to 105.3 and 88.9. It revises lines in Figures 2 and 3
+and supplies code and source information. We calculate the one-interval
+score directly. Neither the example values nor the figures enter the model.
+
 ## Walking pressure literature added on 2026-12-28
 
 The [two-pace pressure study](../../docs/research/pressure.html) uses five

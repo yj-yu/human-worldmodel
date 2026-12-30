@@ -87,6 +87,8 @@ assert.equal(after.clipped.length, 1);
 assert.equal(L.request('AI 보정 초코파이 두 개 먹기').text, '초코파이 두 개 먹기');
 assert.equal(L.request(' Calibrate sensors: walk 15 min ').text, 'walk 15 min');
 assert.equal(L.request('센서 보정').text, '');
+assert.equal(L.request('개인 센서 보정').text, '');
+assert.equal(L.request('개인 보정'), null); // Reserved for the original memory experiment.
 assert.equal(L.request('병원에 가기'), null);
 assert.equal(L.request('AI 보정기'), null);
 const parse = (q) => P.parse(q, { start: at.clock, after: 0, height: 170 }).events;

@@ -42,6 +42,8 @@ def test_publication_identifiers_and_notice_coverage():
     assert all(r["related"].startswith("pmid:") for r in notices)
     tripod = next(r for r in notices if r["id"] == "pmid:38636956")
     assert tripod["textChecked"] and tripod["related"] == "pmid:38626948"
+    wis = next(r for r in notices if r["id"] == "pmid:36197847")
+    assert wis["textChecked"] and wis["related"] == "pmid:33577550"
     aha = [r for r in notices if r["related"] in ("pmid:37807924", "pmid:37947085")]
     assert len(aha) == 3 and not any(r["textChecked"] for r in aha)
     assert sources["TEXT_CHECKED"] == {r["id"] for r in notices if r["textChecked"]}
