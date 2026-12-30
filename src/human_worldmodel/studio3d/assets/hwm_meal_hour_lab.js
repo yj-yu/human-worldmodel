@@ -34,10 +34,32 @@
       raw = null,
       rows = [],
       zero = null;
+    let useDay = false;
+    const day = S.MealDayLab.create(
+      root,
+      t,
+      on,
+      save,
+      csv,
+      pause,
+      (edited) => {
+        if (edited) clearCheck();
+        evidence();
+        draw();
+      },
+      (input) => {
+        sim = false;
+        raw = input;
+        clearCheck();
+        note('error');
+        draw();
+      },
+    );
     const pct = (v) => (100 * v).toFixed(1) + '%';
     function evidence() {
       press('method', method);
       press('site', site);
+      if (useDay) return day.evidence(site);
       const data = A.scores[site];
       const by = (c) => data.methods[method + '_' + c];
       q('metrics').innerHTML = [30, 60]
@@ -92,7 +114,10 @@
         ? t('120분 모의 변화 ', 'Simulated 120-min change ')
         : t('입력한 120분 변화 ', 'Entered 120-min change ');
       const errors = rows
-        .map((r) => '+' + r.cutoff + mins + ' ' + Math.abs(r.center - result).toFixed(1))
+        .map(
+          (r, i) =>
+            (useDay ? day.caption(i) : '+' + r.cutoff + mins) + ' ' + Math.abs(r.center - result).toFixed(1),
+        )
         .join(' / ');
       note(
         'reality',
@@ -119,13 +144,15 @@
       const x = (v) => pct((v - a) / (b - a));
       for (const [i, c] of [30, 60].entries()) {
         const r = rows[i];
+        q('label' + c).textContent = useDay ? day.caption(i) : t(c + '분까지', 'Through ' + c + ' min');
+        q('col' + c).textContent = useDay ? day.caption(i) : c + mins;
         q('est' + c).textContent = r ? number(r.center) : '—';
         const el = q('row' + c);
         const line = el.querySelector('.mh-line');
         line.hidden = !r;
         q('range' + c).textContent = r
           ? number(r.low) + ' … ' + number(r.high)
-          : age < c
+          : age < (useDay ? 60 : c)
             ? t('아직 관측 전', 'Not yet observed')
             : t('입력 대기', 'Awaiting readings');
         if (!r) {
@@ -142,9 +169,11 @@
       note(
         'shift',
         rows.length === 2
-          ? t('30분 예측에서 ', 'Forecast revision ') +
+          ? (useDay
+              ? t('비교 모형 대비 ', 'Difference from comparator ')
+              : t('30분 예측에서 ', 'Forecast revision ')) +
               number(rows[1].center - rows[0].center) +
-              t(' mg/dL 바뀌었습니다.', ' mg/dL.')
+              (useDay ? ' mg/dL' : t(' mg/dL 바뀌었습니다.', ' mg/dL.'))
           : '',
       );
     }
@@ -164,9 +193,10 @@
       let msg = '';
       rows = [];
       zero = null;
-      if (use?.length >= 3) {
+      const ready = useDay && day.update(age, sim, use?.[0]);
+      if (use?.length >= (useDay ? 4 : 3) && (!useDay || ready)) {
         try {
-          rows = H.replay(lap.ref, use, method, age);
+          rows = useDay ? day.forecast(lap.ref, use, age) : H.replay(lap.ref, use, method, age);
           zero = use[0];
         } catch (err) {
           if (err.message !== 'readings') throw err;
@@ -174,17 +204,31 @@
         }
       }
       if (!msg) {
-        if (age < 30)
+        if (useDay && age < 60)
+          msg = t(
+            '60분으로 이동하면 하루 보정 결과를 비교합니다.',
+            'Go to 60 min to compare with the day model.',
+          );
+        else if (age < 30)
           msg = t('30분으로 이동하면 첫 예측을 볼 수 있습니다.', 'Go to 30 min for the first forecast.');
         else if (!sim && (!raw || raw.length < clock.length))
           msg = t('현재 시점까지의 값을 채운 뒤 적용하세요.', 'Enter available readings and apply.');
         else
           msg =
-            (sim ? t('가상 센서', 'Simulated CGM') : t('직접 입력', 'Your readings')) +
+            (sim
+              ? t('가상 센서', 'Simulated CGM')
+              : useDay
+                ? day.origin()
+                : t('직접 입력', 'Your readings')) +
             ' · ' +
-            (age < 60
-              ? t('60분에 같은 목표를 다시 예측합니다.', 'Revisit the forecast at 60 min.')
-              : t('60분 값은 두 번째 예측에만 사용합니다.', 'Only the second issue uses the 60-min value.'));
+            (useDay
+              ? t('두 모형 모두 60분까지의 기록을 사용합니다.', 'Both models use readings through 60 min.')
+              : age < 60
+                ? t('60분에 같은 목표를 다시 예측합니다.', 'Revisit the forecast at 60 min.')
+                : t(
+                    '60분 값은 두 번째 예측에만 사용합니다.',
+                    'Only the second issue uses the 60-min value.',
+                  ));
       }
       q('note').textContent = msg;
       q('csv').disabled = !rows.length;
@@ -196,6 +240,7 @@
       bands();
     }
     function clear() {
+      day.reset(useDay && sim);
       clearCheck();
       note('error');
       for (const el of fields) el.value = '';
@@ -230,6 +275,7 @@
       on(el, 'input', () => {
         if (sim || !lap) return;
         pause();
+        if (useDay) day.discard();
         // Editing only the fourth reading leaves the first issue intact.
         raw = i === 3 && raw ? raw.slice(0, 3) : null;
         clearCheck();
@@ -246,8 +292,8 @@
     toggle('source', (source) => {
       if (sim === (source === 'sim')) return;
       pause();
-      clear();
       sim = source === 'sim';
+      clear();
       draw();
     });
     toggle('jump', (j) => seek(Number(j)));
@@ -278,7 +324,7 @@
       draw();
     });
     click('csv', () => {
-      if (lap && rows.length) csv(H.csv(rows), 'hwm-meal-hour-' + method);
+      if (lap && rows.length) csv(H.csv(rows), useDay ? 'hwm-meal-day' : 'hwm-meal-hour-' + method);
     });
     click('weights', () => {
       const data = {
@@ -296,7 +342,12 @@
         'hwm-meal-hour.json',
       );
     });
-    function update(next, at) {
+    function update(next, at, prior = false) {
+      if (prior !== useDay) {
+        useDay = prior;
+        if (prior && !['brno', 'duke'].includes(site)) site = 'duke';
+        day.activate(prior);
+      }
       if (next !== lap) clear();
       lap = next;
       if (at !== age) note('error');
@@ -306,7 +357,9 @@
     }
     function close() {
       lap = null;
-      q('components').open = false;
+      q('components').open = q('explain').open = false;
+      useDay = false;
+      day.activate(false);
       sim = true;
       clear();
     }

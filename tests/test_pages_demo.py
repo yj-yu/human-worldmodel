@@ -267,7 +267,8 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "expiration.html", reports / "beat.html", reports / "collection.html",
         reports / "origins.html", reports / "residence.html", reports / "visits.html",
         reports / "calibration.html", reports / "sensor-gap.html", reports / "fruit.html",
-        reports / "meal-update.html", reports / "meal-hour.html", reports / "index.html",
+        reports / "meal-update.html", reports / "meal-hour.html", reports / "meal-day.html",
+        reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -26107,3 +26108,107 @@ def test_meal_gesture_rewinds_each_bite_without_revising_the_hour_forecast(stage
     page.keyboard.press("Escape")
     page.wait_for_selector("#tg-shell", state="detached")
     assert before == page.inner_text("#w-events") and not requests
+
+
+def test_prior_day_cgm_is_local_reversible_and_does_not_revise_a_past_issue(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.set()
+    page.goto(base + "?lang=ko#world/calibration/meals/day", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden", timeout=90000)
+    page.wait_for_selector("#mu-mesh[data-layer=state] canvas:visible", timeout=60000)
+    page.wait_for_selector("#md-input")
+    requests = []
+    page.on("request", lambda r: requests.append(r.url) if r.url.startswith("http") else None)
+    page.context.set_offline(True)
+    before = page.inner_text("#w-events")
+
+    def jump(n):
+        page.click(f'[data-mh-jump="{n}"]')
+
+    def download(key):
+        with page.expect_download() as result:
+            page.click("#" + key)
+        return result.value.path().read_text()
+
+    def upload(text):
+        page.set_input_files("#md-file", {
+            "name": "private-source.csv", "mimeType": "text/csv", "buffer": text.encode(),
+        })
+
+    def forecast():
+        return [page.inner_text("#mh-" + k) for k in ("est30", "est60", "range30", "range60")]
+
+    def body():
+        return [page.inner_text("#mu-" + k) for k in ("stomach", "intestine", "absorbed", "scene-time")]
+
+    assert page.get_attribute("[data-mu-study=day]", "aria-pressed") == "true"
+    assert page.is_hidden("[data-mh-site=hall]")
+    assert page.is_visible('a[href="./research/meal-day.html"]')
+    assert "21.70" in page.inner_text("#mh-metrics")
+    snapshot = body()
+    initial = forecast()
+    page.fill("#md-median", "110")
+    revised = forecast()
+    assert initial[0] == revised[0]
+    assert abs(float(revised[1]) - float(initial[1]) - 3.886) < 0.11
+    page.select_option("#md-band", "scaled")
+    page.fill("#md-iqr", "48")
+    assert forecast()[:3] == revised[:3] and forecast()[3] != revised[3]
+    assert "80.5%" in page.inner_text("#mh-metrics")
+    for key in ("matched", "fixed", "decay_60", "residual_60"):
+        page.select_option("#md-control", key)
+        assert forecast()[1] == revised[1] and body() == snapshot
+    template = download("md-template")
+    assert template.startswith("minute,glucose")
+    page.click("#md-demo")
+    page.wait_for_selector("#md-graph svg")
+    assert page.locator("#md-graph circle").count() == 92
+    assert page.input_value("#md-iqr") == "15.925"
+    assert [page.input_value(f"#mh-input{i}") for i in range(4)] == ["96", "100", "120", "125"]
+    assert body() == snapshot
+    result = download("mh-csv")
+    rows = list(csv.DictReader(result.splitlines()))
+    assert [r["method"] for r in rows] == ["residual_60", "scaled"]
+    assert all(r["observed_through_min"] == "60" and r["target_min"] == "120" for r in rows)
+    page.check("#mh-reveal")
+    page.fill("#mh-outcome", "125.789")
+    assert page.is_visible("#mh-reality") and download("mh-csv") == result
+    jump(30)
+    assert page.is_disabled("#md-import") and page.is_disabled("#mh-csv")
+    assert page.input_value("#mh-input3") == "" and page.is_hidden("#mh-reality")
+    jump(60)
+    upload(template + "120,125.789\n")
+    page.wait_for_selector("#md-warning")
+    assert download("mh-csv") == result
+    upload(template.replace("60,125", "60,124.796"))
+    page.wait_for_function("document.querySelector('#mh-input3').value==='124.796'")
+    assert page.is_hidden("#md-warning")
+    assert "private-source" not in page.inner_text("#mh-shell")
+    assert "124.796" not in download("mh-csv")
+    page.set_viewport_size({"width": 320, "height": 672})
+    page.click("#md-explain summary")
+    assert "124.796" not in download("md-weights")
+    assert page.locator("#w-dialog .w-dialog-body").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    page.click("#mh-clear")
+    assert page.is_hidden("#md-graph") and not page.input_value("#md-median")
+    assert page.is_disabled("#mh-csv")
+
+    # A pending file read cannot restore data after the user changes the source.
+    page.evaluate("""() => {File.prototype.text = () => new Promise(r => {window.finishDayRead = r})}""")
+    upload(template)
+    page.wait_for_function("typeof window.finishDayRead === 'function'")
+    page.click("[data-mh-source=sim]")
+    page.evaluate("s => window.finishDayRead(s)", template)
+    assert page.is_hidden("#md-graph") and page.input_value("#md-median") == "100"
+    page.click("#md-demo")
+    page.click("[data-mu-study=hour]")
+    assert page.is_hidden("#md-input") and page.is_visible("[data-mh-method=signals]")
+    page.fill("#mu-query", "식전 하루 보정 초코파이 두 개 먹고 30분 뒤 20분 걷기")
+    page.press("#mu-query", "Enter")
+    assert page.is_visible("#md-input") and page.is_hidden("#md-graph")
+    assert page.input_value("#mu-menu") == "sentence"
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#tg-shell", state="detached")
+    assert not page.evaluate("['localStorage','sessionStorage'].some(k=>JSON.stringify(window[k]).includes('124.796'))")
+    assert page.inner_text("#w-events") == before and not requests

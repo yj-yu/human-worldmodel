@@ -30,6 +30,7 @@
          ${buttons('study', t('관측과 예측', 'Observation study'), [
            ['first', t('30분 예측', 'First 30 min')],
            ['hour', t('1시간 재예측', '1-hour update')],
+           ['day', t('하루 보정', 'Prior day')],
          ])}
          <span id="mu-status" role="status">${t('연구용', 'Research')}</span>
        </div>

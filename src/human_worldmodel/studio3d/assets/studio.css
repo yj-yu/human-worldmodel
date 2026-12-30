@@ -88378,3 +88378,39 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #tg-shell #mb-panel button{padding:3px 5px;font-size:11px}
  #tg-shell #mb-panel .tg-tabs{gap:2px}
 }
+
+/* Prior-day sensor context in the one-hour comparison. */
+#mu-shell .mu-head{flex-wrap:wrap;gap:5px}
+#md-input #md-source{font-size:11.5px;font-weight:640;color:#8ee5da}
+#md-graph{margin-top:7px;padding:4px;border:1px solid #23394c;background:#081724;border-radius:9px}
+#md-graph svg{display:block;width:100%;max-height:155px;overflow:visible}
+#mh-shell .md-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:9px}
+#mh-shell .md-pair label{display:flex;flex-direction:column;min-width:0;justify-content:flex-end;gap:4px;font-size:11.5px;color:#bcd1db}
+#tg-shell #md-summary input{width:100%;min-width:0;padding:5px 8px;border-radius:7px;background:#071726;color:#ffda9b;border:1px solid #506b81;min-height:34px;font-weight:620;font-size:16px;appearance:textfield}
+#md-summary input::-webkit-inner-spin-button,#md-summary input::-webkit-outer-spin-button{appearance:none;margin:0}
+#tg-shell #md-options select{width:100%;min-width:0;font-size:12.5px;min-height:33px;padding:4px 8px}
+#md-input .md-slider{display:flex;align-items:center;gap:10px;margin-top:5px;font-size:11px;color:#a6bfce}
+#tg-shell #md-level{margin:0;min-width:40px;flex:1}
+#tg-shell #md-input .md-files{flex-wrap:wrap;margin-top:9px;gap:6px}
+#tg-shell #md-input .md-files button{font-size:12px;padding:5px 9px;min-height:31px}
+#mu-shell :is(#md-fileinfo,#md-hint,#md-influence,#md-format,#md-explain){font-size:12px;color:#b1c8d7;line-height:1.5}
+#mu-shell #md-influence{color:#a1ebdf;margin-top:0}
+#mu-shell #md-warning{color:#ffb9a1;font-size:12px}
+#tg-shell #md-format summary{font-size:12px;margin-top:5px;padding:3px 0;background:transparent}
+#tg-shell #md-explain summary{width:100%;justify-content:space-between;background:#132637}
+#tg-shell #md-weights{margin-top:10px}
+@media(max-width:440px),(min-width:861px) and (max-width:1010px){
+ #tg-shell #mu-shell .mu-study button{font-size:12px;padding-inline:8px}
+ #tg-shell #md-input .md-files button{font-size:11.5px;padding-inline:7px;gap:5px}
+ #tg-shell #md-options select{font-size:12px;padding-inline:5px}
+ #md-graph text{font-size:14px}
+ #md-graph{padding-inline:1px}
+}
+@media(max-width:365px){
+ #tg-shell #mu-shell .mu-study button{font-size:11px;padding-inline:5px}
+ #tg-shell #md-input .md-files button svg{display:none}
+ #md-input .md-slider{margin-top:4px}
+ #mh-shell .md-pair{gap:5px}
+ #mh-shell .md-pair label{font-size:11px}
+ #mu-shell .mu-head>span{font-size:10px}
+}

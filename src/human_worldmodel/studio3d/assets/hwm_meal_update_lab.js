@@ -33,7 +33,7 @@
     const plot = S.MealUpdatePlot.create(q('plot'), seek);
     const hourPane = root.querySelector('#mh-shell');
     const hour = S.MealHourLab.create(root, l, save, csv, seek, () => play(false));
-    let mode = args.mealHour ? 'hour' : 'first';
+    let mode = args.mealDay ? 'day' : args.mealHour ? 'hour' : 'first';
     const foods = [...S.FruitModel.foods];
     if (M.anchors(original).length) foods.unshift('world');
     let active = false,
@@ -148,7 +148,7 @@
     }
     function forecast() {
       if (!active || !lap) return;
-      if (mode === 'hour') return hour.update(lap, age);
+      if (mode !== 'first') return hour.update(lap, age, mode === 'day');
       const sim = source === 'sim';
       const count = Math.floor(Math.min(age, cutoff) / 15);
       const values = sim ? lap.mock(count) : raw?.slice(0, count + 1);
@@ -325,7 +325,7 @@
       move(age);
     }
     function configure() {
-      const later = mode === 'hour';
+      const later = mode !== 'first';
       press('study', mode);
       q('first').hidden = later;
       hourPane.hidden = !later;
@@ -364,9 +364,9 @@
     function request() {
       try {
         const text = q('query').value.trim();
-        const command = S.MealHourModel.request(text) || M.request(text);
+        const command = S.MealDayModel.request(text) || S.MealHourModel.request(text) || M.request(text);
         const { run, item } = M.parse(command?.updateText ?? text, original);
-        if (command) changeMode(command.mealHour ? 'hour' : 'first');
+        if (command) changeMode(command.mealDay ? 'day' : command.mealHour ? 'hour' : 'first');
         choose(item, run);
       } catch {
         note(

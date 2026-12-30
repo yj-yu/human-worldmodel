@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>식전 하루의 정보 · Prior-day glucose · Human World Model</title><style>:root{color:#17363d;background:#f7f7f2;font:17px/1.6 Arial,"Noto Sans CJK KR",sans-serif;--teal:#00655a;--orange:#a43d15;--line:#c9d6d1;--dim:#455e62}
+*{box-sizing:border-box}
+body{max-width:1296px;padding:0 clamp(16px,4vw,60px) 54px;margin:auto;overflow-wrap:anywhere;word-break:keep-all}
+a{color:var(--teal);text-underline-offset:4px}
+nav,.picker,footer,.legend,.links{display:flex;gap:8px;align-items:center}
+nav{height:76px;font-size:.87rem;border-bottom:2px solid var(--teal)}
+nav a{margin-right:auto;text-decoration:none;font-weight:bold}
+input{position:absolute;width:1px;height:1px;clip-path:inset(50%);margin:0}
+label{font-size:.87rem;border-radius:5px;padding:7px 14px;font-weight:bold;color:var(--teal);cursor:pointer}
+label:hover{background:#dfebe6}
+#ko:checked~nav [for=ko],#en:checked~nav [for=en],#h30:checked~.picker [for=h30],#h60:checked~.picker [for=h60],#h120:checked~.picker [for=h120]{color:white;background:var(--teal)}
+#ko:checked~main [lang=en],#en:checked~main [lang=ko],#ko:checked~footer [lang=en],#en:checked~footer [lang=ko],.result{display:none}
+#h30:checked~.t30,#h60:checked~.t60,#h120:checked~.t120{display:block}
+#ko:focus-visible~nav [for=ko],#en:focus-visible~nav [for=en],#h30:focus-visible~.picker [for=h30],#h60:focus-visible~.picker [for=h60],#h120:focus-visible~.picker [for=h120],a:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
+header{padding:44px 0 25px;max-width:980px}
+.kicker,.tag{font-size:.77rem;letter-spacing:.07em;font-weight:bold;color:var(--teal)}
+h1,h2,figcaption{letter-spacing:-.03em;line-height:1.26;text-wrap:balance}
+h1{font-size:clamp(2rem,4.3vw,3.35rem);margin:.36em 0}
+h1 [lang=en],h2 [lang=en]{font-family:Georgia,serif;font-weight:normal}
+h2{margin:1.55em 0 .5em;font-size:clamp(1.36rem,2.7vw,1.95rem)}
+p{margin:.6em 0}
+header p{font-size:1.14rem;max-width:870px}
+.note,.guide,.secondary,small,footer,.legend,.checks b{font-size:.87rem;color:var(--dim)}
+.note{margin-top:1.1em}
+.links{margin-top:22px;gap:12px 26px;flex-wrap:wrap}
+.links a:first-child{padding:11px 20px;border-radius:5px;background:var(--teal);color:white;text-decoration:none;font-weight:bold}
+.picker{gap:4px;border-top:1px solid var(--line);padding:19px 0 10px;flex-wrap:wrap}
+.picker>b{margin-right:10px}
+.result{font-variant-numeric:tabular-nums}
+.forests,.tables,.text{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:14px 0}
+figure,table{border-top:3px solid var(--teal);background:white;margin:0}
+figure{padding:22px 24px;--first:94px;--last:155px}
+figcaption{font-size:1.26rem;font-weight:700}
+.tag{vertical-align:middle;margin-right:14px}
+.secondary{margin:.35em 0 1em}
+.estimate{display:grid;grid-template-columns:var(--first) 1fr var(--last);align-items:center;border-top:1px solid #e2e9e5;font-size:.95rem}
+.estimate b,small{display:block;line-height:1.45}
+small{font-size:.74rem}
+.gain,.legend b{--tone:var(--teal)}
+.loss,.legend strong{--tone:var(--orange)}
+.plot{position:relative;height:65px;background:linear-gradient(to right,transparent calc(50% - .6px),#789090 calc(50% - .6px),#789090 calc(50% + .6px),transparent calc(50% + .6px))}
+.plot i,.plot b{display:block;position:absolute;top:50%;color:var(--tone);transform:translateY(-50%)}
+.plot i{height:11px;border-left:2px solid;border-right:2px solid;background:linear-gradient(currentColor,currentColor) no-repeat center/100% 2px}
+.plot b{margin-left:-5px;width:10px;height:10px;background:currentColor;border-radius:50%}
+.axis{display:flex;justify-content:space-between;margin:0 var(--last) 0 var(--first);font-size:.72rem;color:var(--dim);border-top:1px solid var(--line)}
+.axis span:nth-child(2){position:absolute;left:50%;transform:translateX(-50%)}
+.axis{position:relative}
+.value{text-align:right;white-space:nowrap}
+.value b,.legend strong,.legend b{color:var(--tone)}
+.legend{justify-content:center;text-align:center;gap:24px;font-size:.82rem}
+.legend b,.legend strong{white-space:nowrap}
+.tables{grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 26px}
+table{font-size:.84rem;border-collapse:collapse;line-height:1.32;width:100%}
+caption{text-align:left;font-weight:bold;font-size:1rem;margin-bottom:.55rem}
+caption small{display:inline;margin-left:6px;font-weight:normal}
+th,td{text-align:right;padding:10px 7px;border-bottom:1px solid #dee6e1;white-space:nowrap}
+th:first-child{text-align:left;white-space:normal}
+thead th{color:var(--teal)}
+th small{font-size:.69rem;font-weight:normal}
+tbody tr:nth-child(even){background:#e8f1eb}
+summary{color:var(--teal);cursor:pointer;font-weight:bold;padding:.85em 0}
+details{border-top:1px solid var(--line)}
+.checks b{display:block;margin-bottom:6px}
+.text{gap:10px 36px}
+.text h3{margin:12px 0 .5em}
+.text p{font-size:.96rem}
+article{margin-top:3em;border-top:2px solid var(--teal)}
+.refs{font-size:.83em;color:var(--dim)}
+.refs li{margin:.5em 0}
+footer{justify-content:space-between;border-top:1px solid var(--line);padding-top:18px;flex-wrap:wrap;margin-top:2.5em}
+@media(max-width:1180px){
+ .tables{gap:10px}
+ table{font-size:.79rem}
+ th,td{padding:10px 4px}
+ figure{padding:18px;--first:80px;--last:146px}
+}
+@media(max-width:1030px){
+ body{max-width:800px}
+ .forests,.tables,.text{grid-template-columns:1fr}
+ .tables{gap:26px}
+ table{font-size:.94rem}
+ th,td{padding:10px}
+ .text{gap:0}
+}
+@media(max-width:620px){
+ :root{font-size:16px}
+ nav{height:64px;gap:4px}
+ label{padding:8px 10px}
+ header{padding:28px 0 16px}
+ header p{font-size:1.04rem}
+ .links{font-size:.92rem}
+ .picker{font-size:.88rem}
+ .picker>b{display:block;width:100%}
+ .legend{display:grid;grid-template-columns:1fr 1fr;gap:6px;justify-items:start}
+ .legend strong{grid-column:2;grid-row:1;justify-self:end}
+ .legend>span{grid-column:1/-1;text-align:left}
+ figure{padding:16px 14px;--first:0;--last:0}
+ .estimate{grid-template-columns:1fr auto;padding-top:12px}
+ .site small{display:inline;margin-left:6px}
+ .site b{display:inline}
+ .value small{font-size:.71rem}
+ .plot{grid-column:1/-1;grid-row:2;height:34px}
+ table{font-size:clamp(12px,3.45vw,15px)}
+ th,td{padding:9px 3px}
+}
+@media(max-width:370px){
+ body{padding:0 12px 30px}
+ nav{font-size:.82rem}
+ nav label{font-size:.8rem;padding:7px}
+ .site small{display:block;margin-left:0}
+ .estimate{font-size:.9rem}
+ th,td{padding:8px 2px}
+ th small{font-size:10px}
+}
+@page{size:A4;margin:14mm}
+@media print{
+ :root{font-size:10pt;line-height:1.38;background:white}
+ body{padding:0;max-width:none}
+ nav,input,.picker,.links,details,footer{display:none}
+ header{padding:0 0 10px}
+ h1{font-size:24pt}
+ h2{font-size:17pt}
+ figure{padding:10px;--first:56px;--last:106px}
+ .forests,.text{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .legend{display:flex;gap:10px}
+ .estimate{grid-template-columns:var(--first) 1fr var(--last);font-size:9pt;padding:0}
+ .plot{grid-area:auto;height:43px;background:none}
+ .plot i{background:none}
+ .plot i:after{content:"";display:block;border-top:1px solid;position:relative;top:5px}
+ .plot b{border:4px solid}
+ .plot:before{content:"";position:absolute;left:50%;border-left:1px solid #789090;height:100%}
+ small,.value small,th small{font-size:7pt}
+ .tables{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ caption{font-size:9pt}
+ table{font-size:7.7pt}
+ th,td{padding:6px 2px}
+ article{break-before:page;margin-top:0}
+ .text p{font-size:10.2pt}
+ a{color:inherit}
+}
+
+header{max-width:1080px}
+header p{max-width:984px}
+figure{--first:114px;--last:131px}
+.estimate{font-size:.88rem}
+.site b{font-size:.86rem}
+.value small{font-size:.73rem}
+.tables{grid-template-columns:repeat(2,minmax(0,1fr))}
+#ontime:checked~.picker [for=ontime],#late:checked~.picker [for=late]{background:var(--teal);color:white}
+#ontime:focus-visible~.picker [for=ontime],#late:focus-visible~.picker [for=late]{outline:2px solid var(--orange)}
+#ontime:checked~.delayed,#late:checked~.ontime{display:none}
+.title2{border:0;margin-top:1em}
+.high{color:var(--teal);font-weight:bold}
+.take{padding:10px 20px;margin:1.3em 0 .7em;background:#e9f0ea;border-left:4px solid var(--teal)}
+.take p{font-size:.96rem}
+.refs{padding-left:20px}
+.demo{margin:1.35em 0;border-top:2px solid var(--teal);padding:14px 18px;background:white;break-inside:avoid}
+.demo p{font-size:.94em}
+.demo ul{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0;margin:12px 0}
+.demo li{padding:9px 7px;text-align:center;border-radius:4px;background:#e9f0ea;color:var(--teal)}
+.demo li b{font-size:1.25em}
+.demo li small{font-size:.88em;margin-bottom:6px}
+.demo p:last-child{margin-bottom:0;color:var(--dim);font-size:.9em}
+@media(max-width:420px){.demo{padding:10px}.demo li{padding:7px 4px}.demo li small{font-size:.79em}}
+.refline{margin-top:1.3em;font-size:.83rem;color:var(--dim)}
+@media(max-width:1050px){.forests,.tables{grid-template-columns:1fr}}
+@media(max-width:620px){figure{--first:0;--last:0}.site b{font-size:.9rem}.take{padding:7px 12px}th,td{padding-inline:3px}.estimate{padding-top:10px}}
+@media print{
+ .forests,.tables{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .kicker{font-size:9pt}
+ .guide,.secondary,.note,.legend{font-size:9.4pt}
+ .plot{height:46px}
+ .value small{font-size:7pt}
+ .site b{font-size:8.8pt}
+ figure{--first:78px;--last:94px}
+ .axis{font-size:7pt}
+ .take{padding:7px 12px}
+ .take p{font-size:10pt}
+ .refline,.refs{font-size:9pt}
+ .title2{margin-top:1.25em}
+ h1{font-size:23pt}
+ h2{margin-top:1.1em}
+ article{margin-top:0;break-before:page}
+ .tables{margin:8px 0 16px;gap:12px}
+ .tables table{font-size:8.4pt}
+ .tables th,.tables td{padding:6px 3px}
+ #late:checked~.ontime{display:block}
+ main .delayed{display:none!important}
+ .text{margin:6px 0}
+ .text p{font-size:10pt}
+}
+</style>
+</head>
+<body>
+<input type="radio" id="ko" name="language" checked>
+<input type="radio" id="en" name="language">
+<nav><a href="./index.html">Human World Model</a><label for="ko" lang="ko">한국어</label><label for="en" lang="en">English</label></nav>
+<main>
+<header>
+<div class="kicker">54 &nbsp; / &nbsp; <span lang="ko">연구 초안 · 72명, 식사 728회</span><span lang="en">RESEARCH DRAFT · 72 PEOPLE · 728 MEALS</span></div>
+<h1><span lang="ko">어제의 센서 기록으로 식후 두 시간을 더 잘 예측할까?</span><span lang="en">Does the previous day improve a two-hour meal forecast?</span></h1>
+<p><span lang="ko">식후 60분까지의 기록으로 두 시간째 센서값이 식전보다 얼마나 달라질지 예측했습니다. 직전 하루 중앙값을 추가하자 듀크 131끼에서 평균 절대오차가 22.91에서 21.70 mg/dL로 줄었습니다.</span><span lang="en">Using the first hour after eating, we predicted how far sensor glucose would move from baseline by two hours. Adding the prior median reduced mean absolute error from 22.91 to 21.70 mg/dL across 131 Duke meals.</span></p>
+<div class="note"><span lang="ko">이전에 살펴본 두 공개 자료의 후향 분석입니다. 개인의 신체 상태를 진단하거나 투약과 식단을 정하는 데 사용할 수 없습니다.</span><span lang="en">Retrospective analysis of two previously examined datasets. It cannot support diagnosis, dosing or dietary decisions.</span></div>
+<div class="links"><a href="../?lang=auto#world/calibration/meals/day"><span lang="ko">3D에서 직접 비교하기</span><span lang="en">Compare in 3D</span> ↗</a><a href="./meal-hour.html"><span lang="ko">기존 모형과의 비교 배경</span><span lang="en">The original model</span> →</a></div>
+</header>
+<input id="ontime" type="radio" name="sensor" checked><input id="late" type="radio" name="sensor">
+<div class="picker"><b><span lang="ko">기록이 도착한 시점</span><span lang="en">Sensor availability</span></b><label for="ontime"><span lang="ko">제때 도착</span><span lang="en">On time</span></label><label for="late"><span lang="ko">5분 지연</span><span lang="en">5 min late</span></label></div>
+<p class="guide"><span lang="ko">점은 하루 모형의 오차에서 각 비교 모형의 오차를 뺀 값입니다. 가로선은 사람별 재표집으로 구한 95% 구간입니다.</span><span lang="en">Points show history MAE minus each comparator&#x27;s MAE. Lines show 95% intervals from participant resampling.</span></p>
+<section class="ontime"><div class="forests"><figure><figcaption><span lang="ko">듀크 · 외부 검증</span><span lang="en">Duke · External</span></figcaption>
+    <p class="secondary"><span lang="ko">14명 · 131끼</span><span lang="en">14 people · 131 meals</span> &nbsp; / &nbsp; <span lang="ko">하루 반영</span><span lang="en">With history</span> <b>21.70</b> mg/dL</p><div class="estimate gain">
+        <div class="site"><b><span lang="ko">기존 모형</span><span lang="en">Original</span></b><small>22.91 mg/dL</small></div>
+        <div class="plot" aria-hidden="true"><i style="left:22.1170%;width:25.5005%"></i><b style="left:34.8822%"></b></div>
+        <div class="value"><b>−1.21</b><small>[−2.23, −0.19]</small></div></div><div class="estimate gain">
+        <div class="site"><b><span lang="ko">동일 표본</span><span lang="en">Same sample</span></b><small>22.85 mg/dL</small></div>
+        <div class="plot" aria-hidden="true"><i style="left:22.9894%;width:24.9517%"></i><b style="left:35.6347%"></b></div>
+        <div class="value"><b>−1.15</b><small>[−2.16, −0.16]</small></div></div><div class="estimate gain">
+        <div class="site"><b><span lang="ko">100 기준</span><span lang="en">Fixed at 100</span></b><small>22.21 mg/dL</small></div>
+        <div class="plot" aria-hidden="true"><i style="left:31.5180%;width:22.6470%"></i><b style="left:43.6542%"></b></div>
+        <div class="value"><b>−0.51</b><small>[−1.48, +0.33]</small></div></div><div class="estimate gain">
+        <div class="site"><b><span lang="ko">감쇠 보정</span><span lang="en">Decay</span></b><small>22.98 mg/dL</small></div>
+        <div class="plot" aria-hidden="true"><i style="left:13.0061%;width:40.7899%"></i><b style="left:34.0202%"></b></div>
+        <div class="value"><b>−1.28</b><small>[−2.96, +0.30]</small></div></div><div class="axis"><span>−4</span><span>0</span><span>+4</span></div></figure><figure><figcaption><span lang="ko">브르노 · 내부 검증</span><span lang="en">Brno · Internal</span></figcaption>
+    <p class="secondary"><span lang="ko">58명 · 597끼</span><span lang="en">58 people · 597 meals</span> &nbsp; / &nbsp; <span lang="ko">하루 반영</span><span lang="en">With history</span> <b>11.75</b> mg/dL</p><div class="estimate gain">
+        <div class="site"><b><span lang="ko">기존 모형</span><span lang="en">Original</span></b><small>12.54 mg/dL</small></div>
+        <div class="plot" aria-hidden="true"><i style="left:34.8252%;width:11.0003%"></i><b style="left:40.1383%"></b></div>
+        <div class="value"><b>−0.79</b><small>[−1.21, −0.33]</small></div></div><div class="estimate gain">
+        <div class="site"><b><span lang="ko">동일 표본</span><span lang="en">Same sample</span></b><small>12.54 mg/dL</small></div>
+        <div class="plot" aria-hidden="true"><i style="left:34.7346%;width:11.0491%"></i><b style="left:40.0838%"></b></div>
+        <div class="value"><b>−0.79</b><small>[−1.22, −0.34]</small></div></div><div class="estimate gain">
+        <div class="site"><b><span lang="ko">100 기준</span><span lang="en">Fixed at 100</span></b><small>12.18 mg/dL</small></div>
+        <div class="plot" aria-hidden="true"><i style="left:39.5064%;width:10.3910%"></i><b style="left:44.5439%"></b></div>
+        <div class="value"><b>−0.44</b><small>[−0.84, −0.01]</small></div></div><div class="estimate gain">
+        <div class="site"><b><span lang="ko">감쇠 보정</span><span lang="en">Decay</span></b><small>12.92 mg/dL</small></div>
+        <div class="plot" aria-hidden="true"><i style="left:27.5559%;width:15.3560%"></i><b style="left:35.3362%"></b></div>
+        <div class="value"><b>−1.17</b><small>[−1.80, −0.57]</small></div></div><div class="axis"><span>−4</span><span>0</span><span>+4</span></div></figure></div>
+    <div class="legend"><b>← <span lang="ko">하루 반영이 유리</span><span lang="en">Favors history</span></b><span><span lang="ko">평균 절대오차 차이와 95% 구간</span><span lang="en">MAE difference and 95% interval</span> · mg/dL</span><strong><span lang="ko">비교 방법이 유리</span><span lang="en">Favors comparator</span> →</strong></div>
+    <div class="tables"><table><caption><span lang="ko">듀크 · 외부 검증</span><span lang="en">Duke · External</span><small><span lang="ko">131끼</span><span lang="en">131 meals</span></small></caption>
+    <thead><tr><th scope="col"><span lang="ko">모형</span><span lang="en">Model</span></th><th scope="col">MAE</th><th scope="col"><span lang="ko">편향</span><span lang="en">Bias</span></th>
+    <th scope="col"><span lang="ko">폭</span><span lang="en">Width</span></th><th scope="col"><span lang="ko">포함률</span><span lang="en">Covered</span></th></tr></thead><tbody><tr class=""><th scope="row"><span lang="ko">기존 모형</span><span lang="en">Original</span></th><td>22.91</td>
+        <td>−10.82</td><td>52.9</td><td>73.0%</td></tr><tr class="high"><th scope="row"><span lang="ko">하루 반영</span><span lang="en">With history</span></th><td>21.70</td>
+        <td>−9.52</td><td>48.4</td><td>72.5%</td></tr><tr class=""><th scope="row"><span lang="ko">변동 폭 반영</span><span lang="en">By prior IQR</span></th><td>21.70</td>
+        <td>−9.52</td><td>57.4</td><td>80.5%</td></tr><tr class=""><th scope="row"><span lang="ko">100 기준</span><span lang="en">Fixed at 100</span></th><td>22.21</td>
+        <td>−11.94</td><td>51.5</td><td>71.9%</td></tr><tr class=""><th scope="row"><span lang="ko">동일 표본</span><span lang="en">Same sample</span></th><td>22.85</td>
+        <td>−10.62</td><td>52.8</td><td>72.6%</td></tr><tr class=""><th scope="row"><span lang="ko">감쇠 보정</span><span lang="en">Decay</span></th><td>22.98</td>
+        <td>−7.60</td><td>53.6</td><td>72.9%</td></tr><tr class=""><th scope="row"><span lang="ko">중앙값 복귀</span><span lang="en">Return to prior</span></th><td>26.15</td>
+        <td>−15.14</td><td>61.3</td><td>80.1%</td></tr><tr class=""><th scope="row"><span lang="ko">변화 없음</span><span lang="en">No change</span></th><td>29.99</td>
+        <td>−21.09</td><td>68.5</td><td>70.0%</td></tr></tbody></table><table><caption><span lang="ko">브르노 · 내부 검증</span><span lang="en">Brno · Internal</span><small><span lang="ko">597끼</span><span lang="en">597 meals</span></small></caption>
+    <thead><tr><th scope="col"><span lang="ko">모형</span><span lang="en">Model</span></th><th scope="col">MAE</th><th scope="col"><span lang="ko">편향</span><span lang="en">Bias</span></th>
+    <th scope="col"><span lang="ko">폭</span><span lang="en">Width</span></th><th scope="col"><span lang="ko">포함률</span><span lang="en">Covered</span></th></tr></thead><tbody><tr class=""><th scope="row"><span lang="ko">기존 모형</span><span lang="en">Original</span></th><td>12.54</td>
+        <td>+0.24</td><td>52.9</td><td>90.6%</td></tr><tr class="high"><th scope="row"><span lang="ko">하루 반영</span><span lang="en">With history</span></th><td>11.75</td>
+        <td>−0.23</td><td>48.9</td><td>89.9%</td></tr><tr class=""><th scope="row"><span lang="ko">변동 폭 반영</span><span lang="en">By prior IQR</span></th><td>11.75</td>
+        <td>−0.23</td><td>54.2</td><td>90.1%</td></tr><tr class=""><th scope="row"><span lang="ko">100 기준</span><span lang="en">Fixed at 100</span></th><td>12.18</td>
+        <td>−0.02</td><td>51.9</td><td>90.2%</td></tr><tr class=""><th scope="row"><span lang="ko">동일 표본</span><span lang="en">Same sample</span></th><td>12.54</td>
+        <td>+0.17</td><td>52.8</td><td>89.6%</td></tr><tr class=""><th scope="row"><span lang="ko">감쇠 보정</span><span lang="en">Decay</span></th><td>12.92</td>
+        <td>+1.74</td><td>53.9</td><td>89.6%</td></tr><tr class=""><th scope="row"><span lang="ko">중앙값 복귀</span><span lang="en">Return to prior</span></th><td>13.59</td>
+        <td>−6.24</td><td>61.0</td><td>90.1%</td></tr><tr class=""><th scope="row"><span lang="ko">변화 없음</span><span lang="en">No change</span></th><td>15.37</td>
+        <td>−6.89</td><td>68.1</td><td>90.3%</td></tr></tbody></table></div></section>
+<section class="delayed"><div class="forests"><figure><figcaption><span lang="ko">듀크 · 외부 검증</span><span lang="en">Duke · External</span></figcaption>
+    <p class="secondary"><span lang="ko">14명 · 131끼</span><span lang="en">14 people · 131 meals</span> &nbsp; / &nbsp; <span lang="ko">하루 반영</span><span lang="en">With history</span> <b>22.46</b> mg/dL</p><div class="estimate gain">
+        <div class="site"><b><span lang="ko">기존 모형</span><span lang="en">Original</span></b><small>23.86 mg/dL</small></div>
+        <div class="plot" aria-hidden="true"><i style="left:18.6169%;width:27.9264%"></i><b style="left:32.4461%"></b></div>
+        <div class="value"><b>−1.40</b><small>[−2.51, −0.28]</small></div></div><div class="estimate gain">
+        <div class="site"><b><span lang="ko">동일 표본</span><span lang="en">Same sample</span></b><small>23.77 mg/dL</small></div>
+        <div class="plot" aria-hidden="true"><i style="left:20.2638%;width:26.9277%"></i><b style="left:33.5425%"></b></div>
+        <div class="value"><b>−1.32</b><small>[−2.38, −0.22]</small></div></div><div class="estimate gain">
+        <div class="site"><b><span lang="ko">100 기준</span><span lang="en">Fixed at 100</span></b><small>23.04 mg/dL</small></div>
+        <div class="plot" aria-hidden="true"><i style="left:30.3023%;width:23.1585%"></i><b style="left:42.7164%"></b></div>
+        <div class="value"><b>−0.58</b><small>[−1.58, +0.28]</small></div></div><div class="estimate gain">
+        <div class="site"><b><span lang="ko">감쇠 보정</span><span lang="en">Decay</span></b><small>23.56 mg/dL</small></div>
+        <div class="plot" aria-hidden="true"><i style="left:15.7197%;width:39.7666%"></i><b style="left:36.2582%"></b></div>
+        <div class="value"><b>−1.10</b><small>[−2.74, +0.44]</small></div></div><div class="axis"><span>−4</span><span>0</span><span>+4</span></div></figure><figure><figcaption><span lang="ko">브르노 · 내부 검증</span><span lang="en">Brno · Internal</span></figcaption>
+    <p class="secondary"><span lang="ko">58명 · 579끼</span><span lang="en">58 people · 579 meals</span> &nbsp; / &nbsp; <span lang="ko">하루 반영</span><span lang="en">With history</span> <b>11.99</b> mg/dL</p><div class="estimate gain">
+        <div class="site"><b><span lang="ko">기존 모형</span><span lang="en">Original</span></b><small>12.63 mg/dL</small></div>
+        <div class="plot" aria-hidden="true"><i style="left:35.3532%;width:13.5913%"></i><b style="left:41.9304%"></b></div>
+        <div class="value"><b>−0.65</b><small>[−1.17, −0.08]</small></div></div><div class="estimate gain">
+        <div class="site"><b><span lang="ko">동일 표본</span><span lang="en">Same sample</span></b><small>12.66 mg/dL</small></div>
+        <div class="plot" aria-hidden="true"><i style="left:35.1267%;width:13.4746%"></i><b style="left:41.6258%"></b></div>
+        <div class="value"><b>−0.67</b><small>[−1.19, −0.11]</small></div></div><div class="estimate gain">
+        <div class="site"><b><span lang="ko">100 기준</span><span lang="en">Fixed at 100</span></b><small>12.32 mg/dL</small></div>
+        <div class="plot" aria-hidden="true"><i style="left:40.7300%;width:10.6367%"></i><b style="left:45.8395%"></b></div>
+        <div class="value"><b>−0.33</b><small>[−0.74, +0.11]</small></div></div><div class="estimate gain">
+        <div class="site"><b><span lang="ko">감쇠 보정</span><span lang="en">Decay</span></b><small>13.11 mg/dL</small></div>
+        <div class="plot" aria-hidden="true"><i style="left:27.2861%;width:17.3038%"></i><b style="left:36.0052%"></b></div>
+        <div class="value"><b>−1.12</b><small>[−1.82, −0.43]</small></div></div><div class="axis"><span>−4</span><span>0</span><span>+4</span></div></figure></div>
+    <div class="legend"><b>← <span lang="ko">하루 반영이 유리</span><span lang="en">Favors history</span></b><span><span lang="ko">평균 절대오차 차이와 95% 구간</span><span lang="en">MAE difference and 95% interval</span> · mg/dL</span><strong><span lang="ko">비교 방법이 유리</span><span lang="en">Favors comparator</span> →</strong></div>
+    <div class="tables"><table><caption><span lang="ko">듀크 · 외부 검증</span><span lang="en">Duke · External</span><small><span lang="ko">131끼</span><span lang="en">131 meals</span></small></caption>
+    <thead><tr><th scope="col"><span lang="ko">모형</span><span lang="en">Model</span></th><th scope="col">MAE</th><th scope="col"><span lang="ko">편향</span><span lang="en">Bias</span></th>
+    <th scope="col"><span lang="ko">폭</span><span lang="en">Width</span></th><th scope="col"><span lang="ko">포함률</span><span lang="en">Covered</span></th></tr></thead><tbody><tr class=""><th scope="row"><span lang="ko">기존 모형</span><span lang="en">Original</span></th><td>23.86</td>
+        <td>−12.14</td><td>52.9</td><td>68.0%</td></tr><tr class="high"><th scope="row"><span lang="ko">하루 반영</span><span lang="en">With history</span></th><td>22.46</td>
+        <td>−10.38</td><td>48.4</td><td>70.4%</td></tr><tr class=""><th scope="row"><span lang="ko">변동 폭 반영</span><span lang="en">By prior IQR</span></th><td>22.46</td>
+        <td>−10.38</td><td>57.4</td><td>79.5%</td></tr><tr class=""><th scope="row"><span lang="ko">100 기준</span><span lang="en">Fixed at 100</span></th><td>23.04</td>
+        <td>−12.91</td><td>51.5</td><td>71.9%</td></tr><tr class=""><th scope="row"><span lang="ko">동일 표본</span><span lang="en">Same sample</span></th><td>23.77</td>
+        <td>−11.84</td><td>52.8</td><td>63.9%</td></tr><tr class=""><th scope="row"><span lang="ko">감쇠 보정</span><span lang="en">Decay</span></th><td>23.56</td>
+        <td>−8.14</td><td>53.6</td><td>72.9%</td></tr><tr class=""><th scope="row"><span lang="ko">중앙값 복귀</span><span lang="en">Return to prior</span></th><td>26.15</td>
+        <td>−15.14</td><td>61.3</td><td>80.1%</td></tr><tr class=""><th scope="row"><span lang="ko">변화 없음</span><span lang="en">No change</span></th><td>29.99</td>
+        <td>−21.09</td><td>68.5</td><td>70.0%</td></tr></tbody></table><table><caption><span lang="ko">브르노 · 내부 검증</span><span lang="en">Brno · Internal</span><small><span lang="ko">579끼</span><span lang="en">579 meals</span></small></caption>
+    <thead><tr><th scope="col"><span lang="ko">모형</span><span lang="en">Model</span></th><th scope="col">MAE</th><th scope="col"><span lang="ko">편향</span><span lang="en">Bias</span></th>
+    <th scope="col"><span lang="ko">폭</span><span lang="en">Width</span></th><th scope="col"><span lang="ko">포함률</span><span lang="en">Covered</span></th></tr></thead><tbody><tr class=""><th scope="row"><span lang="ko">기존 모형</span><span lang="en">Original</span></th><td>12.63</td>
+        <td>+0.26</td><td>52.9</td><td>89.5%</td></tr><tr class="high"><th scope="row"><span lang="ko">하루 반영</span><span lang="en">With history</span></th><td>11.99</td>
+        <td>−0.12</td><td>48.9</td><td>89.1%</td></tr><tr class=""><th scope="row"><span lang="ko">변동 폭 반영</span><span lang="en">By prior IQR</span></th><td>11.99</td>
+        <td>−0.12</td><td>54.0</td><td>89.4%</td></tr><tr class=""><th scope="row"><span lang="ko">100 기준</span><span lang="en">Fixed at 100</span></th><td>12.32</td>
+        <td>+0.11</td><td>51.9</td><td>89.6%</td></tr><tr class=""><th scope="row"><span lang="ko">동일 표본</span><span lang="en">Same sample</span></th><td>12.66</td>
+        <td>+0.29</td><td>52.8</td><td>89.1%</td></tr><tr class=""><th scope="row"><span lang="ko">감쇠 보정</span><span lang="en">Decay</span></th><td>13.11</td>
+        <td>+2.58</td><td>53.9</td><td>89.5%</td></tr><tr class=""><th scope="row"><span lang="ko">중앙값 복귀</span><span lang="en">Return to prior</span></th><td>13.67</td>
+        <td>−6.26</td><td>61.0</td><td>90.4%</td></tr><tr class=""><th scope="row"><span lang="ko">변화 없음</span><span lang="en">No change</span></th><td>15.26</td>
+        <td>−6.72</td><td>68.1</td><td>90.5%</td></tr></tbody></table></div></section>
+<p class="guide"><span lang="ko">평균 절대오차(MAE), 편향(예측−관측), 평균 구간 폭은 mg/dL 단위입니다. 포함률은 목표 90% 구간에 관측값이 들어온 비율입니다.</span><span lang="en">MAE, bias (prediction minus observation) and mean width are in mg/dL. Coverage is the fraction of outcomes in the nominal 90% bands.</span></p>
+<div class="take"><p><span lang="ko">주 비교는 지연이 없는 듀크 자료에서 기존 모형과의 차이입니다. 오차 차이는 −1.21 [−2.23, −0.19] mg/dL였고 14명 중 11명에서 줄었습니다. 하나의 고정 기준보다 개인별 기준이 좋은지는 불확실합니다.</span><span lang="en">The primary comparison was against the original model in Duke with no delay. MAE differed by −1.21 [−2.23, −0.19] mg/dL and fell in 11 of 14 people. An advantage over a common fixed reference remains uncertain.</span></p></div>
+<article>
+    <h2><span lang="ko">하루 기록이 어디까지 도움이 됐을까?</span><span lang="en">What did the earlier day add?</span></h2>
+    <div class="text">
+    <section><h3><span lang="ko">비교할 기준</span><span lang="en">Choosing a reference</span></h3>
+    <p><span lang="ko">기존 모형은 가상 인체가 계산한 조직액 곡선과 식후 센서 변화량으로 120분을 예측합니다. 마지막 오차가 시정수 45분으로 줄어든다고 두고 남은 차이를 회귀로 학습했습니다.</span><span lang="en">The original model uses a simulated tissue curve and observed sensor changes. It lets the last discrepancy decay with a 45-minute time constant and learns a regression correction for the remaining error at 120 min.</span></p>
+    <p><span lang="ko">비교 표본을 맞추려고 하루 기록이 충분한 597끼로 같은 모형을 다시 학습했습니다. 이 동일 표본 모형과 비교한 듀크 오차 차이는 −1.15 mg/dL였습니다.</span><span lang="en">The same-sample control refitted the original design on 597 meals with adequate history. The history model beat this control by 1.15 mg/dL in Duke.</span></p>
+    <p><span lang="ko">다른 모형은 모든 사람에게 기준 100 mg/dL를 썼습니다. 하루 모형과의 오차 차이는 −0.51 [−1.48, +0.33]였습니다. 식전값은 예측 목표에서도 빼므로 식전 측정 잡음이나 평균으로의 회귀가 개선에 기여할 수 있습니다.</span><span lang="en">A separate fit used 100 mg/dL for everyone. History minus that fit was −0.51 [−1.48, +0.33]. Baseline noise and regression to the mean could help either predictor because the outcome subtracts the same baseline.</span></p></section>
+    <section><h3><span lang="ko">불확실성과 시간 지연</span><span lang="en">Uncertainty and delay</span></h3>
+    <p><span lang="ko">직전 하루의 사분위 범위에 따라 구간을 바꾸면 듀크에서 평균 폭이 48.4에서 57.4 mg/dL로 늘고 포함률은 72.5%에서 80.5%로 올랐습니다. 두 방법 모두 목표 90%에 미치지 못했습니다.</span><span lang="en">Scaling by the prior interquartile range increased mean width from 48.4 to 57.4 mg/dL and coverage from 72.5% to 80.5% in Duke. Both missed the 90% target.</span></p>
+    <p><span lang="ko">폭과 이탈 거리에 함께 벌점을 주는 점수 차이는 브르노에서 +1.91, 듀크에서 −4.47 mg/dL였습니다. 두 불확실성 구간 모두 0을 포함했습니다.</span><span lang="en">The score penalizing width and misses changed by +1.91 mg/dL in Brno and −4.47 in Duke. Both uncertainty intervals included zero.</span></p>
+    <p><span lang="ko">센서값이 5분 늦어지는 조건과 짝지을 수 있는 식사는 브르노 579끼와 듀크 131끼입니다. 하루 모형의 오차가 각각 0.24, 0.76 mg/dL 늘었습니다. 듀크의 지연 조건 오차는 22.46 mg/dL였습니다.</span><span lang="en">The five-minute delay check paired 579 Brno meals and 131 Duke meals. History MAE rose by 0.24 and 0.76 mg/dL, respectively. Delayed Duke MAE was 22.46 mg/dL.</span></p></section></div>
+    <section class="demo">
+    <b><span lang="ko">식전값이 100 mg/dL라면</span><span lang="en">Suppose the baseline is 100 mg/dL</span></b>
+    <p><span lang="ko">식사와 이후 센서값이 같은 경우를 가정합니다. 직전 하루 중앙값에서 100을 빼고 ±60 안으로 제한한 뒤 학습 계수 0.3886를 곱합니다.</span><span lang="en">Keep the meal and later readings fixed. Subtract 100 from the prior median, clip the difference to ±60, then multiply by the fitted coefficient 0.3886.</span></p>
+    <ul><li><small><span lang="ko">중앙값</span><span lang="en">Median</span> 90</small><b>−3.89</b></li><li><small><span lang="ko">중앙값</span><span lang="en">Median</span> 100</small><b>0.00</b></li><li><small><span lang="ko">중앙값</span><span lang="en">Median</span> 110</small><b>+3.89</b></li></ul>
+    <p><span lang="ko">숫자는 하루 중앙값이 예측에 더하는 양입니다. 실제 센서 변화량과 전체 예측값은 달라질 수 있습니다. 단위는 mg/dL입니다.</span><span lang="en">Each number is the contribution of the earlier median in mg/dL. The full forecast also depends on the meal and the readings after eating.</span></p>
+    </section>
+    <h2><span lang="ko">자료의 경계와 재현</span><span lang="en">Data boundaries and reproducibility</span></h2>
+    <p><span lang="ko">식사 시작 전 24시간부터 15분 전까지를 15분씩 나눠 적어도 76구간의 중앙값을 구했습니다. 마지막 15분은 따로 식전값을 계산했습니다. 하루 중앙값에서 식전값을 뺀 차이를 ±60 mg/dL로 제한해 학습에 추가했습니다.</span><span lang="en">We calculated medians in at least 76 of 95 quarter hours from −24 h to −15 min. The final 15 min supplied a separate baseline. We added one feature, the earlier median minus baseline clipped to ±60 mg/dL.</span></p>
+    <p><span lang="ko">식사 후 15분, 30분, 60분까지 각각 마지막 5분간 온 값 중 가장 늦은 값을 사용했습니다. 브르노 642끼 중 45끼, 듀크 150끼 중 19끼에 하루 기록이 부족했습니다. 주변 식사와 결과값 유무를 확인한 후향 표본입니다.</span><span lang="en">At 15, 30 and 60 min we took the last reading within the preceding five minutes. History was insufficient for 45 of 642 Brno meals and 19 of 150 Duke meals. Selection retrospectively checked nearby meals and outcome availability.</span></p>
+    <p><span lang="ko">브르노에서는 한 명씩 떼어 예측하고 나머지 사람 안에서 같은 절차로 구간 폭을 보정했습니다. 모든 계수를 고정한 뒤 듀크 자료를 평가했습니다. 한 사람씩 같은 가중치를 주고 사람 단위로 10,000번 복원 추출했습니다. 구간은 주어진 학습 결과에 대한 것입니다.</span><span lang="en">Brno predictions held out one person, with another held out inside each fold for calibration. Duke used frozen fits. We weighted people equally and resampled participants 10,000 times. Intervals condition on the fitted models.</span></p>
+    <ol class="refs">
+    <li>Saclova et al. <a href="https://doi.org/10.13026/hv8f-3w60">BUT CGM v1.0.0</a>, PhysioNet · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <span lang="ko">시간 구간과 학습 계수를 계산했습니다.</span><span lang="en">Derived window summaries and fitted coefficients.</span></li>
+    <li>Contains information from Cho, Kim, Bent &amp; Dunn. <a href="https://doi.org/10.13026/aw6y-fc44">BIG IDEAs Lab v1.1.3</a>, PhysioNet · <a href="https://opendatacommons.org/licenses/by/1-0/">ODC Attribution 1.0</a>.</li></ol>
+    <p class="refline"><a href="https://github.com/yj-yu/human-worldmodel/blob/a16c4b45b0c88d48d7bfa9f3c90aff5acf4dc59c/tools/evidence/MEAL_DAY_PLAN.md"><span lang="ko">분석 계획</span><span lang="en">Analysis plan</span></a> &nbsp; / &nbsp;
+    <a href="https://github.com/yj-yu/human-worldmodel/tree/8d24885d5dbfee1909a4da454e3ec70071b67e43/tools/evidence"><span lang="ko">고정한 모형</span><span lang="en">Frozen fit</span></a> &nbsp; / &nbsp;
+    <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/MEAL_DAY.md"><span lang="ko">자료 처리와 전체 결과</span><span lang="en">Full results and code</span></a></p>
+    </article>
+</main>
+<footer><a href="./index.html">← <span lang="ko">연구 노트</span><span lang="en">Research index</span></a><a href="../?lang=auto#world/calibration/meals/day">Human World Model · 3D ↗</a></footer>
+</body></html>

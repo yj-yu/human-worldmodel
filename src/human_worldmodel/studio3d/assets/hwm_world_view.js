@@ -1173,6 +1173,7 @@
   function research(t, topic = '') {
     if (!root.__HWM_STUDIO_CONFIG__?.publicDemo || !/^https?:$/.test(root.location?.protocol)) return '';
     const pages = {
+      mealDay: ['meal-day.html', t('식전 하루 기록 연구','Prior-day glucose study')],
       mealHour: ['meal-hour.html', t('한 시간 뒤 재예측 연구', 'One-hour forecast study')],
       mealUpdate: ['meal-update.html', t('식후 30분 보정 연구', 'Early CGM update study')],
       fruit: ['fruit.html', t('식후 예측과 조건 비교 연구', 'Meal transfer study')],
