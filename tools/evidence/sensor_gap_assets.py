@@ -33,21 +33,25 @@ def public():
     return fixed, base, test["T1DM"]
 
 
+def compact(report):
+    parts = {}
+    for key in ("all", "rising", "stable", "falling", "first", "later"):
+        row = report[key]
+        parts[key] = {
+            "pairs": row["pairs"],
+            "people": row["people"],
+            "difference": row["observed_gap"],
+            "mae": {name: item["mae"] for name, item in row["methods"].items()},
+            "contrast": row["contrasts"]["updated_vs_fixed"],
+        }
+    return parts
+
+
 def render():
     fixed, base, test = public()
     content = {"fixed": fixed, "lock": LOCK}
     for site, report in (("development", base["loo"]), ("transfer", test["transfer"])):
-        parts = {}
-        for key in ("all", "rising", "stable", "falling", "first", "later"):
-            row = report[key]
-            parts[key] = {
-                "pairs": row["pairs"],
-                "people": row["people"],
-                "difference": row["observed_gap"],
-                "mae": {name: item["mae"] for name, item in row["methods"].items()},
-                "contrast": row["contrasts"]["updated_vs_fixed"],
-            }
-        content[site] = parts
+        content[site] = compact(report)
     return (
         "// Fitted discrepancy and aggregate replay scores. Jinhao Zhu (2022), CC BY 4.0.\n"
         "// DOI 10.6084/m9.figshare.20444397.v3 · tools/evidence/SENSOR_GAP.md\n"

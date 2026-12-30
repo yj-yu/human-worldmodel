@@ -12,6 +12,10 @@ This document provides formal attribution, dataset provenance, adaptation notice
 
 ---
 
+## Meal and device transfer
+
+Javier Gonzalez, [Mendeley Data v1](https://doi.org/10.17632/3m82byt9s3.1), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The original crossover is described by [Hutchins et al., American Journal of Clinical Nutrition (2025)](https://doi.org/10.1016/j.ajcnut.2025.02.024). We selected measurement times and converted units, derived baseline changes, evaluated device agreement, fitted response models and published [aggregate scores and curves](tools/evidence/FRUIT_TRANSFER.md). The Shanghai model tested on these data is attributed below. No individual records are distributed.
+
 ## Sensor agreement and tissue response
 
 Jinhao Zhu (2022), [Diabetes Datasets-ShanghaiT1DM and ShanghaiT2DM, version 3](https://doi.org/10.6084/m9.figshare.20444397.v3), Figshare, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [Zhao et al., Scientific Data (2023)](https://doi.org/10.1038/s41597-023-01940-7). We selected paired rows, derived 15-minute sensor changes, estimated a robust regression and computed participant-balanced aggregate scores. The [study](tools/evidence/SENSOR_GAP.md), derived coefficients, comparison assets and [report](docs/research/sensor-gap.html) contain no individual records.
