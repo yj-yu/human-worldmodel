@@ -62,15 +62,43 @@
       unit: offer.items?.length === 1 ? F.record(offer.items[0].id).grams : null,
     };
   }
-  function inputs(trace, edits = {}) {
-    const { run, meal } = trace.v.source;
-    const { grams = mass(meal), water = 0, threshold = run.person.renal.threshold } = edits;
-    if (Object.keys(edits).some((k) => !['grams', 'water', 'threshold'].includes(k)))
-      throw RangeError('branch');
-    const variant = portion(meal, grams);
-    const person = { ...run.person, renal: D.kidney({ ...run.person.renal, threshold }) };
+  function select(items, at, collecting) {
+    // A meal starting at collection cannot have contributed to that sample.
+    let choice = 0,
+      latest = -1;
+    items.forEach((e, i) => {
+      if ((collecting ? e.at * 60 < at : e.at * 60 <= at) && e.at >= latest) {
+        choice = i;
+        latest = e.at;
+      }
+    });
+    return choice;
+  }
+  // Interpret counts against the *selected* recipe. Never guess a serving
+  // weight for a mixed dish or a carbohydrate-only event.
+  function edits(meal, { dose, water = 0, threshold }) {
+    if (!meal) throw RangeError('meal');
+    let grams = mass(meal);
+    if (dose) {
+      const { n, unit, id } = dose;
+      const items = D.offered(meal).items;
+      if (id && (items?.length !== 1 || items[0].id !== id)) throw RangeError('foodUnit');
+      if (!Number.isFinite(n) || n < 0) throw RangeError('grams');
+      if (unit === '%') grams *= n / 100;
+      else if (unit === 'g') grams = n;
+      else {
+        if (items?.length !== 1) throw RangeError('foodUnit');
+        const food = F.record(items[0].id);
+        if (unit === 'box' ? !food.box : !(id && unit === 'portion') && !food.unit.includes(unit))
+          throw RangeError('foodUnit');
+        grams = n === 0 ? 0 : F.entry(items[0].id, n, unit === 'box' ? 'box' : 'portion').grams;
+      }
+    }
+    return { grams, water, ...(threshold == null ? {} : { threshold }) };
+  }
+  function substitute(list, meal, variant, water) {
     const events = [];
-    for (const event of run.events) {
+    for (const event of list) {
       if (event !== meal) {
         events.push(event);
         continue;
@@ -78,7 +106,26 @@
       if (variant) events.push(variant);
       if (water !== 0) events.push(D.makeEvent('water', meal.at, { amount: water }));
     }
-    return { grams: mass(variant), meal: variant, water, threshold, person, events: D.check(events) };
+    return D.check(events);
+  }
+  // Before replacing the current day, validate the proposed B with the
+  // same event limits, interruption fractions and units as the slider.
+  function preview(list, minute, request) {
+    const items = list.filter((e) => e.kind === 'meal');
+    const collecting = list.some((e) => e.kind === 'void' && e.at === minute);
+    const meal = items[select(items, minute * 60, collecting)];
+    const patch = edits(meal, request);
+    return substitute(list, meal, portion(meal, patch.grams), patch.water);
+  }
+  function inputs(trace, edits = {}) {
+    const { run, meal } = trace.v.source;
+    const { grams = mass(meal), water = 0, threshold = run.person.renal.threshold } = edits;
+    if (Object.keys(edits).some((k) => !['grams', 'water', 'threshold'].includes(k)))
+      throw RangeError('branch');
+    const variant = portion(meal, grams);
+    const person = { ...run.person, renal: D.kidney({ ...run.person.renal, threshold }) };
+    const events = substitute(run.events, meal, variant, water);
+    return { grams: mass(variant), meal: variant, water, threshold, person, events };
   }
   function value(data, t) {
     const i = Math.floor(t / 60),
@@ -305,5 +352,14 @@
       }
     return S.JetFiles.file(head, rows, 'hwm-body-comparison');
   }
-  S.JetBranch = Object.freeze({ create, columns: Object.freeze(columns), inputs, mass, csv });
+  S.JetBranch = Object.freeze({
+    create,
+    columns: Object.freeze(columns),
+    inputs,
+    mass,
+    csv,
+    edits,
+    preview,
+    select,
+  });
 })(globalThis.HWMStudio);

@@ -897,6 +897,7 @@
         dialog.classList.add('w-region-dialog', 'jt-dialog');
         studyViewer = S.JetLab.create(dialog.querySelector('#w-jets'), l, {
           save, minute: data?.specimen ?? st.minute, run: st.result.current, changes: data?.changes,
+          variant: data?.variant,
           draft: !$('prompt').value.trim(),
           compose(text) {
             close();

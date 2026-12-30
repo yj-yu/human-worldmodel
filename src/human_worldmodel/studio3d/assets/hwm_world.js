@@ -1193,6 +1193,10 @@
   }
   function bodyRequest(input) {
     if (typeof input !== 'string' || input.length > (S.ScenarioPrompt?.MAX_LENGTH ?? 480)) return null;
+    const compare = S.JetInput?.comparison?.(input);
+    if (compare?.invalid) return null;
+    if (compare)
+      return { text: compare.text, view: bodyNames.get('몸비교'), detail: { variant: compare.variant } };
     const jets = S.JetInput?.request(input);
     if (jets && !jets.invalid)
       return { text: jets.text, view: bodyNames.get('요관흐름'), detail: { changes: jets.changes } };
@@ -1967,7 +1971,25 @@
           ),
         );
     }
+    function comparisonFits(events, at, spec) {
+      if (!spec) return true;
+      try {
+        S.JetBranch.preview(events, at, spec);
+        return true;
+      } catch (e) {
+        if (!(e instanceof RangeError)) throw e;
+        message(
+          !events.some(e => e.kind === 'meal')
+            ? t('먼저 A의 식사를 입력하세요.', 'Add a meal for A first.')
+            : e.message === 'foodUnit'
+              ? t('이 식사에 맞는 단위를 쓰세요. 여러 음식은 총 g이나 %로 비교하세요.', 'Check the portion unit. For mixed meals, use total grams or a percentage.')
+              : t('B의 양이나 일정이 범위를 벗어납니다. 조건을 줄여 보세요.', 'B exceeds the day or portion limits. Try a smaller change.'),
+        );
+        return false;
+      }
+    }
     function applyPlan(plan, example = null) {
+      if (!comparisonFits(plan.events, plan.inspect, plan.bodyDetail?.variant)) return;
       remember();
       message('');
       st.editing = -1;
@@ -2046,33 +2068,44 @@
         if (updateTimer) compute(false, true);
         return command(st.sequence ? 'sequence-restart' : 'sequence');
       }
-      const jets = useDemo ? null : S.JetInput?.request(text);
+      const compare = useDemo ? null : S.JetInput?.comparison?.(text);
+      if (compare?.invalid)
+        return message(
+          t(
+            'B의 조건을 확인하세요. 예) B는 절반만, 물 350mL 추가. 물은 10~1500mL, 콩팥 역치는 135~230mg/dL 범위입니다.',
+            'Try “compare with half and 350 mL extra water”. Use 10–1500 mL of water and a threshold of 135–230 mg/dL.',
+          ),
+        );
+      // The B clause has its own grammar. Do not let another lab claim
+      // its numbers or pass them to an optional local planner.
+      const standalone = !useDemo && !compare;
+      const jets = !standalone ? null : S.JetInput?.request(text);
       if (jets?.invalid)
         return message(t('요관 간격은 좌우 각각 12~150초 사이에서 소수점 한 자리까지 입력하세요.', 'Use 12–150 s for each ureter interval, with up to one decimal.'));
-      const timing = useDemo ? null : S.BeatInput?.request(text);
+      const timing = !standalone ? null : S.BeatInput?.request(text);
       if (timing?.invalid)
         return message(t('호흡에 따른 심박 변동 폭은 0~20% 사이에서 소수점 두 자리까지 입력하세요.', 'Use 0–20% for breath-linked variation, with up to two decimals.'));
-      const breath = useDemo ? null : S.TidalInput?.request(text);
+      const breath = !standalone ? null : S.TidalInput?.request(text);
       if (breath?.invalid)
         return message(t('들숨 표식은 1~5000 mL 또는 1~100% 범위의 정수로 지정하세요.', 'Use whole mL from 1 to 5000, or whole percentages from 1 to 100.'));
-      if (!useDemo && !jets && !timing && !breath && S.ExpirationInput?.recognizes(text) && !/일상\s*호흡|기도\s*안(?:쪽)?(?:에서)?\s*(?:호흡|공기\s*추적)|tidal\s*breath/i.test(text)) {
+      if (standalone && !jets && !timing && !breath && S.ExpirationInput?.recognizes(text) && !/일상\s*호흡|기도\s*안(?:쪽)?(?:에서)?\s*(?:호흡|공기\s*추적)|tidal\s*breath/i.test(text)) {
         if (updateTimer) compute(false, true);
         message('');
         return panels.open('expiration-lab', { text: text.trim() });
       }
-      const lateral = !useDemo && text.trim().match(/^(?:(?:좌우\s*(?:운동|동작)(?:\s*실험)?|(?:edit )?motor (?:order|sequence))[\s:：]+)?((?:왼\s*[손발]|오른\s*[손발]|혀|(?:left|right)[\s-]*(?:hand|foot|fingers|toes)|tongue).+)$/is);
+      const lateral = standalone && text.trim().match(/^(?:(?:좌우\s*(?:운동|동작)(?:\s*실험)?|(?:edit )?motor (?:order|sequence))[\s:：]+)?((?:왼\s*[손발]|오른\s*[손발]|혀|(?:left|right)[\s-]*(?:hand|foot|fingers|toes)|tongue).+)$/is);
       if (lateral && S.MotorSequence?.parse(lateral[1]).blocks) {
         if (updateTimer) compute(false, true);
         message('');
         return panels.open('brain-sequence-edit-lab', { text: lateral[1].trim() });
       }
-      const movement = !useDemo && text.trim().match(/^(?:운동\s*신호\s*실험|동작\s*순서\s*실험|edit motor cues)[\s:：]+(.+)$/is);
+      const movement = standalone && text.trim().match(/^(?:운동\s*신호\s*실험|동작\s*순서\s*실험|edit motor cues)[\s:：]+(.+)$/is);
       if (movement && /[0-9０-９]/.test(movement[1])) {
         if (updateTimer) compute(false, true);
         message('');
         return panels.open('brain-time-edit-lab', { text: movement[1].trim() });
       }
-      const climate = useDemo ? null : S.HeatPair.parse(text);
+      const climate = !standalone ? null : S.HeatPair.parse(text);
       if (climate) {
         if (updateTimer) compute(false, true);
         const request = { at: st.minute, ...climate };
@@ -2108,6 +2141,7 @@
                 'Choose a whole minute within this timeline.',
               ),
             );
+          if (!comparisonFits(st.result.current.events, at, body.detail?.variant)) return;
           $('prompt').value = '';
           message('');
           if (at !== st.minute) setTime(at);
@@ -2115,13 +2149,13 @@
         }
       }
       const home =
-        !useDemo && (S.HanRoute.request(text) || S.HomeIntent.link(text) || S.HomeSectionView.request(text));
+        standalone && (S.HanRoute.request(text) || S.HomeIntent.link(text) || S.HomeSectionView.request(text));
       if (home) {
         if (updateTimer) compute(false, true);
         message('');
         return panels.open('apartment', home);
       }
-      if (!useDemo && S.ResponseLanguage.matches(text)) {
+      if (standalone && S.ResponseLanguage.matches(text)) {
         if (updateTimer) compute(false, true);
         let request;
         try {
@@ -2137,25 +2171,25 @@
         message('');
         return panels.open('fork', request);
       }
-      const rhythm = useDemo ? null : S.RhythmLanguage.request(text);
+      const rhythm = !standalone ? null : S.RhythmLanguage.request(text);
       if (rhythm) {
         if (updateTimer) compute(false, true);
         message('');
         return panels.open('rhythm-lab', rhythm);
       }
-      const timeline = useDemo ? null : S.TimelineLanguage.request(text);
+      const timeline = !standalone ? null : S.TimelineLanguage.request(text);
       if (timeline) {
         if (updateTimer) compute(false, true);
         message('');
         return panels.open('timeline-lab', timeline);
       }
-      const intake = useDemo ? null : S.IntakeSession.request(text);
+      const intake = !standalone ? null : S.IntakeSession.request(text);
       if (intake) {
         if (updateTimer) compute(false, true);
         message('');
         return panels.open('intake-lab', intake);
       }
-      const wrist = useDemo ? null : S.WristWorld.request(text);
+      const wrist = !standalone ? null : S.WristWorld.request(text);
       if (wrist?.forecast) {
         if (updateTimer) compute(false, true);
         message('');
@@ -2170,7 +2204,7 @@
         message('');
         return panels.open('wrist-lab', wrist);
       }
-      if (!useDemo) {
+      if (standalone) {
         const prior = S.PriorInput.request(text);
         if (prior) {
           message('');
@@ -2978,6 +3012,7 @@
       if (k === 'detail-heart') return command('heart-four');
       if (k === 'detail-depth') return command('dp-open');
       if (k === 'jets-lab' && detail?.changes) return panels.open(k, detail);
+      if (k === 'jets-compare-lab' && detail?.variant) return panels.open(k, detail);
       if (k === 'beats-lab' && detail?.gain != null) return panels.open(k, detail);
       if ((k === 'tidal-inside-lab' || k === 'tidal-tag-lab') && detail?.tag)
         return panels.open(k, detail);

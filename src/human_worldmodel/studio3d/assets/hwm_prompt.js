@@ -613,6 +613,10 @@
   function foodId(name) {
     return matchFood(name).find((hit) => hit.i === 0 && hit.j === name.length)?.id;
   }
+  function foodPrefix(text) {
+    const hit = matchFood(text)[0];
+    return hit?.i === 0 ? hit : null;
+  }
   function ingredientsIn(text, values) {
     if (!H.Foods) return [];
     const food = [];
@@ -2029,6 +2033,7 @@
     durations,
     joinDurations,
     foodId,
+    foodPrefix,
     numberWords: Object.freeze(numberWords),
   });
 })(globalThis);

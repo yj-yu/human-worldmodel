@@ -12394,6 +12394,41 @@ def test_nutrient_sums_and_timed_collection_on_a_phone_offline(staged_page):
     page.wait_for_function("document.querySelector('.w-void-sample').innerText.includes('82 mL')")
     click("tab-results")
     assert "82" in page.inner_text("#w-specimen")
+    # A refused B must not replace the partially voided day or clear the prompt.
+    click("tab-entry")
+    original = "초코파이 한 상자 먹고 한 시간 뒤에 소변"
+    for suffix in ["B는 물 1600mL 추가", "B는 두 잔만"]:
+        raw = original + ", " + suffix
+        enter(raw)
+        page.wait_for_selector("#w-message:visible")
+        assert page.input_value("#w-prompt") == raw
+        assert "82" in page.locator("#w-specimen").text_content()
+    enter(original + ", B는 여섯 개만 먹고 물 350mL 더 마셔서 요당 비교해 줘")
+    panel = page.locator("#jt-b-panel")
+    page.wait_for_selector('#jt-b-panel[data-pin="4800"][data-layer="tract"][data-water="350"]')
+    page.wait_for_selector("#w-jets[data-pending=false]")
+    data = panel.evaluate("p=>({...p.dataset})")
+    assert data["reference"] == "468" and data["grams"] == "234"
+    assert float(data["aMl"]) == pytest.approx(164)
+    assert float(data["bMl"]) == pytest.approx(300.64176, abs=0.0001)
+    assert float(data["right"]) == pytest.approx(2.545774)
+    assert page.inner_text("#jt-b-b-extra") == "+350 mL"
+    page.click("#jt-b-inputs")
+    page.click("#jt-b-write")
+    line = page.locator("#jt-b-line")
+    line.fill("두 공기")
+    line.press("Enter")
+    assert line.get_attribute("aria-invalid") == "true"
+    assert page.locator("#jt-b-export").is_disabled()
+    assert panel.get_attribute("data-grams") == "234"
+    # Each sentence takes A as its starting point. No carryover of the 350 mL.
+    line.fill("절반만, 입안 비교")
+    line.press("Enter")
+    page.wait_for_selector('#jt-b-panel[data-dining="mouth"][data-b-bite="1"][data-water="0"]')
+    assert panel.get_attribute("data-a-bite") == "2"
+    assert page.locator("#jt-b-export").is_enabled()
+    assert not line.is_visible()
+    assert page.evaluate(diag + ".minute") == 80
 
 
 def test_drink_model_learning_scale_and_history_do_not_change_the_body(staged_page):

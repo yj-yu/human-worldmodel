@@ -47,6 +47,7 @@
     const arm = (k, title) => `<div class="jb-arm jb-${k}">
     <div><b>${k.toUpperCase()}</b><span>${title}</span><strong id="jt-b-${k}-dose"></strong></div>
     <div><output id="jt-b-${k}-score"></output><small id="jt-b-${k}-unit"></small></div>
+    <small id="jt-b-${k}-extra" class="jb-extra"></small>
    </div>`;
     const row = (k, i) => `${i === 4 ? '<b class="jb-sub" id="jt-b-sample"></b>' : ''}
   <div class="jb-row" id="jt-b-row-${k}">
@@ -96,7 +97,15 @@
      <div class="jb-line jb-section">
       <b>B</b><strong>${t('조건 조절', 'Edit conditions')}</strong>
       <span class="jb-spacer"></span>
+      ${b('write', t('문장 입력', 'Type B'), 'aria-expanded="false" aria-controls="jt-b-compose"')}
       ${b('restore', t('A와 같게', 'Match A'))}
+     </div>
+     <div id="jt-b-compose" hidden>
+      <label for="jt-b-line">${t('A에서 바꿀 조건만 입력하세요.', 'Start from A. Enter only the changes.')}</label>
+      <div class="jb-line">
+       <input id="jt-b-line" type="text" autocomplete="off" maxlength="160" spellcheck="false" enterkeyhint="done" aria-describedby="jt-b-feedback">
+       ${b('enter', t('적용', 'Apply'))}
+      </div>
      </div>
      <div class="jb-line jb-doses">
       ${b('zero', t('식사 빼기', 'No meal'))}${b('single', '')}${b('half', t('절반', 'Half'))}
@@ -253,6 +262,12 @@
       for (const k of ['a', 'b']) {
         const arm = pair[k];
         put(k + '-dose', short(arm.grams) + ' g');
+        const extra = [];
+        if (pair.b.water) extra.push('+' + short(arm.water) + ' mL');
+        if (pair.b.threshold !== pair.a.threshold)
+          extra.push(t('역치 ', 'Threshold ') + short(arm.threshold) + ' mg/dL');
+        put(k + '-extra', extra.join('\n'));
+        get(k + '-extra').title = (pair.b.water ? t('추가 물 ', 'Extra water ') : '') + extra.join(' · ');
       }
       const e = pair.b.meal;
       const amount = e?.amount ?? 0;
@@ -317,6 +332,7 @@
         return false;
       }
       fieldsToArm(pair.b);
+      compose(false);
       dining.update(pair, at);
       identities();
       choose(metric?.key ?? 'glucose', mode);
@@ -376,6 +392,90 @@
       put('feedback', t('이전 값 표시 중…', 'Previous results shown…'));
       timer = setTimeout(apply, fromSlider ? 145 : 620);
     }
+    let pending = opts.variant;
+    const line = get('line');
+    function compose(open) {
+      const editor = get('compose');
+      editor.hidden = !open;
+      if (open) editor.append(get('feedback'));
+      else get('note').before(get('feedback'));
+      get('write').setAttribute('aria-expanded', String(open));
+      line.value = '';
+      line.removeAttribute('aria-invalid');
+      get('enter').disabled = true;
+      if (open) {
+        pause();
+        line.focus({ preventScroll: true });
+      }
+    }
+    function requestChange(request) {
+      try {
+        return !!request && solve(S.JetBranch.edits(source.v.source.meal, request));
+      } catch (e) {
+        if (!(e instanceof RangeError)) throw e;
+        return false;
+      }
+    }
+    function showChoice(request) {
+      const focus = request?.focus;
+      if (!focus) return;
+      if (dining.active()) dining.exit();
+      if (focus === 'bite' || focus === 'mouth') {
+        if (dining.command('dine', at)) {
+          if (focus === 'mouth') dining.command('food-mouth', at);
+        } else {
+          tab('inputs');
+          put(
+            'feedback',
+            t(
+              '이 식사는 한입 동작이 없습니다. 하루 수치를 표시합니다.',
+              'No bite motion for this meal. Showing the day.',
+            ),
+          );
+        }
+      } else {
+        command('b-' + focus);
+        tab('chart');
+      }
+    }
+    function rejected() {
+      tab('inputs');
+      invalid();
+      put(
+        'feedback',
+        t(
+          '변경 전 수치입니다. 식사는 g 또는 %, 물은 mL로 입력하세요.',
+          'No change. Use g or % for food and mL for water.',
+        ),
+      );
+    }
+    function enterText() {
+      if (!line.value.trim()) return;
+      const request = S.JetInput.comparison(line.value, true)?.variant;
+      if (!requestChange(request)) {
+        rejected();
+        line.setAttribute('aria-invalid', 'true');
+        line.focus({ preventScroll: true });
+        return;
+      }
+      get('write').focus({ preventScroll: true });
+      showChoice(request);
+    }
+    on(line, 'input', () => {
+      line.removeAttribute('aria-invalid');
+      get('enter').disabled = !line.value.trim();
+      if (panel.dataset.draft === 'invalid') fieldsToArm(pair.b);
+      const dirty = !!line.value.trim();
+      panel.dataset.draft = String(dirty);
+      get('export').disabled = get('motion-save').disabled = dirty;
+    });
+    on(line, 'keydown', (e) => {
+      e.stopPropagation();
+      if (e.key === 'Enter' && !e.isComposing) {
+        e.preventDefault();
+        enterText();
+      }
+    });
     function open(frame, from) {
       if (visible) return;
       journey.pause();
@@ -388,6 +488,10 @@
       origin = source.v.source.meal.at * 60;
       pin = frame.pin;
       slide.max = source.plan.end;
+      const request = pending;
+      pending = null;
+      compose(false);
+      let refused = false;
       if (first) {
         lab = S.JetBranch.create(source);
         mode = 'state';
@@ -409,7 +513,11 @@
         }
         get('single').hidden = !settings.unit || settings.unit > settings.max;
         if (!get('single').hidden) put('single', settings.unit + ' g');
-        if (!solve({ ...original, grams: settings.grams / 2 })) solve(original);
+        line.placeholder = t('절반만, 물 350mL 추가', 'Half and 350 mL extra water');
+        if (request) {
+          refused = !requestChange(request);
+          if (refused) solve(original);
+        } else if (!solve({ ...original, grams: settings.grams / 2 })) solve(original);
         get('rate').value = '300';
       } else fieldsToArm(pair.b);
       get('basis').open = false;
@@ -427,6 +535,8 @@
       tab('chart');
       seek(pin.t, pin.after);
       panel.focus({ preventScroll: true });
+      if (refused) rejected();
+      else showChoice(request);
     }
     function close() {
       if (!visible) return;
@@ -575,6 +685,17 @@
         close();
         return true;
       }
+      if (k === 'write') {
+        clearTimeout(timer);
+        timer = 0;
+        fieldsToArm(pair.b);
+        compose(get('compose').hidden);
+        return true;
+      }
+      if (k === 'enter') {
+        enterText();
+        return true;
+      }
       if (dining.command(k, at)) return true;
       if (k === 'play') {
         if (playing) pause();
@@ -653,7 +774,11 @@
         if (visible && root.isConnected && !e.isComposing && e.key === 'Escape') {
           e.stopPropagation();
           e.preventDefault();
-          close();
+          if (!get('compose').hidden) {
+            fieldsToArm(pair.b);
+            compose(false);
+            get('write').focus({ preventScroll: true });
+          } else close();
         }
       },
       { capture: true },

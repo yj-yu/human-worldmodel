@@ -322,17 +322,10 @@
     for (const k of ['card', 'mark', 'stats', 'contribution', 'download', 'bars-box', 'results'])
       E(k).hidden = !enabled;
     if (enabled) {
-      // An intake starting at collection cannot contribute to that specimen.
       const { at, plan } = clockState();
       const collecting = plan.alternative.events.some((x) => x.at === at);
-      let latest = -1;
-      items.forEach((e, i) => {
-        option('meal', i, opts.clock(e.at) + ' · ' + l.eventLine(e));
-        if ((collecting ? e.at * 60 < at : e.at * 60 <= at) && e.at >= latest) {
-          index = i;
-          latest = e.at;
-        }
-      });
+      index = S.JetBranch.select(items, at, collecting);
+      items.forEach((e, i) => option('meal', i, opts.clock(e.at) + ' · ' + l.eventLine(e)));
       E('meal').value = String(index);
       on(E('meal'), 'change', () => {
         index = +E('meal').value;

@@ -1,6 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
-for (const mod of 'math food_data foods dynamics world_view body_sparks prompt gait_rig muscle_follow sole_support liver_data liver jet_clock jet_input jet_markup jet_grid jet_files specimen oral_label jet_allocation jet_trace jet_meal_files jet_sources jet_resolution jet_map_files world'.split(
+for (const mod of 'math food_data foods dynamics world_view body_sparks prompt gait_rig muscle_follow sole_support liver_data liver jet_clock jet_input jet_markup jet_grid jet_files specimen oral_label jet_allocation jet_trace jet_meal_files jet_sources jet_resolution jet_map_files jet_branch world'.split(
   ' ',
 ))
   require('../src/human_worldmodel/studio3d/assets/hwm_' + mod + '.js');
@@ -116,6 +116,116 @@ const meal = D.makeEvent('meal', 0, F.meal([F.entry('pie', 1, 'box')]));
 const plan = J.create(D.metabolism(D.plan(person, [meal, D.makeEvent('void', 80)], 135)).renal);
 const f = plan.at(4800);
 const near = (a, b) => assert(Math.abs(a - b) < 1e-8);
+// The suffix belongs only to B. A's original event sequence and selected
+// collection time must reach the day planner unchanged, in either language.
+{
+  const { JetBranch: B, ScenarioPrompt: P } = globalThis.HWMStudio;
+  const ko = '초코파이 한 상자 먹고 한 시간 뒤에 소변';
+  const en = 'Eat a box of Choco Pies and pee one hour later';
+  const planFor = (text) => P.parse(text, { start: 480, inspectBody: true });
+  for (const [start, command, grams, water, focus, threshold] of [
+    [ko, 'B는 6개만 먹고 물 350mL 더 마셔서 한입 비교해 줘', 234, 350, 'bite'],
+    [ko, 'Ｂ는 여섯 개, 콩팥 역치 170 mg/dL, 혈당 비교', 234, 0, 'circulation', 170],
+    [ko, 'B는 반 상자만, 입안 비교해 주세요', 234, 0, 'mouth'],
+    [ko, 'B는 3개, 물 350mL 더 마시면?', 117, 350],
+    [ko, 'B에만 물 0.35리터 더해서 소변 농도 비교', 468, 350, 'tract'],
+    [ko, 'B는 식사 빼고 물 500mL 추가해서 비교', 0, 500],
+    [en, 'compare bites with 6 pieces and 350 ml extra water', 234, 350, 'bite'],
+    [en, 'Compare with B at 39 grams', 39, 0],
+    [en, 'compare bites with six Choco Pies and 350 mL extra water', 234, 350, 'bite'],
+    [en, 'compare with a box of Choco Pies', 468, 0],
+    [ko, 'B는 초코파이 여섯 개, 물 350mL 추가, 입안 비교', 234, 350, 'mouth'],
+    [en, 'Compare with 3 pieces and 0.35 L more water.', 117, 350],
+    [en, 'compare mouth with half as much', 234, 0, 'mouth'],
+    [en, 'compare blood glucose with no meal', 0, 0, 'circulation'],
+    [en, 'compare urine glucose with B at 350 mL extra water', 468, 350, 'tract'],
+    [en, 'compare digestion with 25%, 10 mL extra water, threshold 135 mg/dL', 117, 10, 'digest', 135],
+  ]) {
+    const raw = start + ', ' + command;
+    const result = W.bodyRequest(raw);
+    assert.deepEqual(result?.view.steps, ['jets-compare-lab'], raw);
+    assert.equal(result.text, start);
+    const a = planFor(result.text);
+    assert.ok(a.ok, raw);
+    assert.equal(a.inspect, 80);
+    assert.deepEqual(
+      a.events.map((e) => e.kind),
+      ['meal', 'void'],
+    );
+    const { variant } = result.detail;
+    assert.equal(variant.focus, focus);
+    assert.equal(variant.threshold, threshold);
+    const events = B.preview(a.events, a.inspect, variant);
+    assert.equal(B.mass(events.find((e) => e.kind === 'meal')), grams);
+    assert.equal(events.find((e) => e.kind === 'water')?.amount ?? 0, water);
+    assert.equal(events.find((e) => e.kind === 'void').at, 80);
+    if (water) assert.equal(events.find((e) => e.kind === 'water').at, 0);
+    assert.deepEqual(a, planFor(start));
+  }
+  for (const malformed of [
+    'B는 3개와 2개',
+    'B에만 물 9mL 추가',
+    'B는 6개와 물 1501ml 추가',
+    'B는 콩팥 역치 134 mg/dL',
+    'B는 2개, 30분 뒤 물 200ml',
+    'B는 물 150mL, 물 100mL',
+    'B는 6개 먹지 마',
+    'B는 1e3g',
+    'B는 -39g',
+    'B는 3kg',
+    'B는 두 개로 뛰어줘',
+    'compare bites with 3 pieces and',
+    'compare with B at 6 pieces plus 350 ml extra water at 20 minutes',
+    'compare with B at threshold 231mg/dL',
+    'compare with B at 20g and 30g',
+  ]) {
+    const raw = ko + ', ' + malformed;
+    assert.deepEqual(I.comparison(raw), { invalid: true }, raw);
+    assert.equal(W.bodyRequest(raw), null);
+  }
+  for (const other of [
+    '식사량 비교해 줘',
+    '물 350mL 더 마시고 비교해 줘',
+    '요관 간격 30초로 설정해 줘',
+    'compare meal sizes',
+    'compare with rest',
+    'compare with 250 mL of water',
+    'compare with 2 minutes of walking every 30 minutes',
+    'compare with 400 mL of water at minute 20, trace digestion of the last bite',
+    'B는 ' + '절반'.repeat(242),
+    null,
+    80,
+  ])
+    assert.equal(I.comparison(other), null);
+  assert.deepEqual(I.comparison(ko + ', B는 절반', true), { invalid: true });
+  const spec = (line) => I.comparison(line, true).variant;
+  const apple = D.makeEvent('meal', 80, F.meal([F.entry('apple')]));
+  const collection = D.makeEvent('void', 80);
+  const list = [meal, collection, apple];
+  assert.equal(B.preview(list, 80, spec('한 개'))[0].items[0].grams, 39);
+  assert.equal(B.preview(list, 100, spec('한 개'))[2].items[0].grams, 180);
+  assert.throws(() => B.preview(list, 100, spec('a box')), RangeError);
+  assert.throws(() => B.preview(list, 80, spec('6 slices')), RangeError);
+  assert.throws(() => B.preview(list, 80, spec('20 pieces')), RangeError);
+  assert.throws(() => B.preview(list, 80, spec('an apple')), RangeError);
+  assert.throws(() => B.preview(list, 100, spec('초코파이 50%')), RangeError);
+  assert.throws(() => B.preview(list, 100, spec('a banana')), RangeError);
+  const milk = D.makeEvent('meal', 0, F.meal([F.entry('milk')]));
+  assert.equal(B.mass(B.preview([milk], 0, spec('two glasses'))[0]), 400);
+  assert.throws(() => B.preview([collection], 80, spec('half')), RangeError);
+  const mixed = D.makeEvent('meal', 0, F.meal([F.entry('pie'), F.entry('apple')]));
+  const carb = D.makeEvent('meal', 0, { amount: 75 });
+  for (let m of [mixed, carb]) {
+    assert.throws(() => B.preview([m], 30, spec('한 개')), RangeError);
+    assert.equal(B.mass(B.preview([m], 30, spec('50%'))[0]), B.mass(m) / 2);
+    assert.equal(B.mass(B.preview([m], 30, spec('30g'))[0]), 30);
+  }
+  const slices = D.makeEvent('meal', 0, F.meal([F.entry('bread')]));
+  assert.equal(B.mass(B.preview([slices], 0, spec('two slices'))[0]), 70);
+  const cut = D.serve(meal, 10);
+  assert.equal(B.mass(B.preview([cut], 0, spec('50%'))[0]), 117);
+  assert.equal(B.mass(B.preview([cut], 0, spec('two pieces'))[0]), 78);
+}
 async function read(k, after = false) {
   return decode(files.csv(k, plan, f, after, plan.sweep(f.t)));
 }
