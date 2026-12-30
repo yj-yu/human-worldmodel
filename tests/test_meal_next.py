@@ -176,3 +176,79 @@ def test_person_held_out_study_is_reproducible_and_aggregate_only():
     assert (saved["people"], saved["meals"], dev["all"]["forecasts"]) == (58, 578, 2312)
     assert dev["flow"]["matched_shift"] == 566
     assert dev["all"]["paired"]["local_vs_pooled"]["mae"]["interval"][1] > 0
+
+
+def test_device_checks_use_an_exact_grid_and_no_other_visit_or_later_sensor():
+    from collections import Counter
+    from datetime import datetime, timedelta
+
+    from tools.evidence import meal_next_devices as devices
+
+    t0 = datetime(2020, 1, 1)
+    rows = [
+        (t0 + timedelta(minutes=t), 100.0 + (t % 13), None) for t in range(0, 1516, 15)
+    ]
+    rows[-1] = (rows[-1][0], 149.0, 177.0)
+    counts = Counter()
+    levels = devices.recording([devices.source.HEADERS, *rows], counts)
+    bins, recent, meter = devices.windows(levels, counts)
+    assert (bins[-1] == [levels[t][0] for t in range(0, 1425, 15)]).all()
+    assert meter[-1] == 177.0 and recent[-1].tolist() == [
+        levels[t][0] for t in (1470, 1485, 1500, 1515)
+    ]
+    levels[1515] = (300.0, 88.0)
+    again, checks, b2 = devices.windows(levels, Counter())
+    np.testing.assert_array_equal(bins, again)
+    np.testing.assert_array_equal(recent[:, :3], checks[:, :3])
+    assert b2[-1] == 88.0 and checks[-1, 3] == 300.0
+    del levels[1485]
+    assert not np.isfinite(devices.windows(levels, Counter())[2]).any()
+    assert devices.recording([("Date", "CGM", "CBG"), *rows], counts) is None
+    with pytest.raises(ValueError, match="ordered"):
+        devices.recording([devices.source.HEADERS, *rows, rows[-1]], counts)
+    assert devices.windows({0: (111.0, 90.0), 15: (114.0, 95.0)}, Counter()) is None
+
+
+def test_same_predictions_are_scored_on_both_devices_with_the_same_people():
+    from tools.evidence import meal_next_devices as devices
+
+    ids = np.array([0, 0, 1, 2, 2])
+    current = np.full((5, 1), 105.0)
+    result = devices.device_check(
+        ids,
+        {"hold": current, "local": current + 5},
+        np.array([110.0, 110.0, 110.0, 97.0, 97.0]),
+        np.array([100.0, 100.0, 100.0, np.nan, np.nan]),
+    )
+    assert (result["people"], result["checks"]) == (2, 3)
+    delta = result["vs_hold"]["local"]
+    assert delta["meter"]["difference"] == 5 and delta["sensor"]["difference"] == -5
+    assert delta["meter_minus_sensor"]["interval"].tolist() == [10.0, 10.0]
+
+
+def test_transfer_uses_frozen_weights_and_retains_the_negative_control(monkeypatch):
+    from tools.evidence import meal_next_transfer as tr
+
+    monkeypatch.setattr(m, "learn", lambda *_: pytest.fail("Attempted to refit"))
+    saved = tr.frozen()
+    assert saved["pooled"] == json.loads(m.FIT.read_bytes())["pooled"]
+    assert (
+        sha256(m.EXT.read_bytes()).hexdigest()
+        == "d1d4aff391b9e881379657fa4c6a275c1f37b39b5ff2f2503abecdb954b500aa"
+    )
+    ext = json.loads(m.EXT.read_bytes())
+    assert (ext["fit"], ext["internal"], ext["lock"]) == (tr.FIT, tr.DEV, tr.LOCK)
+    primary = ext["duke"]["all"]
+    assert (primary["series"], primary["people"], primary["forecasts"]) == (
+        131,
+        14,
+        524,
+    )
+    assert primary["paired"]["local_vs_hold"]["mae"]["interval"][1] > 0
+    assert primary["paired"]["local_vs_pooled"]["mae"]["interval"][1] < 0
+    assert primary["paired"]["local_vs_others"]["mae"]["interval"][1] > 0
+    for group, n, k in [("T1DM", 14383, 661), ("T2DM", 100833, 2836)]:
+        site = ext["shanghai"][group]
+        assert site["all"]["forecasts"] == n and site["meter"]["checks"] == k
+        pair = site["meter"]["vs_hold"]["local"]
+        assert pair["meter_minus_sensor"]["interval"][0] > 0
