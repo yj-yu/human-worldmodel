@@ -364,12 +364,13 @@
         }
       });
     }
-    if (enabled && ['journey', 'dwell', 'body'].includes(opts.tab)) {
+    if (enabled && ['journey', 'dwell', 'body', 'tour'].includes(opts.tab)) {
       build(clockState());
       journey.init(snapshot(clockState()));
     }
     return {
       draw,
+      before: (ms) => journey?.before(ms),
       stopAt: () => journey?.stop(),
       command,
       info: () => map?.info() ?? layer.info(),

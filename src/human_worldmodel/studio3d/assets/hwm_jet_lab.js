@@ -203,13 +203,16 @@
     function clockState() {
       return { plan, at, after, side, active, u, target, playing, moving: playing || motion };
     }
-    function read() {
+    function read(needScene = true) {
       const f = plan.at(at);
       if (!f.bladder.event) after = false;
       active = pick(f);
       if (track) u = active ? (active.front + active.back) * 0.5 : 0.5;
       else u = lockedU;
-      if (lastT !== at || lastPlan !== plan || scene?.glucose !== dye || scene?.after !== after) {
+      if (
+        needScene &&
+        (lastT !== at || lastPlan !== plan || scene?.glucose !== dye || scene?.after !== after)
+      ) {
         scene = S.JetMesh.create(plan, f, { after, glucose: dye });
         scene.after = after;
         lastT = at;
@@ -332,6 +335,18 @@
       frame = 0;
       if (disposed) return;
       if (tab !== 'study') {
+        // A tour reads an absolute day position per frame. Set the pulse
+        // before sampling the bilateral model so lens, HUD and ledger agree.
+        const cue = tab === 'meal' ? meal.before(ms) : null;
+        if (cue) {
+          at = cue.at;
+          after = cue.after;
+          target = cue.route?.pulse ?? null;
+          if (cue.route) {
+            side = cue.route.side;
+            track = true;
+          }
+        }
         if (playing) {
           if (prevMs != null)
             at = clip(at + Math.min(0.5, (ms - prevMs) / 1000) * Number(el('rate').value), 0, plan.end);
@@ -351,7 +366,9 @@
           }
           if (at === plan.end) play(false);
         }
-        const f = read();
+        // The meal view builds its own marked geometry. Do not build
+        // a second invisible urinary surface for each movie frame.
+        const f = read(tab !== 'meal');
         if (tab === 'grid') grid.draw(plan, f);
         else if (tab === 'meal') meal.draw(clockState());
         else {
@@ -366,7 +383,7 @@
         root.dataset.second = String(at);
         el('prev').disabled = !next(-1);
         el('next').disabled = !next(1);
-        lastWindow = S.JetDraw.trace(trace, plan, f, time, side, l, drag?.window);
+        lastWindow = cue ? null : S.JetDraw.trace(trace, plan, f, time, side, l, drag?.window);
         if (lastWindow) set('limit', t('유량', 'Flow') + ' 0 – ' + lastWindow.peak.toFixed(3) + ' mL/s');
         if (playing) refresh();
       }
@@ -522,7 +539,7 @@
     });
     const resize = new ResizeObserver(() => refresh());
     for (const k of ['view-0', 'view-1', 'timing']) resize.observe(el(k));
-    panel(['map', 'journey', 'dwell', 'body'].includes(opts.tab) ? 'meal' : (opts.tab ?? 'watch'));
+    panel(['map', 'journey', 'dwell', 'body', 'tour'].includes(opts.tab) ? 'meal' : (opts.tab ?? 'watch'));
     return {
       minute: () => Math.round(at / 60),
       info: () => (tab === 'meal' ? meal.info() : stage.info()),

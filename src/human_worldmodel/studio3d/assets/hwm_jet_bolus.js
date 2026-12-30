@@ -151,9 +151,13 @@
       about(false);
       if (focus) el('f-passage').focus({ preventScroll: true });
     }
-    function open(p) {
+    function open(p, from = null) {
       close();
       active = session(p);
+      if (from) {
+        active.seek(from.time);
+        if (from.track) active.track();
+      }
       root.dataset.passage = 'true';
       pressed('f-passage', true);
       panel.hidden = false;
@@ -280,12 +284,18 @@
     const u = Math.max(0, Math.min(1, (s.time / s.end - 0.45) / 0.39));
     const mix = u * u * (3 - 2 * u);
     const near = a.map((x, i) => x + ([0.02, 1.175, 0.043][i] - x) * mix);
-    const center = point(pose, s.track ? near : [0.022, 1.3, 0.018]);
-    const v = s.track ? { ...view, yaw: view.yaw - 0.18 * mix, pitch: view.pitch + 0.08 * mix } : view;
+    // A guided approach interpolates the focal point as well as the
+    // scale. Manual wide and tracking modes use the two endpoints.
+    const approach = s.approach ?? Number(s.track);
+    const center = point(
+      pose,
+      [0.022, 1.3, 0.018].map((x, i) => x + (near[i] - x) * approach),
+    );
+    const v = { ...view, yaw: view.yaw - 0.18 * mix * approach, pitch: view.pitch + 0.08 * mix * approach };
     const [x, y] = S.Body.frame({ ...v, x: 0, y: 0, zoom: 1 }, 0.795, 1.825).project(center);
-    const scale = s.track
-      ? Math.min((w - 20) / 0.198, (h - 22) / (0.175 + 0.052 * mix))
-      : Math.min((w - 22) / 0.46, (h - 26) / 0.526);
+    const wide = Math.min((w - 22) / 0.46, (h - 26) / 0.526);
+    const tight = Math.min((w - 20) / 0.198, (h - 22) / (0.175 + 0.052 * mix));
+    const scale = wide + (tight - wide) * approach;
     return {
       ...v,
       x: view.x + 0.795 / 2 - x,

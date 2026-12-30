@@ -88,15 +88,16 @@
        <div class="jf-tool" id="jt-f-context" hidden></div>
     </div>`,
       actions: `${oral.strip}<div class="jf-only" id="jt-f-actions">
+    ${b('tour', icon('play') + '<span>' + t('여정 재생', 'Play tour') + '</span>', t('이 식사와 검체의 몸속 여정 재생', 'Follow this meal to the pinned target'), 'aria-expanded="false" aria-controls="jt-z-panel"')}
     ${oral.pick}
     ${b('bite', t('한입', 'Bite'))}${b('inside', t('입안', 'Inside'))}
     ${b('passage', t('식도', 'Transit'), t('선택한 한입의 식도 통과 보기', 'Replay this bite through the esophagus'), 'aria-pressed="false" aria-controls="jt-e-panel" hidden')}
     ${b('jet', t('분출', 'Jet'))}${b('start', t('처음부터', 'Replay'))}
     <span class="jt-advance"></span><span id="jt-f-read"></span>
-    </div>${S.JetBolus.markup({ t })}`,
+    </div>${S.JetBolus.markup({ t })}${S.JetTour.markup({ t })}`,
     };
   }
-  function create(ui, l, opts, act, bolus) {
+  function create(ui, l, opts, act, bolus, tour) {
     const { root, el, on, set, pressed } = ui,
       { t } = l;
     const get = (k) => el('f-' + k),
@@ -117,6 +118,7 @@
     function close(returnFocus = true) {
       if (!enabled) return;
       enabled = false;
+      tour.hide();
       bolus.close();
       ages.close();
       delete root.dataset.immersive;
@@ -148,7 +150,7 @@
         if (enabled && e.key === 'Escape') {
           e.stopPropagation();
           e.preventDefault();
-          if (!bolus.escape()) close();
+          if (!tour.finish(true) && !bolus.escape()) close();
         }
       },
       { capture: true },
@@ -215,12 +217,13 @@
       const wave = S.GastricData.motion[0],
         cut = Number(get('cut').value);
       const phase = ((frame.at * wave.cpm[0]) / 60) % 1;
-      const rim = mode === 'wall';
+      const surface = frame.journey.cue ? 'wall' : mode;
+      const rim = surface === 'wall';
       const props = {
         inspect: true,
         phase,
         motion: wave,
-        mode,
+        mode: surface,
         cut,
         arteries: arteries && !rim,
         stomach: amount / part.available,
@@ -228,13 +231,13 @@
       };
       const small = div.clientWidth <= 490 && div.clientHeight < 410;
       const lens = small ? { ...stomach.view, zoom: stomach.view.zoom * 0.78 } : stomach.view;
-      const shot = stomach.renderer.draw(props, lens, frame.moving);
+      const shot = stomach.renderer.draw(props, S.JetTour.lens(lens, frame.journey.cue), frame.moving);
       if (!shot) return;
       stomach.cam = { scale: shot.ppm };
       Object.assign(div.dataset, {
         phase,
         cut,
-        mode,
+        mode: surface,
         amount,
         bowel,
         available: part.available,
@@ -277,11 +280,11 @@
       if (!enabled) return;
       const { phase, layer } = j;
       const auto = detail ? j.detail : layer === 'digest' && phase === 1 ? 'gastric' : layer;
-      const target = lock || auto;
+      const target = j.cue?.layer || lock || auto;
       const lens = ['kidney', 'tube', 'outlet'].includes(target);
       const urinary = target === 'tract' || target === 'kidney' || target === 'tube';
       const gut = target === 'gastric';
-      const key = lock || 'follow';
+      const key = j.cue ? 'follow' : lock || 'follow';
       root.dataset.focus = target;
       root.dataset.lock = key;
       page.dataset.path = gut ? 'stomach' : lens ? 'detail' : 'body';
@@ -320,8 +323,8 @@
       get('context').hidden = !gut;
       if (gut)
         put('context', t('가상 수축 · 색은 잔량 비율', 'Simulated wave · color shows remaining fraction'));
-      const blood = target === 'circulation' && !stats;
-      get('tools').hidden = !urinary && !gut && !blood;
+      const blood = target === 'circulation' && !stats && !j.cue;
+      get('tools').hidden = !!j.cue || (!urinary && !gut && !blood);
       ages.draw(blood, frame.at, j, table);
       const grams = frame.trace.v.source.part.available;
       put('title', t('탄수화물 ', 'Carbs ') + Number(grams.toFixed(2)) + '\u00a0g');
@@ -359,7 +362,12 @@
         lock = null;
       },
       fixed: () => enabled && !!lock,
+      keep(key) {
+        lock = key;
+        if (key === 'gastric') mode = 'wall';
+      },
       dispose() {
+        tour.hide();
         bolus.close();
         stomach?.renderer.dispose();
       },

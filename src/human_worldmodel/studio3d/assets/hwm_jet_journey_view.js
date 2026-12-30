@@ -144,15 +144,25 @@
       route;
     const title = actions(t);
     const bolus = S.JetBolus.create(ui, l, opts);
+    const tour = S.JetTour.create(ui, l, opts, (cue) => {
+      segment = chosen = visitAt = null;
+      whole = false;
+      inside = cue.inside;
+      dental = cue.dental;
+      explorer.keep(cue.clip ? null : cue.layer);
+      if (cue.bolus) bolus.open(cue.clip, cue.bolus);
+    });
     const explorer = S.JetFocus.create(
       ui,
       l,
       opts,
       (k) => (k === 'm-cues' ? layer.command(k) : command(k)),
       bolus,
+      tour,
     );
     function visit(p, t, view, fast = false) {
       if (!explorer.enabled() || !table || !p) return;
+      tour.hide();
       segment = chosen = visitAt = null;
       focus = p;
       if (view === 'passage') bolus.open(p);
@@ -176,6 +186,7 @@
     });
     function prepare(frame) {
       if (last === frame.pin) return;
+      tour.hide();
       bolus.close();
       last = frame.pin;
       table = J.create(frame.trace, last, frame.history);
@@ -298,6 +309,15 @@
         return true;
       }
       if (!enabled) return false;
+      if (explorer.enabled() && k === 'f-tour' && table) {
+        bolus.close();
+        segment = chosen = visitAt = null;
+        inside = dental = whole = false;
+        explorer.follow(true);
+        tour.open(S.JetTour.compile(table, last, focus, route));
+        return true;
+      }
+      if (tour.command(k)) return true;
       if (explorer.enabled() && k === 'f-passage') {
         if (bolus.active()) {
           bolus.close(true);
@@ -429,22 +449,27 @@
           ticks.findLastIndex((v) => v <= at),
         );
       const large = explorer.enabled();
-      if (large && chosen == null && segment !== 'bite') focus = sequence.at(at) ?? focus;
-      const bite = chosen == null && focus && at >= focus.start && at <= focus.end && at <= last.t;
+      const cue = large ? tour.current() : null;
+      if (large && !cue && chosen == null && segment !== 'bite') focus = sequence.at(at) ?? focus;
+      const bite = cue
+        ? !!cue.clip
+        : chosen == null && focus && at >= focus.start && at <= focus.end && at <= last.t;
       const sample = bite || large ? motion.frame(at) : null;
       const mouth = bite && sample.pose?.seated;
       const close = mouth && !whole && !explorer.fixed();
-      const passage = large ? bolus.draw(focus, last.t, close, frame) : null;
+      const passage = cue ? cue.bolus : large ? bolus.draw(focus, last.t, close, frame) : null;
+      const teeth = cue ? cue.dental : dental;
+      const cutaway = cue ? cue.inside : inside;
       // In the large view idle time is seated, with the day rig's
       // existing chair transitions, sips and walking intervals.
       let eating = large ? sample.pose : null,
         swallowFrame = null;
       if (mouth) {
         eating = S.MotionBite.pose(sample.pose, focus, at);
-        if (close && inside) {
+        if (close && cutaway) {
           swallowFrame = passage
             ? S.SwallowMesh.solid(passage)
-            : S.MouthMesh.frame(focus.read(at), large && dental);
+            : S.MouthMesh.frame(focus.read(at), large && teeth);
           eating = { ...eating, props: null };
         }
         phase = 0;
@@ -456,7 +481,7 @@
         : whole
           ? 'state'
           : close
-            ? inside
+            ? cutaway
               ? 'mouth'
               : 'bite'
             : phase === 0 || phase === 1
@@ -519,26 +544,34 @@
         stock,
         clip: mouth ? focus : null,
         bolus: passage,
-        dental: !!(close && inside && large && dental),
+        cue,
+        dental: !!(close && cutaway && large && teeth),
         detail: parcel && frame.target ? 'tube' : 'outlet',
         title: mouth ? t('한입', 'Bite') : title[phase],
         stamp: passage ? t('젤리 기준 +', 'Jelly +') + passage.time.toFixed(2) + ' s' : stamp(table.time(ix)),
       };
-      if (large) bites.draw(focus, at, !!mouth && !passage);
+      if (large) bites.draw(focus, at, !!mouth && !passage && !cue);
+      if (cue) tour.draw(frame);
       explorer.draw(frame, frame.journey, detail, mouth, table);
     }
     return {
       draw,
       command,
       stop,
+      before: tour.before,
       afterBody: explorer.afterBody,
       dispose: explorer.dispose,
       init(frame) {
         prepare(frame);
         toggle(true);
-        if (opts.tab === 'body' && table) {
+        if (table && (opts.tab === 'body' || opts.tab === 'tour')) {
           command('j-step-3');
           explorer.open(true);
+          if (opts.tab === 'tour') {
+            route = frame.history.strongest;
+            command('f-tour');
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) tour.command('z-play');
+          }
         }
         if (opts.tab === 'dwell' && table) {
           command('j-step-2');

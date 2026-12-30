@@ -23,6 +23,8 @@
     return pose ? S.ReachRig.point(pose.bones.subarray(0, 8), p) : p;
   }
   function view(v, w, h, pose, path) {
+    if (path?.cue?.key === 'reach') return S.JetTour.reach(v, w, h, pose, path.cue);
+    v = S.JetTour.lens(v, path?.cue);
     if (v.mode === 'passage') return S.JetBolus.camera(v, w, h, pose, path);
     const pelvic = v.mode === 'tract',
       close = pelvic || v.mode === 'digest' || v.mode === 'circulation';
@@ -280,7 +282,11 @@
           d.immersive && mass < 0.01
             ? (mass < 1e-6 ? '<0.001' : (1000 * mass).toPrecision(3)) + ' µg'
             : mass.toFixed(3) + ' mg';
-        badge(d, c, site(j), [label, value], right, y, ink, layers[j]);
+        const target = o.pin?.cup ? t('검체', 'sample') : t('고정점', 'target');
+        // Show the destination on the marks. Their masses are conditional
+        // on the pin, while the tour readout shows the whole intake.
+        const marked = o.journey.cue ? label + ' → ' + target : label;
+        badge(d, c, site(j), [marked, value], right, y, ink, layers[j]);
       };
       if (showGut) {
         tag(0, 1, t('위', 'Stomach'), true, 0.245, amber);
@@ -438,6 +444,7 @@
           !!o.journey?.inspect,
           !!o.journey?.dental,
           o.journey?.clip,
+          o.journey?.cue?.time,
           o.journey?.bolus?.q,
           o.journey?.bolus?.time,
           o.journey?.bolus?.track,
@@ -470,7 +477,11 @@
             moving,
           );
         }
-        if (o.journey?.inspect && ['state', 'muscle', 'skeleton'].includes(layer)) ground(body, pose);
+        if (
+          o.journey?.inspect &&
+          (['state', 'muscle', 'skeleton'].includes(layer) || o.journey?.cue?.key === 'reach')
+        )
+          ground(body, pose);
         else body.host.style.backgroundImage = '';
         overlay(body, l, { state, pose }, scene, { ...o, marks });
         const name = o.journey?.title ?? system.selectedOptions[0].textContent;
@@ -487,7 +498,7 @@
             : mode.value);
         lens.view = views[detail] ??= S.JetRender.home(detail);
         const v = { side, u, active, marks, capture, moving, detail, vessels: true };
-        lens.cam = lens.renderer.draw(scene, lens.view, v);
+        lens.cam = lens.renderer.draw(scene, S.JetTour.lens(lens.view, o.journey?.cue), v);
         lens.hits = D.overlay(lens.hud, lens.cam, scene, v, l);
         if (o.journey) lens.hits = [];
         const label = side === 'left' ? t('좌', 'Left') : t('우', 'Right');
@@ -503,9 +514,9 @@
         const fraction = p?.mg > 0 && tag ? tag[side].pulses[p.index].mg / p.mg : null;
         const info =
           detail === 'tube'
-            ? tube + (fraction != null ? ' · ' + share(fraction) : '')
+            ? tube + (fraction != null ? ' · ' + t('식사 몫 ', 'Meal ') + share(fraction) : '')
             : detail === 'outlet'
-              ? vol.toFixed(1) + ' mL' + (q ? ' · ' + t('표식 ', 'Marked ') + share(q.bladder.share) : '')
+              ? vol.toFixed(1) + ' mL' + (q ? ' · ' + t('식사 몫 ', 'Meal ') + share(q.bladder.share) : '')
               : detail === 'kidney'
                 ? f.formed.ml.toFixed(2) + ' mL ' + t('생성', 'formed')
                 : label + ' · ' + Math.round(span) + ' mm';

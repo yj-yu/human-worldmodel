@@ -6039,6 +6039,49 @@ def test_immersive_meal_replays_each_bite_and_gastric_cut_without_changing_the_s
     assert meal() == pytest.approx(3.919508154)
     assert el("r-bite").locator("option").count() == 36
     assert el("r-bite").input_value() == "15"
+    # Film cuts have their own clock, including a held esophagus reference.
+    # Scrubs, changes of pace and inspection should never edit this intake.
+    el("f-tour").click()
+    page.wait_for_selector("#jt-z-panel[data-playing=true]")
+    el("z-play").click()
+    page.wait_for_selector("#jt-z-panel[data-playing=false]")
+    assert not el("time").is_visible() and not el("j-guide").is_visible()
+    assert el("z-select").locator("option").count() == 14
+
+    def chapter(i, k, layer):
+        el("z-select").select_option(str(i))
+        page.wait_for_selector(f'#jt-z-panel[data-journey-chapter="{k}"][data-playing=false]')
+        assert ready(layer) == number("z-panel", "at")
+        assert number("z-panel", "target") == 4800
+        assert sum(state()) == pytest.approx(meal())
+        assert meal() == pytest.approx(3.919508154)
+
+    chapter(7, "blood", "circulation")
+    assert "mg/dL" in el("z-amount").inner_text()
+    chapter(10, "tube", "tube")
+    assert attr("z-panel", "side") == "right" and number("z-panel", "pulse") == 60
+    el("z-rate").select_option("2")
+    page.wait_for_selector('#jt-z-panel[data-rate="2"]')
+    el("z-time").press("End")
+    assert ready("outlet") == 4800
+    assert number("z-panel", "second") == number("z-panel", "end")
+    assert "5.98 mg/dL" in el("z-amount").inner_text() and "40.0%" in el("z-note").inner_text()
+    assert "0.00598% w/v" in el("z-note").inner_text()
+    assert click("z-prev") < 4800 and click("z-next") == 4800
+    page.set_viewport_size({"width": 320, "height": 568})
+    chapter(4, "passage", "passage")
+    el("z-time").press("Shift+ArrowRight")
+    assert ready() == pytest.approx(532.92845)
+    assert el("z-panel").evaluate("e => e.clientWidth <= 320 && e.scrollWidth <= e.clientWidth")
+    ref = number("z-panel", "reference")
+    assert 1 < ref < 2
+    assert click("z-inspect", "passage") == pytest.approx(532.92845)
+    assert number("e-panel", "second") == pytest.approx(ref)
+    assert not el("z-panel").is_visible()
+    page.keyboard.press("Escape")
+    ready()
+    assert el("time").is_visible()
+    page.set_viewport_size({"width": 1320, "height": 832})
     assert click("f-passage", "passage") == pytest.approx(532.92845)
     hold = state()
     assert not el("time").is_visible() and not el("j-guide").is_visible()

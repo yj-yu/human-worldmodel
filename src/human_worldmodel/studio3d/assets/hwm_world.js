@@ -1045,6 +1045,7 @@
     ['state', ['hv-open','hv-cell'], '간세포|간세포단면|간세포내부|hepatocyte|liver cell|inside the liver cell'],
     ['state', ['jets-lab'], '요관흐름|요관분출|요관제트|요관연동|양쪽요관|양쪽요관흐름|두요관|요관구|방광속분출|요관과방광|ureter flow|ureteral flow|ureter jets|ureteral jets|ureteric jets|ureter and bladder|bladder jets'],
     ['state', ['jets-tube-lab'], '요관단면|요관안쪽|요관내부|요관추적|요관파동|ureter section|ureter cutaway|inside ureter|inside the ureter|ureter tracking'],
+    ['state', ['jets-tour-lab'], '몸속여정|여정재생|몸속여행재생|한입부터검체까지|body tour|meal tour|guided body journey'],
     ['state', ['jets-body-lab'], '몸속크게|몸속확대|몸속여행|인체크게|인체탐색|식사확대|한끼확대|전신경로|body journey|inside my body|explore my body|immersive meal|explore the body'],
     ['state', ['jets-dwell-lab'], '혈중체류|혈중체류시간|혈액체류시간|체류시간|유입과배출|혈중시간|pool delay|blood residence|blood residence time|glucose residence|residence time|meal delay'],
     ['state', ['jets-journey-lab'], '몸속경로|한끼의여정|식사경로|검체의경로|한입에서검체까지|입에서방광까지|먹은뒤몸속경로|meal journey|food journey|specimen journey|mouth to bladder|from mouth to bladder|journey from mouth to bladder'],
@@ -1252,8 +1253,10 @@
       const together = clean !== clause;
       const name = compare ? '아킬레스건힘비교' : climates ? '두환경비교' : recovery ? '회복비교' : (ko?.[1] ?? en?.[1]);
       const short = clean.replace(/ /g, '').replace(/비교해(?:줘|주세요)$/u, '비교');
-      const direct = bodyNames.get(short) ?? bodyNames.get(clean);
-      const bare = ['jets-lab', 'jets-tube-lab', 'jets-grid-lab', 'jets-study-lab', 'jets-meal-lab', 'jets-map-lab', 'jets-journey-lab', 'jets-dwell-lab', 'jets-body-lab', 'beats-lab', 'beats-study-lab', 'beats-train-lab', 'tidal-lab', 'tidal-inside-lab', 'tidal-tag-lab', 'expiration-lab', 'expiration-inside-lab', 'expiration-edit-lab', 'expiration-train-lab', 'expiration-study-lab',
+      const tour = /^(?:(?:몸속|식사|한끼)(?:여행|여정|경로)|여정)(?:을|를)?재생(?:해(?:줘|주세요)?)?$/.test(short) ||
+        /^(?:please )?(?:play|start|replay) (?:the |a )?(?:guided )?(?:body|meal) (?:journey|tour)(?: please)?$/.test(clean);
+      const direct = tour ? bodyNames.get('몸속여정') : bodyNames.get(short) ?? bodyNames.get(clean);
+      const bare = ['jets-lab', 'jets-tube-lab', 'jets-grid-lab', 'jets-study-lab', 'jets-meal-lab', 'jets-map-lab', 'jets-journey-lab', 'jets-dwell-lab', 'jets-body-lab', 'jets-tour-lab', 'beats-lab', 'beats-study-lab', 'beats-train-lab', 'tidal-lab', 'tidal-inside-lab', 'tidal-tag-lab', 'expiration-lab', 'expiration-inside-lab', 'expiration-edit-lab', 'expiration-train-lab', 'expiration-study-lab',
         'projection-lab', 'projection-head-lab', 'projection-chest-lab', 'projection-abdomen-lab', 'projection-pelvis-lab', 'projection-hand-lab', 'projection-knees-lab', 'projection-feet-lab',
         'brain-sequence-lab', 'brain-sequence-edit-lab', 'brain-sequence-study-lab',
         'brain-time-lab', 'brain-time-study-lab', 'brain-time-edit-lab',
@@ -3556,12 +3559,19 @@
         add,
         restoreScenario,
         applyPlan,
-        mealPrompt(text, map = false, journey = false, dwell = false, body = false) {
+        mealPrompt(text, lab) {
           tab('entry');
           const field = $('prompt');
           if (!text || field.value.trim()) return field.focus();
           $('append').checked = st.events.length > 0;
-          field.value = text + (body ? t(', 몸속 여행 보여줘', ', show body journey') : dwell ? t(', 혈중 체류 보여줘', ', show blood residence') : journey ? t(', 몸속 경로 보여줘', ', show meal journey') : map ? t(', 유입 지도 보여줘', ', show entry map') : t(', 한 끼 추적 보여줘', ', show meal origins'));
+          const phrase = {
+            'jets-tour-lab': t('몸속 여행 재생해줘', 'play the body tour'),
+            'jets-body-lab': t('몸속 여행 보여줘', 'show body journey'),
+            'jets-dwell-lab': t('혈중 체류 보여줘', 'show blood residence'),
+            'jets-journey-lab': t('몸속 경로 보여줘', 'show meal journey'),
+            'jets-map-lab': t('유입 지도 보여줘', 'show entry map'),
+          };
+          field.value = text + ', ' + (phrase[lab] ?? t('한 끼 추적 보여줘', 'show meal origins'));
           interpret();
         },
         applyHome(day, key) {
@@ -3626,7 +3636,7 @@
         brainFrames: panels.brainFrames,
         covered:
           deferScene ||
-          ['#world/jets', '#world/jets/tube', '#world/jets/grid', '#world/jets/study', '#world/jets/meal', '#world/jets/map', '#world/jets/journey', '#world/jets/dwell', '#world/jets/body'].includes(location.hash) ||
+          ['#world/jets', '#world/jets/tube', '#world/jets/grid', '#world/jets/study', '#world/jets/meal', '#world/jets/map', '#world/jets/journey', '#world/jets/dwell', '#world/jets/body', '#world/jets/tour'].includes(location.hash) ||
           ['#world/beats', '#world/beats/train', '#world/beats/study'].includes(location.hash) ||
           !!S.HanRoute.readLink(location.hash) ||
           [
@@ -3840,6 +3850,7 @@
       ['#world/jets/journey', ['jets-journey-lab']],
       ['#world/jets/dwell', ['jets-dwell-lab']],
       ['#world/jets/body', ['jets-body-lab']],
+      ['#world/jets/tour', ['jets-tour-lab']],
       ['#world/jets/study', ['jets-study-lab']],
       ['#world/beats', ['beats-lab']],
       ['#world/beats/train', ['beats-train-lab']],
