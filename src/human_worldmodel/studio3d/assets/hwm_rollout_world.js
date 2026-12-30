@@ -248,6 +248,7 @@
   S.WorldRollout = Object.freeze({
     fromRun,
     actions,
+    valid,
     checked,
     simulated,
     compare,

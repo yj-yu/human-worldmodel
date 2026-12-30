@@ -1,0 +1,8017 @@
+{
+ "brno": {
+  "blind": {
+   "all": {
+    "120": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -0.3020776,
+       "gru": -2.118782,
+       "last": -0.03695877,
+       "personal": -1.898529,
+       "short": -2.144372
+      },
+      "mae": {
+       "daily_mean": 13.96834,
+       "gru": 12.64395,
+       "last": 16.26377,
+       "personal": 12.02194,
+       "short": 12.66732
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8975977,
+        "interval_score": 84.90373,
+        "width": 55.59838,
+        "wis": 7.044775
+       },
+       "personal": {
+        "coverage": 0.8984268,
+        "interval_score": 73.6496,
+        "width": 52.83679,
+        "wis": 6.462301
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.6220097,
+        "improved": 53,
+        "interval": [
+         -0.7609843,
+         -0.4973425
+        ]
+       },
+       "last": {
+        "delta": -4.241823,
+        "improved": 56,
+        "interval": [
+         -4.570365,
+         -3.926988
+        ]
+       },
+       "short": {
+        "delta": -0.645382,
+        "improved": 53,
+        "interval": [
+         -0.7697441,
+         -0.5240692
+        ]
+       }
+      }
+     },
+     "issues": 24083,
+     "pairs": 22882,
+     "pulse": {
+      "bias": {
+       "daily_mean": 0.6448258,
+       "gru": -2.083473,
+       "last": -0.04099906,
+       "personal": -3.232725,
+       "short": -2.336582
+      },
+      "mae": {
+       "daily_mean": 15.32686,
+       "gru": 10.95059,
+       "last": 14.00636,
+       "personal": 10.7595,
+       "short": 11.12409
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8986489,
+        "interval_score": 81.57633,
+        "width": 48.63944,
+        "wis": 6.369409
+       },
+       "personal": {
+        "coverage": 0.9000413,
+        "interval_score": 72.1184,
+        "width": 47.43317,
+        "wis": 5.990445
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.191098,
+        "improved": 37,
+        "interval": [
+         -0.3345812,
+         -0.04211085
+        ]
+       },
+       "last": {
+        "delta": -3.246867,
+        "improved": 54,
+        "interval": [
+         -3.574052,
+         -2.871585
+        ]
+       },
+       "short": {
+        "delta": -0.3645969,
+        "improved": 47,
+        "interval": [
+         -0.5006696,
+         -0.2191353
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 0.8601038,
+       "gru": 0.6811186,
+       "last": 0.8734729,
+       "personal": 0.6591984,
+       "short": 0.6874862
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.02192018,
+        "improved": 46,
+        "interval": [
+         -0.02792126,
+         -0.01610559
+        ]
+       },
+       "last": {
+        "delta": -0.2142745,
+        "improved": 55,
+        "interval": [
+         -0.2295783,
+         -0.1979971
+        ]
+       },
+       "short": {
+        "delta": -0.02828778,
+        "improved": 54,
+        "interval": [
+         -0.03407547,
+         -0.0223797
+        ]
+       }
+      }
+     },
+     "units": 56
+    },
+    "30": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -0.3557368,
+       "gru": -1.266626,
+       "last": -0.00921642,
+       "personal": -1.220559,
+       "short": -1.075094
+      },
+      "mae": {
+       "daily_mean": 13.75151,
+       "gru": 10.6154,
+       "last": 12.61177,
+       "personal": 10.2986,
+       "short": 10.4739
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.9002624,
+        "interval_score": 76.18859,
+        "width": 49.05186,
+        "wis": 6.078086
+       },
+       "personal": {
+        "coverage": 0.9013128,
+        "interval_score": 64.84229,
+        "width": 45.64406,
+        "wis": 5.594277
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.3167973,
+        "improved": 49,
+        "interval": [
+         -0.3995423,
+         -0.2381133
+        ]
+       },
+       "last": {
+        "delta": -2.313169,
+        "improved": 56,
+        "interval": [
+         -2.469898,
+         -2.157127
+        ]
+       },
+       "short": {
+        "delta": -0.1752952,
+        "improved": 48,
+        "interval": [
+         -0.2254987,
+         -0.125861
+        ]
+       }
+      }
+     },
+     "issues": 24083,
+     "pairs": 23439,
+     "pulse": {
+      "bias": {
+       "daily_mean": 0.5943843,
+       "gru": -1.24817,
+       "last": -0.02558527,
+       "personal": -2.439582,
+       "short": -2.160758
+      },
+      "mae": {
+       "daily_mean": 14.87766,
+       "gru": 8.207669,
+       "last": 8.859022,
+       "personal": 7.9998,
+       "short": 8.016449
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8979264,
+        "interval_score": 64.90911,
+        "width": 37.76513,
+        "wis": 4.899527
+       },
+       "personal": {
+        "coverage": 0.8985806,
+        "interval_score": 53.67829,
+        "width": 34.58646,
+        "wis": 4.455876
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.2078696,
+        "improved": 46,
+        "interval": [
+         -0.2807559,
+         -0.1400805
+        ]
+       },
+       "last": {
+        "delta": -0.859222,
+        "improved": 55,
+        "interval": [
+         -0.9618065,
+         -0.745874
+        ]
+       },
+       "short": {
+        "delta": -0.0166496,
+        "improved": 33,
+        "interval": [
+         -0.05008898,
+         0.01604272
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 0.8397097,
+       "gru": 0.538974,
+       "last": 0.610595,
+       "personal": 0.5241251,
+       "short": 0.5290624
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.01484892,
+        "improved": 51,
+        "interval": [
+         -0.01815737,
+         -0.01179192
+        ]
+       },
+       "last": {
+        "delta": -0.08646996,
+        "improved": 56,
+        "interval": [
+         -0.09166334,
+         -0.08129344
+        ]
+       },
+       "short": {
+        "delta": -0.004937366,
+        "improved": 46,
+        "interval": [
+         -0.006509405,
+         -0.003385247
+        ]
+       }
+      }
+     },
+     "units": 56
+    },
+    "60": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -0.3091452,
+       "gru": -2.114929,
+       "last": 0.01681298,
+       "personal": -1.676281,
+       "short": -1.730737
+      },
+      "mae": {
+       "daily_mean": 13.84155,
+       "gru": 11.67531,
+       "last": 14.46211,
+       "personal": 11.26109,
+       "short": 11.58524
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8991629,
+        "interval_score": 81.91222,
+        "width": 52.69772,
+        "wis": 6.622177
+       },
+       "personal": {
+        "coverage": 0.8989676,
+        "interval_score": 70.44219,
+        "width": 49.7003,
+        "wis": 6.10177
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.4142173,
+        "improved": 48,
+        "interval": [
+         -0.5299801,
+         -0.3098477
+        ]
+       },
+       "last": {
+        "delta": -3.20102,
+        "improved": 56,
+        "interval": [
+         -3.440139,
+         -2.966676
+        ]
+       },
+       "short": {
+        "delta": -0.324148,
+        "improved": 48,
+        "interval": [
+         -0.4014414,
+         -0.2486193
+        ]
+       }
+      }
+     },
+     "issues": 24083,
+     "pairs": 23218,
+     "pulse": {
+      "bias": {
+       "daily_mean": 0.6101421,
+       "gru": -1.850581,
+       "last": -0.09435693,
+       "personal": -3.242837,
+       "short": -2.594995
+      },
+      "mae": {
+       "daily_mean": 15.06124,
+       "gru": 9.666322,
+       "last": 11.12932,
+       "personal": 9.439803,
+       "short": 9.556735
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8982074,
+        "interval_score": 74.96436,
+        "width": 43.66281,
+        "wis": 5.720919
+       },
+       "personal": {
+        "coverage": 0.8993001,
+        "interval_score": 63.63994,
+        "width": 40.50472,
+        "wis": 5.267932
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.2265194,
+        "improved": 40,
+        "interval": [
+         -0.3267378,
+         -0.1277585
+        ]
+       },
+       "last": {
+        "delta": -1.689521,
+        "improved": 54,
+        "interval": [
+         -1.880805,
+         -1.466434
+        ]
+       },
+       "short": {
+        "delta": -0.1169321,
+        "improved": 38,
+        "interval": [
+         -0.1877579,
+         -0.04215575
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 0.8480801,
+       "gru": 0.6140935,
+       "last": 0.7325302,
+       "personal": 0.5961874,
+       "short": 0.6081888
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.01790608,
+        "improved": 49,
+        "interval": [
+         -0.02261494,
+         -0.01347975
+        ]
+       },
+       "last": {
+        "delta": -0.1363428,
+        "improved": 56,
+        "interval": [
+         -0.1456102,
+         -0.1269872
+        ]
+       },
+       "short": {
+        "delta": -0.01200144,
+        "improved": 48,
+        "interval": [
+         -0.01508412,
+         -0.008912301
+        ]
+       }
+      }
+     },
+     "units": 56
+    }
+   },
+   "first_day": {
+    "120": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -1.176531,
+       "gru": -0.8523967,
+       "last": -0.6472721,
+       "personal": -1.782211,
+       "short": -0.5171974
+      },
+      "mae": {
+       "daily_mean": 16.97077,
+       "gru": 14.42935,
+       "last": 18.22112,
+       "personal": 14.4328,
+       "short": 14.57193
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.871104,
+        "interval_score": 93.80289,
+        "width": 55.59838,
+        "wis": 7.936547
+       },
+       "personal": {
+        "coverage": 0.859068,
+        "interval_score": 88.68687,
+        "width": 57.91696,
+        "wis": 7.767162
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": 0.003447005,
+        "improved": 35,
+        "interval": [
+         -0.2978181,
+         0.3297943
+        ]
+       },
+       "last": {
+        "delta": -3.788318,
+        "improved": 54,
+        "interval": [
+         -4.36813,
+         -3.196406
+        ]
+       },
+       "short": {
+        "delta": -0.1391316,
+        "improved": 33,
+        "interval": [
+         -0.4148735,
+         0.1542627
+        ]
+       }
+      }
+     },
+     "issues": 2424,
+     "pairs": 2358,
+     "pulse": {
+      "bias": {
+       "daily_mean": 3.442962,
+       "gru": -3.278723,
+       "last": 0.0834564,
+       "personal": -3.100371,
+       "short": -3.334619
+      },
+      "mae": {
+       "daily_mean": 18.0464,
+       "gru": 11.76652,
+       "last": 15.13885,
+       "personal": 11.75383,
+       "short": 12.04052
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.876087,
+        "interval_score": 91.00555,
+        "width": 48.63944,
+        "wis": 6.95569
+       },
+       "personal": {
+        "coverage": 0.8560013,
+        "interval_score": 78.38082,
+        "width": 45.926,
+        "wis": 6.530637
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.01268525,
+        "improved": 28,
+        "interval": [
+         -0.3876146,
+         0.3441749
+        ]
+       },
+       "last": {
+        "delta": -3.385024,
+        "improved": 52,
+        "interval": [
+         -4.229978,
+         -2.2848
+        ]
+       },
+       "short": {
+        "delta": -0.2866894,
+        "improved": 39,
+        "interval": [
+         -0.5415263,
+         -0.0229691
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 1.025816,
+       "gru": 0.752951,
+       "last": 0.9601564,
+       "personal": 0.7526143,
+       "short": 0.7656489
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.0003366664,
+        "improved": 35,
+        "interval": [
+         -0.01303307,
+         0.01299741
+        ]
+       },
+       "last": {
+        "delta": -0.2075421,
+        "improved": 54,
+        "interval": [
+         -0.2391261,
+         -0.1699297
+        ]
+       },
+       "short": {
+        "delta": -0.01303461,
+        "improved": 38,
+        "interval": [
+         -0.02374303,
+         -0.001578569
+        ]
+       }
+      }
+     },
+     "units": 56
+    },
+    "30": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -0.8446554,
+       "gru": -0.5590197,
+       "last": -0.1302471,
+       "personal": -0.7584166,
+       "short": 0.2909277
+      },
+      "mae": {
+       "daily_mean": 15.81989,
+       "gru": 12.00092,
+       "last": 14.38797,
+       "personal": 12.00793,
+       "short": 12.04905
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8785412,
+        "interval_score": 78.93539,
+        "width": 49.05186,
+        "wis": 6.631486
+       },
+       "personal": {
+        "coverage": 0.8763869,
+        "interval_score": 73.42362,
+        "width": 51.33967,
+        "wis": 6.450098
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": 0.007012909,
+        "improved": 29,
+        "interval": [
+         -0.1666532,
+         0.1853716
+        ]
+       },
+       "last": {
+        "delta": -2.380039,
+        "improved": 53,
+        "interval": [
+         -2.820282,
+         -1.926424
+        ]
+       },
+       "short": {
+        "delta": -0.04111791,
+        "improved": 33,
+        "interval": [
+         -0.1979212,
+         0.1152017
+        ]
+       }
+      }
+     },
+     "issues": 2424,
+     "pairs": 2373,
+     "pulse": {
+      "bias": {
+       "daily_mean": 3.647438,
+       "gru": -1.936356,
+       "last": -0.12892,
+       "personal": -2.526231,
+       "short": -2.643903
+      },
+      "mae": {
+       "daily_mean": 16.66719,
+       "gru": 8.769778,
+       "last": 9.723667,
+       "personal": 8.742562,
+       "short": 8.741686
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8857459,
+        "interval_score": 73.43611,
+        "width": 37.76513,
+        "wis": 5.37113
+       },
+       "personal": {
+        "coverage": 0.8812235,
+        "interval_score": 58.6839,
+        "width": 34.7106,
+        "wis": 4.870317
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.02721619,
+        "improved": 31,
+        "interval": [
+         -0.1542257,
+         0.1057178
+        ]
+       },
+       "last": {
+        "delta": -0.9811054,
+        "improved": 50,
+        "interval": [
+         -1.22177,
+         -0.7387157
+        ]
+       },
+       "short": {
+        "delta": 0.0008760079,
+        "improved": 26,
+        "interval": [
+         -0.0807493,
+         0.08209326
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 0.9510702,
+       "gru": 0.5923489,
+       "last": 0.6838215,
+       "personal": 0.591617,
+       "short": 0.5926157
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.0007318836,
+        "improved": 31,
+        "interval": [
+         -0.007799243,
+         0.006648804
+        ]
+       },
+       "last": {
+        "delta": -0.09220449,
+        "improved": 54,
+        "interval": [
+         -0.1049619,
+         -0.07946661
+        ]
+       },
+       "short": {
+        "delta": -0.0009987475,
+        "improved": 32,
+        "interval": [
+         -0.005763077,
+         0.003992887
+        ]
+       }
+      }
+     },
+     "units": 56
+    },
+    "60": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -0.8094575,
+       "gru": -0.8914519,
+       "last": -0.08679565,
+       "personal": -1.136305,
+       "short": 0.09945606
+      },
+      "mae": {
+       "daily_mean": 16.31333,
+       "gru": 13.23086,
+       "last": 16.17109,
+       "personal": 13.23224,
+       "short": 13.29695
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8748838,
+        "interval_score": 87.31242,
+        "width": 52.69772,
+        "wis": 7.3207
+       },
+       "personal": {
+        "coverage": 0.8611321,
+        "interval_score": 82.64663,
+        "width": 55.27822,
+        "wis": 7.165635
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": 0.001384697,
+        "improved": 32,
+        "interval": [
+         -0.2298133,
+         0.2504306
+        ]
+       },
+       "last": {
+        "delta": -2.938849,
+        "improved": 56,
+        "interval": [
+         -3.442683,
+         -2.451914
+        ]
+       },
+       "short": {
+        "delta": -0.0647091,
+        "improved": 32,
+        "interval": [
+         -0.2783107,
+         0.1316914
+        ]
+       }
+      }
+     },
+     "issues": 2424,
+     "pairs": 2367,
+     "pulse": {
+      "bias": {
+       "daily_mean": 3.560423,
+       "gru": -2.816341,
+       "last": -0.2613225,
+       "personal": -3.250177,
+       "short": -3.331075
+      },
+      "mae": {
+       "daily_mean": 17.28825,
+       "gru": 10.51945,
+       "last": 12.41835,
+       "personal": 10.4567,
+       "short": 10.50811
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8850871,
+        "interval_score": 86.14838,
+        "width": 43.66281,
+        "wis": 6.378096
+       },
+       "personal": {
+        "coverage": 0.8693618,
+        "interval_score": 70.59221,
+        "width": 39.91175,
+        "wis": 5.838639
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.06275507,
+        "improved": 35,
+        "interval": [
+         -0.2830246,
+         0.1597046
+        ]
+       },
+       "last": {
+        "delta": -1.961659,
+        "improved": 52,
+        "interval": [
+         -2.340915,
+         -1.586332
+        ]
+       },
+       "short": {
+        "delta": -0.05141193,
+        "improved": 27,
+        "interval": [
+         -0.2176387,
+         0.1034665
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 0.9841082,
+       "gru": 0.6814198,
+       "last": 0.8182224,
+       "personal": 0.6793626,
+       "short": 0.682694
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.002057218,
+        "improved": 36,
+        "interval": [
+         -0.01047237,
+         0.007300271
+        ]
+       },
+       "last": {
+        "delta": -0.1388599,
+        "improved": 56,
+        "interval": [
+         -0.1553302,
+         -0.1224369
+        ]
+       },
+       "short": {
+        "delta": -0.003331459,
+        "improved": 31,
+        "interval": [
+         -0.01080487,
+         0.004127725
+        ]
+       }
+      }
+     },
+     "units": 56
+    }
+   },
+   "later": {
+    "120": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -0.2632054,
+       "gru": -2.235585,
+       "last": 0.0005755996,
+       "personal": -1.925458,
+       "short": -2.316111
+      },
+      "mae": {
+       "daily_mean": 13.64138,
+       "gru": 12.46536,
+       "last": 16.08325,
+       "personal": 11.77598,
+       "short": 12.4782
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.9001207,
+        "interval_score": 83.94155,
+        "width": 55.59838,
+        "wis": 6.953173
+       },
+       "personal": {
+        "coverage": 0.9034224,
+        "interval_score": 71.86667,
+        "width": 52.34604,
+        "wis": 6.320882
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.6893836,
+        "improved": 52,
+        "interval": [
+         -0.8481265,
+         -0.5442339
+        ]
+       },
+       "last": {
+        "delta": -4.307267,
+        "improved": 56,
+        "interval": [
+         -4.659949,
+         -3.974135
+        ]
+       },
+       "short": {
+        "delta": -0.702224,
+        "improved": 53,
+        "interval": [
+         -0.8465446,
+         -0.5607022
+        ]
+       }
+      }
+     },
+     "issues": 21659,
+     "pairs": 20524,
+     "pulse": {
+      "bias": {
+       "daily_mean": 0.3193651,
+       "gru": -1.937863,
+       "last": -0.0414766,
+       "personal": -3.24166,
+       "short": -2.214537
+      },
+      "mae": {
+       "daily_mean": 14.9981,
+       "gru": 10.8898,
+       "last": 13.85024,
+       "personal": 10.67547,
+       "short": 11.04617
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8999171,
+        "interval_score": 80.50032,
+        "width": 48.63944,
+        "wis": 6.313277
+       },
+       "personal": {
+        "coverage": 0.905066,
+        "interval_score": 71.47348,
+        "width": 47.69631,
+        "wis": 5.940938
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.2143325,
+        "improved": 37,
+        "interval": [
+         -0.3677967,
+         -0.0571581
+        ]
+       },
+       "last": {
+        "delta": -3.174774,
+        "improved": 54,
+        "interval": [
+         -3.501856,
+         -2.799892
+        ]
+       },
+       "short": {
+        "delta": -0.3707044,
+        "improved": 45,
+        "interval": [
+         -0.5129846,
+         -0.2182195
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 0.8409714,
+       "gru": 0.6746274,
+       "last": 0.8637558,
+       "personal": 0.6502484,
+       "short": 0.6801608
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.02437901,
+        "improved": 50,
+        "interval": [
+         -0.03092777,
+         -0.01802204
+        ]
+       },
+       "last": {
+        "delta": -0.2135075,
+        "improved": 55,
+        "interval": [
+         -0.229223,
+         -0.1969764
+        ]
+       },
+       "short": {
+        "delta": -0.02991241,
+        "improved": 52,
+        "interval": [
+         -0.03628658,
+         -0.02347998
+        ]
+       }
+      }
+     },
+     "units": 56
+    },
+    "30": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -0.3446114,
+       "gru": -1.339624,
+       "last": -0.006372966,
+       "personal": -1.286327,
+       "short": -1.220523
+      },
+      "mae": {
+       "daily_mean": 13.54045,
+       "gru": 10.48523,
+       "last": 12.4243,
+       "personal": 10.13126,
+       "short": 10.32026
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.9027062,
+        "interval_score": 75.90306,
+        "width": 49.05186,
+        "wis": 6.025178
+       },
+       "personal": {
+        "coverage": 0.9047692,
+        "interval_score": 63.81193,
+        "width": 45.06889,
+        "wis": 5.504153
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.3539632,
+        "improved": 48,
+        "interval": [
+         -0.4434615,
+         -0.2691368
+        ]
+       },
+       "last": {
+        "delta": -2.293035,
+        "improved": 56,
+        "interval": [
+         -2.46139,
+         -2.126417
+        ]
+       },
+       "short": {
+        "delta": -0.1889911,
+        "improved": 46,
+        "interval": [
+         -0.2436378,
+         -0.1347412
+        ]
+       }
+      }
+     },
+     "issues": 21659,
+     "pairs": 21066,
+     "pulse": {
+      "bias": {
+       "daily_mean": 0.2756277,
+       "gru": -1.149456,
+       "last": -0.003913088,
+       "personal": -2.405827,
+       "short": -2.087556
+      },
+      "mae": {
+       "daily_mean": 14.6562,
+       "gru": 8.144607,
+       "last": 8.769143,
+       "personal": 7.913869,
+       "short": 7.933863
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8990038,
+        "interval_score": 63.89767,
+        "width": 37.76513,
+        "wis": 4.844791
+       },
+       "personal": {
+        "coverage": 0.9008467,
+        "interval_score": 53.12314,
+        "width": 34.61687,
+        "wis": 4.408728
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.2307371,
+        "improved": 45,
+        "interval": [
+         -0.3098439,
+         -0.1583706
+        ]
+       },
+       "last": {
+        "delta": -0.8552739,
+        "improved": 54,
+        "interval": [
+         -0.9617274,
+         -0.7397333
+        ]
+       },
+       "short": {
+        "delta": -0.01999347,
+        "improved": 33,
+        "interval": [
+         -0.05987883,
+         0.02015586
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 0.8270514,
+       "gru": 0.5336176,
+       "last": 0.6029123,
+       "personal": 0.5170773,
+       "short": 0.5224685
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.01654032,
+        "improved": 53,
+        "interval": [
+         -0.02019416,
+         -0.01318156
+        ]
+       },
+       "last": {
+        "delta": -0.08583501,
+        "improved": 56,
+        "interval": [
+         -0.09133196,
+         -0.08045668
+        ]
+       },
+       "short": {
+        "delta": -0.005391226,
+        "improved": 45,
+        "interval": [
+         -0.007255213,
+         -0.00351931
+        ]
+       }
+      }
+     },
+     "units": 56
+    },
+    "60": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -0.3009832,
+       "gru": -2.230648,
+       "last": 0.02648402,
+       "personal": -1.749394,
+       "short": -1.922557
+      },
+      "mae": {
+       "daily_mean": 13.5741,
+       "gru": 11.52013,
+       "last": 14.29333,
+       "personal": 11.06074,
+       "short": 11.41661
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.9014691,
+        "interval_score": 81.30189,
+        "width": 52.69772,
+        "wis": 6.550105
+       },
+       "personal": {
+        "coverage": 0.9038614,
+        "interval_score": 68.92893,
+        "width": 49.14746,
+        "wis": 5.984544
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.4593876,
+        "improved": 45,
+        "interval": [
+         -0.5918115,
+         -0.3358734
+        ]
+       },
+       "last": {
+        "delta": -3.232589,
+        "improved": 56,
+        "interval": [
+         -3.50101,
+         -2.978698
+        ]
+       },
+       "short": {
+        "delta": -0.3558681,
+        "improved": 49,
+        "interval": [
+         -0.4442152,
+         -0.2697405
+        ]
+       }
+      }
+     },
+     "issues": 21659,
+     "pairs": 20851,
+     "pulse": {
+      "bias": {
+       "daily_mean": 0.309641,
+       "gru": -1.70924,
+       "last": -0.06493991,
+       "personal": -3.20599,
+       "short": -2.478954
+      },
+      "mae": {
+       "daily_mean": 14.78907,
+       "gru": 9.583719,
+       "last": 11.00332,
+       "personal": 9.338933,
+       "short": 9.463223
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.900037,
+        "interval_score": 73.69462,
+        "width": 43.66281,
+        "wis": 5.65106
+       },
+       "personal": {
+        "coverage": 0.9028103,
+        "interval_score": 62.89604,
+        "width": 40.63577,
+        "wis": 5.209512
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.2447864,
+        "improved": 39,
+        "interval": [
+         -0.3577506,
+         -0.1378142
+        ]
+       },
+       "last": {
+        "delta": -1.664389,
+        "improved": 54,
+        "interval": [
+         -1.857762,
+         -1.438838
+        ]
+       },
+       "short": {
+        "delta": -0.1242897,
+        "improved": 37,
+        "interval": [
+         -0.2034024,
+         -0.04294909
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 0.8323215,
+       "gru": 0.6074605,
+       "last": 0.7241106,
+       "personal": 0.5878163,
+       "short": 0.600856
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.01964423,
+        "improved": 48,
+        "interval": [
+         -0.0249715,
+         -0.01469052
+        ]
+       },
+       "last": {
+        "delta": -0.1362943,
+        "improved": 56,
+        "interval": [
+         -0.1459031,
+         -0.1265733
+        ]
+       },
+       "short": {
+        "delta": -0.01303969,
+        "improved": 48,
+        "interval": [
+         -0.01654357,
+         -0.009622268
+        ]
+       }
+      }
+     },
+     "units": 56
+    }
+   },
+   "subgroups60": {
+    "next_meal": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -10.58847,
+       "gru": -10.10016,
+       "last": -9.546215,
+       "personal": -9.408003,
+       "short": -10.14409
+      },
+      "mae": {
+       "daily_mean": 17.82506,
+       "gru": 17.64567,
+       "last": 21.05024,
+       "personal": 17.07936,
+       "short": 17.72822
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.7771798,
+        "interval_score": 132.3979,
+        "width": 52.69772,
+        "wis": 10.29515
+       },
+       "personal": {
+        "coverage": 0.8411681,
+        "interval_score": 104.4028,
+        "width": 56.75264,
+        "wis": 9.173213
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.566316,
+        "improved": 41,
+        "interval": [
+         -0.7943843,
+         -0.3502333
+        ]
+       },
+       "last": {
+        "delta": -3.97088,
+        "improved": 56,
+        "interval": [
+         -4.452274,
+         -3.51453
+        ]
+       },
+       "short": {
+        "delta": -0.6488662,
+        "improved": 47,
+        "interval": [
+         -0.8396347,
+         -0.4663762
+        ]
+       }
+      }
+     },
+     "issues": 5118,
+     "pairs": 4901,
+     "pulse": {
+      "bias": {
+       "daily_mean": -7.698141,
+       "gru": -2.956517,
+       "last": -0.3210367,
+       "personal": -4.582441,
+       "short": -3.4884
+      },
+      "mae": {
+       "daily_mean": 13.06609,
+       "gru": 11.60298,
+       "last": 13.97336,
+       "personal": 11.38586,
+       "short": 11.77829
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8717585,
+        "interval_score": 80.94896,
+        "width": 43.66281,
+        "wis": 6.565958
+       },
+       "personal": {
+        "coverage": 0.9084767,
+        "interval_score": 74.76607,
+        "width": 51.14021,
+        "wis": 6.28749
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.217114,
+        "improved": 34,
+        "interval": [
+         -0.3788017,
+         -0.06377511
+        ]
+       },
+       "last": {
+        "delta": -2.587492,
+        "improved": 55,
+        "interval": [
+         -2.959226,
+         -2.233631
+        ]
+       },
+       "short": {
+        "delta": -0.3924237,
+        "improved": 40,
+        "interval": [
+         -0.5598424,
+         -0.2378916
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 0.8811626,
+       "gru": 0.8279078,
+       "last": 0.9920345,
+       "personal": 0.8065128,
+       "short": 0.8358152
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.02139503,
+        "improved": 45,
+        "interval": [
+         -0.0286496,
+         -0.01439704
+        ]
+       },
+       "last": {
+        "delta": -0.1855217,
+        "improved": 56,
+        "interval": [
+         -0.2026738,
+         -0.1687494
+        ]
+       },
+       "short": {
+        "delta": -0.02930244,
+        "improved": 51,
+        "interval": [
+         -0.03691345,
+         -0.02265764
+        ]
+       }
+      }
+     },
+     "units": 56
+    },
+    "next_motion": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -0.4348269,
+       "gru": 1.467058,
+       "last": -0.1814979,
+       "personal": 1.48902,
+       "short": 0.9271125
+      },
+      "mae": {
+       "daily_mean": 13.56667,
+       "gru": 13.64191,
+       "last": 17.12675,
+       "personal": 13.30304,
+       "short": 13.54553
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8840431,
+        "interval_score": 79.79908,
+        "width": 52.64274,
+        "wis": 7.207272
+       },
+       "personal": {
+        "coverage": 0.8863566,
+        "interval_score": 79.71066,
+        "width": 60.35214,
+        "wis": 7.091368
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.3388702,
+        "improved": 32,
+        "interval": [
+         -0.8026239,
+         0.111084
+        ]
+       },
+       "last": {
+        "delta": -3.823714,
+        "improved": 50,
+        "interval": [
+         -4.570601,
+         -3.112065
+        ]
+       },
+       "short": {
+        "delta": -0.2424897,
+        "improved": 33,
+        "interval": [
+         -0.5622039,
+         0.0857564
+        ]
+       }
+      }
+     },
+     "issues": 1667,
+     "pairs": 1590,
+     "pulse": {
+      "bias": {
+       "daily_mean": -33.83411,
+       "gru": -20.54101,
+       "last": -6.647114,
+       "personal": -22.85785,
+       "short": -20.65753
+      },
+      "mae": {
+       "daily_mean": 35.27982,
+       "gru": 27.16392,
+       "last": 30.52715,
+       "personal": 28.25032,
+       "short": 27.9739
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.5237427,
+        "interval_score": 273.0187,
+        "width": 43.60814,
+        "wis": 18.15526
+       },
+       "personal": {
+        "coverage": 0.7058772,
+        "interval_score": 209.8236,
+        "width": 60.50169,
+        "wis": 16.4109
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": 1.086403,
+        "improved": 13,
+        "interval": [
+         0.632929,
+         1.528184
+        ]
+       },
+       "last": {
+        "delta": -2.276825,
+        "improved": 41,
+        "interval": [
+         -3.577872,
+         -0.9216453
+        ]
+       },
+       "short": {
+        "delta": 0.2764268,
+        "improved": 26,
+        "interval": [
+         -0.08315921,
+         0.625259
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 1.515161,
+       "gru": 1.246512,
+       "last": 1.44574,
+       "personal": 1.274253,
+       "short": 1.271101
+      },
+      "vs": {
+       "gru": {
+        "delta": 0.02774169,
+        "improved": 19,
+        "interval": [
+         0.01154364,
+         0.04391247
+        ]
+       },
+       "last": {
+        "delta": -0.171487,
+        "improved": 46,
+        "interval": [
+         -0.2212686,
+         -0.1203595
+        ]
+       },
+       "short": {
+        "delta": 0.003151985,
+        "improved": 25,
+        "interval": [
+         -0.009088385,
+         0.01529184
+        ]
+       }
+      }
+     },
+     "units": 55
+    },
+    "recent_meal": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -7.388195,
+       "gru": -5.076145,
+       "last": 2.383025,
+       "personal": -3.627224,
+       "short": -4.319158
+      },
+      "mae": {
+       "daily_mean": 15.35933,
+       "gru": 14.79608,
+       "last": 19.79074,
+       "personal": 14.26007,
+       "short": 14.80797
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8496328,
+        "interval_score": 96.17281,
+        "width": 52.69772,
+        "wis": 8.137787
+       },
+       "personal": {
+        "coverage": 0.8943066,
+        "interval_score": 83.93758,
+        "width": 59.20693,
+        "wis": 7.551276
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.5360098,
+        "improved": 41,
+        "interval": [
+         -0.7351726,
+         -0.3351236
+        ]
+       },
+       "last": {
+        "delta": -5.530667,
+        "improved": 56,
+        "interval": [
+         -6.231064,
+         -4.859801
+        ]
+       },
+       "short": {
+        "delta": -0.5479028,
+        "improved": 44,
+        "interval": [
+         -0.7210917,
+         -0.3791226
+        ]
+       }
+      }
+     },
+     "issues": 2785,
+     "pairs": 2676,
+     "pulse": {
+      "bias": {
+       "daily_mean": -7.763302,
+       "gru": -2.896545,
+       "last": -0.2846887,
+       "personal": -4.634445,
+       "short": -3.508058
+      },
+      "mae": {
+       "daily_mean": 13.95093,
+       "gru": 11.49874,
+       "last": 13.08321,
+       "personal": 11.31216,
+       "short": 11.41748
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8771241,
+        "interval_score": 85.60415,
+        "width": 43.66281,
+        "wis": 6.686386
+       },
+       "personal": {
+        "coverage": 0.8994237,
+        "interval_score": 77.81534,
+        "width": 49.47588,
+        "wis": 6.364564
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.1865876,
+        "improved": 31,
+        "interval": [
+         -0.3666972,
+         -0.0170746
+        ]
+       },
+       "last": {
+        "delta": -1.771057,
+        "improved": 43,
+        "interval": [
+         -2.306327,
+         -1.274007
+        ]
+       },
+       "short": {
+        "delta": -0.1053245,
+        "improved": 31,
+        "interval": [
+         -0.2832693,
+         0.07592531
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 0.8490144,
+       "gru": 0.7531935,
+       "last": 0.9308756,
+       "personal": 0.7335737,
+       "short": 0.750782
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.01961983,
+        "improved": 43,
+        "interval": [
+         -0.02820766,
+         -0.01136234
+        ]
+       },
+       "last": {
+        "delta": -0.1973019,
+        "improved": 56,
+        "interval": [
+         -0.218424,
+         -0.1772715
+        ]
+       },
+       "short": {
+        "delta": -0.01720839,
+        "improved": 39,
+        "interval": [
+         -0.025134,
+         -0.009417345
+        ]
+       }
+      }
+     },
+     "units": 56
+    },
+    "recent_motion": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -3.491772,
+       "gru": -1.520985,
+       "last": -4.139442,
+       "personal": -1.501994,
+       "short": -2.650629
+      },
+      "mae": {
+       "daily_mean": 14.47795,
+       "gru": 14.27989,
+       "last": 17.50419,
+       "personal": 13.84138,
+       "short": 13.90662
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.868239,
+        "interval_score": 89.62019,
+        "width": 52.64274,
+        "wis": 7.747303
+       },
+       "personal": {
+        "coverage": 0.8945894,
+        "interval_score": 81.74638,
+        "width": 62.86601,
+        "wis": 7.338672
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.4385112,
+        "improved": 30,
+        "interval": [
+         -0.9451668,
+         0.07513459
+        ]
+       },
+       "last": {
+        "delta": -3.662808,
+        "improved": 48,
+        "interval": [
+         -4.804479,
+         -2.524134
+        ]
+       },
+       "short": {
+        "delta": -0.06524451,
+        "improved": 27,
+        "interval": [
+         -0.4770523,
+         0.3909438
+        ]
+       }
+      }
+     },
+     "issues": 1224,
+     "pairs": 1153,
+     "pulse": {
+      "bias": {
+       "daily_mean": -19.2911,
+       "gru": -0.8464269,
+       "last": 20.20545,
+       "personal": -3.11485,
+       "short": 1.365689
+      },
+      "mae": {
+       "daily_mean": 22.01866,
+       "gru": 15.6157,
+       "last": 25.8481,
+       "personal": 15.34941,
+       "short": 16.28288
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.7769727,
+        "interval_score": 105.5824,
+        "width": 43.60814,
+        "wis": 8.724648
+       },
+       "personal": {
+        "coverage": 0.9200233,
+        "interval_score": 86.89473,
+        "width": 68.19983,
+        "wis": 8.012962
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.2662885,
+        "improved": 32,
+        "interval": [
+         -0.7220082,
+         0.2045985
+        ]
+       },
+       "last": {
+        "delta": -10.49869,
+        "improved": 52,
+        "interval": [
+         -12.85235,
+         -8.264942
+        ]
+       },
+       "short": {
+        "delta": -0.9334713,
+        "improved": 36,
+        "interval": [
+         -1.730853,
+         -0.1591075
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 1.095904,
+       "gru": 0.8775206,
+       "last": 1.299208,
+       "personal": 0.8576815,
+       "short": 0.8904284
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.01983906,
+        "improved": 37,
+        "interval": [
+         -0.03889798,
+         1.488158e-05
+        ]
+       },
+       "last": {
+        "delta": -0.4415264,
+        "improved": 53,
+        "interval": [
+         -0.5241506,
+         -0.3641137
+        ]
+       },
+       "short": {
+        "delta": -0.03274682,
+        "improved": 37,
+        "interval": [
+         -0.05866265,
+         -0.007620703
+        ]
+       }
+      }
+     },
+     "units": 55
+    }
+   }
+  },
+  "future": {
+   "all": {
+    "120": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -0.3020776,
+       "gru": -1.14929,
+       "last": -0.03695877,
+       "personal": -0.5024117,
+       "short": -1.257
+      },
+      "mae": {
+       "daily_mean": 13.96834,
+       "gru": 11.95885,
+       "last": 16.26377,
+       "personal": 11.32362,
+       "short": 12.0122
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.899757,
+        "interval_score": 77.8874,
+        "width": 52.96957,
+        "wis": 6.582531
+       },
+       "personal": {
+        "coverage": 0.8978741,
+        "interval_score": 67.20657,
+        "width": 49.73532,
+        "wis": 6.014759
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.6352315,
+        "improved": 51,
+        "interval": [
+         -0.7950114,
+         -0.482578
+        ]
+       },
+       "last": {
+        "delta": -4.940145,
+        "improved": 56,
+        "interval": [
+         -5.396351,
+         -4.502791
+        ]
+       },
+       "short": {
+        "delta": -0.6885824,
+        "improved": 50,
+        "interval": [
+         -0.8511137,
+         -0.5260983
+        ]
+       }
+      }
+     },
+     "issues": 24083,
+     "pairs": 22882,
+     "pulse": {
+      "bias": {
+       "daily_mean": 0.6448258,
+       "gru": -0.377876,
+       "last": -0.04099906,
+       "personal": -1.639351,
+       "short": -1.550782
+      },
+      "mae": {
+       "daily_mean": 15.32686,
+       "gru": 9.254419,
+       "last": 14.00636,
+       "personal": 9.204504,
+       "short": 9.814717
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8979753,
+        "interval_score": 63.58699,
+        "width": 42.24722,
+        "wis": 5.204373
+       },
+       "personal": {
+        "coverage": 0.8989262,
+        "interval_score": 57.46109,
+        "width": 41.5581,
+        "wis": 4.983537
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.04991536,
+        "improved": 30,
+        "interval": [
+         -0.2108392,
+         0.1215822
+        ]
+       },
+       "last": {
+        "delta": -4.801859,
+        "improved": 55,
+        "interval": [
+         -5.201358,
+         -4.391073
+        ]
+       },
+       "short": {
+        "delta": -0.6102135,
+        "improved": 48,
+        "interval": [
+         -0.7971135,
+         -0.4124128
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 0.8601038,
+       "gru": 0.6074519,
+       "last": 0.8734729,
+       "personal": 0.5899073,
+       "short": 0.6274623
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.01754463,
+        "improved": 46,
+        "interval": [
+         -0.02430021,
+         -0.01080756
+        ]
+       },
+       "last": {
+        "delta": -0.2835656,
+        "improved": 56,
+        "interval": [
+         -0.3027882,
+         -0.26445
+        ]
+       },
+       "short": {
+        "delta": -0.03755501,
+        "improved": 52,
+        "interval": [
+         -0.04485296,
+         -0.03009724
+        ]
+       }
+      }
+     },
+     "units": 56
+    },
+    "30": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -0.3557368,
+       "gru": -0.6772633,
+       "last": -0.00921642,
+       "personal": -0.7874978,
+       "short": -0.8446313
+      },
+      "mae": {
+       "daily_mean": 13.75151,
+       "gru": 10.47365,
+       "last": 12.61177,
+       "personal": 10.14794,
+       "short": 10.3056
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8993841,
+        "interval_score": 73.8475,
+        "width": 47.69111,
+        "wis": 5.9528
+       },
+       "personal": {
+        "coverage": 0.8992726,
+        "interval_score": 62.8691,
+        "width": 44.22303,
+        "wis": 5.478282
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.3257133,
+        "improved": 46,
+        "interval": [
+         -0.4258658,
+         -0.227588
+        ]
+       },
+       "last": {
+        "delta": -2.463836,
+        "improved": 56,
+        "interval": [
+         -2.640355,
+         -2.283563
+        ]
+       },
+       "short": {
+        "delta": -0.1576595,
+        "improved": 44,
+        "interval": [
+         -0.2161358,
+         -0.09765951
+        ]
+       }
+      }
+     },
+     "issues": 24083,
+     "pairs": 23439,
+     "pulse": {
+      "bias": {
+       "daily_mean": 0.5943843,
+       "gru": -0.8448105,
+       "last": -0.02558527,
+       "personal": -1.620088,
+       "short": -1.514896
+      },
+      "mae": {
+       "daily_mean": 14.87766,
+       "gru": 7.669098,
+       "last": 8.859022,
+       "personal": 7.453427,
+       "short": 7.58912
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8975937,
+        "interval_score": 55.97556,
+        "width": 35.48359,
+        "wis": 4.422218
+       },
+       "personal": {
+        "coverage": 0.89964,
+        "interval_score": 46.66368,
+        "width": 32.81141,
+        "wis": 4.039932
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.2156718,
+        "improved": 44,
+        "interval": [
+         -0.323329,
+         -0.1006528
+        ]
+       },
+       "last": {
+        "delta": -1.405595,
+        "improved": 54,
+        "interval": [
+         -1.583032,
+         -1.211906
+        ]
+       },
+       "short": {
+        "delta": -0.1356939,
+        "improved": 43,
+        "interval": [
+         -0.2158636,
+         -0.04299833
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 0.8397097,
+       "gru": 0.5174778,
+       "last": 0.610595,
+       "personal": 0.5021459,
+       "short": 0.5106106
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.01533189,
+        "improved": 48,
+        "interval": [
+         -0.01961145,
+         -0.01107792
+        ]
+       },
+       "last": {
+        "delta": -0.1084491,
+        "improved": 56,
+        "interval": [
+         -0.1163512,
+         -0.1002478
+        ]
+       },
+       "short": {
+        "delta": -0.008464619,
+        "improved": 49,
+        "interval": [
+         -0.01156698,
+         -0.00497044
+        ]
+       }
+      }
+     },
+     "units": 56
+    },
+    "60": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -0.3091452,
+       "gru": -1.419548,
+       "last": 0.01681298,
+       "personal": -0.7490371,
+       "short": -1.147256
+      },
+      "mae": {
+       "daily_mean": 13.84155,
+       "gru": 11.16536,
+       "last": 14.46211,
+       "personal": 10.75246,
+       "short": 11.10264
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8979466,
+        "interval_score": 75.83446,
+        "width": 50.07198,
+        "wis": 6.249601
+       },
+       "personal": {
+        "coverage": 0.8978434,
+        "interval_score": 64.46139,
+        "width": 46.86827,
+        "wis": 5.732865
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.412901,
+        "improved": 44,
+        "interval": [
+         -0.5504252,
+         -0.276528
+        ]
+       },
+       "last": {
+        "delta": -3.709656,
+        "improved": 56,
+        "interval": [
+         -4.045218,
+         -3.383426
+        ]
+       },
+       "short": {
+        "delta": -0.3501868,
+        "improved": 49,
+        "interval": [
+         -0.4589194,
+         -0.2388324
+        ]
+       }
+      }
+     },
+     "issues": 24083,
+     "pairs": 23218,
+     "pulse": {
+      "bias": {
+       "daily_mean": 0.6101421,
+       "gru": -0.701878,
+       "last": -0.09435693,
+       "personal": -1.948567,
+       "short": -1.775097
+      },
+      "mae": {
+       "daily_mean": 15.06124,
+       "gru": 8.471232,
+       "last": 11.12932,
+       "personal": 8.339627,
+       "short": 8.68283
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8981897,
+        "interval_score": 60.67536,
+        "width": 39.39933,
+        "wis": 4.846256
+       },
+       "personal": {
+        "coverage": 0.9016441,
+        "interval_score": 51.83223,
+        "width": 36.95916,
+        "wis": 4.507617
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.1316048,
+        "improved": 36,
+        "interval": [
+         -0.2623713,
+         0.001393331
+        ]
+       },
+       "last": {
+        "delta": -2.789696,
+        "improved": 54,
+        "interval": [
+         -3.084686,
+         -2.48263
+        ]
+       },
+       "short": {
+        "delta": -0.3432027,
+        "improved": 48,
+        "interval": [
+         -0.4719169,
+         -0.1994398
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 0.8480801,
+       "gru": 0.5615083,
+       "last": 0.7325302,
+       "personal": 0.546799,
+       "short": 0.5669937
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.01470935,
+        "improved": 42,
+        "interval": [
+         -0.02044549,
+         -0.00913633
+        ]
+       },
+       "last": {
+        "delta": -0.1857313,
+        "improved": 56,
+        "interval": [
+         -0.19969,
+         -0.1724528
+        ]
+       },
+       "short": {
+        "delta": -0.02019476,
+        "improved": 50,
+        "interval": [
+         -0.02547748,
+         -0.01464922
+        ]
+       }
+      }
+     },
+     "units": 56
+    }
+   },
+   "first_day": {
+    "120": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -1.176531,
+       "gru": 0.0117543,
+       "last": -0.6472721,
+       "personal": -0.3454207,
+       "short": 0.282354
+      },
+      "mae": {
+       "daily_mean": 16.97077,
+       "gru": 14.04906,
+       "last": 18.22112,
+       "personal": 14.00667,
+       "short": 14.18327
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8594543,
+        "interval_score": 89.12261,
+        "width": 52.96957,
+        "wis": 7.653772
+       },
+       "personal": {
+        "coverage": 0.8397598,
+        "interval_score": 84.18634,
+        "width": 54.49434,
+        "wis": 7.475101
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.04238671,
+        "improved": 32,
+        "interval": [
+         -0.4476764,
+         0.3954125
+        ]
+       },
+       "last": {
+        "delta": -4.214449,
+        "improved": 54,
+        "interval": [
+         -5.074706,
+         -3.328745
+        ]
+       },
+       "short": {
+        "delta": -0.1766045,
+        "improved": 35,
+        "interval": [
+         -0.6155236,
+         0.3473419
+        ]
+       }
+      }
+     },
+     "issues": 2424,
+     "pairs": 2358,
+     "pulse": {
+      "bias": {
+       "daily_mean": 3.442962,
+       "gru": -0.6631891,
+       "last": 0.0834564,
+       "personal": -0.8942004,
+       "short": -1.691693
+      },
+      "mae": {
+       "daily_mean": 18.0464,
+       "gru": 9.804443,
+       "last": 15.13885,
+       "personal": 9.797658,
+       "short": 10.41882
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8818306,
+        "interval_score": 70.15214,
+        "width": 42.24722,
+        "wis": 5.606552
+       },
+       "personal": {
+        "coverage": 0.8573041,
+        "interval_score": 63.42178,
+        "width": 41.27282,
+        "wis": 5.379945
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.006784879,
+        "improved": 28,
+        "interval": [
+         -0.5482007,
+         0.4988126
+        ]
+       },
+       "last": {
+        "delta": -5.341196,
+        "improved": 54,
+        "interval": [
+         -6.220964,
+         -4.476835
+        ]
+       },
+       "short": {
+        "delta": -0.6211656,
+        "improved": 40,
+        "interval": [
+         -0.969188,
+         -0.2749085
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 1.025816,
+       "gru": 0.6780412,
+       "last": 0.9601564,
+       "personal": 0.6767553,
+       "short": 0.701876
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.00128583,
+        "improved": 33,
+        "interval": [
+         -0.01964499,
+         0.01773578
+        ]
+       },
+       "last": {
+        "delta": -0.2834011,
+        "improved": 55,
+        "interval": [
+         -0.3211244,
+         -0.2458957
+        ]
+       },
+       "short": {
+        "delta": -0.02512063,
+        "improved": 41,
+        "interval": [
+         -0.04219061,
+         -0.006550334
+        ]
+       }
+      }
+     },
+     "units": 56
+    },
+    "30": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -0.8446554,
+       "gru": 0.04624446,
+       "last": -0.1302471,
+       "personal": -0.351169,
+       "short": 0.4604233
+      },
+      "mae": {
+       "daily_mean": 15.81989,
+       "gru": 11.97554,
+       "last": 14.38797,
+       "personal": 12.02177,
+       "short": 11.96827
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8755678,
+        "interval_score": 79.60626,
+        "width": 47.69111,
+        "wis": 6.645389
+       },
+       "personal": {
+        "coverage": 0.872961,
+        "interval_score": 72.99563,
+        "width": 49.66274,
+        "wis": 6.440446
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": 0.04623348,
+        "improved": 28,
+        "interval": [
+         -0.1905152,
+         0.341944
+        ]
+       },
+       "last": {
+        "delta": -2.366195,
+        "improved": 52,
+        "interval": [
+         -2.815773,
+         -1.884999
+        ]
+       },
+       "short": {
+        "delta": 0.05350644,
+        "improved": 33,
+        "interval": [
+         -0.1689011,
+         0.3444765
+        ]
+       }
+      }
+     },
+     "issues": 2424,
+     "pairs": 2373,
+     "pulse": {
+      "bias": {
+       "daily_mean": 3.647438,
+       "gru": -1.212703,
+       "last": -0.12892,
+       "personal": -1.313382,
+       "short": -1.691871
+      },
+      "mae": {
+       "daily_mean": 16.66719,
+       "gru": 8.242004,
+       "last": 9.723667,
+       "personal": 8.094276,
+       "short": 8.208667
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8844702,
+        "interval_score": 61.50149,
+        "width": 35.48359,
+        "wis": 4.797385
+       },
+       "personal": {
+        "coverage": 0.8791449,
+        "interval_score": 50.79815,
+        "width": 33.46103,
+        "wis": 4.391364
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.1477279,
+        "improved": 29,
+        "interval": [
+         -0.4630652,
+         0.1585495
+        ]
+       },
+       "last": {
+        "delta": -1.629391,
+        "improved": 50,
+        "interval": [
+         -2.164736,
+         -1.139733
+        ]
+       },
+       "short": {
+        "delta": -0.1143904,
+        "improved": 37,
+        "interval": [
+         -0.2439915,
+         0.01433317
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 0.9510702,
+       "gru": 0.574122,
+       "last": 0.6838215,
+       "personal": 0.5703536,
+       "short": 0.5728289
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.003768428,
+        "improved": 33,
+        "interval": [
+         -0.01533023,
+         0.007695665
+        ]
+       },
+       "last": {
+        "delta": -0.1134679,
+        "improved": 54,
+        "interval": [
+         -0.1350378,
+         -0.09153674
+        ]
+       },
+       "short": {
+        "delta": -0.002475351,
+        "improved": 37,
+        "interval": [
+         -0.01015408,
+         0.006800458
+        ]
+       }
+      }
+     },
+     "units": 56
+    },
+    "60": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -0.8094575,
+       "gru": -0.3047159,
+       "last": -0.08679565,
+       "personal": -0.1231949,
+       "short": 0.6088816
+      },
+      "mae": {
+       "daily_mean": 16.31333,
+       "gru": 12.88029,
+       "last": 16.17109,
+       "personal": 12.94128,
+       "short": 12.88547
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8658895,
+        "interval_score": 84.65582,
+        "width": 50.07198,
+        "wis": 7.11529
+       },
+       "personal": {
+        "coverage": 0.8621541,
+        "interval_score": 78.04238,
+        "width": 52.17192,
+        "wis": 6.915172
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": 0.06099037,
+        "improved": 28,
+        "interval": [
+         -0.2836837,
+         0.4986207
+        ]
+       },
+       "last": {
+        "delta": -3.229814,
+        "improved": 53,
+        "interval": [
+         -3.876173,
+         -2.579942
+        ]
+       },
+       "short": {
+        "delta": 0.05580653,
+        "improved": 33,
+        "interval": [
+         -0.3045632,
+         0.5231723
+        ]
+       }
+      }
+     },
+     "issues": 2424,
+     "pairs": 2367,
+     "pulse": {
+      "bias": {
+       "daily_mean": 3.560423,
+       "gru": -1.124176,
+       "last": -0.2613225,
+       "personal": -1.506022,
+       "short": -2.065917
+      },
+      "mae": {
+       "daily_mean": 17.28825,
+       "gru": 9.224275,
+       "last": 12.41835,
+       "personal": 9.199935,
+       "short": 9.520222
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8842186,
+        "interval_score": 66.73003,
+        "width": 39.39933,
+        "wis": 5.299093
+       },
+       "personal": {
+        "coverage": 0.8695356,
+        "interval_score": 56.66927,
+        "width": 37.3538,
+        "wis": 4.955621
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.02434025,
+        "improved": 28,
+        "interval": [
+         -0.4004202,
+         0.3297824
+        ]
+       },
+       "last": {
+        "delta": -3.218419,
+        "improved": 54,
+        "interval": [
+         -3.963582,
+         -2.544496
+        ]
+       },
+       "short": {
+        "delta": -0.3202867,
+        "improved": 40,
+        "interval": [
+         -0.556713,
+         -0.09105041
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 0.9841082,
+       "gru": 0.629483,
+       "last": 0.8182224,
+       "personal": 0.6301965,
+       "short": 0.6394775
+      },
+      "vs": {
+       "gru": {
+        "delta": 0.0007134176,
+        "improved": 30,
+        "interval": [
+         -0.01378722,
+         0.01682898
+        ]
+       },
+       "last": {
+        "delta": -0.188026,
+        "improved": 55,
+        "interval": [
+         -0.217475,
+         -0.1587999
+        ]
+       },
+       "short": {
+        "delta": -0.009281062,
+        "improved": 34,
+        "interval": [
+         -0.02221493,
+         0.005753191
+        ]
+       }
+      }
+     },
+     "units": 56
+    }
+   },
+   "later": {
+    "120": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -0.2632054,
+       "gru": -1.249726,
+       "last": 0.0005755996,
+       "personal": -0.5341495,
+       "short": -1.418473
+      },
+      "mae": {
+       "daily_mean": 13.64138,
+       "gru": 11.75849,
+       "last": 16.08325,
+       "personal": 11.06202,
+       "short": 11.80623
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.9040372,
+        "interval_score": 76.69254,
+        "width": 52.96957,
+        "wis": 6.475914
+       },
+       "personal": {
+        "coverage": 0.903079,
+        "interval_score": 65.49856,
+        "width": 49.25571,
+        "wis": 5.870627
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.696465,
+        "improved": 47,
+        "interval": [
+         -0.873361,
+         -0.5306995
+        ]
+       },
+       "last": {
+        "delta": -5.021223,
+        "improved": 56,
+        "interval": [
+         -5.494803,
+         -4.57442
+        ]
+       },
+       "short": {
+        "delta": -0.7442064,
+        "improved": 50,
+        "interval": [
+         -0.9081805,
+         -0.5815575
+        ]
+       }
+      }
+     },
+     "issues": 21659,
+     "pairs": 20524,
+     "pulse": {
+      "bias": {
+       "daily_mean": 0.3193651,
+       "gru": -0.320328,
+       "last": -0.0414766,
+       "personal": -1.686693,
+       "short": -1.503547
+      },
+      "mae": {
+       "daily_mean": 14.9981,
+       "gru": 9.189778,
+       "last": 13.85024,
+       "personal": 9.129327,
+       "short": 9.712004
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.9005495,
+        "interval_score": 62.67823,
+        "width": 42.24722,
+        "wis": 5.152534
+       },
+       "personal": {
+        "coverage": 0.9044831,
+        "interval_score": 56.89724,
+        "width": 41.69589,
+        "wis": 4.939684
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.06045139,
+        "improved": 28,
+        "interval": [
+         -0.236732,
+         0.1316664
+        ]
+       },
+       "last": {
+        "delta": -4.720913,
+        "improved": 56,
+        "interval": [
+         -5.121767,
+         -4.306896
+        ]
+       },
+       "short": {
+        "delta": -0.5826779,
+        "improved": 47,
+        "interval": [
+         -0.7941972,
+         -0.3504462
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 0.8409714,
+       "gru": 0.6002882,
+       "last": 0.8637558,
+       "personal": 0.5808615,
+       "short": 0.6188892
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.01942667,
+        "improved": 45,
+        "interval": [
+         -0.02679498,
+         -0.01221616
+        ]
+       },
+       "last": {
+        "delta": -0.2828943,
+        "improved": 56,
+        "interval": [
+         -0.3023202,
+         -0.2636628
+        ]
+       },
+       "short": {
+        "delta": -0.03802776,
+        "improved": 53,
+        "interval": [
+         -0.04601237,
+         -0.02968746
+        ]
+       }
+      }
+     },
+     "units": 56
+    },
+    "30": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -0.3446114,
+       "gru": -0.7494402,
+       "last": -0.006372966,
+       "personal": -0.8394489,
+       "short": -0.9727066
+      },
+      "mae": {
+       "daily_mean": 13.54045,
+       "gru": 10.33569,
+       "last": 12.4243,
+       "personal": 9.970652,
+       "short": 10.15011
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.9021196,
+        "interval_score": 73.22085,
+        "width": 47.69111,
+        "wis": 5.885927
+       },
+       "personal": {
+        "coverage": 0.9021839,
+        "interval_score": 61.7503,
+        "width": 43.6775,
+        "wis": 5.381894
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.3650425,
+        "improved": 46,
+        "interval": [
+         -0.4627498,
+         -0.2702707
+        ]
+       },
+       "last": {
+        "delta": -2.453648,
+        "improved": 56,
+        "interval": [
+         -2.650556,
+         -2.256835
+        ]
+       },
+       "short": {
+        "delta": -0.1794623,
+        "improved": 43,
+        "interval": [
+         -0.2398519,
+         -0.1213079
+        ]
+       }
+      }
+     },
+     "issues": 21659,
+     "pairs": 21066,
+     "pulse": {
+      "bias": {
+       "daily_mean": 0.2756277,
+       "gru": -0.7966403,
+       "last": -0.003913088,
+       "personal": -1.650251,
+       "short": -1.503962
+      },
+      "mae": {
+       "daily_mean": 14.6562,
+       "gru": 7.60054,
+       "last": 8.769143,
+       "personal": 7.364248,
+       "short": 7.499589
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.899237,
+        "interval_score": 55.22624,
+        "width": 35.48359,
+        "wis": 4.374388
+       },
+       "personal": {
+        "coverage": 0.9020621,
+        "interval_score": 46.18674,
+        "width": 32.75708,
+        "wis": 3.994308
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.2362916,
+        "improved": 43,
+        "interval": [
+         -0.3352375,
+         -0.134582
+        ]
+       },
+       "last": {
+        "delta": -1.404895,
+        "improved": 54,
+        "interval": [
+         -1.583459,
+         -1.214397
+        ]
+       },
+       "short": {
+        "delta": -0.1353403,
+        "improved": 42,
+        "interval": [
+         -0.2233268,
+         -0.03477795
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 0.8270514,
+       "gru": 0.5117437,
+       "last": 0.6029123,
+       "personal": 0.4947413,
+       "short": 0.5037392
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.01700245,
+        "improved": 48,
+        "interval": [
+         -0.02145798,
+         -0.01270068
+        ]
+       },
+       "last": {
+        "delta": -0.108171,
+        "improved": 56,
+        "interval": [
+         -0.1162754,
+         -0.09976369
+        ]
+       },
+       "short": {
+        "delta": -0.008997901,
+        "improved": 48,
+        "interval": [
+         -0.01229167,
+         -0.005394493
+        ]
+       }
+      }
+     },
+     "units": 56
+    },
+    "60": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -0.3009832,
+       "gru": -1.51347,
+       "last": 0.02648402,
+       "personal": -0.8163162,
+       "short": -1.315813
+      },
+      "mae": {
+       "daily_mean": 13.5741,
+       "gru": 10.99454,
+       "last": 14.29333,
+       "personal": 10.52848,
+       "short": 10.92872
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.9012265,
+        "interval_score": 74.86334,
+        "width": 50.07198,
+        "wis": 6.160291
+       },
+       "personal": {
+        "coverage": 0.9022581,
+        "interval_score": 62.8868,
+        "width": 46.34394,
+        "wis": 5.605721
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.4660553,
+        "improved": 45,
+        "interval": [
+         -0.6108912,
+         -0.3312923
+        ]
+       },
+       "last": {
+        "delta": -3.764845,
+        "improved": 56,
+        "interval": [
+         -4.118077,
+         -3.42345
+        ]
+       },
+       "short": {
+        "delta": -0.400236,
+        "improved": 48,
+        "interval": [
+         -0.5073161,
+         -0.2942359
+        ]
+       }
+      }
+     },
+     "issues": 21659,
+     "pairs": 20851,
+     "pulse": {
+      "bias": {
+       "daily_mean": 0.309641,
+       "gru": -0.6446697,
+       "last": -0.06493991,
+       "personal": -1.984513,
+       "short": -1.735799
+      },
+      "mae": {
+       "daily_mean": 14.78907,
+       "gru": 8.396388,
+       "last": 11.00332,
+       "personal": 8.250617,
+       "short": 8.587906
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.9005075,
+        "interval_score": 59.90568,
+        "width": 39.39933,
+        "wis": 4.795652
+       },
+       "personal": {
+        "coverage": 0.9056821,
+        "interval_score": 51.38389,
+        "width": 36.94758,
+        "wis": 4.463002
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.145771,
+        "improved": 36,
+        "interval": [
+         -0.2856678,
+         0.0003753639
+        ]
+       },
+       "last": {
+        "delta": -2.752705,
+        "improved": 55,
+        "interval": [
+         -3.05688,
+         -2.435725
+        ]
+       },
+       "short": {
+        "delta": -0.3372894,
+        "improved": 48,
+        "interval": [
+         -0.4789275,
+         -0.1821512
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 0.8323215,
+       "gru": 0.5547431,
+       "last": 0.7241106,
+       "personal": 0.5382327,
+       "short": 0.5594815
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.01651042,
+        "improved": 44,
+        "interval": [
+         -0.02254924,
+         -0.01080186
+        ]
+       },
+       "last": {
+        "delta": -0.185878,
+        "improved": 56,
+        "interval": [
+         -0.1999044,
+         -0.1723996
+        ]
+       },
+       "short": {
+        "delta": -0.02124888,
+        "improved": 50,
+        "interval": [
+         -0.02679076,
+         -0.01559253
+        ]
+       }
+      }
+     },
+     "units": 56
+    }
+   },
+   "subgroups60": {
+    "next_meal": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -10.58847,
+       "gru": -2.35686,
+       "last": -9.546215,
+       "personal": -1.477433,
+       "short": -4.136488
+      },
+      "mae": {
+       "daily_mean": 17.82506,
+       "gru": 15.92735,
+       "last": 21.05024,
+       "personal": 15.35884,
+       "short": 16.02173
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8009108,
+        "interval_score": 105.0695,
+        "width": 50.07198,
+        "wis": 8.811432
+       },
+       "personal": {
+        "coverage": 0.9052721,
+        "interval_score": 85.17524,
+        "width": 66.42294,
+        "wis": 7.958787
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.5685115,
+        "improved": 40,
+        "interval": [
+         -0.8656559,
+         -0.277735
+        ]
+       },
+       "last": {
+        "delta": -5.691402,
+        "improved": 56,
+        "interval": [
+         -6.541945,
+         -4.895554
+        ]
+       },
+       "short": {
+        "delta": -0.6628925,
+        "improved": 41,
+        "interval": [
+         -0.9626539,
+         -0.3692763
+        ]
+       }
+      }
+     },
+     "issues": 5118,
+     "pairs": 4901,
+     "pulse": {
+      "bias": {
+       "daily_mean": -7.698141,
+       "gru": 0.2071728,
+       "last": -0.3210367,
+       "personal": -1.8498,
+       "short": -1.683573
+      },
+      "mae": {
+       "daily_mean": 13.06609,
+       "gru": 10.52514,
+       "last": 13.97336,
+       "personal": 10.29379,
+       "short": 10.82573
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8681947,
+        "interval_score": 64.7466,
+        "width": 39.39933,
+        "wis": 5.6666
+       },
+       "personal": {
+        "coverage": 0.9050253,
+        "interval_score": 60.07636,
+        "width": 44.98584,
+        "wis": 5.433807
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.2313535,
+        "improved": 30,
+        "interval": [
+         -0.5378851,
+         0.0580477
+        ]
+       },
+       "last": {
+        "delta": -3.67957,
+        "improved": 55,
+        "interval": [
+         -4.284436,
+         -3.021947
+        ]
+       },
+       "short": {
+        "delta": -0.5319425,
+        "improved": 43,
+        "interval": [
+         -0.8323472,
+         -0.1820078
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 0.8811626,
+       "gru": 0.7490217,
+       "last": 0.9920345,
+       "personal": 0.7270971,
+       "short": 0.7614008
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.02192457,
+        "improved": 42,
+        "interval": [
+         -0.03459252,
+         -0.0106805
+        ]
+       },
+       "last": {
+        "delta": -0.2649374,
+        "improved": 56,
+        "interval": [
+         -0.2947529,
+         -0.237191
+        ]
+       },
+       "short": {
+        "delta": -0.03430373,
+        "improved": 48,
+        "interval": [
+         -0.04793595,
+         -0.02052736
+        ]
+       }
+      }
+     },
+     "units": 56
+    },
+    "next_motion": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -0.4348269,
+       "gru": -1.019087,
+       "last": -0.1814979,
+       "personal": -0.3466654,
+       "short": -0.9392254
+      },
+      "mae": {
+       "daily_mean": 13.56667,
+       "gru": 13.29717,
+       "last": 17.12675,
+       "personal": 12.68406,
+       "short": 12.86784
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8637877,
+        "interval_score": 78.66541,
+        "width": 50.04084,
+        "wis": 7.054572
+       },
+       "personal": {
+        "coverage": 0.8956971,
+        "interval_score": 72.08171,
+        "width": 56.21407,
+        "wis": 6.630743
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.6131165,
+        "improved": 32,
+        "interval": [
+         -1.121676,
+         -0.1153666
+        ]
+       },
+       "last": {
+        "delta": -4.442695,
+        "improved": 51,
+        "interval": [
+         -5.308075,
+         -3.639473
+        ]
+       },
+       "short": {
+        "delta": -0.1837873,
+        "improved": 28,
+        "interval": [
+         -0.5719424,
+         0.2106559
+        ]
+       }
+      }
+     },
+     "issues": 1667,
+     "pairs": 1590,
+     "pulse": {
+      "bias": {
+       "daily_mean": -33.83411,
+       "gru": -0.3554991,
+       "last": -6.647114,
+       "personal": -4.416732,
+       "short": -6.660591
+      },
+      "mae": {
+       "daily_mean": 35.27982,
+       "gru": 15.55455,
+       "last": 30.52715,
+       "personal": 17.7307,
+       "short": 19.00608
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.683827,
+        "interval_score": 104.8539,
+        "width": 39.41558,
+        "wis": 8.679979
+       },
+       "personal": {
+        "coverage": 0.9085769,
+        "interval_score": 93.92397,
+        "width": 77.32657,
+        "wis": 9.041032
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": 2.176152,
+        "improved": 17,
+        "interval": [
+         1.134136,
+         3.249653
+        ]
+       },
+       "last": {
+        "delta": -12.79645,
+        "improved": 53,
+        "interval": [
+         -14.98748,
+         -10.56125
+        ]
+       },
+       "short": {
+        "delta": -1.275379,
+        "improved": 39,
+        "interval": [
+         -2.419788,
+         -0.04863427
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 1.515161,
+       "gru": 0.8509143,
+       "last": 1.44574,
+       "personal": 0.9081248,
+       "short": 0.9552321
+      },
+      "vs": {
+       "gru": {
+        "delta": 0.05721047,
+        "improved": 15,
+        "interval": [
+         0.02490717,
+         0.09100208
+        ]
+       },
+       "last": {
+        "delta": -0.5376157,
+        "improved": 53,
+        "interval": [
+         -0.6165005,
+         -0.4572957
+        ]
+       },
+       "short": {
+        "delta": -0.04710733,
+        "improved": 37,
+        "interval": [
+         -0.08755587,
+         -0.003924324
+        ]
+       }
+      }
+     },
+     "units": 55
+    },
+    "recent_meal": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -7.388195,
+       "gru": -5.049438,
+       "last": 2.383025,
+       "personal": -3.475761,
+       "short": -4.15283
+      },
+      "mae": {
+       "daily_mean": 15.35933,
+       "gru": 14.64643,
+       "last": 19.79074,
+       "personal": 14.10834,
+       "short": 14.58502
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8303807,
+        "interval_score": 96.79753,
+        "width": 50.07198,
+        "wis": 8.108727
+       },
+       "personal": {
+        "coverage": 0.8641056,
+        "interval_score": 83.38069,
+        "width": 53.32119,
+        "wis": 7.482137
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.5380846,
+        "improved": 41,
+        "interval": [
+         -0.7929613,
+         -0.2703947
+        ]
+       },
+       "last": {
+        "delta": -5.682396,
+        "improved": 56,
+        "interval": [
+         -6.412357,
+         -4.981651
+        ]
+       },
+       "short": {
+        "delta": -0.4766788,
+        "improved": 39,
+        "interval": [
+         -0.6610839,
+         -0.2867139
+        ]
+       }
+      }
+     },
+     "issues": 2785,
+     "pairs": 2676,
+     "pulse": {
+      "bias": {
+       "daily_mean": -7.763302,
+       "gru": -0.5128083,
+       "last": -0.2846887,
+       "personal": -2.962442,
+       "short": -2.408549
+      },
+      "mae": {
+       "daily_mean": 13.95093,
+       "gru": 9.937418,
+       "last": 13.08321,
+       "personal": 10.015,
+       "short": 10.25052
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8824415,
+        "interval_score": 64.76341,
+        "width": 39.39933,
+        "wis": 5.471253
+       },
+       "personal": {
+        "coverage": 0.9160645,
+        "interval_score": 61.71442,
+        "width": 46.62968,
+        "wis": 5.395481
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": 0.07758167,
+        "improved": 24,
+        "interval": [
+         -0.1948993,
+         0.3628545
+        ]
+       },
+       "last": {
+        "delta": -3.068214,
+        "improved": 50,
+        "interval": [
+         -3.829536,
+         -2.281683
+        ]
+       },
+       "short": {
+        "delta": -0.2355252,
+        "improved": 37,
+        "interval": [
+         -0.5265738,
+         0.1024763
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 0.8490144,
+       "gru": 0.6974079,
+       "last": 0.9308756,
+       "personal": 0.6865419,
+       "short": 0.7063097
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.01086606,
+        "improved": 36,
+        "interval": [
+         -0.02278522,
+         0.00174104
+        ]
+       },
+       "last": {
+        "delta": -0.2443337,
+        "improved": 56,
+        "interval": [
+         -0.2724794,
+         -0.2180895
+        ]
+       },
+       "short": {
+        "delta": -0.01976781,
+        "improved": 42,
+        "interval": [
+         -0.03138568,
+         -0.007224632
+        ]
+       }
+      }
+     },
+     "units": 56
+    },
+    "recent_motion": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -3.491772,
+       "gru": -0.7334736,
+       "last": -4.139442,
+       "personal": -0.8225285,
+       "short": -2.281592
+      },
+      "mae": {
+       "daily_mean": 14.47795,
+       "gru": 13.5775,
+       "last": 17.50419,
+       "personal": 12.91555,
+       "short": 12.96384
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8567071,
+        "interval_score": 81.93757,
+        "width": 50.04084,
+        "wis": 7.257084
+       },
+       "personal": {
+        "coverage": 0.8968091,
+        "interval_score": 74.60636,
+        "width": 59.05448,
+        "wis": 6.792063
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.6619432,
+        "improved": 32,
+        "interval": [
+         -1.265865,
+         -0.09488705
+        ]
+       },
+       "last": {
+        "delta": -4.588635,
+        "improved": 51,
+        "interval": [
+         -5.858561,
+         -3.346649
+        ]
+       },
+       "short": {
+        "delta": -0.04828982,
+        "improved": 28,
+        "interval": [
+         -0.5429895,
+         0.4786711
+        ]
+       }
+      }
+     },
+     "issues": 1224,
+     "pairs": 1153,
+     "pulse": {
+      "bias": {
+       "daily_mean": -19.2911,
+       "gru": 4.818192,
+       "last": 20.20545,
+       "personal": 1.318279,
+       "short": 6.088886
+      },
+      "mae": {
+       "daily_mean": 22.01866,
+       "gru": 13.91327,
+       "last": 25.8481,
+       "personal": 13.70009,
+       "short": 14.75179
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.7384097,
+        "interval_score": 84.70135,
+        "width": 39.41558,
+        "wis": 7.461135
+       },
+       "personal": {
+        "coverage": 0.9377432,
+        "interval_score": 77.51083,
+        "width": 67.55419,
+        "wis": 7.150391
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.2131799,
+        "improved": 32,
+        "interval": [
+         -0.9581202,
+         0.5933537
+        ]
+       },
+       "last": {
+        "delta": -12.14801,
+        "improved": 50,
+        "interval": [
+         -14.77567,
+         -9.546301
+        ]
+       },
+       "short": {
+        "delta": -1.051702,
+        "improved": 34,
+        "interval": [
+         -2.121261,
+         0.0544903
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 1.095904,
+       "gru": 0.803213,
+       "last": 1.299208,
+       "personal": 0.7795584,
+       "short": 0.8158224
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.02365458,
+        "improved": 33,
+        "interval": [
+         -0.05038759,
+         0.00351898
+        ]
+       },
+       "last": {
+        "delta": -0.5196495,
+        "improved": 53,
+        "interval": [
+         -0.6116568,
+         -0.4310631
+        ]
+       },
+       "short": {
+        "delta": -0.03626399,
+        "improved": 32,
+        "interval": [
+         -0.07240425,
+         0.0006483671
+        ]
+       }
+      }
+     },
+     "units": 55
+    }
+   }
+  },
+  "past": {
+   "all": {
+    "120": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -0.3020776,
+       "gru": -1.594867,
+       "last": -0.03695877,
+       "personal": -1.908462,
+       "short": -2.251648
+      },
+      "mae": {
+       "daily_mean": 13.96834,
+       "gru": 12.52009,
+       "last": 16.26377,
+       "personal": 11.98847,
+       "short": 12.64915
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8996661,
+        "interval_score": 83.86489,
+        "width": 55.53388,
+        "wis": 6.968861
+       },
+       "personal": {
+        "coverage": 0.8981072,
+        "interval_score": 73.73826,
+        "width": 52.84712,
+        "wis": 6.4541
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.5316211,
+        "improved": 51,
+        "interval": [
+         -0.6656709,
+         -0.4106599
+        ]
+       },
+       "last": {
+        "delta": -4.275293,
+        "improved": 56,
+        "interval": [
+         -4.605088,
+         -3.955286
+        ]
+       },
+       "short": {
+        "delta": -0.6606736,
+        "improved": 55,
+        "interval": [
+         -0.7865585,
+         -0.5388878
+        ]
+       }
+      }
+     },
+     "issues": 24083,
+     "pairs": 22882,
+     "pulse": {
+      "bias": {
+       "daily_mean": 0.6448258,
+       "gru": -2.08295,
+       "last": -0.04099906,
+       "personal": -3.436709,
+       "short": -2.476776
+      },
+      "mae": {
+       "daily_mean": 15.32686,
+       "gru": 10.82815,
+       "last": 14.00636,
+       "personal": 10.75974,
+       "short": 11.04301
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.9005053,
+        "interval_score": 81.19703,
+        "width": 47.91127,
+        "wis": 6.315951
+       },
+       "personal": {
+        "coverage": 0.8983279,
+        "interval_score": 72.39311,
+        "width": 47.20059,
+        "wis": 5.999683
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.06841269,
+        "improved": 34,
+        "interval": [
+         -0.2021303,
+         0.06976958
+        ]
+       },
+       "last": {
+        "delta": -3.246624,
+        "improved": 54,
+        "interval": [
+         -3.588632,
+         -2.853257
+        ]
+       },
+       "short": {
+        "delta": -0.2832693,
+        "improved": 42,
+        "interval": [
+         -0.4185359,
+         -0.1378863
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 0.8601038,
+       "gru": 0.6739407,
+       "last": 0.8734729,
+       "personal": 0.6583698,
+       "short": 0.6843289
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.01557095,
+        "improved": 43,
+        "interval": [
+         -0.02119339,
+         -0.01009668
+        ]
+       },
+       "last": {
+        "delta": -0.2151031,
+        "improved": 55,
+        "interval": [
+         -0.2307881,
+         -0.1984731
+        ]
+       },
+       "short": {
+        "delta": -0.02595915,
+        "improved": 53,
+        "interval": [
+         -0.0315251,
+         -0.02028555
+        ]
+       }
+      }
+     },
+     "units": 56
+    },
+    "30": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -0.3557368,
+       "gru": -0.6908461,
+       "last": -0.00921642,
+       "personal": -0.9648869,
+       "short": -1.072941
+      },
+      "mae": {
+       "daily_mean": 13.75151,
+       "gru": 10.36749,
+       "last": 12.61177,
+       "personal": 10.08536,
+       "short": 10.31673
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8986964,
+        "interval_score": 72.82583,
+        "width": 47.70502,
+        "wis": 5.883358
+       },
+       "personal": {
+        "coverage": 0.9005804,
+        "interval_score": 62.26269,
+        "width": 44.65647,
+        "wis": 5.437209
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.2821337,
+        "improved": 50,
+        "interval": [
+         -0.3610143,
+         -0.2048935
+        ]
+       },
+       "last": {
+        "delta": -2.526414,
+        "improved": 56,
+        "interval": [
+         -2.699032,
+         -2.354726
+        ]
+       },
+       "short": {
+        "delta": -0.2313668,
+        "improved": 48,
+        "interval": [
+         -0.2964394,
+         -0.1682845
+        ]
+       }
+      }
+     },
+     "issues": 24083,
+     "pairs": 23439,
+     "pulse": {
+      "bias": {
+       "daily_mean": 0.5943843,
+       "gru": -1.018181,
+       "last": -0.02558527,
+       "personal": -2.484789,
+       "short": -2.185816
+      },
+      "mae": {
+       "daily_mean": 14.87766,
+       "gru": 8.208189,
+       "last": 8.859022,
+       "personal": 8.02978,
+       "short": 8.006993
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8991589,
+        "interval_score": 64.22745,
+        "width": 37.37842,
+        "wis": 4.876978
+       },
+       "personal": {
+        "coverage": 0.8985321,
+        "interval_score": 53.82686,
+        "width": 34.75781,
+        "wis": 4.470822
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.1784086,
+        "improved": 41,
+        "interval": [
+         -0.2565505,
+         -0.1080159
+        ]
+       },
+       "last": {
+        "delta": -0.8292413,
+        "improved": 53,
+        "interval": [
+         -0.9411971,
+         -0.708439
+        ]
+       },
+       "short": {
+        "delta": 0.02278771,
+        "improved": 25,
+        "interval": [
+         -0.0156688,
+         0.06213338
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 0.8397097,
+       "gru": 0.5327936,
+       "last": 0.610595,
+       "personal": 0.5197933,
+       "short": 0.5248179
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.01300029,
+        "improved": 50,
+        "interval": [
+         -0.01641756,
+         -0.009879137
+        ]
+       },
+       "last": {
+        "delta": -0.09080172,
+        "improved": 56,
+        "interval": [
+         -0.09644307,
+         -0.08512504
+        ]
+       },
+       "short": {
+        "delta": -0.00502458,
+        "improved": 45,
+        "interval": [
+         -0.006961354,
+         -0.003177089
+        ]
+       }
+      }
+     },
+     "units": 56
+    },
+    "60": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -0.3091452,
+       "gru": -1.248134,
+       "last": 0.01681298,
+       "personal": -1.591676,
+       "short": -1.833967
+      },
+      "mae": {
+       "daily_mean": 13.84155,
+       "gru": 11.53003,
+       "last": 14.46211,
+       "personal": 11.17398,
+       "short": 11.50231
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.9002946,
+        "interval_score": 79.95616,
+        "width": 52.07666,
+        "wis": 6.508548
+       },
+       "personal": {
+        "coverage": 0.8982215,
+        "interval_score": 70.35934,
+        "width": 49.59896,
+        "wis": 6.069971
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.3560473,
+        "improved": 45,
+        "interval": [
+         -0.4712744,
+         -0.2519694
+        ]
+       },
+       "last": {
+        "delta": -3.288132,
+        "improved": 56,
+        "interval": [
+         -3.543394,
+         -3.039506
+        ]
+       },
+       "short": {
+        "delta": -0.328335,
+        "improved": 48,
+        "interval": [
+         -0.4167457,
+         -0.2442043
+        ]
+       }
+      }
+     },
+     "issues": 24083,
+     "pairs": 23218,
+     "pulse": {
+      "bias": {
+       "daily_mean": 0.6101421,
+       "gru": -1.689697,
+       "last": -0.09435693,
+       "personal": -3.426353,
+       "short": -2.709999
+      },
+      "mae": {
+       "daily_mean": 15.06124,
+       "gru": 9.639908,
+       "last": 11.12932,
+       "personal": 9.457688,
+       "short": 9.518871
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8983264,
+        "interval_score": 74.48985,
+        "width": 43.31158,
+        "wis": 5.696298
+       },
+       "personal": {
+        "coverage": 0.8992504,
+        "interval_score": 63.92673,
+        "width": 40.42043,
+        "wis": 5.283454
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.1822204,
+        "improved": 38,
+        "interval": [
+         -0.2885153,
+         -0.081903
+        ]
+       },
+       "last": {
+        "delta": -1.671636,
+        "improved": 54,
+        "interval": [
+         -1.880031,
+         -1.429379
+        ]
+       },
+       "short": {
+        "delta": -0.06118331,
+        "improved": 32,
+        "interval": [
+         -0.1395233,
+         0.02307553
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 0.8480801,
+       "gru": 0.609581,
+       "last": 0.7325302,
+       "personal": 0.5946058,
+       "short": 0.6048536
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.01497519,
+        "improved": 46,
+        "interval": [
+         -0.01969455,
+         -0.01059241
+        ]
+       },
+       "last": {
+        "delta": -0.1379245,
+        "improved": 56,
+        "interval": [
+         -0.1477227,
+         -0.1280373
+        ]
+       },
+       "short": {
+        "delta": -0.01024782,
+        "improved": 44,
+        "interval": [
+         -0.01373575,
+         -0.006850203
+        ]
+       }
+      }
+     },
+     "units": 56
+    }
+   },
+   "first_day": {
+    "120": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -1.176531,
+       "gru": -0.2736618,
+       "last": -0.6472721,
+       "personal": -1.864963,
+       "short": -0.6384233
+      },
+      "mae": {
+       "daily_mean": 16.97077,
+       "gru": 14.29574,
+       "last": 18.22112,
+       "personal": 14.44515,
+       "short": 14.57043
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8749789,
+        "interval_score": 93.24932,
+        "width": 55.53388,
+        "wis": 7.873556
+       },
+       "personal": {
+        "coverage": 0.8584135,
+        "interval_score": 88.68471,
+        "width": 57.79359,
+        "wis": 7.771208
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": 0.1494175,
+        "improved": 29,
+        "interval": [
+         -0.1856202,
+         0.5064743
+        ]
+       },
+       "last": {
+        "delta": -3.775964,
+        "improved": 55,
+        "interval": [
+         -4.368745,
+         -3.182737
+        ]
+       },
+       "short": {
+        "delta": -0.1252766,
+        "improved": 32,
+        "interval": [
+         -0.4102283,
+         0.1736441
+        ]
+       }
+      }
+     },
+     "issues": 2424,
+     "pairs": 2358,
+     "pulse": {
+      "bias": {
+       "daily_mean": 3.442962,
+       "gru": -3.401194,
+       "last": 0.0834564,
+       "personal": -3.393269,
+       "short": -3.536326
+      },
+      "mae": {
+       "daily_mean": 18.0464,
+       "gru": 11.67822,
+       "last": 15.13885,
+       "personal": 11.66701,
+       "short": 11.95454
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8773274,
+        "interval_score": 92.10481,
+        "width": 47.91127,
+        "wis": 6.9629
+       },
+       "personal": {
+        "coverage": 0.854717,
+        "interval_score": 78.21277,
+        "width": 45.66754,
+        "wis": 6.496096
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.01120569,
+        "improved": 31,
+        "interval": [
+         -0.5010249,
+         0.3858723
+        ]
+       },
+       "last": {
+        "delta": -3.471841,
+        "improved": 52,
+        "interval": [
+         -4.343926,
+         -2.334277
+        ]
+       },
+       "short": {
+        "delta": -0.2875269,
+        "improved": 37,
+        "interval": [
+         -0.5408076,
+         -0.02586458
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 1.025816,
+       "gru": 0.7466674,
+       "last": 0.9601564,
+       "personal": 0.7500293,
+       "short": 0.7627454
+      },
+      "vs": {
+       "gru": {
+        "delta": 0.003361915,
+        "improved": 30,
+        "interval": [
+         -0.01136132,
+         0.01777706
+        ]
+       },
+       "last": {
+        "delta": -0.2101271,
+        "improved": 54,
+        "interval": [
+         -0.2420156,
+         -0.172399
+        ]
+       },
+       "short": {
+        "delta": -0.01271615,
+        "improved": 38,
+        "interval": [
+         -0.02354984,
+         -0.00114219
+        ]
+       }
+      }
+     },
+     "units": 56
+    },
+    "30": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -0.8446554,
+       "gru": 0.05233069,
+       "last": -0.1302471,
+       "personal": -0.5623945,
+       "short": 0.2531496
+      },
+      "mae": {
+       "daily_mean": 15.81989,
+       "gru": 11.70924,
+       "last": 14.38797,
+       "personal": 11.77049,
+       "short": 11.83174
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8749085,
+        "interval_score": 75.86893,
+        "width": 47.70502,
+        "wis": 6.432045
+       },
+       "personal": {
+        "coverage": 0.8749274,
+        "interval_score": 70.80816,
+        "width": 50.12907,
+        "wis": 6.283769
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": 0.06124969,
+        "improved": 25,
+        "interval": [
+         -0.1532008,
+         0.2735282
+        ]
+       },
+       "last": {
+        "delta": -2.617479,
+        "improved": 51,
+        "interval": [
+         -3.0643,
+         -2.160478
+        ]
+       },
+       "short": {
+        "delta": -0.0612464,
+        "improved": 27,
+        "interval": [
+         -0.2445117,
+         0.1160764
+        ]
+       }
+      }
+     },
+     "issues": 2424,
+     "pairs": 2373,
+     "pulse": {
+      "bias": {
+       "daily_mean": 3.647438,
+       "gru": -1.723746,
+       "last": -0.12892,
+       "personal": -2.634607,
+       "short": -2.706225
+      },
+      "mae": {
+       "daily_mean": 16.66719,
+       "gru": 8.740564,
+       "last": 9.723667,
+       "personal": 8.772837,
+       "short": 8.72206
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8878829,
+        "interval_score": 72.46963,
+        "width": 37.37842,
+        "wis": 5.329176
+       },
+       "personal": {
+        "coverage": 0.881524,
+        "interval_score": 58.54344,
+        "width": 34.93061,
+        "wis": 4.875727
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": 0.03227349,
+        "improved": 33,
+        "interval": [
+         -0.116253,
+         0.1921344
+        ]
+       },
+       "last": {
+        "delta": -0.9508299,
+        "improved": 50,
+        "interval": [
+         -1.226722,
+         -0.6658588
+        ]
+       },
+       "short": {
+        "delta": 0.05077711,
+        "improved": 22,
+        "interval": [
+         -0.03815698,
+         0.1461328
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 0.9510702,
+       "gru": 0.5840832,
+       "last": 0.6838215,
+       "personal": 0.5866902,
+       "short": 0.5865288
+      },
+      "vs": {
+       "gru": {
+        "delta": 0.002607025,
+        "improved": 27,
+        "interval": [
+         -0.00506789,
+         0.01063563
+        ]
+       },
+       "last": {
+        "delta": -0.09713129,
+        "improved": 54,
+        "interval": [
+         -0.1105843,
+         -0.08345914
+        ]
+       },
+       "short": {
+        "delta": 0.0001614104,
+        "improved": 30,
+        "interval": [
+         -0.005380334,
+         0.005870179
+        ]
+       }
+      }
+     },
+     "units": 56
+    },
+    "60": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -0.8094575,
+       "gru": 0.02512165,
+       "last": -0.08679565,
+       "personal": -1.129716,
+       "short": -0.03906849
+      },
+      "mae": {
+       "daily_mean": 16.31333,
+       "gru": 13.07571,
+       "last": 16.17109,
+       "personal": 13.1578,
+       "short": 13.19949
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8752747,
+        "interval_score": 85.84128,
+        "width": 52.07666,
+        "wis": 7.219945
+       },
+       "personal": {
+        "coverage": 0.861014,
+        "interval_score": 81.30485,
+        "width": 55.03489,
+        "wis": 7.096095
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": 0.08209379,
+        "improved": 24,
+        "interval": [
+         -0.1743888,
+         0.3488464
+        ]
+       },
+       "last": {
+        "delta": -3.013292,
+        "improved": 54,
+        "interval": [
+         -3.570297,
+         -2.47838
+        ]
+       },
+       "short": {
+        "delta": -0.04168947,
+        "improved": 29,
+        "interval": [
+         -0.2512568,
+         0.1569038
+        ]
+       }
+      }
+     },
+     "issues": 2424,
+     "pairs": 2367,
+     "pulse": {
+      "bias": {
+       "daily_mean": 3.560423,
+       "gru": -2.710427,
+       "last": -0.2613225,
+       "personal": -3.517663,
+       "short": -3.500696
+      },
+      "mae": {
+       "daily_mean": 17.28825,
+       "gru": 10.42599,
+       "last": 12.41835,
+       "personal": 10.45435,
+       "short": 10.47103
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8856776,
+        "interval_score": 85.24707,
+        "width": 43.31158,
+        "wis": 6.316898
+       },
+       "personal": {
+        "coverage": 0.8677918,
+        "interval_score": 70.57912,
+        "width": 39.81689,
+        "wis": 5.837419
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": 0.02835761,
+        "improved": 27,
+        "interval": [
+         -0.1770783,
+         0.254851
+        ]
+       },
+       "last": {
+        "delta": -1.964007,
+        "improved": 53,
+        "interval": [
+         -2.366495,
+         -1.566278
+        ]
+       },
+       "short": {
+        "delta": -0.01667916,
+        "improved": 27,
+        "interval": [
+         -0.1764511,
+         0.1405054
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 0.9841082,
+       "gru": 0.6744256,
+       "last": 0.8182224,
+       "personal": 0.6774232,
+       "short": 0.6790214
+      },
+      "vs": {
+       "gru": {
+        "delta": 0.002997598,
+        "improved": 29,
+        "interval": [
+         -0.006198553,
+         0.01305931
+        ]
+       },
+       "last": {
+        "delta": -0.1407992,
+        "improved": 55,
+        "interval": [
+         -0.1581339,
+         -0.1235031
+        ]
+       },
+       "short": {
+        "delta": -0.001598209,
+        "improved": 30,
+        "interval": [
+         -0.009019711,
+         0.005796625
+        ]
+       }
+      }
+     },
+     "units": 56
+    }
+   },
+   "later": {
+    "120": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -0.2632054,
+       "gru": -1.719923,
+       "last": 0.0005755996,
+       "personal": -1.923944,
+       "short": -2.418834
+      },
+      "mae": {
+       "daily_mean": 13.64138,
+       "gru": 12.34273,
+       "last": 16.08325,
+       "personal": 11.73734,
+       "short": 12.45846
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.9020339,
+        "interval_score": 82.85735,
+        "width": 55.53388,
+        "wis": 6.876156
+       },
+       "personal": {
+        "coverage": 0.9031135,
+        "interval_score": 71.97416,
+        "width": 52.38163,
+        "wis": 6.311586
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.6053921,
+        "improved": 50,
+        "interval": [
+         -0.7609964,
+         -0.4627054
+        ]
+       },
+       "last": {
+        "delta": -4.345904,
+        "improved": 56,
+        "interval": [
+         -4.696753,
+         -4.010503
+        ]
+       },
+       "short": {
+        "delta": -0.7211139,
+        "improved": 53,
+        "interval": [
+         -0.8670738,
+         -0.5795617
+        ]
+       }
+      }
+     },
+     "issues": 21659,
+     "pairs": 20524,
+     "pulse": {
+      "bias": {
+       "daily_mean": 0.3193651,
+       "gru": -1.939569,
+       "last": -0.0414766,
+       "personal": -3.439507,
+       "short": -2.349861
+      },
+      "mae": {
+       "daily_mean": 14.9981,
+       "gru": 10.77094,
+       "last": 13.85024,
+       "personal": 10.68984,
+       "short": 10.96914
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.9014488,
+        "interval_score": 80.15245,
+        "width": 47.91127,
+        "wis": 6.262062
+       },
+       "personal": {
+        "coverage": 0.9032995,
+        "interval_score": 71.8023,
+        "width": 47.47562,
+        "wis": 5.956689
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.0811047,
+        "improved": 36,
+        "interval": [
+         -0.2217453,
+         0.06366005
+        ]
+       },
+       "last": {
+        "delta": -3.160404,
+        "improved": 54,
+        "interval": [
+         -3.507377,
+         -2.7627
+        ]
+       },
+       "short": {
+        "delta": -0.2793072,
+        "improved": 42,
+        "interval": [
+         -0.4212449,
+         -0.1258465
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 0.8409714,
+       "gru": 0.6675997,
+       "last": 0.8637558,
+       "personal": 0.6497614,
+       "short": 0.6770995
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.01783829,
+        "improved": 48,
+        "interval": [
+         -0.02395455,
+         -0.01186356
+        ]
+       },
+       "last": {
+        "delta": -0.2139944,
+        "improved": 55,
+        "interval": [
+         -0.2299236,
+         -0.1970121
+        ]
+       },
+       "short": {
+        "delta": -0.02733809,
+        "improved": 52,
+        "interval": [
+         -0.03352657,
+         -0.02103721
+        ]
+       }
+      }
+     },
+     "units": 56
+    },
+    "30": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -0.3446114,
+       "gru": -0.7552628,
+       "last": -0.006372966,
+       "personal": -1.017786,
+       "short": -1.208735
+      },
+      "mae": {
+       "daily_mean": 13.54045,
+       "gru": 10.23493,
+       "last": 12.4243,
+       "personal": 9.918579,
+       "short": 10.16609
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.9014243,
+        "interval_score": 72.48041,
+        "width": 47.70502,
+        "wis": 5.827658
+       },
+       "personal": {
+        "coverage": 0.9041709,
+        "interval_score": 61.26491,
+        "width": 44.11935,
+        "wis": 5.348357
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.316355,
+        "improved": 50,
+        "interval": [
+         -0.4024191,
+         -0.2333365
+        ]
+       },
+       "last": {
+        "delta": -2.505721,
+        "improved": 56,
+        "interval": [
+         -2.689126,
+         -2.325306
+        ]
+       },
+       "short": {
+        "delta": -0.2475093,
+        "improved": 46,
+        "interval": [
+         -0.3131103,
+         -0.1826391
+        ]
+       }
+      }
+     },
+     "issues": 21659,
+     "pairs": 21066,
+     "pulse": {
+      "bias": {
+       "daily_mean": 0.2756277,
+       "gru": -0.9231974,
+       "last": -0.003913088,
+       "personal": -2.444206,
+       "short": -2.108181
+      },
+      "mae": {
+       "daily_mean": 14.6562,
+       "gru": 8.146518,
+       "last": 8.769143,
+       "personal": 7.94361,
+       "short": 7.925344
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.9001866,
+        "interval_score": 63.30695,
+        "width": 37.37842,
+        "wis": 4.825738
+       },
+       "personal": {
+        "coverage": 0.9006804,
+        "interval_score": 53.35044,
+        "width": 34.79424,
+        "wis": 4.426218
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.2029075,
+        "improved": 43,
+        "interval": [
+         -0.2859703,
+         -0.1305598
+        ]
+       },
+       "last": {
+        "delta": -0.8255332,
+        "improved": 53,
+        "interval": [
+         -0.9399102,
+         -0.6999018
+        ]
+       },
+       "short": {
+        "delta": 0.01826606,
+        "improved": 29,
+        "interval": [
+         -0.02585391,
+         0.06549174
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 0.8270514,
+       "gru": 0.5274239,
+       "last": 0.6029123,
+       "personal": 0.5127515,
+       "short": 0.5183303
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.01467246,
+        "improved": 50,
+        "interval": [
+         -0.01842428,
+         -0.01118063
+        ]
+       },
+       "last": {
+        "delta": -0.0901608,
+        "improved": 56,
+        "interval": [
+         -0.09620055,
+         -0.08421959
+        ]
+       },
+       "short": {
+        "delta": -0.005578865,
+        "improved": 44,
+        "interval": [
+         -0.007757323,
+         -0.003419275
+        ]
+       }
+      }
+     },
+     "units": 56
+    },
+    "60": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -0.3009832,
+       "gru": -1.361597,
+       "last": 0.02648402,
+       "personal": -1.651274,
+       "short": -2.017688
+      },
+      "mae": {
+       "daily_mean": 13.5741,
+       "gru": 11.37523,
+       "last": 14.29333,
+       "personal": 10.97546,
+       "short": 11.33633
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.9028782,
+        "interval_score": 79.2439,
+        "width": 52.07666,
+        "wis": 6.433208
+       },
+       "personal": {
+        "coverage": 0.9030122,
+        "interval_score": 68.97345,
+        "width": 49.07478,
+        "wis": 5.957603
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.3997685,
+        "improved": 44,
+        "interval": [
+         -0.530681,
+         -0.2809055
+        ]
+       },
+       "last": {
+        "delta": -3.317864,
+        "improved": 56,
+        "interval": [
+         -3.590763,
+         -3.053253
+        ]
+       },
+       "short": {
+        "delta": -0.3608617,
+        "improved": 46,
+        "interval": [
+         -0.4591486,
+         -0.26516
+        ]
+       }
+      }
+     },
+     "issues": 21659,
+     "pairs": 20851,
+     "pulse": {
+      "bias": {
+       "daily_mean": 0.309641,
+       "gru": -1.549507,
+       "last": -0.06493991,
+       "personal": -3.381331,
+       "short": -2.588183
+      },
+      "mae": {
+       "daily_mean": 14.78907,
+       "gru": 9.563284,
+       "last": 11.00332,
+       "personal": 9.358255,
+       "short": 9.42277
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.9000464,
+        "interval_score": 73.28781,
+        "width": 43.31158,
+        "wis": 5.630688
+       },
+       "personal": {
+        "coverage": 0.9028399,
+        "interval_score": 63.23326,
+        "width": 40.56208,
+        "wis": 5.227193
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.2050296,
+        "improved": 40,
+        "interval": [
+         -0.3203516,
+         -0.0970986
+        ]
+       },
+       "last": {
+        "delta": -1.645067,
+        "improved": 54,
+        "interval": [
+         -1.858811,
+         -1.397417
+        ]
+       },
+       "short": {
+        "delta": -0.06451561,
+        "improved": 34,
+        "interval": [
+         -0.1519657,
+         0.02715137
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 0.8323215,
+       "gru": 0.603157,
+       "last": 0.7241106,
+       "personal": 0.5863284,
+       "short": 0.5975005
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.01682853,
+        "improved": 47,
+        "interval": [
+         -0.02202308,
+         -0.01209603
+        ]
+       },
+       "last": {
+        "delta": -0.1377822,
+        "improved": 55,
+        "interval": [
+         -0.1478066,
+         -0.1274546
+        ]
+       },
+       "short": {
+        "delta": -0.01117206,
+        "improved": 47,
+        "interval": [
+         -0.01506711,
+         -0.007447638
+        ]
+       }
+      }
+     },
+     "units": 56
+    }
+   },
+   "subgroups60": {
+    "next_meal": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -10.58847,
+       "gru": -8.860509,
+       "last": -9.546215,
+       "personal": -9.444414,
+       "short": -10.34905
+      },
+      "mae": {
+       "daily_mean": 17.82506,
+       "gru": 17.28245,
+       "last": 21.05024,
+       "personal": 17.10413,
+       "short": 17.76724
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.7817041,
+        "interval_score": 128.2249,
+        "width": 52.07666,
+        "wis": 10.03498
+       },
+       "personal": {
+        "coverage": 0.8349236,
+        "interval_score": 105.9797,
+        "width": 56.46451,
+        "wis": 9.234031
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.1783254,
+        "improved": 31,
+        "interval": [
+         -0.3986314,
+         0.04101938
+        ]
+       },
+       "last": {
+        "delta": -3.946111,
+        "improved": 56,
+        "interval": [
+         -4.45835,
+         -3.468041
+        ]
+       },
+       "short": {
+        "delta": -0.6631095,
+        "improved": 47,
+        "interval": [
+         -0.8881132,
+         -0.4543202
+        ]
+       }
+      }
+     },
+     "issues": 5118,
+     "pairs": 4901,
+     "pulse": {
+      "bias": {
+       "daily_mean": -7.698141,
+       "gru": -2.858153,
+       "last": -0.3210367,
+       "personal": -4.920514,
+       "short": -3.726511
+      },
+      "mae": {
+       "daily_mean": 13.06609,
+       "gru": 11.45268,
+       "last": 13.97336,
+       "personal": 11.36688,
+       "short": 11.68819
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8719692,
+        "interval_score": 80.18393,
+        "width": 43.31158,
+        "wis": 6.490358
+       },
+       "personal": {
+        "coverage": 0.9088569,
+        "interval_score": 75.30404,
+        "width": 51.19736,
+        "wis": 6.299094
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.08580407,
+        "improved": 31,
+        "interval": [
+         -0.2674265,
+         0.09550418
+        ]
+       },
+       "last": {
+        "delta": -2.606477,
+        "improved": 55,
+        "interval": [
+         -3.012628,
+         -2.217105
+        ]
+       },
+       "short": {
+        "delta": -0.3213116,
+        "improved": 38,
+        "interval": [
+         -0.507473,
+         -0.1450367
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 0.8811626,
+       "gru": 0.8138174,
+       "last": 0.9920345,
+       "personal": 0.8064991,
+       "short": 0.8337873
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.00731827,
+        "improved": 32,
+        "interval": [
+         -0.01511048,
+         0.0001332035
+        ]
+       },
+       "last": {
+        "delta": -0.1855354,
+        "improved": 56,
+        "interval": [
+         -0.2035647,
+         -0.1679839
+        ]
+       },
+       "short": {
+        "delta": -0.02728812,
+        "improved": 50,
+        "interval": [
+         -0.03594256,
+         -0.01960884
+        ]
+       }
+      }
+     },
+     "units": 56
+    },
+    "next_motion": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -0.4348269,
+       "gru": 1.805273,
+       "last": -0.1814979,
+       "personal": 1.170131,
+       "short": 0.5061896
+      },
+      "mae": {
+       "daily_mean": 13.56667,
+       "gru": 13.64275,
+       "last": 17.12675,
+       "personal": 13.27965,
+       "short": 13.45366
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8801145,
+        "interval_score": 79.44134,
+        "width": 52.03409,
+        "wis": 7.195628
+       },
+       "personal": {
+        "coverage": 0.8845269,
+        "interval_score": 80.52693,
+        "width": 59.75639,
+        "wis": 7.11078
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.3631006,
+        "improved": 35,
+        "interval": [
+         -0.8147845,
+         0.09336088
+        ]
+       },
+       "last": {
+        "delta": -3.847104,
+        "improved": 52,
+        "interval": [
+         -4.603437,
+         -3.121458
+        ]
+       },
+       "short": {
+        "delta": -0.1740147,
+        "improved": 32,
+        "interval": [
+         -0.5151673,
+         0.1866483
+        ]
+       }
+      }
+     },
+     "issues": 1667,
+     "pairs": 1590,
+     "pulse": {
+      "bias": {
+       "daily_mean": -33.83411,
+       "gru": -20.96671,
+       "last": -6.647114,
+       "personal": -24.09375,
+       "short": -21.58772
+      },
+      "mae": {
+       "daily_mean": 35.27982,
+       "gru": 27.10455,
+       "last": 30.52715,
+       "personal": 28.37794,
+       "short": 27.92082
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.5126341,
+        "interval_score": 274.5713,
+        "width": 43.25563,
+        "wis": 18.18723
+       },
+       "personal": {
+        "coverage": 0.7069322,
+        "interval_score": 213.282,
+        "width": 61.04342,
+        "wis": 16.56871
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": 1.273386,
+        "improved": 15,
+        "interval": [
+         0.8204967,
+         1.741788
+        ]
+       },
+       "last": {
+        "delta": -2.149211,
+        "improved": 41,
+        "interval": [
+         -3.506596,
+         -0.7303579
+        ]
+       },
+       "short": {
+        "delta": 0.4571221,
+        "improved": 21,
+        "interval": [
+         0.0791433,
+         0.8308046
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 1.515161,
+       "gru": 1.244554,
+       "last": 1.44574,
+       "personal": 1.277922,
+       "short": 1.267035
+      },
+      "vs": {
+       "gru": {
+        "delta": 0.03336869,
+        "improved": 20,
+        "interval": [
+         0.01432386,
+         0.05300488
+        ]
+       },
+       "last": {
+        "delta": -0.167818,
+        "improved": 44,
+        "interval": [
+         -0.2203728,
+         -0.115096
+        ]
+       },
+       "short": {
+        "delta": 0.01088703,
+        "improved": 21,
+        "interval": [
+         -0.002662035,
+         0.02508536
+        ]
+       }
+      }
+     },
+     "units": 55
+    },
+    "recent_meal": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -7.388195,
+       "gru": 0.09523584,
+       "last": 2.383025,
+       "personal": -0.1157182,
+       "short": -1.959537
+      },
+      "mae": {
+       "daily_mean": 15.35933,
+       "gru": 14.45442,
+       "last": 19.79074,
+       "personal": 13.96312,
+       "short": 14.41133
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8602473,
+        "interval_score": 87.29033,
+        "width": 52.07666,
+        "wis": 7.727818
+       },
+       "personal": {
+        "coverage": 0.9138529,
+        "interval_score": 83.04533,
+        "width": 65.77425,
+        "wis": 7.42255
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.4913069,
+        "improved": 36,
+        "interval": [
+         -0.7757127,
+         -0.2168596
+        ]
+       },
+       "last": {
+        "delta": -5.827622,
+        "improved": 56,
+        "interval": [
+         -6.56182,
+         -5.126651
+        ]
+       },
+       "short": {
+        "delta": -0.4482114,
+        "improved": 37,
+        "interval": [
+         -0.6964021,
+         -0.2033878
+        ]
+       }
+      }
+     },
+     "issues": 2785,
+     "pairs": 2676,
+     "pulse": {
+      "bias": {
+       "daily_mean": -7.763302,
+       "gru": -2.437482,
+       "last": -0.2846887,
+       "personal": -4.497365,
+       "short": -3.382752
+      },
+      "mae": {
+       "daily_mean": 13.95093,
+       "gru": 11.47423,
+       "last": 13.08321,
+       "personal": 11.3278,
+       "short": 11.34979
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8784643,
+        "interval_score": 84.76576,
+        "width": 43.31158,
+        "wis": 6.650269
+       },
+       "personal": {
+        "coverage": 0.8971989,
+        "interval_score": 77.90633,
+        "width": 49.01051,
+        "wis": 6.372811
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.1464313,
+        "improved": 27,
+        "interval": [
+         -0.3465855,
+         0.03948146
+        ]
+       },
+       "last": {
+        "delta": -1.755415,
+        "improved": 44,
+        "interval": [
+         -2.305501,
+         -1.242512
+        ]
+       },
+       "short": {
+        "delta": -0.02199506,
+        "improved": 24,
+        "interval": [
+         -0.2140714,
+         0.164263
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 0.8490144,
+       "gru": 0.7438349,
+       "last": 0.9308756,
+       "personal": 0.7266712,
+       "short": 0.7386097
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.01716372,
+        "improved": 38,
+        "interval": [
+         -0.02786596,
+         -0.006839083
+        ]
+       },
+       "last": {
+        "delta": -0.2042044,
+        "improved": 56,
+        "interval": [
+         -0.2265556,
+         -0.1829476
+        ]
+       },
+       "short": {
+        "delta": -0.01193845,
+        "improved": 36,
+        "interval": [
+         -0.02127856,
+         -0.002999343
+        ]
+       }
+      }
+     },
+     "units": 56
+    },
+    "recent_motion": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -3.491772,
+       "gru": -0.9992941,
+       "last": -4.139442,
+       "personal": -2.095111,
+       "short": -3.31183
+      },
+      "mae": {
+       "daily_mean": 14.47795,
+       "gru": 14.01787,
+       "last": 17.50419,
+       "personal": 13.57879,
+       "short": 13.5551
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8680936,
+        "interval_score": 88.07002,
+        "width": 52.03409,
+        "wis": 7.60829
+       },
+       "personal": {
+        "coverage": 0.8943758,
+        "interval_score": 82.28642,
+        "width": 62.06348,
+        "wis": 7.269144
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.4390766,
+        "improved": 28,
+        "interval": [
+         -1.047822,
+         0.1299616
+        ]
+       },
+       "last": {
+        "delta": -3.925397,
+        "improved": 51,
+        "interval": [
+         -5.151366,
+         -2.76268
+        ]
+       },
+       "short": {
+        "delta": 0.02369132,
+        "improved": 26,
+        "interval": [
+         -0.4037667,
+         0.5052609
+        ]
+       }
+      }
+     },
+     "issues": 1224,
+     "pairs": 1153,
+     "pulse": {
+      "bias": {
+       "daily_mean": -19.2911,
+       "gru": -2.494824,
+       "last": 20.20545,
+       "personal": -5.651012,
+       "short": -0.5408523
+      },
+      "mae": {
+       "daily_mean": 22.01866,
+       "gru": 15.32104,
+       "last": 25.8481,
+       "personal": 15.27483,
+       "short": 15.90842
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.7776637,
+        "interval_score": 106.0841,
+        "width": 43.25563,
+        "wis": 8.643149
+       },
+       "personal": {
+        "coverage": 0.9316895,
+        "interval_score": 89.36589,
+        "width": 69.5646,
+        "wis": 8.070475
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.0462079,
+        "improved": 33,
+        "interval": [
+         -0.6433774,
+         0.5681142
+        ]
+       },
+       "last": {
+        "delta": -10.57326,
+        "improved": 49,
+        "interval": [
+         -13.06446,
+         -8.183929
+        ]
+       },
+       "short": {
+        "delta": -0.6335874,
+        "improved": 31,
+        "interval": [
+         -1.539875,
+         0.2390802
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 1.095904,
+       "gru": 0.8611481,
+       "last": 1.299208,
+       "personal": 0.8486309,
+       "short": 0.8691582
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.01251718,
+        "improved": 31,
+        "interval": [
+         -0.03545746,
+         0.01077396
+        ]
+       },
+       "last": {
+        "delta": -0.4505771,
+        "improved": 51,
+        "interval": [
+         -0.5389769,
+         -0.3675413
+        ]
+       },
+       "short": {
+        "delta": -0.0205273,
+        "improved": 29,
+        "interval": [
+         -0.05026392,
+         0.008528089
+        ]
+       }
+      }
+     },
+     "units": 55
+    }
+   }
+  },
+  "plan": {
+   "all": {
+    "120": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -0.3020776,
+       "gru": -0.6782713,
+       "last": -0.03695877,
+       "personal": -0.4173851,
+       "short": -1.269215
+      },
+      "mae": {
+       "daily_mean": 13.96834,
+       "gru": 11.80864,
+       "last": 16.26377,
+       "personal": 11.27908,
+       "short": 11.98619
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.900841,
+        "interval_score": 77.16233,
+        "width": 52.65465,
+        "wis": 6.50829
+       },
+       "personal": {
+        "coverage": 0.8971169,
+        "interval_score": 67.15385,
+        "width": 49.61699,
+        "wis": 5.998154
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.5295617,
+        "improved": 47,
+        "interval": [
+         -0.6736165,
+         -0.3895816
+        ]
+       },
+       "last": {
+        "delta": -4.984689,
+        "improved": 56,
+        "interval": [
+         -5.439214,
+         -4.551179
+        ]
+       },
+       "short": {
+        "delta": -0.7071183,
+        "improved": 50,
+        "interval": [
+         -0.8726272,
+         -0.5430738
+        ]
+       }
+      }
+     },
+     "issues": 24083,
+     "pairs": 22882,
+     "pulse": {
+      "bias": {
+       "daily_mean": 0.6448258,
+       "gru": -0.5159455,
+       "last": -0.04099906,
+       "personal": -1.744614,
+       "short": -1.601038
+      },
+      "mae": {
+       "daily_mean": 15.32686,
+       "gru": 8.962469,
+       "last": 14.00636,
+       "personal": 9.19834,
+       "short": 9.730004
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.9013893,
+        "interval_score": 62.12996,
+        "width": 41.25653,
+        "wis": 5.058488
+       },
+       "personal": {
+        "coverage": 0.9006302,
+        "interval_score": 57.57439,
+        "width": 41.76629,
+        "wis": 4.98526
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": 0.2358712,
+        "improved": 16,
+        "interval": [
+         0.08462393,
+         0.4008696
+        ]
+       },
+       "last": {
+        "delta": -4.808022,
+        "improved": 55,
+        "interval": [
+         -5.21951,
+         -4.384704
+        ]
+       },
+       "short": {
+        "delta": -0.5316631,
+        "improved": 47,
+        "interval": [
+         -0.720121,
+         -0.330307
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 0.8601038,
+       "gru": 0.5939649,
+       "last": 0.8734729,
+       "personal": 0.5885883,
+       "short": 0.6239883
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.005376667,
+        "improved": 38,
+        "interval": [
+         -0.01174353,
+         0.001166928
+        ]
+       },
+       "last": {
+        "delta": -0.2848846,
+        "improved": 56,
+        "interval": [
+         -0.3042091,
+         -0.2654154
+        ]
+       },
+       "short": {
+        "delta": -0.03540006,
+        "improved": 52,
+        "interval": [
+         -0.04267681,
+         -0.02798993
+        ]
+       }
+      }
+     },
+     "units": 56
+    },
+    "30": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -0.3557368,
+       "gru": -0.4072173,
+       "last": -0.00921642,
+       "personal": -0.4749288,
+       "short": -0.7787541
+      },
+      "mae": {
+       "daily_mean": 13.75151,
+       "gru": 10.18834,
+       "last": 12.61177,
+       "personal": 9.924601,
+       "short": 10.14443
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8994647,
+        "interval_score": 70.35141,
+        "width": 46.78048,
+        "wis": 5.741159
+       },
+       "personal": {
+        "coverage": 0.8989375,
+        "interval_score": 59.41512,
+        "width": 43.20711,
+        "wis": 5.288704
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.2637361,
+        "improved": 44,
+        "interval": [
+         -0.3561466,
+         -0.1728137
+        ]
+       },
+       "last": {
+        "delta": -2.687171,
+        "improved": 56,
+        "interval": [
+         -2.880274,
+         -2.487557
+        ]
+       },
+       "short": {
+        "delta": -0.2198334,
+        "improved": 47,
+        "interval": [
+         -0.28944,
+         -0.1505213
+        ]
+       }
+      }
+     },
+     "issues": 24083,
+     "pairs": 23439,
+     "pulse": {
+      "bias": {
+       "daily_mean": 0.5943843,
+       "gru": -0.2835158,
+       "last": -0.02558527,
+       "personal": -1.675389,
+       "short": -1.538341
+      },
+      "mae": {
+       "daily_mean": 14.87766,
+       "gru": 7.38556,
+       "last": 8.859022,
+       "personal": 7.384663,
+       "short": 7.498131
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8988317,
+        "interval_score": 54.09844,
+        "width": 34.13901,
+        "wis": 4.265135
+       },
+       "personal": {
+        "coverage": 0.8985009,
+        "interval_score": 46.72335,
+        "width": 32.93201,
+        "wis": 4.018999
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.0008974562,
+        "improved": 25,
+        "interval": [
+         -0.1114808,
+         0.117082
+        ]
+       },
+       "last": {
+        "delta": -1.474359,
+        "improved": 54,
+        "interval": [
+         -1.65533,
+         -1.279588
+        ]
+       },
+       "short": {
+        "delta": -0.1134687,
+        "improved": 42,
+        "interval": [
+         -0.1932076,
+         -0.02154067
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 0.8397097,
+       "gru": 0.5008938,
+       "last": 0.610595,
+       "personal": 0.4942704,
+       "short": 0.5035486
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.006623318,
+        "improved": 39,
+        "interval": [
+         -0.01088197,
+         -0.002250344
+        ]
+       },
+       "last": {
+        "delta": -0.1163246,
+        "improved": 56,
+        "interval": [
+         -0.1245696,
+         -0.1078339
+        ]
+       },
+       "short": {
+        "delta": -0.009278125,
+        "improved": 48,
+        "interval": [
+         -0.01250208,
+         -0.005763993
+        ]
+       }
+      }
+     },
+     "units": 56
+    },
+    "60": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -0.3091452,
+       "gru": -0.7595286,
+       "last": 0.01681298,
+       "personal": -0.5883969,
+       "short": -1.170365
+      },
+      "mae": {
+       "daily_mean": 13.84155,
+       "gru": 10.99301,
+       "last": 14.46211,
+       "personal": 10.65282,
+       "short": 11.01309
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.9003699,
+        "interval_score": 74.08029,
+        "width": 49.58026,
+        "wis": 6.133679
+       },
+       "personal": {
+        "coverage": 0.898553,
+        "interval_score": 63.75406,
+        "width": 46.57436,
+        "wis": 5.676076
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.3401868,
+        "improved": 44,
+        "interval": [
+         -0.4670337,
+         -0.2139454
+        ]
+       },
+       "last": {
+        "delta": -3.809289,
+        "improved": 56,
+        "interval": [
+         -4.16262,
+         -3.46869
+        ]
+       },
+       "short": {
+        "delta": -0.3602687,
+        "improved": 46,
+        "interval": [
+         -0.4789231,
+         -0.2420414
+        ]
+       }
+      }
+     },
+     "issues": 24083,
+     "pairs": 23218,
+     "pulse": {
+      "bias": {
+       "daily_mean": 0.6101421,
+       "gru": -0.4904085,
+       "last": -0.09435693,
+       "personal": -2.05224,
+       "short": -1.817984
+      },
+      "mae": {
+       "daily_mean": 15.06124,
+       "gru": 8.238869,
+       "last": 11.12932,
+       "personal": 8.300444,
+       "short": 8.595036
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8997622,
+        "interval_score": 59.03507,
+        "width": 38.16692,
+        "wis": 4.714125
+       },
+       "personal": {
+        "coverage": 0.9001106,
+        "interval_score": 51.9501,
+        "width": 36.75265,
+        "wis": 4.498484
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": 0.06157462,
+        "improved": 24,
+        "interval": [
+         -0.06258124,
+         0.1933924
+        ]
+       },
+       "last": {
+        "delta": -2.82888,
+        "improved": 54,
+        "interval": [
+         -3.132338,
+         -2.509229
+        ]
+       },
+       "short": {
+        "delta": -0.2945924,
+        "improved": 47,
+        "interval": [
+         -0.4290864,
+         -0.1470479
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 0.8480801,
+       "gru": 0.5494542,
+       "last": 0.7325302,
+       "personal": 0.543002,
+       "short": 0.5618285
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.006452183,
+        "improved": 35,
+        "interval": [
+         -0.01191627,
+         -0.001057115
+        ]
+       },
+       "last": {
+        "delta": -0.1895282,
+        "improved": 56,
+        "interval": [
+         -0.203946,
+         -0.1757209
+        ]
+       },
+       "short": {
+        "delta": -0.01882646,
+        "improved": 49,
+        "interval": [
+         -0.02443933,
+         -0.01305618
+        ]
+       }
+      }
+     },
+     "units": 56
+    }
+   },
+   "first_day": {
+    "120": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -1.176531,
+       "gru": 0.5506298,
+       "last": -0.6472721,
+       "personal": -0.3459603,
+       "short": 0.2375356
+      },
+      "mae": {
+       "daily_mean": 16.97077,
+       "gru": 13.86164,
+       "last": 18.22112,
+       "personal": 13.98847,
+       "short": 14.17264
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8661729,
+        "interval_score": 88.69867,
+        "width": 52.65465,
+        "wis": 7.57717
+       },
+       "personal": {
+        "coverage": 0.8362865,
+        "interval_score": 84.58,
+        "width": 54.21019,
+        "wis": 7.482157
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": 0.1268285,
+        "improved": 28,
+        "interval": [
+         -0.280461,
+         0.5499156
+        ]
+       },
+       "last": {
+        "delta": -4.232646,
+        "improved": 54,
+        "interval": [
+         -5.07966,
+         -3.367094
+        ]
+       },
+       "short": {
+        "delta": -0.1841709,
+        "improved": 36,
+        "interval": [
+         -0.610399,
+         0.3125475
+        ]
+       }
+      }
+     },
+     "issues": 2424,
+     "pairs": 2358,
+     "pulse": {
+      "bias": {
+       "daily_mean": 3.442962,
+       "gru": -0.9596495,
+       "last": 0.0834564,
+       "personal": -1.048202,
+       "short": -1.768311
+      },
+      "mae": {
+       "daily_mean": 18.0464,
+       "gru": 9.507617,
+       "last": 15.13885,
+       "personal": 9.689142,
+       "short": 10.28161
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.887169,
+        "interval_score": 68.20292,
+        "width": 41.25653,
+        "wis": 5.442636
+       },
+       "personal": {
+        "coverage": 0.8619515,
+        "interval_score": 63.11822,
+        "width": 41.53957,
+        "wis": 5.333655
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": 0.1815254,
+        "improved": 20,
+        "interval": [
+         -0.5682929,
+         0.7789475
+        ]
+       },
+       "last": {
+        "delta": -5.449712,
+        "improved": 54,
+        "interval": [
+         -6.342617,
+         -4.584421
+        ]
+       },
+       "short": {
+        "delta": -0.5924675,
+        "improved": 40,
+        "interval": [
+         -0.9482139,
+         -0.2383076
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 1.025816,
+       "gru": 0.6634616,
+       "last": 0.9601564,
+       "personal": 0.6726832,
+       "short": 0.6970364
+      },
+      "vs": {
+       "gru": {
+        "delta": 0.009221559,
+        "improved": 23,
+        "interval": [
+         -0.01316983,
+         0.030278
+        ]
+       },
+       "last": {
+        "delta": -0.2874732,
+        "improved": 55,
+        "interval": [
+         -0.3246561,
+         -0.2507274
+        ]
+       },
+       "short": {
+        "delta": -0.02435319,
+        "improved": 39,
+        "interval": [
+         -0.04129281,
+         -0.006552757
+        ]
+       }
+      }
+     },
+     "units": 56
+    },
+    "30": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -0.8446554,
+       "gru": 0.3347271,
+       "last": -0.1302471,
+       "personal": -0.09980173,
+       "short": 0.4703573
+      },
+      "mae": {
+       "daily_mean": 15.81989,
+       "gru": 11.69701,
+       "last": 14.38797,
+       "personal": 11.77968,
+       "short": 11.76698
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8759965,
+        "interval_score": 76.19293,
+        "width": 46.78048,
+        "wis": 6.438767
+       },
+       "personal": {
+        "coverage": 0.8691132,
+        "interval_score": 70.08093,
+        "width": 48.36814,
+        "wis": 6.262591
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": 0.08266966,
+        "improved": 28,
+        "interval": [
+         -0.1848153,
+         0.387161
+        ]
+       },
+       "last": {
+        "delta": -2.60829,
+        "improved": 52,
+        "interval": [
+         -3.070975,
+         -2.117697
+        ]
+       },
+       "short": {
+        "delta": 0.01270089,
+        "improved": 27,
+        "interval": [
+         -0.2244055,
+         0.2821216
+        ]
+       }
+      }
+     },
+     "issues": 2424,
+     "pairs": 2373,
+     "pulse": {
+      "bias": {
+       "daily_mean": 3.647438,
+       "gru": -0.708693,
+       "last": -0.12892,
+       "personal": -1.433168,
+       "short": -1.749198
+      },
+      "mae": {
+       "daily_mean": 16.66719,
+       "gru": 7.86753,
+       "last": 9.723667,
+       "personal": 7.993929,
+       "short": 8.089445
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8853345,
+        "interval_score": 59.94376,
+        "width": 34.13901,
+        "wis": 4.620635
+       },
+       "personal": {
+        "coverage": 0.8795324,
+        "interval_score": 50.57893,
+        "width": 33.64792,
+        "wis": 4.350607
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": 0.1263984,
+        "improved": 22,
+        "interval": [
+         -0.1569167,
+         0.3919327
+        ]
+       },
+       "last": {
+        "delta": -1.729738,
+        "improved": 51,
+        "interval": [
+         -2.279856,
+         -1.224927
+        ]
+       },
+       "short": {
+        "delta": -0.09551635,
+        "improved": 38,
+        "interval": [
+         -0.2226773,
+         0.03183132
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 0.9510702,
+       "gru": 0.5546763,
+       "last": 0.6838215,
+       "personal": 0.5609563,
+       "short": 0.5638226
+      },
+      "vs": {
+       "gru": {
+        "delta": 0.006280022,
+        "improved": 25,
+        "interval": [
+         -0.005221526,
+         0.01799525
+        ]
+       },
+       "last": {
+        "delta": -0.1228652,
+        "improved": 55,
+        "interval": [
+         -0.1448824,
+         -0.1003807
+        ]
+       },
+       "short": {
+        "delta": -0.002866356,
+        "improved": 31,
+        "interval": [
+         -0.01090322,
+         0.006108527
+        ]
+       }
+      }
+     },
+     "units": 56
+    },
+    "60": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -0.8094575,
+       "gru": 0.4197237,
+       "last": -0.08679565,
+       "personal": -0.07683389,
+       "short": 0.5207966
+      },
+      "mae": {
+       "daily_mean": 16.31333,
+       "gru": 12.75915,
+       "last": 16.17109,
+       "personal": 12.87732,
+       "short": 12.80913
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8653675,
+        "interval_score": 83.30426,
+        "width": 49.58026,
+        "wis": 7.029859
+       },
+       "personal": {
+        "coverage": 0.8635947,
+        "interval_score": 76.46237,
+        "width": 51.67299,
+        "wis": 6.841185
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": 0.1181674,
+        "improved": 29,
+        "interval": [
+         -0.2244104,
+         0.5359988
+        ]
+       },
+       "last": {
+        "delta": -3.293773,
+        "improved": 52,
+        "interval": [
+         -3.975513,
+         -2.614913
+        ]
+       },
+       "short": {
+        "delta": 0.06818482,
+        "improved": 29,
+        "interval": [
+         -0.2862244,
+         0.4971081
+        ]
+       }
+      }
+     },
+     "issues": 2424,
+     "pairs": 2367,
+     "pulse": {
+      "bias": {
+       "daily_mean": 3.560423,
+       "gru": -1.00643,
+       "last": -0.2613225,
+       "personal": -1.68087,
+       "short": -2.14091
+      },
+      "mae": {
+       "daily_mean": 17.28825,
+       "gru": 8.914216,
+       "last": 12.41835,
+       "personal": 9.129262,
+       "short": 9.411059
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8805401,
+        "interval_score": 65.73395,
+        "width": 38.16692,
+        "wis": 5.162537
+       },
+       "personal": {
+        "coverage": 0.8732985,
+        "interval_score": 56.51916,
+        "width": 37.203,
+        "wis": 4.927059
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": 0.2150462,
+        "improved": 21,
+        "interval": [
+         -0.1244466,
+         0.5350528
+        ]
+       },
+       "last": {
+        "delta": -3.289092,
+        "improved": 54,
+        "interval": [
+         -4.057123,
+         -2.595944
+        ]
+       },
+       "short": {
+        "delta": -0.2817972,
+        "improved": 41,
+        "interval": [
+         -0.5206934,
+         -0.04757422
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 0.9841082,
+       "gru": 0.6161193,
+       "last": 0.8182224,
+       "personal": 0.6262417,
+       "short": 0.6339303
+      },
+      "vs": {
+       "gru": {
+        "delta": 0.01012239,
+        "improved": 26,
+        "interval": [
+         -0.004269002,
+         0.02562157
+        ]
+       },
+       "last": {
+        "delta": -0.1919807,
+        "improved": 55,
+        "interval": [
+         -0.2222033,
+         -0.1616339
+        ]
+       },
+       "short": {
+        "delta": -0.007688618,
+        "improved": 33,
+        "interval": [
+         -0.02094734,
+         0.007441873
+        ]
+       }
+      }
+     },
+     "units": 56
+    }
+   },
+   "later": {
+    "120": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -0.2632054,
+       "gru": -0.7893311,
+       "last": 0.0005755996,
+       "personal": -0.4365809,
+       "short": -1.424402
+      },
+      "mae": {
+       "daily_mean": 13.64138,
+       "gru": 11.61554,
+       "last": 16.08325,
+       "personal": 11.01578,
+       "short": 11.77997
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.9044275,
+        "interval_score": 75.93801,
+        "width": 52.65465,
+        "wis": 6.403112
+       },
+       "personal": {
+        "coverage": 0.9024762,
+        "interval_score": 65.44074,
+        "width": 49.16294,
+        "wis": 5.853285
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.5997541,
+        "improved": 44,
+        "interval": [
+         -0.7661974,
+         -0.4411745
+        ]
+       },
+       "last": {
+        "delta": -5.067466,
+        "improved": 56,
+        "interval": [
+         -5.538466,
+         -4.625738
+        ]
+       },
+       "short": {
+        "delta": -0.7641902,
+        "improved": 50,
+        "interval": [
+         -0.9319932,
+         -0.5983545
+        ]
+       }
+      }
+     },
+     "issues": 21659,
+     "pairs": 20524,
+     "pulse": {
+      "bias": {
+       "daily_mean": 0.3193651,
+       "gru": -0.4645861,
+       "last": -0.0414766,
+       "personal": -1.789343,
+       "short": -1.552188
+      },
+      "mae": {
+       "daily_mean": 14.9981,
+       "gru": 8.909612,
+       "last": 13.85024,
+       "personal": 9.137505,
+       "short": 9.635066
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.9034557,
+        "interval_score": 61.26806,
+        "width": 41.25653,
+        "wis": 5.012139
+       },
+       "personal": {
+        "coverage": 0.905829,
+        "interval_score": 57.06395,
+        "width": 41.90127,
+        "wis": 4.947967
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": 0.2278939,
+        "improved": 18,
+        "interval": [
+         0.06779757,
+         0.4040715
+        ]
+       },
+       "last": {
+        "delta": -4.712734,
+        "improved": 55,
+        "interval": [
+         -5.122967,
+         -4.284418
+        ]
+       },
+       "short": {
+        "delta": -0.4975605,
+        "improved": 45,
+        "interval": [
+         -0.7102108,
+         -0.2635413
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 0.8409714,
+       "gru": 0.5873754,
+       "last": 0.8637558,
+       "personal": 0.579978,
+       "short": 0.6156682
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.00739739,
+        "improved": 36,
+        "interval": [
+         -0.01412954,
+         -0.0006258789
+        ]
+       },
+       "last": {
+        "delta": -0.2837778,
+        "improved": 56,
+        "interval": [
+         -0.3035371,
+         -0.2642981
+        ]
+       },
+       "short": {
+        "delta": -0.03569011,
+        "improved": 52,
+        "interval": [
+         -0.04365559,
+         -0.02733423
+        ]
+       }
+      }
+     },
+     "units": 56
+    },
+    "30": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -0.3446114,
+       "gru": -0.4665786,
+       "last": -0.006372966,
+       "personal": -0.513343,
+       "short": -0.8950663
+      },
+      "mae": {
+       "daily_mean": 13.54045,
+       "gru": 10.04253,
+       "last": 12.4243,
+       "personal": 9.745502,
+       "short": 9.989269
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.9022665,
+        "interval_score": 69.69713,
+        "width": 46.78048,
+        "wis": 5.670747
+       },
+       "personal": {
+        "coverage": 0.9026054,
+        "interval_score": 58.20368,
+        "width": 42.7062,
+        "wis": 5.188623
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.2970257,
+        "improved": 42,
+        "interval": [
+         -0.3944421,
+         -0.2042904
+        ]
+       },
+       "last": {
+        "delta": -2.678798,
+        "improved": 56,
+        "interval": [
+         -2.887491,
+         -2.46719
+        ]
+       },
+       "short": {
+        "delta": -0.2437673,
+        "improved": 44,
+        "interval": [
+         -0.313674,
+         -0.1746638
+        ]
+       }
+      }
+     },
+     "issues": 21659,
+     "pairs": 21066,
+     "pulse": {
+      "bias": {
+       "daily_mean": 0.2756277,
+       "gru": -0.2403863,
+       "last": -0.003913088,
+       "personal": -1.698548,
+       "short": -1.522099
+      },
+      "mae": {
+       "daily_mean": 14.6562,
+       "gru": 7.322938,
+       "last": 8.769143,
+       "personal": 7.298363,
+       "short": 7.411964
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.9002514,
+        "interval_score": 53.29815,
+        "width": 34.13901,
+        "wis": 4.217584
+       },
+       "personal": {
+        "coverage": 0.9008137,
+        "interval_score": 46.28705,
+        "width": 32.87584,
+        "wis": 3.975689
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.02457483,
+        "improved": 26,
+        "interval": [
+         -0.122792,
+         0.07593725
+        ]
+       },
+       "last": {
+        "delta": -1.47078,
+        "improved": 54,
+        "interval": [
+         -1.653275,
+         -1.276925
+        ]
+       },
+       "short": {
+        "delta": -0.1136004,
+        "improved": 39,
+        "interval": [
+         -0.2009565,
+         -0.01410077
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 0.8270514,
+       "gru": 0.4951611,
+       "last": 0.6029123,
+       "personal": 0.4869163,
+       "short": 0.4967972
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.008244803,
+        "improved": 37,
+        "interval": [
+         -0.01258202,
+         -0.00402823
+        ]
+       },
+       "last": {
+        "delta": -0.115996,
+        "improved": 56,
+        "interval": [
+         -0.1246573,
+         -0.1071698
+        ]
+       },
+       "short": {
+        "delta": -0.009880863,
+        "improved": 46,
+        "interval": [
+         -0.01337584,
+         -0.006101488
+        ]
+       }
+      }
+     },
+     "units": 56
+    },
+    "60": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -0.3009832,
+       "gru": -0.8525109,
+       "last": 0.02648402,
+       "personal": -0.6383933,
+       "short": -1.327713
+      },
+      "mae": {
+       "daily_mean": 13.5741,
+       "gru": 10.81504,
+       "last": 14.29333,
+       "personal": 10.42707,
+       "short": 10.83823
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.9040164,
+        "interval_score": 73.039,
+        "width": 49.58026,
+        "wis": 6.039647
+       },
+       "personal": {
+        "coverage": 0.9029347,
+        "interval_score": 62.27939,
+        "width": 46.08217,
+        "wis": 5.551671
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.387967,
+        "improved": 43,
+        "interval": [
+         -0.5217672,
+         -0.2586055
+        ]
+       },
+       "last": {
+        "delta": -3.866256,
+        "improved": 56,
+        "interval": [
+         -4.231498,
+         -3.511336
+        ]
+       },
+       "short": {
+        "delta": -0.4111555,
+        "improved": 45,
+        "interval": [
+         -0.5317949,
+         -0.2929632
+        ]
+       }
+      }
+     },
+     "issues": 21659,
+     "pairs": 20851,
+     "pulse": {
+      "bias": {
+       "daily_mean": 0.309641,
+       "gru": -0.4368849,
+       "last": -0.06493991,
+       "personal": -2.083103,
+       "short": -1.776361
+      },
+      "mae": {
+       "daily_mean": 14.78907,
+       "gru": 8.170181,
+       "last": 11.00332,
+       "personal": 8.217573,
+       "short": 8.503024
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.9024226,
+        "interval_score": 58.21873,
+        "width": 38.16692,
+        "wis": 4.664018
+       },
+       "personal": {
+        "coverage": 0.9034896,
+        "interval_score": 51.53093,
+        "width": 36.73525,
+        "wis": 4.456889
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": 0.04739114,
+        "improved": 28,
+        "interval": [
+         -0.08268707,
+         0.1894279
+        ]
+       },
+       "last": {
+        "delta": -2.785749,
+        "improved": 54,
+        "interval": [
+         -3.102471,
+         -2.451565
+        ]
+       },
+       "short": {
+        "delta": -0.2854516,
+        "improved": 46,
+        "interval": [
+         -0.4320071,
+         -0.1222577
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 0.8323215,
+       "gru": 0.5427154,
+       "last": 0.7241106,
+       "personal": 0.5345959,
+       "short": 0.5543898
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.008119471,
+        "improved": 33,
+        "interval": [
+         -0.01388094,
+         -0.002582407
+        ]
+       },
+       "last": {
+        "delta": -0.1895147,
+        "improved": 56,
+        "interval": [
+         -0.2040672,
+         -0.1756142
+        ]
+       },
+       "short": {
+        "delta": -0.01979394,
+        "improved": 49,
+        "interval": [
+         -0.0256924,
+         -0.01375114
+        ]
+       }
+      }
+     },
+     "units": 56
+    }
+   },
+   "subgroups60": {
+    "next_meal": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -10.58847,
+       "gru": -1.627359,
+       "last": -9.546215,
+       "personal": -1.525469,
+       "short": -4.317853
+      },
+      "mae": {
+       "daily_mean": 17.82506,
+       "gru": 15.80591,
+       "last": 21.05024,
+       "personal": 15.32115,
+       "short": 15.98229
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8047292,
+        "interval_score": 103.6467,
+        "width": 49.58026,
+        "wis": 8.723526
+       },
+       "personal": {
+        "coverage": 0.9007323,
+        "interval_score": 85.15269,
+        "width": 65.5672,
+        "wis": 7.945473
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.4847558,
+        "improved": 38,
+        "interval": [
+         -0.7853683,
+         -0.1947908
+        ]
+       },
+       "last": {
+        "delta": -5.729089,
+        "improved": 56,
+        "interval": [
+         -6.603742,
+         -4.913796
+        ]
+       },
+       "short": {
+        "delta": -0.6611412,
+        "improved": 40,
+        "interval": [
+         -0.9923196,
+         -0.3445512
+        ]
+       }
+      }
+     },
+     "issues": 5118,
+     "pairs": 4901,
+     "pulse": {
+      "bias": {
+       "daily_mean": -7.698141,
+       "gru": -0.246898,
+       "last": -0.3210367,
+       "personal": -2.082256,
+       "short": -1.845073
+      },
+      "mae": {
+       "daily_mean": 13.06609,
+       "gru": 10.18415,
+       "last": 13.97336,
+       "personal": 10.24181,
+       "short": 10.67555
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8735396,
+        "interval_score": 62.6865,
+        "width": 38.16692,
+        "wis": 5.484267
+       },
+       "personal": {
+        "coverage": 0.905001,
+        "interval_score": 60.25564,
+        "width": 44.81802,
+        "wis": 5.422459
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": 0.05766363,
+        "improved": 25,
+        "interval": [
+         -0.2000474,
+         0.3284453
+        ]
+       },
+       "last": {
+        "delta": -3.731542,
+        "improved": 55,
+        "interval": [
+         -4.366656,
+         -3.019691
+        ]
+       },
+       "short": {
+        "delta": -0.4337405,
+        "improved": 40,
+        "interval": [
+         -0.7493193,
+         -0.05762324
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 0.8811626,
+       "gru": 0.7346193,
+       "last": 0.9920345,
+       "personal": 0.7244225,
+       "short": 0.7554091
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.01019677,
+        "improved": 33,
+        "interval": [
+         -0.02220071,
+         0.001229636
+        ]
+       },
+       "last": {
+        "delta": -0.2676119,
+        "improved": 56,
+        "interval": [
+         -0.2986933,
+         -0.238554
+        ]
+       },
+       "short": {
+        "delta": -0.03098655,
+        "improved": 42,
+        "interval": [
+         -0.04575954,
+         -0.01613155
+        ]
+       }
+      }
+     },
+     "units": 56
+    },
+    "next_motion": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -0.4348269,
+       "gru": -0.7982928,
+       "last": -0.1814979,
+       "personal": -0.5451255,
+       "short": -1.171357
+      },
+      "mae": {
+       "daily_mean": 13.56667,
+       "gru": 13.30256,
+       "last": 17.12675,
+       "personal": 12.70128,
+       "short": 12.85422
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8617724,
+        "interval_score": 77.49443,
+        "width": 49.57335,
+        "wis": 7.017334
+       },
+       "personal": {
+        "coverage": 0.8866453,
+        "interval_score": 72.21459,
+        "width": 55.32085,
+        "wis": 6.640913
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.6012806,
+        "improved": 36,
+        "interval": [
+         -1.071035,
+         -0.1467098
+        ]
+       },
+       "last": {
+        "delta": -4.425473,
+        "improved": 54,
+        "interval": [
+         -5.262697,
+         -3.630457
+        ]
+       },
+       "short": {
+        "delta": -0.1529452,
+        "improved": 27,
+        "interval": [
+         -0.558155,
+         0.2510326
+        ]
+       }
+      }
+     },
+     "issues": 1667,
+     "pairs": 1590,
+     "pulse": {
+      "bias": {
+       "daily_mean": -33.83411,
+       "gru": -2.832578,
+       "last": -6.647114,
+       "personal": -5.398494,
+       "short": -7.440605
+      },
+      "mae": {
+       "daily_mean": 35.27982,
+       "gru": 14.95262,
+       "last": 30.52715,
+       "personal": 17.61738,
+       "short": 18.67686
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.7045588,
+        "interval_score": 102.1341,
+        "width": 38.16903,
+        "wis": 8.388678
+       },
+       "personal": {
+        "coverage": 0.9070224,
+        "interval_score": 94.71823,
+        "width": 77.18321,
+        "wis": 9.029736
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": 2.664761,
+        "improved": 10,
+        "interval": [
+         1.713988,
+         3.671754
+        ]
+       },
+       "last": {
+        "delta": -12.90976,
+        "improved": 53,
+        "interval": [
+         -15.1411,
+         -10.63693
+        ]
+       },
+       "short": {
+        "delta": -1.059477,
+        "improved": 38,
+        "interval": [
+         -2.207593,
+         0.1572283
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 1.515161,
+       "gru": 0.8309848,
+       "last": 1.44574,
+       "personal": 0.9047781,
+       "short": 0.9439177
+      },
+      "vs": {
+       "gru": {
+        "delta": 0.07379334,
+        "improved": 10,
+        "interval": [
+         0.04396967,
+         0.1049437
+        ]
+       },
+       "last": {
+        "delta": -0.5409623,
+        "improved": 53,
+        "interval": [
+         -0.6215348,
+         -0.4595807
+        ]
+       },
+       "short": {
+        "delta": -0.03913954,
+        "improved": 38,
+        "interval": [
+         -0.07993477,
+         0.003594698
+        ]
+       }
+      }
+     },
+     "units": 55
+    },
+    "recent_meal": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -7.388195,
+       "gru": 0.09537652,
+       "last": 2.383025,
+       "personal": 0.4432162,
+       "short": -1.42481
+      },
+      "mae": {
+       "daily_mean": 15.35933,
+       "gru": 14.06175,
+       "last": 19.79074,
+       "personal": 13.73579,
+       "short": 14.15706
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8496916,
+        "interval_score": 87.27876,
+        "width": 49.58026,
+        "wis": 7.596542
+       },
+       "personal": {
+        "coverage": 0.9036655,
+        "interval_score": 79.24587,
+        "width": 59.74366,
+        "wis": 7.220124
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.3259653,
+        "improved": 37,
+        "interval": [
+         -0.5907324,
+         -0.04689727
+        ]
+       },
+       "last": {
+        "delta": -6.054953,
+        "improved": 56,
+        "interval": [
+         -6.803883,
+         -5.328271
+        ]
+       },
+       "short": {
+        "delta": -0.421274,
+        "improved": 42,
+        "interval": [
+         -0.6689789,
+         -0.1711688
+        ]
+       }
+      }
+     },
+     "issues": 2785,
+     "pairs": 2676,
+     "pulse": {
+      "bias": {
+       "daily_mean": -7.763302,
+       "gru": -0.9909516,
+       "last": -0.2846887,
+       "personal": -2.869662,
+       "short": -2.295776
+      },
+      "mae": {
+       "daily_mean": 13.95093,
+       "gru": 9.757889,
+       "last": 13.08321,
+       "personal": 9.983345,
+       "short": 10.17981
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8858636,
+        "interval_score": 64.14455,
+        "width": 38.16692,
+        "wis": 5.390781
+       },
+       "personal": {
+        "coverage": 0.9065449,
+        "interval_score": 61.62647,
+        "width": 45.04892,
+        "wis": 5.381998
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": 0.2254568,
+        "improved": 24,
+        "interval": [
+         -0.02591148,
+         0.496439
+        ]
+       },
+       "last": {
+        "delta": -3.099868,
+        "improved": 51,
+        "interval": [
+         -3.875962,
+         -2.302149
+        ]
+       },
+       "short": {
+        "delta": -0.1964604,
+        "improved": 33,
+        "interval": [
+         -0.5101073,
+         0.1572182
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 0.8490144,
+       "gru": 0.6768067,
+       "last": 0.9308756,
+       "personal": 0.6761728,
+       "short": 0.6932533
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.0006339059,
+        "improved": 31,
+        "interval": [
+         -0.0127652,
+         0.0125109
+        ]
+       },
+       "last": {
+        "delta": -0.2547028,
+        "improved": 56,
+        "interval": [
+         -0.283222,
+         -0.2280693
+        ]
+       },
+       "short": {
+        "delta": -0.01708053,
+        "improved": 43,
+        "interval": [
+         -0.02981761,
+         -0.003280425
+        ]
+       }
+      }
+     },
+     "units": 56
+    },
+    "recent_motion": {
+     "cgm": {
+      "bias": {
+       "daily_mean": -3.491772,
+       "gru": -0.5283066,
+       "last": -4.139442,
+       "personal": -1.275447,
+       "short": -2.728396
+      },
+      "mae": {
+       "daily_mean": 14.47795,
+       "gru": 13.39149,
+       "last": 17.50419,
+       "personal": 12.71916,
+       "short": 12.72918
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.8580118,
+        "interval_score": 80.75993,
+        "width": 49.57335,
+        "wis": 7.155828
+       },
+       "personal": {
+        "coverage": 0.8999117,
+        "interval_score": 72.99152,
+        "width": 57.64134,
+        "wis": 6.67277
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": -0.6723341,
+        "improved": 32,
+        "interval": [
+         -1.276572,
+         -0.1003676
+        ]
+       },
+       "last": {
+        "delta": -4.785029,
+        "improved": 50,
+        "interval": [
+         -6.115878,
+         -3.530736
+        ]
+       },
+       "short": {
+        "delta": -0.01002632,
+        "improved": 26,
+        "interval": [
+         -0.5195464,
+         0.53242
+        ]
+       }
+      }
+     },
+     "issues": 1224,
+     "pairs": 1153,
+     "pulse": {
+      "bias": {
+       "daily_mean": -19.2911,
+       "gru": -0.02442381,
+       "last": 20.20545,
+       "personal": -0.9121244,
+       "short": 4.301329
+      },
+      "mae": {
+       "daily_mean": 22.01866,
+       "gru": 12.79303,
+       "last": 25.8481,
+       "personal": 13.47041,
+       "short": 14.20233
+      },
+      "ranges": {
+       "gru": {
+        "coverage": 0.793522,
+        "interval_score": 79.33789,
+        "width": 38.16903,
+        "wis": 6.908938
+       },
+       "personal": {
+        "coverage": 0.9363526,
+        "interval_score": 78.66473,
+        "width": 67.78649,
+        "wis": 7.112296
+       }
+      },
+      "vs": {
+       "gru": {
+        "delta": 0.677389,
+        "improved": 22,
+        "interval": [
+         0.01806168,
+         1.418028
+        ]
+       },
+       "last": {
+        "delta": -12.37769,
+        "improved": 50,
+        "interval": [
+         -15.13084,
+         -9.630024
+        ]
+       },
+       "short": {
+        "delta": -0.7319186,
+        "improved": 30,
+        "interval": [
+         -1.78318,
+         0.3501362
+        ]
+       }
+      }
+     },
+     "scaled": {
+      "mae": {
+       "daily_mean": 1.095904,
+       "gru": 0.7612215,
+       "last": 1.299208,
+       "personal": 0.7669927,
+       "short": 0.7916407
+      },
+      "vs": {
+       "gru": {
+        "delta": 0.005771279,
+        "improved": 23,
+        "interval": [
+         -0.01906991,
+         0.03178107
+        ]
+       },
+       "last": {
+        "delta": -0.5322152,
+        "improved": 54,
+        "interval": [
+         -0.6280928,
+         -0.4396784
+        ]
+       },
+       "short": {
+        "delta": -0.02464794,
+        "improved": 30,
+        "interval": [
+         -0.06057383,
+         0.01112484
+        ]
+       }
+      }
+     },
+     "units": 55
+    }
+   }
+  }
+ },
+ "comparator": {
+  "max_weight_difference": 4.649162e-06,
+  "published_sha256": "e0168d7c928e8c64b10d7a0d537e78d8d6e829871a762359ebc8296be73e30af",
+  "refit_sha256": "a89b73fe8d718073d608c2f210d39380a80a7f67cb77cdfc6316c014f437cba2"
+ },
+ "model_sha256": "bbb99a363f8d4d6211e79b446fd82e3d09d476081571dae26d4737f0354ef04f",
+ "plan": "312d4f85f2023cecd6721779a8780dfac907b00e",
+ "recipe": {
+  "batch": 192,
+  "epochs": 18,
+  "hidden": 32,
+  "input_size": 30,
+  "learning_rate": 0.003,
+  "no_motion": 0.25,
+  "policies": {
+   "blind": 0.31,
+   "future": 0.12,
+   "past": 0.23,
+   "plan": 0.34
+  },
+  "prior_bins": 24,
+  "recent_only": 0.2,
+  "seeds": [
+   2069,
+   3109
+  ]
+ },
+ "training_loss": [
+  [
+   0.8026229,
+   0.7594743,
+   0.7453748,
+   0.7350916,
+   0.735552,
+   0.7296578,
+   0.7210554,
+   0.7228337,
+   0.7199596,
+   0.719575,
+   0.7169944,
+   0.7219197,
+   0.7140369,
+   0.7147813,
+   0.7179251,
+   0.7084311,
+   0.7173824,
+   0.7156345
+  ],
+  [
+   0.8048043,
+   0.7553137,
+   0.7494445,
+   0.7336449,
+   0.7315977,
+   0.7261985,
+   0.7262598,
+   0.7266147,
+   0.7191801,
+   0.7224787,
+   0.7258985,
+   0.7238476,
+   0.713694,
+   0.7208138,
+   0.7103069,
+   0.7170545,
+   0.7135554,
+   0.716388
+  ]
+ ]
+}

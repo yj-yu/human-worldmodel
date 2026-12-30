@@ -126,7 +126,13 @@ def main():
     )
     parser.add_argument("--download", action="store_true")
     parser.add_argument("--jobs", type=int, default=1, choices=range(1, 9))
-    parser.add_argument("--check", action="store_true")
+    release = parser.add_mutually_exclusive_group()
+    release.add_argument("--check", action="store_true")
+    release.add_argument(
+        "--scratch-only",
+        action="store_true",
+        help="Keep all refits in scratch without updating the released model",
+    )
     args = parser.parse_args()
     os.umask(0o077)
     folder = private(args.scratch)
@@ -156,7 +162,7 @@ def main():
     if args.check:
         if FIT.read_text() != text:
             raise SystemExit("full fit differs. Compare CPU and dependency versions.")
-    else:
+    elif not args.scratch_only:
         FIT.write_text(text)
     print("full fit", hashlib.sha256(text.encode()).hexdigest(), flush=True)
 

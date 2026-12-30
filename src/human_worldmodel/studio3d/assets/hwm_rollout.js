@@ -143,6 +143,8 @@
     });
     return { values, state };
   }
+  // Shared PyTorch-compatible 32-unit cell. No mutable model state.
+  S.PairedCell = Object.freeze({ affine, recur, hidden });
   S.Rollout = Object.freeze({
     begin,
     encode,
