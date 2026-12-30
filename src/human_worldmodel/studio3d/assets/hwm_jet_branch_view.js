@@ -59,7 +59,7 @@
     <strong>${t('몸 비교', 'Two bodies')}</strong>
     <span id="jt-b-title"></span>
     <span class="jb-spacer"></span>
-    <span id="jt-b-limit"></span>
+    <span id="jt-b-limit" role="status" aria-describedby="jt-b-range"></span>
     ${b('export', 'CSV', 'title="' + t('두 조건의 수치 저장', 'Export both days') + '"')}
    </div>
    <div class="jb-stage">
@@ -134,6 +134,7 @@
      </div>
      <details id="jt-b-basis">
       <summary>${t('표식과 계산 가정', 'Mark and assumptions')}</summary>
+      <p id="jt-b-range"></p>
       <p id="jt-b-context"></p>
       ${motion.note}
       <p>${t('표식은 선택한 식사 구간에서 유래한 양의 추정치입니다. B − A는 두 하루를 다시 계산한 차이입니다. 표식 비율 차이는 %p입니다.', 'The mark estimates origin in the selected meal interval. B − A compares two forward runs. The difference in shares uses percentage points.')}</p>
@@ -287,16 +288,34 @@
         put(k + '-extra', extra.join('\n'));
         get(k + '-extra').title = (pair.b.water ? t('추가 물 ', 'Extra water ') : '') + extra.join(' · ');
       }
-      const e = pair.b.meal;
-      const amount = e?.amount ?? 0;
+      const a = pair.a;
+      const amount = pair.b.meal?.amount ?? 0;
       put('macros', t('탄수 ', 'Carbs ') + short(amount) + ' g');
       const high = !!opts.warning || amount > 160;
       panel.dataset.extrapolated = String(high);
       put(
         'limit',
-        high ? t('탄수화물 160 g 초과 · 외삽', 'Carbs over 160 g · extrapolated') : t('가상 모델', 'Simulation'),
+        high
+          ? t('탄수화물 160\u00a0g 초과 · 외삽', 'Carbs over 160\u00a0g · extrapolated')
+          : t('가상 모델', 'Simulation'),
       );
-      const a = pair.a;
+      // The two labels on the bodies may show food mass. The warning uses
+      // carbohydrate in any meal of either day, including unedited meals.
+      const meals =
+        t('선택한 끼니의 탄수화물', 'Carbohydrate in the selected meal') +
+        ' · A ' +
+        short(a.meal.amount) +
+        '\u00a0g · B ' +
+        short(amount) +
+        '\u00a0g';
+      const scope = high
+        ? t(
+            '하루 중 한 끼라도 탄수화물이 160\u00a0g을 넘으면 외삽으로 표시합니다. 이 기준으로 개인의 안전한 섭취량을 정할 수 없습니다.',
+            'The model flags extrapolation when any meal on either day exceeds 160\u00a0g of carbohydrate. This flag cannot establish a safe intake for an individual.',
+          )
+        : t('두 조건 모두 가상 실험입니다.', 'Both days are simulated.');
+      put('range', meals + '. ' + scope);
+      get('limit').title = get('range').textContent;
       const food = S.Dynamics.offered(a.meal);
       const name = food.items ? S.Foods.describe(food.items, t) : t('탄수화물', 'Carbohydrate');
       const partial = !!a.meal.offer;

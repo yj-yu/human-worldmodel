@@ -87119,7 +87119,7 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 @media(max-width:625px){
  #jt-b-title,#jt-b-close span{display:none;}
  #jt-b-panel .jb-head strong {font-size:14px;}
- #jt-b-limit {font-size:11px;}
+ #jt-b-limit {white-space:normal;text-align:right;line-height:1.45;text-wrap:balance;word-break:keep-all;}
  #jt-b-panel .jb-arm span {font-size:12px;}
  #jt-b-panel .jb-arm strong {font-size:12px;}
  #jt-b-panel .jb-arm>div {gap:5px;}
@@ -87136,9 +87136,6 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #hwm-world #w-jets #jt-b-stage #jt-view-2 .jt-zoom button {min-height:29px;min-width:29px;padding:0;}
  #jt-b-panel .jb-layers {justify-content:space-between;gap:1px;padding-inline:9px;}
  #jt-b-panel .jb-layers .jb-spacer {display:none;}
-}
-@media(max-width:460px) {
- #jt-b-limit {max-width:134px;white-space:normal;text-align:right;line-height:1.18;text-wrap:balance;}
 }
 @media(max-width:400px) {
  #jt-b-panel {grid-template-rows:43px minmax(0,1fr) 42px clamp(182px,29dvh,268px);}
@@ -87165,7 +87162,6 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #jt-b-panel .jb-arm output {font-size:21px;}
  #hwm-world #w-jets #jt-b-panel .jb-layers button,#hwm-world #w-jets #jt-b-panel .jb-row-tools :is(select,button) {font-size:11px;padding-inline:4px;}
  #hwm-world #w-jets #jt-b-panel #jt-b-play {min-width:42px;}
- #jt-b-limit {max-width:105px;font-size:10px;line-height:1.1;}
  #jt-b-panel .jb-smallnav {gap:3px;}
  #jt-b-panel .jb-doses {gap:3px;}
  #jt-b-panel .jb-doses .jb-spacer {display:none;}
