@@ -179,24 +179,22 @@
     const { byId } = B.anatomy(),
       { vertices: v, indices: f } = layer;
     const offsets = new Float32Array(6 * layer.count);
-    for (let i = 0, j = 0; i < v.length; i += 12, j += 6)
-      field(byId[v[i + 10] & 4095], v[i], v[i + 1], v[i + 2], offsets, j);
+    for (let i = 0, j = 0; i < v.length; i += 12, j += 6) {
+      // A fresh buffer already contains zeros outside the chest envelope.
+      const y = v[i + 1];
+      if (y >= 0.94 && y <= 1.53 && Math.abs(v[i]) <= 0.222)
+        field(byId[v[i + 10] & 4095], v[i], y, v[i + 2], offsets, j);
+    }
     // Stable draw prefixes preserve both the source atlas and its part IDs.
     let limit = f.length,
       indices = f;
     if (index === 1 || index === 5) {
       const first = index === 1 ? (p) => p.key === diaphragm : airway;
-      indices = new Uint32Array(f.length);
-      let k = 0;
-      for (const pass of [true, false]) {
-        for (let i = 0; i < f.length; i += 3) {
-          if (first(byId[v[12 * f[i] + 10] & 4095]) !== pass) continue;
-          indices[k++] = f[i];
-          indices[k++] = f[i + 1];
-          indices[k++] = f[i + 2];
-        }
-        if (pass) limit = k;
-      }
+      const group = new Int8Array(4096).fill(1);
+      for (const p of byId) if (p && first(p)) group[p.id] = 0;
+      const selected = B.groupFaces(layer, group, 2);
+      indices = selected.indices;
+      limit = selected.limits[1];
     }
     const full = { ...layer, indices },
       part = { ...full, indices: indices.subarray(0, limit), triangles: limit / 3 };

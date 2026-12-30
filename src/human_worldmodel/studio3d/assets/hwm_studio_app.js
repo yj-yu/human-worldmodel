@@ -199,7 +199,7 @@
     const { OVERVIEW, shortName } = root.HWMStudio.AnatomyBook;
     const renderer = new PBR.PBRRenderer(canvas);
     const camera = new MathLib.OrbitCamera(Scenes5.CAMERA_PRESETS.L1);
-    const scene = new Scenes5.SceneGraph5Scale(renderer);
+    const scene = new Scenes5.SceneGraph5Scale(renderer, { lazyGeometry: true });
 
     const state = {
       payload: (typeof window !== 'undefined' && window.__HWM_INITIAL_STATE__) || null,

@@ -265,6 +265,10 @@ def test_whole_body_views_keep_observations_separate_from_actions() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_body_views.cjs"))], check=True, timeout=30)
 
 
+def test_world_startup_binds_only_requested_geometry_and_keeps_face_order() -> None:
+    subprocess.run(["node", str(Path(__file__).with_name("world_startup.cjs"))], check=True, timeout=45)
+
+
 def test_whole_body_digestive_geometry_and_mass() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_digestive.cjs"))], check=True, timeout=60)
 

@@ -61,18 +61,16 @@
   function attach(layer) {
     if (bank.has(layer)) return bank.get(layer);
     const { members, tissue, at } = build();
-    const { vertices: v, indices: f } = layer;
-    const keep = [];
-    for (let i = 0; i < f.length; i += 3) {
-      if (!members.has(v[12 * f[i] + 10] & 4095)) keep.push(f[i], f[i + 1], f[i + 2]);
-    }
+    const v = layer.vertices;
+    const group = new Int8Array(4096).fill(1);
+    for (const id of members) group[id] = -1;
     const vertices = new Float32Array(v.length + tissue.vertices.length);
     vertices.set(v);
     vertices.set(tissue.vertices, v.length);
     const limit = tissue.indices.length;
-    const indices = new Uint32Array(limit + keep.length);
-    for (let i = 0; i < limit; i++) indices[i] = layer.count + tissue.indices[i];
-    indices.set(keep, limit);
+    const { indices } = B.groupFaces(layer, group, 2, [
+      { group: 0, indices: tissue.indices, offset: layer.count },
+    ]);
     const all = { count: vertices.length / 12, triangles: indices.length / 3, vertices, indices };
     let posed, system;
     let latest;

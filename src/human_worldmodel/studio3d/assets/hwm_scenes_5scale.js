@@ -478,8 +478,29 @@
     return Geom.mergeGeometries([core, ring]);
   }
 
+  // The world and atlas use their own meshes. Register the five-scale
+  // inspector's metadata immediately but let each surface and all curves
+  // derived from that surface share one construction, on first access.
+  function once(create) {
+    let result;
+    return () => (result ??= create());
+  }
+  function lazy(target, key, create) {
+    function assign(value) {
+      Object.defineProperty(target, key, { value, configurable: true, writable: true, enumerable: true });
+      return value;
+    }
+    Object.defineProperty(target, key, {
+      get: () => assign(create()),
+      set: assign,
+      configurable: true,
+      enumerable: true,
+    });
+  }
+
   class SceneGraph5Scale {
-    constructor(renderer) {
+    constructor(renderer, { lazyGeometry = false } = {}) {
+      this.unloaded = lazyGeometry ? new WeakSet() : null;
       this.renderer = renderer;
       this.nodes = [];
       this.nodeById = new Map();
@@ -498,8 +519,7 @@
       this._initParticles();
     }
 
-    _registerNode(spec, geometry) {
-      const gpuMesh = this.renderer ? this.renderer.uploadMesh(geometry) : null;
+    _registerNode(spec, create) {
       const node = Object.assign(
         {
           component_id: spec.component_id,
@@ -533,18 +553,30 @@
           muscle_key: spec.muscle_key || null,
           badge_override: null,
           custom_mesh_name: null,
-          geometry,
-          proceduralGeometry: geometry,
-          gpuMesh,
-          proceduralGpuMesh: gpuMesh,
           modelMatrix: MathLib.Mat4.identity(),
           localPosition: spec.localPosition || null,
-          calloutAnchor: spec.calloutAnchor || (geometry.bounds ? geometry.bounds.center.slice() : [0, 0, 0]),
+          calloutAnchor: spec.calloutAnchor,
           liveParams: {},
         },
         spec.extra || {}
       );
 
+      const geometry = once(create);
+      const upload = once(() => {
+        const mesh = this.renderer ? this.renderer.uploadMesh(geometry()) : null;
+        this.unloaded?.delete(node);
+        return mesh;
+      });
+      lazy(node, 'geometry', geometry);
+      lazy(node, 'proceduralGeometry', geometry);
+      lazy(node, 'gpuMesh', upload);
+      lazy(node, 'proceduralGpuMesh', upload);
+      if (!spec.calloutAnchor) lazy(node, 'calloutAnchor', () => geometry().bounds?.center.slice() ?? [0, 0, 0]);
+      if (this.unloaded) this.unloaded.add(node);
+      else {
+        geometry();
+        upload();
+      }
       this.nodes.push(node);
       this.nodeById.set(node.component_id, node);
       if (node.mesh_slot && !this.slotNodeMap.has(node.mesh_slot)) {
@@ -569,7 +601,7 @@
         roughness: 0.55,
         metallic: 0.12,
         pickable: false,
-      }, Geom.createStudioFloorGrid(1.65, 6, 16));
+      }, () => Geom.createStudioFloorGrid(1.65, 6, 16));
 
       this._registerNode({
         component_id: 'dermal_shell',
@@ -593,7 +625,7 @@
           { scale: 'physiology', key: 'whole_body_resilience_score', label: 'Resilience Score', unit: '/100' },
           { scale: 'physiology', key: 'biological_aging_pace', label: 'Aging Pace', unit: 'yr/yr' },
         ],
-      }, Geom.createDermalBody(1.0, 1.0, 1.0));
+      }, () => Geom.createDermalBody(1.0, 1.0, 1.0));
 
       // === SCALE L2: Detailed Skeleton (6 modular anatomical assemblies) ===
       const boneColor = [0.89, 0.85, 0.77];
@@ -612,7 +644,7 @@
         metrics: [
           { scale: 'musculoskeletal', key: 'bone_density_t_score', label: 'BMD T-Score', unit: 'SD' },
         ],
-      }, Geom.mergeGeometries([Geom.createCranium(), Geom.createMandible()]));
+      }, () => Geom.mergeGeometries([Geom.createCranium(), Geom.createMandible()]));
 
       this._registerNode({
         component_id: 'skeleton_spine',
@@ -633,7 +665,7 @@
           { scale: 'tissue_fem', key: 'l4_l5_disc_von_mises_mpa', label: 'L4-L5 von Mises', unit: 'MPa' },
           { scale: 'musculoskeletal', key: 'bone_density_t_score', label: 'BMD T-Score', unit: 'SD' },
         ],
-      }, buildSpineGeometry());
+      }, () => buildSpineGeometry());
 
       this._registerNode({
         component_id: 'skeleton_ribcage',
@@ -651,7 +683,7 @@
           { scale: 'musculoskeletal', key: 'bone_density_t_score', label: 'BMD T-Score', unit: 'SD' },
           { scale: 'tissue_fem', key: 'bone_remodeling_stimulus', label: 'Wolff Remodeling', unit: 'idx' },
         ],
-      }, buildRibcageGeometry());
+      }, () => buildRibcageGeometry());
 
       this._registerNode({
         component_id: 'skeleton_pelvis',
@@ -671,7 +703,7 @@
           { scale: 'musculoskeletal', key: 'bone_density_t_score', label: 'BMD T-Score', unit: 'SD' },
           { scale: 'musculoskeletal', key: 'peak_lumbar_l4_l5_compression_n', label: 'Lumbar Load', unit: 'N' },
         ],
-      }, buildPelvisGeometry());
+      }, () => buildPelvisGeometry());
 
       this._registerNode({
         component_id: 'skeleton_upper_limbs',
@@ -688,7 +720,7 @@
         metrics: [
           { scale: 'musculoskeletal', key: 'bone_density_t_score', label: 'BMD T-Score', unit: 'SD' },
         ],
-      }, buildUpperLimbsGeometry());
+      }, () => buildUpperLimbsGeometry());
 
       this._registerNode({
         component_id: 'skeleton_femur_knee',
@@ -709,7 +741,7 @@
           { scale: 'tissue_fem', key: 'knee_cartilage_peak_strain_pct', label: 'Knee Cartilage Strain', unit: '%' },
           { scale: 'musculoskeletal', key: 'bone_density_t_score', label: 'BMD T-Score', unit: 'SD' },
         ],
-      }, buildLowerLimbsSkeletonGeometry());
+      }, () => buildLowerLimbsSkeletonGeometry());
 
       // === SCALE L2: Layered Striated Muscles (9 major bilateral groups) ===
       const muscleColor = [0.62, 0.17, 0.17];
@@ -728,7 +760,7 @@
         body_system_id: 'musculoskeletal', plugin_id: 'bio.musculoskeletal',
         mesh_slot: 'muscles_trunk', muscle_key: 'pectorals',
         material_mode: M.MUSCLE_STRIATED, base_color: muscleColor, roughness: 0.34, metrics: mskMetrics,
-      }, buildBilateralMuscle((s) => Geom.createMuscleBelly([s * 0.025, 1.34, 0.105], [s * 0.195, 1.39, 0.032], 0.036, { flatness: 0.50, bowZ: 1.0, bowAmount: 0.018 })));
+      }, () => buildBilateralMuscle((s) => Geom.createMuscleBelly([s * 0.025, 1.34, 0.105], [s * 0.195, 1.39, 0.032], 0.036, { flatness: 0.50, bowZ: 1.0, bowAmount: 0.018 })));
 
       this._registerNode({
         component_id: 'muscle_deltoids',
@@ -738,7 +770,7 @@
         body_system_id: 'musculoskeletal', plugin_id: 'bio.musculoskeletal',
         muscle_key: 'deltoids',
         material_mode: M.MUSCLE_STRIATED, base_color: muscleColor, roughness: 0.34, metrics: mskMetrics,
-      }, buildBilateralMuscle((s) => Geom.createMuscleBelly([s * 0.195, 1.455, -0.004], [s * 0.228, 1.305, 0.000], 0.035, { flatness: 0.85, bowX: s, bowZ: 0.2, bowAmount: 0.016 })));
+      }, () => buildBilateralMuscle((s) => Geom.createMuscleBelly([s * 0.195, 1.455, -0.004], [s * 0.228, 1.305, 0.000], 0.035, { flatness: 0.85, bowX: s, bowZ: 0.2, bowAmount: 0.016 })));
 
       this._registerNode({
         component_id: 'muscle_biceps_triceps',
@@ -748,7 +780,7 @@
         body_system_id: 'musculoskeletal', plugin_id: 'bio.musculoskeletal',
         muscle_key: 'biceps_triceps',
         material_mode: M.MUSCLE_STRIATED, base_color: muscleColor, roughness: 0.35, metrics: mskMetrics,
-      }, buildBilateralMuscle((s) => Geom.mergeGeometries([
+      }, () => buildBilateralMuscle((s) => Geom.mergeGeometries([
         Geom.createMuscleBelly([s * 0.210, 1.385, 0.016], [s * 0.236, 1.145, 0.012], 0.026, { flatness: 0.85, bowZ: 1.0, bowAmount: 0.012 }),
         Geom.createMuscleBelly([s * 0.212, 1.385, -0.022], [s * 0.236, 1.135, -0.024], 0.028, { flatness: 0.82, bowZ: -1.0, bowAmount: 0.012 }),
       ])));
@@ -761,7 +793,7 @@
         body_system_id: 'musculoskeletal', plugin_id: 'bio.musculoskeletal',
         muscle_key: 'core',
         material_mode: M.MUSCLE_STRIATED, base_color: muscleColor, roughness: 0.36, metrics: mskMetrics,
-      }, buildBilateralMuscle((s) => Geom.mergeGeometries([
+      }, () => buildBilateralMuscle((s) => Geom.mergeGeometries([
         Geom.createMuscleBelly([s * 0.036, 1.245, 0.095], [s * 0.028, 0.905, 0.072], 0.028, { flatness: 0.55, bowZ: 1.0, bowAmount: 0.012 }),
         Geom.createMuscleBelly([s * 0.128, 1.210, 0.030], [s * 0.118, 0.960, 0.048], 0.024, { flatness: 0.45, bowX: s, bowAmount: 0.010 }),
       ])));
@@ -777,7 +809,7 @@
           { scale: 'musculoskeletal', key: 'peak_lumbar_l4_l5_compression_n', label: 'L4-L5 Compression', unit: 'N' },
           ...mskMetrics.slice(0, 3),
         ],
-      }, buildBilateralMuscle((s) => Geom.createMuscleBelly([s * 0.034, 1.365, -0.074], [s * 0.036, 0.965, -0.066], 0.024, { flatness: 0.65, bowZ: -1.0, bowAmount: 0.010 })));
+      }, () => buildBilateralMuscle((s) => Geom.createMuscleBelly([s * 0.034, 1.365, -0.074], [s * 0.036, 0.965, -0.066], 0.024, { flatness: 0.65, bowZ: -1.0, bowAmount: 0.010 })));
 
       this._registerNode({
         component_id: 'muscle_glutes',
@@ -787,7 +819,7 @@
         body_system_id: 'musculoskeletal', plugin_id: 'bio.musculoskeletal',
         muscle_key: 'glutes',
         material_mode: M.MUSCLE_STRIATED, base_color: muscleColor, roughness: 0.36, metrics: mskMetrics,
-      }, buildBilateralMuscle((s) => Geom.createMuscleBelly([s * 0.055, 0.975, -0.068], [s * 0.112, 0.775, -0.042], 0.052, { flatness: 0.75, bowZ: -1.0, bowAmount: 0.028 })));
+      }, () => buildBilateralMuscle((s) => Geom.createMuscleBelly([s * 0.055, 0.975, -0.068], [s * 0.112, 0.775, -0.042], 0.052, { flatness: 0.75, bowZ: -1.0, bowAmount: 0.028 })));
 
       this._registerNode({
         component_id: 'muscle_quadriceps',
@@ -802,7 +834,7 @@
           { scale: 'musculoskeletal', key: 'peak_knee_jrf_bw', label: 'Peak Knee JRF', unit: 'BW' },
           ...mskMetrics.slice(0, 3),
         ],
-      }, buildBilateralMuscle((s) => Geom.mergeGeometries([
+      }, () => buildBilateralMuscle((s) => Geom.mergeGeometries([
         Geom.createMuscleBelly([s * 0.095, 0.885, 0.032], [s * 0.095, 0.515, 0.036], 0.036, { flatness: 0.82, bowZ: 1.0, bowAmount: 0.016 }),
         Geom.createMuscleBelly([s * 0.125, 0.855, 0.010], [s * 0.115, 0.520, 0.020], 0.030, { flatness: 0.78, bowX: s, bowAmount: 0.014 }),
       ])));
@@ -815,7 +847,7 @@
         body_system_id: 'musculoskeletal', plugin_id: 'bio.musculoskeletal',
         muscle_key: 'hamstrings',
         material_mode: M.MUSCLE_STRIATED, base_color: muscleColor, roughness: 0.35, metrics: mskMetrics,
-      }, buildBilateralMuscle((s) => Geom.createMuscleBelly([s * 0.088, 0.855, -0.038], [s * 0.095, 0.495, -0.026], 0.034, { flatness: 0.82, bowZ: -1.0, bowAmount: 0.016 })));
+      }, () => buildBilateralMuscle((s) => Geom.createMuscleBelly([s * 0.088, 0.855, -0.038], [s * 0.095, 0.495, -0.026], 0.034, { flatness: 0.82, bowZ: -1.0, bowAmount: 0.016 })));
 
       this._registerNode({
         component_id: 'muscle_gastrocnemius',
@@ -825,10 +857,10 @@
         body_system_id: 'musculoskeletal', plugin_id: 'bio.musculoskeletal',
         muscle_key: 'gastrocnemius',
         material_mode: M.MUSCLE_STRIATED, base_color: muscleColor, roughness: 0.35, metrics: mskMetrics,
-      }, buildBilateralMuscle((s) => Geom.createMuscleBelly([s * 0.095, 0.465, -0.026], [s * 0.095, 0.145, -0.024], 0.032, { flatness: 0.84, bowZ: -1.0, bowAmount: 0.018 })));
+      }, () => buildBilateralMuscle((s) => Geom.createMuscleBelly([s * 0.095, 0.465, -0.026], [s * 0.095, 0.145, -0.024], 0.032, { flatness: 0.84, bowZ: -1.0, bowAmount: 0.018 })));
 
       // === SCALE L2: 3D Biomechanical Force Vector Overlays ===
-      const arrowGeom = Geom.createArrowVector(0.22, 0.007, 0.020, 0.050, 16);
+      const arrowGeom = once(() => Geom.createArrowVector(0.22, 0.007, 0.020, 0.050, 16));
       const vectorSpecs = [
         { id: 'vec_knee_jrf_left',  en: 'Left Knee JRF Vector (BW)',  ko: '좌측 슬관절 반력 벡터', pos: [ 0.095, 0.48, 0.03], color: [0.22, 0.82, 0.98] },
         { id: 'vec_knee_jrf_right', en: 'Right Knee JRF Vector (BW)', ko: '우측 슬관절 반력 벡터', pos: [-0.095, 0.48, 0.03], color: [0.22, 0.82, 0.98] },
@@ -880,11 +912,11 @@
           { scale: 'physiology', key: 'systolic_bp_mmhg', label: 'Systolic BP', unit: 'mmHg' },
           { scale: 'physiology', key: 'cardiac_output_l_min', label: 'Cardiac Output', unit: 'L/min' },
         ],
-      }, Geom.createHeartFourChamber(1.0));
+      }, () => Geom.createHeartFourChamber(1.0));
 
-      const vascData = buildVasculatureGeometry();
-      this.curves.aorta = vascData.aortaPts;
-      this.curves.ivc = vascData.ivcPts;
+      const vascData = once(buildVasculatureGeometry);
+      lazy(this.curves, 'aorta', () => vascData().aortaPts);
+      lazy(this.curves, 'ivc', () => vascData().ivcPts);
       this._registerNode({
         component_id: 'vasculature_aorta_vc',
         label_en: 'Aortic Arch, Descending Aorta & Vena Cava',
@@ -900,9 +932,9 @@
           { scale: 'physiology', key: 'arterial_compliance_ml_mmhg', label: 'Arterial Compliance', unit: 'mL/mmHg' },
           { scale: 'physiology', key: 'aortic_peak_wss_pa', label: 'Aortic Peak WSS', unit: 'Pa' },
         ],
-      }, vascData.geometry);
+      }, () => vascData().geometry);
 
-      const lungsGeom = Geom.mergeGeometries([
+      const lungsGeom = () => Geom.mergeGeometries([
         Geom.transformGeometry(Geom.createLungLobe('right', 1.0), { translate: [-0.072, -0.002, 0.0] }),
         Geom.transformGeometry(Geom.createLungLobe('left', 1.0),  { translate: [ 0.075,  0.003, 0.0] }),
       ]);
@@ -945,9 +977,9 @@
           { scale: 'physiology', key: 'postprandial_peak_glucose_mg_dl', label: 'Postprandial Peak', unit: 'mg/dL' },
           { scale: 'physiology', key: 'glucose_tir_70_180_pct', label: 'CGM TIR 70-180', unit: '%' },
         ],
-      }, Geom.createBiLobedLiver(1.0));
+      }, () => Geom.createBiLobedLiver(1.0));
 
-      const kidneysGeom = Geom.mergeGeometries([
+      const kidneysGeom = () => Geom.mergeGeometries([
         Geom.transformGeometry(Geom.createKidneyBean('right', 1.0), { translate: [-0.068, 1.110, -0.045] }),
         Geom.transformGeometry(Geom.createKidneyBean('left', 1.0),  { translate: [ 0.068, 1.125, -0.045] }),
       ]);
@@ -988,9 +1020,9 @@
           { scale: 'tissue_fem', key: 'lumbar_micro_damage_index', label: 'Micro-Damage', unit: '0-1' },
           { scale: 'tissue_fem', key: 'structural_injury_risk_index', label: 'Injury Risk', unit: '0-1' },
         ],
-      }, Geom.createDiscFEMMesh(0.026, 0.020, 0.013, 10, 36, 8));
+      }, () => Geom.createDiscFEMMesh(0.026, 0.020, 0.013, 10, 36, 8));
 
-      const kneeCartilageGeom = Geom.mergeGeometries([
+      const kneeCartilageGeom = () => Geom.mergeGeometries([
         Geom.transformGeometry(Geom.createCartilagePlateauFEMMesh(0.076, 0.050, 0.0065, 24, 18), { translate: [ 0.095, 0.0, 0.0] }),
         Geom.transformGeometry(Geom.createCartilagePlateauFEMMesh(0.076, 0.050, 0.0065, 24, 18), { translate: [-0.095, 0.0, 0.0] }),
       ]);
@@ -1037,10 +1069,10 @@
           { scale: 'neural', key: 'cns_fatigue_index', label: 'CNS Fatigue', unit: '0-1' },
           { scale: 'neural', key: 'cognitive_alertness_index', label: 'Alertness', unit: '0-1' },
         ],
-      }, buildBrainCortexGeometry());
+      }, () => buildBrainCortexGeometry());
 
-      const dtiData = buildDTITractsGeometry();
-      this.curves.dti = dtiData.curves;
+      const dtiData = once(buildDTITractsGeometry);
+      lazy(this.curves, 'dti', () => dtiData().curves);
       this._registerNode({
         component_id: 'dti_tracts',
         label_en: 'DTI White-Matter Tractography (Macro-Connectome)',
@@ -1062,10 +1094,10 @@
           { scale: 'neural', key: 'sleep_pressure_process_s', label: 'Process S Pressure', unit: '0-1' },
           { scale: 'neural', key: 'circadian_alignment_index', label: 'Circadian Align.', unit: '0-1' },
         ],
-      }, dtiData.geometry);
+      }, () => dtiData().geometry);
 
-      const spinalData = buildSpinalAndPeripheralNervesGeometry();
-      this.curves.motorNerves = spinalData.motorCurves;
+      const spinalData = once(buildSpinalAndPeripheralNervesGeometry);
+      lazy(this.curves, 'motorNerves', () => spinalData().motorCurves);
       this._registerNode({
         component_id: 'spinal_peripheral_nerves',
         label_en: 'Spinal Cord & Peripheral Motor Trunks',
@@ -1083,7 +1115,7 @@
           { scale: 'neural', key: 'neural_drive_efficiency', label: 'Motor Drive', unit: 'ratio' },
           { scale: 'neural', key: 'autonomic_tone_balance', label: 'Autonomic Tone', unit: '0-1' },
         ],
-      }, spinalData.geometry);
+      }, () => spinalData().geometry);
 
       // === SCALE L5: Cellular & Metabolic Micro-World (Origin [0,0,0], r = 0.34m = 10 µm) ===
       this._registerNode({
@@ -1104,7 +1136,7 @@
           { scale: 'cellular', key: 'insulin_sensitivity_modifier', label: 'Insulin Sens. Mod.', unit: 'ratio' },
           { scale: 'cellular', key: 'systemic_inflammation_index', label: 'Inflammation Idx', unit: '0-1' },
         ],
-      }, Geom.createPhospholipidBilayer(0.34, 0.020));
+      }, () => Geom.createPhospholipidBilayer(0.34, 0.020));
 
       for (const [id,en,ko,rough,base] of [
         ['cell_reticulum','Rough endoplasmic reticulum','거친면 소포체',true,[.047,.165,.27]],
@@ -1117,7 +1149,7 @@
           material_mode:M.CELL_ORGANELLE,base_color:base,double_sided:true,
           is_inherently_abstract:true,abstract_subdomains:['intracellular_molecular_dynamics'],
           upgrade_hint:'Illustrative structure. No subject measurements are linked to this organelle.',
-        },buildCisternae(rough));
+        }, () => buildCisternae(rough));
       }
 
       this._registerNode({
@@ -1139,7 +1171,7 @@
           { scale: 'cellular', key: 'cellular_ros_index', label: 'Cellular ROS Flux', unit: '0-1' },
           { scale: 'cellular', key: 'pathway_ampk_activity', label: 'AMPK Activity', unit: '0-1' },
         ],
-      }, buildCellMitochondriaGeometry());
+      }, () => buildCellMitochondriaGeometry());
 
       this._registerNode({
         component_id: 'cell_nucleus_chromatin',
@@ -1161,10 +1193,10 @@
           { scale: 'cellular', key: 'mps_rate_modifier', label: 'MPS Rate Mod.', unit: 'ratio' },
           { scale: 'physiology', key: 'biological_aging_pace', label: 'Aging Pace', unit: 'yr/yr' },
         ],
-      }, buildCellNucleusChromatinGeometry());
+      }, () => buildCellNucleusChromatinGeometry());
 
       // 6 Explicitly Labeled Interactive 3D Abstract Signaling Pathway Nodes
-      const pathwayNodeGeom = buildPathwayNodeGeometry();
+      const pathwayNodeGeom = once(() => buildPathwayNodeGeometry());
       const pathwayPosById = {};
       for (let i = 0; i < L5_PATHWAY_SPECS.length; i++) {
         const ps = L5_PATHWAY_SPECS[i];
@@ -1217,7 +1249,7 @@
         ];
         const pts = [p0, mid, p1];
         this.curves.pathwayEdges.push({ pts, effect: ed.effect, color: ed.color });
-        edgeParts.push(Geom.createTubeAlongBezier(pts, 0.00105, 26, 7, { stress: ed.effect === 'activate' ? 0.9 : 0.35 }));
+        edgeParts.push(() => Geom.createTubeAlongBezier(pts, 0.00105, 26, 7, { stress: ed.effect === 'activate' ? 0.9 : 0.35 }));
       }
       this._registerNode({
         component_id: 'pathway_edges',
@@ -1231,7 +1263,7 @@
         emissive_intensity: 0.45, base_opacity:.95,
         metallic: 0.85, roughness: 0.22,
         pickable: false,
-      }, Geom.mergeGeometries(edgeParts));
+      }, () => Geom.mergeGeometries(edgeParts.map(build => build())));
     }
 
     _initParticles() {
@@ -1246,6 +1278,7 @@
       if (!this.renderer) return;
       for (let i = 0; i < this.nodes.length; i++) {
         const node = this.nodes[i];
+        if (this.unloaded?.has(node)) continue;
         const hasCustom = Boolean(node.geometry && node.geometry !== node.proceduralGeometry);
         node.proceduralGpuMesh = node.proceduralGeometry ? this.renderer.uploadMesh(node.proceduralGeometry) : null;
         node.gpuMesh = hasCustom ? this.renderer.uploadMesh(node.geometry) : node.proceduralGpuMesh;

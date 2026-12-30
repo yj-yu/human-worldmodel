@@ -18,6 +18,9 @@ from threading import Thread
 
 from playwright.sync_api import sync_playwright
 
+DEFAULT_ROUTES = ("world", "world/glut3")
+ROUTES = (*DEFAULT_ROUTES, "world/label", "world/jets/body", "world/jets/tour")
+
 _TIMING = """(() => {
   const original = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function(kind, ...args) {
@@ -70,7 +73,15 @@ def trial(path: Path, route: str, capture: bool) -> dict:
                 client.send("Performance.enable", {"timeDomain": "threadTicks"})
                 page.goto(f"http://127.0.0.1:{http.server_port}/#{route}", wait_until="domcontentloaded")
                 page.wait_for_selector("#opening", state="hidden")
-                page.wait_for_function("window.__HWM_STUDIO_API__?.world?.diagnostics()?.frames > 0")
+                if route.startswith("world/jets/"):
+                    page.wait_for_selector("#w-jets[data-ready=true][data-pending=false]")
+                    page.wait_for_selector(
+                        "#jt-z-panel[data-journey-chapter]"
+                        if route.endswith("/tour")
+                        else "#jt-meal-page[data-mark]"
+                    )
+                else:
+                    page.wait_for_function("window.__HWM_STUDIO_API__?.world?.diagnostics()?.frames > 0")
                 row = page.evaluate(_RESULT)
                 metrics = client.send("Performance.getMetrics")["metrics"]
                 for metric in metrics:
@@ -87,16 +98,18 @@ def trial(path: Path, route: str, capture: bool) -> dict:
             thread.join()
 
 
-def compare(before: Path, after: Path, rounds: int) -> dict:
+def compare(before: Path, after: Path, rounds: int, routes: tuple[str, ...] = DEFAULT_ROUTES) -> dict:
     if rounds < 1:
         raise ValueError("Expected at least one round")
+    if not routes or len(set(routes)) != len(routes) or not set(routes) <= set(ROUTES):
+        raise ValueError(f"Choose distinct routes from {ROUTES}")
     builds = {"before": before, "after": after}
     report = {}
     for i in range(rounds):
-        for route in ("world", "world/glut3"):
+        for route in routes:
             for version in reversed(builds) if i % 2 else builds:
                 runs = report.setdefault(route, {}).setdefault(version, {"runs": []})["runs"]
-                runs.append(trial(builds[version], route, i == 0 and route == "world"))
+                runs.append(trial(builds[version], route, i == 0 and route in {"world", "world/label"}))
     for pair in report.values():
         for version in pair.values():
             version["medians"] = {
@@ -111,5 +124,12 @@ if __name__ == "__main__":
     parser.add_argument("before", type=Path)
     parser.add_argument("after", type=Path)
     parser.add_argument("--rounds", type=int, default=6)
+    parser.add_argument(
+        "--routes",
+        choices=ROUTES,
+        nargs="+",
+        default=DEFAULT_ROUTES,
+        help="Both builds must support each selected view.",
+    )
     args = parser.parse_args()
-    print(json.dumps(compare(args.before, args.after, args.rounds), indent=2))
+    print(json.dumps(compare(args.before, args.after, args.rounds, tuple(args.routes)), indent=2))

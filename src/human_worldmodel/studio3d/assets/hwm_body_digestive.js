@@ -195,49 +195,45 @@
     if (cache.has(layer)) return cache.get(layer);
     const { byId } = B.anatomy();
     const { rows, surface } = build();
-    const { vertices: v, indices: f } = layer;
-    const lists = Array.from({ length: id === 4 ? 6 : 3 }, () => []);
+    const { vertices: v } = layer;
+    const categories = new Int8Array(4096),
+      material = new Uint8Array(4096);
+    for (const p of byId) {
+      if (!p || p.layer !== id) continue;
+      const key = p.key;
+      categories[p.id] = rows.has(key) ? -1 : bin(p);
+      if (id === 4)
+        material[p.id] =
+          key === stomach
+            ? 1
+            : key === 'FJ2573' || small(p)
+              ? 2
+              : key === pancreas
+                ? 3
+                : key === duct
+                  ? 4
+                  : 0;
+    }
     const parts = Array.from(rows.values()).filter((r) => r.part.layer === id);
     const count = parts.reduce((s, r) => s + r.part.n, layer.count);
     const vertices = new Float32Array(12 * count);
     vertices.set(v);
     // Keep stable base vertex ranges, also on the reduced pose renderer.
     // The discarded faces of a replaced part are never referenced.
-    for (let i = 0; i < f.length; i += 3) {
-      const p = byId[v[12 * f[i] + 10] & 4095];
-      if (rows.has(p.key)) continue;
-      lists[bin(p)].push(f[i], f[i + 1], f[i + 2]);
-    }
     let off = layer.count,
       wallStart;
+    const additions = [];
     for (const r of parts) {
       if (r.part.key === stomach) wallStart = 12 * off;
       vertices.set(r.layer.vertices, 12 * off);
-      const list = lists[bin(r.part)];
-      for (const i of r.layer.indices) list.push(off + i);
+      additions.push({ group: bin(r.part), indices: r.layer.indices, offset: off });
       off += r.part.n;
     }
     // Material codes are kept separate from atlas IDs and the oxygen
     // flags on the vascular layer. They also drive per-organ change maps.
     if (id === 4)
-      for (let j = 0; j < vertices.length; j += 12) {
-        const part = byId[vertices[j + 10] & 4095];
-        if (!part) continue;
-        vertices[j + 8] =
-          part.key === stomach
-            ? 1
-            : part.key === 'FJ2573' || small(part)
-              ? 2
-              : part.key === pancreas
-                ? 3
-                : part.key === duct
-                  ? 4
-                  : 0;
-      }
-    const limits = [0];
-    for (const list of lists) limits.push(limits.at(-1) + list.length);
-    const indices = new Uint32Array(limits.at(-1));
-    lists.forEach((v, i) => indices.set(v, limits[i]));
+      for (let j = 0; j < vertices.length; j += 12) vertices[j + 8] = material[vertices[j + 10] & 4095];
+    const { indices, limits } = B.groupFaces(layer, categories, id === 4 ? 6 : 3, additions);
     function range(mode, prefix) {
       const [a, b] = gates[mode][+(id === 7)];
       return [prefix + limits[a], limits[b] - limits[a]];

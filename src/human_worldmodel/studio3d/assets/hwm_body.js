@@ -139,6 +139,38 @@
     }
     return [x, y, z];
   }
+  // Stable face order within each draw range keeps picking, section caps
+  // and CPU/GPU overlays identical. Packed IDs occupy the low 12 bits of
+  // the first corner's part value. Classify each ID once, then place each
+  // triangle directly in its final Uint32 buffer, including replacement
+  // tissue after the source faces of its group. A negative group omits it.
+  function groupFaces(layer, group, count, additions = []) {
+    const v = layer.vertices, f = layer.indices;
+    const limits = new Uint32Array(count + 1);
+    for (let i = 0; i < f.length; i += 3) {
+      const bin = group[v[12 * f[i] + 10] & 4095];
+      if (bin >= 0) limits[bin + 1] += 3;
+    }
+    for (const row of additions) limits[row.group + 1] += row.indices.length;
+    for (let i = 1; i <= count; i++) limits[i] += limits[i - 1];
+    const indices = new Uint32Array(limits[count]);
+    const cursor = limits.slice();
+    for (let i = 0; i < f.length; i += 3) {
+      const bin = group[v[12 * f[i] + 10] & 4095];
+      if (bin < 0) continue;
+      const j = cursor[bin];
+      indices[j] = f[i];
+      indices[j + 1] = f[i + 1];
+      indices[j + 2] = f[i + 2];
+      cursor[bin] = j + 3;
+    }
+    for (const row of additions) {
+      let j = cursor[row.group];
+      for (let i = 0; i < row.indices.length; i++) indices[j++] = row.offset + row.indices[i];
+      cursor[row.group] = j;
+    }
+    return { indices, limits };
+  }
   let source, quick;
   function anatomy(coarse = false) {
     if (coarse ? quick : source) return coarse ? quick : source;
@@ -2952,6 +2984,7 @@
   S.Body = Object.freeze({
     create,
     anatomy,
+    groupFaces,
     partRanges,
     splitBounds,
     frame,
