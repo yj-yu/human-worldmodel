@@ -42,7 +42,7 @@ ORDER = ("Pasta", "Rice", "Potatoes", "Grapes", "Beans", "Berries", "Bread")
 
 
 def asset(path, name):
-    if name == "hwm_dynamics.js" and path == ASSETS:
+    if name in ("hwm_dynamics.js", "hwm_rollout.js") and path == ASSETS:
         return Path(__file__).with_name("frozen") / name
     return path / name
 
