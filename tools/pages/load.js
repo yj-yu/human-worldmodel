@@ -12,6 +12,33 @@
   const resume = byId('resume-demo');
   const root = byId('hwm-studio-root');
   const exporter = byId('btn-export-html');
+  // Only shared links opt into language detection. Keep existing links
+  // in Korean, including links with unknown or duplicate parameters.
+  function entryLanguage() {
+    const values = new URLSearchParams(location.search).getAll('lang');
+    if (values.length !== 1) return 'ko';
+    if (values[0] !== 'auto') return values[0] === 'en' ? 'en' : 'ko';
+    for (const tag of navigator.languages?.length ? navigator.languages : [navigator.language]) {
+      const base = tag?.toLowerCase().split('-')[0];
+      if (base === 'ko' || base === 'en') return base;
+    }
+    return 'en';
+  }
+  const initialLanguage = entryLanguage();
+  const inEnglish = initialLanguage === 'en';
+  if (inEnglish) {
+    document.documentElement.lang = 'en';
+    document.title = 'Human World Model · 3D body simulator';
+    track.setAttribute('aria-label', 'Additional 3D data');
+    opening.setAttribute('aria-label', 'Loading 3D simulator');
+    opening.querySelector('footer').textContent =
+      'Simulated adult · Results cannot be used for diagnosis or treatment.';
+    opening.querySelector('.home-guide').textContent =
+      'Select furniture or describe a day to begin.';
+    retry.textContent = 'Try again';
+    resume.textContent = 'View skin';
+    message.textContent = 'Loading the 3D model';
+  }
   const frame = () => new Promise(requestAnimationFrame);
   const decoder = new TextDecoder('utf-8', { fatal: true });
   const studio = window.HWMStudio = window.HWMStudio || {};
@@ -59,7 +86,7 @@
   if (/^#(?:system-integumentary$|skin|atlas\/1\/skin)/.test(location.hash)) preview.src = preview.dataset.skin;
   else if (isHome) {
     showPreview('home');
-    message.textContent = '집과 가상 신체 불러오는 중';
+    message.textContent = inEnglish ? 'Loading the home and body' : '집과 가상 신체 불러오는 중';
   } else if (!isWorld) showPreview(null);
   let received = 0;
   let pending = null;
@@ -403,13 +430,14 @@
     for (const mesh of meshes) prepareMesh(mesh);
     pages.sort((a, b) => a.file[2] - b.file[2]);
     const sources = await initialScripts();
-    message.textContent = isNight ? '침실 조명과 수면 실험 준비 중'
-      : isHome ? '거실 조명과 동작 준비 중'
-      : isWorld ? '전신 레이어와 지표 준비 중' : '조명과 단면 준비 중';
+    message.textContent = isNight ? (inEnglish ? 'Preparing the sleep experiment' : '침실 조명과 수면 실험 준비 중')
+      : isHome ? (inEnglish ? 'Preparing light and movement' : '거실 조명과 동작 준비 중')
+      : isWorld ? (inEnglish ? 'Preparing body layers and measurements' : '전신 레이어와 지표 준비 중')
+      : (inEnglish ? 'Preparing lighting and sections' : '조명과 단면 준비 중');
     await frame();
     window.__HWM_STUDIO_CONFIG__.publicDemo = true;
     window.__HWM_STUDIO_CONFIG__.languagePack = /*@LANGUAGE@*/ false;
-    window.__HWM_STUDIO_CONFIG__.studioView = { language: 'ko', scale: 1, study: !location.hash || location.hash === '#atlas' };
+    window.__HWM_STUDIO_CONFIG__.studioView = { language: initialLanguage, scale: 1, study: !location.hash || location.hash === '#atlas' };
     for (let i = 0; i < sources.length; i++) {
       const name = modules[i][0];
       const script = document.createElement('script');

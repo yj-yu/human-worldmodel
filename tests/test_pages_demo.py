@@ -5971,8 +5971,15 @@ def test_body_comparison_reuses_the_atlas_and_returns_to_the_same_bite(staged_pa
     page, base, _, _ = staged_page
     page.set_default_timeout(90000)
     page.set_viewport_size({"width": 1320, "height": 832})
-    page.goto(base + "#world/jets/tour", wait_until="domcontentloaded")
+    # The lab opts into browser preferences. Respect the first supported
+    # language, including regional variants, before opening the route.
+    page.add_init_script(
+        "Object.defineProperty(navigator,'languages',{value:['fr-FR','en-GB','ko-KR']})"
+    )
+    page.goto(base + "?lang=auto#world/jets/tour", wait_until="domcontentloaded")
     page.wait_for_selector("#opening", state="hidden")
+    assert page.locator("html").get_attribute("lang") == "en"
+    assert "Loading" in page.locator("#opening").get_attribute("aria-label")
     root = page.locator("#w-jets")
 
     def el(k):
@@ -6007,6 +6014,7 @@ def test_body_comparison_reuses_the_atlas_and_returns_to_the_same_bite(staged_pa
     assert float(position) == 1
     el("f-compare").click()
     initial = branch(panel="chart", material="bladder", reference=60, grams=30, second=2700)
+    assert el("b-write").inner_text() == "Type B"
     assert screen.evaluate('e=>e.parentElement.id === "jt-b-stage"')
     assert float(initial["aBlood"]) > float(initial["bBlood"])
     el("b-restore").click()
