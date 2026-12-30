@@ -365,6 +365,10 @@ def test_paired_meals_preserve_each_bite_on_the_same_wall_clock() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_jet_dining.cjs"))], check=True, timeout=120)
 
 
+def test_meal_changes_reintegrate_every_combination_and_average_their_orders() -> None:
+    subprocess.run(["node", str(Path(__file__).with_name("world_jet_effects.cjs"))], check=True, timeout=100)
+
+
 def test_body_tour_follows_the_selected_bite_and_preserves_the_fixed_sample() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_jet_tour.cjs"))], check=True, timeout=90)
 

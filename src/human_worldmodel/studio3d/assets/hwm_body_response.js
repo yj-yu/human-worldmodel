@@ -230,5 +230,5 @@
     cache.set(run, api);
     return api;
   }
-  S.BodyResponse = Object.freeze({ fields, inputs, create });
+  S.BodyResponse = Object.freeze({ fields, inputs, create, weight });
 })(globalThis.HWMStudio);

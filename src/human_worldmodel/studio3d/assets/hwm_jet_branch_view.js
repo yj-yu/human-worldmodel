@@ -75,7 +75,11 @@
        .join('')}
      ${motion.button}
      <span class="jb-spacer"></span>
-     ${b('map', t('색상 지도', 'Signal map'), 'aria-pressed="false"')}
+     ${b(
+       'map',
+       t('색상 지도', '<span>Signal map</span><span class="jb-short">Map</span>'),
+       'aria-pressed="false" aria-label="' + t('색상 지도', 'Signal map') + '"',
+     )}
     </div>
     <div class="jb-pair">
       ${arm('a', t('원래 식사', 'Original'))}${arm('b', t('조절한 식사', 'Edited'))}
@@ -118,6 +122,7 @@
      <small id="jt-b-note"></small>
     </div>
     <div class="jb-results">
+     ${S.JetEffectsView.markup(l, b)}
      <div class="jb-row jb-labels">
       <strong id="jt-b-clock"></strong><b>A</b><b>B</b><b>B − A</b>
      </div>
@@ -230,6 +235,19 @@
       lastField;
     const active = () => visible;
     const clock = () => ({ t: at, after });
+    const effects = S.JetEffectsView.create({
+      on,
+      panel,
+      t,
+      get,
+      put,
+      save,
+      pause,
+      clock,
+      refresh,
+      stamp,
+      number,
+    });
     function pause() {
       prevMs = null;
       playing = false;
@@ -274,7 +292,10 @@
       put('macros', t('탄수 ', 'Carbs ') + short(amount) + ' g');
       const high = !!opts.warning || amount > 160;
       panel.dataset.extrapolated = String(high);
-      put('limit', high ? t('160 g 초과 · 외삽', 'Over 160 g · extrapolated') : t('가상 모델', 'Simulation'));
+      put(
+        'limit',
+        high ? t('탄수화물 160 g 초과 · 외삽', 'Carbs over 160 g · extrapolated') : t('가상 모델', 'Simulation'),
+      );
       const a = pair.a;
       const food = S.Dynamics.offered(a.meal);
       const name = food.items ? S.Foods.describe(food.items, t) : t('탄수화물', 'Carbohydrate');
@@ -316,6 +337,7 @@
       }
       put('feedback', '');
       panel.dataset.draft = 'false';
+      effects.draft();
       get('export').disabled = get('motion-save').disabled = false;
     }
     function solve(edits) {
@@ -334,12 +356,14 @@
       fieldsToArm(pair.b);
       compose(false);
       dining.update(pair, at);
+      effects.update(lab, pair);
       identities();
       choose(metric?.key ?? 'glucose', mode);
       return true;
     }
     function invalid(k) {
       panel.dataset.draft = 'invalid';
+      effects.draft();
       get('export').disabled = get('motion-save').disabled = true;
       if (k) get(k).setAttribute('aria-invalid', 'true');
       put(
@@ -388,6 +412,7 @@
       lastField = k;
       clearTimeout(timer);
       panel.dataset.draft = 'true';
+      effects.draft();
       get('export').disabled = get('motion-save').disabled = true;
       put('feedback', t('이전 값 표시 중…', 'Previous results shown…'));
       timer = setTimeout(apply, fromSlider ? 145 : 620);
@@ -467,6 +492,7 @@
       if (panel.dataset.draft === 'invalid') fieldsToArm(pair.b);
       const dirty = !!line.value.trim();
       panel.dataset.draft = String(dirty);
+      effects.draft();
       get('export').disabled = get('motion-save').disabled = dirty;
     });
     on(line, 'keydown', (e) => {
@@ -543,6 +569,7 @@
       pause();
       visible = false;
       dining.exit();
+      effects.close();
       clearTimeout(timer);
       timer = 0;
       if (next?.parentNode === parent) parent.insertBefore(device, next);
@@ -645,6 +672,7 @@
       press('play', playing);
       press('map', map);
       report(now);
+      effects.draw();
       if (action) {
         const poses = dining.draw(at);
         scene.render(pair, metric, now, action, false, moving || playing, poses);
@@ -696,7 +724,7 @@
         enterText();
         return true;
       }
-      if (dining.command(k, at)) return true;
+      if (effects.command(k) || dining.command(k, at)) return true;
       if (k === 'play') {
         if (playing) pause();
         else {
@@ -809,6 +837,7 @@
       draw,
       command,
       dispose() {
+        effects.close();
         clearTimeout(timer);
         visible = false;
         scene = null;

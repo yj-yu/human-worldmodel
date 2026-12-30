@@ -12421,6 +12421,28 @@ def test_nutrient_sums_and_timed_collection_on_a_phone_offline(staged_page):
     assert float(data["bMl"]) == pytest.approx(300.64176, abs=0.0001)
     assert float(data["right"]) == pytest.approx(2.545774)
     assert page.inner_text("#jt-b-b-extra") == "+350 mL"
+    page.click("#jt-b-readings")
+    page.click("#jt-b-why")
+    page.wait_for_selector("#jt-b-factors[data-state=ready][data-metric=mgDl][data-material=cup]")
+    shares = page.locator("#jt-b-f-table tbody td:last-child").evaluate_all(
+        "cells=>cells.map(e=>Number(e.dataset.amount))"
+    )
+    assert shares == pytest.approx([-1.01109122, -2.41843314])
+    assert sum(shares) == pytest.approx(float(data["difference"]))
+    page.click("#jt-b-f-count")
+    assert page.locator("#jt-b-f-cases tbody tr").count() == 4
+    assert panel.evaluate("e=>e.scrollWidth<=e.clientWidth+1 && e.scrollHeight<=e.clientHeight+1")
+    with page.expect_download() as crossed:
+        page.click("#jt-b-f-save")
+    rows = list(csv.DictReader(io.StringIO(crossed.value.path().read_text(encoding="utf-8"))))
+    assert len(rows) == 24 and all(r["day_second"] == "4800" for r in rows)
+    page.click("#jt-b-chart")
+    page.click("#jt-b-switch")
+    page.click("#jt-b-readings")
+    page.wait_for_selector('#jt-b-factors[data-material=residual][data-total=""]')
+    assert page.locator("#jt-b-f-table tbody td:last-child").all_inner_texts() == ["—", "—"]
+    page.click("#jt-b-chart")
+    page.click("#jt-b-pin")
     page.click("#jt-b-inputs")
     page.click("#jt-b-write")
     line = page.locator("#jt-b-line")

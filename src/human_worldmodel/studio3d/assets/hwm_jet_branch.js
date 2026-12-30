@@ -240,7 +240,14 @@
         }
         return points;
       }
-      return { a, b, at, series };
+      // Keep the exact requested dose. The summed weight of individually
+      // rounded foods cannot always reproduce the same mixture.
+      const request = Object.freeze({
+        grams: edits?.grams ?? original.grams,
+        water: b.water,
+        threshold: b.threshold,
+      });
+      return { a, b, at, series, request };
     }
     return { settings, original, solve };
   }
@@ -361,5 +368,6 @@
     edits,
     preview,
     select,
+    read,
   });
 })(globalThis.HWMStudio);
