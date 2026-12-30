@@ -1,0 +1,25 @@
+# Can a personal history and learning from forecast errors work together?
+
+This secondary experiment follows the [sensor calibration plan](SENSOR_CALIBRATION_PLAN.md) and [frozen network](https://github.com/yj-yu/human-worldmodel/commit/f1e8ad2d48abe1da7d5dc6c3a2a1dac1cc116639). It does not modify that study, its promotion criterion, its weights, its widths or its predictions. We have seen the new Brno cross-validation scores. At writing we have not run the new models on either transfer cohort. We know the prior [linear replay results](REPLAY.md), including the benefits of local learning on the earlier model. This plan is neither a prospective trial nor an independent registration.
+
+## Hypothesis and primary test
+
+Some residual error may be predictable from recent individual results even after personal normalization. Separately, a prediction range learned in one population may be too wide or too narrow for a new recording. We will test both ideas on held-out users using a replay of **when an outcome could first be known**. All forecasts in this experiment hide the diary. Neither new whole-population weights nor any fine tuning of the released network is allowed.
+
+Use the same two signals, time grid, eligible origins, clock, recordings, Brno partitions, primary external data (Duke), secondary transfer (Glucdict), within-person aggregation and 10,000 whole-cluster resamples as in the original plan. The primary comparison is at 60 minutes after at least 24 hours have elapsed. Only observed pairs score. Never pool different people's residuals. Reset at every recording boundary. Use natural delivery at bin end as the primary assumption. Repeat with a synthetic 30-minute delay on every fifth bin as in the previous replay study. Apply delays to both features and labels and disallow arrivals after the recording ends.
+
+**Primary statistic** is the paired change in scaled weighted interval score (WIS) for the fully adapted personal model minus the frozen personal model, measured on Duke. For a given signal, take the sum of half the absolute error and 0.05 times the 90% interval score, divided by 1.5. The interval score is width plus 20 times the distance to the nearest endpoint if outside the range. Divide by 20 mg/dL or 15 bpm before averaging signals. Lower is better. Report coverage, average width, MAE, signed error, the same scaled MAE as in the existing plan, and improvement counts. Include 30 and 120 minutes, first-day origins and failures. No tuning based on the results.
+
+## Fixed ablations
+
+For both the original GRU and the new personal forecaster, use the same independent learner for every lead and signal. The original GRU uses the constant-width calibration from the new study.
+
+1. Keep the frozen point and its unmodified interval.
+2. Update only the center, translating the interval by the same amount. Reuse the [published ridge method](rollout_replay.py), including its six features, penalty 32, two-unit clipping of predictors and standardized residuals, and one-unit limit on adjustments. The history mean for these features always uses the most recent two hours. Learn from the error of the **unadjusted** network once that outcome has arrived.
+3. Update both the center and the two interval sides. As a sensitivity check, update only the interval on each unmodified forecaster. Also report carrying the last pair for point error.
+
+For each eligible issue, first admit any outcomes just delivered. A range update uses the actual error around the center **as originally issued**, divided by the distance from the center to the corresponding side of the original population range. Do not divide by an already adapted range. Pool only earlier delivered ratios at the same lead and signal in this recording. Estimate their empirical 90th percentile by nearest rank after adding 48 fixed reference ratios. These correspond to a regularizing day at half-hour cadence. For ranks 1 to 48 take half-normal quantiles at (rank − 0.5) / 48, divided by the rank-44 quantile. Thus the initial multiplier is one. Clip the multiplier to [0.5, 2] and apply it to each side of the new forecast. Use separate ratio histories for adjusted and unadjusted centers. Do not re-fit on past residuals with present weights. The first issues must exactly match the frozen model.
+
+## Interpretation and product use
+
+Compare against adapting the old GRU as well as the new network on the same observed pairs. Attribute a difference to the longer history only through the earlier short-history ablation. Show the local learner as an optional improvement over the frozen personal model only if both scaled WIS and scaled MAE fall in Brno and Duke on the primary comparisons. Report any trade-offs, including cases where the older adapted GRU does better. Keep all adaptation in memory. Never return private trajectories or fitted personal weights to the server. Local validation on an individual's recording is descriptive, even with careful ordering. Do not derive treatment, organ function or individual coverage guarantees from this analysis.
