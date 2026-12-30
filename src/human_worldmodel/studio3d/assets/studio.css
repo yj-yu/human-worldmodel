@@ -87954,3 +87954,149 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #tg-shell .tg-log label{font-size:11px}
  #tg-shell #tg-window{font-size:10px;padding-inline:5px}
 }
+
+/* Paired meal changes, independent study transfer and editable drink. */
+#tg-shell .tg-publications{display:flex;align-items:center;gap:6px 19px;flex-wrap:wrap;font-size:12px}
+#tg-shell .tg-publications a,#fg-shell .fg-more a{color:var(--ice);text-underline-offset:3px}
+#tg-shell #tg-compare .tg-options:has(#tg-group){flex-wrap:wrap;align-items:center}
+#tg-shell #tg-compare #tg-group{flex:1 1 126px;max-width:100%;min-width:118px}
+#tg-shell #tg-compare .tg-tabs button{font-size:12px;padding-inline:8px}
+#fg-scene-tag{font-size:12px;font-weight:600;color:#b2c8d9;line-height:1.5;text-align:center;padding:6px 0 0}
+#tg-shell #fg-shell{--measured:#f5d19b;--basic:#a2bcd3;--fit:#6de8d9;display:flex;flex-direction:column;min-width:0;gap:11px}
+#fg-shell :is(.fg-navigation,.fg-title,.fg-clock,.fg-more,.fg-top,.fg-view,#fg-show,.fg-check-title,.fg-edit-buttons){
+ display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0
+}
+#fg-shell .fg-navigation{gap:4px;flex-wrap:wrap}
+#tg-shell .fg-navigation button{font-size:12px;min-height:28px;padding:5px 9px}
+#tg-shell .fg-navigation .tg-tabs button[aria-pressed=true]{background:#153e41;color:#b1fff3;border-color:#265b5b}
+#tg-shell #fg-shell select{
+ appearance:auto;text-align:left;flex:1;min-width:0;background:#142738;
+ color:#f1f7fe;font-size:14px;letter-spacing:-.01em;font-weight:620;padding-left:10px;min-height:38px
+}
+#fg-shell .fg-title>span{white-space:nowrap;color:#c6d7e5;font-size:12px}
+#fg-shell #fg-manual{font-size:16px}
+#tg-shell #fg-question{margin-top:-5px;font-size:12px;color:#bdcede;white-space:pre-wrap}
+#fg-shell .fg-chart{background:linear-gradient(135deg,#13283c,#101f2f);border:1px solid #30485d;border-radius:14px;padding:12px 15px 11px}
+#fg-shell .fg-top{gap:8px}
+#fg-shell #fg-timecode{font-size:17px;line-height:1.35;color:#eff8ff;letter-spacing:-.015em}
+#fg-shell #fg-variable{font-size:12px;color:#c0d3e3}
+#fg-shell .fg-top label{display:flex;align-items:center;gap:5px;color:var(--measured);font-size:12px;cursor:pointer;margin-left:auto}
+#fg-shell #fg-fit-label{color:var(--fit)}
+#fg-shell .fg-top input{appearance:auto;min-width:14px;height:14px;accent-color:var(--measured)}
+#fg-shell #fg-fit{accent-color:var(--fit)}
+#fg-stats{margin-top:10px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:center}
+#fg-stats .fg-observed{--tone:var(--measured)}
+#fg-stats .fg-solver{--tone:var(--basic)}
+#fg-stats .fg-corrected{--tone:var(--fit)}
+#fg-stats>div+div{border-left:1px solid #30485b;padding-left:15px}
+#fg-stats b{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--tone);line-height:1.38}
+#fg-stats b::before{content:"";width:13px;border-top:2px solid}
+#fg-stats .fg-solver b::before{border-style:dashed none none}
+#fg-stats .fg-observed b::before{width:7px;height:7px;background:currentColor;border-radius:50%;border:0}
+#fg-stats output{display:block;color:var(--tone);font-size:27px;line-height:1.23;letter-spacing:-.025em;font-weight:650}
+#fg-plot{display:block;width:100%;height:clamp(151px,19dvh,200px);touch-action:none;cursor:crosshair;overflow:visible;margin-top:5px}
+#fg-plot text{fill:#a9bfd3;font:11px Arial,sans-serif}
+#fg-shell .fg-clock{gap:10px;margin-top:4px}
+#fg-shell .fg-clock span{color:#a9c0d2;font-size:11px;white-space:nowrap}
+#tg-shell #fg-play{min-width:29px;width:29px;min-height:29px;padding:0;border-radius:50%;color:#aaf1e7}
+#fg-interval{font-size:11.5px;color:#c8d8e6;margin:3px 0 0}
+#fg-shell .fg-check-title{line-height:1.45}
+#fg-shell .fg-check-title span{font-size:11px;color:#afc4d4}
+#fg-errors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}
+#fg-errors>div{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:8px 9px;color:#b8cbdd;background:#122536;border:1px solid #263d50;border-radius:7px}
+#fg-errors .fg-observed strong{color:var(--measured)}
+#fg-errors .fg-corrected strong{color:var(--fit)}
+#tg-shell .fg-metric button{font-size:12px;min-height:27px;padding:4px 9px}
+#fg-shell .fg-check-title{flex-wrap:wrap;gap:3px 8px}
+#fg-errors span{font-size:12px}
+#fg-errors strong{font-size:15px;color:#e1eef8;font-weight:630}
+#fg-shell #fg-summary{margin-top:6px;color:#c3d4e1}
+#fg-shell .fg-view{border-top:1px solid var(--line);padding-top:10px;flex-wrap:wrap;gap:7px}
+#fg-shell #fg-show{gap:6px}
+#fg-show span{font-size:12px;font-weight:700;color:#bed3e5}
+#tg-shell #fg-show button{font-size:12px;padding:6px 9px;min-height:32px;letter-spacing:-.01em}
+#fg-shell #fg-scope{margin-top:-5px;font-size:11.5px}
+#tg-shell #fg-query{background:#081320;border:1px solid #35475a;border-radius:8px;min-height:35px;font-size:13px;padding:6px 10px;flex:1}
+#fg-query::placeholder{color:#9aafc2}
+#fg-shell #fg-message,#fg-shell #fg-invalid{margin-top:5px;color:#ffbd9e;font-size:12px}
+#fg-shell .fg-more a{font-size:12px}
+#tg-shell .fg-more button{font-size:11.5px;padding-inline:8px}
+#fg-shell details{padding-bottom:8px}
+#fg-shell #fg-details p{margin:.8em 0}
+#fg-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 17px}
+#fg-fields label{display:flex;align-items:center;gap:5px;color:#cedde9;font-weight:560;font-size:12.5px}
+#fg-fields label span{font-size:11px;color:#95adbf;font-weight:400}
+#fg-fields .fg-field>div{display:flex;gap:10px;align-items:center;margin-top:2px}
+#fg-fields input[type=number]{padding:4px 6px;font-size:13px;width:64px;flex-shrink:0;background:#091622;border:1px solid #375062;color:var(--ice);border-radius:6px}
+#fg-fields input[aria-invalid=true]{border-color:#fbaf8d}
+#fg-fields input[type=range]{min-width:0;flex:1}
+#fg-shell .fg-edit-buttons{margin-top:8px;gap:7px;justify-content:end}
+#fg-shell .fg-edit-buttons button{font-size:11.5px;min-height:28px;padding:4px 9px}
+@media(min-width:861px) and (max-height:830px){
+ #tg-shell #fg-shell{gap:9px}
+ #fg-shell .fg-chart{padding-block:9px}
+ #fg-plot{height:clamp(124px,18dvh,158px)}
+ #fg-stats{margin-top:6px}
+ #fg-stats output{font-size:25px}
+}
+@media(max-width:1030px){
+ #tg-shell .tg-toolbar .tg-tabs button{font-size:12px;padding-inline:7px}
+ #tg-shell #tg-back{font-size:11.5px;padding-inline:8px}
+ #tg-shell .fg-navigation button{font-size:12px;padding-inline:7px}
+ #fg-errors>div{padding:7px;flex-wrap:wrap}
+ #fg-errors span{font-size:11px}
+}
+@media(max-width:860px){
+ #tg-shell.fg-on #tg-stage{height:clamp(220px,min(68vw,31dvh),330px)}
+ #tg-shell.fg-on .tg-meta{font-size:11px;padding:6px var(--pad)}
+ #tg-shell.fg-on .tg-meta strong{font-size:11.5px}
+ #tg-shell #fg-shell{gap:9px}
+ #fg-shell .fg-chart{padding:10px 12px}
+ #fg-plot{height:clamp(130px,19dvh,178px)}
+ #fg-shell .fg-view{gap:5px}
+ #fg-shell .fg-title>span{font-size:11px}
+ #fg-stats>div+div{padding-left:10px}
+ #fg-stats output{font-size:24px}
+}
+@media(max-width:515px){
+ #tg-shell .tg-toolbar{gap:4px}
+ #tg-shell #tg-back{padding-inline:7px;font-size:11px}
+ #tg-shell #tg-back svg{display:none}
+ #tg-shell .fg-navigation button{font-size:11.5px;padding-inline:6px}
+ #fg-shell #fg-variable,#fg-shell .fg-top label,#fg-shell #fg-interval{font-size:11px}
+ #fg-shell #fg-timecode{font-size:15px}
+ #fg-shell .fg-top{gap:6px}
+ #fg-stats>div+div{padding-left:7px}
+ #fg-stats b{font-size:11px;gap:4px}
+ #fg-stats b::before{width:10px}
+ #fg-stats output{font-size:22px}
+ #fg-errors>div{display:block;padding:5px 8px}
+ #fg-errors strong{display:block}
+ #tg-shell #fg-show button{font-size:11.5px;padding:6px}
+ #tg-shell #fg-simulate{font-size:11.5px;padding-inline:7px}
+ #tg-shell #fg-query{font-size:12px}
+ #tg-shell #fg-shell select{font-size:13px}
+ #tg-shell #fg-question{white-space:normal;font-size:11px}
+ #fg-fields{gap:9px}
+ #fg-fields label{font-size:12px}
+ #fg-fields .fg-field>div{gap:5px}
+ #fg-fields input[type=number]{width:54px}
+ #fg-plot text{font-size:10px}
+ #fg-shell .fg-chart{padding-inline:10px}
+ #fg-scene-tag{font-size:11px}
+ #tg-shell #tg-compare .tg-tabs button{font-size:11.5px;padding-inline:7px}
+}
+@media(max-width:375px){
+ #tg-shell .tg-toolbar .tg-tabs button{font-size:11px;padding-inline:5px}
+ #tg-shell #tg-back{padding-inline:5px;font-size:10.5px}
+ #tg-shell .fg-navigation button{font-size:11px;padding-inline:5px}
+ #fg-shell .fg-title{flex-wrap:wrap;gap:5px}
+ #fg-shell .fg-title>span{font-size:10px}
+ #tg-shell #fg-shell select{font-size:12px;padding-inline:7px}
+ #fg-stats b{font-size:10.5px}
+ #fg-stats output{font-size:21px}
+ #fg-plot{height:136px}
+ #tg-shell .fg-metric button{font-size:11px;padding:4px 6px}
+ #fg-shell .fg-chart{padding-inline:8px}
+ #tg-shell #fg-simulate svg{display:none}
+}

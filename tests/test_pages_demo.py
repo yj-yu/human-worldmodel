@@ -266,7 +266,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "brain.html", reports / "motor.html", reports / "sequence.html",
         reports / "expiration.html", reports / "beat.html", reports / "collection.html",
         reports / "origins.html", reports / "residence.html", reports / "visits.html",
-        reports / "calibration.html", reports / "sensor-gap.html", reports / "index.html",
+        reports / "calibration.html", reports / "sensor-gap.html", reports / "fruit.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -25613,4 +25613,116 @@ def test_tissue_view_does_not_feed_device_checks_back_into_the_body(staged_page)
     assert "조직액" not in page.inner_text("#ca-source")
     page.keyboard.press("Escape")
     page.wait_for_selector("#ca-shell", state="detached")
+    assert page.inner_text("#w-events") == before
+
+
+def test_meal_challenges_keep_experimental_predictions_separate_from_the_body(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.set()
+    page.goto(base + "#world/calibration/meals", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden", timeout=90000)
+    page.wait_for_selector("#tg-mesh[data-mode=skin] canvas:visible", timeout=60000)
+    page.wait_for_selector("#fg-plot path", state="attached")
+    page.context.set_offline(True)
+    before = page.inner_text("#w-events")
+
+    def tap(key, value):
+        page.locator(f'[data-fg-{key}="{value}"]').click()
+
+    def report():
+        with page.expect_download() as download:
+            page.click("#fg-csv")
+        return list(csv.DictReader(download.value.path().read_text().splitlines()))
+
+    def fits():
+        assert page.locator("#w-dialog .w-dialog-body").evaluate("e => e.scrollWidth <= e.clientWidth + 1")
+
+    fits()
+    assert page.input_value("#fg-contrasts") == "SLOW-PRODUCT"
+    assert page.input_value("#fg-time") == "60"
+    assert [page.inner_text("#fg-" + k) for k in ("observed", "solver", "corrected")] == [
+        "+24.3", "+4.9", "+14.1"
+    ]
+    assert "+17.4" in page.inner_text("#fg-interval")
+    assert "13.23" in page.inner_text("#fg-summary")
+    assert page.is_visible('#fg-shell a[href="./research/fruit.html"]')
+    page.uncheck("#fg-band")
+    assert not page.is_visible("#fg-interval")
+    page.press("#fg-time", "ArrowRight")
+    assert page.input_value("#fg-time") == "90"
+    page.press("#fg-time", "Home")
+    page.press("#fg-time", "ArrowRight")
+    assert page.input_value("#fg-time") == "15"
+    assert page.inner_text("#fg-observed") == "−12.2"
+    tap("metric", "average")
+    assert all(v in page.inner_text("#fg-errors") for v in ("+5.69", "−1.39", "+0.58"))
+    left = page.inner_text("#fg-scene-tag")
+    tap("show", 1)
+    assert page.inner_text("#fg-scene-tag") != left
+    assert page.inner_text("#fg-observed") == "−12.2"
+    data = report()
+    assert len(data) == 7 and data[1]["source"] == "contrasts_held_out"
+    assert data[4]["challenge"] == "SLOW-PRODUCT"
+    assert float(data[4]["observed_delta_mg_dl"]) == pytest.approx(24.26, abs=0.01)
+    page.set_viewport_size({"width": 320, "height": 640})
+    fits()
+    tap("metric", "error")
+    tap("section", "meals")
+    page.select_option("#fg-meals", "WHOLE")
+    tap("channel", "sensor")
+    assert "17.06" in page.inner_text("#fg-summary")
+    page.click("#fg-play")
+    page.wait_for_function("document.querySelector('#fg-time').valueAsNumber>15")
+    if page.get_attribute("#fg-play", "aria-pressed") == "true":
+        page.click("#fg-play")
+    page.fill("#fg-query", "스무디 탄수화물 40g 식이섬유 6g 20분")
+    page.press("#fg-query", "Enter")
+    assert page.input_value("#fg-n-grams") == "40"
+    assert not page.is_visible("#fg-observed") and not page.is_visible("#fg-corrected")
+    assert not page.is_visible("#fg-check")
+    assert "corrected_delta_mg_dl" not in report()[0]
+    page.check("#fg-fit")
+    assert page.is_visible("#fg-corrected")
+    page.fill("#fg-n-grams", "80")
+    page.click("#fg-apply")
+    assert page.get_attribute("#fg-n-grams", "aria-invalid") == "true"
+    assert page.input_value("#fg-r-grams") == "40"
+    page.fill("#fg-n-grams", "41")
+    page.press("#fg-n-grams", "Enter")
+    page.press("#fg-r-minutes", "ArrowRight")
+    page.wait_for_function("document.querySelector('#fg-n-minutes').value === '21'")
+    page.fill("#fg-query", "스무디 탄수화물 100g")
+    page.press("#fg-query", "Enter")
+    assert page.is_visible("#fg-message")
+    data = report()
+    assert len(data) == 121 and data[60]["source"] == "exploration_full_fit"
+    assert data[0]["channel"] == "sensor" and "observed_delta_mg_dl" not in data[0]
+    assert "corrected_delta_mg_dl" in data[0] and data[0]["available_g"] == "41"
+    page.click("#fg-details summary")
+    with page.expect_download() as download:
+        page.click("#fg-weights")
+    model = json.loads(download.value.path().read_text())["model"]
+    assert len(model["correction"]) == 9 and model["channels"] == ["capillary", "sensor"]
+    fits()
+    page.click("#fg-simulate")
+    assert "47 g" in page.inner_text("#tg-events") and "41 g" in page.inner_text("#tg-events")
+    assert page.input_value("#tg-tau") == "9.7"
+    page.click("[data-tg-panel=compare]")
+    page.click("[data-tg-site=bath]")
+    assert all(x in page.inner_text("#tg-evidence") for x in ("17.70", "25.71"))
+    fits()
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#tg-shell", state="detached")
+    assert page.inner_text("#w-events") == before
+    page.set_viewport_size({"width": 1366, "height": 768})
+    if not page.is_visible("#w-prompt"):
+        page.locator('[data-w="tab-entry"]:visible').first.click()
+    page.fill("#w-prompt", "식후 실험 센서 통과일")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#fg-meals")
+    assert page.input_value("#fg-meals") == "WHOLE"
+    assert page.get_attribute("[data-fg-channel=sensor]", "aria-pressed") == "true"
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#tg-shell", state="detached")
     assert page.inner_text("#w-events") == before

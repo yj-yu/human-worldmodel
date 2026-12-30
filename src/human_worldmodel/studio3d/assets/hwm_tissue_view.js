@@ -10,7 +10,8 @@
   function agreement(t) {
     const sources = group('site', [
       ['transfer', t('1형 · 그룹 검증', 'Type 1 · Test')],
-      ['development', t('2형 · 내부 검증', 'Type 2 · Internal')],
+      ['development', t('2형 · 내부', 'Type 2')],
+      ['bath', t('바스 · 외부', 'Bath · External')],
     ]);
     const opts = [
       ['all', t('전체', 'All checks')],
@@ -22,12 +23,12 @@
     ];
     return `<section class="tg-content" id="tg-compare" hidden>
       <h3>${t('두 기기의 차이는 얼마나 예측할 수 있을까?', 'Can we predict the gap between two devices?')}</h3>
-      <p>${t('상하이에서 손끝 혈당계와 연속혈당계가 함께 기록된 시점을 비교했습니다. 오차는 두 값의 차이를 예측할 때 빗나간 평균 크기입니다. 낮을수록 좋습니다.', 'Shanghai records pair a capillary meter with a glucose monitor. Bars show mean absolute error when predicting the meter minus monitor difference. Lower is better.')}</p>
+      <p>${t('손끝 혈당계와 연속혈당계가 함께 기록된 시점을 비교했습니다. 오차는 두 값의 차이를 예측할 때 빗나간 평균 크기입니다. 낮을수록 좋습니다.', 'Paired readings compare a capillary meter with a glucose monitor. Bars show mean absolute error when predicting the meter minus monitor difference. Lower is better.')}</p>
       <div class="tg-options">${sources}<select id="tg-group" aria-label="${t('측정 조건', 'Measurement context')}">${opts.map(([value, name]) => `<option value="${value}">${name}</option>`).join('')}</select></div>
       <div class="tg-box" id="tg-evidence" aria-live="polite"></div>
       <p id="tg-interpret"></p>
-      <p>${t('2형 자료로 학습한 계수를 고정하고 같은 자료원의 1형 그룹에서 검증했습니다. 15분마다 기록된 센서값만으로 두 기기의 정확한 시간차나 장기의 상태를 알아낼 수 없습니다.', 'We froze a model fitted in the type 2 group before testing on type 1 records from the same release. Fifteen-minute sampling cannot identify precise timing differences or organ function.')}</p>
-      ${S.WorldView.research(t, 'sensorGap')}
+      <p id="tg-cohort"></p>
+      <div class="tg-publications">${S.WorldView.research(t, 'sensorGap')}${S.WorldView.research(t, 'fruit')}</div>
       <details id="tg-local"><summary>${icon('import', 16)}${t('내 기록으로 오차 비교', 'Check a local file')}${icon('down', 14)}</summary>
       <div class="tg-import">
         <p>${t('15분 간격의 연속혈당계와 간헐적 손끝 혈당계 기록을 사용합니다. 마지막 시각은 0, 앞선 시각은 음수 분으로 입력하세요. 측정하지 않은 값은 비워 둡니다.', 'Use 15-minute sensor readings and intermittent capillary checks. Minutes run up to zero at file end. Leave missing cells blank.')}</p>
@@ -101,11 +102,12 @@
        <div class="tg-toolbar">
          ${group('panel', [
            ['run', t('전신 모의', 'Simulation')],
-           ['compare', t('실측 검증', 'Device study')],
+           ['fruit', t('식후 실험', 'Meals')],
+           ['compare', t('기기 검증', 'Devices')],
          ])}
          ${btn('back', t('AI 보정', 'AI calibration'), 'back')}
        </div>
-       ${replay(t)}${agreement(t)}
+       ${replay(t)}${S.FruitView.markup(t)}${agreement(t)}
      </div>
    </div>`;
   }
@@ -119,8 +121,11 @@
     ];
     return `<div class="tg-box-top"><b>${caption}</b><span>MAE · mg/dL</span></div>${S.TissueGap.methods.map((key, i) => `<div class="tg-row"><span>${labels[i]}</span><i><b style="width:${(100 * mae[key]) / scale}%"></b></i><strong>${mae[key].toFixed(2)}</strong></div>`).join('')}`;
   }
+  function measurements(site) {
+    return site === 'bath' ? S.FruitData.devices : S.SensorGapData[site];
+  }
   function evidence(t, site, group) {
-    const r = S.SensorGapData[site][group],
+    const r = measurements(site)[group],
       v = r.contrast;
     const caption = r.people + t('명 · ', ' people · ') + r.pairs.toLocaleString('en-US') + t('쌍', ' pairs');
     const change = v.delta.toFixed(2),
@@ -140,5 +145,5 @@
     <p>${v.improved} / ${r.people}${t('명에서 고정 모델보다 오차가 줄었습니다.', ' people had lower error than the fixed model.')}</p>`
     );
   }
-  S.TissueView = Object.freeze({ markup, bars, evidence });
+  S.TissueView = Object.freeze({ markup, bars, evidence, measurements });
 })(globalThis.HWMStudio);

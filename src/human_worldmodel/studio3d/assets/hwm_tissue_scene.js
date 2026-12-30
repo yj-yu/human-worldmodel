@@ -12,6 +12,7 @@
    <div class="tg-level tg-tabs" role="group" aria-label="${t('확대 단계', 'Detail level')}">
    ${modes.map((m, i) => `<button type="button" data-tg-mode="${m}" aria-pressed="${i === 0}"><small>0${i + 1}</small>${[t('피부 단면', 'Skin'), t('모세혈관', 'Capillary'), t('포도당', 'Glucose')][i]}</button>`).join('')}
    </div>
+   <div id="fg-scene-tag" hidden></div>
    <div id="tg-stage">
      <div id="tg-mesh" tabindex="0" role="img" aria-label="${t('3D 단면 · 드래그 또는 화살표 회전, +와 −로 확대와 축소, 0으로 초기화', '3D model · drag or use arrows to rotate, + and − to zoom, 0 to reset')}"></div>
      <svg id="tg-guide" aria-hidden="true"></svg>

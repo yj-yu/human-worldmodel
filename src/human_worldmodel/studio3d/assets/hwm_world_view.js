@@ -1173,6 +1173,7 @@
   function research(t, topic = '') {
     if (!root.__HWM_STUDIO_CONFIG__?.publicDemo || !/^https?:$/.test(root.location?.protocol)) return '';
     const pages = {
+      fruit: ['fruit.html', t('식후 예측과 조건 비교 연구', 'Meal transfer study')],
       sensorGap: ['sensor-gap.html', t('두 기기의 차이와 시간차 연구', 'Device agreement and timing study')],
       calibration: ['calibration.html', t('센서 검증 결과와 한계', 'Sensor results and limits')],
       pace: ['pace.html', t('속도와 심박 연구', 'Pace and pulse study')],

@@ -1,6 +1,6 @@
 # Holding out people, foods and pairs of actions
 
-[Plan before any scores](https://github.com/yj-yu/human-worldmodel/blob/ba3a2f5dc0010c325d88e320d11146d910d0defe/tools/evidence/FRUIT_TRANSFER_PLAN.md) · [Aggregate results](fruit_transfer.json) · [Frozen simulator](https://github.com/yj-yu/human-worldmodel/tree/95ad43391840d0e9df4fae437217e0521278941b/src/human_worldmodel/studio3d/assets) · [Device calibration](SENSOR_GAP.md)
+[3D comparison](https://yj-yu.github.io/human-worldmodel/?lang=auto#world/calibration/meals) · [Bilingual report](https://yj-yu.github.io/human-worldmodel/research/fruit.html) · [Plan before any scores](https://github.com/yj-yu/human-worldmodel/blob/ba3a2f5dc0010c325d88e320d11146d910d0defe/tools/evidence/FRUIT_TRANSFER_PLAN.md) · [Aggregate results](fruit_transfer.json) · [Frozen simulator](https://github.com/yj-yu/human-worldmodel/tree/95ad43391840d0e9df4fae437217e0521278941b/src/human_worldmodel/studio3d/assets) · [Device calibration](SENSOR_GAP.md)
 
 We tested two different kinds of transfer. A discrepancy model developed on glucose checks in Shanghai encountered different participants, instruments and visit schedules in a controlled UK trial. A separate experiment learned a meal-response correction within the UK trial and evaluated it on unseen combinations of people and foods. Only the first experiment has an independent data source for evaluation.
 
@@ -8,7 +8,7 @@ The correction improved single-meal capillary response estimates over the curren
 
 ## Records and measurement checks
 
-[Javier Gonzalez, Mendeley Data v1](https://doi.org/10.17632/3m82byt9s3.1), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Published in 2024 and released from embargo in March 2025. See [Hutchins, Betts, Thompson, Hengist and Gonzalez, AJCN (2025)](https://doi.org/10.1016/j.ajcnut.2025.02.024) and [the trial record](https://clinicaltrials.gov/study/NCT06333184). We selected common glucose measurements, converted units, formed baseline changes, compared models and fitted aggregate coefficients. The sensor agreement comparison uses the locked [Shanghai model](SENSOR_GAP.md) derived from [Jinhao Zhu, Figshare v3](https://doi.org/10.6084/m9.figshare.20444397.v3), CC BY 4.0.
+[Javier Gonzalez, Mendeley Data v1](https://doi.org/10.17632/3m82byt9s3.1), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Visits took place in 2024. DataCite lists the release in March 2025. See [Hutchins, Betts, Thompson, Hengist and Gonzalez, AJCN (2025)](https://doi.org/10.1016/j.ajcnut.2025.02.024) and [the trial record](https://clinicaltrials.gov/study/NCT06333184). We selected common glucose measurements, converted units, formed baseline changes, compared models and fitted aggregate coefficients. The sensor agreement comparison uses the locked [Shanghai model](SENSOR_GAP.md) derived from [Jinhao Zhu, Figshare v3](https://doi.org/10.6084/m9.figshare.20444397.v3), CC BY 4.0.
 
 All 15 healthy participants had one fasted visit in each of seven conditions. All 105 visits had a capillary mean and CGM at 0, 15, 30, 45, 60, 90 and 120 minutes, plus the preceding sensor values needed for the 630 post-dose pairs. No selected visit was lost. The paper's analysis does not use the additional 75 and 105 minute capillary columns. We ignored them. Sensor values at these times supply only the prior 15-minute rate for the checks at 90 and 120. A time point without an additional capillary sample cannot generate a new offset.
 
@@ -84,6 +84,7 @@ work="$(mktemp -d)"
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 python tools/evidence/fruit_study.py "$work" --download --check
 python tools/evidence/fruit_assets.py --check
+python tools/evidence/fruit_paper.py --check
 python -m pytest tests/test_fruit_transfer.py
 ```
 

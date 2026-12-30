@@ -36,9 +36,10 @@
     });
     let closed = false,
       version = 0,
-      site = 'transfer',
+      site = args.external ? 'bath' : 'transfer',
       active = 'run',
       near = false;
+    let mealStudy = null;
     let run = args.observation?.run ?? original,
       at = args.observation?.minute ?? st.minute;
     let path = null,
@@ -164,7 +165,12 @@
       const carbs = meals.reduce((sum, e) => sum + e.amount, 0),
         duration = moves.reduce((sum, e) => sum + e.duration, 0);
       const summary = [run === original ? t('현재 전신', 'Current body') : t('임시 일정', 'Trial')];
-      if (meals.length) summary.push(t('탄수화물 ', 'Carbs ') + Number(carbs.toFixed(1)) + ' g');
+      const fiber = meals.reduce((sum, e) => sum + (e.fiber ?? 0), 0);
+      if (meals.length) {
+        summary.push(t('탄수화물 ', 'Carbs ') + Number(carbs.toFixed(1)) + ' g');
+        if (fiber)
+          summary.push(t('가용 탄수화물 ', 'Available carbs ') + Number((carbs - fiber).toFixed(1)) + ' g');
+      }
       if (moves.length) summary.push(t('활동 ', 'Activity ') + duration + minutes);
       q('events').textContent = summary.join(' · ');
       q('revert').hidden = run === original;
@@ -241,7 +247,17 @@
       select('site', site);
       const selection = q('group').value;
       q('evidence').innerHTML = V.evidence(t, site, selection);
-      const gain = S.SensorGapData[site][selection].mae;
+      const gain = V.measurements(site)[selection].mae;
+      q('cohort').textContent =
+        site === 'bath'
+          ? t(
+              '영국 바스의 건강한 성인 15명이 일곱 식사를 시험했습니다. 상하이에서 학습한 모델을 그대로 썼을 때, 전체 식후 시점에서는 15명 모두 이전 차이만 쓰는 방법보다 보정 오차가 컸습니다.',
+              'Fifteen healthy adults in Bath tried seven meals. We used the Shanghai coefficients unchanged. Across all post-meal checks, the updated model was worse than the simpler offset for all 15.',
+            )
+          : t(
+              '상하이 2형 자료로 학습한 계수를 고정하고 같은 자료원의 1형에서 시험했습니다. 두 기기의 차이로 실제 혈당이나 장기 상태를 판단할 수 없습니다.',
+              'We froze coefficients fitted in Shanghai’s type 2 group and tested them in type 1 from the same study. Device agreement cannot determine true blood glucose or organ function.',
+            );
       const note =
         gain.updated > gain.simple
           ? t(
@@ -262,11 +278,29 @@
       select('panel', active);
       q('run').hidden = active !== 'run';
       q('compare').hidden = active !== 'compare';
-      if (active === 'compare') {
+      root.classList.toggle('fg-on', active === 'fruit');
+      if (active !== 'run') {
         play(false);
         scene.pause();
+      }
+      if (active === 'fruit' && !mealStudy) {
+        const use = (parameters, minute) => {
+          const next = S.FruitModel.world(parameters, original);
+          run = next;
+          at = minute;
+          q('query').value = '';
+          tau.value = String(T.reference);
+          setup();
+          panel('run');
+          root.querySelector('.tg-toolbar').scrollIntoView({ block: 'nearest' });
+        };
+        mealStudy = S.FruitLab.create(root, t, scene, args, use, save, csv);
+      }
+      mealStudy?.activate(active === 'fruit');
+      if (active === 'compare') {
+        scene.update(T.sample(path, at));
         refresh();
-      } else seek(at);
+      } else if (active === 'run') seek(at);
     }
     group('panel', panel);
     group('site', (value) => {
@@ -338,12 +372,14 @@
       apply();
     }
     if (args.agreement) panel('compare');
+    else if (args.foodStudy) panel('fruit');
     return {
       dispose() {
         closed = true;
         version++;
         controller.abort();
         cancelAnimationFrame(frame);
+        mealStudy?.dispose();
         scene.dispose();
         plot.dispose();
         root.replaceChildren();

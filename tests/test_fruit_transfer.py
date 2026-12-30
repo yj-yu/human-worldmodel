@@ -1,7 +1,9 @@
 """Only artificial measurements and the public aggregate report enter tests."""
 
 import io
+import json
 import shutil
+import subprocess
 import zipfile
 
 import pytest
@@ -185,3 +187,91 @@ def test_release_keeps_failed_transfer_and_distinguishes_the_two_holdouts():
                 row["predicted"]["corrected"],
             )
             np.testing.assert_allclose(row["predicted"]["mean"], 0, atol=1e-8)
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="Node.js needed for Studio")
+def test_studio_uses_the_correct_holdout_and_matches_the_python_model():
+    run = subprocess.run(
+        ["node", src.ROOT / "tests" / "world_fruit.cjs"],
+        text=True,
+        capture_output=True,
+        check=True,
+        timeout=60,
+    )
+    web = json.loads(run.stdout)
+    report = assets.load()
+    ref = dict(zip(src.FOODS, m.reference(), strict=True))
+    for kind in ("meals", "contrasts"):
+        assert set(web[kind]) == set(m.CHANNELS)
+        for i, channel in enumerate(m.CHANNELS):
+            records = report[kind][channel]["conditions"]
+            assert web[kind][channel].keys() == records.keys()
+            for code, case in records.items():
+                result = web[kind][channel][code]
+                a, *b = code.split("-")
+                x = ref[a] - ref[b[0]] if b else ref[a]
+                np.testing.assert_allclose(result["solver"][1:], x[:, i], atol=1e-11)
+                for name in ("corrected", "solver", "mean"):
+                    np.testing.assert_allclose(
+                        result[name], [0, *case["predicted"][name]], atol=1e-8
+                    )
+                    assert result["predictedAverage"][name] == pytest.approx(
+                        s.average(np.array(result[name][1:])).item(), abs=1e-8
+                    )
+                assert result["observed"] == [0, *case["observed"]["mean"]]
+                assert [result[k][1:] for k in ("low", "high")] == case["observed"][
+                    "interval"
+                ]
+                assert result["average"] == case["duration_mean"]["observed"]
+                assert result["mae"] == assets.mae(case["errors"])
+
+    fit = report["exploration"]
+    assert len(web["edits"]) == 10
+    for trial in web["edits"]:
+        assert "observed" not in trial and "mae" not in trial
+        assert trial["clock"] == list(range(121))
+        ch = m.CHANNELS.index(trial["channel"])
+        params = [trial["row"][k] for k in ("grams", "fiber", "ratio", "minutes")]
+        x = m.design(params, trial["clock"])
+        for name in ("direct", "correction"):
+            expected = x @ np.array(fit[name])[:, ch] * m.SCALE
+            actual = (
+                trial["direct"]
+                if name == "direct"
+                else np.subtract(trial["corrected"], trial["solver"])
+            )
+            np.testing.assert_allclose(actual, expected, atol=1e-10, rtol=1e-12)
+
+
+def test_bilingual_meal_study_ships_the_checked_means_errors_and_provenance():
+    from tools.evidence import fruit_paper as paper
+
+    report = assets.load()
+    page = paper.PAGE.read_text(encoding="utf-8")
+    assert page == paper.render()
+    assert "<script" not in page and "default-src 'none'" in page
+    assert page.count("<figure>") == 4 and page.count('role="img"') == 4
+    assert page.count("<table") == 3 and page.count("<circle ") == 28
+    for id in ("meter", "cgm", "ko", "en"):
+        assert f'for="{id}"' in page
+    for value in (
+        src.LOCK,
+        src.PLAN,
+        "NCT06333184",
+        "10.17632/3m82byt9s3.1",
+        "10.1016/j.ajcnut.2025.02.024",
+        "10.6084/m9.figshare.20444397.v3",
+        "CC BY 4.0",
+        "../?lang=auto#world/calibration/meals",
+        "../?lang=auto#world/calibration/devices/bath",
+        "−12.2",
+        "+24.3",
+        "+27.0",
+    ):
+        assert value in page
+    for key in ("meals", "contrasts"):
+        for summary in report[key].values():
+            for x in assets.mae(summary).values():
+                assert f">{x:.2f}</td>" in page
+    index = paper.PAGE.with_name("index.html").read_text(encoding="utf8")
+    assert index.count('href="fruit.html"') == 1
