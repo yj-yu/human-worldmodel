@@ -539,7 +539,7 @@
     });
     const resize = new ResizeObserver(() => refresh());
     for (const k of ['view-0', 'view-1', 'timing']) resize.observe(el(k));
-    panel(['map', 'journey', 'dwell', 'body', 'tour'].includes(opts.tab) ? 'meal' : (opts.tab ?? 'watch'));
+    panel(['map', 'journey', 'dwell', 'body', 'tour', 'compare'].includes(opts.tab) ? 'meal' : (opts.tab ?? 'watch'));
     return {
       minute: () => Math.round(at / 60),
       info: () => (tab === 'meal' ? meal.info() : stage.info()),

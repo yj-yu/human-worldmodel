@@ -91,6 +91,7 @@
    ${line('intake', t('이때까지 먹은 표식', 'Marked intake to pin'))}
    <small id="jt-m-interval"></small>
    <p class="jt-caution" id="jt-m-warning"></p>
+   ${btn('b-open', t('두 몸으로 식사량 비교', 'Compare meal sizes in 3D'))}
   </section>
   <section class="jt-block" id="jt-m-mark">
    <div class="jt-line"><b>${t('표식 붙이기', 'Mark a meal')}</b>

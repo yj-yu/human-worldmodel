@@ -273,7 +273,7 @@
       }
       return s;
     }
-    return { active: () => !!active, open, close, draw, escape, command };
+    return { active: () => !!active, pause: () => active?.pause(), open, close, draw, escape, command };
   }
   // Every point of the cutaway and its continuation uses the chest
   // transform of the held pose. Changing the lens cannot move the food.

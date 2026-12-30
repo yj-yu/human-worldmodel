@@ -559,6 +559,10 @@
       command,
       stop,
       before: tour.before,
+      pause() {
+        tour.pause();
+        bolus.pause();
+      },
       afterBody: explorer.afterBody,
       dispose: explorer.dispose,
       init(frame) {

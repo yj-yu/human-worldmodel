@@ -472,7 +472,7 @@
         opts.refresh();
       }
     }
-    return { open, hide, finish, command, before, draw, current: () => cue };
+    return { open, hide, finish, command, before, draw, current: () => cue, pause: () => active?.pause() };
   }
 
   // Apply camera animation relative to the user's existing lens. Never

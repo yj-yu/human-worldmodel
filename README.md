@@ -2,6 +2,8 @@
 
 **[전신 시뮬레이터 열기](https://yj-yu.github.io/human-worldmodel/)** · [평균 곡선이 맞으면 개인도 맞을까?](https://yj-yu.github.io/human-worldmodel/research/visits.html) · [회수된 포도당은 얼마나 머물렀나](https://yj-yu.github.io/human-worldmodel/research/residence.html) · [혈중 유입 지도](https://yj-yu.github.io/human-worldmodel/#world/jets/map) · [검체 비교 방법](docs/128-entry-map.md) · [먼저 소변을 보면 다음 검체에 어떤 포도당이 남을까?](https://yj-yu.github.io/human-worldmodel/research/origins.html) · [그림 목차](https://yj-yu.github.io/human-worldmodel/#atlas) · [모근 확대](https://yj-yu.github.io/human-worldmodel/#skin-root) · [심장 네 방 단면](https://yj-yu.github.io/human-worldmodel/#heart-four-chamber) · [대뇌피질](https://yj-yu.github.io/human-worldmodel/#brain-lobes) · [기관지와 폐혈관](https://yj-yu.github.io/human-worldmodel/#lungs-tree) · [신장 내부](https://yj-yu.github.io/human-worldmodel/#kidney-interior)
 
+**[식사량을 바꿔 두 몸 비교](https://yj-yu.github.io/human-worldmodel/#world/jets/compare)** · 전신에 `초코파이 한 상자 먹고 한 시간 뒤에 소변, 식사량 비교해 줘`를 입력하세요. 식사량과 물을 바꾸면 같은 시각의 장기, 혈당, 요당 총량과 농도를 다시 계산합니다. [두 조건의 계산과 한계](docs/134-meal-comparison.md)
+
 **[몸속 여정 재생](https://yj-yu.github.io/human-worldmodel/#world/jets/tour)** · 기본 식사를 재생하거나 전신에서 `초코파이 한 상자 먹고 한 시간 뒤에 소변, 몸속 여행 재생해 줘`를 입력하세요. 손에서 입, 위, 혈관, 콩팥, 방광까지 따라가다가 **직접 보기**로 멈춰 장기를 돌려 볼 수 있습니다. [시계와 농도 읽기](docs/133-body-explorer.md#선택한-한입에서-검체까지-재생하기)
 
 **[전신과 장기를 크게 탐색하기](https://yj-yu.github.io/human-worldmodel/#world/jets/body)** · `초코파이 한 상자 먹고 한 시간 뒤에 소변, 몸속 여행 보여줘`를 입력해 보세요. 한입을 고르고 **식도 → 따라가기**로 음식·탄수화물·당류가 어디에 있는지 살펴보세요. 식도는 별도 참고 시계로 움직입니다. 전신, 치열, 위 단면, 혈관과 방광은 같은 하루를 공유합니다. [조작법과 수치 읽기](docs/133-body-explorer.md)

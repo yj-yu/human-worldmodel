@@ -357,6 +357,10 @@ def test_conditional_meal_journey_matches_forward_cutoffs_at_each_boundary() -> 
     subprocess.run(["node", str(Path(__file__).with_name("world_jet_journey.cjs"))], check=True, timeout=60)
 
 
+def test_body_comparison_preserves_dose_windows_and_reintegrates_the_day() -> None:
+    subprocess.run(["node", str(Path(__file__).with_name("world_jet_branch.cjs"))], check=True, timeout=90)
+
+
 def test_body_tour_follows_the_selected_bite_and_preserves_the_fixed_sample() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_jet_tour.cjs"))], check=True, timeout=90)
 

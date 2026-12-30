@@ -1,6 +1,6 @@
 # 한 시각에 전신과 장기를 바꿔 보기
 
-[몸속 여행](https://yj-yu.github.io/human-worldmodel/#world/jets/body) · [검체에서 출발하는 경로](131-meal-journey.md) · [한입의 동작](108-bite-motion.md) · [식도와 위](106-esophageal-transit.md) · [체류 시간](132-residence.md)
+[몸속 여행](https://yj-yu.github.io/human-worldmodel/#world/jets/body) · [두 몸 비교](134-meal-comparison.md) · [검체에서 출발하는 경로](131-meal-journey.md) · [한입의 동작](108-bite-motion.md) · [식도와 위](106-esophageal-transit.md) · [체류 시간](132-residence.md)
 
 직접 열면 탄수화물 60 g, 08시 32분의 보행 자세가 보인다. 다른 식사와 시각을 살펴보려면 [전신](https://yj-yu.github.io/human-worldmodel/#world)에 다음과 같이 입력한다.
 

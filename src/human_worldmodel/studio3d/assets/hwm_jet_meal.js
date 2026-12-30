@@ -35,7 +35,8 @@
       exchange = 0,
       split = 0,
       disposed = false;
-    let trace,
+    let branch,
+      trace,
       pin,
       history,
       bounds,
@@ -204,6 +205,7 @@
     }
     function draw(o) {
       if (enabled && trace?.plan !== o.plan) build(o);
+      if (branch?.active()) return branch.draw(o.moving);
       const frame = snapshot(o);
       if (frame.q) {
         const { q } = frame;
@@ -269,6 +271,13 @@
       }
     }
     function command(k) {
+      if (branch?.command(k)) return true;
+      if (enabled && (k === 'b-open' || k === 'f-compare')) {
+        if (!trace || trace.plan !== clockState().plan) build(clockState());
+        branch ??= S.JetBranchView.create(ui, l, opts, layer, journey);
+        branch.open(snapshot(clockState()), k);
+        return true;
+      }
       if (journey?.command(k) || map?.command(k) || layer.command(k)) return true;
       if (!k.startsWith('m-')) return false;
       k = k.slice(2);
@@ -313,9 +322,16 @@
     for (const k of ['card', 'mark', 'stats', 'contribution', 'download', 'bars-box', 'results'])
       E(k).hidden = !enabled;
     if (enabled) {
+      // An intake starting at collection cannot contribute to that specimen.
+      const { at, plan } = clockState();
+      const collecting = plan.alternative.events.some((x) => x.at === at);
+      let latest = -1;
       items.forEach((e, i) => {
         option('meal', i, opts.clock(e.at) + ' · ' + l.eventLine(e));
-        if (e.at * 60 <= clockState().at && e.at >= items[index].at) index = i;
+        if ((collecting ? e.at * 60 < at : e.at * 60 <= at) && e.at >= latest) {
+          index = i;
+          latest = e.at;
+        }
       });
       E('meal').value = String(index);
       on(E('meal'), 'change', () => {
@@ -364,18 +380,20 @@
         }
       });
     }
+    if (enabled && opts.tab === 'compare') command('b-open');
     if (enabled && ['journey', 'dwell', 'body', 'tour'].includes(opts.tab)) {
       build(clockState());
       journey.init(snapshot(clockState()));
     }
     return {
       draw,
-      before: (ms) => journey?.before(ms),
+      before: (ms) => (branch?.active() ? branch.advance(ms) : journey?.before(ms)),
       stopAt: () => journey?.stop(),
       command,
       info: () => map?.info() ?? layer.info(),
       dispose() {
         disposed = true;
+        branch?.dispose();
         journey?.dispose();
         map?.dispose();
         layer.dispose();

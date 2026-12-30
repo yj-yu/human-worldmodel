@@ -126,12 +126,9 @@
   }
   // The projection, zoom and ground contact come from this exact frame.
   // Small, translucent contact pools live behind the transparent atlas.
-  function ground(d, pose) {
-    const { scale, project, m } = d.cam;
-    if (m[4] <= 0 || m[5] < -0.15 || !pose?.markers?.length) {
-      d.host.style.backgroundImage = '';
-      return;
-    }
+  function shadows(cam, pose, offset = 0) {
+    const { scale, project, m } = cam;
+    if (m[4] <= 0 || m[5] < -0.15 || !pose?.markers?.length) return [];
     const shades = [];
     const floor = (p, r, strength, tint = '0,6,13') => {
       const [x, y] = project([p[0], 0, p[2]]);
@@ -144,7 +141,7 @@
           'px ' +
           v +
           'px at ' +
-          x +
+          (x + offset) +
           'px ' +
           y +
           'px, rgba(' +
@@ -171,7 +168,10 @@
       floor(ball, 0.112 + distance, 0.76 * weight);
       floor(ball, 0.3, 0.2 * weight, '67,153,160');
     }
-    d.host.style.backgroundImage = shades.join(',');
+    return shades;
+  }
+  function ground(d, pose) {
+    d.host.style.backgroundImage = shadows(d.cam, pose).join(',');
   }
   function overlay(d, l, row, scene, o) {
     const M = S.OralMap,
@@ -355,6 +355,7 @@
       refresh();
     }
     function hit(h) {
+      if (h.inspect) return h.inspect();
       if (h.system && ui.root.dataset.immersive) {
         el('f-see-' + h.system).click();
         return;
@@ -378,6 +379,7 @@
       (host, update) =>
         liveBody(host, () => {
           bodyKey = null;
+          body.revision = (body.revision || 0) + 1;
           update();
         }),
       home,
@@ -548,6 +550,12 @@
       follow() {
         mode.value = 'auto';
         swap('detail');
+      },
+      // Reuse the mounted atlas and its GPU buffers for the two
+      // comparison panes. Keep the original per-layer cameras intact.
+      compare() {
+        bodyKey = null;
+        return { body, motion, home, view, shadows };
       },
       info: () => both.map((d) => d.renderer.info()),
       dispose() {

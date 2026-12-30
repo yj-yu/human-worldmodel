@@ -5967,6 +5967,93 @@ def test_inside_airways_register_wall_pins_and_return_to_the_same_station(staged
     assert not requests
 
 
+def test_body_comparison_reuses_the_atlas_and_returns_to_the_same_bite(staged_page):
+    page, base, _, _ = staged_page
+    page.set_default_timeout(90000)
+    page.set_viewport_size({"width": 1320, "height": 832})
+    page.goto(base + "#world/jets/tour", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    root = page.locator("#w-jets")
+
+    def el(k):
+        return page.locator("#jt-" + k)
+
+    def ready():
+        page.wait_for_selector("#w-jets[data-tab=meal][data-ready=true][data-pending=false]")
+
+    def branch(**attributes):
+        ready()
+        data = el("b-panel").evaluate("p=>({...p.dataset})")
+        for k, v in attributes.items():
+            assert data[k] == str(v), data
+        return data
+
+    def set_value(k, value):
+        field = el("b-" + k)
+        field.fill(str(value))
+        field.press("Enter")
+        page.wait_for_selector("#jt-b-panel[data-draft=false]")
+
+    ready()
+    screen = el("view-2").element_handle()
+    requests = []
+    page.on("request", lambda req: requests.append(req.url))
+    page.context.set_offline(True)
+    assert el("z-panel").get_attribute("data-playing") == "false"
+    el("z-time").press("Shift+ArrowRight")
+    ready()
+    position = el("z-panel").get_attribute("data-second")
+    original = root.get_attribute("data-second")
+    assert float(position) == 1
+    el("f-compare").click()
+    initial = branch(panel="chart", material="bladder", reference=60, grams=30, second=2700)
+    assert screen.evaluate('e=>e.parentElement.id === "jt-b-stage"')
+    assert float(initial["aBlood"]) > float(initial["bBlood"])
+    el("b-restore").click()
+    branch(grams=60, difference=0)
+    el("b-tract").click()
+    el("b-map").click()
+    page.set_viewport_size({"width": 390, "height": 844})
+    el("b-inputs").click()
+    el("b-water").fill("5")
+    el("b-water").press("Enter")
+    page.wait_for_selector("#jt-b-panel[data-draft=invalid]")
+    assert el("b-export").is_disabled()
+    set_value("water", 350)
+    assert el("b-export").is_enabled()
+    wet = branch(layer="tract", metric="storedDl", panel="inputs", water=350, map="true")
+    assert float(wet["bMl"]) > float(wet["aMl"])
+    assert float(wet["right"]) < float(wet["left"])
+    assert float(wet["mass"]) + float(wet["volume"]) == pytest.approx(float(wet["difference"]))
+    el("b-chart").click()
+    assert not el("b-switch").is_visible()
+    el("b-time").press("Home")
+    branch(second=0)
+    el("b-readings").click()
+    assert el("b-b-mgDl").inner_text() != "—"
+    with page.expect_download() as saved:
+        el("b-export").click()
+    rows = list(csv.DictReader(io.StringIO(saved.value.path().read_text(encoding="utf-8"))))
+    marked = [r for r in rows if r["pinned"] == "1"]
+    cursor = [r for r in rows if r["cursor"] == "1"]
+    assert [r["material"] for r in marked] == ["bladder"] * 2
+    assert [r["day_second"] for r in cursor] == ["0"] * 2
+    assert float(marked[1]["target_mg_dl"]) == pytest.approx(float(wet["right"]))
+    assert el("b-panel").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    # The focused mobile tab disappears in landscape. Escape should
+    # close only the comparison, even with focus on the document.
+    page.set_viewport_size({"width": 960, "height": 620})
+    ready()
+    page.keyboard.press("Escape")
+    ready()
+    assert not el("b-panel").is_visible()
+    assert root.get_attribute("data-second") == original
+    assert screen.evaluate('e=>e.parentElement.id === "jt-m-pair"')
+    assert el("z-panel").get_attribute("data-second") == position
+    assert el("z-panel").get_attribute("data-playing") == "false"
+    assert not requests
+
+
 def test_immersive_meal_replays_each_bite_and_gastric_cut_without_changing_the_specimen(staged_page):
     page, base, _, _ = staged_page
     page.set_default_timeout(90000)
@@ -12252,7 +12339,17 @@ def test_nutrient_sums_and_timed_collection_on_a_phone_offline(staged_page):
     assert page.locator(".w-specimen-row").evaluate("e=>e.scrollWidth<=e.offsetWidth+1")
     page.fill("#w-track input", "70")
     assert "다음 배뇨" in page.inner_text("#w-specimen")
-    assert page.locator('[data-w="sample-origin-80"]').is_visible()
+    for lab in ("origin", "tour", "compare"):
+        button = page.locator(f'[data-w="sample-{lab}-80"]')
+        assert button.is_visible() and button.evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    click("sample-compare-80")
+    page.wait_for_selector('#jt-b-panel[data-pin="4800"][data-second="4800"][data-reference="468"]')
+    assert page.locator("#jt-b-panel").get_attribute("data-material") == "cup"
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#jt-b-panel", state="hidden")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#w-jets", state="detached")
+    assert page.evaluate(diag + ".minute") == 70
     click("sample-time-80")
     assert page.evaluate(diag + ".minute") == 80
     click("tab-entry")

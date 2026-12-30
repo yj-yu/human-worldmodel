@@ -21,6 +21,11 @@ for (const [raw, route] of [
   ['몸속 여행 재생해줘', 'jets-tour-lab'],
   ['몸속 여정을 재생해 주세요', 'jets-tour-lab'],
   ['한입부터 검체까지 보여줘', 'jets-tour-lab'],
+  ['몸속 비교 보여줘', 'jets-compare-lab'],
+  ['두 몸을 비교해 주세요', 'jets-compare-lab'],
+  ['식사량 비교해 줘', 'jets-compare-lab'],
+  ['Compare meal sizes', 'jets-compare-lab'],
+  ['Show the body comparison', 'jets-compare-lab'],
   ['Play the body tour', 'jets-tour-lab'],
   ['Please start a guided meal journey', 'jets-tour-lab'],
   ['Pool delay', 'jets-dwell-lab'],
@@ -56,6 +61,14 @@ for (const [meal, command] of [
   const r = W.bodyRequest(meal + ', ' + command);
   assert.equal(r.text, meal);
   assert.deepEqual(r.view.steps, ['jets-tour-lab']);
+}
+for (const [meal, command] of [
+  ['초코파이 한 상자 먹고 한 시간 뒤에 소변', '식사량 비교해 줘'],
+  ['Eat a box of Choco Pies and pee one hour later', 'compare meal sizes'],
+]) {
+  const r = W.bodyRequest(meal + ', ' + command);
+  assert.equal(r.text, meal);
+  assert.deepEqual(r.view.steps, ['jets-compare-lab']);
 }
 for (const [raw, changes] of [
   ['요관 ４０초마다 보여줘', { left: 40, right: 40 }],

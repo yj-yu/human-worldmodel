@@ -73,6 +73,7 @@
     <span id="jt-f-kind"></span>
     <span class="jt-advance"></span><span id="jt-f-signals"></span>
     ${b('marks', icon('marks') + '<span>' + t('표식', 'Marks') + '</span>', t('표식과 이동 방향', 'Marks and direction of travel'), 'aria-pressed="true"')}
+    ${b('compare', t('비교', 'A/B'), t('식사량을 바꿔 두 몸 비교', 'Compare two meal amounts'))}
     ${b('stats', t('수치', 'Data'), t('검체로 가는 표식의 양', 'Masses en route to the sample'), 'aria-pressed="false" aria-controls="jt-j-card"')}
     </div>`,
       stage: `<div class="jf-only" id="jt-f-layers" role="group" aria-label="${t('시계와 독립적인 인체 레이어', 'Layer at the current time')}">${systems}</div>
@@ -147,7 +148,7 @@
       root,
       'keydown',
       (e) => {
-        if (enabled && e.key === 'Escape') {
+        if (enabled && !root.dataset.branch && e.key === 'Escape') {
           e.stopPropagation();
           e.preventDefault();
           if (!tour.finish(true) && !bolus.escape()) close();
