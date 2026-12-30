@@ -2079,6 +2079,12 @@
       // The B clause has its own grammar. Do not let another lab claim
       // its numbers or pass them to an optional local planner.
       const standalone = !useDemo && !compare;
+      const calibration = standalone && S.CalibrationSession.request(text);
+      if (calibration) {
+        if (updateTimer) compute(false, true);
+        message('');
+        return panels.open('calibration-lab', calibration);
+      }
       const jets = !standalone ? null : S.JetInput?.request(text);
       if (jets?.invalid)
         return message(t('요관 간격은 좌우 각각 12~150초 사이에서 소수점 한 자리까지 입력하세요.', 'Use 12–150 s for each ureter interval, with up to one decimal.'));
@@ -3888,6 +3894,7 @@
       ['#world/paired-meals', ['observer-lab']],
       ['#world/meal-learning', ['meal-learn']],
       ['#world/forecast', ['rollout-lab']],
+      ['#world/calibration', ['calibration-lab']],
       ['#world/pathway', ['pathway-lab']],
       ['#world/absorption', ['absorption-lab']],
       ['#world/liquid-order', ['liquid-lab']],

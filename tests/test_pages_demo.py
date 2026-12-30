@@ -265,7 +265,8 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "liver.html", reports / "glycogen.html", reports / "appearance.html",
         reports / "brain.html", reports / "motor.html", reports / "sequence.html",
         reports / "expiration.html", reports / "beat.html", reports / "collection.html",
-        reports / "origins.html", reports / "residence.html", reports / "visits.html", reports / "index.html",
+        reports / "origins.html", reports / "residence.html", reports / "visits.html",
+        reports / "calibration.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -25365,3 +25366,120 @@ def test_home_sun_preview_keeps_the_recorded_minute_and_restores_solar_settings(
     press("resume")
     check(480, "2026-12-22", 180)
     assert not errors
+
+
+def test_calibration_replays_local_errors_in_the_3d_view_and_forgets_on_close(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.set()
+    page.goto(base + "#world/calibration", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden", timeout=90000)
+    page.wait_for_selector("#ca-mesh[data-layer=body] canvas:visible")
+    page.context.set_offline(True)
+    before = page.inner_text("#w-events")
+
+    def tap(key, value):
+        page.locator(f'[data-ca-{key}="{value}"]').click()
+
+    def close_lab():
+        page.keyboard.press("Escape")
+        page.wait_for_selector("#ca-shell", state="detached")
+        assert page.inner_text("#w-events") == before
+
+    assert page.locator("#w-outlook [data-w=calibration-lab]").count() == 1
+    assert page.get_attribute("[data-ca-arm=gru]", "aria-pressed") == "true"
+    assert "75분" in page.inner_text("#ca-note")
+    page.press("#ca-offset", "ArrowRight")
+    assert page.input_value("#ca-offset") == "65"
+    tap("step", 60)
+    original = page.inner_text("#ca-y0")
+    tap("layer", "blood")
+    tap("layer", "four")
+    page.wait_for_selector("#ca-mesh[data-layer=four] canvas:visible")
+    page.press("#ca-depth", "ArrowLeft")
+    tap("layer", "body")
+    page.click("#ca-reveal")
+    assert page.is_visible("#ca-found0")
+    page.select_option("#ca-policy", "past")
+    assert not page.is_visible("#ca-found0")
+    page.click("#ca-experiment")
+    page.fill("#ca-query", "초코파이 한 상자 먹기")
+    page.click("#ca-parse")
+    assert "150" in page.inner_text("#ca-action-error")
+    page.fill("#ca-query", "초코파이 2개 먹고 30분 뒤 20분 걷기")
+    page.press("#ca-query", "Enter")
+    assert "50" in page.inner_text("#ca-conditions") and page.is_disabled("#ca-reveal")
+    page.select_option("#ca-policy", "blind")
+    assert page.inner_text("#ca-y0") == original
+    tap("src", "practice")
+    tap("arm", "personal")
+    page.check("#ca-short")
+    assert page.is_disabled("#ca-train") and page.is_visible("#ca-learn-note")
+    page.uncheck("#ca-short")
+
+    def upload(changed):
+        # Two records have an identical delivered prefix at -120. Change an
+        # earlier reading that arrived late, as well as every future CGM value.
+        rows = ["end_min,available_min,glucose_mg_dl,pulse_bpm"]
+        for end in range(-1795, 1, 5):
+            if end == -135:
+                rows.extend([f"-135,-97,{145 if changed else 110},", "-135,-135,,73"])
+            else:
+                g = 105 + (end % 31) + (30 if changed and end > -120 else 0)
+                rows.append(f"{end},{end},{g},{65 + end % 19}")
+        tap("src", "file")
+        page.fill("#ca-now", "00:35")
+        page.set_input_files("#ca-file", {
+            "name": "test-private.csv", "mimeType": "text/csv",
+            "buffer": ("\n".join(rows) + "\n").encode(),
+        })
+        page.wait_for_selector("#ca-upload", state="hidden")
+        assert page.inner_text("#ca-instant") == "22:35"
+        assert page.locator("#ca-policy option[value=past]").is_disabled()
+        assert not page.is_visible("#ca-found0")
+        page.click("#ca-train")
+        page.wait_for_selector('#ca-train[aria-pressed="true"]')
+        page.click("#ca-reveal")
+        return page.inner_text("#ca-y0"), page.inner_text("#ca-range0"), page.inner_text("#ca-found0")
+
+    readings = upload(False)
+    changed = upload(True)
+    assert changed[:2] == readings[:2] and changed[2] != readings[2]
+    page.click("#ca-audit summary")
+    page.click("#ca-evaluate")
+    page.wait_for_selector("#ca-scores table")
+    assert page.locator("#ca-scores table").count() == 3
+    assert page.locator("#ca-scores table tbody tr").count() == 6
+    page.set_viewport_size({"width": 320, "height": 640})
+    assert page.locator("#w-dialog .w-dialog-body").evaluate("e => e.scrollWidth <= e.clientWidth + 1")
+    with page.expect_download() as result:
+        page.click("#ca-csv")
+    rows = list(csv.DictReader(result.value.path().read_text().splitlines()))
+    assert len(rows) == 24 and rows[0]["model"] == "personal_adapt"
+    assert rows[0]["source"] == "file" and "available_min" not in rows[0]
+    assert "test-private" not in str(rows)
+    tap("origin", 0)
+    assert page.get_attribute("#ca-train", "aria-pressed") == "false"
+    assert page.is_disabled("#ca-reveal")
+    assert not page.inner_text("#ca-scores")
+    page.click("#ca-method summary")
+    assert page.is_visible('#ca-method a[href="./research/calibration.html"]')
+    with page.expect_download() as result:
+        page.click("#ca-weights")
+    weights = json.loads(result.value.path().read_text())
+    assert weights["people"] == 56 and len(weights["net"]) == 2
+    page.click("#ca-clear")
+    assert not page.is_visible("#ca-clear") and not page.input_value("#ca-now")
+    assert page.input_value("#ca-query") == ""
+    assert page.inner_text("#ca-found0") == ""
+    close_lab()
+    page.set_viewport_size({"width": 1366, "height": 768})
+    if not page.is_visible("#w-prompt"):
+        page.locator('[data-w="tab-entry"]:visible').first.click()
+    page.fill("#w-prompt", "AI 보정 초코파이 2개 먹고 30분 뒤 20분 걷기")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#ca-conditions")
+    assert "50" in page.inner_text("#ca-conditions")
+    assert not page.is_visible("#ca-clear")
+    assert page.get_attribute("[data-ca-arm=gru]", "aria-pressed") == "true"
+    close_lab()

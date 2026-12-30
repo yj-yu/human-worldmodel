@@ -48,11 +48,12 @@
   function template() {
     return [header, ...cells(past, (i) => String((i - past) * step) + ',,')].join('\r\n') + '\r\n';
   }
-  function simulated(run, at) {
-    return cells(past, (i) =>
+  function simulated(run, at, length = past) {
+    check(Number.isInteger(length) && length >= 1 && length <= 288, 'history');
+    return cells(length, (i) =>
       ['glucose', 'hr'].map((name) => {
         const values = cells(step, (j) => {
-          const minute = at + (i - past) * step + j;
+          const minute = at + (i - length) * step + j;
           return minute < 0 ? run.person[name] : run.data[name][minute];
         });
         values.sort((a, b) => a - b);
@@ -72,7 +73,7 @@
     sleep: 'sleep',
     asleep: 'sleep',
   };
-  function actions(events, at) {
+  function actions(events, at, side = 'plan') {
     const start = at - past * step,
       end = at + horizon * step;
     const slices = cells(past + horizon, () => ({}));
@@ -82,6 +83,9 @@
       const a = e.kind === 'sleep' ? -60 * e.amount - (e.awake ?? 0) : e.at;
       const b = e.kind === 'sleep' ? -(e.awake ?? 0) : a + (e.duration || 1);
       if (a >= end || b <= start) continue;
+      // Omission and missing-nutrient notices must obey the same diary mask.
+      if (side === 'past' && a >= at) continue;
+      if (side === 'future' && (e.kind === 'meal' ? a < at : b <= at)) continue;
       if (e.kind === 'meal') {
         // The recording encodes the entire dose at its timestamp.
         if (a < start) continue;
@@ -100,7 +104,8 @@
       const k = movement[e.kind];
       for (let i = Math.max(0, Math.floor((a - start) / step)); i < slices.length; i++) {
         const t = start + i * step;
-        if (t >= b) break;
+        if (t >= b || (side === 'past' && t >= at)) break;
+        if (side === 'future' && t < at) continue;
         const overlap = Math.min(b, t + step) - Math.max(a, t);
         if (overlap > 0) slices[i][k] = Math.min(1, (slices[i][k] || 0) + overlap / step);
       }

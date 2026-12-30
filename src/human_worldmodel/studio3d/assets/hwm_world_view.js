@@ -1173,6 +1173,7 @@
   function research(t, topic = '') {
     if (!root.__HWM_STUDIO_CONFIG__?.publicDemo || !/^https?:$/.test(root.location?.protocol)) return '';
     const pages = {
+      calibration: ['calibration.html', t('센서 검증 결과와 한계', 'Sensor results and limits')],
       pace: ['pace.html', t('속도와 심박 연구', 'Pace and pulse study')],
       brain: ['brain.html', t('뇌 포도당 반응 연구', 'Brain glucose study')],
       expiration: ['expiration.html', t('날숨 연구 초안', 'Expiration paper')],

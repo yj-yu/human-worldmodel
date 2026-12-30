@@ -54,3 +54,43 @@ The original exact byte check failed on this CPU. The maximum absolute recurrent
 ## Attribution
 
 Derived from Lucie Saclova, Andrea Nemcova, Tobias Goldschmidt, Martin Kralik, Daniela Chlibkova, Lukas Smital, Radovan Smisek and Jaromir Hubalek, [Brno University of Technology Continuous Glycaemia, ECG, Activity and Food Intake Database (BUT CGM) v1.0.0](https://doi.org/10.13026/hv8f-3w60), PhysioNet, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We converted QRS timing to pulse, summarized signals into bins, encoded diaries, fitted recurrent models and calibrated ranges. Preserve attribution and the description of these changes with derived parameters.
+
+## What transferred?
+
+[Locked release](https://github.com/yj-yu/human-worldmodel/commit/f1e8ad2d48abe1da7d5dc6c3a2a1dac1cc116639) · [Transfer scores](calibration_external.json) · [Paired local learning experiment](PERSONAL_FEEDBACK.md)
+
+**The new network did not pass the promotion rule.** Duke joint error at 60 minutes was 0.60672 versus 0.60159 with the original GRU. Both beat carrying the last readings (0.68271). The paired difference was +0.00514 [−0.00926, +0.02346], with 8 of 15 people improving. This is compatible with either direction. The default forecast stays on the original model. The day model is a selectable research comparison.
+
+| Source, after day one | Pairs at 60 min | CGM MAE, original → day | Pulse MAE, original → day | Day coverage, CGM / pulse | Day width, mg/dL / bpm |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Brno, 56 people | 20,851 | 11.52 → 11.06 | 9.58 → 9.34 | 90.4% / 90.3% | 49.15 / 40.64 |
+| Duke, 15 people | 3,562 | 13.15 → 13.32 | 8.19 → 8.21 | 89.6% / 91.3% | 61.44 / 38.65 |
+| Glucdict, 13 folders | 1,796 | 14.42 → 14.04 | 12.97 → 13.34 | 89.7% / 88.4% | 65.20 / 58.50 |
+| Same folders, UTC | 1,800 | 14.58 → 14.33 | 13.02 → 13.70 | 89.4% / 88.4% | 64.19 / 61.32 |
+
+| Source | Joint change at 30 min | At 60 min | At 120 min |
+| --- | ---: | ---: | ---: |
+| Brno | −0.01654 | −0.01964 | −0.02438 |
+| Duke | −0.00173 | +0.00514 | +0.00843 |
+| Glucdict | −0.00344 | +0.00273 | +0.00713 |
+| Same folders, UTC | −0.00040 | +0.01643 | +0.02533 |
+
+The local Glucdict change at 60 minutes is +0.00273 [−0.02304, +0.03625]. CGM improves while pulse worsens. Under UTC the joint change is +0.01643 [−0.00450, +0.03845]. Both clock assumptions use the same recordings. Glucdict has 13 folders with data for both channels. [The paper](https://doi.org/10.1371/journal.pone.0307136) reports 12 people. We cannot verify independence across folders. See [clock handling](GLUCDICT.md) for the ambiguous-hour exclusion. The primary local alignment uses the written glucose clock and watch epochs localized to Asia/Jerusalem.
+
+Comparing only the new network with and without the longer history gives 0.60672 vs 0.60166 at Duke and 0.79577 vs 0.78344 at Glucdict. With all available logs revealed at Duke, the original and day models score 0.5814 and 0.5868. This release has meal logs without activity or sleep. The original reader excludes one nonstandard food log, retaining 15 of 16 participants. These cohorts differ in population, device, timing, activity and observation density. The comparisons cannot attribute the differences to any one of these factors.
+
+### Repeat the transfer check
+
+Continue the previous shell session. No network or raw data access is needed to view the published aggregate files. To reproduce predictions from the underlying data, review the source terms first.
+
+```sh
+python -c 'import sys; from tools.evidence import rollout_data as d; d.external(sys.argv[1],download=True)' "$work/duke"
+python tools/evidence/glucdict_source.py "$work/glucdict" --download
+python tools/evidence/calibration_study.py external "$work/duke" "$work/glucdict" "$work/transfer"
+```
+
+We ran two complete sets of eight original and eight new fits. Both sets of local fits matched byte for byte on this machine. The generated checkpoint and internal and external JSON files also matched on repetition. These are reproducibility checks on one platform.
+
+### Transfer credits
+
+Contains information from Cho, Kim, Bent and Dunn, [BIG IDEAs Lab Glycemic Variability and Wearable Device Data v1.1.3](https://doi.org/10.13026/aw6y-fc44), PhysioNet, made available under the [ODC Attribution License 1.0](https://opendatacommons.org/licenses/by/1-0/). Additional evaluation uses Sean Pikulin, [Glucdict – Wearable Sensors and CGM v1](https://doi.org/10.6084/m9.figshare.25939312.v1), Figshare, 2024, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We selected glucose and watch pulse, checked file integrity, aligned clocks, summarized measurements and derived aggregate scores. No transfer data contributed to the shared weights.

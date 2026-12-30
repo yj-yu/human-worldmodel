@@ -36,6 +36,12 @@ This document provides formal attribution, dataset provenance, adaptation notice
 - `hwm_void_mesh.js` adapts the BodyParts3D bladder and urinary tract credited below. It clips and deforms the mesh, adds an inner wall and a cut rim, adjusts the distal ureter display and supplies illustrative materials.
 - Almas F, Dasdelen MF, Seyhan Z, et al. [Reassessing Normal Voiding Standards](https://doi.org/10.3390/jcm13102857), *J Clin Med* 2024, 13, 2857. Figure 5 and Supplementary Figure S2 © the authors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We digitized and analyzed the plots. `hwm_void_curve_data.js` contains pooled, normalized values and fitted timing constants from Figure 5. [Curve study](tools/evidence/VOID_CURVE.md) and [repeat study](tools/evidence/VOID_REPEAT.md) document transformations, units and limitations.
 
+## Sensor glucose and pulse
+
+- Lucie Saclova, Andrea Nemcova, Tobias Goldschmidt, Martin Kralik, Daniela Chlibkova, Lukas Smital, Radovan Smisek and Jaromir Hubalek, [BUT CGM v1.0.0](https://doi.org/10.13026/hv8f-3w60), PhysioNet, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We converted QRS timing to pulse, binned paired signals, encoded diaries, trained recurrent networks and calibrated sensor ranges. See [the model and study](tools/evidence/SENSOR_CALIBRATION.md).
+- Contains information from Cho, Kim, Bent and Dunn, [BIG IDEAs Lab Glycemic Variability and Wearable Device Data v1.1.3](https://doi.org/10.13026/aw6y-fc44), PhysioNet, made available under the [ODC Attribution License 1.0](https://opendatacommons.org/licenses/by/1-0/).
+- Sean Pikulin, [Glucdict – Wearable Sensors and CGM v1](https://doi.org/10.6084/m9.figshare.25939312.v1), Figshare, 2024, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). For both transfer releases we aligned glucose and pulse, replayed delivery and summarized held-out errors. See [personal feedback](tools/evidence/PERSONAL_FEEDBACK.md). No individual traces are included.
+
 ## 1. BodyParts3D 4.0 — 3D Reference Human Anatomy (CC BY 4.0)
 
 > **BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.**

@@ -856,6 +856,11 @@
         );
         dialog.classList.add('wf-dialog');
         studyViewer = S.Future.create(dialog, st, a, data);
+      } else if (k === 'calibration-lab') {
+        arg = null;
+        show(k, t('AI 센서 보정', 'AI sensor calibration'), S.CalibrationView.markup(l), '', true);
+        dialog.classList.add('ca-dialog');
+        studyViewer = S.CalibrationLab.create(dialog, st, data || {}, save, a.stageInfo()?.backend === 'Canvas 2D');
       } else if (k === 'rollout-lab') {
         arg = null;
         show(

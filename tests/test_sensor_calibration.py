@@ -305,3 +305,17 @@ def test_public_python_browser_parity_all_modes(model):
         np.testing.assert_allclose(
             out["baseline"], original[0], atol=0.00015, rtol=1e-6
         )
+
+
+def test_local_replay_delivery_counterfactual_limits_and_scoring():
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node unavailable")
+    result = subprocess.run(
+        [node, str(Path(__file__).with_name("world_calibration.cjs"))],
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=60,
+    )
+    assert result.stdout.strip() == "ok"

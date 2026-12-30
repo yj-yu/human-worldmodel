@@ -78,6 +78,7 @@
           ${V.btn('look-lab', open, t('2시간 예측', '2 h forecast') + V.icon('right', 14), '', 'aria-haspopup="dialog"')}
         </div>
       </details>
+      ${V.btn('calibration-lab', t('AI 센서 보정', 'AI sensor calibration'), V.icon('ai', 15) + t('AI 보정', 'Calibrate') + '<span>' + t('개인 이력 · 오차', 'History · error') + '</span>' + V.icon('more', 13), 'wo-update wo-personal', 'aria-haspopup="dialog"')}
       ${V.btn('timeline-lab', t('상태 갱신과 두 시간 예측 (Shift+P)', 'State updates and forecasts (Shift+P)'), V.icon('pulse', 15) + t('상태 갱신', 'State updates') + '<span>' + t('기록 이어가기', 'Continue a log') + '</span>' + V.icon('more', 13), 'wo-update', 'aria-haspopup="dialog" aria-keyshortcuts="Shift+P"')}
     </section>`;
   }
