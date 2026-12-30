@@ -1,0 +1,129 @@
+"""Time-aligned blood and CGM targets on synthetic visits and locked aggregates."""
+
+import json
+from hashlib import sha256
+
+import pytest
+
+np = pytest.importorskip("numpy")
+from tools.evidence import meal_pair_fit as fit
+from tools.evidence import meal_pair_model as m
+from tools.evidence import meal_pair_score as score
+
+
+def example():
+    rng = np.random.default_rng(687)
+    meter = rng.uniform(50, 195, (8, 7, 7))
+    sensor = rng.uniform(50, 190, (8, 7, 9))
+    reference = rng.uniform(-12, 67, (7, 5, 2))
+    return meter, sensor, reference
+
+
+def test_predictions_use_only_the_known_meal_and_two_earlier_sensor_values():
+    meter, sensor, ref = example()
+    x, y = fit.training_data(meter, sensor, ref)
+    params = m.fit(*fit.split(x, y, 3, 0))
+    pred = m.predict(x, params)
+    for j, t in enumerate(m.TARGETS):
+        other = sensor.copy()
+        other[:, :, t // 15 :] += 5
+        changed, _ = fit.training_data(meter + 27, other, ref)
+        np.testing.assert_array_equal(x[:, :, : j + 1], changed[:, :, : j + 1])
+        previous = sensor[3, 0, t // 15 - 2] - sensor[3, 0, 0]
+        now = sensor[3, 0, t // 15 - 1] - sensor[3, 0, 0]
+        single = m.issue(params, t, previous, now, *ref[0, j])
+        assert y[3, 0, j, 0] == pytest.approx(meter[3, 0, j + 2] - meter[3, 0, 0])
+        assert y[3, 0, j, 1] == pytest.approx(sensor[3, 0, t // 15] - sensor[3, 0, 0])
+        for name in m.METHODS:
+            np.testing.assert_allclose(single[name], pred[name][3, 0, j], atol=1e-10)
+    new, _ = fit.training_data(meter + 4, sensor, ref + 11)
+    np.testing.assert_array_equal(m.predict(new, params)["history"], pred["history"])
+    with pytest.raises(ValueError):
+        m.issue(params, 75, 10, 14, 15, 16)
+
+
+def test_one_person_and_one_condition_are_never_in_their_training_fold():
+    x, y = fit.training_data(*example())
+    train = fit.split(x, y, 1, 6)
+    assert len(train[0]) == 42
+    expected = fit.crossfit(x, y)["paired"]
+    y[1] += 12
+    y[:, 6] += 17
+    other = fit.crossfit(x, y)["paired"]
+    np.testing.assert_array_equal(expected[1, 6], other[1, 6])
+    assert not np.allclose(expected[3, 4], other[3, 4])
+
+
+def test_fits_equal_augmented_lstsq_and_changing_one_channel_leaves_the_other_intact():
+    x, y = fit.training_data(*example())
+    features, responses = fit.split(x, y, 2, 3)
+    params = m.fit(features, responses)
+    shifted = responses.copy()
+    shifted[:, :, 1] += 4
+    second = m.fit(features, shifted)
+    for name, p in [("paired", 4), ("history", 2), ("mean", 0)]:
+        for t in range(5):
+            design = np.column_stack(
+                [np.ones(42), np.clip(features[:, t, :p] / 20, -4, 4)]
+            )
+            augmented = np.vstack([design, np.sqrt(42 * 0.05) * np.eye(p + 1)[1:]])
+            targets = np.vstack([responses[:, t] / 20, np.zeros((p, 2))])
+            coef = np.linalg.lstsq(augmented, targets, rcond=None)[0]
+            np.testing.assert_allclose(params[name][t], coef, atol=1e-11, rtol=0)
+            np.testing.assert_allclose(
+                second[name][t, :, 0], coef[:, 0], atol=1e-11, rtol=0
+            )
+            assert second[name][t, 0, 1] == pytest.approx(coef[0, 1] + 0.2)
+
+
+def test_same_prediction_can_improve_one_target_and_worsen_another():
+    ids = np.array([9, 3, 3])
+    truth = np.array([[6, 12], [6, 18], [6, 18]])
+    preds = np.array([[5, 11], [4, 18], [4, 18]])
+    scores = score.compare(ids, truth, preds)
+    np.testing.assert_array_equal(scores["mae"], [[1.5, 10.5], [8.5, 0.5]])
+    assert scores["blood"]["difference"] == -7 and scores["sensor"]["difference"] == 10
+    assert scores["interaction"]["difference"] == -17
+    assert scores["interaction"]["delete_one"] == [-24, -10]
+    with pytest.raises(ValueError):
+        score.compare(ids[1:], truth[1:], preds[1:])
+
+
+def test_pair_coverage_requires_both_signals_at_that_one_time():
+    truth = np.zeros((10, 5, 2))
+    estimates = np.zeros_like(truth)
+    estimates[:, 0, 0] = np.arange(1, 11)
+    estimates[:, 1, 1] = 11
+    np.testing.assert_array_equal(m.band(truth, estimates), [9, 11, 0, 0, 0])
+    out = score.report(
+        np.repeat(np.arange(10), 5),
+        np.tile(np.arange(5), 10),
+        truth.reshape(-1, 2),
+        {k: estimates.reshape(-1, 2) for k in m.METHODS},
+        np.array([9, 10, 0, 0, 0]),
+    )
+    assert out["point_coverage"] == pytest.approx([0.9, 0, 1, 1, 1])
+    assert out["both_covered"] == pytest.approx(39 / 50)
+
+
+def test_bath_model_represents_all_cells_without_individual_records():
+    assert (
+        sha256(m.FIT.read_bytes()).hexdigest()
+        == "31e9d1f16d0e81af82dbd1055d71be304d9d0b3f5d67c5ca6dac4390c412b042"
+    )
+    assert (
+        sha256(m.DEV.read_bytes()).hexdigest()
+        == "c023cb12491681eed6e8e92c0f06df852e0e44ca06dc57c0ddd3a2eff5f9eff8"
+    )
+    frozen = json.loads(m.FIT.read_bytes())
+    dev = json.loads(m.DEV.read_bytes())
+    assert all(dev[k] == frozen[k] == v for k, v in m.SPEC.items())
+    assert set(frozen) == set(m.SPEC) | {"params", "half"}
+    assert dev["n"] == 15
+    assert set(dev["menu"]) == set(m.source.FOODS)
+    ref = m.reference()
+    for i, name in enumerate(m.source.FOODS):
+        np.testing.assert_allclose(dev["menu"][name]["body"], ref[i], atol=2e-7, rtol=0)
+    a = dev["results"]["cross"]
+    assert (a["people"], a["checks"], a["interaction"]["improved"]) == (15, 525, 15)
+    assert a["sensor"]["interval"][0] > 0 > a["blood"]["interval"][1]
