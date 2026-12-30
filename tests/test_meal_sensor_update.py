@@ -1,0 +1,167 @@
+"""Use synthetic visits and checked group summaries. No research downloads."""
+
+import json
+import shutil
+
+import pytest
+
+np = pytest.importorskip("numpy")
+
+from tools.evidence import meal_sensor_fit as development
+from tools.evidence import meal_sensor_model as m
+from tools.evidence import meal_sensor_score as score
+
+
+def simulated():
+    rng = np.random.default_rng(89275)
+    sim = rng.normal(size=(7, 8)) * 11
+    y = sim + rng.normal(size=(15, 7, 8)) * 14 + rng.normal(size=(15, 1, 8)) * 10
+    return y, sim
+
+
+def test_training_excludes_whole_people_and_both_arms_without_aliasing():
+    y, b = simulated()
+    a = development.without(y, b, 3, (4, 6))
+    changed = y.copy()
+    changed[3] += 150
+    changed[:, [4, 6]] -= 280
+    same = development.without(changed, b, 3, (4, 6))
+    for kind in m.FITS:
+        for key in ("mean", "cov"):
+            np.testing.assert_array_equal(a[kind][key], same[kind][key])
+    keep = [i for i in range(15) if i != 3]
+    cases = [0, 1, 2, 3, 5]
+    r = (y[keep][:, cases] - b[cases]).reshape(70, 8)
+    np.testing.assert_allclose(a["residual"]["mean"], np.mean(r, axis=0))
+    np.testing.assert_allclose(a["residual"]["cov"], np.cov(r.T, bias=True))
+    with pytest.raises(ValueError):
+        development.without(y, b, -1, (4,))
+    with pytest.raises(ValueError):
+        m.fit(r[0], r[0])
+    r[-1, -1] = np.nan
+    with pytest.raises(ValueError):
+        m.fit(r, r)
+
+
+def test_closed_form_forecast_agrees_with_independent_multitarget_least_squares():
+    y, b = simulated()
+    sample = y.reshape(-1, 8)
+    ref = np.tile(b, (len(y), 1))
+    fit = m.fit(sample, ref)
+    early = np.array([[20, 7], [-3, 25]])
+    baseline = b[[1, 5]]
+    pred, bands = m.apply(fit, early, baseline)
+    assert set(pred) == set(m.METHODS)
+    assert len(bands) == 8
+    for kind in m.FITS:
+        data = sample - ref if kind == "residual" else sample
+        base = baseline if kind == "residual" else 0 * baseline
+        avg = data.mean(axis=0)
+        centered = data - avg
+        for issue, cols in m.SHRINK.items():
+            name = f"{kind}_{issue}"
+            x = centered[:, cols]
+            targets = centered[:, 2:]
+            matrix = np.vstack((x, np.eye(len(cols)) * 5 * np.sqrt(len(x))))
+            rhs = np.vstack((targets, np.zeros((len(cols), 6))))
+            weights = np.linalg.lstsq(matrix, rhs, rcond=None)[0]
+            actual = (
+                base[:, 2:]
+                + avg[2:]
+                + (early[:, cols] - base[:, cols] - avg[list(cols)]) @ weights
+            )
+            np.testing.assert_allclose(pred[name], actual, atol=1e-10)
+            expected = (
+                np.sqrt(25 + ((rhs - matrix @ weights) ** 2).sum(axis=0) / len(x))
+                * 1.644853627
+            )
+            np.testing.assert_allclose(
+                bands[name], np.tile(expected, (2, 1)), atol=1e-10
+            )
+
+
+def test_inference_cannot_accept_future_values_or_alter_prior_issues():
+    y, b = simulated()
+    fit = m.fit(y.reshape(-1, 8), np.tile(b, (len(y), 1)))
+    with pytest.raises(ValueError, match="first two"):
+        m.apply(fit, y[3], b)
+    with pytest.raises(ValueError, match="Missing"):
+        m.apply(fit, np.full((7, 2), np.nan), b)
+    a, w = m.apply(fit, y[3, :, :2], b)
+    other = y[3].copy()
+    other[:, 1] += 12
+    result, width = m.apply(fit, other[:, :2], b)
+    for kind in m.FITS:
+        for issue in ("prior", "first"):
+            np.testing.assert_array_equal(
+                a[kind + "_" + issue], result[kind + "_" + issue]
+            )
+        assert not np.allclose(a[kind + "_both"], result[kind + "_both"])
+    for k, v in w.items():
+        np.testing.assert_array_equal(v, width[k])
+    no_body, _ = m.apply(fit, y[3, :, :2], b * 2)
+    for issue in m.SHRINK:
+        np.testing.assert_array_equal(
+            a["signals_" + issue], no_body["signals_" + issue]
+        )
+    np.testing.assert_allclose(
+        a["decay"][:, 1], b[:, 3] + (y[3, :, 1] - b[:, 1]) * np.exp(-30 / 45)
+    )
+    np.testing.assert_allclose(
+        a["decay"][:, -1], b[:, 7] + (y[3, :, 1] - b[:, 1]) * np.exp(-90 / 45)
+    )
+    fit["signals"]["cov"][0, 1] += 1
+    with pytest.raises(ValueError, match="covariance"):
+        m.apply(fit, y[3, :, :2], b)
+
+
+def test_paired_uncertainty_and_person_weighting():
+    ids = np.array([1, 1, 1, 1, 2, 3, 4, 5])
+    y = np.zeros((8, 2))
+    point = {k: y.copy() for k in m.METHODS}
+    point["decay"][:4] = [10, 20]
+    score1 = score.report(ids, y, point, {})
+    assert score1["methods"]["decay"]["mae"] == 3
+    assert score1["methods"]["decay"]["times"].tolist() == [2, 4]
+    assert score1["contrasts"]["residual_both_vs_decay"]["improved"] == 1
+    assert score1["contrasts"]["residual_both_vs_decay"]["delta"] == -3
+    with pytest.raises(ValueError, match="five people"):
+        score.report(np.zeros_like(ids), y, point, {})
+    with pytest.raises(ValueError, match="Missing forecast"):
+        point["latest"][1, 0] = np.nan
+        score.report(ids, y, point, {})
+    changes, b = simulated()
+    result = development.crossfit(changes, b, [(0, 1), (2, 3)])
+    assert result["people"] == 15 and result["visits"] == 30
+    assert all("coverage" not in x for x in result["methods"].values())
+    assert result["methods"]["zero"]["mae"] == pytest.approx(
+        result["methods"]["signals_prior"]["mae"]
+    )
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="Needs Node for numerical parity")
+def test_eight_point_body_clock_uses_the_same_physiological_path():
+    z = m.bath()
+    assert z.shape == (7, 8)
+    np.testing.assert_allclose(
+        z[:, [0, 1, 2, 3, 5, 7]], m.reference.reference()[:, :, 1], atol=1e-11
+    )
+    ext = m.breakfasts([(54, 2.5, 11, 3.3), (50, 18, 14, 5)])
+    assert ext.shape == (2, 8) and np.isfinite(ext).all()
+
+
+def test_fit_and_development_are_separate_and_do_not_store_rows():
+    r = json.loads(m.FIT.read_text())
+    a = json.loads(m.DEV.read_text())
+    assert r["plan"] == a["plan"] == m.PLAN
+    assert r["files"] == a["files"] == m.FILES
+    assert set(r["moments"]) == set(m.FITS)
+    assert r["clock"] == list(m.CLOCK) and r["ridge"] == 25
+    for params in r["moments"].values():
+        assert set(params) == {"mean", "cov"}
+        m.kernel(params, "both")
+    assert a["meals"]["visits"] == 105 and a["pairs"]["visits"] == 90
+    assert a["meals"]["contrasts"]["residual_both_vs_decay"]["improved"] == 13
+    values = a["meals"]["methods"]
+    assert values[m.MAIN]["mae"] > values["residual_prior"]["mae"]
+    assert a["pairs"]["contrasts"]["residual_both_vs_decay"]["interval"][1] > 0
