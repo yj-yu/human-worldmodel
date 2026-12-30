@@ -139,7 +139,7 @@ def brno_record(meals, sensor, shift, counts):
     return sorted(events.items()), obs, scale
 
 
-def brno(records, shift=0):
+def brno(records, shift=0, *, on_history=None):
     counts = Counter(records=len(records))
     scales = set()
     episodes = []
@@ -150,7 +150,9 @@ def brno(records, shift=0):
         person, meals, sensor = entry
         events, obs, scale = brno_record(meals, sensor, shift, counts)
         scales.add(scale)
-        episodes.extend(study.isolated(person, events, obs, counts))
+        episodes.extend(
+            study.isolated(person, events, obs, counts, on_history=on_history)
+        )
     if len(scales) != 1:
         raise ValueError("inconsistent Brno units")
     steps = [

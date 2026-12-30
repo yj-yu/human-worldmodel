@@ -71,7 +71,7 @@ def aligned(person, food, at, keys, observed, horizons=model.HORIZONS):
     return "included", Episode(person, food, np.asarray(rows), target)
 
 
-def isolated(person, events, observed, counts, horizons=model.HORIZONS):
+def isolated(person, events, observed, counts, horizons=model.HORIZONS, *, on_history=None):
     """Check isolation using ALL groups, including later-discarded ones."""
     keys = sorted(observed)
     for i, (at, items) in enumerate(events):
@@ -91,6 +91,9 @@ def isolated(person, events, observed, counts, horizons=model.HORIZONS):
         reason, case = aligned(person, food, at, keys, observed, horizons)
         counts[reason] += 1
         if case is not None:
+            if on_history is not None:
+                past = keys[bisect_left(keys, at - 1440 * MINUTE) : bisect_left(keys, at)]
+                on_history([((t - at) / MINUTE, observed[t]) for t in past])
             yield case
 
 

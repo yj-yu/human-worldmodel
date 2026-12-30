@@ -61,7 +61,7 @@ def stanford(source, counts):
         raise ValueError("Stanford flow mismatch")
 
 
-def duke(directory, counts):
+def duke(directory, counts, *, on_history=None):
     # Use the earlier release reader to verify the files before extracting
     # full-resolution training signals. No new ingest rules for these logs.
     legacy, _ = study.duke.release(directory)
@@ -83,7 +83,7 @@ def duke(directory, counts):
         events = study.duke.groups(food, counts)
         observed = study.duke.sensor(read(prefix, "Dexcom"))
         yield from study.isolated(
-            "D" + prefix, events, observed, counts, study.meal.TIMES
+            "D" + prefix, events, observed, counts, study.meal.TIMES, on_history=on_history
         )
     if counts["complete"] != counts["included"] + counts["early"]:
         raise ValueError("Duke flow mismatch")
