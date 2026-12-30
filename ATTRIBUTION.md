@@ -12,6 +12,12 @@ This document provides formal attribution, dataset provenance, adaptation notice
 
 ---
 
+## Sensor agreement and tissue response
+
+Jinhao Zhu (2022), [Diabetes Datasets-ShanghaiT1DM and ShanghaiT2DM, version 3](https://doi.org/10.6084/m9.figshare.20444397.v3), Figshare, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [Zhao et al., Scientific Data (2023)](https://doi.org/10.1038/s41597-023-01940-7). We selected paired rows, derived 15-minute sensor changes, estimated a robust regression and computed participant-balanced aggregate scores. The [study](tools/evidence/SENSOR_GAP.md), derived coefficients, comparison assets and [report](docs/research/sensor-gap.html) contain no individual records.
+
+The illustrative tissue equilibration range follows [Cobelli et al. (2016)](https://doi.org/10.1089/dia.2016.0112) and [Schiavon et al. (2015)](https://doi.org/10.1089/dia.2015.0119). [Basu et al. (2013)](https://doi.org/10.2337/db13-1132) address first tracer detection. The cutaway, sensing element and moving markers are procedural illustrations. The molecular view reuses the [wwPDB Chemical Component Dictionary GLC and BGC structures](tools/atlas/GLUCOPYRANOSE.md).
+
 ## Branched glucose reference
 
 [Sim, Windahl, Moeller and Henriksen, PDB 4J3W](https://doi.org/10.2210/pdb4j3w/pdb), [Møller et al., Journal of Molecular Biology (2015)](https://doi.org/10.1016/j.jmb.2014.12.019). The [structural extract](tools/atlas/GLUCAN.md) contains only carbohydrate chain B coordinates and bonds, local samples from the [PDBe map](https://www.ebi.ac.uk/pdbe/entry-files/download/4j3w.ccp4), and residue metrics from the wwPDB validation report. PDB archive data are available under [CC0](https://www.rcsb.org/pages/policies). [EMBL-EBI terms](https://www.ebi.ac.uk/about/terms-of-use) apply to PDBe services. Colours, contours and measurements are generated locally. The ligand was bound to a barley enzyme. It serves as a chemical reference, separate from human physiology.

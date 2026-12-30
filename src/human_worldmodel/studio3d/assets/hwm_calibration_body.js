@@ -42,7 +42,10 @@
             '</button>',
         )
         .join('') +
-      '</div>' +
+      '<button type="button" id="ca-tissue">' +
+      icon('glucose', 15) +
+      t('피부 센서', 'Skin sensor') +
+      '</button></div>' +
       '<div class="ca-space">' +
       '<div class="ca-orbit"></div><div id="ca-mesh" role="img" aria-label="' +
       label +
@@ -285,6 +288,7 @@
     });
     play(false);
     return {
+      pause: () => play(false),
       update(pair) {
         const reading = pair ?? [null, null];
         rate = S.WorldRollout.valid(reading[1], 1) ? reading[1] : 0;

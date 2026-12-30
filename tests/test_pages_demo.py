@@ -266,7 +266,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "brain.html", reports / "motor.html", reports / "sequence.html",
         reports / "expiration.html", reports / "beat.html", reports / "collection.html",
         reports / "origins.html", reports / "residence.html", reports / "visits.html",
-        reports / "calibration.html", reports / "index.html",
+        reports / "calibration.html", reports / "sensor-gap.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -25483,3 +25483,134 @@ def test_calibration_replays_local_errors_in_the_3d_view_and_forgets_on_close(st
     assert not page.is_visible("#ca-clear")
     assert page.get_attribute("[data-ca-arm=gru]", "aria-pressed") == "true"
     close_lab()
+
+
+def test_tissue_view_does_not_feed_device_checks_back_into_the_body(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.set()
+    page.goto(base + "#world/calibration/tissue", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden", timeout=90000)
+    mesh = "#tg-mesh"
+    page.wait_for_selector(mesh + "[data-mode=skin] canvas:visible")
+    page.context.set_offline(True)
+    before = page.inner_text("#w-events")
+
+    def tap(key, val):
+        page.locator(f'[data-tg-{key}="{val}"]').click()
+
+    def get_csv(key):
+        with page.expect_download() as download:
+            page.click(key)
+        return list(csv.DictReader(download.value.path().read_text().splitlines()))
+
+    def check_width():
+        assert page.locator("#w-dialog .w-dialog-body").evaluate("e => e.scrollWidth <= e.clientWidth + 1")
+
+    check_width()
+    assert not page.is_visible("#ca-shell")
+    assert int(page.get_attribute(mesh, "data-triangles")) > 50000
+    page.click("#tg-peel")
+    page.wait_for_function("document.querySelector('#tg-peel').getAttribute('aria-pressed')==='true'")
+    page.click("#tg-zoom-in")
+    page.click("#tg-zero")
+    tap("mode", "capillary")
+    page.wait_for_selector(mesh + "[data-mode=capillary] canvas:visible")
+    clock = page.get_attribute(mesh, "data-clock")
+    page.click("#tg-motion")
+    page.wait_for_function("v=>document.querySelector('#tg-mesh').dataset.clock!==v", arg=clock)
+    page.click("#tg-motion")
+    assert page.input_value("#tg-time") == "45"
+    page.click("#tg-gain")
+    assert float(page.inner_text("#tg-gap")) > 0
+    page.click("#tg-loss")
+    assert float(page.inner_text("#tg-gap").replace("−", "-")) < 0
+    tap("mode", "molecule")
+    page.wait_for_selector(mesh + "[data-mode=molecule] canvas:visible")
+    tap("anomer", "GLC")
+    page.click("#tg-solid")
+    assert page.get_attribute("#tg-solid", "aria-pressed") == "true"
+    page.check("#tg-shift")
+    assert page.is_visible("#tg-shift-value")
+    page.press("#tg-time", "Home")
+    assert page.inner_text("#tg-blood") == page.inner_text("#tg-fluid")
+    page.click("#tg-play")
+    page.wait_for_function("document.querySelector('#tg-time').valueAsNumber>0")
+    page.click("#tg-play")
+    page.fill("#tg-query", "초코파이 한 상자 먹고 30분 뒤 20분 걷기")
+    page.press("#tg-query", "Enter")
+    assert "300 g" in page.inner_text("#tg-events")
+    assert page.input_value("#tg-time") == "45"
+    blood, fluid = page.inner_text("#tg-blood"), page.inner_text("#tg-fluid")
+    tap("tau", 20.5)
+    assert page.inner_text("#tg-blood") == blood
+    assert page.inner_text("#tg-fluid") != fluid
+    page.fill("#tg-query", "???")
+    page.click("#tg-apply")
+    assert page.is_visible("#tg-error") and "300 g" in page.inner_text("#tg-events")
+    data = get_csv("#tg-csv")
+    assert len(data) == int(page.get_attribute("#tg-time", "max")) + 1
+    assert float(data[45]["simulated_blood_mg_dl"]) == pytest.approx(float(blood), abs=0.051)
+    assert data[45]["shift_only_mg_dl"] != data[45]["ideal_fluid_mg_dl"]
+    assert float(data[45]["tau_min"]) == 20.5
+    tap("panel", "compare")
+    assert "18.84" in page.inner_text("#tg-evidence")
+    assert page.is_visible('#tg-compare a[href="./research/sensor-gap.html"]')
+    page.select_option("#tg-group", "rising")
+    assert all(v in page.inner_text("#tg-evidence") for v in ("20.68", "22.03"))
+    tap("site", "development")
+    assert "25.44" in page.inner_text("#tg-evidence")
+    page.click("#tg-local summary")
+    template = get_csv("#tg-template")
+    assert len(template) == 96 and template[-1]["end_min"] == "0"
+    page.set_viewport_size({"width": 320, "height": 640})
+    check_width()
+
+    def upload(data):
+        page.set_input_files("#tg-file", {
+            "name": "sample-wise.csv", "mimeType": "text/csv", "buffer": data.encode()
+        })
+
+    upload("bad_columns\n0,100,120")
+    page.wait_for_selector("#tg-message")
+    rows = ["end_min,cgm_mg_dl,meter_mg_dl"]
+    rows.extend(f"{i*15},90,110" for i in range(-12, 1))
+    upload("\n".join(rows))
+    page.wait_for_selector("#tg-mine")
+    assert "12 / 13" in page.inner_text("#tg-mine")
+    assert page.locator("#tg-mine .tg-row").count() == 4
+    assert not page.input_value("#tg-file") and "sample-wise" not in page.inner_text("#tg-shell")
+    check_width()
+    page.click("#tg-clear")
+    assert not page.inner_text("#tg-mine")
+    tap("panel", "run")
+    assert get_csv("#tg-csv") == data
+    page.click("#tg-forecast")
+    page.wait_for_selector("#ca-mesh canvas:visible")
+    assert "조직액" in page.inner_text("#ca-source") and "20.5" in page.inner_text("#ca-note")
+    prediction = get_csv("#ca-csv")
+    assert len(prediction) == 24 and prediction[0]["source"] == "sim_fluid"
+    assert prediction[0]["tissue_tau_min"] == "20.5"
+    page.select_option("#ca-policy", "past")
+    assert "150" in page.inner_text("#ca-error") and page.is_disabled("#ca-csv")
+    page.select_option("#ca-policy", "blind")
+    page.click("#ca-tissue")
+    assert page.input_value("#tg-tau") == "20.5"
+    page.click("#tg-revert")
+    assert page.input_value("#tg-tau") == "9.7"
+    assert "300 g" not in page.inner_text("#tg-events")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#tg-shell", state="detached")
+    assert page.inner_text("#w-events") == before
+    page.set_viewport_size({"width": 1366, "height": 768})
+    if not page.is_visible("#w-prompt"):
+        page.locator('[data-w="tab-entry"]:visible').first.click()
+    page.fill("#w-prompt", "피부 센서 초코파이 2개 먹고 30분 뒤 20분 걷기")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#tg-shell")
+    assert "50 g" in page.inner_text("#tg-events")
+    page.click("#tg-back")
+    assert "조직액" not in page.inner_text("#ca-source")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#ca-shell", state="detached")
+    assert page.inner_text("#w-events") == before

@@ -70,9 +70,11 @@
     return lines.join(' · ');
   }
   function create(dialog, st, args, save, software) {
-    const run = st.result.current,
+    let run = st.result.current,
       at = st.minute,
-      l = st.l,
+      observation = null,
+      tissue = null;
+    const l = st.l,
       { t } = l;
     const root = dialog.querySelector('#ca-shell');
     const q = (id) => root.querySelector('#ca-' + id);
@@ -142,7 +144,11 @@
       const button = q('reveal'),
         edited = mode === 'edit';
       const span = record ? -context.at : run.n - at;
-      const label = uploaded() ? t('측정값', 'Observations') : t('전신 모의값', 'Simulation');
+      const label = uploaded()
+        ? t('측정값', 'Observations')
+        : observation
+          ? t('조직액 모의값', 'Fluid simulation')
+          : t('전신 모의값', 'Simulation');
       button.setAttribute('aria-pressed', String(Boolean(actual)));
       button.innerHTML =
         icon(actual ? 'hide' : 'show', 16) +
@@ -171,6 +177,7 @@
             ? t('학습 해제', 'Undo training')
             : t('오차 학습', 'Learn errors'));
       q('train').disabled = !out || q('short').checked;
+      q('tissue').disabled = training;
       q('train').hidden = !record || mode !== 'blind';
       q('use-day').hidden = !!record;
       q('audit').hidden = !record || mode !== 'blind';
@@ -291,7 +298,18 @@
               at + ' min simulated · ' + context.held + ' min at initial values',
             )
           : t('선택한 시각까지의 전신 기록', 'Through the selected body time');
-      for (const b of sources) b.setAttribute('aria-pressed', String(b.dataset.caSrc === context.kind));
+      if (observation) {
+        context.tau = observation.tau;
+        q('source').textContent = t('조직액 모의', 'Tissue fluid');
+        q('note').textContent =
+          'τ ' +
+          context.tau +
+          t('분 · ', ' min · ') +
+          clock(context.clock) +
+          (context.held ? t(' · 초기값 ' + context.held + '분', ' · ' + context.held + ' min filled') : '');
+      }
+      for (const b of sources)
+        b.setAttribute('aria-pressed', String(!observation && b.dataset.caSrc === context.kind));
       for (const option of q('policy').options) {
         if (!['edit', 'blind'].includes(option.value)) option.disabled = !!record;
       }
@@ -312,7 +330,10 @@
       q('upload').hidden = true;
       inform('file-error');
     }
-    function source(next = null, stamp = 0) {
+    function source(next = null, stamp = 0, alternative = null) {
+      observation = alternative;
+      run = observation?.proxy ?? st.result.current;
+      at = observation?.minute ?? st.minute;
       cancelRead();
       resetScores();
       record = next;
@@ -339,7 +360,7 @@
           q('now').focus();
         } else if (key === 'practice') {
           try {
-            source(L.practice(run), run.start);
+            source(L.practice(st.result.current), st.result.current.start);
           } catch (e) {
             inform('error', message(e.message, t));
           }
@@ -497,8 +518,40 @@
         q(id).scrollIntoView({ block: 'nearest' });
       });
     }
+    function openTissue(options = {}) {
+      if (tissue || training || closed) return;
+      cancelRead();
+      resetScores();
+      body.pause();
+      const title = dialog.querySelector('#w-title');
+      const oldTitle = title.textContent;
+      const pane = root.parentElement;
+      const scroll = pane.scrollTop;
+      dialog.classList.add('tg-dialog');
+      title.textContent = t('혈액에서 조직액으로', 'From blood to tissue');
+      root.hidden = true;
+      root.insertAdjacentHTML('afterend', S.TissueView.markup(t));
+      const shell = dialog.querySelector('#tg-shell');
+      function leave(next) {
+        if (closed || !tissue) return;
+        tissue.dispose();
+        tissue = null;
+        shell.remove();
+        dialog.classList.remove('tg-dialog');
+        title.textContent = oldTitle;
+        root.hidden = false;
+        if (next && !uploaded()) source(null, 0, next);
+        else if (out) seek(lead);
+        pane.scrollTop = next ? 0 : scroll;
+        q('tissue').focus({ preventScroll: true });
+      }
+      tissue = S.TissueLab.create(shell, st, { ...options, observation, hasFile: uploaded() }, save, leave);
+      pane.scrollTop = 0;
+    }
+    click('tissue', () => openTissue());
     source();
-    if (args.text) {
+    if (args.tissue) openTissue(args);
+    else if (args.text) {
       q('query').value = args.text;
       experiment();
       apply(true);
@@ -509,6 +562,8 @@
         version++;
         controller.abort();
         resetScores();
+        tissue?.dispose();
+        observation = tissue = null;
         charts.dispose();
         body.dispose();
         positions = [];

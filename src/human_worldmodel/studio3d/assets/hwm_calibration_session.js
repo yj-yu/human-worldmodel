@@ -232,6 +232,7 @@
       'model',
       'comparison',
       'comparison_history_min',
+      'tissue_tau_min',
     ];
     for (const unit of ['cgm_mg_dl', 'pulse_bpm']) {
       for (const key of ['point', 'lower90', 'upper90', 'comparison', 'empty_plan'])
@@ -240,13 +241,14 @@
     const lines = result.point.map((pair, i) => {
       const line = [
         (i + 1) * step,
-        context.kind,
+        context.tau ? 'sim_fluid' : context.kind,
         result.control ? 'edited_future' : result.mode,
         result.history.length * step,
         context.held,
         result.arm + (result.local ? '_adapt' : '_frozen'),
         (result.local ? result.arm : result.arm === 'personal' ? 'gru' : 'personal') + '_frozen',
         (result.local ? result.history.length : result.arm === 'gru' ? context.history.length : past) * step,
+        context.tau ?? '',
       ];
       for (const k of channels) {
         for (const path of [result.point, result.lower, result.upper, result.baseline, result.control])

@@ -1,0 +1,1150 @@
+{
+  "T1DM": {
+    "checkpoint": "2d87785871c414d006548f9781f85998a375ae366c706d83ecb3e9edbff8c9f7",
+    "counts": {
+      "eligible": 749,
+      "no_prior_sensor": 1,
+      "observed_pairs": 750,
+      "paired_people": 10,
+      "paired_records": 14,
+      "people": 12,
+      "records": 16,
+      "timed_rows": 15695,
+      "unitless_records": 0
+    },
+    "transfer": {
+      "alignment": {
+        "earlier": {
+          "mae": 30.6295863112,
+          "observed_gap": 22.2312900488,
+          "vs_same": {
+            "delta": -1.6640658088,
+            "improved": 9,
+            "interval": [
+              -2.5189742377,
+              -0.6441009144
+            ],
+            "tied": 0
+          }
+        },
+        "later": {
+          "mae": 35.6059032734,
+          "observed_gap": 24.9300503668,
+          "vs_same": {
+            "delta": 3.3122511534,
+            "improved": 0,
+            "interval": [
+              2.5295264666,
+              4.1813327809
+            ],
+            "tied": 0
+          }
+        },
+        "pairs": 748,
+        "people": 10,
+        "same": {
+          "mae": 32.29365212,
+          "observed_gap": 23.8891939956,
+          "vs_same": {
+            "delta": 0.0,
+            "improved": 0,
+            "interval": [
+              0.0,
+              0.0
+            ],
+            "tied": 10
+          }
+        }
+      },
+      "all": {
+        "contrasts": {
+          "derivative_vs_raw": {
+            "delta": 2.0984339472,
+            "improved": 0,
+            "interval": [
+              1.5600911663,
+              2.6738754879
+            ],
+            "tied": 0
+          },
+          "fixed_vs_level": {
+            "delta": -0.5890641998,
+            "improved": 8,
+            "interval": [
+              -1.0869126563,
+              -0.1622842819
+            ],
+            "tied": 0
+          },
+          "fixed_vs_raw": {
+            "delta": -5.749641785,
+            "improved": 8,
+            "interval": [
+              -9.2269164279,
+              -1.8140092283
+            ],
+            "tied": 0
+          },
+          "intercept_vs_raw": {
+            "delta": -5.2518346329,
+            "improved": 8,
+            "interval": [
+              -9.5057275703,
+              -0.4820005113
+            ],
+            "tied": 0
+          },
+          "level_vs_raw": {
+            "delta": -5.1605775852,
+            "improved": 8,
+            "interval": [
+              -8.7203073439,
+              -1.1242185816
+            ],
+            "tied": 0
+          },
+          "simple_vs_raw": {
+            "delta": -11.9234632355,
+            "improved": 9,
+            "interval": [
+              -19.0106143444,
+              -5.6172603228
+            ],
+            "tied": 0
+          },
+          "updated_vs_fixed": {
+            "delta": -7.7109915345,
+            "improved": 8,
+            "interval": [
+              -13.4488318718,
+              -2.5067056117
+            ],
+            "tied": 0
+          },
+          "updated_vs_level": {
+            "delta": -8.3000557343,
+            "improved": 10,
+            "interval": [
+              -13.8044146999,
+              -3.325080832
+            ],
+            "tied": 0
+          },
+          "updated_vs_raw": {
+            "delta": -13.4606333195,
+            "improved": 9,
+            "interval": [
+              -21.0187950285,
+              -6.7122858195
+            ],
+            "tied": 0
+          },
+          "updated_vs_simple": {
+            "delta": -1.537170084,
+            "improved": 10,
+            "interval": [
+              -2.293236965,
+              -0.8724597226
+            ],
+            "tied": 0
+          }
+        },
+        "methods": {
+          "derivative": {
+            "bias": -24.9635879337,
+            "mae": 34.3953491214,
+            "rmse": 41.7050604671
+          },
+          "fixed": {
+            "bias": -11.8500672564,
+            "mae": 26.5472733891,
+            "rmse": 33.5487998096
+          },
+          "intercept": {
+            "bias": -9.9980652629,
+            "mae": 27.0450805413,
+            "rmse": 34.1755660745
+          },
+          "level": {
+            "bias": -11.7766404396,
+            "mae": 27.1363375889,
+            "rmse": 34.3539382295
+          },
+          "raw": {
+            "bias": -23.8930363601,
+            "mae": 32.2969151742,
+            "rmse": 38.9428875968
+          },
+          "simple": {
+            "bias": -9.329960379,
+            "mae": 20.3734519387,
+            "rmse": 27.4915290891
+          },
+          "updated": {
+            "bias": -5.6985458346,
+            "mae": 18.8362818546,
+            "rmse": 25.7980160218
+          }
+        },
+        "observed_gap": 23.8930363601,
+        "pairs": 749,
+        "people": 10,
+        "records": 14
+      },
+      "delay_15": {
+        "contrasts": {
+          "derivative_vs_raw": {
+            "delta": 2.0984339472,
+            "improved": 0,
+            "interval": [
+              1.5600911663,
+              2.6738754879
+            ],
+            "tied": 0
+          },
+          "fixed_vs_level": {
+            "delta": -0.5890641998,
+            "improved": 8,
+            "interval": [
+              -1.0869126563,
+              -0.1622842819
+            ],
+            "tied": 0
+          },
+          "fixed_vs_raw": {
+            "delta": -5.749641785,
+            "improved": 8,
+            "interval": [
+              -9.2269164279,
+              -1.8140092283
+            ],
+            "tied": 0
+          },
+          "intercept_vs_raw": {
+            "delta": -5.2518346329,
+            "improved": 8,
+            "interval": [
+              -9.5057275703,
+              -0.4820005113
+            ],
+            "tied": 0
+          },
+          "level_vs_raw": {
+            "delta": -5.1605775852,
+            "improved": 8,
+            "interval": [
+              -8.7203073439,
+              -1.1242185816
+            ],
+            "tied": 0
+          },
+          "simple_vs_raw": {
+            "delta": -11.9293700094,
+            "improved": 9,
+            "interval": [
+              -19.0213657622,
+              -5.6102634424
+            ],
+            "tied": 0
+          },
+          "updated_vs_fixed": {
+            "delta": -7.7054672627,
+            "improved": 8,
+            "interval": [
+              -13.4439582825,
+              -2.4968019203
+            ],
+            "tied": 0
+          },
+          "updated_vs_level": {
+            "delta": -8.2945314625,
+            "improved": 10,
+            "interval": [
+              -13.801756583,
+              -3.3146017857
+            ],
+            "tied": 0
+          },
+          "updated_vs_raw": {
+            "delta": -13.4551090477,
+            "improved": 9,
+            "interval": [
+              -21.0179138818,
+              -6.7031062147
+            ],
+            "tied": 0
+          },
+          "updated_vs_simple": {
+            "delta": -1.5257390383,
+            "improved": 10,
+            "interval": [
+              -2.2862054599,
+              -0.8476378366
+            ],
+            "tied": 0
+          }
+        },
+        "methods": {
+          "derivative": {
+            "bias": -24.9635879337,
+            "mae": 34.3953491214,
+            "rmse": 41.7050604671
+          },
+          "fixed": {
+            "bias": -11.8500672564,
+            "mae": 26.5472733891,
+            "rmse": 33.5487998096
+          },
+          "intercept": {
+            "bias": -9.9980652629,
+            "mae": 27.0450805413,
+            "rmse": 34.1755660745
+          },
+          "level": {
+            "bias": -11.7766404396,
+            "mae": 27.1363375889,
+            "rmse": 34.3539382295
+          },
+          "raw": {
+            "bias": -23.8930363601,
+            "mae": 32.2969151742,
+            "rmse": 38.9428875968
+          },
+          "simple": {
+            "bias": -9.3132113876,
+            "mae": 20.3675451647,
+            "rmse": 27.4707938277
+          },
+          "updated": {
+            "bias": -5.6859922496,
+            "mae": 18.8418061265,
+            "rmse": 25.7825261351
+          }
+        },
+        "observed_gap": 23.8930363601,
+        "pairs": 749,
+        "people": 10,
+        "records": 14
+      },
+      "delay_60": {
+        "contrasts": {
+          "derivative_vs_raw": {
+            "delta": 2.0984339472,
+            "improved": 0,
+            "interval": [
+              1.5600911663,
+              2.6738754879
+            ],
+            "tied": 0
+          },
+          "fixed_vs_level": {
+            "delta": -0.5890641998,
+            "improved": 8,
+            "interval": [
+              -1.0869126563,
+              -0.1622842819
+            ],
+            "tied": 0
+          },
+          "fixed_vs_raw": {
+            "delta": -5.749641785,
+            "improved": 8,
+            "interval": [
+              -9.2269164279,
+              -1.8140092283
+            ],
+            "tied": 0
+          },
+          "intercept_vs_raw": {
+            "delta": -5.2518346329,
+            "improved": 8,
+            "interval": [
+              -9.5057275703,
+              -0.4820005113
+            ],
+            "tied": 0
+          },
+          "level_vs_raw": {
+            "delta": -5.1605775852,
+            "improved": 8,
+            "interval": [
+              -8.7203073439,
+              -1.1242185816
+            ],
+            "tied": 0
+          },
+          "simple_vs_raw": {
+            "delta": -11.9110234573,
+            "improved": 9,
+            "interval": [
+              -19.0002757407,
+              -5.6032213598
+            ],
+            "tied": 0
+          },
+          "updated_vs_fixed": {
+            "delta": -7.7032464696,
+            "improved": 8,
+            "interval": [
+              -13.4439182408,
+              -2.4981532385
+            ],
+            "tied": 0
+          },
+          "updated_vs_level": {
+            "delta": -8.2923106694,
+            "improved": 10,
+            "interval": [
+              -13.7978133195,
+              -3.3114708827
+            ],
+            "tied": 0
+          },
+          "updated_vs_raw": {
+            "delta": -13.4528882547,
+            "improved": 9,
+            "interval": [
+              -21.0183468008,
+              -6.6996429783
+            ],
+            "tied": 0
+          },
+          "updated_vs_simple": {
+            "delta": -1.5418647974,
+            "improved": 10,
+            "interval": [
+              -2.2938666181,
+              -0.8810584932
+            ],
+            "tied": 0
+          }
+        },
+        "methods": {
+          "derivative": {
+            "bias": -24.9635879337,
+            "mae": 34.3953491214,
+            "rmse": 41.7050604671
+          },
+          "fixed": {
+            "bias": -11.8500672564,
+            "mae": 26.5472733891,
+            "rmse": 33.5487998096
+          },
+          "intercept": {
+            "bias": -9.9980652629,
+            "mae": 27.0450805413,
+            "rmse": 34.1755660745
+          },
+          "level": {
+            "bias": -11.7766404396,
+            "mae": 27.1363375889,
+            "rmse": 34.3539382295
+          },
+          "raw": {
+            "bias": -23.8930363601,
+            "mae": 32.2969151742,
+            "rmse": 38.9428875968
+          },
+          "simple": {
+            "bias": -9.3466013697,
+            "mae": 20.3858917169,
+            "rmse": 27.5405166276
+          },
+          "updated": {
+            "bias": -5.7144981034,
+            "mae": 18.8440269195,
+            "rmse": 25.8558692135
+          }
+        },
+        "observed_gap": 23.8930363601,
+        "pairs": 749,
+        "people": 10,
+        "records": 14
+      },
+      "falling": {
+        "contrasts": {
+          "derivative_vs_raw": {
+            "delta": 10.1408,
+            "improved": 1,
+            "interval": [
+              4.6064,
+              13.652335
+            ],
+            "tied": 0
+          },
+          "fixed_vs_level": {
+            "delta": -3.7213114293,
+            "improved": 8,
+            "interval": [
+              -6.7302185394,
+              -0.0308336999
+            ],
+            "tied": 0
+          },
+          "fixed_vs_raw": {
+            "delta": -10.1906563544,
+            "improved": 8,
+            "interval": [
+              -16.9905974466,
+              -0.9156132225
+            ],
+            "tied": 0
+          },
+          "intercept_vs_raw": {
+            "delta": -8.895173685,
+            "improved": 9,
+            "interval": [
+              -13.4823082842,
+              -2.8959721991
+            ],
+            "tied": 0
+          },
+          "level_vs_raw": {
+            "delta": -6.4693449251,
+            "improved": 9,
+            "interval": [
+              -10.2834829985,
+              -0.7027610882
+            ],
+            "tied": 0
+          },
+          "simple_vs_raw": {
+            "delta": -14.3631600903,
+            "improved": 9,
+            "interval": [
+              -19.4123385228,
+              -9.0620669356
+            ],
+            "tied": 0
+          },
+          "updated_vs_fixed": {
+            "delta": -10.3332306094,
+            "improved": 9,
+            "interval": [
+              -15.9697375059,
+              -5.2384671846
+            ],
+            "tied": 0
+          },
+          "updated_vs_level": {
+            "delta": -14.0545420387,
+            "improved": 10,
+            "interval": [
+              -19.3596565951,
+              -8.8386086199
+            ],
+            "tied": 0
+          },
+          "updated_vs_raw": {
+            "delta": -20.5238869638,
+            "improved": 10,
+            "interval": [
+              -27.9039776162,
+              -13.0642493282
+            ],
+            "tied": 0
+          },
+          "updated_vs_simple": {
+            "delta": -6.1607268735,
+            "improved": 9,
+            "interval": [
+              -10.4234730812,
+              -0.0287532072
+            ],
+            "tied": 0
+          }
+        },
+        "methods": {
+          "derivative": {
+            "bias": -53.5946,
+            "mae": 58.7969428571,
+            "rmse": 63.3633929554
+          },
+          "fixed": {
+            "bias": -20.7146127913,
+            "mae": 38.4654865028,
+            "rmse": 44.8620374569
+          },
+          "intercept": {
+            "bias": -26.0697431885,
+            "mae": 39.7609691721,
+            "rmse": 46.1631214957
+          },
+          "level": {
+            "bias": -28.4275175553,
+            "mae": 42.1867979321,
+            "rmse": 48.3093994953
+          },
+          "raw": {
+            "bias": -39.9647142857,
+            "mae": 48.6561428571,
+            "rmse": 53.8034857629
+          },
+          "simple": {
+            "bias": -28.9709183903,
+            "mae": 34.2929827668,
+            "rmse": 39.7849846439
+          },
+          "updated": {
+            "bias": -17.1716093866,
+            "mae": 28.1322558933,
+            "rmse": 34.9858056329
+          }
+        },
+        "observed_gap": 39.9647142857,
+        "pairs": 48,
+        "people": 10,
+        "records": 11
+      },
+      "first": {
+        "contrasts": {
+          "derivative_vs_raw": {
+            "delta": 2.5996,
+            "improved": 2,
+            "interval": [
+              0.3492,
+              4.5396
+            ],
+            "tied": 0
+          },
+          "fixed_vs_level": {
+            "delta": -1.4201412146,
+            "improved": 8,
+            "interval": [
+              -2.3570683672,
+              -0.5298795231
+            ],
+            "tied": 0
+          },
+          "fixed_vs_raw": {
+            "delta": -6.3731579917,
+            "improved": 7,
+            "interval": [
+              -11.3335450484,
+              -1.3062726545
+            ],
+            "tied": 0
+          },
+          "intercept_vs_raw": {
+            "delta": -3.3263314065,
+            "improved": 6,
+            "interval": [
+              -10.4969826583,
+              4.3916570324
+            ],
+            "tied": 0
+          },
+          "level_vs_raw": {
+            "delta": -4.9530167771,
+            "improved": 7,
+            "interval": [
+              -9.8126169095,
+              0.0548424958
+            ],
+            "tied": 0
+          },
+          "simple_vs_raw": {
+            "delta": 0.0,
+            "improved": 0,
+            "interval": [
+              0.0,
+              0.0
+            ],
+            "tied": 10
+          },
+          "updated_vs_fixed": {
+            "delta": 0.0,
+            "improved": 0,
+            "interval": [
+              0.0,
+              0.0
+            ],
+            "tied": 10
+          },
+          "updated_vs_level": {
+            "delta": -1.4201412146,
+            "improved": 8,
+            "interval": [
+              -2.3570683672,
+              -0.5298795231
+            ],
+            "tied": 0
+          },
+          "updated_vs_raw": {
+            "delta": -6.3731579917,
+            "improved": 7,
+            "interval": [
+              -11.3335450484,
+              -1.3062726545
+            ],
+            "tied": 0
+          },
+          "updated_vs_simple": {
+            "delta": -6.3731579917,
+            "improved": 7,
+            "interval": [
+              -11.3335450484,
+              -1.3062726545
+            ],
+            "tied": 0
+          }
+        },
+        "methods": {
+          "derivative": {
+            "bias": -16.7172,
+            "mae": 29.3596,
+            "rmse": 30.0181979327
+          },
+          "fixed": {
+            "bias": -4.0345459309,
+            "mae": 20.3868420083,
+            "rmse": 21.2697598422
+          },
+          "intercept": {
+            "bias": -0.1450289028,
+            "mae": 23.4336685935,
+            "rmse": 24.3515605287
+          },
+          "level": {
+            "bias": -4.559029696,
+            "mae": 21.8069832229,
+            "rmse": 22.7955214715
+          },
+          "raw": {
+            "bias": -14.04,
+            "mae": 26.76,
+            "rmse": 27.4266829077
+          },
+          "simple": {
+            "bias": -14.04,
+            "mae": 26.76,
+            "rmse": 27.4266829077
+          },
+          "updated": {
+            "bias": -4.0345459309,
+            "mae": 20.3868420083,
+            "rmse": 21.2697598422
+          }
+        },
+        "observed_gap": 14.04,
+        "pairs": 14,
+        "people": 10,
+        "records": 14
+      },
+      "later": {
+        "contrasts": {
+          "derivative_vs_raw": {
+            "delta": 2.0777613378,
+            "improved": 0,
+            "interval": [
+              1.5188613641,
+              2.6746833036
+            ],
+            "tied": 0
+          },
+          "fixed_vs_level": {
+            "delta": -0.5736199284,
+            "improved": 8,
+            "interval": [
+              -1.0803920882,
+              -0.141573791
+            ],
+            "tied": 0
+          },
+          "fixed_vs_raw": {
+            "delta": -5.7053962804,
+            "improved": 8,
+            "interval": [
+              -9.205596633,
+              -1.7177837461
+            ],
+            "tied": 0
+          },
+          "intercept_vs_raw": {
+            "delta": -5.2445792163,
+            "improved": 8,
+            "interval": [
+              -9.4890079349,
+              -0.4335014888
+            ],
+            "tied": 0
+          },
+          "level_vs_raw": {
+            "delta": -5.131776352,
+            "improved": 8,
+            "interval": [
+              -8.7190075977,
+              -1.0359871893
+            ],
+            "tied": 0
+          },
+          "simple_vs_raw": {
+            "delta": -12.1615652451,
+            "improved": 9,
+            "interval": [
+              -19.3734535258,
+              -5.7478980505
+            ],
+            "tied": 0
+          },
+          "updated_vs_fixed": {
+            "delta": -7.8911575126,
+            "improved": 8,
+            "interval": [
+              -13.7815389578,
+              -2.5705862852
+            ],
+            "tied": 0
+          },
+          "updated_vs_level": {
+            "delta": -8.4647774409,
+            "improved": 10,
+            "interval": [
+              -14.1110264412,
+              -3.3578968307
+            ],
+            "tied": 0
+          },
+          "updated_vs_raw": {
+            "delta": -13.5965537929,
+            "improved": 9,
+            "interval": [
+              -21.249516932,
+              -6.7726516135
+            ],
+            "tied": 0
+          },
+          "updated_vs_simple": {
+            "delta": -1.4349885479,
+            "improved": 10,
+            "interval": [
+              -2.161178606,
+              -0.784920678
+            ],
+            "tied": 0
+          }
+        },
+        "methods": {
+          "derivative": {
+            "bias": -25.0167489616,
+            "mae": 34.4812202252,
+            "rmse": 41.8596944819
+          },
+          "fixed": {
+            "bias": -11.912773712,
+            "mae": 26.698062607,
+            "rmse": 33.7111519474
+          },
+          "intercept": {
+            "bias": -10.082272079,
+            "mae": 27.1588796711,
+            "rmse": 34.3020134853
+          },
+          "level": {
+            "bias": -11.8253889799,
+            "mae": 27.2716825354,
+            "rmse": 34.5131454833
+          },
+          "raw": {
+            "bias": -23.9772431762,
+            "mae": 32.4034588874,
+            "rmse": 39.097943131
+          },
+          "simple": {
+            "bias": -9.185249045,
+            "mae": 20.2418936423,
+            "rmse": 27.4457626988
+          },
+          "updated": {
+            "bias": -5.691273124,
+            "mae": 18.8069050945,
+            "rmse": 25.8284172068
+          }
+        },
+        "observed_gap": 23.9772431762,
+        "pairs": 735,
+        "people": 10,
+        "records": 14
+      },
+      "rising": {
+        "contrasts": {
+          "derivative_vs_raw": {
+            "delta": 0.376,
+            "improved": 4,
+            "interval": [
+              -4.9673833333,
+              5.636
+            ],
+            "tied": 0
+          },
+          "fixed_vs_level": {
+            "delta": 1.0151823966,
+            "improved": 4,
+            "interval": [
+              -2.4291916273,
+              4.2107512866
+            ],
+            "tied": 0
+          },
+          "fixed_vs_raw": {
+            "delta": -0.0341931366,
+            "improved": 3,
+            "interval": [
+              -1.4214648227,
+              1.0735402146
+            ],
+            "tied": 0
+          },
+          "intercept_vs_raw": {
+            "delta": -1.0552990795,
+            "improved": 4,
+            "interval": [
+              -6.7267655744,
+              4.4642108321
+            ],
+            "tied": 1
+          },
+          "level_vs_raw": {
+            "delta": -1.0493755332,
+            "improved": 5,
+            "interval": [
+              -5.0296656028,
+              3.0525636277
+            ],
+            "tied": 0
+          },
+          "simple_vs_raw": {
+            "delta": -5.0412983903,
+            "improved": 5,
+            "interval": [
+              -14.9805704535,
+              2.0625496012
+            ],
+            "tied": 0
+          },
+          "updated_vs_fixed": {
+            "delta": -3.653366278,
+            "improved": 4,
+            "interval": [
+              -12.4980961414,
+              3.2397277747
+            ],
+            "tied": 0
+          },
+          "updated_vs_level": {
+            "delta": -2.6381838814,
+            "improved": 3,
+            "interval": [
+              -11.7775388538,
+              4.6001631872
+            ],
+            "tied": 0
+          },
+          "updated_vs_raw": {
+            "delta": -3.6875594146,
+            "improved": 4,
+            "interval": [
+              -13.4107001241,
+              3.3551024129
+            ],
+            "tied": 0
+          },
+          "updated_vs_simple": {
+            "delta": 1.3537389757,
+            "improved": 3,
+            "interval": [
+              -0.8134581732,
+              3.4217558966
+            ],
+            "tied": 0
+          }
+        },
+        "methods": {
+          "derivative": {
+            "bias": 5.1528,
+            "mae": 26.096,
+            "rmse": 29.6673908236
+          },
+          "fixed": {
+            "bias": -7.7293810126,
+            "mae": 25.6858068634,
+            "rmse": 27.423934844
+          },
+          "intercept": {
+            "bias": 5.2349710972,
+            "mae": 24.6647009205,
+            "rmse": 27.7844624171
+          },
+          "level": {
+            "bias": 1.9171514894,
+            "mae": 24.6706244668,
+            "rmse": 27.5215621517
+          },
+          "raw": {
+            "bias": -8.66,
+            "mae": 25.72,
+            "rmse": 27.4890329408
+          },
+          "simple": {
+            "bias": 2.3450448202,
+            "mae": 20.6787016097,
+            "rmse": 23.9128253261
+          },
+          "updated": {
+            "bias": -4.5630891857,
+            "mae": 22.0324405854,
+            "rmse": 24.3407983459
+          }
+        },
+        "observed_gap": 8.66,
+        "pairs": 28,
+        "people": 9,
+        "records": 10
+      },
+      "stable": {
+        "contrasts": {
+          "derivative_vs_raw": {
+            "delta": 1.3923394588,
+            "improved": 0,
+            "interval": [
+              1.0264683081,
+              1.7983733373
+            ],
+            "tied": 0
+          },
+          "fixed_vs_level": {
+            "delta": -0.3969869432,
+            "improved": 7,
+            "interval": [
+              -0.8706221651,
+              0.011630693
+            ],
+            "tied": 0
+          },
+          "fixed_vs_raw": {
+            "delta": -5.5435065157,
+            "improved": 8,
+            "interval": [
+              -9.1297648911,
+              -1.5710656171
+            ],
+            "tied": 0
+          },
+          "intercept_vs_raw": {
+            "delta": -5.1144528999,
+            "improved": 8,
+            "interval": [
+              -9.4988500651,
+              -0.2201152715
+            ],
+            "tied": 0
+          },
+          "level_vs_raw": {
+            "delta": -5.1465195726,
+            "improved": 8,
+            "interval": [
+              -8.8630399925,
+              -1.0304574857
+            ],
+            "tied": 0
+          },
+          "simple_vs_raw": {
+            "delta": -12.050214367,
+            "improved": 9,
+            "interval": [
+              -19.2717710368,
+              -5.5743651215
+            ],
+            "tied": 0
+          },
+          "updated_vs_fixed": {
+            "delta": -7.7011435364,
+            "improved": 8,
+            "interval": [
+              -13.4934603613,
+              -2.5053401379
+            ],
+            "tied": 0
+          },
+          "updated_vs_level": {
+            "delta": -8.0981304796,
+            "improved": 10,
+            "interval": [
+              -13.6548203095,
+              -3.121676657
+            ],
+            "tied": 0
+          },
+          "updated_vs_raw": {
+            "delta": -13.2446500522,
+            "improved": 9,
+            "interval": [
+              -20.9638420379,
+              -6.3223855948
+            ],
+            "tied": 0
+          },
+          "updated_vs_simple": {
+            "delta": -1.1944356851,
+            "improved": 8,
+            "interval": [
+              -1.9481850181,
+              -0.5011129009
+            ],
+            "tied": 0
+          }
+        },
+        "methods": {
+          "derivative": {
+            "bias": -23.9647506438,
+            "mae": 32.3716746735,
+            "rmse": 38.5071842021
+          },
+          "fixed": {
+            "bias": -11.0219402881,
+            "mae": 25.4358286989,
+            "rmse": 31.7314304935
+          },
+          "intercept": {
+            "bias": -9.1874623692,
+            "mae": 25.8648823148,
+            "rmse": 32.1212818112
+          },
+          "level": {
+            "bias": -10.8487046861,
+            "mae": 25.8328156421,
+            "rmse": 32.1837977883
+          },
+          "raw": {
+            "bias": -23.0824334664,
+            "mae": 30.9793352147,
+            "rmse": 36.8672245547
+          },
+          "simple": {
+            "bias": -8.3305741719,
+            "mae": 18.9291208477,
+            "rmse": 25.3421643198
+          },
+          "updated": {
+            "bias": -4.7515212651,
+            "mae": 17.7346851625,
+            "rmse": 24.0885827626
+          }
+        },
+        "observed_gap": 23.0824334664,
+        "pairs": 673,
+        "people": 10,
+        "records": 14
+      }
+    }
+  },
+  "archive": "5ea3d97d189edc38de69a73ab5a7b653085c5cda4691b2eabe2a474295e0d05e",
+  "bootstrap": {
+    "people_with_replacement": 10000,
+    "seed": 11729
+  },
+  "changes": "Selected paired measurements, derived rates, fitted robust regressions and evaluated aggregate errors.",
+  "plan": "01133453b461a1a22d08c88d1f90be68f0cf4853",
+  "source": "Jinhao Zhu. ShanghaiT1DM and ShanghaiT2DM v3. CC BY 4.0. https://doi.org/10.6084/m9.figshare.20444397.v3",
+  "units": "mg/dL"
+}

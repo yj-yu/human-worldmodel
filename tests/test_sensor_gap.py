@@ -1,5 +1,8 @@
 """Synthetic checks of subject separation, alignment and past-only feedback."""
 
+import json
+import shutil
+import subprocess
 from collections import Counter
 from datetime import datetime, timedelta
 
@@ -7,7 +10,9 @@ import pytest
 
 np = pytest.importorskip("numpy")
 
+from tools.evidence import sensor_gap_assets as assets
 from tools.evidence import sensor_gap_model as m
+from tools.evidence import sensor_gap_paper as paper
 from tools.evidence import sensor_gap_source as src
 from tools.evidence import sensor_gap_study as study
 
@@ -122,3 +127,94 @@ def test_errors_are_person_balanced_and_do_not_mix_alignment_sets():
     assert counts["all"]["methods"]["raw"] == counts["delay_60"]["methods"]["raw"]
     for k in ("intercept", "level", "fixed"):
         assert len(m.fit(d)[k]) == m.TERMS.index(k) + 1
+
+
+def test_frozen_aggregate_study_and_released_browser_assets_agree():
+    assert assets.render() == assets.ASSET.read_text(encoding="utf-8")
+    assert paper.render() == paper.PAGE.read_text(encoding="utf-8")
+    page = paper.render()
+    assert "<script" not in page and "default-src 'none'" in page
+    assert page.count("<figure>") == 2 and page.count("<table") == 3
+    assert "sensor-gap.html" in paper.PAGE.with_name("index.html").read_text(
+        encoding="utf-8"
+    )
+    assert m.PLAN in page and assets.LOCK in page
+    fixed, dev, test = assets.public()
+    assert fixed == study.checkpoint()["fixed"]
+    for r, count, pairs in [(dev["loo"], 86, 3132), (test["transfer"], 10, 749)]:
+        a = r["all"]
+        assert a["people"] == count and a["pairs"] == pairs
+        assert sum(r[k]["pairs"] for k in ("falling", "stable", "rising")) == pairs
+        assert a["methods"]["updated"]["mae"] < min(
+            a["methods"][k]["mae"] for k in ("fixed", "simple", "raw")
+        )
+        assert r["first"]["methods"]["fixed"] == r["first"]["methods"]["updated"]
+        assert a["methods"]["derivative"]["mae"] > a["methods"]["raw"]["mae"]
+        assert r["alignment"]["pairs"] < pairs
+    score = test["transfer"]
+    assert score["all"]["contrasts"]["updated_vs_fixed"]["improved"] == 8
+    assert (
+        score["rising"]["methods"]["simple"]["mae"]
+        < score["rising"]["methods"]["updated"]["mae"]
+    )
+    assert all(x in page for x in ("26.55", "18.84", "22.03", "20.68"))
+
+
+def test_browser_kinetics_meshes_and_simulation_clocks():
+    if not (node := shutil.which("node")):
+        pytest.skip("Node.js unavailable")
+    subprocess.run(
+        [node, src.ROOT / "tests/world_tissue.cjs"],
+        cwd=src.ROOT,
+        check=True,
+        timeout=60,
+    )
+
+
+def test_local_checks_match_published_python_replay_on_synthetic_data():
+    if not (node := shutil.which("node")):
+        pytest.skip("Node.js unavailable")
+    # The two implementations parse the invented rows independently. Include
+    # a missing 15-minute step, blank cells, outliers and rapid changes.
+    start = datetime(2025, 1, 2, 8)
+    records = [src.HEADERS]
+    lines = ["end_min,cgm_mg_dl,meter_mg_dl"]
+    for i in range(65):
+        if i in (5, 32, 33):
+            continue
+        s = None if i % 19 == 4 else (590 if i % 11 == 8 else 90 + i % 63)
+        b = None if i % 4 == 0 else (20 if i % 9 == 0 else 105 + i % 42)
+        records.append((start + timedelta(minutes=15 * i), s, b))
+        lines.append(f"{(i - 64) * 15},{s or ''},{b or ''}")
+    panel = m.concat([src.measure(records, 0, 0, Counter())])
+    pred = m.estimates(panel.sensor, panel.previous, study.checkpoint())
+    blob = "\ufeff" + "\r\n".join(lines) + "\r\n"
+    result = subprocess.run(
+        [
+            node,
+            "-e",
+            """
+        globalThis.HWMStudio={};
+        require('./hwm_sensor_gap_data.js');
+        require('./hwm_tissue_gap.js');
+        const csv=require('fs').readFileSync(0,'utf8');
+        console.log(JSON.stringify([15,30,60].map(d=>HWMStudio.TissueGap.compare(csv,d))));
+        """,
+        ],
+        cwd=assets.ASSET.parent,
+        input=blob,
+        text=True,
+        capture_output=True,
+        check=True,
+        timeout=20,
+    )
+    output = json.loads(result.stdout)
+    for delay, r in zip(m.DELAYS, output, strict=True):
+        assert set(r) == {"pairs", "observed", "delay", "mae"}
+        assert r["delay"] == delay and r["observed"] > r["pairs"] == len(panel.time)
+        revised, _ = m.replay(panel, pred, delay)
+        assert set(r["mae"]) == {"raw", "fixed", "updated", "simple"}
+        for key, mae in r["mae"].items():
+            assert mae == pytest.approx(
+                np.abs(revised[key] - panel.difference).mean(), abs=1e-10
+            )
