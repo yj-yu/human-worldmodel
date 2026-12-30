@@ -1187,6 +1187,7 @@
       pressure: ['pressure.html', t('걸음 속도와 압력중심 연구', 'Pressure path study')],
       recovery: ['recovery.html', t('보행 후 회복 연구', 'Recovery study')],
       tracer: ['tracer.html', t('혈장 표식 연구', 'Plasma tracer study')],
+      visits: ['visits.html', t('실측 자료로 개인별 예측 비교', 'Compare predictions on measured visits')],
       clamp: ['clamp.html', t('요당 보정 연구', 'Excretion study')],
       gas: ['gas.html', t('호흡교환율 연구', 'Exchange ratio study')],
       void: ['void.html', t('배출량과 시간 연구', 'Volume and duration study')],

@@ -6,7 +6,7 @@
 
 ## 같은 사람의 다른 날 기록을 쓰면 무엇이 좋아질까
 
-[채점 전 계획](../tools/evidence/ORAL_HISTORY_PLAN.md) · [집계와 재현 방법](../tools/evidence/ORAL_HISTORY.md) · [코드](../tools/evidence/oral_history.py) · [독립 계산](../tools/evidence/oral_history_audit.py)
+[실제 관측 평균과 개인별 오차 비교](https://yj-yu.github.io/human-worldmodel/research/visits.html#curves) · [채점 전 계획](../tools/evidence/ORAL_HISTORY_PLAN.md) · [집계와 재현 방법](../tools/evidence/ORAL_HISTORY.md) · [코드](../tools/evidence/oral_history.py) · [독립 계산](../tools/evidence/oral_history_audit.py)
 
 [바스대 공개 혈장 추적자 자료](https://doi.org/10.15125/bath-00608)로 사람 전체를 학습에서 한 명씩 제외했다. 아침 식사 뒤 휴식, 공복 운동, 아침 식사 뒤 운동 조건을 모두 마친 남성 12명의 36회 방문, 432개 시점이다. 이미 끝난 다른 두 방문을 이용해 생략한 세 번째 방문을 복원하는 문제다. 시간 순서에 따라 미래를 예측하는 능력은 아직 평가하지 않았다.
 

@@ -2,7 +2,7 @@
 
 A person's two other visits improved reconstruction of a missing visit for 10 of 12 men. Averaging the two input curves gave lower mean absolute error (MAE) than fitting a coefficient. With only the third visit as input, the fitted models missed **changes** between conditions by more than predicting no change at all.
 
-[Analysis plan before scoring](https://github.com/yj-yu/human-worldmodel/blob/0a05c2ce950dd15a55a8c1c20fc0088990f9b0a7/tools/evidence/ORAL_HISTORY_PLAN.md) · [group results](oral_history_summary.json) · [estimator](oral_history.py) · [independent replay](oral_history_audit.py) · [tests](../../tests/test_oral_history.py)
+[Interactive bilingual study](../../docs/research/visits.html) · [Analysis plan before scoring](https://github.com/yj-yu/human-worldmodel/blob/0a05c2ce950dd15a55a8c1c20fc0088990f9b0a7/tools/evidence/ORAL_HISTORY_PLAN.md) · [group results](oral_history_summary.json) · [estimator](oral_history.py) · [independent replay](oral_history_audit.py) · [tests](../../tests/test_oral_history.py)
 
 ## What was measured
 

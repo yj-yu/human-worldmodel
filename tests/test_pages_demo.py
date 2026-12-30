@@ -261,7 +261,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "liver.html", reports / "glycogen.html", reports / "appearance.html",
         reports / "brain.html", reports / "motor.html", reports / "sequence.html",
         reports / "expiration.html", reports / "beat.html", reports / "collection.html",
-        reports / "origins.html", reports / "residence.html", reports / "index.html",
+        reports / "origins.html", reports / "residence.html", reports / "visits.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -5476,6 +5476,42 @@ def test_world_depth_uses_live_surfaces_without_losing_the_day(staged_page):
     assert not requests
 
 
+def test_research_visits_compares_individual_error_and_mean_curves_in_both_languages_offline(staged_page):
+    page, base, _, _ = staged_page
+    page.goto(base + "research/visits.html")
+    requests = []
+    page.on("request", lambda req: requests.append(req.url))
+    page.context.set_offline(True)
+    for lang, control, width in (("ko", "kr", 320), ("en", "en", 1120)):
+        page.set_viewport_size({"width": width, "height": 760})
+        page.locator(f'label[for="{control}"]').click()
+        panel = page.locator(f'article[lang="{lang}"] .cases')
+        assert panel.is_visible()
+        for task in ("BE", "BR", "FE", "exercise", "breakfast"):
+            panel.locator(f'label[for="{lang}-task-{task}"]').click()
+            assert panel.locator(".case:visible").get_attribute("data-task") == task
+            methods = ("mean", "learned", "zero")
+            if task in ("BE", "BR", "FE"):
+                methods = ("mean", "learned", "transfer", "copy", "scale")
+            for method in methods:
+                panel.locator(f'label[for="{lang}-{task}-{method}"]').click()
+                plot = panel.locator("figure:visible")
+                assert plot.get_attribute("data-model") == method
+                assert plot.locator("svg").count() == 2 and plot.locator("circle").count() == 26
+                assert plot.evaluate("""e=>{
+                    const all=[e.querySelector(".plots"),...e.querySelectorAll("svg")];
+                    return all.every(x=>x.clientWidth>202 && x.scrollWidth<=x.clientWidth+1)
+                }""")
+                if task == "BE":
+                    score = plot.locator("svg").last.get_attribute("aria-label")
+                    if method == "mean":
+                        assert "0.000" in score and "1.115" in score
+                    if method == "copy":
+                        assert "0.332" in score and "0.531" in score
+        assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    assert not requests
+
+
 def test_whole_body_meal_tracer_distinguishes_origin_and_effect_in_one_void(staged_page):
     page, base, hold, started = staged_page
     for release in hold.values():
@@ -5487,6 +5523,7 @@ def test_whole_body_meal_tracer_distinguishes_origin_and_effect_in_one_void(stag
     api = "__HWM_STUDIO_API__.world.diagnostics()"
     page.wait_for_function(api + ".oral?.site === 'blood'")
     assert page.locator('#w-oralBoard a[href="./research/tracer.html"]').is_visible()
+    assert page.locator('#w-oralBoard a[href="./research/visits.html"]').is_visible()
     requests = []
     errors = []
     page.on("request", lambda req: requests.append(req.url))

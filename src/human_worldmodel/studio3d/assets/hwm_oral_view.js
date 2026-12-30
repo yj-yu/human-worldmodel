@@ -141,6 +141,7 @@
           <p>${t('색은 각 부위에서 표식이 차지하는 비율입니다. 점은 이동 방향을 설명하며 개수나 속도는 측정값이 아닙니다. 임상용으로 쓸 수 없습니다.', 'Color shows the local share under assumed mixing. Dots illustrate direction. Counts and speeds are illustrative. No clinical use.')}</p>
         </details>
         ${S.WorldView.research(t, 'tracer')}
+        ${S.WorldView.research(t, 'visits')}
         <div id="wol-links">${btn('hv-open',t('간소엽', 'Lobule'))}${btn('tu-open', t('재흡수', 'Reabsorption'))}${btn('vo-open', t('배뇨 과정', 'Voiding'))}${btn('rx-open', t('몸의 반응', 'Effects'))}</div>
       </div>`;
   }
