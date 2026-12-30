@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>식후 두 번째 시간 · The second hour · Human World Model</title><style>:root{color:#17363d;background:#f7f7f2;font:17px/1.6 Arial,"Noto Sans CJK KR",sans-serif;--teal:#00655a;--orange:#a43d15;--line:#c9d6d1;--dim:#455e62}
+*{box-sizing:border-box}
+body{max-width:1296px;padding:0 clamp(16px,4vw,60px) 54px;margin:auto;overflow-wrap:anywhere;word-break:keep-all}
+a{color:var(--teal);text-underline-offset:4px}
+nav,.picker,footer,.legend,.links{display:flex;gap:8px;align-items:center}
+nav{height:76px;font-size:.87rem;border-bottom:2px solid var(--teal)}
+nav a{margin-right:auto;text-decoration:none;font-weight:bold}
+input{position:absolute;width:1px;height:1px;clip-path:inset(50%);margin:0}
+label{font-size:.87rem;border-radius:5px;padding:7px 14px;font-weight:bold;color:var(--teal);cursor:pointer}
+label:hover{background:#dfebe6}
+#ko:checked~nav [for=ko],#en:checked~nav [for=en],#h30:checked~.picker [for=h30],#h60:checked~.picker [for=h60],#h120:checked~.picker [for=h120]{color:white;background:var(--teal)}
+#ko:checked~main [lang=en],#en:checked~main [lang=ko],#ko:checked~footer [lang=en],#en:checked~footer [lang=ko],.result{display:none}
+#h30:checked~.t30,#h60:checked~.t60,#h120:checked~.t120{display:block}
+#ko:focus-visible~nav [for=ko],#en:focus-visible~nav [for=en],#h30:focus-visible~.picker [for=h30],#h60:focus-visible~.picker [for=h60],#h120:focus-visible~.picker [for=h120],a:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
+header{padding:44px 0 25px;max-width:980px}
+.kicker,.tag{font-size:.77rem;letter-spacing:.07em;font-weight:bold;color:var(--teal)}
+h1,h2,figcaption{letter-spacing:-.03em;line-height:1.26;text-wrap:balance}
+h1{font-size:clamp(2rem,4.3vw,3.35rem);margin:.36em 0}
+h1 [lang=en],h2 [lang=en]{font-family:Georgia,serif;font-weight:normal}
+h2{margin:1.55em 0 .5em;font-size:clamp(1.36rem,2.7vw,1.95rem)}
+p{margin:.6em 0}
+header p{font-size:1.14rem;max-width:870px}
+.note,.guide,.secondary,small,footer,.legend,.checks b{font-size:.87rem;color:var(--dim)}
+.note{margin-top:1.1em}
+.links{margin-top:22px;gap:12px 26px;flex-wrap:wrap}
+.links a:first-child{padding:11px 20px;border-radius:5px;background:var(--teal);color:white;text-decoration:none;font-weight:bold}
+.picker{gap:4px;border-top:1px solid var(--line);padding:19px 0 10px;flex-wrap:wrap}
+.picker>b{margin-right:10px}
+.result{font-variant-numeric:tabular-nums}
+.forests,.tables,.text{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:14px 0}
+figure,table{border-top:3px solid var(--teal);background:white;margin:0}
+figure{padding:22px 24px;--first:94px;--last:155px}
+figcaption{font-size:1.26rem;font-weight:700}
+.tag{vertical-align:middle;margin-right:14px}
+.secondary{margin:.35em 0 1em}
+.estimate{display:grid;grid-template-columns:var(--first) 1fr var(--last);align-items:center;border-top:1px solid #e2e9e5;font-size:.95rem}
+.estimate b,small{display:block;line-height:1.45}
+small{font-size:.74rem}
+.gain,.legend b{--tone:var(--teal)}
+.loss,.legend strong{--tone:var(--orange)}
+.plot{position:relative;height:65px;background:linear-gradient(to right,transparent calc(50% - .6px),#789090 calc(50% - .6px),#789090 calc(50% + .6px),transparent calc(50% + .6px))}
+.plot i,.plot b{display:block;position:absolute;top:50%;color:var(--tone);transform:translateY(-50%)}
+.plot i{height:11px;border-left:2px solid;border-right:2px solid;background:linear-gradient(currentColor,currentColor) no-repeat center/100% 2px}
+.plot b{margin-left:-5px;width:10px;height:10px;background:currentColor;border-radius:50%}
+.axis{display:flex;justify-content:space-between;margin:0 var(--last) 0 var(--first);font-size:.72rem;color:var(--dim);border-top:1px solid var(--line)}
+.axis span:nth-child(2){position:absolute;left:50%;transform:translateX(-50%)}
+.axis{position:relative}
+.value{text-align:right;white-space:nowrap}
+.value b,.legend strong,.legend b{color:var(--tone)}
+.legend{justify-content:center;text-align:center;gap:24px;font-size:.82rem}
+.legend b,.legend strong{white-space:nowrap}
+.tables{grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 26px}
+table{font-size:.84rem;border-collapse:collapse;line-height:1.32;width:100%}
+caption{text-align:left;font-weight:bold;font-size:1rem;margin-bottom:.55rem}
+caption small{display:inline;margin-left:6px;font-weight:normal}
+th,td{text-align:right;padding:10px 7px;border-bottom:1px solid #dee6e1;white-space:nowrap}
+th:first-child{text-align:left;white-space:normal}
+thead th{color:var(--teal)}
+th small{font-size:.69rem;font-weight:normal}
+tbody tr:nth-child(even){background:#e8f1eb}
+summary{color:var(--teal);cursor:pointer;font-weight:bold;padding:.85em 0}
+details{border-top:1px solid var(--line)}
+.checks b{display:block;margin-bottom:6px}
+.text{gap:10px 36px}
+.text h3{margin:12px 0 .5em}
+.text p{font-size:.96rem}
+article{margin-top:3em;border-top:2px solid var(--teal)}
+.refs{font-size:.83em;color:var(--dim)}
+.refs li{margin:.5em 0}
+footer{justify-content:space-between;border-top:1px solid var(--line);padding-top:18px;flex-wrap:wrap;margin-top:2.5em}
+@media(max-width:1180px){
+ .tables{gap:10px}
+ table{font-size:.79rem}
+ th,td{padding:10px 4px}
+ figure{padding:18px;--first:80px;--last:146px}
+}
+@media(max-width:1030px){
+ body{max-width:800px}
+ .forests,.tables,.text{grid-template-columns:1fr}
+ .tables{gap:26px}
+ table{font-size:.94rem}
+ th,td{padding:10px}
+ .text{gap:0}
+}
+@media(max-width:620px){
+ :root{font-size:16px}
+ nav{height:64px;gap:4px}
+ label{padding:8px 10px}
+ header{padding:28px 0 16px}
+ header p{font-size:1.04rem}
+ .links{font-size:.92rem}
+ .picker{font-size:.88rem}
+ .picker>b{display:block;width:100%}
+ .legend{display:grid;grid-template-columns:1fr 1fr;gap:6px;justify-items:start}
+ .legend strong{grid-column:2;grid-row:1;justify-self:end}
+ .legend>span{grid-column:1/-1;text-align:left}
+ figure{padding:16px 14px;--first:0;--last:0}
+ .estimate{grid-template-columns:1fr auto;padding-top:12px}
+ .site small{display:inline;margin-left:6px}
+ .site b{display:inline}
+ .value small{font-size:.71rem}
+ .plot{grid-column:1/-1;grid-row:2;height:34px}
+ table{font-size:clamp(12px,3.45vw,15px)}
+ th,td{padding:9px 3px}
+}
+@media(max-width:370px){
+ body{padding:0 12px 30px}
+ nav{font-size:.82rem}
+ nav label{font-size:.8rem;padding:7px}
+ .site small{display:block;margin-left:0}
+ .estimate{font-size:.9rem}
+ th,td{padding:8px 2px}
+ th small{font-size:10px}
+}
+@page{size:A4;margin:14mm}
+@media print{
+ :root{font-size:10pt;line-height:1.38;background:white}
+ body{padding:0;max-width:none}
+ nav,input,.picker,.links,details,footer{display:none}
+ header{padding:0 0 10px}
+ h1{font-size:24pt}
+ h2{font-size:17pt}
+ figure{padding:10px;--first:56px;--last:106px}
+ .forests,.text{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .legend{display:flex;gap:10px}
+ .estimate{grid-template-columns:var(--first) 1fr var(--last);font-size:9pt;padding:0}
+ .plot{grid-area:auto;height:43px;background:none}
+ .plot i{background:none}
+ .plot i:after{content:"";display:block;border-top:1px solid;position:relative;top:5px}
+ .plot b{border:4px solid}
+ .plot:before{content:"";position:absolute;left:50%;border-left:1px solid #789090;height:100%}
+ small,.value small,th small{font-size:7pt}
+ .tables{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ caption{font-size:9pt}
+ table{font-size:7.7pt}
+ th,td{padding:6px 2px}
+ article{break-before:page;margin-top:0}
+ .text p{font-size:10.2pt}
+ a{color:inherit}
+}
+
+header{max-width:1080px}
+header p{max-width:1000px}
+.picker{margin-bottom:4px}
+.picker label{padding:7px 13px}
+.charts,.tables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+figure{padding:20px 22px 15px}
+.print-link{display:none}
+figcaption{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px}
+figcaption small{font-weight:normal;letter-spacing:0;font-size:.81rem}
+figure svg{width:100%;display:block;height:auto;font-family:Arial,sans-serif;font-variant-numeric:tabular-nums}
+.legend{flex-wrap:wrap;margin:10px 0 14px;gap:8px 24px}
+.legend strong{display:flex;align-items:center;gap:6px;font-size:.92rem;white-space:nowrap}
+.legend svg{width:38px;height:15px}
+.results{display:none;font-variant-numeric:tabular-nums}
+.tables{margin:0 0 10px}
+.tables table{border-top:1px solid var(--line)}
+.tables th,.tables td{padding:10px 9px}
+.tables caption{padding:12px 0 8px;margin-bottom:0;font-size:.88rem;color:var(--dim)}
+.focus{display:none}
+.win{font-weight:bold;color:var(--teal);box-shadow:inset 0 -2px var(--teal)}
+.take{border-left:4px solid var(--teal);background:#e8f0eb;padding:12px 16px;margin-top:18px}
+.take p{font-size:.97rem}
+.delays{--first:118px;--last:144px;margin-top:1em}
+.delays figcaption{margin-bottom:.45em}
+.delays .plot{height:56px}
+.delays .site b{font-size:.92rem}
+.delays .value small{font-size:.8rem}
+.refs{padding-left:18px}
+.refline{font-size:.85rem;color:var(--dim);margin-top:1.1rem}
+@media(max-width:1050px){.charts,.tables{grid-template-columns:1fr}.tables{gap:5px}}
+@media(max-width:620px){
+ .legend{display:flex;gap:6px 15px}
+ .legend strong{font-size:.82rem}
+ .legend svg{width:23px}
+ .picker label{font-size:.83rem;padding:8px 9px}
+ .tables th,.tables td{padding:10px 4px}
+ figcaption{font-size:1.1rem}
+ figure{padding:16px 10px 12px}
+ .delays{--first:0;--last:0;padding-inline:13px}
+ .delays .plot{height:36px}
+ .delays .value small{font-size:.7rem}
+ .take{padding:8px 12px}
+}
+@media(max-width:370px){
+ .picker label{font-size:.78rem;padding-inline:7px}
+ .tables th,.tables td{padding-inline:2px}
+ .legend{gap:6px 10px}
+ .legend svg{width:18px}
+ .delays .site b{font-size:.82rem}
+}
+@media print{
+ h1{font-size:22pt}
+ h2{margin-top:1em;font-size:16pt}
+ .kicker,.note,.guide{font-size:9.6pt}
+ .charts,.tables{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .tables table{font-size:8.6pt}
+ .tables th,.tables td{padding:6px 3px}
+ .tables caption{padding:8px 0 5px}
+ .legend{margin:6px 0 10px;gap:24px}
+ figure{padding:11px 8px 5px}
+ figcaption{font-size:11.5pt}
+ figcaption small{font-size:8.7pt}
+ .take{padding:8px 11px;margin-top:10px}
+ .take p,.text p{font-size:10.2pt}
+ .online{display:none}
+ .print-link{display:block;margin-top:1rem;font-size:10pt;color:var(--teal)}
+ article{margin-top:0;break-before:page}
+ .text{margin:6px 0;gap:18px}
+ .text h3{margin:6px 0}
+ .delays{--first:112px;--last:132px;padding:12px 16px}
+ .delays .plot{height:42px}
+ .delays .site b,.delays .value{font-size:9.6pt}
+ .delays .site small,.delays .value small,.axis{font-size:8.5pt}
+ .refs,.refline{font-size:9.1pt}
+ main .focus,main .results{display:none!important}
+ main .summary{display:block!important}
+}
+#at0:checked~.picker [for=at0]{color:white;background:var(--teal)}
+#at0:focus-visible~.picker [for=at0]{outline:3px solid var(--orange);outline-offset:3px}
+#at0:checked~.panel0{display:block}
+#at0:checked~.charts .col0{display:block}
+#at75:checked~.picker [for=at75]{color:white;background:var(--teal)}
+#at75:focus-visible~.picker [for=at75]{outline:3px solid var(--orange);outline-offset:3px}
+#at75:checked~.panel75{display:block}
+#at75:checked~.charts .col75{display:block}
+#at90:checked~.picker [for=at90]{color:white;background:var(--teal)}
+#at90:focus-visible~.picker [for=at90]{outline:3px solid var(--orange);outline-offset:3px}
+#at90:checked~.panel90{display:block}
+#at90:checked~.charts .col90{display:block}
+#at105:checked~.picker [for=at105]{color:white;background:var(--teal)}
+#at105:focus-visible~.picker [for=at105]{outline:3px solid var(--orange);outline-offset:3px}
+#at105:checked~.panel105{display:block}
+#at105:checked~.charts .col105{display:block}
+#at120:checked~.picker [for=at120]{color:white;background:var(--teal)}
+#at120:focus-visible~.picker [for=at120]{outline:3px solid var(--orange);outline-offset:3px}
+#at120:checked~.panel120{display:block}
+#at120:checked~.charts .col120{display:block}</style>
+</head>
+<body>
+<input type="radio" id="ko" name="language" checked>
+<input type="radio" id="en" name="language">
+<nav><a href="./index.html">Human World Model</a><label for="ko" lang="ko">한국어</label><label for="en" lang="en">English</label></nav>
+<main>
+<header>
+<div class="kicker">55 &nbsp; / &nbsp; <span lang="ko">연구 초안 · 브르노와 듀크 717끼 · 별도 기기 비교 258끼</span><span lang="en">RESEARCH DRAFT · 717 MEALS · SEPARATE DEVICE CHECK ON 258 SHAKES</span></div>
+<h1><span lang="ko">식후 한 시간 뒤, 센서값은 어떻게 달라질까?</span><span lang="en">Can we forecast the second hour after eating?</span></h1>
+<p><span lang="ko">식후 60분에 75·90·105·120분의 센서 변화를 한 번에 예측했습니다. 듀크 131끼에서 평균 절대오차는 순환 신경망(GRU) 21.74, 시점별 회귀 20.69, 마지막 값 유지 19.12 mg/dL였습니다.</span><span lang="en">At 60 minutes we forecast changes from premeal sensor glucose at 75, 90, 105 and 120 minutes. Across 131 Duke meals, mean absolute error was 21.74 mg/dL for the recurrent network (GRU), 20.69 for separate regressions and 19.12 for holding the last reading.</span></p>
+<div class="note"><span lang="ko">이전에 검토한 공개 자료의 후향 분석입니다. 개인의 혈당이나 장기 상태를 확정하거나 투약·식단을 결정하는 데 사용할 수 없습니다.</span><span lang="en">Retrospective analysis of previously examined datasets. The results cannot establish an individual&#x27;s blood glucose or organ state, or guide medication or diet.</span></div>
+<div class="links"><a href="../?lang=auto#world/calibration/meals/path"><span lang="ko">3D에서 비교하기</span><span lang="en">Compare in 3D</span> ↗</a><a href="./meal-day.html"><span lang="ko">한 시점만 예측한 이전 연구</span><span lang="en">Previous single-target study</span> →</a></div>
+</header>
+<input type="radio" name="time" id="at0" checked><input type="radio" name="time" id="at75"><input type="radio" name="time" id="at90"><input type="radio" name="time" id="at105"><input type="radio" name="time" id="at120"><div class="picker"><b><span lang="ko">식후 경과 시간(분)</span><span lang="en">Minutes after eating</span></b><label for="at0"><span lang="ko">네 시점</span><span lang="en">All four</span></label><label for="at75">+75</label><label for="at90">+90</label><label for="at105">+105</label><label for="at120">+120</label></div>
+<p class="guide"><span lang="ko">아래 그래프는 각 시점의 평균 절대오차(mg/dL)를 보여줍니다. 낮을수록 관측값에 가깝습니다.</span><span lang="en">The charts show mean absolute error (mg/dL) at each time. Lower is closer to the recorded value.</span> <span class="online"><span lang="ko">시간을 고르면 두 표의 값이 함께 바뀝니다.</span><span lang="en">Selecting a time updates both tables.</span></span></p>
+<div class="legend"><strong style="color:#a64b17"><svg aria-hidden="true" viewBox="0 0 40 16" fill="#a64b17">
+        <path d="M0 8H40" stroke="#a64b17" stroke-width="2.5" stroke-dasharray="8 4"/><rect x="15.5" y="3.5" width="9" height="9"/></svg><span lang="ko">마지막 값 유지</span><span lang="en">Hold last</span></strong><strong style="color:#00655a"><svg aria-hidden="true" viewBox="0 0 40 16" fill="#00655a">
+        <path d="M0 8H40" stroke="#00655a" stroke-width="2.5" stroke-dasharray="none"/><circle cx="20" cy="8" r="5.3"/></svg><span lang="ko">시점별 회귀</span><span lang="en">Linear fits</span></strong><strong style="color:#5e49a6"><svg aria-hidden="true" viewBox="0 0 40 16" fill="#5e49a6">
+        <path d="M0 8H40" stroke="#5e49a6" stroke-width="2.5" stroke-dasharray="2 4"/><path d="M20 1.5l6.5 6.5-6.5 6.5-6.5-6.5Z"/></svg><span lang="ko">전신 + GRU</span><span lang="en">Body + GRU</span></strong></div>
+<div class="charts"><figure><figcaption><span lang="ko">듀크 · 외부 검증</span><span lang="en">Duke · External</span><small><span lang="ko">14명 · 131끼</span><span lang="en">14 people · 131 meals</span></small></figcaption>
+    <svg role="img" aria-label="MAE (mg/dL) · 75, 90, 105, 120 min" viewBox="0 0 502 216" font-size="17" fill="#40565c">
+    <rect class="focus col75" x="40" y="12" width="44" height="175" rx="6" fill="#e3eeea"/><rect class="focus col90" x="171" y="12" width="44" height="175" rx="6" fill="#e3eeea"/><rect class="focus col105" x="302" y="12" width="44" height="175" rx="6" fill="#e3eeea"/><rect class="focus col120" x="433" y="12" width="44" height="175" rx="6" fill="#e3eeea"/><path d="M62 16V181" stroke="#d6e0df"/><text x="62" y="205" text-anchor="middle">+75</text><path d="M193 16V181" stroke="#d6e0df"/><text x="193" y="205" text-anchor="middle">+90</text><path d="M324 16V181" stroke="#d6e0df"/><text x="324" y="205" text-anchor="middle">+105</text><path d="M455 16V181" stroke="#d6e0df"/><text x="455" y="205" text-anchor="middle">+120</text><path d="M44 180H482" stroke="#d6e0df"/><text x="30" y="185" text-anchor="end">8</text><path d="M44 144H482" stroke="#d6e0df"/><text x="30" y="149" text-anchor="end">12</text><path d="M44 108H482" stroke="#d6e0df"/><text x="30" y="113" text-anchor="end">16</text><path d="M44 72H482" stroke="#d6e0df"/><text x="30" y="77" text-anchor="end">20</text><path d="M44 36H482" stroke="#d6e0df"/><text x="30" y="41" text-anchor="end">24</text><polyline points="62,135.794 193,75.835 324,63.335 455,44.618" fill="none" stroke="#a64b17" stroke-width="2.8" stroke-dasharray="8 4"/><g fill="#a64b17" stroke="white" stroke-width="1.3"><rect x="57.5" y="131.294" width="9" height="9"/><rect x="188.5" y="71.335" width="9" height="9"/><rect x="319.5" y="58.835" width="9" height="9"/><rect x="450.5" y="40.118" width="9" height="9"/></g><polyline points="62,94.613 193,46.506 324,39.999 455,44.298" fill="none" stroke="#5e49a6" stroke-width="2.8" stroke-dasharray="2 4"/><g fill="#5e49a6" stroke="white" stroke-width="1.3"><path d="M62 88.113l6.5 6.5-6.5 6.5-6.5-6.5Z"/><path d="M193 40.006l6.5 6.5-6.5 6.5-6.5-6.5Z"/><path d="M324 33.499l6.5 6.5-6.5 6.5-6.5-6.5Z"/><path d="M455 37.798l6.5 6.5-6.5 6.5-6.5-6.5Z"/></g><polyline points="62,107.365 193,48.774 324,46.441 455,60.578" fill="none" stroke="#00655a" stroke-width="2.8" stroke-dasharray="none"/><g fill="#00655a" stroke="white" stroke-width="1.3"><circle cx="62" cy="107.365" r="5.3"/><circle cx="193" cy="48.774" r="5.3"/><circle cx="324" cy="46.441" r="5.3"/><circle cx="455" cy="60.578" r="5.3"/></g>
+    </svg></figure><figure><figcaption><span lang="ko">브르노 · 내부 검증</span><span lang="en">Brno · Internal</span><small><span lang="ko">58명 · 586끼</span><span lang="en">58 people · 586 meals</span></small></figcaption>
+    <svg role="img" aria-label="MAE (mg/dL) · 75, 90, 105, 120 min" viewBox="0 0 502 216" font-size="17" fill="#40565c">
+    <rect class="focus col75" x="40" y="12" width="44" height="175" rx="6" fill="#e3eeea"/><rect class="focus col90" x="171" y="12" width="44" height="175" rx="6" fill="#e3eeea"/><rect class="focus col105" x="302" y="12" width="44" height="175" rx="6" fill="#e3eeea"/><rect class="focus col120" x="433" y="12" width="44" height="175" rx="6" fill="#e3eeea"/><path d="M62 16V181" stroke="#d6e0df"/><text x="62" y="205" text-anchor="middle">+75</text><path d="M193 16V181" stroke="#d6e0df"/><text x="193" y="205" text-anchor="middle">+90</text><path d="M324 16V181" stroke="#d6e0df"/><text x="324" y="205" text-anchor="middle">+105</text><path d="M455 16V181" stroke="#d6e0df"/><text x="455" y="205" text-anchor="middle">+120</text><path d="M44 180H482" stroke="#d6e0df"/><text x="30" y="185" text-anchor="end">8</text><path d="M44 144H482" stroke="#d6e0df"/><text x="30" y="149" text-anchor="end">12</text><path d="M44 108H482" stroke="#d6e0df"/><text x="30" y="113" text-anchor="end">16</text><path d="M44 72H482" stroke="#d6e0df"/><text x="30" y="77" text-anchor="end">20</text><path d="M44 36H482" stroke="#d6e0df"/><text x="30" y="41" text-anchor="end">24</text><polyline points="62,130.877 193,104.162 324,93.227 455,90.786" fill="none" stroke="#a64b17" stroke-width="2.8" stroke-dasharray="8 4"/><g fill="#a64b17" stroke="white" stroke-width="1.3"><rect x="57.5" y="126.37700000000001" width="9" height="9"/><rect x="188.5" y="99.662" width="9" height="9"/><rect x="319.5" y="88.727" width="9" height="9"/><rect x="450.5" y="86.286" width="9" height="9"/></g><polyline points="62,150.257 193,147.067 324,142.447 455,143.394" fill="none" stroke="#5e49a6" stroke-width="2.8" stroke-dasharray="2 4"/><g fill="#5e49a6" stroke="white" stroke-width="1.3"><path d="M62 143.757l6.5 6.5-6.5 6.5-6.5-6.5Z"/><path d="M193 140.567l6.5 6.5-6.5 6.5-6.5-6.5Z"/><path d="M324 135.947l6.5 6.5-6.5 6.5-6.5-6.5Z"/><path d="M455 136.894l6.5 6.5-6.5 6.5-6.5-6.5Z"/></g><polyline points="62,152.548 193,147.611 324,144.837 455,145.601" fill="none" stroke="#00655a" stroke-width="2.8" stroke-dasharray="none"/><g fill="#00655a" stroke="white" stroke-width="1.3"><circle cx="62" cy="152.548" r="5.3"/><circle cx="193" cy="147.611" r="5.3"/><circle cx="324" cy="144.837" r="5.3"/><circle cx="455" cy="145.601" r="5.3"/></g>
+    </svg></figure></div>
+<section class="results panel0 summary">
+    <div class="tables"><table><caption><span lang="ko">듀크 · 외부 검증</span><span lang="en">Duke · External</span> &nbsp; / &nbsp; <span lang="ko">네 시점 평균</span><span lang="en">Mean over four</span></caption>
+    <thead><tr><th scope="col"><span lang="ko">모형</span><span lang="en">Method</span></th><th scope="col">MAE</th>
+    <th scope="col"><span lang="ko">편향</span><span lang="en">Bias</span></th><th scope="col"><span lang="ko">폭</span><span lang="en">Width</span></th><th scope="col"><span lang="ko">네 점 포함</span><span lang="en">All four</span></th></tr></thead>
+    <tbody><tr><th scope="row"><span lang="ko">마지막 값 유지</span><span lang="en">Hold last</span></th><td class="win">19.12</td>
+         <td>+3.56</td><td>105.2</td><td>89.1%</td></tr><tr><th scope="row"><span lang="ko">시점별 회귀</span><span lang="en">Linear fits</span></th><td>20.69</td>
+         <td>−11.56</td><td>83.4</td><td>77.8%</td></tr><tr><th scope="row"><span lang="ko">전신 + GRU</span><span lang="en">Body + GRU</span></th><td>21.74</td>
+         <td>−13.47</td><td>86.5</td><td>76.4%</td></tr><tr><th scope="row"><span lang="ko">센서 GRU</span><span lang="en">Sensor GRU</span></th><td>22.30</td>
+         <td>−13.48</td><td>84.4</td><td>76.5%</td></tr><tr><th scope="row"><span lang="ko">감쇠 보정</span><span lang="en">Decay</span></th><td>20.59</td>
+         <td>−8.26</td><td>90.5</td><td>81.5%</td></tr><tr><th scope="row"><span lang="ko">모의 조직액</span><span lang="en">Tissue sim</span></th><td>25.53</td>
+         <td>−10.58</td><td>125.9</td><td>77.8%</td></tr></tbody></table><table><caption><span lang="ko">브르노 · 내부 검증</span><span lang="en">Brno · Internal</span> &nbsp; / &nbsp; <span lang="ko">네 시점 평균</span><span lang="en">Mean over four</span></caption>
+    <thead><tr><th scope="col"><span lang="ko">모형</span><span lang="en">Method</span></th><th scope="col">MAE</th>
+    <th scope="col"><span lang="ko">편향</span><span lang="en">Bias</span></th><th scope="col"><span lang="ko">폭</span><span lang="en">Width</span></th><th scope="col"><span lang="ko">네 점 포함</span><span lang="en">All four</span></th></tr></thead>
+    <tbody><tr><th scope="row"><span lang="ko">마지막 값 유지</span><span lang="en">Hold last</span></th><td>16.36</td>
+         <td>+5.59</td><td>106.8</td><td>89.0%</td></tr><tr><th scope="row"><span lang="ko">시점별 회귀</span><span lang="en">Linear fits</span></th><td class="win">11.59</td>
+         <td>+0.04</td><td>85.8</td><td>91.5%</td></tr><tr><th scope="row"><span lang="ko">전신 + GRU</span><span lang="en">Body + GRU</span></th><td>11.80</td>
+         <td>+0.01</td><td>84.9</td><td>91.6%</td></tr><tr><th scope="row"><span lang="ko">센서 GRU</span><span lang="en">Sensor GRU</span></th><td>11.71</td>
+         <td>+0.27</td><td>86.3</td><td>91.7%</td></tr><tr><th scope="row"><span lang="ko">감쇠 보정</span><span lang="en">Decay</span></th><td>12.41</td>
+         <td>+1.68</td><td>88.5</td><td>88.2%</td></tr><tr><th scope="row"><span lang="ko">모의 조직액</span><span lang="en">Tissue sim</span></th><td>16.23</td>
+         <td>+7.80</td><td>138.4</td><td>90.0%</td></tr></tbody></table></div>
+    <p class="guide"><span lang="ko">평균 절대오차(MAE), 편향(예측−관측), 구간 폭은 mg/dL 단위입니다. 가장 낮은 MAE에 밑줄을 그었습니다.</span><span lang="en">MAE, bias (prediction minus observation) and mean width are in mg/dL. Underlining marks the lowest MAE.</span> <span lang="ko">마지막 열은 한 끼에 네 점이 모두 예측 구간에 든 비율입니다. 목표는 90%였습니다.</span><span lang="en">The last column shows the fraction of meals with all four readings inside the band. The target was 90%.</span></p></section><section class="results panel75">
+    <div class="tables"><table><caption><span lang="ko">듀크 · 외부 검증</span><span lang="en">Duke · External</span> &nbsp; / &nbsp; +75 min</caption>
+    <thead><tr><th scope="col"><span lang="ko">모형</span><span lang="en">Method</span></th><th scope="col">MAE</th>
+    <th scope="col"><span lang="ko">편향</span><span lang="en">Bias</span></th><th scope="col"><span lang="ko">폭</span><span lang="en">Width</span></th><th scope="col"><span lang="ko">한 점 포함</span><span lang="en">Covered</span></th></tr></thead>
+    <tbody><tr><th scope="row"><span lang="ko">마지막 값 유지</span><span lang="en">Hold last</span></th><td class="win">12.91</td>
+         <td>−0.72</td><td>68.5</td><td>92.0%</td></tr><tr><th scope="row"><span lang="ko">시점별 회귀</span><span lang="en">Linear fits</span></th><td>16.07</td>
+         <td>−10.16</td><td>54.3</td><td>79.6%</td></tr><tr><th scope="row"><span lang="ko">전신 + GRU</span><span lang="en">Body + GRU</span></th><td>17.49</td>
+         <td>−12.75</td><td>56.3</td><td>77.7%</td></tr><tr><th scope="row"><span lang="ko">센서 GRU</span><span lang="en">Sensor GRU</span></th><td>17.62</td>
+         <td>−12.79</td><td>54.9</td><td>77.8%</td></tr><tr><th scope="row"><span lang="ko">감쇠 보정</span><span lang="en">Decay</span></th><td>14.78</td>
+         <td>−6.22</td><td>58.9</td><td>89.7%</td></tr><tr><th scope="row"><span lang="ko">모의 조직액</span><span lang="en">Tissue sim</span></th><td>24.32</td>
+         <td>−9.79</td><td>81.9</td><td>77.8%</td></tr></tbody></table><table><caption><span lang="ko">브르노 · 내부 검증</span><span lang="en">Brno · Internal</span> &nbsp; / &nbsp; +75 min</caption>
+    <thead><tr><th scope="col"><span lang="ko">모형</span><span lang="en">Method</span></th><th scope="col">MAE</th>
+    <th scope="col"><span lang="ko">편향</span><span lang="en">Bias</span></th><th scope="col"><span lang="ko">폭</span><span lang="en">Width</span></th><th scope="col"><span lang="ko">한 점 포함</span><span lang="en">Covered</span></th></tr></thead>
+    <tbody><tr><th scope="row"><span lang="ko">마지막 값 유지</span><span lang="en">Hold last</span></th><td>13.46</td>
+         <td>+4.08</td><td>69.5</td><td>90.9%</td></tr><tr><th scope="row"><span lang="ko">시점별 회귀</span><span lang="en">Linear fits</span></th><td class="win">11.05</td>
+         <td>+0.31</td><td>55.8</td><td>92.9%</td></tr><tr><th scope="row"><span lang="ko">전신 + GRU</span><span lang="en">Body + GRU</span></th><td>11.30</td>
+         <td>−0.06</td><td>55.3</td><td>92.9%</td></tr><tr><th scope="row"><span lang="ko">센서 GRU</span><span lang="en">Sensor GRU</span></th><td>11.25</td>
+         <td>+0.07</td><td>56.2</td><td>92.9%</td></tr><tr><th scope="row"><span lang="ko">감쇠 보정</span><span lang="en">Decay</span></th><td>11.48</td>
+         <td>+2.61</td><td>57.6</td><td>91.2%</td></tr><tr><th scope="row"><span lang="ko">모의 조직액</span><span lang="en">Tissue sim</span></th><td>19.21</td>
+         <td>+12.05</td><td>90.0</td><td>90.2%</td></tr></tbody></table></div>
+    <p class="guide"><span lang="ko">평균 절대오차(MAE), 편향(예측−관측), 구간 폭은 mg/dL 단위입니다. 가장 낮은 MAE에 밑줄을 그었습니다.</span><span lang="en">MAE, bias (prediction minus observation) and mean width are in mg/dL. Underlining marks the lowest MAE.</span> <span lang="ko">마지막 열은 +75분의 값만 구간에 든 비율입니다. 네 점이 모두 든 비율은 ‘네 시점’에서 확인하세요.</span><span lang="en">Coverage here is for +75 min alone. Select All four for the joint result.</span></p></section><section class="results panel90">
+    <div class="tables"><table><caption><span lang="ko">듀크 · 외부 검증</span><span lang="en">Duke · External</span> &nbsp; / &nbsp; +90 min</caption>
+    <thead><tr><th scope="col"><span lang="ko">모형</span><span lang="en">Method</span></th><th scope="col">MAE</th>
+    <th scope="col"><span lang="ko">편향</span><span lang="en">Bias</span></th><th scope="col"><span lang="ko">폭</span><span lang="en">Width</span></th><th scope="col"><span lang="ko">한 점 포함</span><span lang="en">Covered</span></th></tr></thead>
+    <tbody><tr><th scope="row"><span lang="ko">마지막 값 유지</span><span lang="en">Hold last</span></th><td class="win">19.57</td>
+         <td>+1.90</td><td>96.8</td><td>94.4%</td></tr><tr><th scope="row"><span lang="ko">시점별 회귀</span><span lang="en">Linear fits</span></th><td>22.58</td>
+         <td>−14.03</td><td>76.8</td><td>83.8%</td></tr><tr><th scope="row"><span lang="ko">전신 + GRU</span><span lang="en">Body + GRU</span></th><td>22.83</td>
+         <td>−14.43</td><td>79.7</td><td>82.5%</td></tr><tr><th scope="row"><span lang="ko">센서 GRU</span><span lang="en">Sensor GRU</span></th><td>23.25</td>
+         <td>−14.27</td><td>77.7</td><td>82.5%</td></tr><tr><th scope="row"><span lang="ko">감쇠 보정</span><span lang="en">Decay</span></th><td>21.56</td>
+         <td>−9.31</td><td>83.3</td><td>88.0%</td></tr><tr><th scope="row"><span lang="ko">모의 조직액</span><span lang="en">Tissue sim</span></th><td>26.76</td>
+         <td>−11.88</td><td>115.8</td><td>88.2%</td></tr></tbody></table><table><caption><span lang="ko">브르노 · 내부 검증</span><span lang="en">Brno · Internal</span> &nbsp; / &nbsp; +90 min</caption>
+    <thead><tr><th scope="col"><span lang="ko">모형</span><span lang="en">Method</span></th><th scope="col">MAE</th>
+    <th scope="col"><span lang="ko">편향</span><span lang="en">Bias</span></th><th scope="col"><span lang="ko">폭</span><span lang="en">Width</span></th><th scope="col"><span lang="ko">한 점 포함</span><span lang="en">Covered</span></th></tr></thead>
+    <tbody><tr><th scope="row"><span lang="ko">마지막 값 유지</span><span lang="en">Hold last</span></th><td>16.43</td>
+         <td>+5.66</td><td>98.3</td><td>95.5%</td></tr><tr><th scope="row"><span lang="ko">시점별 회귀</span><span lang="en">Linear fits</span></th><td class="win">11.60</td>
+         <td>−0.37</td><td>79.0</td><td>97.3%</td></tr><tr><th scope="row"><span lang="ko">전신 + GRU</span><span lang="en">Body + GRU</span></th><td>11.66</td>
+         <td>+0.34</td><td>78.2</td><td>97.3%</td></tr><tr><th scope="row"><span lang="ko">센서 GRU</span><span lang="en">Sensor GRU</span></th><td>11.77</td>
+         <td>+0.46</td><td>79.5</td><td>97.4%</td></tr><tr><th scope="row"><span lang="ko">감쇠 보정</span><span lang="en">Decay</span></th><td>12.99</td>
+         <td>+1.45</td><td>81.5</td><td>96.3%</td></tr><tr><th scope="row"><span lang="ko">모의 조직액</span><span lang="en">Tissue sim</span></th><td>16.25</td>
+         <td>+8.21</td><td>127.3</td><td>97.0%</td></tr></tbody></table></div>
+    <p class="guide"><span lang="ko">평균 절대오차(MAE), 편향(예측−관측), 구간 폭은 mg/dL 단위입니다. 가장 낮은 MAE에 밑줄을 그었습니다.</span><span lang="en">MAE, bias (prediction minus observation) and mean width are in mg/dL. Underlining marks the lowest MAE.</span> <span lang="ko">마지막 열은 +90분의 값만 구간에 든 비율입니다. 네 점이 모두 든 비율은 ‘네 시점’에서 확인하세요.</span><span lang="en">Coverage here is for +90 min alone. Select All four for the joint result.</span></p></section><section class="results panel105">
+    <div class="tables"><table><caption><span lang="ko">듀크 · 외부 검증</span><span lang="en">Duke · External</span> &nbsp; / &nbsp; +105 min</caption>
+    <thead><tr><th scope="col"><span lang="ko">모형</span><span lang="en">Method</span></th><th scope="col">MAE</th>
+    <th scope="col"><span lang="ko">편향</span><span lang="en">Bias</span></th><th scope="col"><span lang="ko">폭</span><span lang="en">Width</span></th><th scope="col"><span lang="ko">한 점 포함</span><span lang="en">Covered</span></th></tr></thead>
+    <tbody><tr><th scope="row"><span lang="ko">마지막 값 유지</span><span lang="en">Hold last</span></th><td class="win">20.96</td>
+         <td>+4.45</td><td>118.6</td><td>94.3%</td></tr><tr><th scope="row"><span lang="ko">시점별 회귀</span><span lang="en">Linear fits</span></th><td>22.84</td>
+         <td>−12.89</td><td>94.0</td><td>90.6%</td></tr><tr><th scope="row"><span lang="ko">전신 + GRU</span><span lang="en">Body + GRU</span></th><td>23.56</td>
+         <td>−14.52</td><td>97.6</td><td>88.3%</td></tr><tr><th scope="row"><span lang="ko">센서 GRU</span><span lang="en">Sensor GRU</span></th><td>24.33</td>
+         <td>−14.57</td><td>95.1</td><td>87.8%</td></tr><tr><th scope="row"><span lang="ko">감쇠 보정</span><span lang="en">Decay</span></th><td>23.04</td>
+         <td>−9.92</td><td>102.0</td><td>91.0%</td></tr><tr><th scope="row"><span lang="ko">모의 조직액</span><span lang="en">Tissue sim</span></th><td>26.06</td>
+         <td>−11.75</td><td>141.9</td><td>90.5%</td></tr></tbody></table><table><caption><span lang="ko">브르노 · 내부 검증</span><span lang="en">Brno · Internal</span> &nbsp; / &nbsp; +105 min</caption>
+    <thead><tr><th scope="col"><span lang="ko">모형</span><span lang="en">Method</span></th><th scope="col">MAE</th>
+    <th scope="col"><span lang="ko">편향</span><span lang="en">Bias</span></th><th scope="col"><span lang="ko">폭</span><span lang="en">Width</span></th><th scope="col"><span lang="ko">한 점 포함</span><span lang="en">Covered</span></th></tr></thead>
+    <tbody><tr><th scope="row"><span lang="ko">마지막 값 유지</span><span lang="en">Hold last</span></th><td>17.64</td>
+         <td>+6.00</td><td>120.4</td><td>98.7%</td></tr><tr><th scope="row"><span lang="ko">시점별 회귀</span><span lang="en">Linear fits</span></th><td>11.91</td>
+         <td>+0.21</td><td>96.7</td><td>98.7%</td></tr><tr><th scope="row"><span lang="ko">전신 + GRU</span><span lang="en">Body + GRU</span></th><td>12.17</td>
+         <td>−0.09</td><td>95.7</td><td>99.1%</td></tr><tr><th scope="row"><span lang="ko">센서 GRU</span><span lang="en">Sensor GRU</span></th><td class="win">11.84</td>
+         <td>+0.20</td><td>97.3</td><td>99.1%</td></tr><tr><th scope="row"><span lang="ko">감쇠 보정</span><span lang="en">Decay</span></th><td>12.54</td>
+         <td>+1.04</td><td>99.8</td><td>98.6%</td></tr><tr><th scope="row"><span lang="ko">모의 조직액</span><span lang="en">Tissue sim</span></th><td>14.94</td>
+         <td>+5.89</td><td>156.0</td><td>98.4%</td></tr></tbody></table></div>
+    <p class="guide"><span lang="ko">평균 절대오차(MAE), 편향(예측−관측), 구간 폭은 mg/dL 단위입니다. 가장 낮은 MAE에 밑줄을 그었습니다.</span><span lang="en">MAE, bias (prediction minus observation) and mean width are in mg/dL. Underlining marks the lowest MAE.</span> <span lang="ko">마지막 열은 +105분의 값만 구간에 든 비율입니다. 네 점이 모두 든 비율은 ‘네 시점’에서 확인하세요.</span><span lang="en">Coverage here is for +105 min alone. Select All four for the joint result.</span></p></section><section class="results panel120">
+    <div class="tables"><table><caption><span lang="ko">듀크 · 외부 검증</span><span lang="en">Duke · External</span> &nbsp; / &nbsp; +120 min</caption>
+    <thead><tr><th scope="col"><span lang="ko">모형</span><span lang="en">Method</span></th><th scope="col">MAE</th>
+    <th scope="col"><span lang="ko">편향</span><span lang="en">Bias</span></th><th scope="col"><span lang="ko">폭</span><span lang="en">Width</span></th><th scope="col"><span lang="ko">한 점 포함</span><span lang="en">Covered</span></th></tr></thead>
+    <tbody><tr><th scope="row"><span lang="ko">마지막 값 유지</span><span lang="en">Hold last</span></th><td>23.04</td>
+         <td>+8.61</td><td>136.9</td><td>93.2%</td></tr><tr><th scope="row"><span lang="ko">시점별 회귀</span><span lang="en">Linear fits</span></th><td class="win">21.27</td>
+         <td>−9.15</td><td>108.6</td><td>92.7%</td></tr><tr><th scope="row"><span lang="ko">전신 + GRU</span><span lang="en">Body + GRU</span></th><td>23.08</td>
+         <td>−12.18</td><td>112.6</td><td>92.7%</td></tr><tr><th scope="row"><span lang="ko">센서 GRU</span><span lang="en">Sensor GRU</span></th><td>24.01</td>
+         <td>−12.29</td><td>109.9</td><td>92.7%</td></tr><tr><th scope="row"><span lang="ko">감쇠 보정</span><span lang="en">Decay</span></th><td>22.98</td>
+         <td>−7.60</td><td>117.8</td><td>92.7%</td></tr><tr><th scope="row"><span lang="ko">모의 조직액</span><span lang="en">Tissue sim</span></th><td>24.99</td>
+         <td>−8.92</td><td>163.8</td><td>95.5%</td></tr></tbody></table><table><caption><span lang="ko">브르노 · 내부 검증</span><span lang="en">Brno · Internal</span> &nbsp; / &nbsp; +120 min</caption>
+    <thead><tr><th scope="col"><span lang="ko">모형</span><span lang="en">Method</span></th><th scope="col">MAE</th>
+    <th scope="col"><span lang="ko">편향</span><span lang="en">Bias</span></th><th scope="col"><span lang="ko">폭</span><span lang="en">Width</span></th><th scope="col"><span lang="ko">한 점 포함</span><span lang="en">Covered</span></th></tr></thead>
+    <tbody><tr><th scope="row"><span lang="ko">마지막 값 유지</span><span lang="en">Hold last</span></th><td>17.91</td>
+         <td>+6.61</td><td>139.1</td><td>99.4%</td></tr><tr><th scope="row"><span lang="ko">시점별 회귀</span><span lang="en">Linear fits</span></th><td class="win">11.82</td>
+         <td>−0.01</td><td>111.7</td><td>99.7%</td></tr><tr><th scope="row"><span lang="ko">전신 + GRU</span><span lang="en">Body + GRU</span></th><td>12.07</td>
+         <td>−0.15</td><td>110.6</td><td>99.6%</td></tr><tr><th scope="row"><span lang="ko">센서 GRU</span><span lang="en">Sensor GRU</span></th><td>12.00</td>
+         <td>+0.34</td><td>112.4</td><td>99.6%</td></tr><tr><th scope="row"><span lang="ko">감쇠 보정</span><span lang="en">Decay</span></th><td>12.66</td>
+         <td>+1.60</td><td>115.2</td><td>99.3%</td></tr><tr><th scope="row"><span lang="ko">모의 조직액</span><span lang="en">Tissue sim</span></th><td>14.52</td>
+         <td>+5.07</td><td>180.1</td><td>99.3%</td></tr></tbody></table></div>
+    <p class="guide"><span lang="ko">평균 절대오차(MAE), 편향(예측−관측), 구간 폭은 mg/dL 단위입니다. 가장 낮은 MAE에 밑줄을 그었습니다.</span><span lang="en">MAE, bias (prediction minus observation) and mean width are in mg/dL. Underlining marks the lowest MAE.</span> <span lang="ko">마지막 열은 +120분의 값만 구간에 든 비율입니다. 네 점이 모두 든 비율은 ‘네 시점’에서 확인하세요.</span><span lang="en">Coverage here is for +120 min alone. Select All four for the joint result.</span></p></section>
+<div class="take"><p><span lang="ko">주 비교인 듀크의 GRU 오차에서 회귀 오차를 빼면 +1.05 [−0.13, +2.33] mg/dL였습니다. GRU가 더 정확했던 사람은 14명 중 6명이었고 95% 구간은 0을 포함했습니다.</span><span lang="en">The primary Duke result, GRU minus regression MAE, was +1.05 [−0.13, +2.33] mg/dL. The GRU improved errors in 6 of 14 people and the 95% interval included zero.</span></p>
+<p><span lang="ko">듀크에서는 마지막 값을 유지하면 75분 오차가 가장 작았지만 120분에는 회귀가 앞섰습니다. 마지막 값을 유지하는 방법으로는 상승이나 하락을 표현할 수 없습니다.</span><span lang="en">Holding the last value gave the lowest error at 75 minutes in Duke. Regression led at 120 minutes. A constant forecast misses any rise or fall.</span></p></div>
+<div class="print-link"><a href="https://yj-yu.github.io/human-worldmodel/research/meal-path.html"><span lang="ko">웹에서 시점별 표 보기</span><span lang="en">Explore the tables by time online</span></a> &nbsp; / &nbsp; <a href="https://yj-yu.github.io/human-worldmodel/?lang=auto#world/calibration/meals/path"><span lang="ko">3D 실험 열기</span><span lang="en">Open the 3D experiment</span></a></div>
+<article>
+    <h2><span lang="ko">센서 기록의 시각과 모형의 한계</span><span lang="en">Sensor timing and limits of the models</span></h2>
+    <figure class="delays">
+    <figcaption><span lang="ko">5분 전의 측정값을 쓰면 오차는 얼마나 늘어날까?</span><span lang="en">How much does five-minute staleness cost?</span></figcaption>
+    <p class="guide"><span lang="ko">평소보다 5분 앞선 세 구간에서 식후 측정값을 읽었습니다. 점은 평균 절대오차의 증가량(mg/dL), 선은 사람 단위 95% 구간입니다.</span><span lang="en">We moved all three sensor windows five minutes earlier. Dots show increases in MAE (mg/dL), lines show 95% intervals from participant resampling.</span></p>
+    <div class="estimate loss">
+            <div class="site"><b><span lang="ko">듀크</span><span lang="en">Duke</span> · <span lang="ko">회귀</span><span lang="en">Linear</span></b><small>20.69 → 21.95</small></div>
+            <div class="plot" aria-hidden="true"><i style="left:62.4610%;width:28.9225%"></i><b style="left:75.2712%"></b></div>
+            <div class="value"><b>+1.26</b><small>[+0.62, +2.07]</small></div></div><div class="estimate loss">
+            <div class="site"><b><span lang="ko">듀크</span><span lang="en">Duke</span> · GRU</b><small>21.74 → 22.66</small></div>
+            <div class="plot" aria-hidden="true"><i style="left:57.1568%;width:25.6877%"></i><b style="left:68.3991%"></b></div>
+            <div class="value"><b>+0.92</b><small>[+0.36, +1.64]</small></div></div><div class="estimate loss">
+            <div class="site"><b><span lang="ko">브르노</span><span lang="en">Brno</span> · <span lang="ko">회귀</span><span lang="en">Linear</span></b><small>11.38 → 12.08</small></div>
+            <div class="plot" aria-hidden="true"><i style="left:60.0610%;width:8.1447%"></i><b style="left:64.0352%"></b></div>
+            <div class="value"><b>+0.70</b><small>[+0.50, +0.91]</small></div></div><div class="estimate loss">
+            <div class="site"><b><span lang="ko">브르노</span><span lang="en">Brno</span> · GRU</b><small>11.66 → 12.19</small></div>
+            <div class="plot" aria-hidden="true"><i style="left:55.7460%;width:9.6490%"></i><b style="left:60.5368%"></b></div>
+            <div class="value"><b>+0.53</b><small>[+0.29, +0.77]</small></div></div>
+    <div class="axis"><span>−2.5</span><span>0</span><span>+2.5</span></div></figure>
+    <p class="note"><span lang="ko">브르노 570끼와 듀크 131끼에서 입력 시각만 바꿔 비교했습니다. 듀크에서는 14명 모두 회귀 오차가 커졌습니다. 실제 기기의 전송 지연은 이 실험으로 알 수 없습니다.</span><span lang="en">We paired 570 Brno meals and 131 Duke meals with unchanged fits. Regression error rose in 14 of 14 Duke participants. This sensitivity check cannot measure actual transmission delays.</span></p>
+    <div class="text">
+    <section><h3><span lang="ko">입력과 학습</span><span lang="en">Information at forecast time</span></h3>
+    <p><span lang="ko">직전 하루를 15분씩 나눠 마지막 구간은 식전 기준값으로 두었습니다. 앞선 95구간 중 76개 이상에서 중앙값을 구해 평소 수준과 변동 폭을 계산했습니다. 식후 15·30·60분에는 각각 직전 5분 안의 마지막 값을 사용했습니다.</span><span lang="en">The final 15 min of the previous day supplied the baseline. Medians of at least 76 prior quarter hours out of 95 gave a typical level and spread. At 15, 30 and 60 min we took the latest reading within the preceding five minutes.</span></p>
+    <p><span lang="ko">영양소로 모의한 조직액 곡선에 60분 오차를 시정수 45분으로 감쇠시켜 더했습니다. 시점별 회귀와 순환 신경망(GRU)은 남은 차이를 학습했습니다. GRU는 은닉 상태가 8차원인 세 모형의 평균입니다.</span><span lang="en">The discrepancy at 60 min decays with a 45-minute time constant on top of a simulated tissue response to nutrients. Separate regressions and a gated recurrent unit (GRU) learn residual corrections. We average three GRUs with eight hidden units each.</span></p>
+    <p><span lang="ko">가상 전신 정보를 포함한 GRU와 이를 제외한 GRU의 듀크 오차 차이는 −0.56 [−1.70, +0.34] mg/dL였습니다. 모의 정보가 유용한지는 불확실합니다.</span><span lang="en">In Duke, GRU MAE with versus without the simulation differed by −0.56 [−1.70, +0.34] mg/dL. Its added value is uncertain.</span></p>
+    <p><span lang="ko">네 시점의 오차를 예측 시간의 제곱근으로 나눈 뒤 한 끼에서 가장 큰 절대값의 90백분위를 구했습니다. 브르노에서 계수와 구간을 고정한 뒤 듀크에서 평가했습니다.</span><span lang="en">We scaled errors by the square root of time since prediction and took the 90th percentile of the largest absolute scaled error per meal. We froze models and bands in Brno before testing in Duke.</span></p>
+    </section>
+    <section><h3><span lang="ko">검증과 해석</span><span lang="en">Evaluation and transfer</span></h3>
+    <p><span lang="ko">하루 기록이 있는 브르노 597끼 중 추가 시점의 센서값이 없는 11끼를 제외했습니다. 참여자를 여섯 묶음으로 나눠 네 묶음에서 학습하고 한 묶음에서 구간을 보정하고 남은 묶음에서 평가했습니다. 회귀의 네 점 포함률은 브르노 91.5%, 듀크 77.8%였습니다.</span><span lang="en">We excluded 11 of 597 Brno meals with missing checkpoints. Of six participant groups we used four for training, one for calibration and one for testing in rotation. Joint coverage for linear fits fell from 91.5% in Brno to 77.8% in Duke.</span></p>
+    <p><span lang="ko">참여자별로 식사 오차를 평균한 뒤 사람마다 같은 비중을 두었습니다. 고정된 예측에서 사람 단위로 10,000번 복원 추출했습니다. 주변 식사와 이후 측정 유무로 평가 대상을 정했습니다.</span><span lang="en">We averaged meals within person and gave each person equal weight. Intervals condition on the fits and resample people 10,000 times. Eligibility depends on surrounding meals and follow-up readings.</span></p>
+    <p><span lang="ko">별도 CGMacros 자료의 두 기기에서 같은 34명의 셰이크 258끼를 대조했습니다. 분 단위 보간 때문에 75분까지 기다린 것으로 가정하고 90·105·120분만 채점했습니다. 두 기기 평균 GRU−회귀 차이는 −0.57 [−1.46, +0.26] mg/dL였습니다. 실시간 도착은 확인할 수 없습니다.</span><span lang="en">Separately, 34 people wore paired CGMacros sensors for 258 shakes. Because values were interpolated, we assumed availability at 75 min and scored 90, 105 and 120 only. GRU minus regression averaged −0.57 [−1.46, +0.26] mg/dL across devices. Real-time availability is unknown.</span></p>
+    </section></div>
+    <ol class="refs">
+    <li>Saclova et al. <a href="https://doi.org/10.13026/hv8f-3w60">BUT CGM v1.0.0</a>, PhysioNet · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <span lang="ko">단위 변환, 식사 정렬, 모형 학습과 구간 보정.</span><span lang="en">Unit conversion, aligned meals, training and band calibration.</span></li>
+    <li>Contains information from Cho, Kim, Bent &amp; Dunn. <a href="https://doi.org/10.13026/aw6y-fc44">BIG IDEAs Lab v1.1.3</a>, PhysioNet · <a href="https://opendatacommons.org/licenses/by/1-0/">ODC Attribution 1.0</a>.</li>
+    <li>Gutierrez-Osuna, Kerr, Mortazavi &amp; Das. <a href="https://doi.org/10.13026/3z8q-x658">CGMacros v1.0.0</a>, PhysioNet · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. <span lang="ko">비영리 연구용으로 선별한 식사와 오차를 집계했습니다. 파생 자료에도 같은 조건이 적용됩니다.</span><span lang="en">Selected shakes and aggregated errors for noncommercial research. The same terms cover adapted material.</span></li></ol>
+    <p class="refline"><a href="https://github.com/yj-yu/human-worldmodel/blob/19a943c85060e614f5d05fa020f858383e6bf533/tools/evidence/MEAL_PATH_PLAN.md"><span lang="ko">분석 계획</span><span lang="en">Analysis plan</span></a> &nbsp; / &nbsp;
+    <a href="https://github.com/yj-yu/human-worldmodel/tree/717a43426e86f8a89a41414efcfc4941ea3f508f/tools/evidence"><span lang="ko">검증 전 고정한 모형</span><span lang="en">Frozen model</span></a> &nbsp; / &nbsp;
+    <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/MEAL_PATH.md"><span lang="ko">전체 결과와 재현 방법</span><span lang="en">Full results and reproduction</span></a></p>
+    </article>
+</main>
+<footer><a href="./index.html">← <span lang="ko">연구 노트</span><span lang="en">Research index</span></a><a href="../?lang=auto#world/calibration/meals/path">Human World Model · 3D ↗</a></footer>
+</body></html>

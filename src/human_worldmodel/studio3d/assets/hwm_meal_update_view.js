@@ -31,6 +31,7 @@
            ['first', t('30분 예측', 'First 30 min')],
            ['hour', t('1시간 재예측', '1-hour update')],
            ['day', t('하루 보정', 'Prior day')],
+           ['path', t('경로 예측', 'Trajectory')],
          ])}
          <span id="mu-status" role="status">${t('연구용', 'Research')}</span>
        </div>

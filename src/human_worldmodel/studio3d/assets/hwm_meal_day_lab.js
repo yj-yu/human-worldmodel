@@ -57,7 +57,7 @@
         q('band').value = 'constant';
       }
     }
-    function update(age, sim, pre) {
+    function update(age, sim, pre, trajectory = false) {
       if (!enabled) return;
       ticket++;
       late = age >= 60;
@@ -108,7 +108,17 @@
           t('예측에 더한 양 ', 'Contribution ') +
           number(part, 2) +
           ' mg/dL';
-        if (Math.abs(delta) > A.model.clip) msg += t(' (±60 제한)', ' (clipped at ±60)');
+        if (trajectory) {
+          msg =
+            t('식전 대비 중앙값 ', 'Median minus start ') +
+            number(delta) +
+            ' mg/dL · ' +
+            t('범위 제한 후 ', 'After clipping ') +
+            number(D.clip(delta)) +
+            ' / ' +
+            Math.min(A.model.clip, iqr).toFixed(1) +
+            t(' (차이 / 사분위 범위)', ' (gap / IQR)');
+        } else if (Math.abs(delta) > A.model.clip) msg += t(' (±60 제한)', ' (clipped at ±60)');
       } else if (ok)
         msg = t('위에서 센서값을 적용하면 차이를 계산합니다.', 'Apply the readings above to compare.');
       text('influence', msg);
@@ -264,6 +274,7 @@
       reset,
       activate,
       forecast,
+      settings,
       update,
       evidence,
       caption,

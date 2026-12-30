@@ -29,11 +29,19 @@
     };
     const inputs = [0, 1, 2].map((i) => q('input' + i));
     const small = root.querySelector('#tg-visual');
-    const body = S.MealUpdateBody.create(root, l, args.software, () => optics(true), () => play(false));
+    const body = S.MealUpdateBody.create(
+      root,
+      l,
+      args.software,
+      () => optics(true),
+      () => play(false),
+    );
     const plot = S.MealUpdatePlot.create(q('plot'), seek);
     const hourPane = root.querySelector('#mh-shell');
     const hour = S.MealHourLab.create(root, l, save, csv, seek, () => play(false));
-    let mode = args.mealDay ? 'day' : args.mealHour ? 'hour' : 'first';
+    const studyFor = (cmd) => (cmd.mealPath ? 'path' : cmd.mealDay ? 'day' : cmd.mealHour ? 'hour' : 'first');
+    let mode = studyFor(args);
+    const pathPlay = root.querySelector('#mp-play');
     const foods = [...S.FruitModel.foods];
     if (M.anchors(original).length) foods.unshift('world');
     let active = false,
@@ -151,7 +159,8 @@
     }
     function forecast() {
       if (!active || !lap) return;
-      if (mode !== 'first') return hour.update(lap, age, mode === 'day', micro);
+      if (mode !== 'first')
+        return hour.update(lap, age, mode === 'day' || mode === 'path', micro, mode === 'path');
       const sim = source === 'sim';
       const count = Math.floor(Math.min(age, cutoff) / 15);
       const values = sim ? lap.mock(count) : raw?.slice(0, count + 1);
@@ -242,6 +251,9 @@
       q('play').setAttribute('aria-pressed', String(flag));
       q('play').setAttribute('aria-label', flag ? t('멈춤', 'Pause') : t('시간 재생', 'Play timeline'));
       q('play').innerHTML = icon(flag ? 'pause' : 'play', 15);
+      pathPlay.innerHTML =
+        icon(flag ? 'pause' : 'play', 14) + (flag ? t('멈춤', 'Pause') : t('시간 재생', 'Replay'));
+      pathPlay.setAttribute('aria-pressed', String(flag));
       if (!flag) return;
       function next() {
         if (!active || document.hidden || closed) return play(false);
@@ -249,7 +261,7 @@
         if (age >= 120) return play(false);
         timer = setTimeout(next, 1350);
       }
-      if (age === 120) move(0);
+      if (age === 120) move(mode === 'path' ? 60 : 0);
       timer = setTimeout(next, 1350);
     }
     function seek(v) {
@@ -367,9 +379,13 @@
     function request() {
       try {
         const text = q('query').value.trim();
-        const command = S.MealDayModel.request(text) || S.MealHourModel.request(text) || M.request(text);
+        const command =
+          S.MealPathModel.request(text) ||
+          S.MealDayModel.request(text) ||
+          S.MealHourModel.request(text) ||
+          M.request(text);
         const { run, item } = M.parse(command?.updateText ?? text, original);
-        if (command) changeMode(command.mealDay ? 'day' : command.mealHour ? 'hour' : 'first');
+        if (command) changeMode(studyFor(command));
         choose(item, run);
       } catch {
         note(
@@ -438,6 +454,9 @@
     on(q('reveal'), 'change', forecast);
     on(q('band'), 'change', forecast);
     click('play', () => play(!timer));
+    on(pathPlay, 'click', () => {
+      if (active && mode === 'path') play(!timer);
+    });
     on(document, 'visibilitychange', () => {
       if (document.hidden) play(false);
     });

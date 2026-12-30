@@ -37,8 +37,10 @@
       moments = null,
       fileSource = null;
     let useDay = false,
+      usePath = false,
       micro = false;
     const probe = S.MealProbe.create(root, l, on, seek);
+    const path = S.MealPathLab.create(root, l, on, save, csv, seek, pause, (series) => observe(null, series));
     const day = S.MealDayLab.create(
       root,
       t,
@@ -63,6 +65,7 @@
     );
     const pct = (v) => (100 * v).toFixed(1) + '%';
     function evidence() {
+      if (usePath) return;
       press('method', method);
       press('site', site);
       if (useDay) return day.evidence(site);
@@ -144,19 +147,22 @@
       const clock = H.time(age);
       return sim ? clock.map(lap.reading) : raw?.slice(0, clock.length);
     }
-    function bands() {
-      terms();
-      const outcome = check();
+    function observe(outcome, series = null) {
       if (micro && lap) {
         const prefix = readings();
         const values = prefix?.every((v) => v >= 20 && v <= 600) ? prefix : null;
         const label = sim
           ? t('모의 센서', 'CGM sim')
           : useDay
-            ? fileSource ?? day.origin()
+            ? (fileSource ?? day.origin())
             : t('입력 센서', 'Input CGM');
-        probe.draw(lap, age, values, moments?.slice(0, values?.length || 0), outcome, label);
+        probe.draw(lap, age, values, moments?.slice(0, values?.length || 0), outcome, label, series, usePath);
       } else probe.clear();
+    }
+    function bands() {
+      terms();
+      const outcome = check();
+      observe(outcome);
       const points = [0, ...rows.flatMap((r) => [r.low, r.high])];
       if (outcome !== null) points.push(outcome);
       const a = Math.min(...points) - 3;
@@ -214,7 +220,16 @@
       let msg = '';
       rows = [];
       zero = null;
-      const ready = useDay && day.update(age, sim, use?.[0]);
+      const ready = useDay && day.update(age, sim, use?.[0], usePath);
+      if (usePath) {
+        path.update(lap, age, sim, use, ready ? day.settings() : null);
+        q('note').textContent =
+          !sim && use?.length !== clock.length
+            ? t('현재까지의 값을 입력하고 적용하세요.', 'Enter available readings and apply.')
+            : (sim ? t('가상 센서', 'Simulated CGM') : (fileSource ?? day.origin())) +
+              t(' · 60분에 예측 고정', ' · Forecast fixed at 60 min');
+        return;
+      }
       if (use?.length >= (useDay ? 4 : 3) && (!useDay || ready)) {
         try {
           rows = useDay ? day.forecast(lap.ref, use, age) : H.replay(lap.ref, use, method, age);
@@ -239,7 +254,7 @@
             (sim
               ? t('가상 센서', 'Simulated CGM')
               : useDay
-                ? fileSource ?? day.origin()
+                ? (fileSource ?? day.origin())
                 : t('직접 입력', 'Your readings')) +
             ' · ' +
             (useDay
@@ -261,6 +276,7 @@
       bands();
     }
     function clear() {
+      path.clear();
       day.reset(useDay && sim);
       clearCheck();
       note('error');
@@ -370,8 +386,12 @@
         'hwm-meal-hour.json',
       );
     });
-    function update(next, at, prior = false, detail = false) {
+    function update(next, at, prior = false, detail = false, trajectory = false) {
       micro = detail;
+      if (trajectory !== usePath) {
+        usePath = trajectory;
+        path.activate(trajectory);
+      }
       if (prior !== useDay) {
         useDay = prior;
         if (prior && !['brno', 'duke'].includes(site)) site = 'duke';
@@ -388,6 +408,8 @@
       lap = null;
       q('components').open = q('explain').open = false;
       useDay = false;
+      usePath = false;
+      path.activate(false);
       micro = false;
       day.activate(false);
       sim = true;

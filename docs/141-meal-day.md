@@ -1,6 +1,6 @@
 # 141. 식전 하루 기록으로 두 시간 뒤 센서 변화 예측하기
 
-[3D에서 바로 열기](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/calibration/meals/day) · [한영 연구 초안](research/meal-day.html) · [분석 계획](../tools/evidence/MEAL_DAY_PLAN.md) · [공개 자료와 재현 절차](../tools/evidence/MEAL_DAY.md)
+[3D에서 바로 열기](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/calibration/meals/day) · [한영 연구 초안](research/meal-day.html) · [분석 계획](../tools/evidence/MEAL_DAY_PLAN.md) · [공개 자료와 재현 절차](../tools/evidence/MEAL_DAY.md) · [식후 75~120분 네 시점 예측하기](142-meal-path.md)
 
 같은 식사와 같은 식후 센서값이라도, 먹기 직전 수치가 평소보다 높았는지 낮았는지에 따라 두 시간 뒤 예상 변화가 달라질까요? **하루 보정**에서는 식사 시작 60분에 두 가지 방법으로 같은 120분 시점을 예측합니다. 화면의 +10은 식전보다 센서값이 10 mg/dL 높아진다는 뜻입니다.
 

@@ -54,9 +54,24 @@
     <div id="ms-note"></div>
    </section>`;
   }
+  function addForecast(row, series) {
+    if (!series) return;
+    const { age, path, dots } = row;
+    if (age < 60 || dots.length !== 4) throw new RangeError('prefix');
+    row.future = series.future;
+    for (const [i, { at }] of row.future.entries()) {
+      if (at > age || !Number.isFinite(series.truth[i])) continue;
+      const sensor = series.truth[i],
+        dot = { ...path[at], tick: at, sensor, difference: sensor - path[at].fluid };
+      dots.push(dot);
+      if (at === age) row.current = dot;
+    }
+  }
   function chart(row, width, height) {
     const { age, path, dots } = row;
     const levels = path.flatMap((p) => [p.blood, p.fluid]).concat(dots.map((p) => p.sensor));
+    const future = row.future ?? [];
+    for (const p of future) levels.push(p.center);
     const low = 5 * Math.floor(Math.min(-2, ...levels) / 5),
       high = 5 * Math.ceil(Math.max(2, ...levels) / 5);
     const left = 35,
@@ -67,6 +82,11 @@
       y = (v) => (top + ((high - v) / (high - low)) * (bottom - top)).toFixed(2);
     const line = (k, color) =>
       `<path fill="none" stroke="${color}" stroke-width="2" d="${path.map((p, i) => (i ? 'L' : 'M') + x(p.at) + ',' + y(p[k])).join('')}"/>`;
+    const overlay = future.length
+      ? `<g class="ms-future" stroke="#d6b3ff" stroke-width="1.8" fill="none">
+     <path stroke-dasharray="4 3" d="M${x(dots[3].at)} ${y(dots[3].sensor)} ${future.map((p) => 'L' + x(p.at) + ' ' + y(p.center)).join('')}"/>
+     ${future.map((p) => `<circle cx="${x(p.at)}" cy="${y(p.center)}" r="5.5"/>`).join('')}</g>`
+      : '';
     const labels = [high, low];
     if (y(0) - top > 14 && bottom - y(0) > 14) labels.push(0);
     return `<rect x="${x(age)}" y="${top}" width="${(right - Number(x(age))).toFixed(2)}" height="${bottom - top}" fill="#091826"/>
@@ -75,6 +95,7 @@
     <g fill="#bfd1e3" text-anchor="end" font-size="11">${labels.map((v) => `<text x="29" y="${y(v)}" dy="4">${v}</text>`).join('')}</g>
     ${line('blood', '#fc9397')}${line('fluid', '#6ce0da')}
     <path stroke="#bed3df" d="M${x(age)} 2V${height - 2}"/>
+    ${overlay}
     <g class="ms-dots" fill="#ffd585" stroke="#07101a" stroke-width="1.2">
      ${dots.map((p) => `<circle cx="${x(p.at)}" cy="${y(p.sensor)}" r="${p.tick === age ? 4.9 : 3.7}"/>`).join('')}
     </g>`;
@@ -111,8 +132,9 @@
       time.style.removeProperty('--tg-value');
       for (const el of picks) el.removeAttribute('aria-pressed');
     }
-    function draw(lap, age, raw, moments, outcome, origin) {
+    function draw(lap, age, raw, moments, outcome, origin, series = null, trajectory = false) {
       const row = align(lap.sample, age, raw, moments, outcome);
+      addForecast(row, series);
       const p = row.current;
       const stamp = '+' + age + t('분', ' min');
       text('at', l.at(lap.body.start, lap.start + age) + ' · ' + stamp);
@@ -123,7 +145,15 @@
       time.value = String(age);
       time.style.setProperty('--tg-value', (100 * age) / 120 + '%');
       time.setAttribute('aria-valuetext', stamp);
-      for (const el of picks) el.setAttribute('aria-pressed', String(Number(el.dataset.msAt) === age));
+      const stops = trajectory ? [60, ...S.MealPathModel.steps] : times;
+      for (const [i, el] of picks.entries()) {
+        const at = stops[i];
+        if (Number(el.dataset.msAt) !== at) {
+          el.dataset.msAt = String(at);
+          el.textContent = at ? '+' + at + t('분', ' min') : t('식전', 'Start');
+        }
+        el.setAttribute('aria-pressed', String(at === age));
+      }
       for (const k of keys) text(k, Number.isFinite(p[k]) ? S.FruitView.number(p[k]) : '—');
       const mark = '+' + Number(p.at.toFixed(3));
       const info =
@@ -145,7 +175,19 @@
                   '점은 센서 기록입니다. 두 선은 모의값입니다.',
                   'Dots mark CGM inputs. Both curves are simulated.',
                 );
-      text('note', info);
+      const next = series?.future.find((v) => v.at >= age);
+      text(
+        'note',
+        next && p.at === age
+          ? t('보라색 점선 · ', 'Purple dashes · ') +
+              series.label +
+              ' · +' +
+              next.at +
+              t('분 ', ' min ') +
+              S.FruitView.number(next.center) +
+              ' mg/dL'
+          : info,
+      );
     }
     return {
       draw,

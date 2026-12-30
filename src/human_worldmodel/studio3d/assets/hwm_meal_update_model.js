@@ -97,7 +97,7 @@
       };
     };
     const reading = (t) => {
-      require([0, 15, 30, 60, 120].includes(t), 'reading');
+      require([0, 15, 30, 60, 75, 90, 105, 120].includes(t), 'reading');
       return Number(delayed.fluid[start + t].toFixed(1));
     };
     const mock = (count) => {

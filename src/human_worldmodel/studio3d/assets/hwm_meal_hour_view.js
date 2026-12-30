@@ -42,6 +42,8 @@
       </div>
     </div>
     ${S.MealDayView.inputs(t)}
+    ${S.MealPathView.markup(t)}
+    <div id="mh-endpoint">
     <div class="mu-card">
       <div class="mu-row"><b>${t('식후 120분 예측', 'Forecast for 120 min')}</b><div data-mh-only>${group('method', t('예측 방법', 'Forecast method'), methods)}</div></div>
       ${S.MealDayView.options(t)}
@@ -102,6 +104,7 @@
       <p>${t('입력은 이 창에만 남습니다. 예측 파일에는 원본 측정값이 없지만 입력이 결과에 반영됩니다. 검증 대상은 센서의 변화량입니다. 개별 장기 상태를 확인하거나 진단, 투약 또는 식단을 정하는 데 사용하지 마세요.', 'Inputs stay in this panel. Exports reflect the entered values but omit raw readings. We evaluated CGM changes only. Do not use these forecasts to infer organ states or guide diagnosis, medication or diet.')}</p>
       ${button('weights', t('모델 계수 받기', 'Download coefficients'), 'cloud')}
     </details>
+    </div>
     </section>`;
   }
   S.MealHourView = Object.freeze({ markup, name });

@@ -268,7 +268,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "origins.html", reports / "residence.html", reports / "visits.html",
         reports / "calibration.html", reports / "sensor-gap.html", reports / "fruit.html",
         reports / "meal-update.html", reports / "meal-hour.html", reports / "meal-day.html",
-        reports / "index.html",
+        reports / "meal-path.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -26242,4 +26242,96 @@ def test_prior_day_cgm_is_local_reversible_and_does_not_revise_a_past_issue(stag
     page.keyboard.press("Escape")
     page.wait_for_selector("#tg-shell", state="detached")
     assert not page.evaluate("['localStorage','sessionStorage'].some(k=>JSON.stringify(window[k]).includes('124.796'))")
+    assert page.inner_text("#w-events") == before and not requests
+
+
+def test_second_hour_checks_reveal_only_elapsed_values_and_keep_the_original_forecast(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.set()
+    page.goto(base + "?lang=ko#world/calibration/meals/path", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden", timeout=90000)
+    page.wait_for_selector("#mu-mesh[data-layer=state] canvas:visible", timeout=60000)
+    page.wait_for_selector("#mp-results")
+    requests = []
+    page.on("request", lambda r: requests.append(r.url) if r.url.startswith("http") else None)
+    page.context.set_offline(True)
+    before = page.inner_text("#w-events")
+
+    def jump(n):
+        page.click(f'[data-mp-at="{n}"]')
+
+    def download(key="mp-csv"):
+        with page.expect_download() as result:
+            page.click("#" + key)
+        return result.value.path().read_text()
+
+    def estimates(name):
+        return [page.inner_text(f"#mp-{name}{i}") for i in range(4)]
+
+    assert page.is_hidden("#mh-est60")
+    assert page.is_visible('a[href="./research/meal-path.html"]')
+    assert page.input_value("#mp-method") == "linear" and page.input_value("#mp-compare") == "gru"
+    assert "19.12" in page.inner_text("#mp-best") and "16.07" in page.inner_text("#mp-error-first")
+    start = download()
+    rows = list(csv.DictReader(start.splitlines()))
+    assert len(rows) == 24 and len({(r["method"], r["target_min"]) for r in rows}) == 24
+    assert all(r["observed_through_min"] == "60" for r in rows)
+    assert {r["target_min"] for r in rows} == {"75", "90", "105", "120"}
+    snapshot = estimates("second")
+    page.check("#mp-band")
+    page.click("#mh-probe")
+    future = page.locator(".ms-future circle")
+    visible = page.locator(".mp-observed path")
+    assert future.count() == 4 and visible.count() == 0
+    page.click("[data-tg-mode=capillary]")
+    page.check("#mp-reveal")
+    for i, minute in enumerate((75, 90, 105, 120)):
+        jump(minute)
+        assert visible.count() == i + 1 and page.locator(".ms-dots circle").count() == 5 + i
+        assert estimates("second") == snapshot
+    assert "4/4" in page.inner_text("#mp-checked") and "21.27" in page.inner_text("#mp-error-first")
+    page.select_option("#mp-method", "gru")
+    assert estimates("first") == snapshot and page.input_value("#mp-compare") == "linear"
+    page.select_option("#mp-compare", "hold")
+    assert len(set(estimates("second"))) == 1
+    page.click("[data-mp-site=brno]")
+    assert "11.80" in page.inner_text("#mp-metrics") and download() == start
+    page.click("#mp-play")
+    page.wait_for_function("document.querySelector('#mp-play').getAttribute('aria-pressed')==='false'", timeout=30000)
+    assert page.input_value("#mp-time") == "120" and estimates("first") == snapshot
+    jump(90)
+    page.click("#md-demo")
+    assert not page.is_checked("#mp-reveal")
+    check = download()
+    page.check("#mp-reveal")
+    assert page.is_enabled("#mp-input0") and page.is_disabled("#mp-input2")
+    page.fill("#mp-input0", "134.956")
+    page.fill("#mp-input1", "143.21")
+    assert visible.count() == 2 and download() == check
+    page.click('[data-ms-at="75"]')
+    assert not page.input_value("#mp-input1") and visible.count() == 1
+    assert page.inner_text("#ms-sensor") == "+39.0"
+    page.click("#mp-explain summary")
+    weights = download("mp-weights")
+    assert "134.956" not in weights and "parameters" in json.loads(weights)["model"]
+    page.fill("#md-median", "112")
+    assert not page.is_checked("#mp-reveal") and not page.input_value("#mp-input0")
+    page.click('[data-mh-jump="30"]')
+    assert page.is_hidden("#mp-results") and page.is_disabled("#mp-csv")
+    assert not page.inner_html("#mp-chart") and future.count() == 0
+    assert page.is_hidden("#mp-error-first")
+    page.click("#mp-go")
+    assert page.input_value("#mp-time") == "60"
+    page.click("#mu-whole")
+    page.click("[data-mu-study=hour]")
+    assert page.is_hidden("#mp-panel") and page.is_visible("#mh-est30")
+    page.set_viewport_size({"width": 320, "height": 650})
+    page.fill("#mu-query", "식후 경로 예측 초코파이 두 개 먹고 30분 뒤 20분 걷기")
+    page.press("#mu-query", "Enter")
+    assert page.is_visible("#mp-panel") and page.input_value("#mu-menu") == "sentence"
+    assert page.locator("#w-dialog .w-dialog-body").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#tg-shell", state="detached")
+    assert not page.evaluate("['localStorage','sessionStorage'].some(k=>JSON.stringify(window[k]).includes('134.956'))")
     assert page.inner_text("#w-events") == before and not requests
