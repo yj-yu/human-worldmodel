@@ -10,6 +10,7 @@ np = pytest.importorskip("numpy")
 from tools.evidence import meal_sensor_fit as development
 from tools.evidence import meal_sensor_model as m
 from tools.evidence import meal_sensor_score as score
+from tools.evidence import meal_sensor_transfer as transfer
 
 
 def simulated():
@@ -165,3 +166,97 @@ def test_fit_and_development_are_separate_and_do_not_store_rows():
     values = a["meals"]["methods"]
     assert values[m.MAIN]["mae"] > values["residual_prior"]["mae"]
     assert a["pairs"]["contrasts"]["residual_both_vs_decay"]["interval"][1] > 0
+
+
+def test_delayed_prefix_windows_are_left_open_and_reject_future_readings():
+    from datetime import datetime
+
+    at = datetime(2021, 2, 1)
+
+    def readings(rows, delay=0):
+        signal = {at + t * transfer.MIN: v for t, v in rows}
+        return transfer.prefix(at, sorted(signal), signal, delay)
+
+    rows = [
+        (-16, 580),
+        (-15, 95),
+        (-5, 105),
+        (0, 200),
+        (5, 210),
+        (10, 121),
+        (11, 156),
+        (15, 124),
+        (16, 281),
+        (20, 310),
+        (25, 129),
+        (28, 148),
+        (30, 137),
+        (30.001, 190),
+    ]
+    assert readings(rows) == [24, 37]
+    assert readings(rows, 5) == [21, 29]
+    assert readings([r for r in rows if r[0] <= 30]) == [24, 37]
+    assert readings([r for r in rows if r[0] <= 25], 5) == [21, 29]
+    assert readings([r for r in rows if r[0] != -15]) is None
+    assert readings([r for r in rows if r[0] not in [11, 15]]) is None
+    assert readings([r for r in rows if r[0] not in [28, 30]]) is None
+    assert readings([r for r in rows if r[0] != 10], 5) is None
+    assert readings([r for r in rows if r[0] != 25], 5) is None
+    with pytest.raises(ValueError):
+        readings(rows, -5)
+
+
+def test_hall_baseline_shift_uses_the_same_medians_as_the_original_clock():
+    from datetime import datetime
+
+    at = datetime(2020, 1, 1)
+    rows = [
+        (at + transfer.MIN * t, str(v))
+        for t, v in [
+            (-30, 230),
+            (-15, 90),
+            (-10, 92),
+            (-5, 95),
+            (0, 104),
+            (0, 114),
+            (15, 112),
+            (30, 170),
+        ]
+    ]
+    assert transfer.relative_zero(rows) == 92 - 109
+    assert transfer.relative_zero([r for r in rows if r[0] != at]) is None
+
+
+def test_two_external_groups_keep_the_frozen_model_and_negative_results(
+    monkeypatch, tmp_path
+):
+    assert set(transfer.frozen()) == set(m.FITS)
+    ext = json.loads(m.EXT.read_text())
+    assert ext["commit"] == transfer.LOCK and ext["fit"] == transfer.SHA
+    assert ext["target"] == [60, 120] and ext["seed"] == m.SEED
+    stanford, duke = ext["hall"], ext["duke"]
+    assert stanford["available"] == 176 and stanford["excluded"] == 56
+    assert stanford["matched"]["visits"] == stanford["at_zero"]["visits"] == 119
+    assert duke["flow"]["included"] == 150 and not duke["missing_prefix"]
+    assert duke["matched"]["visits"] == duke["delayed"]["visits"] == 150
+    for g, people, cases, improved in [(stanford, 29, 120, 17), (duke, 14, 150, 0)]:
+        data = g["all"]
+        assert (data["people"], data["visits"]) == (people, cases)
+        test = data["contrasts"]["residual_both_vs_decay"]
+        assert test["delta"] > 0 and test["improved"] == improved
+        methods = data["methods"]
+        assert (
+            methods["decay"]["mae"]
+            < methods[m.MAIN]["mae"]
+            < methods["signals_both"]["mae"]
+        )
+        cov = methods[m.MAIN]["coverage_by_time"]
+        assert cov[1] < cov[0] < 0.90
+    assert stanford["all"]["contrasts"]["residual_both_vs_decay"]["interval"][0] < 0
+    assert duke["all"]["contrasts"]["residual_both_vs_decay"]["interval"][0] > 0
+    # Tampering with a digest must be detected before looking up new records.
+    path = tmp_path / "model.json"
+    path.write_bytes(m.FIT.read_bytes() + b" ")
+    monkeypatch.setattr(m, "FIT", path)
+    with pytest.raises(ValueError, match="original Bath"):
+        transfer.run(tmp_path / "unused", tmp_path / "missing")
