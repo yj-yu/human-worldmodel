@@ -563,5 +563,5 @@
       },
     };
   }
-  S.JetMealScene = Object.freeze({ create });
+  S.JetMealScene = Object.freeze({ create, home, view });
 })(globalThis.HWMStudio);

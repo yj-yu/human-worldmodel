@@ -112,6 +112,7 @@
   <div id="fg-show" role="group" aria-label="${t('3D에 표시할 모의 조건', 'Simulation for the 3D view')}">
     <span>3D</span><button type="button" data-fg-show="0"></button><button type="button" data-fg-show="1"></button>
   </div>
+  ${button('update', t('식후 보정', 'Forecast'), 'glucose')}
   ${button('simulate', t('모의에 넣기', 'Try in body'), 'fork', 'tg-primary')}
  </div>
  <p id="fg-scope"></p>

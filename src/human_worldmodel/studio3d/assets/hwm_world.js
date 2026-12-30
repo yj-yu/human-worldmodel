@@ -2080,7 +2080,7 @@
       // its numbers or pass them to an optional local planner.
       const standalone = !useDemo && !compare;
       const calibration = standalone &&
-        (S.FruitPrompt.request(text) || S.TissueSignal.request(text) || S.CalibrationSession.request(text));
+        (S.MealUpdateModel.request(text) || S.FruitPrompt.request(text) || S.TissueSignal.request(text) || S.CalibrationSession.request(text));
       if (calibration) {
         if (updateTimer) compute(false, true);
         message('');
@@ -3899,6 +3899,7 @@
       ['#world/calibration/tissue', ['calibration-lab', { tissue: true }]],
       ['#world/calibration/devices', ['calibration-lab', { tissue: true, agreement: true }]],
       ['#world/calibration/devices/bath', ['calibration-lab', { tissue: true, agreement: true, external: true }]],
+      ['#world/calibration/meals/update', ['calibration-lab', { tissue: true, mealUpdate: true }]],
       ['#world/calibration/meals', ['calibration-lab', { tissue: true, foodStudy: true }]],
       ['#world/calibration/meals/single', ['calibration-lab', { tissue: true, foodStudy: true, foodSection: 'meals' }]],
       ['#world/calibration/meals/edit', ['calibration-lab', { tissue: true, foodStudy: true, foodSection: 'edit' }]],

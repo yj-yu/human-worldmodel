@@ -160,6 +160,8 @@ work=$(mktemp -d)
 python tools/evidence/meal_sensor_fit.py "$work" --download --check
 curl --fail --location https://ndownloader.figshare.com/files/12486680 -o "$work/hall.tsv"
 python tools/evidence/meal_sensor_transfer.py "$work/hall.tsv" "$work/duke" --download-duke --check
+python tools/evidence/meal_sensor_assets.py --check
+python tools/evidence/meal_sensor_paper.py --check
 python -m pytest -q tests/test_meal_sensor_update.py
 ```
 

@@ -88100,3 +88100,169 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #fg-shell .fg-chart{padding-inline:8px}
  #tg-shell #fg-simulate svg{display:none}
 }
+
+/* Early CGM updates. The atlas and the tissue viewer share one clock. */
+#tg-shell .tg-toolbar{flex-wrap:wrap;gap:6px}
+#tg-shell .tg-toolbar .tg-tabs button{font-size:12px;padding-inline:8px}
+#tg-shell .mu-level{margin:15px auto 0;flex:none}
+#tg-shell .mu-level button{padding:7px 12px}
+#tg-shell #mu-whole{color:var(--ice)}
+#mu-scene-time{text-align:center;padding-top:10px;color:#a6bbce;font-size:12px;letter-spacing:.02em}
+#mu-stage{
+ position:relative;flex:1;isolation:isolate;min-height:270px;overflow:hidden;
+ background:radial-gradient(ellipse at 49% 48%,#1a3447,#0a1321 74%);
+}
+#mu-stage .mu-aura{position:absolute;inset:3% 0;background:radial-gradient(ellipse 30% 52%,#32567757,transparent)}
+#mu-mesh,#mu-mesh canvas,#mu-guides{position:absolute;inset:0;display:block;width:100%;height:100%}
+#mu-mesh{cursor:grab;touch-action:none}
+#mu-mesh:active{cursor:grabbing}
+#mu-guides{pointer-events:none;fill:none;stroke-width:1;opacity:.85}
+#mu-guides circle{stroke-width:1.3}
+#tg-shell .mu-pin{
+ position:absolute;left:18px;transform:translateY(-50%);flex-direction:column;align-items:flex-start;
+ border:1px solid #50657a8c;border-left:2px solid var(--tone);border-radius:7px;gap:2px;
+ background:#081625e0;box-shadow:0 3px 12px #01091638;padding:6px 10px;font-size:12px;color:#c3d5e5;
+}
+#tg-shell .mu-pin.mu-right{left:auto;right:18px}
+#tg-shell .mu-pin b{font-size:15px;color:var(--tone);font-weight:630}
+#tg-shell #mu-motion{position:absolute;bottom:9px;left:14px;border-radius:18px;background:#0b2033ea}
+#mu-visual .mu-fine{flex:none;display:flex;align-items:center;gap:12px;margin:5px var(--pad) 0;font-size:12px;color:#bdcfdf;white-space:nowrap}
+#mu-visual .mu-fine #mu-elapsed{min-width:46px;color:#c6f4ec}
+#mu-visual .mu-mass{
+ flex:none;margin:4px var(--pad) 0;padding:12px 0 16px;border-top:1px solid var(--line);font-size:13px;
+}
+#mu-visual .mu-mass>div,#mu-visual .mu-amounts>div{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#mu-consumed{color:#bed2e4;font-size:12px}
+#mu-visual #mu-bar{margin:10px 0 9px;height:7px;border-radius:7px;overflow:hidden;background:#243545;justify-content:flex-start;gap:0}
+#mu-bar i{height:100%;background:var(--tone)}
+#mu-visual .mu-stomach{--tone:#ffd18e}
+#mu-visual .mu-intestine{--tone:#95c9ff}
+#mu-visual .mu-absorbed{--tone:#68dfcc}
+#mu-visual .mu-amounts>div{color:#b3c7d7;font-size:12px}
+#mu-visual .mu-amounts b{color:var(--tone);font-size:14px;white-space:nowrap}
+
+#tg-shell #mu-shell{--fit:#65ead5;display:flex;flex-direction:column;gap:11px;min-width:0}
+#mu-shell :is(.mu-head,.mu-selections,.mu-row,.mu-scrub),#mu-shell #mu-local{
+ display:flex;align-items:center;justify-content:space-between;gap:6px 9px;min-width:0;flex-wrap:wrap;
+}
+#mu-shell .mu-head h3{font-size:19px;color:#eff7fc;font-weight:640;letter-spacing:-.028em;line-height:1.3;margin:0}
+#mu-shell .mu-head>span{font-size:11px;color:#ffd594;border:1px solid #765b36;padding:3px 8px;background:#30291f;border-radius:7px}
+#tg-shell #mu-shell select{
+ appearance:auto;min-width:120px;flex:1;font-size:13px;text-align:left;padding:6px 9px;background:#13283a;color:#eff8ff;
+}
+#mu-dose{font-size:12px;color:#bfd3e5;white-space:nowrap}
+#mu-shell :is(.mu-entry,.mu-card,#mu-test){
+ padding:11px 13px 10px;border:1px solid var(--line);border-radius:13px;background:#0c1b2a;
+}
+#mu-shell .mu-row{font-size:13px}
+#tg-shell #mu-shell .tg-tabs button{font-size:12px;padding:4px 9px;min-height:28px}
+#tg-shell #mu-shell .tg-tabs button[aria-pressed=true]{background:#163d42;color:#a8fff2;border-color:#2d5f5f}
+#mu-fields{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;align-items:end;gap:8px;
+ margin:8px 0;font-size:11.5px;color:#aec5d8;
+}
+#mu-fields>span{margin-bottom:9px}
+#mu-fields label{display:flex;flex-direction:column;gap:3px}
+#tg-shell #mu-fields input{
+ width:100%;min-height:36px;padding:6px 9px;border-radius:7px;border:1px solid #51687d;
+ background:#081421;color:#ffda9e;font-size:16px;font-weight:640;appearance:textfield;
+}
+#mu-fields input::-webkit-inner-spin-button,#mu-fields input::-webkit-outer-spin-button{appearance:none;margin:0}
+#tg-shell #mu-fields input:read-only{border-color:#344759;background:#142639}
+#mu-fields .mu-unused{opacity:.6}
+#mu-shell #mu-local{justify-content:flex-end;font-size:12px;color:#b9cfe3;margin-bottom:8px}
+#mu-local span{margin-right:auto}
+#mu-shell .mu-clock{font-size:12px;color:#c1d2df}
+#mu-shell p{margin:6px 0 0;line-height:1.52;word-break:keep-all;overflow-wrap:anywhere}
+#mu-shell #mu-note{color:#bbcede}
+#mu-shell :is(#mu-error,#mu-message,.mu-caution){color:#fbd39c;font-size:12px;margin:5px 0}
+#mu-shell :is(.mu-entry,.mu-card) label{cursor:pointer}
+#mu-shell .mu-row label{display:flex;align-items:center;gap:5px;font-size:12px;color:#c3d7e7}
+#mu-shell input[type=checkbox]{margin:0;width:14px;height:14px;accent-color:var(--fit)}
+#mu-shell :is(.mu-numbers,#mu-mae){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0 6px}
+#mu-shell :is(.mu-numbers,#mu-mae)>div{display:flex;flex-direction:column;gap:3px}
+#mu-shell .mu-numbers b,#mu-mae b{color:#b6c8d7;font-size:12px;font-weight:570}
+#mu-shell .mu-numbers>div:last-child{align-items:flex-end;justify-content:center}
+#mu-shell .mu-numbers span{color:#a6bdcf;font-size:11px}
+#mu-shell #mu-timecode{color:#eef6ff;font-size:17px;font-weight:650}
+#mu-shell .mu-numbers output{font-size:clamp(21px,2.4vw,29px);font-weight:650;letter-spacing:-.04em;line-height:1.14}
+#mu-shell .mu-numbers>div:first-child>*{color:var(--fit)}
+#mu-shell .mu-numbers>div:nth-child(2)>*{color:#a4c5ea}
+#mu-shell #mu-plot{width:100%;height:clamp(148px,18.8dvh,205px);display:block;overflow:visible;touch-action:pan-y;cursor:crosshair}
+#mu-plot text{fill:#adc4d7;font-size:10.5px;font-weight:470}
+#mu-shell .mu-scrub{flex-wrap:nowrap;font-size:11.5px;white-space:nowrap;color:#a6bbd0;margin-top:3px}
+#tg-shell #mu-play{padding:0;width:30px;height:30px;flex:none;min-height:30px;border-radius:50%;color:var(--fit)}
+#mu-shell .mu-key{margin-top:9px;font-size:12px;color:#fed498}
+#mu-shell .mu-key span::before{content:"";display:inline-block;width:7px;height:7px;background:currentColor;border-radius:100%;margin-right:6px;vertical-align:1px}
+#mu-shell #mu-reveal-label,#mu-shell #mu-reality{color:#e0b6fa}
+#mu-shell #mu-interval{color:#b4e1dc}
+#mu-shell #mu-mae>div{border:1px solid #2a3c4d;padding:8px 9px;border-radius:8px;background:#122334}
+#mu-shell #mu-mae>div[data-selected=true]{border-color:#427972;background:#132e33}
+#mu-mae strong{font-size:19px;line-height:1.1;color:#f0f7ff}
+#mu-shell #mu-verdict{color:#bacddd}
+#mu-shell #mu-agenda{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:7px}
+#tg-shell #mu-agenda button{font-size:11.5px;min-height:30px;padding:5px 9px}
+#tg-shell #mu-agenda button[aria-current=time]{background:#153f40;color:#9eefe3;border-color:#357975}
+#tg-shell #mu-query{padding:7px 9px;background:#091625;border:1px solid #354a60;border-radius:8px;min-height:36px;flex:1;font-size:13px}
+#mu-shell .mu-export a{font-size:12px;color:var(--ice);text-underline-offset:3px}
+#tg-shell #mu-explain summary{width:100%;justify-content:space-between;background:#132637}
+#mu-shell #mu-weights{margin-top:10px}
+@media(max-width:1120px){
+ #tg-shell .mu-level button{font-size:12px;padding-inline:8px}
+ #mu-visual .mu-amounts>div{flex-direction:column;align-items:flex-start;gap:1px}
+ #mu-visual .mu-amounts>div:last-child{align-items:flex-end}
+ #tg-shell .tg-toolbar .tg-tabs button{font-size:11.5px;padding-inline:5px}
+ #tg-shell #tg-back{font-size:11.5px;padding-inline:7px}
+ #tg-shell #mu-shell .tg-tabs button{padding-inline:7px}
+ #tg-shell #mu-shell{gap:9px}
+}
+@media(max-width:860px){
+ #tg-shell .mu-level{margin-top:10px}
+ #mu-scene-time{padding-top:5px;font-size:11px}
+ #mu-stage{height:clamp(275px,min(86vw,40dvh),492px);min-height:0;flex:none}
+ #tg-shell #mu-motion{bottom:5px;left:8px;min-height:31px}
+ #mu-visual .mu-mass{padding-block:9px;margin-top:5px}
+ #tg-shell.mu-on #tg-stage{height:clamp(230px,min(74vw,33dvh),370px)}
+}
+@media(max-width:440px),(min-width:861px) and (max-width:955px){
+ #tg-shell .mu-pin{left:8px;padding:4px 7px;font-size:11px}
+ #tg-shell .mu-pin.mu-right{right:8px}
+ #tg-shell .mu-pin b{font-size:13px}
+ #tg-shell .tg-toolbar{gap:4px}
+ #tg-shell .tg-toolbar .tg-tabs{gap:1px}
+ #tg-shell .tg-toolbar .tg-tabs button{font-size:11.5px;padding-inline:5px}
+ #tg-shell #tg-back svg{display:none}
+ #tg-shell #tg-back{font-size:11px;padding-inline:6px}
+ #tg-shell #fg-update{font-size:11.5px;padding-inline:7px}
+ #mu-shell .mu-head h3{font-size:17px}
+ #mu-shell :is(.mu-entry,.mu-card,#mu-test){padding:9px}
+ #tg-shell #mu-fields input{padding-inline:6px}
+ #mu-shell .mu-numbers b,#mu-mae b{font-size:11.5px}
+ #mu-shell .mu-numbers span{font-size:10px}
+ #mu-shell #mu-timecode{font-size:15px}
+ #mu-shell #mu-mae>div{padding:7px}
+ #tg-shell #mu-shell .tg-tabs button{padding-inline:6px;font-size:11.5px}
+ #mu-shell #mu-plot{height:150px}
+ #mu-shell .mu-row{gap:5px}
+}
+@media(max-width:375px){
+ #tg-shell .mu-level button,#tg-shell.mu-on .tg-level button{font-size:11px;padding-inline:6px;gap:4px}
+ #tg-shell .mu-level button svg,#tg-shell.mu-on .tg-level small{display:none}
+ #tg-shell .tg-toolbar .tg-tabs button{font-size:11px;padding-inline:4px}
+ #tg-shell .tg-toolbar{row-gap:6px}
+ #mu-visual .mu-mass{font-size:12px}
+ #mu-consumed{font-size:11px}
+ #mu-visual .mu-fine{font-size:11px;gap:6px}
+ #tg-shell #tg-back{padding-inline:4px;font-size:10.5px}
+ #tg-shell .tg-toolbar .tg-tabs button{font-size:10.5px;padding-inline:3px}
+ #mu-shell .mu-row{font-size:12px}
+ #mu-fields{gap:5px}
+ #mu-shell .mu-numbers span{white-space:normal;text-align:right;line-height:1.25}
+ #mu-shell .mu-numbers b,#mu-shell #mu-mae b{font-size:10.5px}
+ #mu-shell #mu-mae>div{padding:6px 4px}
+ #mu-shell #mu-mae strong{font-size:17px}
+ #mu-shell :is(.mu-key,.mu-key label){font-size:11px}
+ #mu-shell .mu-head h3{font-size:15px}
+ #tg-shell #mu-shell .tg-tabs button{padding-inline:5px;font-size:11px}
+ #tg-shell .mu-request button{font-size:11.5px;padding-inline:7px}
+}

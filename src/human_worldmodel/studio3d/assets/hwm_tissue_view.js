@@ -98,16 +98,18 @@
   function markup(t) {
     return `<div id="tg-shell">
      ${S.TissueScene.markup(t)}
+     ${S.MealUpdateBody.markup(t)}
      <div class="tg-board">
        <div class="tg-toolbar">
          ${group('panel', [
            ['run', t('전신 모의', 'Simulation')],
            ['fruit', t('식후 실험', 'Meals')],
+           ['update', t('식후 보정', 'Update')],
            ['compare', t('기기 검증', 'Devices')],
          ])}
          ${btn('back', t('AI 보정', 'AI calibration'), 'back')}
        </div>
-       ${replay(t)}${S.FruitView.markup(t)}${agreement(t)}
+       ${replay(t)}${S.FruitView.markup(t)}${S.MealUpdateView.markup(t)}${agreement(t)}
      </div>
    </div>`;
   }

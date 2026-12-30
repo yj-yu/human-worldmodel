@@ -2,11 +2,13 @@
 
 import json
 import shutil
+import subprocess
 
 import pytest
 
 np = pytest.importorskip("numpy")
 
+from tools.evidence import meal_sensor_assets as assets
 from tools.evidence import meal_sensor_fit as development
 from tools.evidence import meal_sensor_model as m
 from tools.evidence import meal_sensor_score as score
@@ -260,3 +262,73 @@ def test_two_external_groups_keep_the_frozen_model_and_negative_results(
     monkeypatch.setattr(m, "FIT", path)
     with pytest.raises(ValueError, match="original Bath"):
         transfer.run(tmp_path / "unused", tmp_path / "missing")
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="Needs Node for readout parity")
+def test_browser_and_frozen_learner_agree_for_every_issue_and_reference():
+    assert assets.render() == assets.DEST.read_text(encoding="utf-8")
+    probe = subprocess.run(
+        ["node", m.ROOT / "tests/world_meal_update.cjs"],
+        text=True,
+        check=True,
+        timeout=60,
+        capture_output=True,
+    )
+    data = json.loads(probe.stdout)
+    assert data["fit"] == transfer.SHA
+    fit = transfer.frozen()
+    curves = dict(zip(m.source.FOODS, m.bath(), strict=True))
+    assert len(data["checks"]) == len(curves) * 4 * 3 * 3
+    batch = data["checks"]
+    early = np.array([e for _, e, _, _ in batch])
+    body = np.stack([curves[key] for key, _, _, _ in batch])
+    predictions, bands = m.apply(fit, early, body)
+    for i, (_, values, n, out) in enumerate(batch):
+        k = out["policy"]
+        assert out["time"] == list(m.CLOCK[2:]) and out["cutoff"] == n * 15
+        if out["method"] == "decay" and n == 1:
+            ref = body[i, 2:] + (values[0] - body[i, 0]) * np.exp(
+                (15 - np.asarray(m.CLOCK[2:])) / 45
+            )
+        else:
+            ref = predictions[k][i]
+        np.testing.assert_allclose(out["center"], ref, rtol=0, atol=2e-8)
+        if k in bands:
+            expected = bands[k][i]
+            np.testing.assert_allclose(out["low"], ref - expected, rtol=0, atol=2e-8)
+            np.testing.assert_allclose(out["high"], ref + expected, rtol=0, atol=2e-8)
+        else:
+            assert out["low"] is out["high"] is None
+
+
+def test_study_is_derived_from_verified_summaries_in_both_languages():
+    from tools.evidence import meal_sensor_paper as paper
+
+    doc = paper.render()
+    assert doc == paper.PAGE.read_text(encoding="utf-8")
+    assert "<script" not in doc and "default-src 'none'" in doc
+    assert doc.count("<figure") == 6 and doc.count("<table>") == 5
+    for key in ["ko", "en", "average", "hour", "later"]:
+        assert f'id="{key}"' in doc and f'for="{key}"' in doc
+    for token in [
+        m.PLAN,
+        transfer.LOCK,
+        "10.17632/3m82byt9s3.1",
+        "10.13026/aw6y-fc44",
+        "10.1371/journal.pbio.2005143.s015",
+        "ODC Attribution 1.0",
+        "41.2%",
+        "70.5%",
+        "−1.65",
+        "+3.64",
+        "기본 설정은 감쇠 보정",
+        "Decay remains the default.",
+        "../?lang=auto#world/calibration/meals/update",
+    ]:
+        assert token in doc
+    assert (
+        paper.PAGE.with_name("index.html")
+        .read_text(encoding="utf-8")
+        .count('href="meal-update.html"')
+        == 1
+    )

@@ -266,7 +266,8 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "brain.html", reports / "motor.html", reports / "sequence.html",
         reports / "expiration.html", reports / "beat.html", reports / "collection.html",
         reports / "origins.html", reports / "residence.html", reports / "visits.html",
-        reports / "calibration.html", reports / "sensor-gap.html", reports / "fruit.html", reports / "index.html",
+        reports / "calibration.html", reports / "sensor-gap.html", reports / "fruit.html",
+        reports / "meal-update.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -25723,6 +25724,145 @@ def test_meal_challenges_keep_experimental_predictions_separate_from_the_body(st
     page.wait_for_selector("#fg-meals")
     assert page.input_value("#fg-meals") == "WHOLE"
     assert page.get_attribute("[data-fg-channel=sensor]", "aria-pressed") == "true"
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#tg-shell", state="detached")
+    assert page.inner_text("#w-events") == before
+
+
+def test_postmeal_observations_update_only_the_sensor_and_follow_the_selected_clock(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.set()
+    page.goto(base + "#world/calibration/meals/update", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden", timeout=90000)
+    page.wait_for_selector("#mu-mesh[data-layer=state] canvas:visible", timeout=60000)
+    page.wait_for_selector("#mu-plot path", state="attached")
+    page.context.set_offline(True)
+    before = page.inner_text("#w-events")
+
+    def tap(key, value):
+        page.locator(f'[data-mu-{key}="{value}"]').click()
+
+    def download(key):
+        with page.expect_download() as result:
+            page.click("#mu-" + key)
+        return result.value.path().read_text()
+
+    def rows():
+        return list(csv.DictReader(download("csv").splitlines()))
+
+    def seek(t):
+        page.locator("#mu-fine").evaluate(
+            "(el,t) => {el.value=t; el.dispatchEvent(new Event('input',{bubbles:true}))}", t
+        )
+        assert int(page.input_value("#mu-time")) == t
+
+    def fits():
+        assert page.locator("#w-dialog .w-dialog-body").evaluate("e => e.scrollWidth <= e.clientWidth + 1")
+
+    def body():
+        return [page.inner_text("#mu-" + k) for k in ("stomach", "intestine", "absorbed", "ideal")]
+
+    fits()
+    assert not page.locator('#tg-shell svg [d="undefined"]').count()
+    assert page.is_visible('#mu-shell a[href="./research/meal-update.html"]')
+    assert page.input_value("#mu-menu") == "PRODUCT"
+    assert page.inner_text("#mu-estimate") == "+21.6"
+    assert "18.98" in page.inner_text("#mu-mae")
+    assert not page.is_visible("#mu-reality")
+    panel = body()
+    tap("layer", "digest")
+    page.wait_for_selector("#mu-mesh[data-layer=digest]")
+    tap("method", "residual")
+    page.check("#mu-band")
+    assert "89.4%" in page.inner_text("#mu-interval")
+    page.check("#mu-reveal")
+    assert page.is_visible("#mu-reality")
+    assert body() == panel
+    tap("site", "duke")
+    seek(120)
+    assert "41.2%" in page.inner_text("#mu-interval")
+    assert "25.80" in page.inner_text("#mu-mae")
+    seek(14)
+    assert page.input_value("#mu-input1") == ""
+    assert rows()[0]["model"] == "residual_prior"
+    seek(15)
+    assert page.input_value("#mu-input2") == ""
+    assert rows()[0]["model"] == "residual_first"
+    seek(60)
+    tap("source", "local")
+    assert not page.is_visible("#mu-reveal-label")
+    assert page.is_disabled("#mu-csv")
+    for i, v in enumerate(("99.5", "119.5", "1600")):
+        page.fill(f"#mu-input{i}", v)
+    page.click("#mu-apply")
+    assert page.is_visible("#mu-error")
+    assert page.is_disabled("#mu-csv")
+    page.fill("#mu-input2", "109.5")
+    page.click("#mu-apply")
+    report = rows()
+    assert len(report) == 6 and report[0]["model"] == "residual_both"
+    assert report[-1]["target_min"] == "120" and report[-1]["lead_min"] == "90"
+    assert all("99.5" not in s for row in report for s in row.values())
+    assert body() == panel
+    page.fill("#mu-input2", "145")
+    assert page.is_disabled("#mu-csv")
+    assert page.inner_text("#mu-estimate") == "—" and not page.locator("#mu-plot path").count()
+    page.click("#mu-apply")
+    assert rows() != report and body() == panel
+    tap("cut", 15)
+    assert page.input_value("#mu-input2") == ""
+    assert rows()[0]["model"] == "residual_first"
+    tap("cut", 30)
+    assert page.is_disabled("#mu-csv")
+    page.click("#mu-clear")
+    assert all(not page.input_value(f"#mu-input{i}") for i in range(3))
+    tap("source", "sim")
+    page.fill("#mu-query", "초코파이 한 상자 먹고 30분 뒤 20분 걷기")
+    page.press("#mu-query", "Enter")
+    assert not page.is_visible("#mu-message")
+    assert "300 g" in page.inner_text("#mu-dose")
+    page.locator('#mu-agenda button[data-from="50"]').click()
+    assert page.input_value("#mu-time") == "50"
+    page.wait_for_selector('#mu-mesh[data-minute="50"][data-activity=walking]')
+    page.click("#mu-motion")
+    page.wait_for_function("Number(document.getElementById('mu-mesh').dataset.phase) > 0")
+    page.click("#mu-motion")
+    assert page.input_value("#mu-time") == "50"
+    seek(60)
+    panel = body()
+    page.click("#mu-micro")
+    page.click("[data-tg-mode=capillary]")
+    page.wait_for_selector("#tg-mesh[data-mode=capillary] canvas:visible")
+    assert not page.is_visible("#mu-mesh")
+    page.click("#mu-whole")
+    assert body() == panel
+    page.set_viewport_size({"width": 320, "height": 675})
+    fits()
+    page.click("#mu-explain summary")
+    weights = json.loads(download("weights"))
+    assert set(weights["weights"]) == {"signals", "residual"}
+    assert "sites" not in weights
+    tap("source", "local")
+    page.fill("#mu-input0", "113.25")
+    page.click("[data-tg-panel=fruit]")
+    assert not page.input_value("#mu-input0") and not page.input_value("#mu-query")
+    page.click("[data-fg-section=meals]")
+    page.select_option("#fg-meals", "SLOW")
+    page.click("#fg-update")
+    assert page.input_value("#mu-menu") == "SLOW"
+    assert page.get_attribute("[data-mu-source=sim]", "aria-pressed") == "true"
+    fits()
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#tg-shell", state="detached")
+    assert page.inner_text("#w-events") == before
+    page.set_viewport_size({"width": 1366, "height": 768})
+    if not page.is_visible("#w-prompt"):
+        page.locator('[data-w="tab-entry"]:visible').first.click()
+    page.fill("#w-prompt", "식후 보정 느린 스무디")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#mu-menu")
+    assert page.input_value("#mu-menu") == "SLOW"
     page.keyboard.press("Escape")
     page.wait_for_selector("#tg-shell", state="detached")
     assert page.inner_text("#w-events") == before

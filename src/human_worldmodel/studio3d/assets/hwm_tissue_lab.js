@@ -39,7 +39,8 @@
       site = args.external ? 'bath' : 'transfer',
       active = 'run',
       near = false;
-    let mealStudy = null;
+    let mealStudy = null,
+      updates = null;
     let run = args.observation?.run ?? original,
       at = args.observation?.minute ?? st.minute;
     let path = null,
@@ -273,7 +274,7 @@
       q('interpret').textContent =
         note + t(' 표본별 결과와 개인별 변화는 다를 수 있습니다.', ' Individual outcomes can differ.');
     }
-    function panel(key) {
+    function panel(key, parameters) {
       active = key;
       select('panel', active);
       q('run').hidden = active !== 'run';
@@ -294,8 +295,14 @@
           panel('run');
           root.querySelector('.tg-toolbar').scrollIntoView({ block: 'nearest' });
         };
-        mealStudy = S.FruitLab.create(root, t, scene, args, use, save, csv);
+        mealStudy = S.FruitLab.create(root, t, scene, args, use, save, csv, (recipe) => {
+          panel('update', recipe);
+          root.querySelector('.tg-toolbar').scrollIntoView({ block: 'nearest' });
+        });
       }
+      if (active === 'update' && !updates)
+        updates = S.MealUpdateLab.create(root, l, { ...args, original }, scene, save, csv);
+      updates?.activate(active === 'update', parameters);
       mealStudy?.activate(active === 'fruit');
       if (active === 'compare') {
         scene.update(T.sample(path, at));
@@ -371,7 +378,8 @@
       q('query').value = args.text;
       apply();
     }
-    if (args.agreement) panel('compare');
+    if (args.mealUpdate) panel('update');
+    else if (args.agreement) panel('compare');
     else if (args.foodStudy) panel('fruit');
     return {
       dispose() {
@@ -380,6 +388,7 @@
         controller.abort();
         cancelAnimationFrame(frame);
         mealStudy?.dispose();
+        updates?.dispose();
         scene.dispose();
         plot.dispose();
         root.replaceChildren();

@@ -545,7 +545,7 @@
         pane.scrollTop = next ? 0 : scroll;
         q('tissue').focus({ preventScroll: true });
       }
-      tissue = S.TissueLab.create(shell, st, { ...options, observation, hasFile: uploaded() }, save, leave);
+      tissue = S.TissueLab.create(shell, st, { ...options, observation, hasFile: uploaded(), software }, save, leave);
       pane.scrollTop = 0;
     }
     click('tissue', () => openTissue());

@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>식후 30분과 두 시간 뒤의 혈당 · Early CGM updates · Human Worldmodel</title>
+<style>:root{color:#17363d;background:#f7f7f2;font:17px/1.6 Arial,"Noto Sans CJK KR",sans-serif;--teal:#00655a;--orange:#a43d15;--line:#c9d6d1;--dim:#455e62}
+*{box-sizing:border-box}
+body{max-width:1296px;padding:0 clamp(16px,4vw,60px) 54px;margin:auto;overflow-wrap:anywhere;word-break:keep-all}
+a{color:var(--teal);text-underline-offset:4px}
+nav,.picker,footer,.legend,.links{display:flex;gap:8px;align-items:center}
+nav{height:76px;font-size:.87rem;border-bottom:2px solid var(--teal)}
+nav a{margin-right:auto;text-decoration:none;font-weight:bold}
+input{position:absolute;width:1px;height:1px;clip-path:inset(50%);margin:0}
+label{font-size:.87rem;border-radius:5px;padding:7px 14px;font-weight:bold;color:var(--teal);cursor:pointer}
+label:hover{background:#dfebe6}
+#ko:checked~nav [for=ko],#en:checked~nav [for=en],#h30:checked~.picker [for=h30],#h60:checked~.picker [for=h60],#h120:checked~.picker [for=h120]{color:white;background:var(--teal)}
+#ko:checked~main [lang=en],#en:checked~main [lang=ko],#ko:checked~footer [lang=en],#en:checked~footer [lang=ko],.result{display:none}
+#h30:checked~.t30,#h60:checked~.t60,#h120:checked~.t120{display:block}
+#ko:focus-visible~nav [for=ko],#en:focus-visible~nav [for=en],#h30:focus-visible~.picker [for=h30],#h60:focus-visible~.picker [for=h60],#h120:focus-visible~.picker [for=h120],a:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
+header{padding:44px 0 25px;max-width:980px}
+.kicker,.tag{font-size:.77rem;letter-spacing:.07em;font-weight:bold;color:var(--teal)}
+h1,h2,figcaption{letter-spacing:-.03em;line-height:1.26;text-wrap:balance}
+h1{font-size:clamp(2rem,4.3vw,3.35rem);margin:.36em 0}
+h1 [lang=en],h2 [lang=en]{font-family:Georgia,serif;font-weight:normal}
+h2{margin:1.55em 0 .5em;font-size:clamp(1.36rem,2.7vw,1.95rem)}
+p{margin:.6em 0}
+header p{font-size:1.14rem;max-width:870px}
+.note,.guide,.secondary,small,footer,.legend,.checks b{font-size:.87rem;color:var(--dim)}
+.note{margin-top:1.1em}
+.links{margin-top:22px;gap:12px 26px;flex-wrap:wrap}
+.links a:first-child{padding:11px 20px;border-radius:5px;background:var(--teal);color:white;text-decoration:none;font-weight:bold}
+.picker{gap:4px;border-top:1px solid var(--line);padding:19px 0 10px;flex-wrap:wrap}
+.picker>b{margin-right:10px}
+.result{font-variant-numeric:tabular-nums}
+.forests,.tables,.text{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:14px 0}
+figure,table{border-top:3px solid var(--teal);background:white;margin:0}
+figure{padding:22px 24px;--first:94px;--last:155px}
+figcaption{font-size:1.26rem;font-weight:700}
+.tag{vertical-align:middle;margin-right:14px}
+.secondary{margin:.35em 0 1em}
+.estimate{display:grid;grid-template-columns:var(--first) 1fr var(--last);align-items:center;border-top:1px solid #e2e9e5;font-size:.95rem}
+.estimate b,small{display:block;line-height:1.45}
+small{font-size:.74rem}
+.gain,.legend b{--tone:var(--teal)}
+.loss,.legend strong{--tone:var(--orange)}
+.plot{position:relative;height:65px;background:linear-gradient(to right,transparent calc(50% - .6px),#789090 calc(50% - .6px),#789090 calc(50% + .6px),transparent calc(50% + .6px))}
+.plot i,.plot b{display:block;position:absolute;top:50%;color:var(--tone);transform:translateY(-50%)}
+.plot i{height:11px;border-left:2px solid;border-right:2px solid;background:linear-gradient(currentColor,currentColor) no-repeat center/100% 2px}
+.plot b{margin-left:-5px;width:10px;height:10px;background:currentColor;border-radius:50%}
+.axis{display:flex;justify-content:space-between;margin:0 var(--last) 0 var(--first);font-size:.72rem;color:var(--dim);border-top:1px solid var(--line)}
+.axis span:nth-child(2){position:absolute;left:50%;transform:translateX(-50%)}
+.axis{position:relative}
+.value{text-align:right;white-space:nowrap}
+.value b,.legend strong,.legend b{color:var(--tone)}
+.legend{justify-content:center;text-align:center;gap:24px;font-size:.82rem}
+.legend b,.legend strong{white-space:nowrap}
+.tables{grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 26px}
+table{font-size:.84rem;border-collapse:collapse;line-height:1.32;width:100%}
+caption{text-align:left;font-weight:bold;font-size:1rem;margin-bottom:.55rem}
+caption small{display:inline;margin-left:6px;font-weight:normal}
+th,td{text-align:right;padding:10px 7px;border-bottom:1px solid #dee6e1;white-space:nowrap}
+th:first-child{text-align:left;white-space:normal}
+thead th{color:var(--teal)}
+th small{font-size:.69rem;font-weight:normal}
+tbody tr:nth-child(even){background:#e8f1eb}
+summary{color:var(--teal);cursor:pointer;font-weight:bold;padding:.85em 0}
+details{border-top:1px solid var(--line)}
+.checks b{display:block;margin-bottom:6px}
+.text{gap:10px 36px}
+.text h3{margin:12px 0 .5em}
+.text p{font-size:.96rem}
+article{margin-top:3em;border-top:2px solid var(--teal)}
+.refs{font-size:.83em;color:var(--dim)}
+.refs li{margin:.5em 0}
+footer{justify-content:space-between;border-top:1px solid var(--line);padding-top:18px;flex-wrap:wrap;margin-top:2.5em}
+@media(max-width:1180px){
+ .tables{gap:10px}
+ table{font-size:.79rem}
+ th,td{padding:10px 4px}
+ figure{padding:18px;--first:80px;--last:146px}
+}
+@media(max-width:1030px){
+ body{max-width:800px}
+ .forests,.tables,.text{grid-template-columns:1fr}
+ .tables{gap:26px}
+ table{font-size:.94rem}
+ th,td{padding:10px}
+ .text{gap:0}
+}
+@media(max-width:620px){
+ :root{font-size:16px}
+ nav{height:64px;gap:4px}
+ label{padding:8px 10px}
+ header{padding:28px 0 16px}
+ header p{font-size:1.04rem}
+ .links{font-size:.92rem}
+ .picker{font-size:.88rem}
+ .picker>b{display:block;width:100%}
+ .legend{display:grid;grid-template-columns:1fr 1fr;gap:6px;justify-items:start}
+ .legend strong{grid-column:2;grid-row:1;justify-self:end}
+ .legend>span{grid-column:1/-1;text-align:left}
+ figure{padding:16px 14px;--first:0;--last:0}
+ .estimate{grid-template-columns:1fr auto;padding-top:12px}
+ .site small{display:inline;margin-left:6px}
+ .site b{display:inline}
+ .value small{font-size:.71rem}
+ .plot{grid-column:1/-1;grid-row:2;height:34px}
+ table{font-size:clamp(12px,3.45vw,15px)}
+ th,td{padding:9px 3px}
+}
+@media(max-width:370px){
+ body{padding:0 12px 30px}
+ nav{font-size:.82rem}
+ nav label{font-size:.8rem;padding:7px}
+ .site small{display:block;margin-left:0}
+ .estimate{font-size:.9rem}
+ th,td{padding:8px 2px}
+ th small{font-size:10px}
+}
+@page{size:A4;margin:14mm}
+@media print{
+ :root{font-size:10pt;line-height:1.38;background:white}
+ body{padding:0;max-width:none}
+ nav,input,.picker,.links,details,footer{display:none}
+ header{padding:0 0 10px}
+ h1{font-size:24pt}
+ h2{font-size:17pt}
+ figure{padding:10px;--first:56px;--last:106px}
+ .forests,.text{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .legend{display:flex;gap:10px}
+ .estimate{grid-template-columns:var(--first) 1fr var(--last);font-size:9pt;padding:0}
+ .plot{grid-area:auto;height:43px;background:none}
+ .plot i{background:none}
+ .plot i:after{content:"";display:block;border-top:1px solid;position:relative;top:5px}
+ .plot b{border:4px solid}
+ .plot:before{content:"";position:absolute;left:50%;border-left:1px solid #789090;height:100%}
+ small,.value small,th small{font-size:7pt}
+ .tables{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ caption{font-size:9pt}
+ table{font-size:7.7pt}
+ th,td{padding:6px 2px}
+ article{break-before:page;margin-top:0}
+ .text p{font-size:10.2pt}
+ a{color:inherit}
+}
+
+main{font-variant-numeric:tabular-nums}
+header{max-width:1120px}
+header p,.note{max-width:970px}
+.picker label{display:inline-block}
+#average:checked~.picker [for=average],#hour:checked~.picker [for=hour],#later:checked~.picker [for=later]{background:var(--teal);color:white}
+#average:focus-visible~.picker [for=average],#hour:focus-visible~.picker [for=hour],#later:focus-visible~.picker [for=later]{outline:3px solid var(--orange);outline-offset:3px}
+.panel{display:none}
+#average:checked~.average,#hour:checked~.hour,#later:checked~.later{display:block}
+.panel h2{margin-top:1em}
+.panel .guide{margin-top:0}
+h1{font-size:clamp(2rem,4.2vw,3.2rem)}
+figcaption{font-size:1.16rem}
+figure{--first:92px;--last:148px}
+figure .site{padding:5px 0}
+.panel .legend{margin:12px 0}
+.spread .plot{background:linear-gradient(to right,#f4f6ef 0 90%,#ecf3ee 90% 100%);height:32px;margin:17px 0;position:relative}
+.spread .plot:before{content:"";position:absolute;left:90%;border-left:2px dashed var(--teal);height:100%;z-index:1}
+.spread .plot i{border:0;height:15px;background:var(--tone)}
+.spread .axis span:nth-child(2){left:90%;white-space:nowrap}
+.print-times{display:none}
+.spread .axis span:last-child{margin-left:auto}
+.spread .axis{min-height:1.45em}
+.spread .value{font-size:.96rem}
+.spread .value b{font-size:1.1rem}
+table{font-size:.94rem}
+th,td{padding:10px 15px}
+th[scope=row]{font-weight:580}
+td.fit{color:var(--teal);font-weight:bold}
+.take{display:flex;align-items:flex-start;gap:10px;background:#e4ede7;border-left:4px solid var(--teal);padding:12px 16px;margin-top:20px}
+.take p{margin:0}
+article h2{margin:.82em 0 .5em}
+article .refs{padding-left:1.25em}
+article .text{margin:8px 0 20px}
+article section{min-width:0}
+article .headline{font-size:1.1em;color:var(--teal);font-weight:bold}
+@media(max-width:1180px){
+ figure{--first:80px;--last:130px}
+ .estimate{font-size:.9rem}
+ .value small{font-size:.7rem}
+ th,td{padding:9px 12px}
+}
+@media(max-width:620px){
+ .picker label{padding:7px 8px}
+ .picker{gap:3px}
+ figure{--first:0;--last:0}
+ figure .site{padding:0}
+ .spread .plot{height:23px;margin:7px 0}
+ .estimate{align-items:center}
+ table{font-size:clamp(.69rem,3vw,.92rem)}
+ th,td{padding:8px 3px}
+ thead th{white-space:normal;overflow-wrap:normal}
+ .take{padding:11px}
+}
+@media(max-width:360px){
+ .picker label{font-size:.78rem;padding:6px}
+ table{font-size:10.5px}
+ th,td{padding:7px 2px}
+}
+@media print{
+ .hour,.later{display:none!important}
+ .average{display:block!important}
+ .average::before{content:"60 + 120 min · MAE";font-size:9pt;font-weight:bold;color:var(--teal)}
+ h1{font-size:24pt}
+ h2{font-size:15pt}
+ header p{font-size:11pt}
+ .panel .legend{margin:7px auto}
+ figcaption{font-size:11pt}
+ figure{--first:52px;--last:90px}
+ .estimate{font-size:8.8pt}
+ .value small{font-size:7pt}
+ .plot{height:46px}
+ .spread .plot{height:22px;margin:12px 0}
+ .spread .plot i:after{border-top:6px solid var(--tone);top:4px}
+ .spread .plot:before{left:90%;border-color:var(--teal)}
+ table{font-size:9.5pt}
+ th,td{padding:6px}
+ .text p{font-size:10pt}
+ article .text{gap:16px;margin:4px 0}
+ .take{margin:14px 0;padding:9px}
+ .print-times{display:block}
+ .print-times h2{margin:12px 0 4px;font-size:13pt}
+ .print-times table{font-size:9pt}
+ .print-times td,.print-times th{padding:5px}
+ .note,.guide,.secondary{font-size:9pt}
+ .refs{font-size:9pt}
+ a{color:var(--teal)}
+}
+</style>
+</head>
+<body>
+<input type="radio" id="ko" name="language" checked>
+<input type="radio" id="en" name="language">
+<nav><a href="./index.html">← HWM Research</a><label for="ko">한국어</label><label for="en" lang="en">English</label></nav>
+<main>
+<header>
+<div class="kicker">52 &nbsp; / &nbsp; <span lang="ko">연구 초안 · 세 연구의 식사 375회</span><span lang="en">RESEARCH DRAFT · 375 MEALS IN THREE STUDIES</span></div>
+<h1><span lang="ko">식후 30분을 보면 두 시간 뒤 혈당을 더 잘 예측할까?</span><span lang="en">Can the first half hour predict a two-hour glucose response?</span></h1>
+<p><span lang="ko">15분과 30분의 센서값을 이용해 식후 60분과 120분의 변화를 예측했습니다. 영국 바스에서 학습한 모형은 바스에서 감쇠 보정보다 오차가 작았습니다. 미국의 두 집단에서는 평균 오차가 더 컸습니다.</span><span lang="en">We used sensor readings at 15 and 30 minutes to forecast changes at 60 and 120 minutes after a meal. A model fitted in Bath beat a simple decay rule in internal testing. Its average error was higher in both US cohorts.</span></p>
+<div class="note"><span lang="ko">공개 기록의 후향 분석입니다. 연속혈당계의 변화를 평가했습니다. 개인의 혈당 진단이나 투약, 식단 결정에 쓸 수 없습니다.</span><span lang="en">Retrospective analysis of public CGM records. These estimates cannot guide diagnosis, dosing or dietary decisions.</span></div>
+<div class="links"><a href="../?lang=auto#world/calibration/meals/update"><span lang="ko">3D에서 관측 시점 바꾸기</span><span lang="en">Change the cutoff in 3D</span> ↗</a><a href="./fruit.html"><span lang="ko">식사 조건 비교</span><span lang="en">Meal comparisons</span> →</a></div>
+</header>
+<input id="average" type="radio" name="time" checked><input id="hour" type="radio" name="time" ><input id="later" type="radio" name="time" >
+<div class="picker"><b><span lang="ko">식후 언제의 예측인가요?</span><span lang="en">Time after meal onset</span></b><label for="average"><span lang="ko">두 시점 평균</span><span lang="en">Average</span></label><label for="hour"><span lang="ko">60분</span><span lang="en">60 min</span></label><label for="later"><span lang="ko">120분</span><span lang="en">120 min</span></label></div>
+<section class="panel average">
+<div class="forests">
+<figure>
+<figcaption><span class="tag">01</span><span lang="ko">학습으로 오차가 줄었나?</span><span lang="en">Did the fit reduce error?</span></figcaption>
+<p class="secondary"><span lang="ko">전신 + 학습에서 감쇠 보정의 오차를 뺀 값과 95% 신뢰구간입니다.</span><span lang="en">Mean error difference and 95% interval, body + fit minus decay.</span></p>
+
+<div class="estimate gain"><div class="site"><b><span lang="ko">바스</span><span lang="en">Bath</span></b><small><span lang="ko">15명 · 105끼</span><span lang="en">15 · 105 meals</span></small></div>
+<div class="plot" aria-hidden="true"><i style="left:14.0151%;width:22.8190%"></i><b style="left:24.6901%"></b></div>
+<div class="value"><b>−6.58</b><small>[−9.36, −3.42]</small></div></div>
+<div class="estimate loss"><div class="site"><b><span lang="ko">스탠퍼드</span><span lang="en">Stanford</span></b><small><span lang="ko">29명 · 120끼</span><span lang="en">29 · 120 meals</span></small></div>
+<div class="plot" aria-hidden="true"><i style="left:43.6535%;width:20.3423%"></i><b style="left:53.1642%"></b></div>
+<div class="value"><b>+0.82</b><small>[−1.65, +3.64]</small></div></div>
+<div class="estimate loss"><div class="site"><b><span lang="ko">듀크</span><span lang="en">Duke</span></b><small><span lang="ko">14명 · 150끼</span><span lang="en">14 · 150 meals</span></small></div>
+<div class="plot" aria-hidden="true"><i style="left:60.9635%;width:11.3478%"></i><b style="left:66.4361%"></b></div>
+<div class="value"><b>+4.27</b><small>[+2.85, +5.80]</small></div></div>
+<div class="axis"><span>−13</span><span>0</span><span>+13</span></div>
+<div class="legend"><b>← <span lang="ko">학습 우세</span><span lang="en">Fit better</span></b><strong><span lang="ko">감쇠 우세</span><span lang="en">Decay better</span> →</strong></div>
+</figure>
+<figure class="spread">
+<figcaption><span class="tag">02</span><span lang="ko">90% 구간에 얼마나 들어왔나?</span><span lang="en">Did the 90% band cover 90%?</span></figcaption>
+<p class="secondary"><span lang="ko">전신 + 학습의 예측 구간에 실제 센서값의 변화가 들어온 비율입니다.</span><span lang="en">Share of measured changes inside the body + fit prediction band.</span></p>
+
+<div class="estimate gain"><div class="site"><b><span lang="ko">바스</span><span lang="en">Bath</span></b><small><span lang="ko">15명 · 105끼</span><span lang="en">15 · 105 meals</span></small></div>
+<div class="plot" aria-hidden="true"><i style="left:0;width:90.4762%"></i></div>
+<div class="value"><b>90.5%</b><small><span lang="ko">평균 폭</span><span lang="en">Mean width</span> 69.9</small></div></div>
+<div class="estimate loss"><div class="site"><b><span lang="ko">스탠퍼드</span><span lang="en">Stanford</span></b><small><span lang="ko">29명 · 120끼</span><span lang="en">29 · 120 meals</span></small></div>
+<div class="plot" aria-hidden="true"><i style="left:0;width:79.9138%"></i></div>
+<div class="value"><b>79.9%</b><small><span lang="ko">평균 폭</span><span lang="en">Mean width</span> 70.4</small></div></div>
+<div class="estimate loss"><div class="site"><b><span lang="ko">듀크</span><span lang="en">Duke</span></b><small><span lang="ko">14명 · 150끼</span><span lang="en">14 · 150 meals</span></small></div>
+<div class="plot" aria-hidden="true"><i style="left:0;width:64.6955%"></i></div>
+<div class="value"><b>64.7%</b><small><span lang="ko">평균 폭</span><span lang="en">Mean width</span> 70.4</small></div></div>
+<div class="axis"><span>0%</span><span>90%</span><span></span></div>
+<div class="legend"><b><span lang="ko">점선은 목표 비율 90%</span><span lang="en">Dashed line at the 90% target</span></b></div>
+</figure>
+</div>
+<h2><span lang="ko">첫 30분을 반영한 뒤의 평균 절대오차</span><span lang="en">Mean absolute error after the first 30 minutes</span></h2>
+<p class="guide"><span lang="ko">단위는 mg/dL이며 낮을수록 좋습니다. 관측 전은 전신 + 학습에서 식후 센서값을 하나도 쓰지 않은 결과입니다.</span><span lang="en">Lower is better. All errors and widths are in mg/dL. Prior is the same body-aware model before any post-meal reading.</span></p>
+<table><thead><tr><th scope="col"><span lang="ko">자료</span><span lang="en">Data</span></th><th scope="col"><span lang="ko">감쇠</span><span lang="en">Decay</span></th><th scope="col"><span lang="ko">관측 전</span><span lang="en">Prior</span></th><th scope="col"><span lang="ko">전신 + 학습</span><span lang="en">Body + fit</span></th><th scope="col"><span lang="ko">센서 학습</span><span lang="en">Sensor fit</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">바스</span><span lang="en">Bath</span></th><td>24.01</td><td>17.20</td><td class="fit">17.43</td><td>17.99</td></tr><tr><th scope="row"><span lang="ko">스탠퍼드</span><span lang="en">Stanford</span></th><td>18.98</td><td>20.20</td><td class="fit">19.80</td><td>20.22</td></tr><tr><th scope="row"><span lang="ko">듀크</span><span lang="en">Duke</span></th><td>21.53</td><td>26.15</td><td class="fit">25.80</td><td>27.73</td></tr></tbody></table>
+</section><section class="panel hour">
+<div class="forests">
+<figure>
+<figcaption><span class="tag">01</span><span lang="ko">학습으로 오차가 줄었나?</span><span lang="en">Did the fit reduce error?</span></figcaption>
+<p class="secondary"><span lang="ko">전신 + 학습에서 감쇠 보정의 오차를 뺀 값과 95% 신뢰구간입니다.</span><span lang="en">Mean error difference and 95% interval, body + fit minus decay.</span></p>
+
+<div class="estimate gain"><div class="site"><b><span lang="ko">바스</span><span lang="en">Bath</span></b><small><span lang="ko">15명 · 105끼</span><span lang="en">15 · 105 meals</span></small></div>
+<div class="plot" aria-hidden="true"><i style="left:18.9290%;width:46.5688%"></i><b style="left:40.2878%"></b></div>
+<div class="value"><b>−2.53</b><small>[−8.08, +4.03]</small></div></div>
+<div class="estimate loss"><div class="site"><b><span lang="ko">스탠퍼드</span><span lang="en">Stanford</span></b><small><span lang="ko">29명 · 120끼</span><span lang="en">29 · 120 meals</span></small></div>
+<div class="plot" aria-hidden="true"><i style="left:46.7689%;width:25.0846%"></i><b style="left:58.9279%"></b></div>
+<div class="value"><b>+2.32</b><small>[−0.84, +5.68]</small></div></div>
+<div class="estimate loss"><div class="site"><b><span lang="ko">듀크</span><span lang="en">Duke</span></b><small><span lang="ko">14명 · 150끼</span><span lang="en">14 · 150 meals</span></small></div>
+<div class="plot" aria-hidden="true"><i style="left:58.4517%;width:9.9093%"></i><b style="left:63.2190%"></b></div>
+<div class="value"><b>+3.44</b><small>[+2.20, +4.77]</small></div></div>
+<div class="axis"><span>−13</span><span>0</span><span>+13</span></div>
+<div class="legend"><b>← <span lang="ko">학습 우세</span><span lang="en">Fit better</span></b><strong><span lang="ko">감쇠 우세</span><span lang="en">Decay better</span> →</strong></div>
+</figure>
+<figure class="spread">
+<figcaption><span class="tag">02</span><span lang="ko">90% 구간에 얼마나 들어왔나?</span><span lang="en">Did the 90% band cover 90%?</span></figcaption>
+<p class="secondary"><span lang="ko">전신 + 학습의 예측 구간에 실제 센서값의 변화가 들어온 비율입니다.</span><span lang="en">Share of measured changes inside the body + fit prediction band.</span></p>
+
+<div class="estimate loss"><div class="site"><b><span lang="ko">바스</span><span lang="en">Bath</span></b><small><span lang="ko">15명 · 105끼</span><span lang="en">15 · 105 meals</span></small></div>
+<div class="plot" aria-hidden="true"><i style="left:0;width:88.5714%"></i></div>
+<div class="value"><b>88.6%</b><small><span lang="ko">평균 폭</span><span lang="en">Mean width</span> 102.9</small></div></div>
+<div class="estimate loss"><div class="site"><b><span lang="ko">스탠퍼드</span><span lang="en">Stanford</span></b><small><span lang="ko">29명 · 120끼</span><span lang="en">29 · 120 meals</span></small></div>
+<div class="plot" aria-hidden="true"><i style="left:0;width:89.3678%"></i></div>
+<div class="value"><b>89.4%</b><small><span lang="ko">평균 폭</span><span lang="en">Mean width</span> 103.6</small></div></div>
+<div class="estimate loss"><div class="site"><b><span lang="ko">듀크</span><span lang="en">Duke</span></b><small><span lang="ko">14명 · 150끼</span><span lang="en">14 · 150 meals</span></small></div>
+<div class="plot" aria-hidden="true"><i style="left:0;width:88.1985%"></i></div>
+<div class="value"><b>88.2%</b><small><span lang="ko">평균 폭</span><span lang="en">Mean width</span> 103.6</small></div></div>
+<div class="axis"><span>0%</span><span>90%</span><span></span></div>
+<div class="legend"><b><span lang="ko">점선은 목표 비율 90%</span><span lang="en">Dashed line at the 90% target</span></b></div>
+</figure>
+</div>
+<h2><span lang="ko">첫 30분을 반영한 뒤의 평균 절대오차</span><span lang="en">Mean absolute error after the first 30 minutes</span></h2>
+<p class="guide"><span lang="ko">단위는 mg/dL이며 낮을수록 좋습니다. 관측 전은 전신 + 학습에서 식후 센서값을 하나도 쓰지 않은 결과입니다.</span><span lang="en">Lower is better. All errors and widths are in mg/dL. Prior is the same body-aware model before any post-meal reading.</span></p>
+<table><thead><tr><th scope="col"><span lang="ko">자료</span><span lang="en">Data</span></th><th scope="col"><span lang="ko">감쇠</span><span lang="en">Decay</span></th><th scope="col"><span lang="ko">관측 전</span><span lang="en">Prior</span></th><th scope="col"><span lang="ko">전신 + 학습</span><span lang="en">Body + fit</span></th><th scope="col"><span lang="ko">센서 학습</span><span lang="en">Sensor fit</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">바스</span><span lang="en">Bath</span></th><td>29.08</td><td>26.03</td><td class="fit">26.55</td><td>27.60</td></tr><tr><th scope="row"><span lang="ko">스탠퍼드</span><span lang="en">Stanford</span></th><td>19.94</td><td>21.98</td><td class="fit">22.26</td><td>22.71</td></tr><tr><th scope="row"><span lang="ko">듀크</span><span lang="en">Duke</span></th><td>17.87</td><td>20.89</td><td class="fit">21.31</td><td>23.90</td></tr></tbody></table>
+</section><section class="panel later">
+<div class="forests">
+<figure>
+<figcaption><span class="tag">01</span><span lang="ko">학습으로 오차가 줄었나?</span><span lang="en">Did the fit reduce error?</span></figcaption>
+<p class="secondary"><span lang="ko">전신 + 학습에서 감쇠 보정의 오차를 뺀 값과 95% 신뢰구간입니다.</span><span lang="en">Mean error difference and 95% interval, body + fit minus decay.</span></p>
+
+<div class="estimate gain"><div class="site"><b><span lang="ko">바스</span><span lang="en">Bath</span></b><small><span lang="ko">15명 · 105끼</span><span lang="en">15 · 105 meals</span></small></div>
+<div class="plot" aria-hidden="true"><i style="left:2.2865%;width:14.2062%"></i><b style="left:9.0925%"></b></div>
+<div class="value"><b>−10.64</b><small>[−12.41, −8.71]</small></div></div>
+<div class="estimate gain"><div class="site"><b><span lang="ko">스탠퍼드</span><span lang="en">Stanford</span></b><small><span lang="ko">29명 · 120끼</span><span lang="en">29 · 120 meals</span></small></div>
+<div class="plot" aria-hidden="true"><i style="left:35.1490%;width:24.9783%"></i><b style="left:47.4005%"></b></div>
+<div class="value"><b>−0.68</b><small>[−3.86, +2.63]</small></div></div>
+<div class="estimate loss"><div class="site"><b><span lang="ko">듀크</span><span lang="en">Duke</span></b><small><span lang="ko">14명 · 150끼</span><span lang="en">14 · 150 meals</span></small></div>
+<div class="plot" aria-hidden="true"><i style="left:59.5894%;width:20.8682%"></i><b style="left:69.6532%"></b></div>
+<div class="value"><b>+5.11</b><small>[+2.49, +7.92]</small></div></div>
+<div class="axis"><span>−13</span><span>0</span><span>+13</span></div>
+<div class="legend"><b>← <span lang="ko">학습 우세</span><span lang="en">Fit better</span></b><strong><span lang="ko">감쇠 우세</span><span lang="en">Decay better</span> →</strong></div>
+</figure>
+<figure class="spread">
+<figcaption><span class="tag">02</span><span lang="ko">90% 구간에 얼마나 들어왔나?</span><span lang="en">Did the 90% band cover 90%?</span></figcaption>
+<p class="secondary"><span lang="ko">전신 + 학습의 예측 구간에 실제 센서값의 변화가 들어온 비율입니다.</span><span lang="en">Share of measured changes inside the body + fit prediction band.</span></p>
+
+<div class="estimate gain"><div class="site"><b><span lang="ko">바스</span><span lang="en">Bath</span></b><small><span lang="ko">15명 · 105끼</span><span lang="en">15 · 105 meals</span></small></div>
+<div class="plot" aria-hidden="true"><i style="left:0;width:92.3810%"></i></div>
+<div class="value"><b>92.4%</b><small><span lang="ko">평균 폭</span><span lang="en">Mean width</span> 36.9</small></div></div>
+<div class="estimate loss"><div class="site"><b><span lang="ko">스탠퍼드</span><span lang="en">Stanford</span></b><small><span lang="ko">29명 · 120끼</span><span lang="en">29 · 120 meals</span></small></div>
+<div class="plot" aria-hidden="true"><i style="left:0;width:70.4598%"></i></div>
+<div class="value"><b>70.5%</b><small><span lang="ko">평균 폭</span><span lang="en">Mean width</span> 37.2</small></div></div>
+<div class="estimate loss"><div class="site"><b><span lang="ko">듀크</span><span lang="en">Duke</span></b><small><span lang="ko">14명 · 150끼</span><span lang="en">14 · 150 meals</span></small></div>
+<div class="plot" aria-hidden="true"><i style="left:0;width:41.1925%"></i></div>
+<div class="value"><b>41.2%</b><small><span lang="ko">평균 폭</span><span lang="en">Mean width</span> 37.2</small></div></div>
+<div class="axis"><span>0%</span><span>90%</span><span></span></div>
+<div class="legend"><b><span lang="ko">점선은 목표 비율 90%</span><span lang="en">Dashed line at the 90% target</span></b></div>
+</figure>
+</div>
+<h2><span lang="ko">첫 30분을 반영한 뒤의 평균 절대오차</span><span lang="en">Mean absolute error after the first 30 minutes</span></h2>
+<p class="guide"><span lang="ko">단위는 mg/dL이며 낮을수록 좋습니다. 관측 전은 전신 + 학습에서 식후 센서값을 하나도 쓰지 않은 결과입니다.</span><span lang="en">Lower is better. All errors and widths are in mg/dL. Prior is the same body-aware model before any post-meal reading.</span></p>
+<table><thead><tr><th scope="col"><span lang="ko">자료</span><span lang="en">Data</span></th><th scope="col"><span lang="ko">감쇠</span><span lang="en">Decay</span></th><th scope="col"><span lang="ko">관측 전</span><span lang="en">Prior</span></th><th scope="col"><span lang="ko">전신 + 학습</span><span lang="en">Body + fit</span></th><th scope="col"><span lang="ko">센서 학습</span><span lang="en">Sensor fit</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">바스</span><span lang="en">Bath</span></th><td>18.93</td><td>8.38</td><td class="fit">8.30</td><td>8.38</td></tr><tr><th scope="row"><span lang="ko">스탠퍼드</span><span lang="en">Stanford</span></th><td>18.02</td><td>18.43</td><td class="fit">17.34</td><td>17.73</td></tr><tr><th scope="row"><span lang="ko">듀크</span><span lang="en">Duke</span></th><td>25.18</td><td>31.40</td><td class="fit">30.29</td><td>31.56</td></tr></tbody></table>
+</section>
+<div class="take"><p><span lang="ko">주요 비교인 스탠퍼드의 두 시점 평균에서 학습 모형의 오차가 0.82 mg/dL 더 컸습니다. 95% 신뢰구간은 −1.65에서 +3.64로, 어느 쪽이 더 나은지 확정하기 어렵습니다. 듀크에서는 4.27 mg/dL 더 컸습니다. 기본 설정은 감쇠 보정으로 유지합니다.</span><span lang="en">In the primary Stanford comparison across both times, the fit added 0.82 mg/dL of error. The 95% interval from −1.65 to +3.64 leaves the direction uncertain. In Duke it added 4.27 mg/dL. Decay remains the default.</span></p></div>
+<section class="print-times"><h2><span lang="ko">식후 60분 / 120분을 나눠 보면</span><span lang="en">Breakdown at 60 / 120 minutes</span></h2><table><thead><tr><th scope="col"><span lang="ko">자료</span><span lang="en">Data</span></th><th scope="col"><span lang="ko">감쇠 오차</span><span lang="en">Decay MAE</span></th><th scope="col"><span lang="ko">전신 + 학습 오차</span><span lang="en">Body + fit MAE</span></th><th scope="col"><span lang="ko">전신 + 학습 구간 포함률</span><span lang="en">Body + fit coverage</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">바스</span><span lang="en">Bath</span></th><td>29.08 / 18.93</td><td>26.55 / 8.30</td><td>88.6% / 92.4%</td></tr><tr><th scope="row"><span lang="ko">스탠퍼드</span><span lang="en">Stanford</span></th><td>19.94 / 18.02</td><td>22.26 / 17.34</td><td>89.4% / 70.5%</td></tr><tr><th scope="row"><span lang="ko">듀크</span><span lang="en">Duke</span></th><td>17.87 / 25.18</td><td>21.31 / 30.29</td><td>88.2% / 41.2%</td></tr></tbody></table></section>
+<article>
+<h2><span lang="ko">두 시간 뒤에 드러난 한계</span><span lang="en">Where the forecast broke down</span></h2>
+<div class="text">
+<section><h3><span lang="ko">내부 검증의 함정</span><span lang="en">A misleading internal gain</span></h3>
+<p><span lang="ko">바스에서 학습한 모형은 감쇠 보정보다 오차가 작았습니다. 하지만 식후 관측값을 하나도 주지 않았을 때보다 오차가 0.22 mg/dL 컸습니다. 두 번의 관측 덕분이라고 결론 내릴 수 없습니다.</span><span lang="en">In Bath the fitted model beat decay, yet its error was 0.22 mg/dL higher than before adding either post-meal reading. The apparent gain cannot be attributed to the two readings.</span></p>
+<p><span lang="ko">짝비교 90건은 한 사람과 비교할 두 식사 조건을 모두 학습에서 제외했습니다. 양쪽의 첫 30분을 각각 관측한 뒤 결과를 뺐습니다. 먹지 않은 음식의 효과를 추정할 수는 없습니다.</span><span lang="en">For 90 contrasts we excluded the person and both meal conditions. We subtracted forecasts after observing the first 30 minutes in both arms. This cannot identify the effect of an uneaten meal.</span></p></section>
+<section><h3><span lang="ko">외부로 옮긴 뒤</span><span lang="en">Across studies</span></h3>
+<p><span lang="ko">스탠퍼드에서는 17명의 오차가 줄었지만 나머지 사람들의 오차가 더 크게 늘었습니다. 듀크에서는 14명 모두 오차가 커졌습니다. 두 집단에서 120분의 예측 구간 폭은 약 37 mg/dL로 같았지만 실제 변화가 구간에 든 비율은 70.5%와 41.2%였습니다.</span><span lang="en">At Stanford 17 people improved, but the increases elsewhere were larger. At Duke all 14 worsened. At 120 minutes the same 37 mg/dL band covered 70.5% of changes at Stanford and 41.2% at Duke.</span></p>
+<p><span lang="ko">기기, 식사, 대상자, 기록 방식이 함께 달라졌습니다. 어느 하나를 원인으로 지목할 수 없습니다. 두 외부 집단에서 모두 우세해야 기본 설정을 바꾸기로 했습니다.</span><span lang="en">Devices, meals, people and recording practices changed together. The data cannot isolate a cause. Changing the default required better performance in both external cohorts.</span></p></section>
+</div>
+<h2><span lang="ko">60분과 120분을 함께 비교하면</span><span lang="en">Paired comparison across both times</span></h2>
+<p class="guide"><span lang="ko">개선 인원은 감쇠 보정보다 평균 절대오차가 작은 사람 수입니다. 편향은 전신 + 학습의 예측에서 관측을 뺀 평균입니다. 단위는 mg/dL입니다.</span><span lang="en">Improved counts people with lower mean absolute error than decay. Bias averages the body-aware forecast minus the observation. Units are mg/dL.</span></p>
+<table><thead><tr><th scope="col"><span lang="ko">자료</span><span lang="en">Data</span></th><th scope="col"><span lang="ko">개선 인원</span><span lang="en">Improved</span></th><th scope="col"><span lang="ko">편향</span><span lang="en">Bias</span></th><th scope="col"><span lang="ko">오차 차이</span><span lang="en">MAE gap</span></th><th scope="col">95%</th></tr></thead><tbody><tr><th scope="row"><span lang="ko">바스</span><span lang="en">Bath</span></th><td>13 / 15</td><td>−0.18</td><td>−6.58</td><td>−9.36 … −3.42</td></tr><tr><th scope="row"><span lang="ko">스탠퍼드</span><span lang="en">Stanford</span></th><td>17 / 29</td><td>−11.13</td><td>+0.82</td><td>−1.65 … +3.64</td></tr><tr><th scope="row"><span lang="ko">듀크</span><span lang="en">Duke</span></th><td>0 / 14</td><td>−15.51</td><td>+4.27</td><td>+2.85 … +5.80</td></tr><tr><th scope="row"><span lang="ko">바스 짝비교</span><span lang="en">Bath pairs</span></th><td>12 / 15</td><td>−0.94</td><td>−1.48</td><td>−2.85 … +0.04</td></tr></tbody></table>
+<div class="text">
+<section><h3><span lang="ko">입력과 학습</span><span lang="en">Inputs and estimation</span></h3>
+<p><span lang="ko">식전 대비 연속혈당계 변화량의 15분 간격 평균과 공분산을 학습했습니다. 전신 + 학습은 모의 조직액 변화와의 차이를, 센서 학습은 센서 변화만 사용했습니다. 두 방법 모두 공분산의 대각에 25 (mg/dL)²을 더하고 처음 두 값으로 나머지를 예측했습니다.</span><span lang="en">We learned the mean and covariance of CGM changes on a 15-minute grid. Body + fit used residuals from simulated tissue fluid. Sensor fit used changes alone. Both added 25 (mg/dL)² to the diagonal and conditioned on the first two changes.</span></p>
+<p><span lang="ko">표준 인체의 조직액 평형 시간은 9.7분입니다. 감쇠 보정은 마지막 오차를 45분의 시간 상수로 줄여 반영합니다. 어느 방법도 센서값으로 전신 상태를 바꾸지 않습니다.</span><span lang="en">The simulated tissue time constant was 9.7 minutes. Decay applied the last error with a 45-minute time constant. No reading changed the body simulation.</span></p></section>
+<section><h3><span lang="ko">평가와 불확실성</span><span lang="en">Evaluation and uncertainty</span></h3>
+<p><span lang="ko">바스는 사람 한 명과 식사 조건 하나를 함께 제외하고 검증했습니다. 이후 105끼 전체로 다시 학습해 계수를 고정했습니다. 스탠퍼드에서는 176끼 중 120끼, 듀크에서는 692회 중 150회를 분석했습니다. 이후 기록이 있는 식사를 골랐으므로 실시간 사용과는 차이가 있습니다.</span><span lang="en">In Bath we held out a person and a food together. We refitted on 105 meals and froze the model. We retained 120 of 176 Stanford breakfasts and 150 of 692 Duke onsets. Selection required later records and limits online interpretation.</span></p>
+<p><span lang="ko">두 시점과 한 사람의 여러 식사를 먼저 평균한 뒤 사람별로 같은 가중치를 줬습니다. 95% 구간은 예측을 고정하고 사람 단위로 1만 번 재표집했습니다. 90% 구간은 시점별 정규분포를 가정한 모형의 출력입니다.</span><span lang="en">We averaged over times and meals within each person, then equally over people. The 95% intervals resampled people 10,000 times with fixed predictions. The 90% prediction bands use pointwise normal assumptions.</span></p></section>
+</div>
+<ol class="refs">
+<li><a href="https://doi.org/10.1016/j.ajcnut.2025.02.024">Hutchins et al. (2025)</a> · <a href="https://doi.org/10.17632/3m82byt9s3.1">Javier Gonzalez, Mendeley Data v1</a> · CC BY 4.0.</li>
+<li><a href="https://doi.org/10.1371/journal.pbio.2005143">Hall et al. (2018)</a> · <a href="https://doi.org/10.1371/journal.pbio.2005143.s015">S6 Data</a> · <a href="https://doi.org/10.1371/journal.pbio.2005143.s009">S5 Table</a> · CC BY 4.0.</li>
+<li>Contains information from Cho, Kim, Bent &amp; Dunn, <a href="https://doi.org/10.13026/aw6y-fc44">PhysioNet BIG IDEAs v1.1.3</a> · ODC Attribution 1.0.</li>
+<li><span lang="ko">측정값을 변화량으로 환산하고 모형을 학습·평가했습니다.</span><span lang="en">We derived changes, fitted models and summarized errors.</span> <a href="https://github.com/yj-yu/human-worldmodel/blob/efb0d326da13220de5428d6e2366f896f76691f5/tools/evidence/MEAL_SENSOR_UPDATE_PLAN.md"><span lang="ko">분석 계획</span><span lang="en">Plan</span></a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/7fef3fef3048773860a36794e7c5adda1611df44/tools/evidence/meal_sensor_fit.json"><span lang="ko">고정 계수</span><span lang="en">Frozen fit</span></a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/MEAL_SENSOR_UPDATE.md"><span lang="ko">전체 결과와 재현 방법</span><span lang="en">Results and reproduction</span></a></li>
+</ol>
+</article>
+</main>
+<footer><a href="./index.html">← <span lang="ko">연구 노트</span><span lang="en">Research index</span></a><a href="../?lang=auto#world/calibration/meals/update">Human Worldmodel · 3D ↗</a></footer>
+</body>
+</html>

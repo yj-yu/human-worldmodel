@@ -8,8 +8,9 @@
   function markup(t) {
     const tool = (id, label, symbol) =>
       `<button id="tg-${id}" type="button" aria-label="${label}" title="${label}">${icon(symbol, 16)}</button>`;
-    return `<section class="tg-visual">
+    return `<section id="tg-visual" class="tg-visual">
    <div class="tg-level tg-tabs" role="group" aria-label="${t('확대 단계', 'Detail level')}">
+   <button id="mu-whole" type="button" hidden>${icon('human', 14)}${t('전신', 'Body')}</button>
    ${modes.map((m, i) => `<button type="button" data-tg-mode="${m}" aria-pressed="${i === 0}"><small>0${i + 1}</small>${[t('피부 단면', 'Skin'), t('모세혈관', 'Capillary'), t('포도당', 'Glucose')][i]}</button>`).join('')}
    </div>
    <div id="fg-scene-tag" hidden></div>

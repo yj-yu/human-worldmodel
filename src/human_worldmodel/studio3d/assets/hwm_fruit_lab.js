@@ -7,7 +7,7 @@
     T = S.TissueSignal,
     A = S.FruitData;
   const { number } = V;
-  function create(root, t, scene, args, use, save, csv) {
+  function create(root, t, scene, args, use, save, csv, update) {
     const ctrl = new AbortController();
     const q = (k) => root.querySelector('#fg-' + k);
     const on = (el, key, fn) => el.addEventListener(key, fn, { signal: ctrl.signal });
@@ -378,6 +378,10 @@
         ev.stopPropagation();
         ingest(q('query').value);
       }
+    });
+    click('update', () => {
+      if (edit() && !submit()) return;
+      update(edit() ? { ...custom } : codes()[display]);
     });
     click('simulate', () => {
       if (edit() && !submit()) return;
