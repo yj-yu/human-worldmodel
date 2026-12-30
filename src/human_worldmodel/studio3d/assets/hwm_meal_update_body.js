@@ -5,6 +5,7 @@
   'use strict';
   const B = S.Body;
   const J = S.JetMealScene;
+  const Panel = S.MealGesturePanel;
   const { icon } = S.WorldView;
   const layers = ['state', 'digest', 'circulation'];
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -17,6 +18,7 @@
       'Simulated body · Drag or use arrows to rotate, + and − to zoom, 0 to reset',
     );
     return `<section class="tg-visual" id="mu-visual" hidden>
+     ${Panel.prep(t)}
      <div class="mu-level tg-tabs" role="group" aria-label="${t('인체 레이어', 'Body layers')}">
       ${layers.map((key, i) => `<button type="button" data-mu-layer="${key}" aria-pressed="${i === 0}">${icon(['human', 'meal', 'vessels'][i], 14)}${names[i]}</button>`).join('')}
       <button type="button" id="mu-micro">${icon('glucose', 14)}${t('조직액', 'Tissue')}</button>
@@ -26,6 +28,7 @@
        <div id="mu-mesh" tabindex="0" role="img" aria-label="${description}"></div>
        <svg id="mu-guides" aria-hidden="true"></svg>
        ${[0, 1, 2].map((i) => `<button id="mu-pin${i}" type="button" class="mu-pin" hidden><span></span><b></b></button>`).join('')}
+       ${Panel.open(t)}
        <button id="mu-motion" type="button" aria-pressed="false"></button>
        <div class="tg-camera">
          ${button('pins', t('표시점', 'Labels'), 'show')}
@@ -34,6 +37,7 @@
          ${button('home', t('시점 초기화', 'Reset view'), 'reset')}
        </div>
      </div>
+     ${Panel.controls(t)}
      <div class="mu-fine">
        <span id="mu-elapsed"></span><input id="mu-fine" type="range" min="0" step="1" max="120" value="60" aria-label="${t('식후 전신 모의 시간, 분 단위', 'Body simulation, minutes after meal onset')}">
        <span id="mu-breaths"></span>
@@ -45,7 +49,7 @@
      </div>
     </section>`;
   }
-  function create(root, l, software, openMicro) {
+  function create(root, l, software, openMicro, interrupt) {
     const { t } = l;
     const control = new AbortController();
     const q = (k) => root.querySelector('#mu-' + k);
@@ -81,6 +85,11 @@
       dirty = false,
       labels = true;
     const pointers = new Map();
+    const detail = Panel.create(root, l, control.signal, {
+      pause: () => animate(false),
+      paint: queue,
+      interrupt,
+    });
     function connect(cam, pose) {
       const w = cam.width,
         h = cam.height;
@@ -141,6 +150,7 @@
           fallback: () => queue(),
         });
       }
+      if (detail.active()) return detail.draw(renderer, w, h, quick);
       const now = sample.minute * 60 + offset;
       const frame = motion.frame(Math.min(60 * lap.body.n, now));
       const { pose, state } = frame;
@@ -174,7 +184,15 @@
       if (!visible || dead) return;
       const due = !last || ms - last >= (mesh.dataset.backend === 'Canvas 2D' ? 100 : 40);
       if (playing && due) {
-        if (last) offset = (offset + Math.min(0.25, (ms - last) / 1000)) % 60;
+        if (last) {
+          const elapsed = Math.min(0.25, (ms - last) / 1000);
+          if (detail.active()) {
+            if (!detail.advance(elapsed)) {
+              animate(false);
+              return;
+            }
+          } else offset = (offset + elapsed) % 60;
+        }
         last = ms;
       }
       if (dirty || (playing && due)) {
@@ -198,13 +216,19 @@
     function animate(enabled) {
       last = 0;
       playing = !!enabled;
+      if (playing && detail.active()) detail.begin();
       q('motion').setAttribute('aria-pressed', String(playing));
       q('motion').innerHTML =
-        icon(playing ? 'pause' : 'play', 14) + (playing ? t('멈춤', 'Pause') : t('몸 움직임', 'Motion'));
+        icon(playing ? 'pause' : 'play', 14) +
+        (playing ? t('멈춤', 'Pause') : detail.active() ? t('재생', 'Play') : t('몸 움직임', 'Motion'));
       queue();
     }
     let positioned = false;
     function reset() {
+      if (detail.active()) {
+        detail.reset();
+        return queue();
+      }
       positioned = false;
       view = J.home(layer);
       // A three-quarter view keeps stride and arm swing visible. Never
@@ -218,15 +242,20 @@
         view.yaw = 0.74;
       queue();
     }
-    function rotate(x, y) {
+    function orbit() {
+      if (detail.active()) return detail.view();
       positioned = true;
-      view.yaw += x;
-      view.pitch = clamp(view.pitch + y, -1.3, 1.3);
+      return view;
+    }
+    function rotate(x, y) {
+      const camera = orbit();
+      camera.yaw += x;
+      camera.pitch = clamp(camera.pitch + y, -1.3, 1.3);
       queue(true);
     }
     function zoom(factor) {
-      positioned = true;
-      view.zoom = clamp(view.zoom * factor, 0.67, 3.5);
+      const camera = orbit();
+      camera.zoom = clamp(camera.zoom * factor, 0.67, 3.5);
       queue(true);
     }
     function select(key) {
@@ -309,6 +338,7 @@
       visible = flag;
       if (!flag) {
         pointers.clear();
+        detail.close();
         animate(false);
         cancelAnimationFrame(frame);
         frame = 0;
@@ -316,7 +346,9 @@
         timer = 0;
       } else queue();
     }
-    function update(next, row, moving = false) {
+    function update(next, row, moving = false, recipe) {
+      if (sample?.minute !== row.minute) detail.close();
+      detail.update(next, recipe);
       if (next !== lap) {
         lap = next;
         if (!positioned) reset();

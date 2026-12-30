@@ -26013,3 +26013,97 @@ def test_one_hour_replay_separates_measurement_prefix_outcome_and_body(staged_pa
     assert before == page.inner_text("#w-events")
     assert not page.evaluate("['localStorage','sessionStorage'].some(k=>JSON.stringify(window[k]).includes('98.368'))")
     assert not requests
+
+
+def test_meal_gesture_rewinds_each_bite_without_revising_the_hour_forecast(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.set()
+    page.set_viewport_size({"width": 320, "height": 672})
+    page.goto(base + "?lang=ko#world/calibration/meals/hour", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden", timeout=90000)
+    page.wait_for_selector("#mu-mesh[data-layer=state] canvas:visible", timeout=60000)
+    page.wait_for_selector("#mh-est60")
+    requests = []
+    page.on("request", lambda r: requests.append(r.url) if r.url.startswith("http") else None)
+    page.context.set_offline(True)
+    before = page.inner_text("#w-events")
+
+    def values():
+        return page.evaluate("""() => [
+            'mu-time', 'mu-fine', 'mu-stomach', 'mu-intestine', 'mu-absorbed',
+            'mh-est30', 'mh-est60', 'mh-input0', 'mh-input1', 'mh-input2', 'mh-input3'
+        ].map(k => { const el=document.getElementById(k); return el.value ?? el.textContent })""")
+
+    def phase(key):
+        page.click(f'[data-mb-phase="{key}"]')
+        page.wait_for_selector(f"#mu-mesh[data-layer={key}]")
+
+    def open_motion(kind):
+        page.click("#mb-open")
+        page.wait_for_selector(f"#mu-mesh[data-layer=hand][data-activity={kind}]")
+        assert page.is_hidden("#mu-fine") and page.is_hidden("#mu-guides")
+        assert page.is_visible("#mb-time")
+
+    def transit(median, upper):
+        phase("transit")
+        assert page.is_hidden("#mb-pick") and float(page.get_attribute("#mb-time", "max")) == median
+        portions = page.locator("#mb-regions b")
+        half = portions.all_text_contents()
+        assert half[-1] == "50.0%"
+        assert abs(sum(float(s.rstrip("%")) for s in half) - 100) < 0.2
+        page.click("#mb-last")
+        page.wait_for_function("document.querySelector('#mb-regions span:last-child b').textContent==='90.0%'")
+        page.select_option("#mb-reference", "2")
+        page.wait_for_function("n=>Number(document.querySelector('#mb-time').max)===n", arg=upper)
+        assert float(page.input_value("#mb-time")) == median
+        assert float(portions.last.inner_text().rstrip("%")) < 90
+        page.select_option("#mb-reference", "0")
+        page.wait_for_function("document.querySelector('#mu-mesh').dataset.phase==='8.000'")
+        at_end = portions.all_text_contents()
+        page.press("#mb-time", "ArrowLeft")
+        page.wait_for_function("document.querySelector('#mu-mesh').dataset.phase==='7.950'")
+        page.press("#mb-time", "End")
+        page.wait_for_function("document.querySelector('#mu-mesh').dataset.phase==='8.000'")
+        assert portions.all_text_contents() == at_end
+        assert page.locator("#w-dialog .w-dialog-body").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+
+    snapshot = values()
+    open_motion("sip")
+    assert page.is_hidden("[data-mb-phase=mouth]") and page.is_hidden("#mb-pick")
+    transit(9.3, 13.3)
+    page.click("#mb-close")
+    page.wait_for_selector("#mu-mesh[data-layer=state]")
+    assert values() == snapshot
+    page.fill("#mu-query", "초코파이 두 개 먹고 30분 뒤 20분 걷기")
+    page.press("#mu-query", "Enter")
+    page.click("[data-mh-source=local]")
+    for i, value in enumerate(("93.8", "117.6", "122.9", "130.4")):
+        page.fill(f"#mh-input{i}", value)
+    page.click("#mh-apply")
+    snapshot = values()
+    open_motion("solid")
+    assert page.locator("#mb-pick option").count() == 6
+    page.select_option("#mb-pick", "5")
+    assert "6/6 · +4:10" in page.inner_text("#mb-pick option:checked")
+    assert "13.0" in page.inner_text("#mb-amount")
+    assert "4.7" in page.inner_text("#mb-note")
+    phase("mouth")
+    assert "mm" in page.inner_text("#mb-title")
+    page.click("#mb-last")
+    page.wait_for_function("Number(document.querySelector('#mb-time').value)>30")
+    page.select_option("#mb-pick", "1")
+    page.wait_for_function("Number(document.querySelector('#mb-time').value)<1")
+    transit(11.7, 16.7)
+    assert values() == snapshot
+    page.click('[data-mh-jump="30"]')
+    page.wait_for_selector("#mu-mesh[data-layer=state]")
+    assert page.is_hidden("#mb-panel") and page.input_value("#mu-fine") == "30"
+    page.click('[data-mh-jump="60"]')
+    assert values() == snapshot
+    page.fill("#mu-query", "탄수화물 40g")
+    page.press("#mu-query", "Enter")
+    assert page.is_hidden("#mb-open")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#tg-shell", state="detached")
+    assert before == page.inner_text("#w-events") and not requests

@@ -309,6 +309,10 @@ def test_motion_scale_bars_match_the_projected_distance_on_both_cameras() -> Non
     subprocess.run(["node", str(Path(__file__).with_name("world_motion_plate.cjs"))], check=True, timeout=120)
 
 
+def test_meal_replay_preserves_the_sensor_clock_and_original_bite_numbers() -> None:
+    subprocess.run(["node", str(Path(__file__).with_name("world_meal_gesture.cjs"))], check=True, timeout=120)
+
+
 def test_bite_passage_preserves_mass_and_fits_the_closed_stomach_mesh() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_bite_passage.cjs"))], check=True, timeout=120)
 

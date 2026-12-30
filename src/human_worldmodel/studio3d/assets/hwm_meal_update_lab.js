@@ -29,7 +29,7 @@
     };
     const inputs = [0, 1, 2].map((i) => q('input' + i));
     const small = root.querySelector('#tg-visual');
-    const body = S.MealUpdateBody.create(root, l, args.software, () => optics(true));
+    const body = S.MealUpdateBody.create(root, l, args.software, () => optics(true), () => play(false));
     const plot = S.MealUpdatePlot.create(q('plot'), seek);
     const hourPane = root.querySelector('#mh-shell');
     const hour = S.MealHourLab.create(root, l, save, csv, seek, () => play(false));
@@ -99,7 +99,7 @@
       }
       const row = lap.sample(age);
       if (micro) scene.update(row);
-      else body.update(lap, row, !!timer);
+      else body.update(lap, row, !!timer, item);
     }
     function evidence() {
       const group = A.sites[site];
