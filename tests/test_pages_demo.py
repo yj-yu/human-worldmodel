@@ -12345,6 +12345,22 @@ def test_nutrient_sums_and_timed_collection_on_a_phone_offline(staged_page):
     click("sample-compare-80")
     page.wait_for_selector('#jt-b-panel[data-pin="4800"][data-second="4800"][data-reference="468"]')
     assert page.locator("#jt-b-panel").get_attribute("data-material") == "cup"
+    page.click("#jt-b-dine")
+    page.wait_for_selector('#jt-b-panel[data-dining=bite][data-a-bite="2"][data-b-bite="1"]')
+    page.click("#jt-b-food-mouth")
+    page.click("#jt-b-readings")
+    page.wait_for_selector("#jt-b-panel[data-dining=mouth]")
+    assert page.locator("#jt-b-food-a-held").inner_text() == "13.00"
+    assert page.locator("#jt-b-food-b-mouth").inner_text() == "13.00"
+    with page.expect_download() as saved:
+        page.click("#jt-b-motion-save")
+    rows = csv.DictReader(io.StringIO(saved.value.path().read_text(encoding="utf-8")))
+    picked = [r for r in rows if r["cursor"] == "1"]
+    assert [r["stage"] for r in picked] == ["bite", "chew"]
+    assert float(picked[0]["day_second"]) == float(picked[1]["day_second"])
+    page.click("#jt-b-chart")
+    page.click("#jt-b-pin")
+    page.wait_for_selector('#jt-b-panel[data-second="4800"]:not([data-dining])')
     page.keyboard.press("Escape")
     page.wait_for_selector("#jt-b-panel", state="hidden")
     page.keyboard.press("Escape")

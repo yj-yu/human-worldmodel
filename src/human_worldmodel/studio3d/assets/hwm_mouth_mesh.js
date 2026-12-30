@@ -16,7 +16,6 @@
       (c, shift) => c | (Math.min(255, Math.round(((color >> shift) & 255) * value)) << shift),
       0,
     );
-  const instances = [];
   function template(dental = false) {
     const vertices = [],
       index = [],
@@ -656,7 +655,14 @@
         }
       }
   }
-  function frame(state, dental = false) {
+  // A section writes its tongue, food and jaw into a mutable vertex bank.
+  // Two views at different phases must not share that storage.
+  function channel() {
+    const instances = [];
+    return (state, dental = false) => updateFrame(instances, state, dental);
+  }
+  const frame = channel();
+  function updateFrame(instances, state, dental) {
     const instance = (instances[+dental] ??= { ...template(dental), revision: -2, level: 0 });
     const key = [
       state.progress,
@@ -738,5 +744,5 @@
     c[q + 2] = shade * c[q + 2] + wet * 0.84;
   }
 
-  S.MouthMesh = Object.freeze({ frame, sample, shader, shade });
+  S.MouthMesh = Object.freeze({ frame, sample, shader, shade, channel });
 })(globalThis.HWMStudio);

@@ -48,7 +48,11 @@
     const u = Math.abs(v);
     const s =
       u !== 0 && u < Math.pow(10, -n)
-        ? '<' + Math.pow(10, -n).toFixed(n)
+        ? sign || v < 0
+          ? u < 1e-4
+            ? u.toExponential(0)
+            : u.toPrecision(1)
+          : '<' + Math.pow(10, -n).toFixed(n)
         : u >= 1000
           ? String(Math.round(u))
           : u.toFixed(n);
@@ -291,6 +295,7 @@
   }
   function sameBody(a, b) {
     if (!a) return false;
+    if (a.swallowFrame || b.swallowFrame) return a === b;
     return (
       a.state.beat === b.state.beat &&
       a.state.breath === b.state.breath &&
@@ -301,7 +306,7 @@
   function create({ body, view, home, motion, shadows }, t, select) {
     let variant, other, last, painted, priorLeft, priorRight;
     const views = {};
-    function render(pair, m, now, layer, map, moving) {
+    function render(pair, m, now, layer, map, moving, eating = null) {
       const w = body.host.clientWidth / 2,
         h = body.host.clientHeight;
       if (w < 35 || h < 45) return;
@@ -309,6 +314,7 @@
       const { x, y, zoom, yaw, pitch } = body.view;
       const key = [
         pair,
+        !!eating,
         m,
         now.t,
         now.after,
@@ -327,18 +333,20 @@
       ];
       if (last && key.every((x, i) => last[i] === x)) return;
       last = key;
-      if (variant !== pair.b.run) {
+      if (!eating && variant !== pair.b.run) {
         variant = pair.b.run;
         other = pair.a.run === variant ? motion : S.LiveMotion.compile(variant);
       }
-      const a = motion.frame(now.t),
-        b = other === motion ? a : other.frame(now.t);
+      const a = eating?.a ?? motion.frame(now.t),
+        b = eating?.b ?? (other === motion ? a : other.frame(now.t));
       const left = sameBody(priorLeft, a) ? priorLeft : a;
       const right = sameBody(left, b) ? left : sameBody(priorRight, b) ? priorRight : b;
       priorLeft = left;
       priorRight = right;
       const whole = layer === 'state';
-      const snapshot = ({ pose, state }, q) => ({
+      const oral = layer === 'mouth';
+      const close = layer === 'bite';
+      const snapshot = ({ pose, state, swallowFrame }, q) => ({
         pose,
         liveMotion: true,
         immutablePose: true,
@@ -346,14 +354,25 @@
         breath: state.breath,
         tidal: state.tidal,
         highDetail: !moving,
-        reveal: whole,
-        levels: S.Body.presets[layer],
+        reveal: whole || close,
+        swallowFrame,
+        levels: oral ? [0, 0, 0, 0, 1, 0, 0, 0] : S.Body.presets[close ? 'state' : layer],
         bladder: q.volume,
         gutMode: layer === 'digest' ? 'route' : null,
         tractOnly: layer === 'tract',
         response: map ? signal(m, q, whole ? 0 : 1, pose) : null,
       });
-      const camera = (row) => view(body.view, w, h, row.pose, { inspect: true });
+      const camera = (row) => {
+        const cam = view(body.view, w, h, row.pose, { inspect: true });
+        // A tall phone has room for the mouth at a larger scale. Leave
+        // space by the lips for the entering food in the default profile.
+        if (oral && h > w) {
+          const narrow = Math.min(1, (h / w - 1) * 1.3);
+          cam.zoom *= 1 + 0.34 * narrow;
+          cam.x += Math.sin(cam.yaw) * 0.014 * narrow;
+        }
+        return cam;
+      };
       body.hits = [];
       const leftCamera = camera(left);
       const geometry = [
@@ -374,6 +393,7 @@
         body.revision,
       ];
       if (map) geometry.push(m.index, m.position(now.a), m.position(now.b));
+      if (oral) geometry.push(left.swallowFrame.revision, right.swallowFrame.revision);
       if (!painted || painted.length !== geometry.length || geometry.some((v, i) => painted[i] !== v)) {
         body.cam = body.renderer.draw(
           camera(right),
@@ -390,6 +410,7 @@
       body.host.style.backgroundImage = whole
         ? [...shadows(cam, left.pose), ...shadows(body.cam, right.pose, w)].join(',')
         : '';
+      if (eating) return;
       if (whole) {
         labels(c, body, cam, now.a, left.pose, 0, w, h, m, t, select);
         labels(c, body, body.cam, now.b, right.pose, 1, w, h, m, t, select);

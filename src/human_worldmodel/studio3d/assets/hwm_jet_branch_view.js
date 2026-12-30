@@ -35,6 +35,7 @@
       { opt, btn } = S.JetMarkup;
     const b = (k, label, props = '') => btn('b-' + k, label, props);
     const title = names(l);
+    const motion = S.JetDiningView.markup(l, b);
     function field(k, label, unit) {
       return `<div class="jb-field" id="jt-b-field-${k}">
      <label for="jt-b-${k}" id="jt-b-label-${k}">${label}</label>
@@ -61,7 +62,8 @@
     ${b('export', 'CSV', 'title="' + t('두 조건의 수치 저장', 'Export both days') + '"')}
    </div>
    <div class="jb-stage">
-    <div class="jb-layers">
+    ${motion.nav}
+    <div class="jb-layers jb-normal">
      ${[
        ['state', '전신', 'Full body'],
        ['digest', '소화', 'Gut'],
@@ -70,6 +72,7 @@
      ]
        .map(([k, ko, en]) => b(k, t(ko, en), 'aria-pressed="false"'))
        .join('')}
+     ${motion.button}
      <span class="jb-spacer"></span>
      ${b('map', t('색상 지도', 'Signal map'), 'aria-pressed="false"')}
     </div>
@@ -77,6 +80,7 @@
       ${arm('a', t('원래 식사', 'Original'))}${arm('b', t('조절한 식사', 'Edited'))}
     </div>
     <div id="jt-b-stage"><span id="jt-b-bound" hidden></span></div>
+    ${motion.caption}
     <div class="jb-key">
      <span id="jt-b-metric-name"></span>
      <span id="jt-b-legend"><span id="jt-b-low"></span><i></i><span id="jt-b-high"></span></span>
@@ -108,6 +112,7 @@
      <div class="jb-row jb-labels">
       <strong id="jt-b-clock"></strong><b>A</b><b>B</b><b>B − A</b>
      </div>
+     ${motion.rows}
      ${tables.map(row).join('')}
      <div class="jb-decomp">
       <b>${t('농도 변화 분해', 'Concentration change')}</b>
@@ -116,6 +121,7 @@
      <details id="jt-b-basis">
       <summary>${t('표식과 계산 가정', 'Mark and assumptions')}</summary>
       <p id="jt-b-context"></p>
+      ${motion.note}
       <p>${t('표식은 선택한 식사 구간에서 유래한 양의 추정치입니다. B − A는 두 하루를 다시 계산한 차이입니다. 표식 비율 차이는 %p입니다.', 'The mark estimates origin in the selected meal interval. B − A compares two forward runs. The difference in shares uses percentage points.')}</p>
       <p>${t('전신 화면과 채취 시각을 맞춥니다. 여기서는 요관을 통한 유입을 분출 단위로 다시 계산해, 시각에 따라 양과 농도가 다를 수 있습니다.', 'Collection times match the main view. Here the model recomputes arrivals in ureteral pulses. Volume and concentration can differ at the same time.')}</p>
       <p>${t('두 조건 모두 같은 시각과 비율로 배뇨합니다. 농도는 100 × 포도당(mg) ÷ 부피(mL)입니다. 총량과 부피를 바꾸는 두 순서의 차이를 평균했습니다. 빈 검체는 —로 표시합니다.', 'Both days use the same void times and percentages. Concentration is 100 × mg / mL. The split averages the two orders of replacing mass and volume. Empty samples have no concentration (—).')}</p>
@@ -125,6 +131,7 @@
    </div>
    <div class="jb-scope">
     <div class="jb-line jb-bar">
+     ${motion.cue}
      <select id="jt-b-metric" aria-label="${t('비교 수치', 'Compare metric')}">${Object.entries(Scene.metrics)
        .map(([k, m]) => opt(k, t(...m.names)))
        .join('')}</select>
@@ -137,6 +144,7 @@
     </div>
     <div class="jb-line jb-row-tools">
      ${b('play', t('재생', 'Play'))}
+     ${motion.speed}
      <select id="jt-b-rate" aria-label="${t('재생 배속', 'Playback speed')}">
       ${[1, 60, 300, 900].map((x) => opt(x, x + '×')).join('')}
      </select>
@@ -179,6 +187,19 @@
     };
     const slide = get('time'),
       selector = get('metric');
+    const dining = S.JetDiningView.create({
+      t,
+      panel,
+      get,
+      put,
+      press,
+      slide,
+      seek,
+      tab,
+      time,
+      refresh,
+      pause,
+    });
     const modes = ['state', 'digest', 'circulation', 'tract'];
     let source,
       lab,
@@ -206,7 +227,7 @@
     }
     function seek(t, post = false, fast = false) {
       pause();
-      at = D.clip(t, 0, pair.a.plan.end);
+      at = dining.clamp(D.clip(t, 0, pair.a.plan.end));
       after = post;
       refresh(fast);
     }
@@ -280,7 +301,7 @@
       }
       put('feedback', '');
       panel.dataset.draft = 'false';
-      get('export').disabled = false;
+      get('export').disabled = get('motion-save').disabled = false;
     }
     function solve(edits) {
       clearTimeout(timer);
@@ -296,13 +317,14 @@
         return false;
       }
       fieldsToArm(pair.b);
+      dining.update(pair, at);
       identities();
       choose(metric?.key ?? 'glucose', mode);
       return true;
     }
     function invalid(k) {
       panel.dataset.draft = 'invalid';
-      get('export').disabled = true;
+      get('export').disabled = get('motion-save').disabled = true;
       if (k) get(k).setAttribute('aria-invalid', 'true');
       put(
         'feedback',
@@ -350,7 +372,7 @@
       lastField = k;
       clearTimeout(timer);
       panel.dataset.draft = 'true';
-      get('export').disabled = true;
+      get('export').disabled = get('motion-save').disabled = true;
       put('feedback', t('이전 값 표시 중…', 'Previous results shown…'));
       timer = setTimeout(apply, fromSlider ? 145 : 620);
     }
@@ -410,6 +432,7 @@
       if (!visible) return;
       pause();
       visible = false;
+      dining.exit();
       clearTimeout(timer);
       timer = 0;
       if (next?.parentNode === parent) parent.insertBefore(device, next);
@@ -454,10 +477,11 @@
     function advance(ms) {
       if (!playing) return;
       if (prevMs !== null) {
-        const end = pair.a.plan.end;
-        const next = at + (Math.max(0, ms - prevMs) * Number(get('rate').value)) / 1000;
+        const clip = dining.limits();
+        const end = clip?.end ?? pair.a.plan.end;
+        const next = at + (Math.max(0, ms - prevMs) * (clip?.speed ?? Number(get('rate').value))) / 1000;
         // Land exactly on the requested target even if a frame was late.
-        if (at < pin.t && next >= pin.t) seek(pin.t, pin.after);
+        if (!clip && at < pin.t && next >= pin.t) seek(pin.t, pin.after);
         else if (next >= end) seek(end);
         else {
           at = next;
@@ -471,7 +495,9 @@
       const now = pair.at(at, after);
       const { low, high } = S.Urinary;
       const limited = ['a', 'b'].filter((k) => now[k].volume < low || now[k].volume > high);
-      const visibleLimit = limited.length > 0 && (mode === 'state' || mode === 'tract');
+      const action = dining.active();
+      const visibleLimit =
+        limited.length > 0 && (action ? action === 'state' : mode === 'state' || mode === 'tract');
       get('bound').hidden = !visibleLimit;
       if (visibleLimit)
         put(
@@ -495,7 +521,7 @@
         stamp(pin.t) + (pin.cup ? t(' 검체', ' cup') : pin.after ? t(' 잔류', ' after') : t(' 고정', ' pin')),
       );
       get('pin').disabled = isPin;
-      get('switch').hidden = !sample;
+      get('switch').hidden = !!action || !sample;
       put('switch', post ? t('검체', 'Cup') : t('직후', 'After'));
       get('start').disabled = at === origin && !after;
       for (const k of ['a', 'b']) {
@@ -509,8 +535,13 @@
       press('play', playing);
       press('map', map);
       report(now);
-      Scene.chart(get('plot'), points, metric, pin, now, time, origin);
-      scene.render(pair, metric, now, mode, map, moving || playing);
+      if (action) {
+        const poses = dining.draw(at);
+        scene.render(pair, metric, now, action, false, moving || playing, poses);
+      } else {
+        Scene.chart(get('plot'), points, metric, pin, now, time, origin);
+        scene.render(pair, metric, now, mode, map, moving || playing);
+      }
       Object.assign(panel.dataset, {
         second: at,
         after,
@@ -544,10 +575,12 @@
         close();
         return true;
       }
+      if (dining.command(k, at)) return true;
       if (k === 'play') {
         if (playing) pause();
         else {
-          if (at >= pair.a.plan.end) seek(0);
+          const clip = dining.limits();
+          if (at >= (clip?.end ?? pair.a.plan.end)) seek(clip?.start ?? 0);
           playing = true;
           prevMs = null;
         }
@@ -568,10 +601,10 @@
         lastField = 'grams';
         get('grams').value = grams;
         apply();
-      } else if (k === 'export') {
+      } else if (k === 'export' || k === 'motion-save') {
         pause();
         try {
-          save(...S.JetBranch.csv(pair, pin, clock(), points));
+          save(...(k === 'motion-save' ? dining.csv(at) : S.JetBranch.csv(pair, pin, clock(), points)));
         } catch (e) {
           put('feedback', t('저장할 수 없습니다.', 'Export failed.'));
         }
@@ -596,16 +629,19 @@
           });
       }
     }
-    on(slide, 'input', () => seek(slide.valueAsNumber, false, true));
+    on(slide, 'input', () =>
+      seek(dining.active() ? dining.point(slide.valueAsNumber) : slide.valueAsNumber, false, true),
+    );
     on(slide, 'change', () => refresh());
     on(slide, 'keydown', (e) => {
       if (e.key === ' ') {
         e.preventDefault();
         command('play');
       }
-      if (e.shiftKey && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
+      if ((dining.active() || e.shiftKey) && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
         e.preventDefault();
-        seek(at + (e.key === 'ArrowLeft' ? -60 : 60), false, true);
+        const step = dining.active() ? (e.shiftKey ? 1 : 0.05) : 60;
+        seek(at + (e.key === 'ArrowLeft' ? -step : step), false, true);
       }
     });
     on(

@@ -87182,3 +87182,40 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 @media (pointer:coarse) {
   #hwm-world .w-meal-paths .w-trace-launch { min-height:42px; }
 }
+
+/* Short meal actions use the comparison canvas and the same day cursor. */
+#hwm-world #w-jets #jt-b-panel:not([data-dining]) :is(.jb-lenses,.jb-cues,.jb-phases,.jb-measures,#jt-b-food-speed),
+#hwm-world #w-jets #jt-b-panel[data-dining] :is(.jb-normal,.jb-key,#jt-b-metric,#jt-b-rate),
+#hwm-world #w-jets #jt-b-panel #jt-b-dine[hidden] {display:none;}
+#hwm-world #w-jets #jt-b-panel #jt-b-dine {border-color:#78583d;background:#362b26;color:var(--jb-b);}
+#jt-b-panel .jb-cues {display:flex;gap:5px;}
+#jt-b-panel .jb-phases {
+ display:grid;grid-template-columns:1fr 1fr;align-items:center;min-height:37px;gap:3px;
+ padding:5px 3px;font-size:13px;text-align:center;font-weight:600;color:var(--jb-a);
+ border-bottom:1px solid var(--jb-edge);font-variant-numeric:tabular-nums;
+}
+#jt-b-food-b-phase {color:var(--jb-b);}
+#jt-b-panel .jb-measures .jb-sub {color:#ffd699;}
+#jt-b-panel .jb-measures p {font-size:11px;line-height:1.48;color:#b1ccdc;margin:5px 0 9px;}
+#jt-b-panel .jb-lenses #jt-b-food-index {min-width:43px;font-size:12px;text-align:center;font-variant-numeric:tabular-nums;}
+#hwm-world #w-jets #jt-b-panel .jb-lenses :is(#jt-b-food-prev,#jt-b-food-next) {font-size:21px;width:36px;padding:0;line-height:1;}
+#jt-b-panel[data-dining] #jt-b-kind {color:#b6dded;}
+@media(max-width:640px) {
+ #jt-b-panel .jb-phases {font-size:11px;min-height:33px;}
+ #jt-b-panel .jb-cues {gap:2px;}
+ #jt-b-panel .jb-layers.jb-lenses {gap:3px;padding-inline:6px;}
+ #hwm-world #w-jets #jt-b-panel .jb-layers button,
+ #hwm-world #w-jets #jt-b-panel .jb-cues button {padding-inline:6px;font-size:12px;}
+ #hwm-world #w-jets #jt-b-panel .jb-lenses :is(#jt-b-food-prev,#jt-b-food-next) {width:29px;}
+ #jt-b-panel[data-dining] .jb-bar {gap:3px;}
+}
+@media(max-width:375px) {
+ #jt-b-panel .jb-layers.jb-normal {padding-inline:5px;gap:2px;}
+ #hwm-world #w-jets #jt-b-panel .jb-layers button,
+ #hwm-world #w-jets #jt-b-panel .jb-cues button {font-size:11px;padding-inline:4px;}
+ #jt-b-panel[data-dining] #jt-b-now {font-size:12px;}
+ #jt-b-panel[data-dining] .jb-arm small {font-size:10px;}
+}
+@media(max-height:500px) and (orientation:landscape) {
+ #jt-b-panel .jb-phases {min-height:24px;font-size:11px;padding:3px;}
+}
