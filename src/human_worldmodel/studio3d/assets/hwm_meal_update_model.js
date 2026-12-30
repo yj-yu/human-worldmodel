@@ -110,7 +110,12 @@
       body.events.filter((e) => e.kind === 'meal' && e.at < end && e.at >= start - 180).length !== 1 ||
       item.available < 30 ||
       item.available > 50;
-    return { body, index, start, ref, sample, mock, reading, answer, outside: label };
+    // The +45 sample belongs only to the optional rolling analysis.
+    const middleReading = (at) => {
+      require(Number.isInteger(at) && at >= 60 && at <= 120, 'reading');
+      return Number(delayed.fluid[start + 45].toFixed(1));
+    };
+    return { body, index, start, ref, sample, mock, reading, middleReading, answer, outside: label };
   }
   function menu(value, original) {
     if (value === 'world') return original;

@@ -89,11 +89,13 @@
     }
     const [left, right] = A.window;
     const bins = Array.from({ length: (right - left) / A.minutes_per_bin }, () => []);
+    let middleReading = null;
     const base = [],
       latest = [],
       moments = [0];
     for (const time of Array.from(byTime.keys()).sort(compare)) {
       const val = middle(byTime.get(time));
+      if (time > 40 && time <= 45) middleReading = { at: time, value: val };
       if (time < right) bins[Math.floor(time / A.minutes_per_bin) - left / A.minutes_per_bin].push(val);
       else if (time < 0) base.push(val);
       else
@@ -112,14 +114,15 @@
     return {
       timeline,
       moments,
+      middleReading,
       filled: history.length,
       median: quantile(history),
       iqr: quantile(history, 0.75) - quantile(history, 0.25),
       raw: [middle(base), ...latest],
-      example: text.trim().replace(/\r/g, '') === template().trim(),
+      example: [template(), template(true)].some((s) => text.trim().replace(/\r/g, '') === s.trim()),
     };
   }
-  function template() {
+  function template(withMiddle = false) {
     // A synthetic format example with an intentional gap. No record is sampled.
     const out = ['minute,glucose'];
     for (let t = -1440; t < -15; t += 5) {
@@ -128,7 +131,9 @@
       const bump = [-1210, -880, -492].reduce((s, pos) => s + 27 * Math.exp(-(((t - pos) / 68) ** 2)), 0);
       out.push(t + ',' + (92 + 5 * Math.sin(wave) + bump).toFixed(1));
     }
-    out.push('-15,96', '-10,97', '-5,96', '15,100', '30,120', '60,125');
+    out.push('-15,96', '-10,97', '-5,96', '15,100', '30,120');
+    if (withMiddle) out.push('45,131');
+    out.push('60,125');
     return out.join('\n') + '\n';
   }
   S.MealDayModel = Object.freeze({ limit, request, forecast, read, template, comparisons, clip });

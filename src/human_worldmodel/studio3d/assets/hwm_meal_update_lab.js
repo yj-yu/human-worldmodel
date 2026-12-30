@@ -380,6 +380,7 @@
       try {
         const text = q('query').value.trim();
         const command =
+          S.MealNextModel.request(text) ||
           S.MealPathModel.request(text) ||
           S.MealDayModel.request(text) ||
           S.MealHourModel.request(text) ||
@@ -387,6 +388,7 @@
         const { run, item } = M.parse(command?.updateText ?? text, original);
         if (command) changeMode(studyFor(command));
         choose(item, run);
+        if (command?.mealPath) hour.rolling(!!command.mealNext);
       } catch {
         note(
           'message',
@@ -502,6 +504,7 @@
       evidence();
       const key = parameters && typeof parameters !== 'string' ? 'custom' : (parameters ?? 'PRODUCT');
       choose(key, M.menu(parameters ?? key, original));
+      if (first && args.mealNext) hour.rolling(true);
       if (first && args.updateText) {
         q('query').value = args.updateText;
         request();

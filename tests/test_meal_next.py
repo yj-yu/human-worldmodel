@@ -252,3 +252,125 @@ def test_transfer_uses_frozen_weights_and_retains_the_negative_control(monkeypat
         assert site["all"]["forecasts"] == n and site["meter"]["checks"] == k
         pair = site["meter"]["vs_hold"]["local"]
         assert pair["meter_minus_sensor"]["interval"][0] > 0
+
+
+def test_absolute_timestamps_and_svd_reproduce_the_same_predictions():
+    from tools.evidence import meal_next_clock as clock
+
+    panel, days = toy()
+    prior = np.array(json.loads(m.FIT.read_bytes())["pooled"])
+    predictions = m.predict(panel.past, panel.previous, prior)
+    for slot in range(4):
+        alt = clock.adaptive_svd(days, panel.previous[:, slot], prior)
+        np.testing.assert_allclose(
+            alt,
+            np.column_stack([predictions[name][:, slot] for name in ("hold", "local")]),
+            atol=2e-10,
+            rtol=0,
+        )
+    times = np.array([0, 15, 30, 45, 75, 90, 105, 120])
+    rows = np.full((len(times), 4), 101.0)
+    rows[2, 3] = np.nan
+    np.testing.assert_array_equal(
+        clock.common(times, rows), [[0, 1, 2], [4, 5, 6], [5, 6, 7]]
+    )
+    blank = rows.copy()
+    blank[:, 3] = np.nan
+    assert clock.common(times, blank).shape == (0, 3)
+    change = clock.paired(
+        np.array([0, 1, 1, 2]),
+        np.full(4, 115.0),
+        np.full(4, 110.0),
+        np.array([115.0, 115.0, 110.0, 115.0]),
+        np.full(4, 110.0),
+    )
+    assert change["meter_minus_sensor"]["difference"] == pytest.approx(25 / 3)
+    assert change["meter_minus_sensor"]["delete_one"] == pytest.approx([7.5, 10])
+
+
+def test_frozen_promotion_rule_prevents_leaking_extra_diagnostics_into_default():
+    from tools.evidence import meal_next_assets as assets
+
+    _, dev, ext, more = assets.load()
+    assert assets.initial(dev, ext) == "hold"
+    assert assets.DEST.read_text(encoding="utf-8") == assets.render()
+    assert more["bath"]["checks"] == 525
+    for group, n in (("T1DM", 661), ("T2DM", 2836)):
+        q = more["shanghai"][group]
+        assert q["same_row"]["checks"] == n
+        assert len({v["checks"] for v in q["alignment"].values()}) == 1
+        assert q["same_row"]["meter_minus_sensor"]["delete_one"][0] > 0
+    for k in ["local_vs_hold", "local_vs_pooled"]:
+        ext["duke"]["all"]["paired"][k]["mae"]["interval"][1] = -0.01
+    assert assets.initial(dev, ext) == "local"
+    dev["all"]["paired"]["local_vs_pooled"]["mae"]["difference"] = 0.01
+    ext["duke"]["all"]["paired"]["pooled_vs_hold"]["mae"]["interval"][1] = -0.5
+    assert assets.initial(dev, ext) == "pooled"
+
+
+def test_browser_fit_predictions_and_uncertainty_match_the_frozen_python_model():
+    import subprocess
+    from pathlib import Path
+
+    cases = json.loads(
+        subprocess.check_output(
+            ["node", Path(__file__).with_name("world_meal_next.cjs")], timeout=30
+        )
+    )
+    model = json.loads(m.FIT.read_bytes())
+    past = m.summarize(
+        [[np.nan if v is None else v for v in c["history"]] for c in cases]
+    )
+    series = np.array([c["levels"] for c in cases])
+    base = np.array([c["base"] for c in cases])
+    panel = data.Meals(np.arange(len(base)), past, series, series[:, :-1])
+    prior = np.array(model["pooled"])
+    np.testing.assert_allclose(
+        past.adapt(prior),
+        np.array([c["state"]["local"] for c in cases]),
+        atol=2e-11,
+        rtol=0,
+    )
+    predictions = m.predict(past, panel.previous, prior)
+    for name in m.METHODS:
+        centers = np.array(
+            [[row["values"][name]["center"] for row in c["rows"]] for c in cases]
+        )
+        widths = np.array(
+            [[row["values"][name]["half"] for row in c["rows"]] for c in cases]
+        )
+        np.testing.assert_allclose(
+            centers + base[:, None], predictions[name], atol=2e-9, rtol=0
+        )
+        np.testing.assert_allclose(
+            widths,
+            past.spread[:, None] * np.full((len(base), 4), model["factor"][name]),
+            atol=2e-10,
+            rtol=0,
+        )
+
+
+def test_study_is_a_static_bilingual_view_of_all_clocks():
+    from tools.evidence import meal_next_paper as paper
+
+    text = paper.PAGE.read_text(encoding="utf-8")
+    assert text == paper.render()
+    assert "<script" not in text and "default-src 'none'" in text
+    assert text.count("<figure>") == 4 and text.count("<table") == 5
+    assert text.count('name="time"') == 3
+    assert "3,497" in text and "−1.15 [−2.33, +0.26]" in text
+    for marker in (
+        paper.assets.m.PLAN,
+        paper.assets.clock.transfer.LOCK,
+        paper.assets.clock.PLAN,
+        "10.6084/m9.figshare.20444397.v3",
+        "10.17632/3m82byt9s3.1",
+        "10.13026/aw6y-fc44",
+        "10.13026/hv8f-3w60",
+        "ODC Attribution 1.0",
+        "CC BY 4.0",
+        "#world/calibration/meals/next",
+    ):
+        assert marker in text
+    index = paper.PAGE.with_name("index.html").read_text(encoding="utf-8")
+    assert index.count('href="meal-next.html"') == 1 and paper.TITLE in index

@@ -26,12 +26,14 @@
         <b>${t('식후 두 번째 시간', 'The second hour')}</b>
         <button type="button" id="mp-play" aria-pressed="false" class="tg-primary"></button>
       </div>
-      <p>${t('60분까지의 센서 기록으로 네 시점을 한 번에 예측합니다.', 'One forecast for four checkpoints from CGM through 60 min.')}</p>
+      <div id="mp-original"><p>${t('60분까지의 센서 기록으로 네 시점을 한 번에 예측합니다.', 'One forecast for four checkpoints from CGM through 60 min.')}</p>
       <div class="md-pair mp-picks">${picker('method', t('예측', 'Forecast'))}${picker('compare', t('비교', 'Comparator'))}</div>
+      </div>
+      ${S.MealNextView.pickers(t)}
       <div id="mp-wait" hidden><span id="mp-why"></span>${btn('go', t('60분으로', 'Go to 60 min'))}</div>
       <div id="mp-results" hidden>
         <div class="mu-row mp-key"><span>${t('식전 대비 변화', 'Change from start')} · mg/dL</span>
-        <label><input type="checkbox" id="mp-band">${t('동시 90% 구간', 'Joint 90% band')}</label></div>
+        <label><input type="checkbox" id="mp-band"><span id="mp-band-label">${t('동시 90% 구간', 'Joint 90% band')}</span></label></div>
         <svg id="mp-chart" viewBox="0 0 420 172" aria-hidden="true"></svg>
         <label class="mp-scrub"><span id="mp-at"></span>
           <input id="mp-time" type="range" min="60" max="120" step="1" value="60" aria-label="${t('두 번째 시간 재생 시각, 분', 'Replay minute in the second hour')}">
@@ -50,6 +52,7 @@
         </div>
         <div id="mp-readout" aria-live="polite"></div>
         <p id="mp-breakdown"></p>
+        ${S.MealNextView.inspector(t)}
         <div class="mp-check">
           <label><input id="mp-reveal" type="checkbox"><span id="mp-reveal-label"></span></label>
           <div id="mp-manual" hidden>
@@ -67,6 +70,7 @@
         <p id="mp-scope"></p>
       </div>
     </div>
+    ${S.MealNextView.study(t)}
     <div id="mp-study" class="mu-card">
      <div class="mu-row"><b>${t('실제 식사에서의 오차', 'Error on real meals')}</b>
        <div class="tg-tabs" role="group" aria-label="${t('검증 자료', 'Study cohort')}">
@@ -79,7 +83,7 @@
      <p id="mp-best"></p>
      <p>${t('목표는 한 끼의 네 시점이 모두 구간에 드는 비율 90%입니다. 그 사이의 모든 순간에 적용되지는 않습니다.', 'The target is 90% coverage of all four readings together. It does not cover every instant in between.')}</p>
     </div>
-    <div class="mu-row mu-export">${S.WorldView.research(t, 'mealPath')}${btn('csv', t('예측 CSV', 'Forecast CSV'), 'cloud')}</div>
+    <div class="mu-row mu-export" id="mp-export">${S.WorldView.research(t, 'mealPath')}${btn('csv', t('예측 CSV', 'Forecast CSV'), 'cloud')}</div>
     <details id="mp-explain">
      <summary>${t('학습 방법과 한계', 'Training and limitations')}${icon('down', 14)}</summary>
      <p>${t('직전 하루, 식전과 식후 15·30·60분 기록을 사용합니다. 보라색은 선택한 모형, 파란색은 비교 모형입니다. 점 사이의 선은 시각 안내입니다.', 'Inputs include the previous day, baseline and 15, 30 and 60 min. Purple and blue show the two selected forecasts. Lines between points are visual guides.')}</p>

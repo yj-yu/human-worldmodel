@@ -1,5 +1,5 @@
-/* Inference has a separate lifetime from outcome entry. Model changes only
- * select rows of the same issue. The 3D view receives a readout, never a fit. */
+/* The fixed trajectory never consumes outcomes. Rolling forecasts consume
+ * only measurements available at each issue. The 3D view receives a readout. */
 (function (S) {
   'use strict';
   const M = S.MealPathModel,
@@ -14,6 +14,8 @@
     const marks = Array.from(root.querySelectorAll('[data-mp-at]'));
     const fields = M.steps.map((_, i) => q('input' + i));
     const studies = Array.from(root.querySelectorAll('[data-mp-site]'));
+    const next = S.MealNextLab.create(root, t, on, save, csv, pause, draw, showProbe);
+    let live = false;
     let issued = null,
       age = 0,
       site = 'duke',
@@ -56,6 +58,7 @@
     }
     function clear() {
       issued = null;
+      next.erase();
       pointErrors();
       forget();
       q('chart').replaceChildren();
@@ -68,8 +71,20 @@
         for (const k of ['first', 'second', 'truth']) text(k + i, '');
       }
     }
+    function rolling(flag) {
+      if (q('panel').hidden || live === flag) return;
+      pause();
+      live = flag;
+      next.activate(true, live);
+      if (live) q('reveal').checked = true;
+      draw();
+    }
+    on(root.querySelector('#mq-fixed'), 'click', () => rolling(false));
+    on(root.querySelector('#mq-rolling'), 'click', () => rolling(true));
     function activate(flag) {
       q('panel').hidden = !flag;
+      if (!flag) live = false;
+      next.activate(flag, live);
       root.querySelector('#mh-endpoint').hidden = flag;
       clear();
       if (!flag) {
@@ -143,8 +158,6 @@
     function draw() {
       if (!issued) return;
       const { pred, sim, last } = issued;
-      const a = pred[main],
-        b = pred[other];
       const truth = read();
       pointErrors();
       const stamp = '+' + age + min;
@@ -153,34 +166,29 @@
       slider.value = String(age);
       slider.style.setProperty('--tg-value', ((age - 60) * 100) / 60 + '%');
       slider.setAttribute('aria-valuetext', stamp);
-      q('chart').innerHTML = V.chart(age, a, b, last, truth, q('band').checked);
+      const { a, b, first, second } = live
+        ? next.draw(issued, age, truth)
+        : { a: pred[main], b: pred[other], first: V.name(t, main), second: V.name(t, other) };
+      if (!live) q('chart').innerHTML = V.chart(age, a, b, last, truth, q('band').checked);
       for (const [i, el] of marks.entries()) {
         const at = M.steps[i],
           v = truth[i];
-        text('first' + i, number(a[i].center));
-        text('second' + i, number(b[i].center));
+        const valA = a[i] ? number(a[i].center) : '—',
+          valB = b[i] ? number(b[i].center) : '—';
+        text('first' + i, valA);
+        text('second' + i, valB);
         text('truth' + i, v === null ? '' : number(v));
         q('truth' + i).hidden = v === null;
         const measured =
           v === null ? '' : (sim ? t(', 모의 결과 ', ', Simulation ') : t(', 센서값 ', ', CGM ')) + number(v);
         el.setAttribute(
           'aria-label',
-          at +
-            min +
-            ', ' +
-            V.name(t, main) +
-            ' ' +
-            number(a[i].center) +
-            ', ' +
-            V.name(t, other) +
-            ' ' +
-            number(b[i].center) +
-            measured +
-            ' mg/dL',
+          at + min + ', ' + first + ' ' + valA + ', ' + second + ' ' + valB + measured + ' mg/dL',
         );
         if (age === at) el.setAttribute('aria-current', 'time');
         else el.removeAttribute('aria-current');
       }
+      if (live) return;
       const index = M.steps.findIndex((time) => time >= age);
       const point = a[index],
         at = '+' + point.at + min;
@@ -228,7 +236,7 @@
       showProbe({ future: a, truth, label: V.name(t, main) });
     }
 
-    function update(lap, at, sim, raw, summary) {
+    function update(lap, at, sim, raw, summary, record, moments) {
       age = at;
       const ready =
         age >= 60 &&
@@ -252,10 +260,20 @@
         return;
       }
       const values = [...raw, ...summary];
-      if (lap !== issued?.lap || sim !== issued.sim || values.some((v, i) => v !== issued.values[i])) {
+      if (
+        !issued ||
+        lap !== issued.lap ||
+        sim !== issued.sim ||
+        record !== issued.record ||
+        values.some((v, i) => v !== issued.values[i])
+      ) {
         forget();
+        next.erase();
+        q('reveal').checked = live;
         issued = {
           lap,
+          record,
+          moments: moments?.slice(),
           values,
           base: raw[0],
           last: raw[3] - raw[0],
@@ -314,7 +332,7 @@
         'hwm-meal-path.json',
       );
     });
-    return { update, activate, clear };
+    return { update, activate, clear, rolling };
   }
   S.MealPathLab = Object.freeze({ create });
 })(globalThis.HWMStudio);

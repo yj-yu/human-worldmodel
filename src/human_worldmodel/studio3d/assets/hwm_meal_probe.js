@@ -58,8 +58,20 @@
     if (!series) return;
     const { age, path, dots } = row;
     if (age < 60 || dots.length !== 4) throw new RangeError('prefix');
+    row.rolling = !!series.rolling;
     row.future = series.future;
-    for (const [i, { at }] of row.future.entries()) {
+    if (row.rolling) {
+      for (const p of row.future) {
+        if (p.at > age + 15 || p.from > age || !Number.isFinite(p.center) || !Number.isFinite(p.origin))
+          throw new RangeError('issue');
+      }
+      if (series.mid) {
+        const { at, sensor } = series.mid;
+        if (!(at > 40 && at <= 45 && Number.isFinite(sensor))) throw new RangeError('time');
+        dots.splice(3, 0, { at, tick: 45, sensor });
+      }
+    }
+    for (const [i, at] of S.MealPathModel.steps.entries()) {
       if (at > age || !Number.isFinite(series.truth[i])) continue;
       const sensor = series.truth[i],
         dot = { ...path[at], tick: at, sensor, difference: sensor - path[at].fluid };
@@ -84,7 +96,7 @@
       `<path fill="none" stroke="${color}" stroke-width="2" d="${path.map((p, i) => (i ? 'L' : 'M') + x(p.at) + ',' + y(p[k])).join('')}"/>`;
     const overlay = future.length
       ? `<g class="ms-future" stroke="#d6b3ff" stroke-width="1.8" fill="none">
-     <path stroke-dasharray="4 3" d="M${x(dots[3].at)} ${y(dots[3].sensor)} ${future.map((p) => 'L' + x(p.at) + ' ' + y(p.center)).join('')}"/>
+     <path stroke-dasharray="4 3" d="${row.rolling ? future.map((p) => 'M' + x(p.from) + ' ' + y(p.origin) + ' L' + x(p.at) + ' ' + y(p.center)).join(' ') : 'M' + x(dots[3].at) + ' ' + y(dots[3].sensor) + ' ' + future.map((p) => 'L' + x(p.at) + ' ' + y(p.center)).join(' ')}"/>
      ${future.map((p) => `<circle cx="${x(p.at)}" cy="${y(p.center)}" r="5.5"/>`).join('')}</g>`
       : '';
     const labels = [high, low];
@@ -175,7 +187,7 @@
                   '점은 센서 기록입니다. 두 선은 모의값입니다.',
                   'Dots mark CGM inputs. Both curves are simulated.',
                 );
-      const next = series?.future.find((v) => v.at >= age);
+      const next = series?.future.find((v) => (series.rolling && age < 120 ? v.at > age : v.at >= age));
       text(
         'note',
         next && p.at === age

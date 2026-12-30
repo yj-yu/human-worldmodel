@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>15분 후 센서 예측 · Next CGM reading · Human World Model</title>
+<style>:root{color:#17363d;background:#f7f7f2;font:17px/1.6 Arial,"Noto Sans CJK KR",sans-serif;--teal:#00655a;--orange:#a43d15;--line:#c9d6d1;--dim:#455e62}
+*{box-sizing:border-box}
+body{max-width:1296px;padding:0 clamp(16px,4vw,60px) 54px;margin:auto;overflow-wrap:anywhere;word-break:keep-all}
+a{color:var(--teal);text-underline-offset:4px}
+nav,.picker,footer,.legend,.links{display:flex;gap:8px;align-items:center}
+nav{height:76px;font-size:.87rem;border-bottom:2px solid var(--teal)}
+nav a{margin-right:auto;text-decoration:none;font-weight:bold}
+input{position:absolute;width:1px;height:1px;clip-path:inset(50%);margin:0}
+label{font-size:.87rem;border-radius:5px;padding:7px 14px;font-weight:bold;color:var(--teal);cursor:pointer}
+label:hover{background:#dfebe6}
+#ko:checked~nav [for=ko],#en:checked~nav [for=en],#h30:checked~.picker [for=h30],#h60:checked~.picker [for=h60],#h120:checked~.picker [for=h120]{color:white;background:var(--teal)}
+#ko:checked~main [lang=en],#en:checked~main [lang=ko],#ko:checked~footer [lang=en],#en:checked~footer [lang=ko],.result{display:none}
+#h30:checked~.t30,#h60:checked~.t60,#h120:checked~.t120{display:block}
+#ko:focus-visible~nav [for=ko],#en:focus-visible~nav [for=en],#h30:focus-visible~.picker [for=h30],#h60:focus-visible~.picker [for=h60],#h120:focus-visible~.picker [for=h120],a:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
+header{padding:44px 0 25px;max-width:980px}
+.kicker,.tag{font-size:.77rem;letter-spacing:.07em;font-weight:bold;color:var(--teal)}
+h1,h2,figcaption{letter-spacing:-.03em;line-height:1.26;text-wrap:balance}
+h1{font-size:clamp(2rem,4.3vw,3.35rem);margin:.36em 0}
+h1 [lang=en],h2 [lang=en]{font-family:Georgia,serif;font-weight:normal}
+h2{margin:1.55em 0 .5em;font-size:clamp(1.36rem,2.7vw,1.95rem)}
+p{margin:.6em 0}
+header p{font-size:1.14rem;max-width:870px}
+.note,.guide,.secondary,small,footer,.legend,.checks b{font-size:.87rem;color:var(--dim)}
+.note{margin-top:1.1em}
+.links{margin-top:22px;gap:12px 26px;flex-wrap:wrap}
+.links a:first-child{padding:11px 20px;border-radius:5px;background:var(--teal);color:white;text-decoration:none;font-weight:bold}
+.picker{gap:4px;border-top:1px solid var(--line);padding:19px 0 10px;flex-wrap:wrap}
+.picker>b{margin-right:10px}
+.result{font-variant-numeric:tabular-nums}
+.forests,.tables,.text{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:14px 0}
+figure,table{border-top:3px solid var(--teal);background:white;margin:0}
+figure{padding:22px 24px;--first:94px;--last:155px}
+figcaption{font-size:1.26rem;font-weight:700}
+.tag{vertical-align:middle;margin-right:14px}
+.secondary{margin:.35em 0 1em}
+.estimate{display:grid;grid-template-columns:var(--first) 1fr var(--last);align-items:center;border-top:1px solid #e2e9e5;font-size:.95rem}
+.estimate b,small{display:block;line-height:1.45}
+small{font-size:.74rem}
+.gain,.legend b{--tone:var(--teal)}
+.loss,.legend strong{--tone:var(--orange)}
+.plot{position:relative;height:65px;background:linear-gradient(to right,transparent calc(50% - .6px),#789090 calc(50% - .6px),#789090 calc(50% + .6px),transparent calc(50% + .6px))}
+.plot i,.plot b{display:block;position:absolute;top:50%;color:var(--tone);transform:translateY(-50%)}
+.plot i{height:11px;border-left:2px solid;border-right:2px solid;background:linear-gradient(currentColor,currentColor) no-repeat center/100% 2px}
+.plot b{margin-left:-5px;width:10px;height:10px;background:currentColor;border-radius:50%}
+.axis{display:flex;justify-content:space-between;margin:0 var(--last) 0 var(--first);font-size:.72rem;color:var(--dim);border-top:1px solid var(--line)}
+.axis span:nth-child(2){position:absolute;left:50%;transform:translateX(-50%)}
+.axis{position:relative}
+.value{text-align:right;white-space:nowrap}
+.value b,.legend strong,.legend b{color:var(--tone)}
+.legend{justify-content:center;text-align:center;gap:24px;font-size:.82rem}
+.legend b,.legend strong{white-space:nowrap}
+.tables{grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 26px}
+table{font-size:.84rem;border-collapse:collapse;line-height:1.32;width:100%}
+caption{text-align:left;font-weight:bold;font-size:1rem;margin-bottom:.55rem}
+caption small{display:inline;margin-left:6px;font-weight:normal}
+th,td{text-align:right;padding:10px 7px;border-bottom:1px solid #dee6e1;white-space:nowrap}
+th:first-child{text-align:left;white-space:normal}
+thead th{color:var(--teal)}
+th small{font-size:.69rem;font-weight:normal}
+tbody tr:nth-child(even){background:#e8f1eb}
+summary{color:var(--teal);cursor:pointer;font-weight:bold;padding:.85em 0}
+details{border-top:1px solid var(--line)}
+.checks b{display:block;margin-bottom:6px}
+.text{gap:10px 36px}
+.text h3{margin:12px 0 .5em}
+.text p{font-size:.96rem}
+article{margin-top:3em;border-top:2px solid var(--teal)}
+.refs{font-size:.83em;color:var(--dim)}
+.refs li{margin:.5em 0}
+footer{justify-content:space-between;border-top:1px solid var(--line);padding-top:18px;flex-wrap:wrap;margin-top:2.5em}
+@media(max-width:1180px){
+ .tables{gap:10px}
+ table{font-size:.79rem}
+ th,td{padding:10px 4px}
+ figure{padding:18px;--first:80px;--last:146px}
+}
+@media(max-width:1030px){
+ body{max-width:800px}
+ .forests,.tables,.text{grid-template-columns:1fr}
+ .tables{gap:26px}
+ table{font-size:.94rem}
+ th,td{padding:10px}
+ .text{gap:0}
+}
+@media(max-width:620px){
+ :root{font-size:16px}
+ nav{height:64px;gap:4px}
+ label{padding:8px 10px}
+ header{padding:28px 0 16px}
+ header p{font-size:1.04rem}
+ .links{font-size:.92rem}
+ .picker{font-size:.88rem}
+ .picker>b{display:block;width:100%}
+ .legend{display:grid;grid-template-columns:1fr 1fr;gap:6px;justify-items:start}
+ .legend strong{grid-column:2;grid-row:1;justify-self:end}
+ .legend>span{grid-column:1/-1;text-align:left}
+ figure{padding:16px 14px;--first:0;--last:0}
+ .estimate{grid-template-columns:1fr auto;padding-top:12px}
+ .site small{display:inline;margin-left:6px}
+ .site b{display:inline}
+ .value small{font-size:.71rem}
+ .plot{grid-column:1/-1;grid-row:2;height:34px}
+ table{font-size:clamp(12px,3.45vw,15px)}
+ th,td{padding:9px 3px}
+}
+@media(max-width:370px){
+ body{padding:0 12px 30px}
+ nav{font-size:.82rem}
+ nav label{font-size:.8rem;padding:7px}
+ .site small{display:block;margin-left:0}
+ .estimate{font-size:.9rem}
+ th,td{padding:8px 2px}
+ th small{font-size:10px}
+}
+@page{size:A4;margin:14mm}
+@media print{
+ :root{font-size:10pt;line-height:1.38;background:white}
+ body{padding:0;max-width:none}
+ nav,input,.picker,.links,details,footer{display:none}
+ header{padding:0 0 10px}
+ h1{font-size:24pt}
+ h2{font-size:17pt}
+ figure{padding:10px;--first:56px;--last:106px}
+ .forests,.text{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .legend{display:flex;gap:10px}
+ .estimate{grid-template-columns:var(--first) 1fr var(--last);font-size:9pt;padding:0}
+ .plot{grid-area:auto;height:43px;background:none}
+ .plot i{background:none}
+ .plot i:after{content:"";display:block;border-top:1px solid;position:relative;top:5px}
+ .plot b{border:4px solid}
+ .plot:before{content:"";position:absolute;left:50%;border-left:1px solid #789090;height:100%}
+ small,.value small,th small{font-size:7pt}
+ .tables{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ caption{font-size:9pt}
+ table{font-size:7.7pt}
+ th,td{padding:6px 2px}
+ article{break-before:page;margin-top:0}
+ .text p{font-size:10.2pt}
+ a{color:inherit}
+}
+
+header{max-width:1160px}
+header p{max-width:1040px}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:14px 0}
+.flow b{font-weight:bold;font-size:1.05rem;color:#184852;display:block}
+.flow div{background:#e4eee8;border-top:3px solid var(--teal);padding:10px}
+.flow small{font-size:.81rem;margin-bottom:3px}
+.estimate{min-height:58px}
+.forests figure{--first:118px;--last:144px;padding:18px}
+figcaption small{font-size:.88rem;font-weight:normal;letter-spacing:0;margin:3px 0 9px}
+.plot{height:52px}
+.value small{font-size:.8rem}
+.axis{font-size:.79rem}
+.legend{margin:13px 0}
+.tables{grid-template-columns:repeat(2,minmax(0,1fr))}
+table{font-size:.88rem}
+th,td{padding:10px 8px}
+th[scope=row]{font-weight:500}
+tbody tr:first-child>*{font-weight:bold;color:var(--teal)}
+.box{border-left:4px solid var(--teal);background:#e8f0eb;padding:11px 16px;margin:18px 0;font-size:.97rem}
+article h2{margin:15px 0}
+article .kicker{margin-top:26px}
+h3{letter-spacing:-.02em;margin:.9em 0 .28em;font-size:1.17rem}
+.picker{padding-top:12px}
+.picker label{padding:6px 12px}
+#early:checked~.picker [for=early],#on:checked~.picker [for=on],#late:checked~.picker [for=late]{color:white;background:var(--teal)}
+#early:focus-visible~.picker [for=early],#on:focus-visible~.picker [for=on],#late:focus-visible~.picker [for=late]{outline:3px solid var(--orange);outline-offset:4px}
+#early:checked~.clock .early,#on:checked~.clock .on,#late:checked~.clock .late{background:#d6e9e0;box-shadow:inset 4px 0 var(--teal)}
+.clock .read{display:none}
+#early:checked~.clock .read.early,#on:checked~.clock .read.on,#late:checked~.clock .read.late{display:block}
+.read{padding:10px 13px;font-size:.94rem;font-variant-numeric:tabular-nums}
+.clock .tables{margin:8px 0}
+.clock th,.clock td{font-size:.84rem}
+.clock tbody tr:first-child>*{color:inherit;font-weight:inherit}
+.clock caption{font-size:.92rem}
+.clock thead th{white-space:normal}
+.source{font-size:.87rem;color:var(--dim)}
+.refs{padding-left:1.2em}
+.print-only{display:none}
+@media(max-width:1030px){
+ .tables{grid-template-columns:1fr;gap:13px}
+}
+@media(max-width:620px){
+ .forests figure{--first:0;--last:0;padding:12px}
+ .plot{height:32px}
+ .legend{display:flex;flex-wrap:wrap;gap:5px 17px}
+ .legend>span{width:100%;text-align:center}
+ .flow{grid-template-columns:1fr 1fr}
+ .flow div{padding:7px 9px}
+ .value small{font-size:.72rem}
+ table,.clock th,.clock td{font-size:clamp(11.5px,3.3vw,14px)}
+ th,td{padding:9px 3px}
+ thead th{white-space:normal}
+ .picker label{padding:6px 10px}
+}
+@media(max-width:352px){
+ .flow b{font-size:.92rem}
+ .flow small{font-size:.72rem}
+ th,td{padding:7px 1px}
+ table,.clock th,.clock td{font-size:11px}
+ .picker label{padding:6px}
+}
+@media print{
+ :root{line-height:1.44;font-size:10.6pt}
+ .text p{font-size:10.4pt}
+ body{print-color-adjust:exact}
+ header{padding-bottom:0}
+ header p{font-size:11pt}
+ h1{font-size:22pt}
+ .flow{margin:10px 0;grid-template-columns:repeat(4,minmax(0,1fr))}
+ .flow div{padding:6px}
+ .forests,.tables{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:10px 0}
+ .forests figure{--first:86px;--last:100px;padding:10px}
+ .estimate{min-height:45px}
+ .plot{height:42px}
+ .plot:before{border-color:#7a918b}
+ .guide,.legend,.axis{font-size:9pt}
+ .legend{margin:10px 0}
+ figcaption{font-size:12pt}
+ figcaption small{font-size:9pt}
+ .value small{font-size:8pt}
+ table,.clock th,.clock td{font-size:9pt}
+ th,td{padding:6px 3px}
+ .box{margin:12px 0;padding:7px 11px}
+ article .kicker{margin-top:12px}
+ article h2{margin:12px 0 4px;font-size:17pt}
+ .print-only{display:block}
+ .print-only a,.source a,.refs a{text-decoration:underline;color:#005449}
+ .online,.clock .read{display:none!important}
+ #early:checked~.clock .early,#on:checked~.clock .on,#late:checked~.clock .late{background:inherit;box-shadow:none}
+ .text{gap:20px}
+ .refs{font-size:9.2pt}
+ .source{font-size:9pt}
+}
+</style>
+</head>
+<body>
+<input type="radio" id="ko" name="language" checked>
+<input type="radio" id="en" name="language">
+<nav><a href="./index.html">Human World Model</a><label for="ko" lang="ko">한국어</label><label for="en" lang="en">English</label></nav>
+<main>
+<header>
+<div class="kicker">56 &nbsp; / &nbsp; <span lang="ko">연구 초안 · 식사 709끼와 별도 기기 비교 3,497건</span><span lang="en">RESEARCH DRAFT · 709 MEALS AND A SEPARATE STUDY OF 3,497 PAIRED READINGS</span></div>
+<h1><span lang="ko">다음 15분, 센서와 손끝 혈당은 같은 답을 줄까?</span><span lang="en">Do sensor and fingerstick readings reward the same forecast?</span></h1>
+<p><span lang="ko">식후에 새 센서값이 들어올 때마다 15분 뒤 값을 예측했습니다. 듀크 14명의 131끼에서 평균 절대오차(MAE)는 직전 하루로 보정하면 8.05, 마지막 값을 유지하면 9.20, 공통 계수만 쓰면 10.31 mg/dL였습니다.</span><span lang="en">After a meal, each new sensor reading informed a 15-minute forecast. On 131 Duke meals in 14 people, mean absolute error (MAE) was 8.05 mg/dL after fitting to the prior day, 9.20 for holding the latest reading and 10.31 with population coefficients.</span></p>
+<div class="note"><span lang="ko">별도 상하이 자료에서 같은 예측을 손끝 혈당으로 채점하자 센서에서 보인 이득이 사라졌습니다. 건강 판단에는 사용할 수 없습니다.</span><span lang="en">In a separate Shanghai study, the sensor advantage disappeared when we scored the same forecasts against fingerstick readings. Unsuitable for health decisions.</span></div>
+<div class="links"><a href="../?lang=auto#world/calibration/meals/next"><span lang="ko">3D에서 재생</span><span lang="en">Replay in 3D</span> ↗</a><a href="#devices"><span lang="ko">기기 비교와 측정 시차</span><span lang="en">Device and timing checks</span> ↓</a><a href="./meal-path.html"><span lang="ko">60분에 고정한 이전 예측</span><span lang="en">Earlier fixed forecast</span> →</a></div>
+</header>
+<div class="flow"><div><small><span lang="ko">입력 시점 → 예측</span><span lang="en">Read → Predict</span></small><b>+60 → +75 <span lang="ko">분</span><span lang="en">min</span></b></div><div><small><span lang="ko">입력 시점 → 예측</span><span lang="en">Read → Predict</span></small><b>+75 → +90 <span lang="ko">분</span><span lang="en">min</span></b></div><div><small><span lang="ko">입력 시점 → 예측</span><span lang="en">Read → Predict</span></small><b>+90 → +105 <span lang="ko">분</span><span lang="en">min</span></b></div><div><small><span lang="ko">입력 시점 → 예측</span><span lang="en">Read → Predict</span></small><b>+105 → +120 <span lang="ko">분</span><span lang="en">min</span></b></div></div>
+<p class="guide"><span lang="ko">각 예측을 다음 측정값으로 채점한 뒤 새 예측을 만듭니다. 4개 시점의 오차를 한 끼 단위로 평균했습니다. 가로선은 참여자별 차이로 구한 95% 구간입니다.</span><span lang="en">We scored each prediction before issuing another. We averaged four errors per meal. Lines show 95% intervals from paired differences across people.</span></p>
+<div class="legend"><b>← <span lang="ko">개인 보정 오차가 작음</span><span lang="en">Lower local error</span></b><span>Δ MAE · mg/dL</span><strong><span lang="ko">개인 보정 오차가 큼</span><span lang="en">Higher local error</span> →</strong></div>
+<div class="forests"><figure><figcaption>Duke · <span lang="ko">14명 131끼</span><span lang="en">14 people, 131 meals</span><small><span lang="ko">개인 보정 오차에서 아래 방법의 오차를 뺀 값</span><span lang="en">Local MAE minus MAE of each method below</span></small></figcaption><div class="estimate gain">
+    <div class="site"><b><span lang="ko">값 유지</span><span lang="en">Hold last</span></b></div>
+    <div class="plot" aria-hidden="true"><i style="left:26.657%;width:25.932%"></i><b style="left:38.482%"></b></div>
+    <div class="value"><b>−1.15</b><small>[−2.33, +0.26]</small></div></div><div class="estimate gain">
+    <div class="site"><b><span lang="ko">공통 학습</span><span lang="en">Population</span></b></div>
+    <div class="plot" aria-hidden="true"><i style="left:5.292%;width:35.978%"></i><b style="left:27.391%"></b></div>
+    <div class="value"><b>−2.26</b><small>[−4.47, −0.87]</small></div></div><div class="estimate gain">
+    <div class="site"><b><span lang="ko">추세 ½</span><span lang="en">Half-trend</span></b></div>
+    <div class="plot" aria-hidden="true"><i style="left:33.084%;width:20.288%"></i><b style="left:42.197%"></b></div>
+    <div class="value"><b>−0.78</b><small>[−1.69, +0.34]</small></div></div>
+    <div class="axis" aria-hidden="true"><span>−5</span><span>0</span><span>+5</span></div></figure><figure><figcaption>Brno · <span lang="ko">58명 578끼</span><span lang="en">58 people, 578 meals</span><small><span lang="ko">개인 보정 오차에서 아래 방법의 오차를 뺀 값</span><span lang="en">Local MAE minus MAE of each method below</span></small></figcaption><div class="estimate gain">
+    <div class="site"><b><span lang="ko">값 유지</span><span lang="en">Hold last</span></b></div>
+    <div class="plot" aria-hidden="true"><i style="left:34.818%;width:6.834%"></i><b style="left:38.193%"></b></div>
+    <div class="value"><b>−1.18</b><small>[−1.52, −0.83]</small></div></div><div class="estimate gain">
+    <div class="site"><b><span lang="ko">공통 학습</span><span lang="en">Population</span></b></div>
+    <div class="plot" aria-hidden="true"><i style="left:47.639%;width:3.036%"></i><b style="left:49.148%"></b></div>
+    <div class="value"><b>−0.09</b><small>[−0.24, +0.07]</small></div></div><div class="estimate gain">
+    <div class="site"><b><span lang="ko">추세 ½</span><span lang="en">Half-trend</span></b></div>
+    <div class="plot" aria-hidden="true"><i style="left:19.087%;width:7.619%"></i><b style="left:22.884%"></b></div>
+    <div class="value"><b>−2.71</b><small>[−3.09, −2.33]</small></div></div>
+    <div class="axis" aria-hidden="true"><span>−5</span><span>0</span><span>+5</span></div></figure></div>
+<div class="box"><span lang="ko">주 비교에서 개인 보정은 듀크 14명 중 12명의 오차를 줄였습니다. 값 유지 대비 차이 −1.15 [−2.33, +0.26] mg/dL의 구간에 0이 들어가므로 화면은 값 유지로 시작합니다. 공통 학습 대비 차이는 −2.26 [−4.47, −0.87] mg/dL였습니다.</span><span lang="en">Local fitting reduced error in 12 of 14 Duke participants versus holding the latest value. The primary difference of −1.15 [−2.33, +0.26] mg/dL has an interval spanning zero, so the demo starts with hold. The difference versus population fitting was −2.26 [−4.47, −0.87] mg/dL.</span></div>
+<div class="tables"><table><caption>Duke · <span lang="ko">시점별 90% 예측 구간</span><span lang="en">90% intervals per step</span></caption>
+    <thead><tr><th><span lang="ko">방법</span><span lang="en">Method</span></th><th>MAE</th><th><span lang="ko">편향</span><span lang="en">Bias</span></th><th><span lang="ko">포함률</span><span lang="en">Cover</span></th><th><span lang="ko">폭</span><span lang="en">Width</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">개인 보정</span><span lang="en">Local fit</span></th><td>8.05</td><td>−1.98</td><td>88.9%</td><td>33.8</td></tr><tr><th scope="row"><span lang="ko">값 유지</span><span lang="en">Hold last</span></th><td>9.20</td><td>+1.98</td><td>87.2%</td><td>38.2</td></tr><tr><th scope="row"><span lang="ko">공통 학습</span><span lang="en">Population</span></th><td>10.31</td><td>−3.71</td><td>83.4%</td><td>34.6</td></tr><tr><th scope="row"><span lang="ko">추세 ½</span><span lang="en">Half-trend</span></th><td>8.83</td><td>+2.38</td><td>90.9%</td><td>44.0</td></tr></tbody></table><table><caption>Brno · <span lang="ko">시점별 90% 예측 구간</span><span lang="en">90% intervals per step</span></caption>
+    <thead><tr><th><span lang="ko">방법</span><span lang="en">Method</span></th><th>MAE</th><th><span lang="ko">편향</span><span lang="en">Bias</span></th><th><span lang="ko">포함률</span><span lang="en">Cover</span></th><th><span lang="ko">폭</span><span lang="en">Width</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">개인 보정</span><span lang="en">Local fit</span></th><td>8.94</td><td>−0.43</td><td>90.7%</td><td>41.0</td></tr><tr><th scope="row"><span lang="ko">값 유지</span><span lang="en">Hold last</span></th><td>10.12</td><td>+1.69</td><td>89.7%</td><td>45.3</td></tr><tr><th scope="row"><span lang="ko">공통 학습</span><span lang="en">Population</span></th><td>9.02</td><td>−0.32</td><td>90.4%</td><td>41.6</td></tr><tr><th scope="row"><span lang="ko">추세 ½</span><span lang="en">Half-trend</span></th><td>11.65</td><td>+0.05</td><td>89.7%</td><td>52.5</td></tr></tbody></table></div>
+<p class="guide"><span lang="ko">편향은 예측에서 측정값을 뺀 평균입니다. 오차·편향·평균 폭의 단위는 mg/dL입니다. 포함률은 한 시점씩 계산합니다. 추세 ½은 직전 변화의 절반을 마지막 값에 더합니다.</span><span lang="en">Bias is the mean forecast minus measurement. Errors, bias and mean width use mg/dL. Coverage is per step. Half-trend adds half the previous change to the last reading.</span></p>
+<div class="print-only source"><a href="https://yj-yu.github.io/human-worldmodel/research/meal-next.html"><span lang="ko">웹에서 측정 시차 비교</span><span lang="en">Explore timing online</span></a> &nbsp; / &nbsp; <a href="https://yj-yu.github.io/human-worldmodel/?lang=auto#world/calibration/meals/next"><span lang="ko">3D 실험 열기</span><span lang="en">Open the 3D experiment</span></a></div>
+<article id="devices">
+    <div class="kicker">02 &nbsp; / &nbsp; <span lang="ko">다른 기기로 채점한 결과</span><span lang="en">CHANGING THE MEASUREMENT</span></div>
+    <h2><span lang="ko">예측값은 그대로 두고 채점 기준을 바꿨습니다</span><span lang="en">One forecast, two ways to score it</span></h2>
+    <p><span lang="ko">상하이의 하루 전체에서 15분 간격이 정확한 기록을 찾았습니다. 이 중 다음 연속혈당측정기(CGM) 값과 손끝 혈당이 같은 행에 있는 3,497건을 두 번 채점했습니다. 매번 개인 보정의 평균 절대오차에서 마지막 센서값 유지의 오차를 뺐습니다.</span><span lang="en">We looked throughout the day for exact 15-minute steps in Shanghai. On 3,497 rows with both a continuous glucose monitor (CGM) value and a fingerstick value, we scored the same forecast twice. Each comparison is local MAE minus MAE from holding the latest CGM value.</span></p>
+    <p class="guide"><span lang="ko">첫 줄은 다음 센서, 둘째 줄은 손끝 혈당이 기준입니다. 셋째 줄은 둘째에서 첫째를 뺀 값입니다. 양수이면 손끝에서 보정 효과가 더 작습니다. 단위는 mg/dL이며 가로선은 95% 구간입니다.</span><span lang="en">The first two rows use different targets. The contrast subtracts the first row from the second. A positive contrast means less benefit against fingerstick readings. Bars show 95% intervals in mg/dL.</span></p>
+    <div class="forests"><figure><figcaption>Shanghai · <span lang="ko">1형 당뇨</span><span lang="en">Type 1 diabetes</span><small><span lang="ko">10명 · 동일 행 661건</span><span lang="en">10 people · 661 paired rows</span></small></figcaption><div class="estimate gain">
+    <div class="site"><b><span lang="ko">다음 센서</span><span lang="en">Next CGM</span></b></div>
+    <div class="plot" aria-hidden="true"><i style="left:24.667%;width:10.386%"></i><b style="left:29.875%"></b></div>
+    <div class="value"><b>−2.01</b><small>[−2.53, −1.49]</small></div></div><div class="estimate loss">
+    <div class="site"><b><span lang="ko">손끝 혈당</span><span lang="en">Fingerstick</span></b></div>
+    <div class="plot" aria-hidden="true"><i style="left:57.343%;width:8.050%"></i><b style="left:61.461%"></b></div>
+    <div class="value"><b>+1.15</b><small>[+0.73, +1.54]</small></div></div><div class="estimate loss">
+    <div class="site"><b><span lang="ko">두 차이의 차</span><span lang="en">Contrast</span></b></div>
+    <div class="plot" aria-hidden="true"><i style="left:72.601%;width:17.829%"></i><b style="left:81.586%"></b></div>
+    <div class="value"><b>+3.16</b><small>[+2.26, +4.04]</small></div></div>
+    <div class="axis" aria-hidden="true"><span>−5</span><span>0</span><span>+5</span></div></figure><figure><figcaption>Shanghai · <span lang="ko">2형 당뇨</span><span lang="en">Type 2 diabetes</span><small><span lang="ko">84명 · 동일 행 2,836건</span><span lang="en">84 people · 2,836 paired rows</span></small></figcaption><div class="estimate gain">
+    <div class="site"><b><span lang="ko">다음 센서</span><span lang="en">Next CGM</span></b></div>
+    <div class="plot" aria-hidden="true"><i style="left:28.255%;width:7.584%"></i><b style="left:32.143%"></b></div>
+    <div class="value"><b>−1.79</b><small>[−2.17, −1.42]</small></div></div><div class="estimate loss">
+    <div class="site"><b><span lang="ko">손끝 혈당</span><span lang="en">Fingerstick</span></b></div>
+    <div class="plot" aria-hidden="true"><i style="left:44.247%;width:11.085%"></i><b style="left:50.226%"></b></div>
+    <div class="value"><b>+0.02</b><small>[−0.58, +0.53]</small></div></div><div class="estimate loss">
+    <div class="site"><b><span lang="ko">두 차이의 차</span><span lang="en">Contrast</span></b></div>
+    <div class="plot" aria-hidden="true"><i style="left:62.070%;width:12.164%"></i><b style="left:68.082%"></b></div>
+    <div class="value"><b>+1.81</b><small>[+1.21, +2.42]</small></div></div>
+    <div class="axis" aria-hidden="true"><span>−5</span><span>0</span><span>+5</span></div></figure></div>
+    <div class="box"><span lang="ko">1형 당뇨군 10명은 모두 센서 오차가 줄고 손끝 혈당 오차가 늘었습니다. 2형에서는 손끝 혈당 오차 차이가 거의 없었습니다. 손끝 측정이 있는 시점은 특정 상황에 몰릴 수 있습니다.</span><span lang="en">All ten people with type 1 diabetes had lower CGM error and higher fingerstick error. For type 2 diabetes the average change in fingerstick error was close to zero. Times with fingerstick checks may be selective.</span></div>
+    <h3><span lang="ko">손끝 측정 시각이 15분 어긋났다면?</span><span lang="en">What if the clocks differ by 15 minutes?</span></h3>
+    <p><span lang="ko">자료의 시각은 센서 기준입니다. 손끝 측정 시각은 따로 알 수 없습니다. 추가 분석에서 앞뒤 예측이 모두 있는 행만 남기고 손끝 값은 고정한 채 센서 목표 시각을 옮겼습니다.</span><span lang="en">Recorded times refer to CGM. The exact fingerstick times are unknown. In a follow-up analysis we kept rows with forecasts on both sides and moved the CGM target time while keeping each fingerstick value fixed.</span></p>
+    <input type="radio" name="time" id="early"><input type="radio" name="time" id="on" checked><input type="radio" name="time" id="late">
+    <div class="picker"><b><span lang="ko">센서 예측의 목표 시각</span><span lang="en">CGM target time</span></b><label for="early"><span lang="ko">15분 전</span><span lang="en">−15 min</span></label><label for="on"><span lang="ko">같은 시각</span><span lang="en">Same row</span></label><label for="late"><span lang="ko">15분 후</span><span lang="en">+15 min</span></label></div>
+    <div class="clock"><div class="tables"><table><caption>Shanghai · <span lang="ko">1형 당뇨</span><span lang="en">Type 1 diabetes</span> · <span lang="ko">659건</span><span lang="en">659 checks</span></caption>
+    <thead><tr><th><span lang="ko">시차</span><span lang="en">Offset</span></th><th><span lang="ko">다음 센서</span><span lang="en">Next CGM</span></th><th><span lang="ko">손끝 혈당</span><span lang="en">Fingerstick</span></th><th><span lang="ko">두 차이의 차</span><span lang="en">Contrast</span></th></tr></thead>
+    <tbody><tr class="early"><th scope="row">−15 <span lang="ko">분</span><span lang="en">min</span></th><td>−2.04</td><td>+0.08</td><td>+2.12</td></tr><tr class="on"><th scope="row">0 <span lang="ko">분</span><span lang="en">min</span></th><td>−2.02</td><td>+1.16</td><td>+3.18</td></tr><tr class="late"><th scope="row">+15 <span lang="ko">분</span><span lang="en">min</span></th><td>−1.95</td><td>+1.93</td><td>+3.88</td></tr></tbody></table><table><caption>Shanghai · <span lang="ko">2형 당뇨</span><span lang="en">Type 2 diabetes</span> · <span lang="ko">2,829건</span><span lang="en">2,829 checks</span></caption>
+    <thead><tr><th><span lang="ko">시차</span><span lang="en">Offset</span></th><th><span lang="ko">다음 센서</span><span lang="en">Next CGM</span></th><th><span lang="ko">손끝 혈당</span><span lang="en">Fingerstick</span></th><th><span lang="ko">두 차이의 차</span><span lang="en">Contrast</span></th></tr></thead>
+    <tbody><tr class="early"><th scope="row">−15 <span lang="ko">분</span><span lang="en">min</span></th><td>−1.62</td><td>−0.81</td><td>+0.81</td></tr><tr class="on"><th scope="row">0 <span lang="ko">분</span><span lang="en">min</span></th><td>−1.80</td><td>+0.01</td><td>+1.81</td></tr><tr class="late"><th scope="row">+15 <span lang="ko">분</span><span lang="en">min</span></th><td>−1.88</td><td>+1.03</td><td>+2.91</td></tr></tbody></table></div><p class="read early"><span lang="ko">손끝 혈당에 대한 오차 차이와 95% 구간</span><span lang="en">MAE differences against fingerstick readings with 95% intervals</span> · <span lang="ko">1형</span><span lang="en">Type 1</span> +0.08 [−0.44, +0.55] &nbsp; / &nbsp; <span lang="ko">2형</span><span lang="en">Type 2</span> −0.81 [−1.47, −0.23] mg/dL</p><p class="read on"><span lang="ko">손끝 혈당에 대한 오차 차이와 95% 구간</span><span lang="en">MAE differences against fingerstick readings with 95% intervals</span> · <span lang="ko">1형</span><span lang="en">Type 1</span> +1.16 [+0.74, +1.55] &nbsp; / &nbsp; <span lang="ko">2형</span><span lang="en">Type 2</span> +0.01 [−0.58, +0.53] mg/dL</p><p class="read late"><span lang="ko">손끝 혈당에 대한 오차 차이와 95% 구간</span><span lang="en">MAE differences against fingerstick readings with 95% intervals</span> · <span lang="ko">1형</span><span lang="en">Type 1</span> +1.93 [+1.34, +2.53] &nbsp; / &nbsp; <span lang="ko">2형</span><span lang="en">Type 2</span> +1.03 [+0.53, +1.50] mg/dL</p></div>
+    <p class="guide"><span lang="ko">+15분 예측은 손끝 값이 적힌 행의 센서값을 이미 사용합니다. 이 분석으로 정확한 시차나 혈당 예측력을 알아낼 수 없습니다.</span><span lang="en">The +15 forecast already uses the CGM value on the meter row. This check cannot identify the true offset or establish blood glucose forecasting accuracy.</span></p>
+    <h3><span lang="ko">별도 교차시험에서 확인한 기기 차이</span><span lang="en">An additional crossover study</span></h3>
+    <p><span lang="ko">배스 15명의 105회 방문에는 이전 하루 기록이 없어 직전 추세의 절반을 더하는 규칙만 값 유지와 비교했습니다. 525개 시점에서 센서 오차 차이는 +0.13, 손끝 오차 차이는 +2.66, 두 차이의 차는 +2.53 [+1.67, +3.45] mg/dL였습니다. 이 비교는 개인 보정 모형을 평가하지 않습니다.</span><span lang="en">The Bath crossover lacked the earlier day. We compared half-trend with holding CGM on 525 checks from 15 people and 105 visits. MAE differences were +0.13 for CGM and +2.66 for fingersticks, with contrast +2.53 [+1.67, +3.45] mg/dL. This comparison does not evaluate the local fit.</span></p>
+    </article>
+<article id="method">
+    <div class="kicker">03 &nbsp; / &nbsp; <span lang="ko">방법과 한계</span><span lang="en">METHODS AND LIMITATIONS</span></div>
+    <h2><span lang="ko">개인 기록에서 무엇을 배웠나?</span><span lang="en">What did the earlier day add?</span></h2>
+    <div class="text"><section><h3><span lang="ko">15분씩 한 칸 앞으로</span><span lang="en">One step at a time</span></h3>
+    <p><span lang="ko">첫 예측은 식후 30·45·60분 센서값을 사용합니다. 각 시각까지 5분 안에 들어온 마지막 값입니다. 최근 두 번의 변화와 직전 하루 중앙값에서 벗어난 정도에 가중치를 줍니다. 브르노 식사에서 세 계수를 학습한 뒤 각 사람의 이전 기록으로 조정합니다.</span><span lang="en">The first forecast uses the last CGM reading in each five-minute window ending at 30, 45 and 60 minutes. Three fitted coefficients weight the last two changes and the gap from the earlier median. We fit them on Brno meals and adapt them with each person’s prior readings.</span></p>
+    <p><span lang="ko">식전 하루에서 마지막 15분을 제외한 95개 구간 중 76개 이상이 필요합니다. 네 구간이 연속된 묶음이 32개 이상인 경우에만 공통 계수 쪽으로 제약을 둔 회귀를 한 번 풉니다. 현재 식사 결과는 이 학습에 쓰지 않습니다.</span><span lang="en">We omit the final premeal quarter hour and require 76 of 95 prior bins. With at least 32 complete overlapping sets of four, we fit once by ridge regression toward the population coefficients. No outcomes from the current meal enter this adaptation.</span></p>
+    <h3><span lang="ko">새로 들어온 값의 역할</span><span lang="en">How much do updates matter?</span></h3>
+    <p><span lang="ko">듀크에서 60분 이후 측정값 대신 직전 예측을 넣으면 오차가 17.33 mg/dL였습니다. 이 경우 최대 60분 앞을 내다봐야 합니다. 같은 15분 예측에서 입력 세 개를 5분씩 앞당기면 오차가 +2.17 [+1.54, +2.85] mg/dL 변했습니다.</span><span lang="en">In Duke, feeding back predictions after minute 60 produced MAE of 17.33 mg/dL. This requires forecasting up to an hour ahead. On the 15-minute task, using inputs five minutes older changed local MAE by +2.17 [+1.54, +2.85] mg/dL.</span></p>
+    </section><section>
+    <h3><span lang="ko">사람을 분리한 검증</span><span lang="en">Holding out people</span></h3>
+    <p><span lang="ko">브르노에서 직전 하루가 있는 597끼 중 19끼는 일부 시점이 비어 제외했습니다. 참여자를 여섯 묶음으로 나누어 네 묶음에서 학습하고 한 묶음에서 구간을 보정한 뒤 남은 묶음에서 평가했습니다. 전체 자료로 다시 학습한 뒤 듀크에 적용했습니다.</span><span lang="en">Of 597 Brno meals with a prior day, 19 lacked complete checkpoints. We rotated through six participant groups, training on four, calibrating intervals on one and evaluating on one. We refit on all Brno participants before transfer to Duke.</span></p>
+    <p><span lang="ko">사람마다 식사 오차를 평균한 뒤 같은 비중을 주고, 예측값을 고정해 사람 단위로 10,000회 복원 추출했습니다. 듀크에서 한 명씩 제외했을 때 주 비교 결과는 −1.60에서 −0.95 mg/dL 사이였습니다.</span><span lang="en">We averaged meals within person and weighted participants equally. Percentile intervals use 10,000 paired participant resamples conditional on the fits. Omitting one Duke participant at a time gave primary differences from −1.60 to −0.95 mg/dL.</span></p>
+    <h3><span lang="ko">개인 특성이라고 단정하기 어려운 이유</span><span lang="en">Is the gain specific to one person?</span></h3>
+    <p><span lang="ko">다른 듀크 참여자의 계수 평균을 대신 넣은 결과와 비교하면 본인 계수의 오차 차이는 −0.47 [−1.46, +0.17] mg/dL였습니다. 다른 사람의 기록 시점이 더 늦을 수 있어 해석용으로만 씁니다. 대상 선정은 주변 식사와 이후 기록 유무에 영향을 받습니다.</span><span lang="en">Using one’s own coefficients versus the mean from other Duke participants gave a difference of −0.47 [−1.46, +0.17] mg/dL. Other records may occur later, so this is a retrospective check only. Surrounding meals and follow-up availability affect selection.</span></p>
+    </section></div>
+    <table class="points"><caption>Duke · <span lang="ko">식후 시각별 평균 절대오차</span><span lang="en">MAE by time after the meal</span> (mg/dL)</caption>
+    <thead><tr><th><span lang="ko">방법</span><span lang="en">Method</span></th><th>+75</th><th>+90</th><th>+105</th><th>+120</th></tr></thead><tbody><tr><th scope="row"><span lang="ko">개인 보정</span><span lang="en">Local fit</span></th><td>10.08</td><td>8.40</td><td>6.36</td><td>7.36</td></tr><tr><th scope="row"><span lang="ko">측정 갱신 없음</span><span lang="en">Without new readings</span></th><td>10.08</td><td>18.17</td><td>20.70</td><td>20.39</td></tr><tr><th scope="row"><span lang="ko">값 유지</span><span lang="en">Hold last</span></th><td>11.01</td><td>9.40</td><td>7.98</td><td>8.43</td></tr><tr><th scope="row"><span lang="ko">공통 학습</span><span lang="en">Population</span></th><td>12.59</td><td>11.53</td><td>8.77</td><td>8.36</td></tr><tr><th scope="row"><span lang="ko">추세 ½</span><span lang="en">Half-trend</span></th><td>12.16</td><td>7.51</td><td>7.69</td><td>7.96</td></tr></tbody></table>
+    <p class="box"><span lang="ko">이전에 살펴본 공개 자료입니다. 새 분석 계획과 학습 결과를 차례로 고정했습니다. 기기 시차와 배스 분석은 첫 결과를 본 뒤 추가했습니다. 임상적으로 검증된 예측이나 치료 효과를 의미하지 않습니다.</span><span lang="en">These public datasets were previously examined. We recorded the new plan and froze the development fit before transfer. The timing and Bath analyses followed the first results. These findings cannot establish clinical accuracy or treatment effects.</span></p>
+    <ol class="refs">
+    <li>Saclova et al. <a href="https://doi.org/10.13026/hv8f-3w60">BUT CGM v1.0.0</a>, PhysioNet · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <span lang="ko">단위 변환, 식사 정렬, 학습과 구간 보정.</span><span lang="en">Unit conversion, meal alignment, fitting and calibration.</span></li>
+    <li>Contains information from Cho, Kim, Bent &amp; Dunn. <a href="https://doi.org/10.13026/aw6y-fc44">BIG IDEAs Lab v1.1.3</a>, PhysioNet · <a href="https://opendatacommons.org/licenses/by/1-0/">ODC Attribution 1.0</a>.</li>
+    <li>Jinhao Zhu. <a href="https://doi.org/10.6084/m9.figshare.20444397.v3">ShanghaiT1DM &amp; ShanghaiT2DM v3</a>, Figshare · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <a href="https://doi.org/10.1038/s41597-023-01940-7">Scientific Data</a>. <span lang="ko">시각 정렬 및 기기별 오차 집계.</span><span lang="en">Aligned times and aggregated errors by device.</span></li>
+    <li>Javier Gonzalez. <a href="https://doi.org/10.17632/3m82byt9s3.1">Bath v1</a>, Mendeley Data · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <a href="https://doi.org/10.1016/j.ajcnut.2025.02.024">Hutchins et al.</a> <span lang="ko">단위 변환 및 짝지은 시점 분석.</span><span lang="en">Unit conversion and paired comparisons.</span></li>
+    </ol>
+    <p class="source"><a href="https://github.com/yj-yu/human-worldmodel/blob/2424da9c205a07b0428746a7dbb2531d55e9b162/tools/evidence/MEAL_NEXT_PLAN.md"><span lang="ko">분석 계획</span><span lang="en">Analysis plan</span></a> &nbsp; / &nbsp; <a href="https://github.com/yj-yu/human-worldmodel/tree/edf73778e45f2060f881cbb6cc327fc8abec429f/tools/evidence"><span lang="ko">학습 시점 코드</span><span lang="en">Frozen fit</span></a> &nbsp; / &nbsp; <a href="https://github.com/yj-yu/human-worldmodel/blob/28a0a571cfe741a3963adc6f0b05ef208aaa3c81/tools/evidence/MEAL_NEXT_CLOCK_PLAN.md"><span lang="ko">추가 분석</span><span lang="en">Follow-up plan</span></a> &nbsp; / &nbsp; <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/MEAL_NEXT.md"><span lang="ko">재현 방법</span><span lang="en">Reproduce</span></a></p>
+    </article>
+</main>
+<footer><a href="./index.html">← <span lang="ko">연구 노트</span><span lang="en">Research index</span></a><a href="../?lang=auto#world/calibration/meals/next">Human World Model · 3D ↗</a></footer>
+</body></html>

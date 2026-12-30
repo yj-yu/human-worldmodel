@@ -35,6 +35,7 @@
          ])}
          <span id="mu-status" role="status">${t('연구용', 'Research')}</span>
        </div>
+       ${S.MealNextView.modes(t)}
        <div class="mu-selections">
           <select id="mu-menu" aria-label="${t('모의 식사', 'Simulated meal')}"></select>
           <select id="mu-meal" aria-label="${t('식사 시작', 'Meal start')}" hidden></select>

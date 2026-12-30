@@ -239,8 +239,9 @@
           );
       }
     });
-    click('demo', () => accept(D.read(D.template())));
-    click('template', () => csv(D.template(), 'hwm-prior-day-example'));
+    const example = () => D.template(!root.querySelector('#mp-panel').hidden);
+    click('demo', () => accept(D.read(example())));
+    click('template', () => csv(example(), 'hwm-prior-day-example'));
     for (const k of ['median', 'iqr', 'level'])
       on(q(k), 'input', () => {
         if (!enabled) return;
@@ -275,6 +276,7 @@
       activate,
       forecast,
       settings,
+      history: () => record,
       update,
       evidence,
       caption,

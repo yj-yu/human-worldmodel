@@ -1173,6 +1173,7 @@
   function research(t, topic = '') {
     if (!root.__HWM_STUDIO_CONFIG__?.publicDemo || !/^https?:$/.test(root.location?.protocol)) return '';
     const pages = {
+      mealNext: ['meal-next.html', t('15분 보정 검증', '15-min study')],
       mealPath: ['meal-path.html', t('식후 네 시점 예측 연구', 'Second-hour study')],
       mealDay: ['meal-day.html', t('식전 하루 기록 연구','Prior-day glucose study')],
       mealHour: ['meal-hour.html', t('한 시간 뒤 재예측 연구', 'One-hour forecast study')],

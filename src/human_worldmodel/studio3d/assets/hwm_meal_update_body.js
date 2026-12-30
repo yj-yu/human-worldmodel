@@ -42,6 +42,7 @@
        <span id="mu-elapsed"></span><input id="mu-fine" type="range" min="0" step="1" max="120" value="60" aria-label="${t('식후 전신 모의 시간, 분 단위', 'Body simulation, minutes after meal onset')}">
        <span id="mu-breaths"></span>
      </div>
+     <button id="mq-strip" type="button" hidden></button>
      <div class="mu-mass">
         <div><b>${t('가용 탄수화물', 'Available carbohydrate')}</b><span id="mu-consumed"></span></div>
         <div id="mu-bar" aria-hidden="true">${['stomach', 'intestine', 'absorbed'].map((key) => `<i class="mu-${key}" id="mu-fill-${key}"></i>`).join('')}</div>

@@ -222,12 +222,12 @@
       zero = null;
       const ready = useDay && day.update(age, sim, use?.[0], usePath);
       if (usePath) {
-        path.update(lap, age, sim, use, ready ? day.settings() : null);
+        path.update(lap, age, sim, use, ready ? day.settings() : null, day.history(), moments);
         q('note').textContent =
           !sim && use?.length !== clock.length
             ? t('현재까지의 값을 입력하고 적용하세요.', 'Enter available readings and apply.')
             : (sim ? t('가상 센서', 'Simulated CGM') : (fileSource ?? day.origin())) +
-              t(' · 60분에 예측 고정', ' · Forecast fixed at 60 min');
+              t(' · 60분부터 경로 비교', ' · Compare from 60 min');
         return;
       }
       if (use?.length >= (useDay ? 4 : 3) && (!useDay || ready)) {
@@ -417,6 +417,7 @@
     }
     return {
       update,
+      rolling: path.rolling,
       close,
       dispose() {
         close();
