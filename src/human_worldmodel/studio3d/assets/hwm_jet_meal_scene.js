@@ -11,9 +11,11 @@
     mode,
     ...(mode === 'bite'
       ? { yaw: 1.75, pitch: -0.046 }
-      : mode === 'mouth'
-        ? { yaw: 1.43, pitch: -0.206 }
-        : {}),
+      : mode === 'passage'
+        ? { yaw: 0.305, pitch: -0.133 }
+        : mode === 'mouth'
+          ? { yaw: 1.43, pitch: -0.206 }
+          : {}),
   });
   const amber = '#ffcd7b',
     ice = '#afeee7';
@@ -21,6 +23,7 @@
     return pose ? S.ReachRig.point(pose.bones.subarray(0, 8), p) : p;
   }
   function view(v, w, h, pose, path) {
+    if (v.mode === 'passage') return S.JetBolus.camera(v, w, h, pose, path);
     const pelvic = v.mode === 'tract',
       close = pelvic || v.mode === 'digest' || v.mode === 'circulation';
     const bite = v.mode === 'bite',
@@ -185,6 +188,7 @@
       return;
     const { q, trace } = o,
       pose = row.pose;
+    if (o.journey?.bolus) return S.JetBolus.mark(d, c, pose, o.journey, t, badge);
     const screen = (p) => project(world(p, pose));
     const pathPoint = (k, u) => screen(scene[k].locate(u).p.map((x) => x * 0.001));
     const seeUrine = !['circulation', 'digest'].includes(mode);
@@ -434,6 +438,9 @@
           !!o.journey?.inspect,
           !!o.journey?.dental,
           o.journey?.clip,
+          o.journey?.bolus?.q,
+          o.journey?.bolus?.time,
+          o.journey?.bolus?.track,
         ];
         if (capture || key.some((v, i) => bodyKey?.[i] !== v)) {
           bodyKey = key;
@@ -441,11 +448,13 @@
             view(body.view, w, h, pose, o.journey),
             {
               levels:
-                layer === 'mouth'
-                  ? [0, 0, 0, 0, 1, 0, 0, 0]
-                  : layer === 'bite'
-                    ? B.presets.state
-                    : B.presets[layer],
+                layer === 'passage' && !o.journey.bolus.track
+                  ? [0.135, 0, 0.21, 0, 1, 0.12, 0.15, 0.25]
+                  : layer === 'mouth' || layer === 'passage'
+                    ? [0, 0, 0, 0, 1, 0, 0, 0]
+                    : layer === 'bite'
+                      ? B.presets.state
+                      : B.presets[layer],
               swallowFrame: o.journey?.swallowFrame,
               reveal: layer === 'state' || layer === 'bite',
               pose,

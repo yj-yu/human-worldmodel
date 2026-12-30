@@ -51,20 +51,30 @@
         inStomach: grams == null ? null : grams * entered,
       };
     }
-    function fraction(target) {
-      if (!(target >= 0 && target <= 0.9 && Number.isFinite(target))) throw RangeError('passage fraction');
-      if (!target) return 0;
-      if (target === 0.9) return end;
+    // The modeled packet is symmetric in material coordinates. Find
+    // the first instant its median reaches a selected interface/region.
+    function locate(landmark, value) {
       let a = 0,
         b = end;
       for (let j = 0; j < 45; j++) {
         const m = (a + b) * 0.5;
-        if (W.sample('jelly', m, q).entered < target) a = m;
+        if (value(read(m)) < landmark) a = m;
         else b = m;
       }
       return (a + b) * 0.5;
     }
-    function csv() {
+    function region(i) {
+      if (!Number.isInteger(i) || i < 0 || i > 3) throw RangeError('passage region');
+      // Midpoints of the upper, middle and lower thirds or the junction itself.
+      return locate(i === 3 ? 1 : (i + 0.5) / 3, (s) => s.center);
+    }
+    function fraction(target) {
+      if (!(target >= 0 && target <= 0.9 && Number.isFinite(target))) throw RangeError('passage fraction');
+      if (!target) return 0;
+      if (target === 0.9) return end;
+      return locate(target, (s) => s.entered);
+    }
+    function csv(regional = false) {
       return W.csv(
         {
           type: 'jelly',
@@ -76,9 +86,10 @@
           sugars: dose?.sugars,
         },
         q,
+        regional,
       );
     }
-    return { q, at: focus.handoff, end, half: fraction(0.5), read, fraction, csv };
+    return { q, at: focus.handoff, end, half: fraction(0.5), read, fraction, region, csv };
   }
   S.BitePassage = Object.freeze({ request, program, route });
 })(globalThis.HWMStudio);

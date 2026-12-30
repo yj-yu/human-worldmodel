@@ -99,12 +99,19 @@
     // Generic food and coffee gestures do not define gram portions.
     return { type: dish.drink ? 'liquid' : 'jelly', phase: fraction };
   }
-  function csv(item, quartile = 1) {
+  function csv(item, quartile = 1, regional = false) {
     const { type, amount, unit } = item,
       end = reference.seated[type][quartile];
     const rows = [
       'clock,quartile,reference_T90_s,seconds_since_proximal_peak,portion_number,portion_count,cup_number,portion,unit,upper_fraction,middle_fraction,lower_fraction,stomach_fraction,esophagus_fraction,stomach_amount,esophagus_amount,portion_carbs_g,portion_sugars_g,reference_doi',
     ];
+    // Optional solid-bite export. Other downloads retain the original schema.
+    if (regional) {
+      const names = ['food_g', 'carbs_g', 'sugars_g'];
+      for (const part of ['upper', 'middle', 'lower', 'stomach']) {
+        for (const k of names) rows[0] += ',' + part + '_' + k;
+      }
+    }
     for (let i = 0; i <= Math.round(end * 100); i++) {
       const { time, regions, left, entered } = sample(type, i / 100, quartile);
       rows.push(
@@ -125,6 +132,13 @@
           item.carbs,
           item.sugars,
           reference.doi,
+          ...(regional
+            ? regions.flatMap((f) =>
+                [unit === 'g' ? amount : null, item.carbs, item.sugars].map((v) =>
+                  v == null ? null : f * v,
+                ),
+              )
+            : []),
         ]
           .map((x) => (typeof x === 'number' ? Number(x.toFixed(12)) : x))
           .join(','),

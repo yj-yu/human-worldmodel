@@ -2,7 +2,7 @@
 
 **[전신 시뮬레이터 열기](https://yj-yu.github.io/human-worldmodel/)** · [회수된 포도당은 얼마나 머물렀나](https://yj-yu.github.io/human-worldmodel/research/residence.html) · [혈중 유입 지도](https://yj-yu.github.io/human-worldmodel/#world/jets/map) · [검체 비교 방법](docs/128-entry-map.md) · [먼저 소변을 보면 다음 검체에 어떤 포도당이 남을까?](https://yj-yu.github.io/human-worldmodel/research/origins.html) · [그림 목차](https://yj-yu.github.io/human-worldmodel/#atlas) · [모근 확대](https://yj-yu.github.io/human-worldmodel/#skin-root) · [심장 네 방 단면](https://yj-yu.github.io/human-worldmodel/#heart-four-chamber) · [대뇌피질](https://yj-yu.github.io/human-worldmodel/#brain-lobes) · [기관지와 폐혈관](https://yj-yu.github.io/human-worldmodel/#lungs-tree) · [신장 내부](https://yj-yu.github.io/human-worldmodel/#kidney-interior)
 
-**[전신과 장기를 크게 탐색하기](https://yj-yu.github.io/human-worldmodel/#world/jets/body)** · `초코파이 한 상자 먹고 한 시간 뒤에 소변, 몸속 여행 보여줘`를 입력해 보세요. 한입을 고르고 전신, 치열, 위 단면, 혈관과 방광을 같은 시각에서 바꿔 볼 수 있습니다. [조작법과 수치 읽기](docs/133-body-explorer.md)
+**[전신과 장기를 크게 탐색하기](https://yj-yu.github.io/human-worldmodel/#world/jets/body)** · `초코파이 한 상자 먹고 한 시간 뒤에 소변, 몸속 여행 보여줘`를 입력해 보세요. 한입을 고르고 **식도 → 따라가기**로 음식·탄수화물·당류가 어디에 있는지 살펴보세요. 식도는 별도 참고 시계로 움직입니다. 전신, 치열, 위 단면, 혈관과 방광은 같은 하루를 공유합니다. [조작법과 수치 읽기](docs/133-body-explorer.md)
 
 **[한입에서 검체까지](https://yj-yu.github.io/human-worldmodel/#world/jets/journey)** · 전신에 `초코파이 한 상자 먹고 한 시간 뒤에 소변, 몸속 경로 보여줘`를 입력하세요. 손과 입, 위장, 혈관, 콩팥과 방광을 같은 시계에서 보고 [검체에 남은 표식의 위치](docs/131-meal-journey.md)를 되짚을 수 있습니다.
 

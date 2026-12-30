@@ -143,20 +143,30 @@
       rate,
       route;
     const title = actions(t);
-    const explorer = S.JetFocus.create(ui, l, opts, (k) => (k === 'm-cues' ? layer.command(k) : command(k)));
-    const bites = S.JetBites.create(ui, l, (p, t, view, fast = false) => {
+    const bolus = S.JetBolus.create(ui, l, opts);
+    const explorer = S.JetFocus.create(
+      ui,
+      l,
+      opts,
+      (k) => (k === 'm-cues' ? layer.command(k) : command(k)),
+      bolus,
+    );
+    function visit(p, t, view, fast = false) {
       if (!explorer.enabled() || !table || !p) return;
       segment = chosen = visitAt = null;
       focus = p;
+      if (view === 'passage') bolus.open(p);
+      else bolus.close();
       if (view) {
-        explorer.follow();
+        explorer.follow(view === 'passage');
         whole = false;
         inside = view !== 'bite';
         dental = view === 'teeth';
       }
       if (Number(el('rate').value) > 1) el('rate').value = '1';
       jump(t, fast, t === last.t && last.after);
-    });
+    }
+    const bites = S.JetBites.create(ui, l, visit);
     const dwell = S.JetDwellView.create(ui, l, opts, (stage, minute) => {
       segment = null;
       whole = false;
@@ -166,6 +176,7 @@
     });
     function prepare(frame) {
       if (last === frame.pin) return;
+      bolus.close();
       last = frame.pin;
       table = J.create(frame.trace, last, frame.history);
       focus = segment = chosen = visitAt = null;
@@ -287,7 +298,14 @@
         return true;
       }
       if (!enabled) return false;
-      if (explorer.command(k) || dwell.command(k)) return true;
+      if (explorer.enabled() && k === 'f-passage') {
+        if (bolus.active()) {
+          bolus.close(true);
+          refresh();
+        } else if (S.JetBolus.available(focus, last.t)) visit(focus, focus.handoff, 'passage');
+        return true;
+      }
+      if (bolus.command(k) || explorer.command(k) || dwell.command(k)) return true;
       if (['less', 'more', 'next', 'prev', 'after', 'now', 'apply'].includes(k)) segment = chosen = null;
       if (
         [
@@ -416,6 +434,7 @@
       const sample = bite || large ? motion.frame(at) : null;
       const mouth = bite && sample.pose?.seated;
       const close = mouth && !whole && !explorer.fixed();
+      const passage = large ? bolus.draw(focus, last.t, close, frame) : null;
       // In the large view idle time is seated, with the day rig's
       // existing chair transitions, sips and walking intervals.
       let eating = large ? sample.pose : null,
@@ -423,24 +442,28 @@
       if (mouth) {
         eating = S.MotionBite.pose(sample.pose, focus, at);
         if (close && inside) {
-          swallowFrame = S.MouthMesh.frame(focus.read(at), large && dental);
+          swallowFrame = passage
+            ? S.SwallowMesh.solid(passage)
+            : S.MouthMesh.frame(focus.read(at), large && dental);
           eating = { ...eating, props: null };
         }
         phase = 0;
       }
       const parcel = segment === 'jet' && route && at >= route.pulse.launch && at <= route.pulse.peak;
       const detail = !whole && !close && (parcel || phase >= 4);
-      const layerMode = whole
-        ? 'state'
-        : close
-          ? inside
-            ? 'mouth'
-            : 'bite'
-          : phase === 0 || phase === 1
-            ? 'digest'
-            : phase === 2
-              ? 'circulation'
-              : 'tract';
+      const layerMode = passage
+        ? 'passage'
+        : whole
+          ? 'state'
+          : close
+            ? inside
+              ? 'mouth'
+              : 'bite'
+            : phase === 0 || phase === 1
+              ? 'digest'
+              : phase === 2
+                ? 'circulation'
+                : 'tract';
       page.dataset.path = detail ? 'detail' : 'body';
       page.dataset.journeyStage = String(phase);
       page.dataset.journeyMinute = ix;
@@ -495,12 +518,13 @@
         swallowFrame,
         stock,
         clip: mouth ? focus : null,
+        bolus: passage,
         dental: !!(close && inside && large && dental),
         detail: parcel && frame.target ? 'tube' : 'outlet',
         title: mouth ? t('한입', 'Bite') : title[phase],
-        stamp: stamp(table.time(ix)),
+        stamp: passage ? t('젤리 기준 +', 'Jelly +') + passage.time.toFixed(2) + ' s' : stamp(table.time(ix)),
       };
-      if (large) bites.draw(focus, at, !!mouth);
+      if (large) bites.draw(focus, at, !!mouth && !passage);
       explorer.draw(frame, frame.journey, detail, mouth, table);
     }
     return {

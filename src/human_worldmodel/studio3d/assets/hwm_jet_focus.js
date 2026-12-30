@@ -44,6 +44,7 @@
     ...layers(t),
     bite: t('한입', 'Bite'),
     mouth: t('입안', 'Mouth'),
+    passage: t('식도 통과', 'Esophagus'),
     kidney: t('콩팥', 'Kidneys'),
     tube: t('요관', 'Ureter'),
   });
@@ -89,12 +90,13 @@
       actions: `${oral.strip}<div class="jf-only" id="jt-f-actions">
     ${oral.pick}
     ${b('bite', t('한입', 'Bite'))}${b('inside', t('입안', 'Inside'))}
+    ${b('passage', t('식도', 'Transit'), t('선택한 한입의 식도 통과 보기', 'Replay this bite through the esophagus'), 'aria-pressed="false" aria-controls="jt-e-panel" hidden')}
     ${b('jet', t('분출', 'Jet'))}${b('start', t('처음부터', 'Replay'))}
     <span class="jt-advance"></span><span id="jt-f-read"></span>
-    </div>`,
+    </div>${S.JetBolus.markup({ t })}`,
     };
   }
-  function create(ui, l, opts, act) {
+  function create(ui, l, opts, act, bolus) {
     const { root, el, on, set, pressed } = ui,
       { t } = l;
     const get = (k) => el('f-' + k),
@@ -115,6 +117,7 @@
     function close(returnFocus = true) {
       if (!enabled) return;
       enabled = false;
+      bolus.close();
       ages.close();
       delete root.dataset.immersive;
       delete root.dataset.focus;
@@ -145,7 +148,7 @@
         if (enabled && e.key === 'Escape') {
           e.stopPropagation();
           e.preventDefault();
-          close();
+          if (!bolus.escape()) close();
         }
       },
       { capture: true },
@@ -304,7 +307,7 @@
       else delete root.dataset.stats;
       get('bite').hidden = el('j-bite').hidden;
       get('jet').hidden = el('j-jet').hidden;
-      get('inside').hidden = !mouth;
+      get('inside').hidden = !mouth || !!j.bolus;
       for (const v of ['bite', 'jet', 'inside']) {
         badge(v, el('j-' + v).getAttribute('aria-pressed') === 'true');
       }
@@ -351,11 +354,13 @@
       draw,
       afterBody,
       enabled: () => enabled,
-      follow() {
+      follow(clearStats = false) {
+        if (clearStats) stats = false;
         lock = null;
       },
       fixed: () => enabled && !!lock,
       dispose() {
+        bolus.close();
         stomach?.renderer.dispose();
       },
     };

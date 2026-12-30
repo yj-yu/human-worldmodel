@@ -309,6 +309,10 @@ def test_bite_passage_preserves_mass_and_fits_the_closed_stomach_mesh() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_bite_passage.cjs"))], check=True, timeout=120)
 
 
+def test_immersive_bite_clocks_preserve_each_regional_nutrient_and_hold_the_day() -> None:
+    subprocess.run(["node", str(Path(__file__).with_name("world_jet_bolus.cjs"))], check=True, timeout=30)
+
+
 def test_seated_swallow_conserves_the_closed_volume_on_every_clock() -> None:
     subprocess.run(["node", str(Path(__file__).with_name("world_motion_swallow.cjs"))], check=True, timeout=90)
 

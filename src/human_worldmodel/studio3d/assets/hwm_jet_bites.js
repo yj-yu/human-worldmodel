@@ -9,6 +9,7 @@
     chew: t('씹기', 'Chew'),
     swallow: t('삼킴', 'Swallow'),
     done: t('삼킨 뒤', 'After'),
+    passage: t('식도 통과', 'Esophagus'),
   });
   function series(group, from, to, pin, center) {
     const clips = [];
@@ -47,6 +48,7 @@
         chew: p.close + p.cycle * (Math.floor((p.count - 1) / 2) + 0.43),
         swallow: p.swallow + (p.handoff - p.swallow) * 0.56,
         done: p.handoff,
+        passage: p.handoff,
       }[stage];
       return t <= end(p) ? t : null;
     }
@@ -97,7 +99,8 @@
     function seek(p, k) {
       if (!p) return;
       const t = seq.time(p, k);
-      if (t != null) visit(p, t, k === 'teeth' ? 'teeth' : k === 'touch' ? 'bite' : 'mouth');
+      if (t != null)
+        visit(p, t, k === 'passage' ? k : k === 'teeth' ? 'teeth' : k === 'touch' ? 'bite' : 'mouth');
     }
     on(select, 'change', () => seek(seq.clips[select.selectedIndex], 'touch'));
     on(step, 'change', () => {

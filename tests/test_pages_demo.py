@@ -6002,6 +6002,47 @@ def test_immersive_meal_replays_each_bite_and_gastric_cut_without_changing_the_s
     assert meal() == pytest.approx(3.919508154)
     assert el("r-bite").locator("option").count() == 36
     assert el("r-bite").input_value() == "15"
+    assert click("f-passage", "passage") == pytest.approx(532.92845)
+    hold = state()
+    assert not el("time").is_visible() and not el("j-guide").is_visible()
+    assert attr("e-panel", "bite") == "15"
+    assert number("e-panel", "grams") == pytest.approx(13)
+    assert number("e-panel", "end") == 11.7
+    el("e-measure").select_option("sugars")
+    click("e-region-1")
+    portions = [float(x) for x in attr("e-panel", "amounts").split(",")]
+    assert sum(portions) == pytest.approx(168 / 36)
+    assert portions[1] > max(portions[0], portions[2], portions[3])
+    assert click("e-track") == pytest.approx(532.92845)
+    assert click("e-half") == pytest.approx(532.92845)
+    assert number("e-panel", "second") == pytest.approx(9.5559496367)
+    assert number("e-panel", "stomach") == pytest.approx(6.5)
+    assert click("e-end") == pytest.approx(532.92845)
+    assert number("e-panel", "tube") == pytest.approx(1.3)
+    assert number("e-panel", "entered") == pytest.approx(0.9)
+    with page.expect_download() as passage:
+        el("e-save").click()
+    with passage.value.path().open(encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    assert len(rows) == 1171 and rows[0]["portion_number"] == "16"
+    assert float(rows[-1]["stomach_sugars_g"]) == pytest.approx(4.2)
+    for row in rows:
+        for nutrient, expected in (("food", 13), ("carbs", 300 / 36), ("sugars", 168 / 36)):
+            g = sum(float(row[k + "_" + nutrient + "_g"]) for k in ("upper", "middle", "lower", "stomach"))
+            assert g == pytest.approx(expected, abs=1e-9)
+    el("e-reference").select_option("2")
+    ready("passage")
+    assert number("e-panel", "second") == 11.7 and number("e-panel", "entered") < 0.5
+    el("e-reference").select_option("0")
+    ready("passage")
+    assert number("e-panel", "second") == 8 and number("e-panel", "entered") == pytest.approx(0.9)
+    click("e-about")
+    page.keyboard.press("Escape")
+    assert not el("e-explain").is_visible()
+    page.keyboard.press("Escape")
+    assert ready("mouth") == pytest.approx(532.92845)
+    assert state() == hold and attr("meal-page", "sample") == "4800"
+    assert el("time").is_visible() and not el("e-panel").is_visible()
     el("r-bite").select_option("35")
     contact = ready("bite")
     assert 1166 < contact < 1171 and number("r-strip", "bite") == 35
@@ -6019,6 +6060,10 @@ def test_immersive_meal_replays_each_bite_and_gastric_cut_without_changing_the_s
     assert ready() < contact and number("r-strip", "held") == pytest.approx(13)
     el("r-progress").press("End")
     assert ready() > contact and number("r-strip", "swallowed") == pytest.approx(13)
+    el("r-step").select_option("passage")
+    assert contact < ready("passage") <= 1200 and attr("e-panel", "bite") == "35"
+    assert click("f-see-gastric", "gastric") <= 1200
+    assert not el("e-panel").is_visible()
     assert click("j-step-3", "tract") == 2820
     assert click("f-see-circulation", "circulation") == 2820
     start_state = state()
