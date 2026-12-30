@@ -127,3 +127,77 @@ def test_bath_model_represents_all_cells_without_individual_records():
     a = dev["results"]["cross"]
     assert (a["people"], a["checks"], a["interaction"]["improved"]) == (15, 525, 15)
     assert a["sensor"]["interval"][0] > 0 > a["blood"]["interval"][1]
+
+
+def test_absolute_and_change_clocks_use_different_origins_and_preserve_gaps():
+    from tools.evidence import meal_pair_transfer as transfer
+
+    base = [(t, 100 + t / 2, 95 + t / 5) for t in range(-45, 121, 5)]
+    visits = [
+        base,
+        [(t, 130.0 if t == -15 else c, b + 12) for t, c, b in base],
+        [(t, c if t != 0 else None, b) for t, c, b in base],
+        [(t, None, b) for t, _, b in base],
+    ]
+    panel = transfer.panel(visits, -15)
+    assert panel.flow() == {
+        "sheets": 4,
+        "no_baseline": 1,
+        "incomplete": 1,
+        "complete": 2,
+        "available": 13,
+        "with_zero": 2,
+        "people_any": 3,
+    }
+    assert panel.available[2].tolist() == [False, False, True, True, True]
+    who, slot, x, y = panel.rows(np.zeros((5, 2)), panel.available)
+    np.testing.assert_array_equal(x[0], [12.5, 12.5, 0, 0])
+    np.testing.assert_array_equal(y[0], [12, 20])
+    np.testing.assert_array_equal(x[:5], x[5:10])
+    np.testing.assert_allclose(y[5:10], y[:5])
+    assert who[10] == 2 and slot[10] == 2
+    shifted = transfer.panel(visits, 0)
+    assert shifted.complete.tolist() == [True, True, True, False]
+    with pytest.raises(ValueError):
+        shifted.absolute()
+    with pytest.raises(ValueError):
+        panel.rows(np.zeros((5, 2)), np.ones_like(panel.available))
+    with pytest.raises(ValueError):
+        transfer.panel(visits, 15)
+    # The raw comparison needs the actual onset CGM value, including at +30.
+    a = panel.absolute()
+    assert a["people"] == 2 and a["checks"] == 10
+    assert a["mae"][0, 1] > 0
+
+
+def test_no_refitting_with_new_participants_and_no_assumption_of_joint_coverage(
+    monkeypatch,
+):
+    from tools.evidence import meal_pair_transfer as transfer
+
+    monkeypatch.setattr(m, "fit", lambda *_: pytest.fail("No training in transfer"))
+    saved, _ = transfer.frozen()
+    assert set(saved["params"]) == {"paired", "history", "mean"}
+    raw = m.EXT.read_bytes()
+    assert (
+        sha256(raw).hexdigest()
+        == "4541cfc3791bb47a9eabbfa91604e6b6c4b0cb66b7700c89b9a0ebb5c07a0632"
+    )
+    report = json.loads(raw)
+    assert (report["plan"], report["lock"], report["fit"], report["dev"]) == (
+        m.PLAN,
+        transfer.LOCK,
+        transfer.FIT,
+        transfer.DEV,
+    )
+    assert report["flow"]["common"] == 17
+    assert (
+        report["primary"]["cross"]["checks"] == 85
+        and report["available"]["cross"]["checks"] == 116
+    )
+    assert report["primary"]["cross"]["blood"]["interval"][1] < 0
+    assert report["primary"]["cross"]["sensor"]["interval"][0] > 0
+    assert report["primary"]["matched_minus"]["body"]["blood"]["interval"][1] > 0
+    assert report["primary"]["matched_minus"]["history"]["blood"]["improved"] == 0
+    assert report["primary"]["both_covered"] == pytest.approx(50 / 85)
+    assert report["absolute"]["interaction"]["interval"][0] > 0
