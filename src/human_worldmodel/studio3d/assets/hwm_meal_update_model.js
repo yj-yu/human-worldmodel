@@ -96,9 +96,13 @@
         breaths: body.data.breaths[j],
       };
     };
+    const reading = (t) => {
+      require([0, 15, 30, 60, 120].includes(t), 'reading');
+      return Number(delayed.fluid[start + t].toFixed(1));
+    };
     const mock = (count) => {
       require(Number.isInteger(count) && count >= 0 && count <= 2, 'cutoff');
-      return Array.from({ length: 1 + count }, (_, i) => Number(delayed.fluid[start + i * 15].toFixed(1)));
+      return Array.from({ length: 1 + count }, (_, i) => reading(i * 15));
     };
     const answer = () => clock.slice(2).map((t) => delayed.fluid[start + t] - delayed.fluid[start]);
     const label =
@@ -106,7 +110,7 @@
       body.events.filter((e) => e.kind === 'meal' && e.at < end && e.at >= start - 180).length !== 1 ||
       item.available < 30 ||
       item.available > 50;
-    return { body, index, start, ref, sample, mock, answer, outside: label };
+    return { body, index, start, ref, sample, mock, reading, answer, outside: label };
   }
   function menu(value, original) {
     if (value === 'world') return original;

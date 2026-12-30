@@ -1,16 +1,20 @@
 """The one-hour checkpoint only handles synthetic records in CI."""
 
 import json
+import shutil
+import subprocess
 from dataclasses import replace
 from hashlib import sha256
 
 import pytest
 
 np = pytest.importorskip("numpy")
+from tools.evidence import meal_hour_assets as assets
 from tools.evidence import meal_hour_data as data
 from tools.evidence import meal_hour_fit as trainer
 from tools.evidence import meal_hour_model as m
 from tools.evidence import meal_hour_score as score
+from tools.evidence import meal_hour_transfer as transfer
 
 
 def panel():
@@ -160,3 +164,139 @@ def test_only_aggregate_brno_parameters_and_nested_results_are_exported():
     assert dev["all"]["paired"]["residual_60_vs_residual_30"]["mae"]["improved"] == 41
     assert "bath_30" in dev["all"]["methods"]
     assert dev["matched"]["meals"] == dev["delayed"]["meals"]
+
+
+def test_frozen_external_results_cannot_hide_failed_comparisons(tmp_path, monkeypatch):
+    fit, dev, external = assets.load()
+    assert assets.render() == assets.DEST.read_text(encoding="utf-8")
+    assert external["commit"] == transfer.LOCK
+    assert fit["plan"] == dev["plan"] == external["plan"] == m.PLAN
+    for site, people, visits in [
+        ("duke", 14, 150),
+        ("hall", 29, 120),
+        ("bath", 15, 105),
+    ]:
+        group = external[site]["all"]
+        assert (group["people"], group["meals"]) == (people, visits)
+        methods = group["methods"]
+        for key in m.RULES:
+            assert methods[key]["width"] == pytest.approx(
+                2 * fit["radius"][key], abs=1e-6
+            )
+        assert methods["residual_60"]["coverage"] < 0.90
+        assert methods["residual_60"]["mae"] != methods["residual_30"]["mae"]
+        if site == "bath":
+            assert "bath_30" not in methods
+            assert (
+                methods["zero"]["mae"]
+                < methods["residual_30"]["mae"]
+                < methods["residual_60"]["mae"]
+            )
+        else:
+            assert methods["residual_60"]["mae"] < methods["residual_30"]["mae"]
+            assert (
+                external[site]["matched"]["meals"] == external[site]["delayed"]["meals"]
+            )
+    duke = external["duke"]["all"]["paired"]
+    assert duke["residual_30_vs_bath_30"]["mae"]["improved"] == 14
+    primary = duke["residual_60_vs_residual_30"]
+    assert primary["mae"]["improved"] == 11 and primary["mae"]["interval"][1] < 0
+    assert primary["interval_score"]["interval"][1] < 0
+    same = "residual_60_vs_decay_60"
+    assert duke[same]["mae"]["difference"] > 0
+    assert external["hall"]["all"]["paired"][same]["mae"]["interval"][1] < 0
+    wrong = tmp_path / "tampered.json"
+    wrong.write_bytes(m.FIT.read_bytes() + b" ")
+    monkeypatch.setattr(m, "FIT", wrong)
+    with pytest.raises(ValueError, match="frozen Brno"):
+        transfer.run(tmp_path, tmp_path, tmp_path)
+
+
+def test_the_external_scorer_never_refits_or_uses_outcomes(monkeypatch):
+    case = panel()
+    fit = transfer.frozen()
+
+    def fail(*args, **kwargs):
+        raise AssertionError("A locked model must not refit")
+
+    monkeypatch.setattr(m, "huber", fail)
+    original = transfer.evaluate(fit, case)
+    same = transfer.evaluate(fit, case)
+    assert score.rounded(same) == score.rounded(original)
+    actual = transfer.evaluate(fit, replace(case, truth=case.truth + 24))
+    for key, old in original["all"]["methods"].items():
+        new = actual["all"]["methods"][key]
+        assert new["bias"] == pytest.approx(old["bias"] - 24)
+        assert new["width"] == old["width"]
+    monkeypatch.setattr(assets, "EXT", "different")
+    with pytest.raises(ValueError, match="Different one-hour report"):
+        assets.render()
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="Node checks browser forecasts")
+def test_browser_and_brno_fit_agree_on_both_issues_and_all_bands():
+    result = subprocess.run(
+        ["node", data.sim.ROOT / "tests/world_meal_hour.cjs"],
+        text=True,
+        capture_output=True,
+        timeout=60,
+        check=True,
+    )
+    obj = json.loads(result.stdout)
+    assert obj["fit"] == transfer.FIT
+    fit = transfer.frozen()
+    curves = dict(zip(data.sim.source.FOODS, data.sim.bath(), strict=True))
+    batch = obj["checks"]
+    assert len(batch) == len(curves) * 4 * 3
+    body = np.array([curves[k] for k, _, _ in batch])[:, [0, 1, 3, 7]]
+    y = np.array([v for _, v, _ in batch])
+    expected = m.both(fit["weights"], y, body)
+    for i, (_, _, pair) in enumerate(batch):
+        assert [row["cutoff"] for row in pair] == [30, 60]
+        for row in pair:
+            k = row["method"]
+            assert row["target"] == 120
+            point = expected[k][i]
+            radius = fit["radius"][k]
+            np.testing.assert_allclose(
+                [row[x] for x in ("low", "center", "high")],
+                [point - radius, point, point + radius],
+                atol=2e-9,
+                rtol=0,
+            )
+
+
+def test_one_hour_report_shows_fixed_time_comparisons_without_scripts():
+    from tools.evidence import meal_hour_paper as paper
+
+    doc = paper.render()
+    assert doc == paper.PAGE.read_text(encoding="utf-8")
+    assert "<script" not in doc and "default-src 'none'" in doc
+    assert doc.count("<figure") == 8 and doc.count("<table ") == 7
+    for key in ["ko", "en", "wait", "learn", "body", "source"]:
+        assert f'id="{key}"' in doc and f'for="{key}"' in doc
+    assert (
+        paper.PAGE.with_name("index.html")
+        .read_text(encoding="utf-8")
+        .count('href="meal-hour.html"')
+        == 1
+    )
+    for token in [
+        m.PLAN,
+        transfer.LOCK,
+        "10.13026/hv8f-3w60",
+        "10.17632/3m82byt9s3.1",
+        "10.13026/aw6y-fc44",
+        "10.1371/journal.pbio.2005143.s015",
+        "ODC Attribution 1.0",
+        "90.5%",
+        "70.5%",
+        "−2.93",
+        "−5.28",
+        "−1.08",
+        "11 / 14",
+        "기본 설정은 감쇠 보정",
+        "Decay remains the default",
+        "../?lang=auto#world/calibration/meals/hour",
+    ]:
+        assert token in doc

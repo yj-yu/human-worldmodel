@@ -267,7 +267,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "expiration.html", reports / "beat.html", reports / "collection.html",
         reports / "origins.html", reports / "residence.html", reports / "visits.html",
         reports / "calibration.html", reports / "sensor-gap.html", reports / "fruit.html",
-        reports / "meal-update.html", reports / "index.html",
+        reports / "meal-update.html", reports / "meal-hour.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -25866,3 +25866,150 @@ def test_postmeal_observations_update_only_the_sensor_and_follow_the_selected_cl
     page.keyboard.press("Escape")
     page.wait_for_selector("#tg-shell", state="detached")
     assert page.inner_text("#w-events") == before
+
+
+def test_one_hour_replay_separates_measurement_prefix_outcome_and_body(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.set()
+    page.goto(base + "?lang=ko#world/calibration/meals/hour", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden", timeout=90000)
+    page.wait_for_selector("#mu-mesh[data-layer=state] canvas:visible", timeout=60000)
+    page.wait_for_selector("#mh-est60")
+    requests = []
+    page.on("request", lambda r: requests.append(r.url) if r.url.startswith("http") else None)
+    page.context.set_offline(True)
+    before = page.inner_text("#w-events")
+
+    def tap(key, value):
+        page.locator(f'[data-mh-{key}="{value}"]').click()
+
+    def body():
+        return [page.inner_text("#mu-" + k) for k in ("stomach", "intestine", "absorbed", "scene-time")]
+
+    def download(key):
+        with page.expect_download() as result:
+            page.click("#mh-" + key)
+        return result.value.path().read_text()
+
+    def rows():
+        text = download("csv")
+        assert "98.368" not in text and "111.494" not in text
+        return list(csv.DictReader(text.splitlines()))
+
+    def terms():
+        for c in ("30", "60"):
+            def value(k):
+                return float(page.inner_text("#mh-" + k + c).replace("−", "-"))
+            assert abs(sum(value(k) for k in ("body", "remaining", "adjustment")) - value("est")) < 0.067
+
+    def empty():
+        assert all(not page.input_value(f"#mh-input{i}") for i in range(4))
+
+    assert page.is_visible('#mh-shell a[href="./research/meal-hour.html"]')
+    assert page.is_hidden("#mu-first")
+    assert page.inner_text("#mh-est30") == "+2.9" and page.inner_text("#mh-est60") == "+6.8"
+    assert "23.85" in page.inner_text("#mh-metrics")
+    original = body()
+    tap("jump", 30)
+    assert page.input_value("#mu-time") == "30"
+    assert page.is_disabled("#mh-input3") and not page.input_value("#mh-input3")
+    early = rows()
+    assert len(early) == 1 and early[0]["method"] == "residual_30"
+    page.locator("#mu-fine").evaluate("el => {el.value=29; el.dispatchEvent(new Event('input'))}")
+    assert page.is_disabled("#mh-csv") and page.is_disabled("#mh-reveal")
+    tap("jump", 60)
+    pair = rows()
+    assert pair[:1] == early and body() == original
+    assert [r["lead_min"] for r in pair] == ["90", "60"]
+    page.check("#mh-reveal")
+    assert page.is_visible("#mh-reality") and page.input_value("#mu-time") == "120"
+    assert page.is_hidden("#mh-outcome") and pair == rows()
+    tap("jump", 60)
+    assert page.is_hidden("#mh-reality") and not page.is_checked("#mh-reveal")
+    for site, score in (("hall", "15.07"), ("bath", "15.90"), ("brno", "12.56"), ("duke", "23.85")):
+        tap("site", site)
+        assert score in page.inner_text("#mh-metrics")
+    assert pair == rows() and body() == original
+    page.click("#mh-components summary")
+    page.set_viewport_size({"width": 320, "height": 672})
+    terms()
+    for method, zero in (("decay", "adjustment"), ("signals", "body")):
+        tap("method", method)
+        assert float(page.inner_text("#mh-" + zero + "60")) == 0
+        assert rows()[1]["method"] == method + "_60"
+        assert body() == original
+        terms()
+    assert page.locator("#w-dialog .w-dialog-body").evaluate("e => e.scrollWidth <= e.clientWidth + 1")
+    tap("method", "residual")
+    tap("source", "local")
+    empty()
+    assert page.is_disabled("#mh-csv")
+    tap("jump", 30)
+    for i, v in enumerate(("98.368", "120.6", "623")):
+        page.fill(f"#mh-input{i}", v)
+    page.click("#mh-apply")
+    assert page.is_visible("#mh-error") and page.is_disabled("#mh-csv")
+    page.fill("#mh-input2", "132.5")
+    page.press("#mh-input2", "Enter")
+    first = rows()
+    tap("jump", 60)
+    assert first == rows() and body() == original
+    page.fill("#mh-input3", "167.3")
+    page.click("#mh-apply")
+    both = rows()
+    assert len(both) == 2 and both[:1] == first
+    tap("jump", 30)
+    assert not page.input_value("#mh-input3") and rows() == first
+    tap("jump", 60)
+    assert both == rows()
+    page.fill("#mh-input3", "17")
+    page.click("#mh-apply")
+    assert page.is_visible("#mh-error") and rows() == first
+    page.fill("#mh-input3", "183.1")
+    page.click("#mh-apply")
+    changed = rows()
+    assert changed[1] != both[1] and changed[:1] == first
+    page.check("#mh-reveal")
+    page.fill("#mh-outcome", "601")
+    assert "600" in page.inner_text("#mh-reality")
+    page.fill("#mh-outcome", "111.494")
+    assert "+13.1" in page.inner_text("#mh-reality") and changed == rows()
+    page.fill("#mh-outcome", "142.5")
+    assert changed == rows()
+    page.uncheck("#mh-reveal")
+    assert not page.input_value("#mh-outcome")
+    tap("jump", 60)
+    assert body() == original and rows() == changed
+    page.click("#mh-explain summary")
+    model = json.loads(download("weights"))
+    assert "scores" not in model and "radius" in model["model"] and "98.368" not in str(model)
+    page.click("[data-mu-study=first]")
+    empty()
+    assert body() == original and page.is_visible("#mu-plot")
+    assert page.get_attribute("[data-mu-method=decay]", "aria-pressed") == "true"
+    page.click("[data-mu-study=hour]")
+    assert body() == original and rows() == pair
+    tap("source", "local")
+    page.fill("#mh-input0", "98.368")
+    page.select_option("#mu-menu", "SLOW")
+    empty()
+    page.fill("#mh-input0", "98.368")
+    page.click("[data-tg-panel=fruit]")
+    empty()
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#tg-shell", state="detached")
+    assert before == page.inner_text("#w-events")
+    if not page.is_visible("#w-prompt"):
+        page.locator('[data-w="tab-entry"]:visible').first.click()
+    page.fill("#w-prompt", "식후 한 시간 보정 초코파이 한 상자 먹고 30분 뒤 20분 걷기")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#mh-est60")
+    assert page.input_value("#mu-menu") == "sentence" and "300 g" in page.inner_text("#mu-dose")
+    assert page.inner_text("#mu-status") == "학습 범위 밖"
+    page.wait_for_selector('#mu-mesh[data-minute="60"][data-activity=walking]')
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#tg-shell", state="detached")
+    assert before == page.inner_text("#w-events")
+    assert not page.evaluate("['localStorage','sessionStorage'].some(k=>JSON.stringify(window[k]).includes('98.368'))")
+    assert not requests

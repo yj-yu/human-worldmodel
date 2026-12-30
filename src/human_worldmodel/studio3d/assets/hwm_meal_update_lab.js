@@ -31,6 +31,9 @@
     const small = root.querySelector('#tg-visual');
     const body = S.MealUpdateBody.create(root, l, args.software, () => optics(true));
     const plot = S.MealUpdatePlot.create(q('plot'), seek);
+    const hourPane = root.querySelector('#mh-shell');
+    const hour = S.MealHourLab.create(root, l, save, csv, seek, () => play(false));
+    let mode = args.mealHour ? 'hour' : 'first';
     const foods = [...S.FruitModel.foods];
     if (M.anchors(original).length) foods.unshift('world');
     let active = false,
@@ -145,6 +148,7 @@
     }
     function forecast() {
       if (!active || !lap) return;
+      if (mode === 'hour') return hour.update(lap, age);
       const sim = source === 'sim';
       const count = Math.floor(Math.min(age, cutoff) / 15);
       const values = sim ? lap.mock(count) : raw?.slice(0, count + 1);
@@ -316,25 +320,53 @@
         t('가용 ', 'Available ') +
         Number(lap.sample(0).total.toFixed(1)) +
         ' g';
-      const outside = lap.outside || ['custom', 'world', 'sentence'].includes(item);
+      schedule();
+      configure();
+      move(age);
+    }
+    function configure() {
+      const later = mode === 'hour';
+      press('study', mode);
+      q('first').hidden = later;
+      hourPane.hidden = !later;
+      const outside = later
+        ? S.MealHourModel.outside(lap)
+        : lap.outside || ['custom', 'world', 'sentence'].includes(item);
       q('scope').textContent = outside
         ? t(
             '학습 조건을 벗어난 탐색입니다. 모의 인체와 센서 예측은 개인의 신체 상태를 재현하지 않습니다.',
             'Outside training conditions. The simulated body and sensor forecast cannot establish your physiology.',
           )
-        : t(
-            '바스 연구의 평균 섭취 조건과 표준 가상 인체를 사용합니다. 모의값은 측정값과 다릅니다.',
-            'Standard virtual body with average intake conditions from Bath. Example values are simulated.',
-          );
+        : later
+          ? t(
+              '일상 식사로 학습한 모형입니다. 전신 상태는 입력한 일정의 모의 결과입니다.',
+              'Trained on logged meals. The body shows a simulation of the plan.',
+            )
+          : t(
+              '바스 연구의 평균 섭취 조건과 표준 가상 인체를 사용합니다. 모의값은 측정값과 다릅니다.',
+              'Standard virtual body with average intake conditions from Bath. Example values are simulated.',
+            );
       q('status').textContent = outside ? t('학습 범위 밖', 'Outside training') : t('연구용', 'Research');
       q('scope').classList.toggle('mu-caution', outside);
-      schedule();
+    }
+    function changeMode(next) {
+      if (next === mode) return;
+      play(false);
+      clearInputs();
+      hour.close();
+      source = 'sim';
+      q('reveal').checked = false;
+      mode = next;
+      configure();
       move(age);
     }
+    toggle('study', changeMode);
     function request() {
       try {
         const text = q('query').value.trim();
-        const { run, item } = M.parse(M.request(text)?.updateText ?? text, original);
+        const command = S.MealHourModel.request(text) || M.request(text);
+        const { run, item } = M.parse(command?.updateText ?? text, original);
+        if (command) changeMode(command.mealHour ? 'hour' : 'first');
         choose(item, run);
       } catch {
         note(
@@ -431,6 +463,7 @@
         clearInputs();
         q('query').value = '';
         q('agenda').replaceChildren();
+        hour.close();
         raw = lap = base = custom = null;
         source = 'sim';
         optics(false);
@@ -453,6 +486,7 @@
         closed = true;
         ctrl.abort();
         plot.dispose();
+        hour.dispose();
         body.dispose();
       },
     };

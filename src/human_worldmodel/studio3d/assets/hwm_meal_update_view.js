@@ -27,7 +27,10 @@
     const minutes = t('분', ' min');
     return `<section id="mu-shell" hidden>
        <div class="mu-head">
-         <h3>${t('첫 30분으로 예측하기', 'Forecast from the first 30 minutes')}</h3>
+         ${buttons('study', t('관측과 예측', 'Observation study'), [
+           ['first', t('30분 예측', 'First 30 min')],
+           ['hour', t('1시간 재예측', '1-hour update')],
+         ])}
          <span id="mu-status" role="status">${t('연구용', 'Research')}</span>
        </div>
        <div class="mu-selections">
@@ -42,6 +45,7 @@
          <p id="mu-message" role="alert" hidden></p>
          <div id="mu-agenda" aria-label="${t('식후 두 시간의 일정', 'Schedule in the next two hours')}" role="group" hidden></div>
        </div>
+       <div id="mu-first">
        <div class="mu-entry">
          <div class="mu-row"><b>${t('센서 기록', 'CGM inputs')}</b>
          ${buttons('source', t('관측 출처', 'Input source'), [
@@ -110,7 +114,6 @@
          <div id="mu-mae"></div>
          <p id="mu-verdict"></p>
        </div>
-       <p id="mu-scope"></p>
        <div class="mu-row mu-export">${S.WorldView.research(t, 'mealUpdate')}${button('csv', t('예측 CSV', 'Forecast CSV'), 'cloud')}</div>
        <details id="mu-explain">
          <summary>${icon('info', 15)}${t('모의값, 예측과 검증 범위', 'Simulation, forecasting and evidence')}${icon('down', 14)}</summary>
@@ -120,6 +123,9 @@
          <p>${t('검증 점수는 60분과 120분의 평균 절대오차입니다. 바스에서는 해당 사람과 조건을 학습에서 제외했습니다. 스탠퍼드와 듀크에는 계수를 고정해 적용했습니다. 오차와 90% 구간의 적중률은 집단별 기록에서 계산했습니다. 개인의 진단, 투약이나 식단 결정에 사용할 수 없습니다.', 'Scores are mean absolute errors at minutes 60 and 120. Bath withheld the person and condition from training. Stanford and Duke used frozen weights. Errors and 90% interval coverage describe groups. Do not use these results for diagnosis, medication or diet decisions.')}</p>
          ${button('weights', t('모델 계수 받기', 'Download model coefficients'), 'cloud')}
        </details>
+       </div>
+       ${S.MealHourView.markup(t)}
+       <p id="mu-scope"></p>
     </section>`;
   }
   S.MealUpdateView = Object.freeze({ markup, label });
