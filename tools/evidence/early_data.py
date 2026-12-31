@@ -35,15 +35,21 @@ def voltages(data, start, end, code):
     """One positive mean per muscle and side. NaN denotes unavailable."""
     if data.ndim != 2 or data.shape[0] != 18:
         raise ValueError("Expected sixteen envelopes")
-    samples = select(data, start, end, code)
+    return envelope_mean(select(data, start, end, code), end - start)
+
+
+def envelope_mean(samples, seconds):
+    """Per-side envelope summary of an already cropped, label-free window."""
+    if (
+        samples.ndim != 2
+        or samples.shape[0] != 16
+        or not (np.isfinite(seconds) and seconds > 0)
+    ):
+        raise ValueError("Invalid envelope window")
     result = np.full(16, np.nan)
     for j, x in enumerate(samples):
         good = x[np.isfinite(x) & (x >= 0)]
-        if (
-            len(good) >= MINIMUM * RATE * (end - start)
-            and len(good)
-            and np.ptp(good) > 0
-        ):
+        if len(good) >= MINIMUM * RATE * seconds and len(good) and np.ptp(good) > 0:
             mu = good.mean()
             if np.isfinite(mu) and mu > 0:
                 result[j] = mu
@@ -54,11 +60,21 @@ def movement(data, start, end, code):
     """RMS length after removing the mean vector for each site."""
     if data.ndim != 2 or data.shape[0] != 14:
         raise ValueError("Expected four three-axis accelerometers")
-    block = select(data, start, end, code)
+    return acceleration_rms(select(data, start, end, code), end - start)
+
+
+def acceleration_rms(block, seconds):
+    """Dynamic acceleration from a timestamp-bounded measurement matrix."""
+    if (
+        block.ndim != 2
+        or block.shape[0] != 3 * len(SITES)
+        or not (np.isfinite(seconds) and seconds > 0)
+    ):
+        raise ValueError("Invalid acceleration window")
     result = np.full(len(SITES), np.nan)
     for j, x in enumerate(np.split(block, len(SITES), axis=0)):
         good = x[:, np.isfinite(x).all(axis=0)]
-        if good.shape[1] < MINIMUM * d.FREQ * (end - start) or not good.size:
+        if good.shape[1] < MINIMUM * d.FREQ * seconds or not good.size:
             continue
         if np.ptp(good, axis=1).max() == 0:
             continue

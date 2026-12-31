@@ -65,18 +65,23 @@ def ridge(z, y, weight):
     return np.linalg.solve(matrix, rhs).tolist()
 
 
-def neural(z, y, weight, seed):
+def neural(z, y, weight, seed, *, hidden=12):
     import torch
     from torch import nn
 
     torch.set_num_threads(1)
     torch.manual_seed(seed)
     linear = {"device": "cpu", "dtype": torch.float64}
+    if z.ndim != 2 or y.shape not in ((len(z), 2, 5), (len(z), 4, 5)):
+        raise ValueError("Unexpected history or forecast size")
+    width = y.shape[1] * 5
     net = nn.Sequential(
-        nn.Linear(25, 12, **linear), nn.Tanh(), nn.Linear(12, 20, **linear)
+        nn.Linear(z.shape[1], hidden, **linear),
+        nn.Tanh(),
+        nn.Linear(hidden, width, **linear),
     )
     train = torch.from_numpy(z)
-    label = torch.from_numpy(y.reshape(len(z), 20))
+    label = torch.from_numpy(y.reshape(len(z), width))
     importance = torch.from_numpy(weight)
     opt = torch.optim.Adam(net.parameters(), lr=0.01)
     for _ in range(200):
@@ -142,7 +147,7 @@ def network(z, params):
     for hidden, out in params:
         v = np.tanh(z @ hidden["w"] + hidden["b"])
         result.append(v @ out["w"] + out["b"])
-    return np.mean(result, axis=0).reshape(len(z), 4, 5) * SCALE
+    return np.mean(result, axis=0).reshape(len(z), -1, 5) * SCALE
 
 
 def issue(params, x, old, new):
