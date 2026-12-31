@@ -1,0 +1,80 @@
+{
+  "ankles": {
+    "fullExceedsDouble": 65,
+    "fullExceedsHalf": 73,
+    "medianAutocorrelation": [
+      -0.007627,
+      0.007236,
+      0.003228
+    ],
+    "n": 108,
+    "peakAgrees": 62,
+    "peakIsDouble": 4
+  },
+  "codes": [
+    19,
+    20,
+    21
+  ],
+  "complete": 3,
+  "exploratory": {
+    "agreeBothAnkles": 54,
+    "cadenceQuartiles": [
+      [
+        24.609375,
+        34.042969,
+        38.203125
+      ],
+      [
+        26.484375,
+        34.570312,
+        39.902344
+      ],
+      [
+        26.982422,
+        35.712891,
+        40.458984
+      ]
+    ],
+    "chestAxesMatch": 19,
+    "completeConsistent": 7,
+    "consistentWindows": 25,
+    "increasingInFullSample": 9,
+    "n": 9,
+    "ratioQuartiles": [
+      [
+        1.0,
+        1.283582,
+        1.458244
+      ],
+      [
+        1.0,
+        1.307281,
+        1.510941
+      ],
+      [
+        1.0,
+        1.398315,
+        1.569194
+      ]
+    ],
+    "waistAxesMatch": 28
+  },
+  "fftLength": 131072,
+  "onsets": [
+    60,
+    210
+  ],
+  "people": 9,
+  "plan": "068bc2de2cd199af987db3a9a74a6a1a90b23142",
+  "source": "10.6084/m9.figshare.7473191.v4",
+  "strictlyIncreasing": 2,
+  "supportsOrder": false,
+  "usableByCode": [
+    6,
+    7,
+    8
+  ],
+  "windowSeconds": 120,
+  "windows": 54
+}
