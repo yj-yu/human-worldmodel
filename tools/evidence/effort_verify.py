@@ -37,7 +37,7 @@ def read(q, code, start):
     return np.array(m) * [60, 60, 1, 1, 1]
 
 
-def recount(folder):
+def recount(folder, *, origins=None):
     refs = {k: [] for k in CODES}
     rows = []
     for p in range(1, 11):
@@ -69,8 +69,12 @@ def recount(folder):
                     if r is not None:
                         refs[code].append((p, r.mean(axis=0)))
 
-                    def add(control, a, b, x, y, task=task, p=p):
+                    def add(control, a, b, x, y, task=task, p=p, begin=begin):
                         if x is not None and y is not None:
+                            if origins is not None:
+                                origins.append(
+                                    (p, task, begin + 150 if control else begin)
+                                )
                             rows.append(
                                 (
                                     p,

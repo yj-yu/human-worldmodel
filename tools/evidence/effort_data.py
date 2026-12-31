@@ -122,7 +122,9 @@ def actions(clock, breath, mode):
         yield k, t[i], t[j - 1] + 1 / FREQ, good
 
 
-def add_block(owner, mode, clock, breath, totals, memo, switches, controls):
+def add_block(
+    owner, mode, clock, breath, totals, memo, switches, controls, *, windows=None
+):
     prior = None
     for k, start, end, regular in actions(clock, breath, mode):
         if k <= 21:
@@ -136,6 +138,8 @@ def add_block(owner, mode, clock, breath, totals, memo, switches, controls):
                 a, b = bins(breath, k, start + 30), bins(breath, k, start + 150)
                 if a is not None and b is not None:
                     controls.append((owner, mode, k, k, a, b))
+                    if windows is not None:
+                        windows.append((start + 150, k, k))
         if k <= 21 and prior and prior[0] <= 21 and k != prior[0]:
             totals["candidates"] += 1
             prev, old, stop, available = prior
@@ -155,10 +159,17 @@ def add_block(owner, mode, clock, breath, totals, memo, switches, controls):
                     totals["missing"] += 1
                 else:
                     switches.append((owner, mode, prev, k, a, b))
+                    if windows is not None:
+                        windows.append((start, prev, k))
         prior = k, start, end, regular
 
 
-def collect(folder):
+def collect(folder, *, sensors=None):
+    """Collect the original cases. Pass indexed windows to an optional sensor reader.
+
+    A reader sees only motion, EMG and eligible action timestamps. Neither
+    breath outcomes nor fitted references enter its feature extraction.
+    """
     switches = []
     controls = []
     totals = Counter()
@@ -170,11 +181,24 @@ def collect(folder):
                     continue
                 task = key.removesuffix("_breath")
                 mode = GROUPS.index(task.rstrip("0123456789"))
-                clock = z[task + "_motion"][:2]
+                motion = z[task + "_motion"]
+                windows = [] if sensors is not None else None
                 breath = z[key]
                 totals["sessions"] += 1
                 totals["rows"] += breath.shape[1]
-                add_block(owner, mode, clock, breath, totals, memo, switches, controls)
+                add_block(
+                    owner,
+                    mode,
+                    motion[:2],
+                    breath,
+                    totals,
+                    memo,
+                    switches,
+                    controls,
+                    windows=windows,
+                )
+                if sensors is not None and windows:
+                    sensors(motion, z[task + "_envelope"], windows)
     refs = np.full((10, 22, 5), np.nan)
     for (owner, k), rows in memo.items():
         refs[owner, k] = np.mean(rows, axis=0)
