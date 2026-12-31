@@ -280,3 +280,69 @@ def test_exact_window_boundary_and_ties(span):
     error = score.paired(np.array([-1e-12, 0, 1e-12, -1.1e-10, 2e-10]))
     assert (error["improved"], error["ties"], error["worse"]) == (1, 3, 1)
     assert error["difference"] == pytest.approx(1.8e-11, abs=1e-21)
+
+
+def test_external_results_match_the_clocks_and_declared_replication_rule():
+    assert (
+        m.checksum(m.EXTERNAL)
+        == "f464d9da747647992e210e0451f89923db2d8da01fa50269f80d62f4937c8bb0"
+    )
+    s = json.loads(m.EXTERNAL.read_text())
+    assert s["fit"] == transfer.FIT and s["development"] == transfer.DEV
+    assert s["plan"] == m.PLAN and s["bootstrap"] == 10_000
+    assert s["seed"] == m.SEED
+    for site in (*data.PANELS, "toronto"):
+        n = 20 if site == "toronto" else 13
+        stages = 20 if site == "toronto" else 37
+        record = s[site]
+        assert (record["all"]["people"], record["all"]["stages"]) == (n, stages)
+        assert record["by_load"]["100"]["people"] == n
+        assert sum(g["stages"] for g in record["by_load"].values()) == stages
+        assert record["anchor"]["watts"] == 50
+        for h in m.METRICS:
+            x = record["all"]["metrics"][h]
+            baseline = x["methods"]["personal"]["mae"]
+            for key, pair in x["paired"].items():
+                assert baseline - x["methods"][key]["mae"] == pytest.approx(
+                    pair["difference"], abs=2e-9
+                )
+                assert pair["improved"] + pair["ties"] + pair["worse"] == n
+
+    def replicated(name):
+        return all(
+            s[k]["all"]["metrics"][name]["paired"][ref]["interval"][1] < 0
+            for k in ("bag", "toronto")
+            for ref in ("shared", "hold")
+        )
+
+    assert [h for h in m.METRICS if replicated(h)] == ["frequency"]
+    for k in ("bag", "toronto"):
+        contrasts = s[k]["all"]["metrics"]
+        assert contrasts["ventilation"]["paired"]["anchored_world"]["interval"][0] > 0
+        lo, hi = contrasts["frequency"]["paired"]["anchored_world"]["interval"]
+        assert lo < 0 < hi
+        assert contrasts["frequency"]["paired"]["donor"]["interval"][1] < 0
+    assert (
+        s["bag"]["all"]["metrics"]["frequency"]
+        == s["breath"]["all"]["metrics"]["frequency"]
+    )
+    assert s["toronto"]["mean_tidal_discrepancy_liters"] < 0.04
+
+
+def test_exercise_tables_use_unrounded_errors_in_endpoint_units():
+    text = (m.ROOT / "CYCLE_BREATH.md").read_text()
+    names = {
+        "ventilation": "V̇E",
+        "frequency": "frequency",
+        "oxygen": "V̇O₂",
+        "tidal": "tidal volume",
+    }
+    s = json.loads(m.EXTERNAL.read_text())
+    s["primary"] = json.loads(m.INTERNAL.read_text())["primary"]
+    for k, site in [("primary", "Brno"), ("bag", "Knoxville"), ("toronto", "Toronto")]:
+        for key, word in names.items():
+            if k == "primary" and key in ("oxygen", "tidal"):
+                continue
+            metrics = s[k]["all"]["metrics"][key]["methods"]
+            row = " | ".join(f"{metrics[q]['mae']:.3f}" for q in m.ARMS)
+            assert f"| {site} {word} | {row} |" in text
