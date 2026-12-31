@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 587건 · 논문 445건 · 책의 장 1건 · 데이터셋 96건 · 소프트웨어 2건 · 해부 모델 10건 · 보충자료 7건 · 정정문 12건 · 표준 1건 · 사전 공개 13건
+전체 588건 · 논문 445건 · 책의 장 1건 · 데이터셋 96건 · 소프트웨어 2건 · 해부 모델 10건 · 보충자료 8건 · 정정문 12건 · 표준 1건 · 사전 공개 13건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -357,6 +357,7 @@
 | 2019 · 배경 | Eichenlaub · [A Minimal Model Approach for the Description of Postprandial Glucose Responses from Glucose Sensor Data in Diabetes Mellitus.](https://doi.org/10.1109/embc.2019.8857195) · Annu Int Conf IEEE Eng Med Biol Soc · [PMID 31945892](https://pubmed.ncbi.nlm.nih.gov/31945892/) · `10.1109/embc.2019.8857195` | 혈당 자료로 식별 가능한 별도 최소 모형. 어떤 모형과 관측식을 쓰는지에 따라 결론이 다르다. 초록 확인. |
 | 2019 · 배경 | Mirshekarian · [LSTMs and Neural Attention Models for Blood Glucose Prediction: Comparative Experiments on Real and Synthetic Data.](https://doi.org/10.1109/embc.2019.8856940) · Annu Int Conf IEEE Eng Med Biol Soc · [PMID 31945995](https://pubmed.ncbi.nlm.nih.gov/31945995/) · [PMC7890945](https://pmc.ncbi.nlm.nih.gov/articles/PMC7890945/) · `10.1109/embc.2019.8856940` | 미래 사건을 아는 경우, 앞으로의 사건을 가린 경우, 사건이 없었던 구간만 쓰는 경우를 구분합니다. 실제 자료와 모의 자료에서 성능 변화가 달랐습니다. |
 | 2018 · 원자료 | Hall · [S5 Table · Glucotypes reveal new patterns of glucose dysregulation.](https://doi.org/10.1371/journal.pbio.2005143.s009) · PLoS Biol · `10.1371/journal.pbio.2005143.s009` · [원 논문](https://doi.org/10.1371/journal.pbio.2005143) | 표준 아침 식사 영양 성분을 확인한 S5 표입니다. |
+| 2018 · 원자료 | Hall · [S1 Data · Glucotypes reveal new patterns of glucose dysregulation.](https://doi.org/10.1371/journal.pbio.2005143.s010) · PLoS Biol · `10.1371/journal.pbio.2005143.s010` · [원 논문](https://doi.org/10.1371/journal.pbio.2005143) | 표시 시각으로 정렬한 전일 연속혈당 기록에서 5분 간격을 활용한 15분 뒤 센서값 예측을 평가합니다. |
 | 2018 · 원자료 | Hall · [S5 Data · Glucotypes reveal new patterns of glucose dysregulation.](https://doi.org/10.1371/journal.pbio.2005143.s014) · PLoS Biol · `10.1371/journal.pbio.2005143.s014` · [원 논문](https://doi.org/10.1371/journal.pbio.2005143) | 포도당 섭취 후 혈당 평가에서 논문 대상자와 120분 값을 대조한 S5 자료입니다. |
 | 2018 · 원자료 | Hall · [S6 Data · Glucotypes reveal new patterns of glucose dysregulation.](https://doi.org/10.1371/journal.pbio.2005143.s015) · PLoS Biol · `10.1371/journal.pbio.2005143.s015` · [원 논문](https://doi.org/10.1371/journal.pbio.2005143) | 아침 식사 전후 혈당 곡선을 재구성한 S6 자료입니다. |
 | 2018 · 원자료 | Hall · [S8 Data · Glucotypes reveal new patterns of glucose dysregulation.](https://doi.org/10.1371/journal.pbio.2005143.s017) · PLoS Biol · `10.1371/journal.pbio.2005143.s017` · [원 논문](https://doi.org/10.1371/journal.pbio.2005143) | 공복 뒤 포도당 75 g을 섭취한 사람들의 0·30·120분 혈당 변화를 S8에서 평가했습니다. |
