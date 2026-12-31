@@ -177,6 +177,7 @@
       const { pose, state } = frame;
       const beyond = Math.max(0, now - 60 * lap.body.n);
       const digestive = layer === 'digest';
+      if (pose?.riding && layer !== 'state') pose.props = null;
       const camera = J.view(view, w, h, pose, { inspect: true });
       const snapshot = {
         pose,
@@ -197,7 +198,11 @@
       mesh.dataset.layer = layer;
       mesh.dataset.minute = String(sample.minute);
       mesh.dataset.phase = offset.toFixed(3);
-      mesh.dataset.activity = frame.item ? (frame.item.group.running ? 'running' : 'walking') : 'rest';
+      mesh.dataset.activity = frame.pedal
+        ? 'pedaling'
+        : frame.item
+          ? frame.item.group.running ? 'running' : 'walking'
+          : 'rest';
       if (cam) connect(cam, pose);
     }
     function render(ms) {
@@ -374,13 +379,16 @@
       if (next !== lap) {
         lap = next;
         if (!positioned) reset();
-        motion = S.LiveMotion.compile(lap.body);
+        motion = S.LiveMotion.body(lap.body);
         offset = 0;
       }
       if (sample?.minute !== row.minute) offset = 0;
       sample = row;
       q('elapsed').textContent = '+' + row.age + t('분', ' min');
       q('breaths').textContent = t('호흡 ', 'Breaths ') + row.breaths.toFixed(1) + t('회/분', '/min');
+      const bike = lap.body.events.find(
+        (e) => e.kind === 'ergometer' && row.minute >= e.at && row.minute < e.at + e.duration,
+      );
       q('scene-time').textContent =
         t('전신 모의', 'Body model') +
         ' · ' +
@@ -388,7 +396,8 @@
         ' · ' +
         t('심박 ', 'Pulse ') +
         row.pulse.toFixed(0) +
-        ' bpm';
+        ' bpm' +
+        (bike ? ' · ' + (bike.rpm ? bike.rpm + ' rpm' : t('화면 75 rpm', '75 rpm visual')) : '');
       for (const k of ['stomach', 'intestine', 'absorbed']) {
         q(k).textContent = row[k].toFixed(2) + ' g';
         q('fill-' + k).style.width = clamp((100 * row[k]) / row.total, 0, 100) + '%';

@@ -17,7 +17,7 @@
   function schedule(arm, frame) {
     const B = S.MotionBite;
     const { run, trace } = arm;
-    const motion = S.SitMotion.compile(run, true);
+    const motion = S.LiveMotion.body(run, true);
     const group =
       trace &&
       B.clips({ a: run, b: run, day: true }, motion, motion).find(

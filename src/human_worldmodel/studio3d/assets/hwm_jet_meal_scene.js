@@ -31,6 +31,8 @@
     const bite = v.mode === 'bite',
       inside = v.mode === 'mouth';
     const seated = path?.inspect && !close ? clip(pose?.seated || 0, 0, 1) : 0;
+    const riding = pose?.riding && !bite && !inside && !close;
+    if (riding) v = { ...v, yaw: v.yaw + 0.925, pitch: v.pitch - 0.08 };
     if (seated && !bite && !inside) v = { ...v, yaw: v.yaw + 0.26 * seated, pitch: v.pitch - 0.068 * seated };
     const teeth = inside && path?.dental;
     if (teeth) v = { ...v, yaw: v.yaw - 0.66, pitch: v.pitch - 0.11 };
@@ -54,7 +56,9 @@
             : Math.min((w - 18) / 0.54, (h - 18) / (pelvic ? 0.63 : 0.78))
           : seated
             ? (1 - seated) * scale0 * 0.965 + seated * Math.min((w - 20) / 0.91, (h - 21) / 1.42)
-            : scale0 * 0.965);
+            : riding
+              ? Math.min(w / 1.237, h / 2.025)
+              : scale0 * 0.965);
     const basis = B.frame({ ...v, x: 0, y: 0, zoom: 1 }, 0.795, 1.825);
     const [x, y] = basis.project(center);
     return { ...v, x: v.x + 0.795 / 2 - x, y: v.y + y - 1.825 / 2, zoom: scale / scale0 };
@@ -340,7 +344,7 @@
     };
     const system = el('m-system'),
       mode = el('m-mode');
-    const motion = S.LiveMotion.compile(run),
+    const motion = S.LiveMotion.body(run),
       views = {};
     let marks = true,
       scene,
@@ -419,7 +423,8 @@
           t(' 회/분', ' breaths/min') +
           ' · ' +
           vol.toFixed(2) +
-          ' mL',
+          ' mL' +
+          (pose?.riding && live.pedal?.assumed ? t(' · 화면 75 rpm', ' · 75 rpm visual') : ''),
       );
       pressed('m-cues', marks);
       if (w > 50 && h > 48) {

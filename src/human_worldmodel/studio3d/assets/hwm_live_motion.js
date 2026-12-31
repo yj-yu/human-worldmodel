@@ -98,5 +98,35 @@
     }
     return Object.freeze({ clock, frame, windowFor, nearest, marks, bouts });
   }
-  S.LiveMotion = Object.freeze({ compile, ramp });
+  // Full-body day views also have stationary-bike intervals. At a
+  // seek, compute crank angle from the bout clock, never frame count.
+  // A missing cadence is a display assumption only. It must not enter
+  // physiology, reference walking windows, or electrical channels.
+  function body(run, seated = false) {
+    const session = seated ? S.SitMotion.compile(run, true) : compile(run);
+    const rides = run.events.filter((e) => e.kind === 'ergometer');
+    if (!rides.length) return session;
+    function frame(seconds, activity = false) {
+      const out = session.frame(seconds, activity);
+      const t = out.state.seconds;
+      const e = rides.find((e) => t >= 60 * e.at && t < 60 * (e.at + e.duration));
+      if (!e) return out;
+      const rpm = e.rpm ?? 75;
+      const turns = ((t - 60 * e.at) * rpm) / 60;
+      const phase = 100 * (turns - Math.floor(turns));
+      return {
+        state: out.state,
+        item: null,
+        bout: null,
+        channels: [],
+        transition: null,
+        posture: 'pedaling',
+        pedal: { rpm, watts: e.amount, assumed: e.rpm == null },
+        phase,
+        pose: S.PedalRig.frame(phase),
+      };
+    }
+    return Object.freeze({ ...session, frame });
+  }
+  S.LiveMotion = Object.freeze({ compile, body, ramp });
 })(globalThis.HWMStudio);

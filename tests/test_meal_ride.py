@@ -202,3 +202,62 @@ def test_rounding_bounds_are_tight_with_a_shared_control_and_reversed_preference
     assert result["sensor"]["filtered_capillary"]["overall"][0] > 1
     assert result["capillary"]["zero"]["overall"][1] < 0
     assert result["capillary"]["zero"]["each"]["early"][1] > 0
+
+
+def test_browser_reproduces_the_frozen_two_signal_clock():
+    import subprocess
+
+    from tools.evidence import meal_ride_assets as asset
+
+    assert asset.script() == asset.DEST.read_text()
+    frozen = json.loads(m.PREDICTIONS.read_text())["primary"]
+    script = """
+const dir=require('path').dirname(process.argv[1])+'/hwm_';
+for(const key of ['dynamics','meal_ride_data','meal_ride_model']) require(dir+key+'.js');
+const M=globalThis.HWMStudio.MealRideModel;
+const curves=JSON.parse(require('fs').readFileSync(0,'utf8'));
+for(const [k,[r,x,b]] of Object.entries(curves)){
+    const pred=M.fit(r,x,b);
+    curves[k]=Object.fromEntries(['capillary','sensor','filtered_capillary','filtered_studio']
+        .map(v=>[v,Array.from(pred[v])]));
+}
+console.log(JSON.stringify(curves));
+"""
+    curves = {}
+    for name in frozen:
+        clk = w.simulate()[name]
+        body = clk.effect if clk.effect is not None else np.zeros_like(clk.rest)
+        curves[name] = [
+            clk.rest.tolist(),
+            clk.condition.drive().tolist(),
+            body.tolist(),
+        ]
+    computed = subprocess.run(
+        ["node", "-e", script, w.DYNAMICS],
+        check=True,
+        text=True,
+        capture_output=True,
+        timeout=60,
+        input=json.dumps(curves),
+    )
+    reports = json.loads(computed.stdout)
+    for name, frozen_set in frozen.items():
+        for key, reference in frozen_set.items():
+            if key in {"minutes", "blocks"}:
+                continue
+            v = np.asarray(reports[name][key])
+            assert v.shape == (121,)
+            actual = (
+                v[frozen_set["minutes"]]
+                if "minutes" in frozen_set
+                else fit.block_means(v)
+            )
+            np.testing.assert_allclose(actual, reference, rtol=0, atol=1e-7)
+
+
+def test_browser_activities_urine_and_mass_balance():
+    import subprocess
+    from pathlib import Path
+
+    test = Path(__file__).with_name("world_meal_ride.cjs")
+    subprocess.run(["node", test], timeout=95, check=True)

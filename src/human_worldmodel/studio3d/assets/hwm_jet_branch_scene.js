@@ -335,7 +335,7 @@
       last = key;
       if (!eating && variant !== pair.b.run) {
         variant = pair.b.run;
-        other = pair.a.run === variant ? motion : S.LiveMotion.compile(variant);
+        other = pair.a.run === variant ? motion : S.LiveMotion.body(variant);
       }
       const a = eating?.a ?? motion.frame(now.t),
         b = eating?.b ?? (other === motion ? a : other.frame(now.t));

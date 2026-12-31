@@ -202,7 +202,7 @@
       ticks = steps.map((p) => p.to).concat(last.t);
       const B = S.MotionBite;
       if (!motion) {
-        motion = S.SitMotion.compile(run, true);
+        motion = S.LiveMotion.body(run, true);
         meals = B.clips({ a: run, b: run, day: true }, motion, motion);
       }
       const group = meals.find((p) => run.events[p.index] === meal);
