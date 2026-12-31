@@ -16,13 +16,15 @@ Use a numeric time-normalized CSV with the exact header `phase_pct,hip_w_kg,knee
 - **100 rows, overground.** Use normal walking and the fixed 1.0 m/s source template. Predict ±10° using b, the mean and timing from the corresponding treadmill endpoint, and a 100-point resampling including both endpoints. For ascent a 36-sample forward rotation of this prediction gives the alignment used in the independent study. For display the inverse rotation instead puts the study outcome on the heel-strike axis. Work on this axis uses an assumed treadmill stride duration. There is no measured overground duration in this file.
 - **Example.** The mean normal-walking waveform from 19 complete people in the second study provides a reproducible public trial. Only this built-in case includes its corresponding measured group-average ramp outcome. A difference between group means is distinct from the mean of the 19 individual absolute errors in the report.
 
+For the validation chart, ascent errors are reindexed on the heel-strike axis. The observed local training lags all agree at 35 samples. The direct model uses 36. We verify that all local holdouts agree before rotating a pooled error profile. Neither rotation changes the mean error.
+
 A personal trial changes only kinetic predictions. The angles, stance window and other visual cues use the reference group. Personal power at untested intermediate grades is unavailable.
 
 ## Contact and consistency checks
 
 Using an unqualified arithmetic mean of the released first foot orientation component can distort a joint chain. At 696 of 22,500 person-condition-phase points, `−FootProgress − 90°` differs by more than 90° from `hip − pelvis − knee + ankle`. The median absolute discrepancy is 0.72°, but even the mean across ten people differs by up to 36.17°. We do not know the source of these differences. The moving foot uses the relative joint chain throughout. This display choice never alters the scored power. Only motion curves smooth the endpoint seam. The numerical plots preserve both samples.
 
-The display uses a two-link inverse kinematics solve for fixed bone lengths and contact on the tilted belt. The rolling constraint follows the rendered shoe tread, including toe blending. In the 15 grid conditions at 201 phase points per stride, the largest absolute difference between right knee flexion in the rig and the input mean was 1.76°. The lowest tread point remained within 0.051 mm of the top plane. All four base pads stay level on descents and ascents. These are renderer consistency checks. There are no paired 3D scans of these individuals or measured soft tissue motions, arm motion or breathing in this model.
+The display uses a two-link inverse kinematics solve for fixed bone lengths and contact on the tilted belt. The rolling constraint follows the rendered shoe tread, including toe blending. In the 15 grid conditions at 201 phase points per stride, the largest absolute difference between right knee flexion in the rig and the input mean was 1.76°. The lowest tread point remained within 0.051 mm of the top plane. All four base pads stay level on descents and ascents. The same bounds held at 81,405 sampled phases in 405 conditions on a denser grid of five speeds and 0.25° steps. These are renderer consistency checks. There are no paired 3D scans of these individuals or measured soft tissue motions, arm motion or breathing in this model.
 
 ## Build and check
 
@@ -32,6 +34,7 @@ With the same verified inputs as the independent study, use Node and the Python 
 python -m tools.evidence.joint_power_export /path/to/Normalized.mat /path/to/reference-zips --check
 python -m tools.evidence.joint_power_browser /path/to/Normalized.mat /path/to/reference-zips
 python -m pytest -q tests/test_joint_power_studio.py
+node tests/world_joint_power.cjs --sweep
 ```
 
 The browser check compares 309 profiles (121,950 power values, 309 timings and 1,170 treadmill work values) against NumPy using a local pipe. Maximum absolute differences in this build were below 0.000001 W/kg and 0.00000007 J/kg. The JavaScript table contains only pooled summaries, fit parameters, identifiers for source studies and aggregate errors.

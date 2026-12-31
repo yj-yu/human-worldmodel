@@ -1,7 +1,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const root = '../src/human_worldmodel/studio3d/assets/hwm_';
-for (const k of 'math world_data atlas_data atlas_details skin_model atlas_renderer gait_data gait_rig reach_weights reach reach_props motion_jaw reach_bind reach_rig body body_finish breath_data lung_model thorax achilles_mesh muscle_oxygen muscle_oxygen_mesh exercise_step_mask cooldown_kit cooldown_arm cooldown_hardware cooldown_gear incline_data incline effort_viewport motion_layers joint_power_data joint_power joint_power_file joint_power_rig'.split(
+for (const k of 'math world_data atlas_data atlas_details skin_model atlas_renderer gait_data gait_rig reach_weights reach reach_props motion_jaw reach_bind reach_rig body body_finish breath_data lung_model thorax achilles_mesh muscle_oxygen muscle_oxygen_mesh exercise_step_mask cooldown_kit cooldown_arm cooldown_hardware cooldown_gear incline_data incline effort_viewport motion_layers joint_power_data joint_power joint_power_file joint_power_rig joint_power_input joint_power_plot'.split(
   ' ',
 ))
   require(root + k + '.js');
@@ -107,8 +107,69 @@ for (const k of ['treadmill', 'direct', 'local']) {
       assert.equal(value.length, 2);
       assert.equal(value[0].length, k === 'treadmill' ? 150 : 100);
       assert(value.flat().every((v) => v >= 0));
+      if (k !== 'treadmill') {
+        const axis = d > 0 ? 1 : 0;
+        const lag = axis * (k === 'local' ? 35 : 36);
+        value.forEach((series, h) =>
+          series.forEach((v, i) => assert.equal(v, D.validation.phaseMAE[k][h][axis][j][(i + lag) % 100])),
+        );
+      }
     }
 }
+const request = S.JointPowerInput.request;
+for (const s of [
+  '파워',
+  '신발 파워',
+  '심박과 보행 파워',
+  '무릎 통증 계단 내려가기',
+  '내리막 30분 걸을 때 무릎 상태',
+  '보행 중 혈당',
+  'walking joint power after cycling',
+  'exercise 10 min downhill knee power',
+  null,
+])
+  assert.equal(request(s), null);
+assert.deepEqual(request('체중 70kg, 8도 내리막에서 시속 3.6km로 걸을 때 무릎 파워'), {
+  mass: 70,
+  speed: 1,
+  degrees: -8,
+  joint: 1,
+});
+assert.deepEqual(request('오르막 10% 발목 파워 분할'), { degrees: 5.7, joint: 2, layer: 'split' });
+assert.deepEqual(request('평지 보행 관절 파워'), { degrees: 0 });
+assert.deepEqual(request('skeleton downhill knee power .8 m/s'), {
+  degrees: -10,
+  speed: 0.8,
+  joint: 1,
+  layer: 'skeleton',
+});
+assert.deepEqual(request('mechanical work at the hip on a 10° incline'), {
+  degrees: 10,
+  joint: 0,
+  tab: 'work',
+});
+assert.deepEqual(request('관절 파워 보정'), { tab: 'file' });
+assert.deepEqual(request('트레드밀 오르막 관절 파워 0.8 m/s 검증'), {
+  degrees: 5,
+  speed: 0.8,
+  design: 'treadmill',
+  tab: 'test',
+});
+assert.deepEqual(request('external ramp power transfer'), { example: true });
+for (const s of [
+  '관절 파워 오르막 −5도',
+  'knee power 18%',
+  'hip and knee power',
+  '관절 파워 -4° 3°',
+  '발목 파워 1.21 m/s',
+  '보행 파워 24kg',
+  '내리막 오르막 관절 파워',
+  '보행 파워 검증 0도',
+])
+  assert(request(s)?.invalid, s);
+assert.equal(request('발목 파워 외부 1.2m/s').invalid, 'sample');
+assert.equal(request('외부 관절 파워 +5도').invalid, 'sample');
+assert.equal(request('treadmill joint power validation 1.15 m/s').invalid, 'test');
 const reg = P.solve(1, -10);
 assert.equal(J.trail(reg).length, 3);
 assert(J.trail(reg)[2].every((v) => v.p.every(Number.isFinite) && Number.isFinite(v.value)));
@@ -126,8 +187,11 @@ function sole(pose, sample, side) {
   const j = (first(side) + 2) * 8;
   return point(blend(pose.bones.slice(j, j + 8), pose.bones.slice(j + 8, j + 16), sample.toe), sample.p);
 }
-for (const speed of D.speeds)
-  for (const slope of D.degrees) {
+const sweep = process.argv.includes('--sweep');
+const speeds = sweep ? [0.8, 0.9, 1, 1.1, 1.2] : D.speeds;
+const degrees = sweep ? Array.from({ length: 81 }, (_, i) => -10 + i * 0.25) : D.degrees;
+for (const speed of speeds)
+  for (const slope of degrees) {
     const run = P.solve(speed, slope),
       frames = S.GaitRig.compile(J.setup(run));
     const rotation = qx((-slope * Math.PI) / 180);

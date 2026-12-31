@@ -27639,3 +27639,92 @@ def test_daily_motion_releases_only_completed_windows_and_respects_local_files(s
     page.keyboard.press("Escape")
     page.wait_for_selector("#ys-shell", state="detached")
     assert world() == before and not calls
+
+
+
+def test_joint_power_local_calibration_keeps_pose_units_and_files_separate(staged_page):
+    page, base, hold, _ = staged_page
+    for gate in hold.values():
+        gate.set()
+    page.set_default_timeout(85000)
+    page.goto(base + "?lang=ko#world/power", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden", timeout=110000)
+    page.wait_for_selector('#ys-stage[data-layer=kit][data-slope="-10"] canvas:visible')
+    calls = []
+    page.on("request", lambda r: calls.append(r.url) if r.url.startswith("http") else None)
+    page.context.set_offline(True)
+
+    def tab(k):
+        page.click(f'[data-jp-tab="{k}"]')
+
+    def download(k):
+        with page.expect_download() as saved:
+            page.click("#ys-" + k)
+        return saved.value.path().read_text()
+
+    def upload(content):
+        page.locator("#ys-upload").set_input_files({
+            "name": "local-stride.csv", "mimeType": "text/csv", "buffer": content.encode()
+        })
+
+    def world():
+        return page.text_content("#w-events"), page.text_content("#w-now")
+
+    def match_units(suffix):
+        page.wait_for_function(
+            """suffix => {
+              const text=s=>document.querySelector(s).textContent;
+              return text('#ys-current').endsWith(suffix) &&
+                     text('#ys-pin2 b')===text('#ys-current') &&
+                     text('[data-jp-joint="1"] strong')===text('#ys-current');
+            }""", arg=suffix
+        )
+
+    before = world()
+    match_units(" W/kg")
+    page.click("[data-jp-scale=absolute]")
+    match_units(" W")
+    page.click("[data-jp-scale=norm]")
+    page.click('[data-jp-slope="10"]')
+    page.click('[data-jp-peak="0"]')
+    page.wait_for_selector('#ys-stage[data-slope="10"]')
+    match_units(" W/kg")
+    page.select_option("#ys-layer", "split")
+    page.wait_for_selector('#ys-stage[data-layer=split] canvas:visible')
+    assert page.is_visible("#ys-divider")
+    tab("work")
+    assert "J/kg" in page.inner_text("#ys-work-units")
+    page.press("#ys-work-plot", "Home")
+    assert page.input_value("#ys-time") == "0"
+    tab("file")
+    model = download("model")
+    assert len(json.loads(model)["b"]) == 2
+    template = download("template")
+    assert len(template.splitlines()) == 151
+    upload(template.replace(",,,", ",=CMD(),0,1"))
+    page.wait_for_selector("#ys-failure:visible")
+    assert page.get_attribute("#ys-shell", "data-source") == "population"
+    upload(template.replace(",,,", ",1.123123,0.125,0.048432"))
+    page.wait_for_selector('#ys-shell[data-source=belt][data-tab=power]')
+    page.wait_for_selector('#ys-stage[data-slope="5"]')
+    assert page.is_hidden("#ys-observed")
+    match_units(" W/kg")
+    time = page.input_value("#ys-time")
+    page.click("[data-jp-method=group]")
+    assert page.input_value("#ys-time") == time
+    tab("file")
+    assert download("model") == model
+    assert len(download("result").splitlines()) == 151
+    page.click("#ys-erase")
+    assert page.get_attribute("#ys-shell", "data-source") == "population"
+    page.click("#ys-example")
+    page.click("#ys-observed")
+    assert page.is_visible("#ys-observed-mean")
+    tab("test")
+    assert "17 / 19" in page.inner_text("#ys-count")
+    page.select_option("#ys-study", "treadmill")
+    assert "10 / 10" in page.inner_text("#ys-count")
+    assert page.locator("#ys-stage").get_attribute("data-error") is None
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#ys-shell", state="detached")
+    assert world() == before and not calls

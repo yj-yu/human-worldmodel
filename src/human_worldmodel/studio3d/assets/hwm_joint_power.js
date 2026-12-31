@@ -194,7 +194,10 @@
       (!belt && speed !== 1)
     )
       throw new RangeError('validation selection');
-    return row.map((x) => (belt ? x[index][j][joint] : shift(x[j][joint], j * D.overground.shift)));
+    // Local fits align ascent from the other participants' force profiles.
+    // Direct transfer uses its pre-specified lag with no local training.
+    const align = which === 'local' ? D.overground.localShift : D.overground.shift;
+    return row.map((x) => (belt ? x[index][j][joint] : shift(x[j][joint], j * align)));
   }
   S.JointPower = Object.freeze({ at, profile, integral, trial, example, solve, reading, errors });
 })(globalThis.HWMStudio);

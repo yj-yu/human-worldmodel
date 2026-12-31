@@ -98,6 +98,11 @@ def release(primary, over, joint, ramp):
 
     held = jp.m.forecast(jp.m.endpoints(primary))
     far = rt.m.forecast(over, rt.d.train(primary))
+    if not np.all(far.shifts == far.shifts[0]) or external["lag"] != [
+        int(far.shifts[0]),
+        int(far.shifts[0]),
+    ]:
+        raise ValueError("Cannot align pooled local errors with one shared ascent lag")
     outcomes = over.power[:, 1:]
     direct = {k: p[:, 1] for k, p in far.direct.items()}
     return {
@@ -123,6 +128,7 @@ def release(primary, over, joint, ramp):
         "overground": {
             "people": len(over.power),
             "shift": ramp["directLag"],
+            "localShift": int(far.shifts[0]),
             "speedAssumption": 1.0,
             "power": digits(over.power.mean(0)),
             "order": list(rt.d.TASKS),

@@ -90554,3 +90554,195 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
   #ys-shell.dy-lab .dy-validation td{font-size:11px}
 }
 #ys-shell.dy-lab .dy-risk{color:#f6c38b}
+
+/* Signed sagittal power and personal level-stride calibration. */
+#hwm-world #w-dialog.jp-dialog{--warm:#ffbc76;--cool:#69d8ff;--faint:#92afc6;--line:#284051;--mint:#78ead5}
+#hwm-world .ys-dialog.jp-dialog .w-dialog-head h2::after{content:"W/kg   ·   J/kg";font-size:11.5px;font-weight:500}
+#ys-shell.jp-lab{font-size:13.5px;--tile:#112635;--lower:#091824}
+#ys-shell.jp-lab .ys-views select{max-width:min(27%,172px);flex:1.18}
+#ys-shell.jp-lab #ys-stage{
+ background:radial-gradient(ellipse at 52% 50%,#28445b,#132a3c 47%,#0a1927 80%,#081521);
+}
+#ys-shell.jp-lab #ys-mesh{filter:drop-shadow(2px 8px 15px rgba(0,5,11,.17))}
+#ys-shell.jp-lab #ys-split-line{position:absolute;top:0;bottom:0;display:block;pointer-events:none;width:1px;background:#e4f4ff8c}
+#ys-shell.jp-lab #ys-read{color:#a3c2d9;font-size:12px;pointer-events:none}
+#ys-shell.jp-lab #ys-headline{font-weight:630;letter-spacing:-.025em}
+#ys-shell.jp-lab #ys-tools :is(button[aria-pressed=true]){background-color:#102e39c9;border-color:#39797b;color:var(--mint)}
+#ys-shell.jp-lab #ys-tools button:disabled{opacity:.28}
+#ys-shell.jp-lab button.ys-pin{gap:1px;border-radius:9px;padding:6px 10px;letter-spacing:.005em;line-height:1.28;min-width:74px;font-size:12px}
+#ys-shell.jp-lab .ys-pin[data-active=true]{background:#112638f0;border-color:var(--pin);box-shadow:0 4px 15px #06111a77}
+#ys-shell.jp-lab .ys-pin b{font-size:14px;letter-spacing:0;font-weight:650;white-space:nowrap}
+#ys-shell.jp-lab .jp-caption{display:flex;position:absolute;align-items:center;left:16px;gap:15px;right:16px;bottom:11px;pointer-events:none;color:#b6cddd;text-shadow:0 2px 4px #001018;font-size:12px;justify-content:space-between}
+.jp-caption #ys-support::before{content:"";display:inline-block;width:6px;height:6px;background:var(--mint);border-radius:50%;margin-right:8px;vertical-align:middle}
+#ys-stage[data-contact=false] #ys-support::before{background:transparent;border:1px solid #a4c7db}
+#ys-shell.jp-lab .ys-bottom{border-top:1px solid var(--line);gap:11px;padding-block:14px}
+#ys-shell.jp-lab .jp-pairs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#ys-shell.jp-lab .jp-pairs button{
+ position:relative;display:grid;grid-template-columns:1fr auto;color:#d9e6f1;gap:9px 4px;justify-items:start;align-items:center;
+ padding:12px 12px 13px;background:#122535;border-color:#294257;border-radius:10px
+}
+#ys-shell.jp-lab .jp-pairs button:is(:hover,[aria-pressed=true]){border-color:color-mix(in srgb,var(--ink) 62%,#1b3546);background:color-mix(in srgb,var(--ink) 9%,#0c1d2e)}
+#ys-shell.jp-lab .jp-pairs small{font-size:13px}
+#ys-shell.jp-lab .jp-pairs strong{font-size:15px;letter-spacing:-.014em;font-weight:600;color:var(--ink);white-space:nowrap}
+.jp-pairs button span{grid-column:1/-1;width:100%;display:block;height:4px;border-radius:4px;background:#9db3c934;position:relative}
+.jp-pairs button i{position:absolute;inset-block:0;background:var(--ink);border-radius:10px}
+.jp-pairs button span::after{content:"";position:absolute;width:1px;background:#adc1d2;left:50%;top:-2px;height:8px}
+#ys-shell.jp-lab #ys-divider{display:flex;align-items:center;gap:14px;color:var(--sub);font-size:12px}
+#ys-shell.jp-lab #ys-seconds{width:4.1em}
+#ys-shell.jp-lab #ys-pace{width:84px;padding-inline:7px}
+#ys-shell.jp-lab .jp-timeline{display:flex;flex-direction:column;flex:1}
+#ys-shell.jp-lab #ys-time{width:100%;flex:none;height:24px}
+.jp-timeline span{display:flex;justify-content:space-between;padding-inline:5px;font-size:11px;color:var(--sub)}
+.jp-timeline i{font-style:normal}
+#ys-shell.jp-lab .jp-under{margin-top:-2px}
+
+#ys-shell.jp-lab .ys-board{background:#0b1926}
+#ys-shell.jp-lab .jp-tune,#ys-shell.jp-lab .jp-section{display:flex;flex-direction:column;gap:14px;padding:18px var(--pad);border-bottom:1px solid var(--line)}
+#ys-shell.jp-lab .jp-tune{background:linear-gradient(109deg,#132e3d,#102436);gap:9px;padding-block:14px}
+#ys-shell.jp-lab .jp-tune strong{color:#cee5f2;font-weight:560}
+#ys-shell.jp-lab .jp-units{display:flex;gap:2px;background:#0b1a27;border-radius:8px;border:1px solid #2e4c60;padding:2px}
+#ys-shell.jp-lab .jp-units button{min-height:25px;font-size:12px;padding:4px 10px;border-radius:6px;background:none;border-color:transparent;color:var(--sub)}
+#ys-shell.jp-lab .jp-units button[aria-pressed=true]{color:#e1f6ff;background:#29485e}
+#ys-shell.jp-lab .jp-presets{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#ys-shell.jp-lab .jp-presets.jp-two{grid-template-columns:repeat(2,1fr)}
+#ys-shell.jp-lab .jp-presets button{font-size:13px;min-height:36px;padding:7px 4px}
+#ys-shell.jp-lab .jp-presets button:not([aria-pressed=true]){background:#112435;color:#b7cddd;border-color:#355168}
+#ys-shell.jp-lab .jp-presets button:hover{border-color:var(--mint)}
+#ys-shell.jp-lab .jp-slider label{display:grid;grid-template-columns:65px minmax(65px,1fr) 83px;gap:12px;align-items:center}
+#ys-shell.jp-lab .jp-slider span{color:#b1c9dc;font-size:13px}
+#ys-shell.jp-lab .jp-slider output{text-align:right;color:#f0faff;font-weight:600;font-size:14px}
+#ys-shell.jp-lab .jp-slider input{width:100%;height:31px}
+#ys-shell.jp-lab #ys-mass-row{margin-top:-9px}
+#ys-shell.jp-lab .jp-tabs{display:flex;align-items:stretch;gap:5px}
+#ys-shell.jp-lab .jp-tabs button{flex:1;gap:4px}
+#ys-shell.jp-lab .jp-apply{display:grid;gap:8px}
+#ys-shell.jp-lab .jp-apply .ys-between{font-size:12px;color:#b7cedd}
+#ys-shell.jp-lab #ys-return{min-height:26px;padding:4px 10px;font-size:12px}
+#ys-shell.jp-lab .jp-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#ys-shell.jp-lab .jp-title>div{display:flex;flex-direction:column;align-items:start;gap:4px}
+#ys-shell.jp-lab .jp-title>div+div{align-items:end;text-align:right}
+#ys-shell.jp-lab .jp-title span{color:#b5cede;font-size:13px}
+#ys-shell.jp-lab .jp-title h3{font-weight:600;font-size:31px;letter-spacing:-.025em;line-height:1.15}
+#ys-shell.jp-lab .jp-title b{font-weight:560;font-size:17px;color:#d4e8f5}
+#ys-shell.jp-lab .jp-toolrow{display:flex;align-items:center;gap:9px}
+#ys-shell.jp-lab .jp-toolrow .jp-tabs{flex:1;max-width:335px;gap:3px}
+#ys-shell.jp-lab .jp-toolrow button{padding:6px 8px;min-height:32px;font-size:12px}
+#ys-shell.jp-lab #ys-units{margin-left:auto;color:var(--sub);font-size:12px}
+#ys-shell.jp-lab .jp-frame{display:flex;flex-direction:column;gap:4px;border-radius:12px;background:#0c1e2e;border:1px solid #253e52;padding:10px}
+#ys-shell.jp-lab .jp-legend{display:flex;align-items:center;flex-wrap:wrap;gap:5px 15px;font-size:12px;color:#c9ddea;padding:1px 4px}
+#ys-shell.jp-lab .jp-legend span{display:inline-flex;gap:6px;align-items:center}
+.jp-legend span::before{content:"";width:15px;height:0;border-top:2px solid var(--line-hue)}
+.jp-legend .jp-ref-0::before{height:3px;border:none;background:linear-gradient(90deg,var(--cool) 50%,var(--warm) 50%);border-radius:4px}
+.jp-legend .jp-ref-1::before{border-top-style:dashed}
+.jp-legend .jp-ref-2::before{border-top-style:dotted}
+.jp-legend .jp-band::before{border:1px solid #799ab36b;background:#95bde322;height:8px;border-radius:2px}
+#ys-shell.jp-lab .jp-plot{width:100%;height:clamp(151px,21dvh,218px);cursor:crosshair;touch-action:pan-y;user-select:none;border-radius:6px}
+#ys-shell.jp-lab .jp-plot:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+#ys-shell.jp-lab .jp-plot svg{width:100%;height:100%;display:block;max-width:none;pointer-events:none}
+#ys-shell.jp-lab .jp-plot text{fill:#a3bdd2;font:11.5px system-ui,sans-serif}
+#ys-shell.jp-lab .jp-peaks{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#ys-shell.jp-lab .jp-peaks button{padding:10px 13px;display:flex;align-items:stretch;flex-direction:column;gap:5px;background:var(--tile)}
+#ys-shell.jp-lab .jp-peaks button:hover{border-color:var(--mint)}
+#ys-shell.jp-lab .jp-peaks span{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:12px;font-weight:500}
+#ys-shell.jp-lab .jp-peaks small{font-size:11.5px;color:var(--sub)}
+#ys-shell.jp-lab .jp-peaks strong{text-align:left;color:var(--warm);font-weight:550;font-size:17px}
+#ys-shell.jp-lab .jp-peaks button+button strong{color:var(--cool)}
+
+#ys-shell.jp-lab .jp-bars{display:flex;flex-direction:column;gap:6px}
+#ys-shell.jp-lab .jp-bars>*{display:grid;grid-template-columns:minmax(45px,.58fr) 1fr 1fr minmax(61px,.71fr);align-items:center;gap:0;text-align:center;padding:7px 12px}
+#ys-shell.jp-lab .jp-bars>div{color:var(--sub);font-size:12px;padding-block:0}
+#ys-shell.jp-lab .jp-bars b{text-align:left;font-weight:550}
+#ys-shell.jp-lab .jp-bars>button>span{display:block;position:relative;padding:6px 0;color:#e7f6ff;font-size:13px}
+#ys-shell.jp-lab .jp-bars>button>span+span{border-left:1px solid #7993aa}
+#ys-shell.jp-lab .jp-bars i{position:absolute;inset:0 0 0 auto;border-radius:5px 0 0 5px;background:var(--cool);opacity:.37}
+#ys-shell.jp-lab .jp-bars span+span i{inset:0 auto 0 0;border-radius:0 5px 5px 0;background:var(--warm)}
+#ys-shell.jp-lab .jp-bars em{font-style:normal;position:relative;z-index:1;text-shadow:1px 1px 4px #142430}
+#ys-shell.jp-lab .jp-bars strong{text-align:right;font-weight:600}
+#ys-shell.jp-lab .jp-sample{display:flex;flex-direction:column;gap:11px;padding:16px;border:1px solid #2d555e;border-radius:13px;background:linear-gradient(140deg,#143743,#0d2536)}
+#ys-shell.jp-lab :is(#ys-example,#ys-choose){color:#062523;border-color:var(--mint);background:var(--mint);font-weight:650}
+#ys-shell.jp-lab #ys-file code{overflow-wrap:anywhere;white-space:normal;padding:10px 13px;background:#071421;color:#c3ddeb;border-radius:8px;font:12px/1.6 ui-monospace,monospace}
+#ys-shell.jp-lab #ys-failure{padding:10px 14px;border:1px solid #814738;border-radius:8px;background:#351f20;color:#ffb796}
+#ys-shell.jp-lab #ys-record{font-size:13px;color:var(--mint)}
+#ys-shell.jp-lab .jp-compare{display:grid;grid-template-columns:repeat(3,1fr);padding:15px 0;border:1px solid #2a4354;border-radius:12px;background:var(--tile)}
+#ys-shell.jp-lab .jp-compare>div{display:flex;flex-direction:column;gap:3px;align-items:center}
+#ys-shell.jp-lab .jp-compare>div+div{border-left:1px solid #304b60}
+#ys-shell.jp-lab .jp-compare span{color:#b5cfe2;font-size:12.5px}
+#ys-shell.jp-lab .jp-compare b{font-size:23px;font-weight:550}
+#ys-shell.jp-lab #ys-after{color:var(--mint)}
+#ys-shell.jp-lab .jp-details{padding:0;border:1px solid var(--line);background:var(--lower);border-radius:10px}
+#ys-shell.jp-lab .jp-details summary{padding:10px 12px;cursor:pointer;border-radius:9px}
+#ys-shell.jp-lab .jp-details p{padding:4px 13px 13px}
+#ys-shell.jp-lab #ys-test-filters{gap:5px;flex-wrap:wrap}
+#ys-shell.jp-lab #ys-test-filters select{font-size:12px;padding:5px;min-height:31px}
+#ys-shell.jp-lab #ys-delta{font-size:13.5px;color:#cceee8}
+#ys-shell.jp-lab .jp-foot.ys-foot{flex:none;gap:6px;padding-block:12px;background:#0a1621}
+#ys-shell.jp-lab .jp-foot p:last-child{font-size:11.5px;color:var(--faint)}
+@media(max-height:815px) and (min-width:911px){
+ #ys-shell.jp-lab .jp-tune{padding-block:10px;gap:6px}
+ #ys-shell.jp-lab .jp-section{padding-block:12px;gap:10px}
+ #ys-shell.jp-lab .jp-title h3{font-size:26px}
+ #ys-shell.jp-lab .jp-plot{height:clamp(137px,20dvh,179px)}
+ #ys-shell.jp-lab .jp-peaks button{padding-block:7px}
+ #ys-shell.jp-lab .ys-bottom{gap:8px;padding-block:9px}
+}
+@media(max-width:1170px),(max-height:610px){
+ #ys-shell.jp-lab .jp-pairs button{grid-template-columns:1fr;gap:5px;text-align:left;padding:8px 10px}
+ #ys-shell.jp-lab .jp-pairs strong{font-size:14px}
+ #ys-shell.jp-lab .jp-pairs small{font-size:12px}
+}
+@media(max-width:910px),(max-height:610px){
+ #ys-shell.jp-lab .ys-nav{position:sticky;top:0;z-index:4}
+ #ys-shell.jp-lab .jp-pairs button{grid-template-columns:auto auto;justify-content:space-between}
+ #ys-shell.jp-lab .ys-bottom{gap:8px;padding-block:10px}
+ #ys-shell.jp-lab .jp-title h3{font-size:25px}
+ #ys-shell.jp-lab .jp-section{gap:12px}
+ #ys-shell.jp-lab .jp-plot{height:200px}
+ #ys-shell.jp-lab #ys-headline{font-size:17px}
+}
+
+@media(max-width:566px){
+ #ys-shell.jp-lab .jp-pairs button{grid-template-columns:1fr;gap:5px;padding:8px}
+ #ys-shell.jp-lab .jp-pairs small{font-size:11.5px}
+ #ys-shell.jp-lab .jp-pairs{gap:5px}
+ #ys-shell.jp-lab .jp-pairs strong{font-size:13px}
+ #ys-shell.jp-lab #ys-tools{display:grid;grid-template-columns:repeat(3,30px);right:8px;top:9px;gap:5px}
+ #ys-shell.jp-lab #ys-tools button{width:30px;min-height:29px;padding:4px}
+ #ys-shell.jp-lab #ys-tools #ys-labels{grid-row:2;grid-column:2}
+ #ys-shell.jp-lab #ys-tools #ys-trail{grid-row:2;grid-column:3}
+ #ys-shell.jp-lab #ys-read{left:10px;top:10px;font-size:11px}
+ #ys-shell.jp-lab #ys-headline{font-size:15px}
+ #ys-shell.jp-lab button.ys-pin{min-width:0;padding:4px 6px;font-size:11px}
+ #ys-shell.jp-lab .ys-pin b{font-size:11.5px}
+ #ys-shell.jp-lab .jp-caption{font-size:10.8px;left:8px;right:8px;bottom:7px}
+ #ys-shell.jp-lab .jp-title b{font-size:15px}
+ #ys-shell.jp-lab #ys-pace{width:66px;padding-inline:4px;font-size:12px}
+ #ys-shell.jp-lab .ys-player{gap:6px}
+ #ys-shell.jp-lab #ys-seconds{font-size:12.5px}
+ #ys-shell.jp-lab .jp-slider label{grid-template-columns:50px minmax(70px,1fr) 75px;gap:9px}
+ #ys-shell.jp-lab .jp-slider output{font-size:13px}
+ #ys-shell.jp-lab .jp-presets button{font-size:12px;gap:5px;padding-inline:2px}
+ #ys-shell.jp-lab .jp-tune{padding-block:12px;gap:7px}
+ #ys-shell.jp-lab .jp-toolrow{gap:5px}
+ #ys-shell.jp-lab .jp-toolrow button{padding-inline:6px}
+ #ys-shell.jp-lab .jp-legend{font-size:11px;gap:4px 11px}
+ #ys-shell.jp-lab .jp-peaks button{padding:9px}
+ #ys-shell.jp-lab .jp-peaks span{flex-wrap:wrap;font-size:12px}
+ #ys-shell.jp-lab .jp-peaks strong{font-size:15px}
+ #ys-shell.jp-lab .jp-sample{padding:12px}
+ #ys-shell.jp-lab .jp-sample #ys-example{flex:1.5}
+ #ys-shell.jp-lab .jp-bars>*{padding-inline:7px}
+ #ys-shell.jp-lab .jp-frame{padding-inline:6px}
+ #ys-shell.jp-lab .jp-tabs button{font-size:12px;padding-inline:5px}
+ #ys-shell.jp-lab .ys-views select{max-width:29%;font-size:12px;padding-inline:4px}
+}
+@media(max-width:402px){
+ #hwm-world .ys-dialog.jp-dialog .w-dialog-head h2::after{display:none}
+ #ys-shell.jp-lab .jp-presets button svg{display:none}
+ #ys-shell.jp-lab .jp-toolrow .jp-tabs button{padding-inline:3px;font-size:11.5px}
+ #ys-shell.jp-lab .jp-toolrow{flex-wrap:wrap}
+ #ys-shell.jp-lab .jp-compare b{font-size:20px}
+ #ys-shell.jp-lab .jp-title h3{font-size:22px}
+ #ys-shell.jp-lab .jp-pairs button{padding-inline:5px}
+ #ys-shell.jp-lab .jp-pairs strong{font-size:12px}
+ #ys-shell.jp-lab .jp-plot{height:172px}
+}

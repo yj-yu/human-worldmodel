@@ -657,11 +657,14 @@
     const gear = builder(detail);
     let first = 0,
       end = 0;
-    const track = mode === 'training' || mode === 'shoes';
+    const track = mode === 'training' || mode === 'shoes' || mode === 'soles';
     if (track) gear.grip = true;
     if (mode === 'body' || mode === 'deck' || track) treadmill(gear);
     if (mode === 'body' || mode === 'training') S.CooldownKit.append(gear);
-    if (mode === 'shoes') for (const s of [-1, 1]) S.CooldownKit.buildShoe(s, gear);
+    if (mode === 'shoes' || mode === 'soles') {
+      gear.soleOnly = mode === 'soles';
+      for (const s of [-1, 1]) S.CooldownKit.buildShoe(s, gear);
+    }
     if (mode !== 'deck' && !track) {
       if (!['body', 'cuff', 'pads'].includes(mode)) throw new RangeError('view');
       first = gear.size();
@@ -682,7 +685,7 @@
     const rot = qx((-angle * PI) / 180);
     const bones = new Float32Array(count * 8);
     bones.set(pose.bones);
-    const track = mode === 'training' || mode === 'shoes';
+    const track = mode === 'training' || mode === 'shoes' || mode === 'soles';
     // Preserve the flight height of the two bare feet in the running rig.
     // A walking-only contact constraint would pin one shoe to the belt.
     if (track && !(Number.isFinite(kin.clearance) && kin.clearance >= 0)) throw new RangeError('clearance');
@@ -727,7 +730,7 @@
       ground,
       fill,
       side,
-      closeMask: mode !== 'deck' && mode !== 'shoes',
+      closeMask: mode !== 'deck' && mode !== 'shoes' && mode !== 'soles',
       plainKit: track,
     };
   }

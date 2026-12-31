@@ -15,11 +15,11 @@
     };
   }
 
-  function create(root, signal, redraw, choose, modes, start) {
+  function create(root, signal, redraw, choose, modes, start, pinCount = 2) {
     const q = (id) => root.querySelector('#ys-' + id);
     const surface = q('stage'),
       guide = q('guide');
-    const pins = [q('pin1'), q('pin2')];
+    const pins = Array.from({ length: pinCount }, (_, i) => q('pin' + (i + 1)));
     const on = (node, key, fn, options) => node.addEventListener(key, fn, { ...options, signal });
 
     let view = start('body'),
@@ -60,7 +60,7 @@
       txt(pin.firstElementChild, name);
       txt(pin.lastElementChild, value);
       pin.style.setProperty('--pin', color);
-      const right = k === 0,
+      const right = k % 2 === 0,
         gap = w < 385 ? 6 : 12;
       const edge = right ? w - gap - pin.offsetWidth : gap + pin.offsetWidth;
       const ty = clamp(h * offset, 72, h - 55);

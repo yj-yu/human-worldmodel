@@ -27,6 +27,7 @@ def test_only_pooled_profiles_and_bounded_external_model():
     assert data["angleSeries"] == ["Hip", "Knee", "Ankle", "Pelvis"]
     assert np.asarray(data["overground"]["power"]).shape == (3, 3, 100)
     assert data["overground"]["shift"] == x.rt.m.FIXED
+    assert data["overground"]["localShift"] == 35
     for band in data["grid"]:
         assert len(band) == 5
         for c in band:

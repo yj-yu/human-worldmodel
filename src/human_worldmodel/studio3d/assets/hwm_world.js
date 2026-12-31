@@ -501,6 +501,7 @@
       ${['hr', 'stroke', 'flow', 'o2Pulse'].includes(k) ? btn('lv-lab', t('좌심실의 박동을 3D로 보기 (H)', '3D ventricular beat (H)'), icon('pulse', 16) + '<span>' + t('좌심실 박동', 'Ventricular beat') + '</span><b>' + t('3D 단면', '3D section') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['steps', 'stepRate', 'hr', 'sbp'].includes(k) ? btn('breaks-lab', t('보행 비교 · 피부와 심박 (Z)', 'Walking · Skin and pulse (Z)'), icon('walk', 16) + '<span>' + t('보행 비교', 'Walk comparison') + '</span><b>' + t('피부 온도 · 심박', 'Skin · HR') + '</b>' + icon('more', 14), 'w-lv-open w-roll-open') : ''}
       ${k === 'hr' ? btn('wrist-lab', t('손목 3D와 단면 (Shift+J)', '3D wrist and sections (Shift+J)'), icon('hand', 16) + '<span>' + t('손목 3D', '3D wrist') + '</span><b>' + t('시계 · 단면', 'Watch · sections') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
+      ${['steps', 'stepRate'].includes(k) ? btn('joint-power', t('경사 보행과 관절 파워', 'Walking and joint power'), icon('walk', 16) + '<span>' + t('경사 보행', 'Slope walking') + '</span><b>' + t('관절 파워 · 일', 'Power · work') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['steps', 'stepRate'].includes(k) ? btn('gait-lab', t('보행 주기와 근전도 (G)', 'Gait cycle and EMG (G)'), icon('walk', 16) + '<span>' + t('3D 보행 주기', '3D gait cycle') + '</span><b>' + t('근전도 · 관절각', 'EMG · angles') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['steps', 'stepRate'].includes(k) ? btn('run-lab', t('달리기 관절과 힘 (Q)', 'Running mechanics (Q)'), icon('run', 16) + '<span>' + t('달리기 예측', 'Running') + '</span><b>' + t('관절 · 반력', 'Angles · forces') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['steps', 'stepRate'].includes(k) ? btn('evidence', t('평지 걷기 실측과 오차', 'Level walking data and errors'), '<span>' + t('걸음 수 실측과 오차', 'Step data & errors') + '</span><b>CADENCE</b>' + icon('more', 14), 'w-bp-note') : ''}
@@ -2097,6 +2098,19 @@
       // The B clause has its own grammar. Do not let another lab claim
       // its numbers or pass them to an optional local planner.
       const standalone = !useDemo && !compare;
+      const power = standalone && S.JointPowerLab?.request(text);
+      if (power?.invalid === 'sample')
+        return message(t('외부 예시에서는 ±10° 경사와 1.0 m/s 모델을 사용합니다.', 'The external example uses ±10° and the 1.0 m/s model.'));
+      if (power?.invalid === 'test')
+        return message(t('검증 조건은 트레드밀 ±5° (0.8, 1.0, 1.2 m/s) 또는 경사로 ±10°입니다.', 'Choose treadmill ±5° at 0.8, 1.0 or 1.2 m/s, or a ±10° ramp for validation.'));
+      if (power?.invalid)
+        return message(t('관절 하나와 경사 −10~+10도, 속도 0.8~1.2 m/s, 체중 25~250 kg 범위에서 입력하세요.', 'Use one joint, slope −10° to +10°, speed 0.8–1.2 m/s and mass 25–250 kg.'));
+      if (power) {
+        if (updateTimer) compute(false, true);
+        message('');
+        $('prompt').value = '';
+        return panels.open('joint-power', power);
+      }
       const daily = standalone && S.DailyLab?.request(text);
       if (daily) {
         if (updateTimer) compute(false, true);
@@ -3100,7 +3114,7 @@
       if (k === 'region-achilles' || k === 'detail-achilles') return command('achilles-open');
       if (k === 'detail-heart') return command('heart-four');
       if (k === 'detail-depth') return command('dp-open');
-      if (k === 'daily') return panels.open(k, detail);
+      if (k === 'daily' || k === 'joint-power') return panels.open(k, detail);
       if (k === 'onset-effort') return panels.open('effort', { tab: 'clock', rolling: 'onset', seconds: 15, layer: 'emg', site:6 });
       if (k === 'rolling-effort') return panels.open('effort', { tab: 'clock', seconds: 45 });
       if (k === 'effort' && node?.dataset.day) return panels.open(k, { day: true, metric: Number(node.dataset.metric) });
@@ -3990,6 +4004,19 @@
       ['#world/paired-meals', ['observer-lab']],
       ['#world/meal-learning', ['meal-learn']],
       ['#world/forecast', ['rollout-lab']],
+      ['#world/power', ['joint-power']],
+      ['#world/power/down', ['joint-power', { degrees: -10, joint: 1 }]],
+      ['#world/power/up', ['joint-power', { degrees: 10, joint: 2 }]],
+      ['#world/power/hip', ['joint-power', { degrees: 10, joint: 0, focus: 'joint', layer: 'muscle' }]],
+      ['#world/power/level', ['joint-power', { degrees: 0, joint: 2 }]],
+      ['#world/power/knee', ['joint-power', { degrees: -10, joint: 1, focus: 'joint', layer: 'skeleton' }]],
+      ['#world/power/split', ['joint-power', { degrees: 10, joint: 2, focus: 'legs', layer: 'split' }]],
+      ['#world/power/work', ['joint-power', { tab: 'work' }]],
+      ['#world/power/transfer', ['joint-power', { example: true }]],
+      ['#world/power/overlay', ['joint-power', { example: true, reveal: true }]],
+      ['#world/power/file', ['joint-power', { tab: 'file' }]],
+      ['#world/power/test', ['joint-power', { tab: 'test' }]],
+      ['#world/power/direct', ['joint-power', { tab: 'test', design: 'direct' }]],
       ['#world/daily', ['daily']],
       ['#world/daily/start', ['daily', { key: 'start' }]],
       ['#world/daily/stop', ['daily', { key: 'stop' }]],

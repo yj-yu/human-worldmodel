@@ -8,14 +8,18 @@
     layers = ['kit', 'split', 'muscle', 'skeleton', 'circulation', 'chest', 'state'],
     centers = ['hip', 'knee', 'ankle'],
     modes = ['body', 'legs', ...centers];
-  const rigs = new WeakMap(),
+  // All motion inputs are public summaries. The level trial can only
+  // change power, so never retain trial objects in the motion cache.
+  const rigs = new Map(),
     trails = new WeakMap();
   function setup(run) {
-    if (!rigs.has(run)) {
+    const key = [run.speed, run.degrees, run.seconds].join('/');
+    if (!rigs.has(key)) {
       const group = S.Incline.paired(run.native, run.levelPose);
-      rigs.set(run, { ...group, outsole: S.CooldownKit.outsoleHulls() });
+      if (rigs.size >= 12) rigs.delete(rigs.keys().next().value);
+      rigs.set(key, { ...group, outsole: S.CooldownKit.outsoleHulls() });
     }
-    return rigs.get(run);
+    return rigs.get(key);
   }
   function frame(run, phase, { layer = 'kit', split = 0.5, detail = true, cycles = 0 } = {}) {
     if (
@@ -41,7 +45,7 @@
       travel: seconds * run.speed,
       pose: S.ReachRig.walk(S.Incline.tilt(bare, angle)),
     };
-    const pose = H.wear(kin, 0, -1, detail, kit ? 'training' : 'shoes');
+    const pose = H.wear(kin, 0, -1, detail, kit ? 'training' : 'soles');
     const state = {
       pose,
       levels: kit ? H.exterior : S.Body.presets[layer],

@@ -129,7 +129,7 @@
       active = k;
       if (!dialog.open) priorFocus = document.activeElement;
       dialog.className = wide ? 'w-wide' : '';
-      const labs = S.WorldLabs.lab(k) || k === 'cycle-breath' || k === 'meal-ride' || k === 'sensor-trend' || k === 'exercise-step' || k === 'cooldown' || k === 'stairs' || k === 'effort' || k === 'daily'
+      const labs = S.WorldLabs.lab(k) || k === 'cycle-breath' || k === 'meal-ride' || k === 'sensor-trend' || k === 'exercise-step' || k === 'cooldown' || k === 'stairs' || k === 'effort' || k === 'daily' || k === 'joint-power'
         ? tool('lab-list', t('3D 실험실 목록', 'All 3D labs'), 'labs', 'w-lab-home')
         : '';
       dialog.innerHTML = `<div class="w-dialog-head">${labs}<h2 id="w-title">${title}</h2>${tool('dismiss', t('닫기', 'Close'), 'close')}</div>
@@ -1036,6 +1036,10 @@
         show('reach-lab', t('손목 경로 예측', 'Wrist forecast'), S.ReachLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'w-reach-dialog');
         studyViewer = S.ReachLab.create(dialog, l, a.stageInfo().reach);
+      } else if (k === 'joint-power') {
+        show(k, t('경사 보행과 관절 파워', 'Walking and joint power'), S.JointPowerLab.markup(l), '', true);
+        dialog.classList.add('ys-dialog', 'jp-dialog');
+        studyViewer = S.JointPowerLab.create(dialog, l, st, data || {}, save, a.stageInfo()?.backend === 'Canvas 2D');
       } else if (k === 'daily') {
         show(k, t('일상 동작과 예측', 'Daily activity'), S.DailyLab.markup(l), '', true);
         dialog.classList.add('ys-dialog', 'dy-dialog');
