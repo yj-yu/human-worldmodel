@@ -295,3 +295,28 @@ def test_alternative_feature_arrangements_and_scoring():
         param.flat[0] = original
         assert gradient.flat[0] == pytest.approx((hi - lo) / 2e-5, abs=1e-8)
     assert len(verify.weighted(who)) == 45
+
+
+def test_daily_browser_release_and_complete_clocks():
+    import shutil
+    import subprocess
+    from pathlib import Path
+
+    from tools.evidence import daily_motion_assets as motion
+
+    assert motion.packed() == motion.ASSET.read_text(encoding="utf-8")
+    record = json.loads(motion.REPLAY.read_bytes())
+    assert len(record) == 10
+    assert sum(record[k]["n"] for k in motion.FLOW) == 501
+    for k, case in record.items():
+        assert 5 <= case["people"] <= 18
+        assert case["anchor"] == (30 if k in motion.FLOW else 3)
+        for row in case["frames"]:
+            assert row["end"] % 3 == 0 and len(row["signal"]) == 2
+    if not shutil.which("node"):
+        pytest.skip(
+            "Install Node.js to verify the offline probability and file readers"
+        )
+    subprocess.run(
+        ["node", Path(__file__).with_name("world_daily.cjs")], check=True, timeout=60
+    )

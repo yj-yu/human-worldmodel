@@ -168,6 +168,12 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
         # geometry cache. The index alone occupies nearly a full table
         # request, pushing the smallest studies into the UI fallback.
         "hwm_atlas_data.js", "hwm_atlas_details.js", "hwm_atlas_artwork.js",
+        # The smaller geometry pack also holds the static atlas renderer
+        # and the room's baked light, floor surfaces and mesh materials.
+        # This leaves room for the fitted motion tables without growing
+        # the largest geometry request or mixing data with controls.
+        "hwm_atlas_renderer.js", "hwm_home_light.js", "hwm_home_floor.js",
+        "hwm_home_mesh.js", "hwm_home_materials.js",
         "hwm_islet_data.js", "hwm_glomerulus_data.js", "hwm_sglt2_data.js",
         "hwm_gas_mesh.js", "hwm_tubule_mesh.js", "hwm_sglt2_mesh.js", "hwm_micro_mesh.js",
         "hwm_void_mesh.js", "hwm_liver_mesh.js", "hwm_liver_detail.js", "hwm_glycogen_mesh.js", "hwm_liver_lens.js",
