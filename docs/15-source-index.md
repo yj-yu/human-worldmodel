@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 640건 · 논문 484건 · 책의 장 1건 · 데이터셋 104건 · 소프트웨어 4건 · 해부 모델 12건 · 보충자료 8건 · 정정문 12건 · 표준 1건 · 사전 공개 14건
+전체 641건 · 논문 485건 · 책의 장 1건 · 데이터셋 104건 · 소프트웨어 4건 · 해부 모델 12건 · 보충자료 8건 · 정정문 12건 · 표준 1건 · 사전 공개 14건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -154,6 +154,7 @@
 | 2019 · 배경 | Siecinski · [Comparison of HRV indices obtained from ECG and SCG signals from CEBS database.](https://doi.org/10.1186/s12938-019-0687-5) · Biomed Eng Online · [PMID 31153383](https://pubmed.ncbi.nlm.nih.gov/31153383/) · [PMC6545220](https://pmc.ncbi.nlm.nih.gov/articles/PMC6545220/) · `10.1186/s12938-019-0687-5` | CEBS에서 전기 신호와 기계적 신호로 구한 박동 변이 지표를 비교한 초록입니다. 이번 분석은 ECG 주석을 유도별로 나눕니다. |
 | 2018 · 배경 | Valenza · [Instantaneous Transfer Entropy for the Study of Cardiovascular and Cardiorespiratory Nonstationary Dynamics.](https://doi.org/10.1109/tbme.2017.2740259) · IEEE Trans Biomed Eng · [PMID 28816654](https://pubmed.ncbi.nlm.nih.gov/28816654/) · `10.1109/tbme.2017.2740259` | 심혈관·심폐 신호의 방향성을 시변 전달 엔트로피로 연구한 초록입니다. 예측 오차 비교로 인과관계를 판정하지 않습니다. |
 | 2018 · 배경 | Bentley · [Do interindividual differences in cardiac output during submaximal exercise explain differences in exercising muscle oxygenation and ratings of perceived exertion?](https://doi.org/10.14814/phy2.13570) · Physiol Rep · [PMID 29368399](https://pubmed.ncbi.nlm.nih.gov/29368399/) · [PMC5789726](https://pmc.ncbi.nlm.nih.gov/articles/PMC5789726/) · `10.14814/phy2.13570` | 심박출량과 산소 섭취의 관계가 사람마다 얼마나 다른지 살핍니다. |
+| 2018 · 계산 근거 | Sørensen K · [Definition of Fiducial Points in the Normal Seismocardiogram.](https://doi.org/10.1038/s41598-018-33675-6) · Sci Rep · [PMID 30337579](https://pubmed.ncbi.nlm.nih.gov/30337579/) · [PMC6193995](https://pmc.ncbi.nlm.nih.gov/articles/PMC6193995/) · `10.1038/s41598-018-33675-6` | 초음파로 측정한 심전도 R파 이후의 대동맥 판막 열림, 혈류 정점, 닫힘을 신동맥 모형의 입력 시점으로 씁니다. |
 | 2017 · 원자료 | Jarchi · [Wrist PPG During Exercise](https://doi.org/10.13026/c2pq1x) · physionet.org · `10.13026/c2pq1x` | 8명의 손목 맥파·가속도와 가슴 심전도 R파 기록으로 운동 중 맥박 추정기를 학습하고 사람별로 평가한다. |
 | 2016 · 배경 | Jarchi · [Description of a Database Containing Wrist PPG Signals Recorded during Physical Exercise with Both Accelerometer and Gyroscope Measures of Motion](https://doi.org/10.3390/data2010001) · Data · `10.3390/data2010001` | 운동 실험에 사용한 손목 광센서와 가슴 심전도의 동기화 방법과 시간 오차를 설명한다. |
 | 2016 · 원자료 | Furberg · [Crowd-Sourced Fitbit Datasets 03.12.2016-05.12.2016](https://doi.org/10.5281/zenodo.53894) · Zenodo · `10.5281/zenodo.53894` | 기기가 섞인 Fitbit 조사 자료입니다. 2016년 공개본의 심박과 걸음 수를 재배포한 두 기간을 별도로 분석합니다. 내보내기 ID가 중복됩니다. |
