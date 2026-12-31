@@ -2,7 +2,7 @@
 
 A calorie-dependent response ranked the three doses in a small crossover well. It overshot heart rate and cardiac output in an independent 4D flow MRI study. For superior mesenteric artery (SMA) flow, a response driven by elapsed time alone beat the energy-dependent model in **all three** external comparisons. None of the three outputs met both frozen criteria for using energy. These results support exposing alternatives as experiments and leaving the resting simulation intact.
 
-[Plan fixed before numerical evaluation](https://github.com/yj-yu/human-worldmodel/blob/fc02ee7b2d800a3dcca9da3364311ffb9a9793cd/tools/evidence/MEAL_FLOW_PLAN.md) · [Training and inputs](meal_flow_model.py) · [Fitted coefficients](meal_flow_fit.json) · [Scoring](meal_flow.py) · [Results](meal_flow_results.json) · [Wearable transfer](MEAL_HEART.md)
+[Plan fixed before numerical evaluation](https://github.com/yj-yu/human-worldmodel/blob/fc02ee7b2d800a3dcca9da3364311ffb9a9793cd/tools/evidence/MEAL_FLOW_PLAN.md) · [Training and inputs](meal_flow_model.py) · [Fitted coefficients](meal_flow_fit.json) · [Scoring](meal_flow.py) · [Results](meal_flow_results.json) · [Wearable transfer](MEAL_HEART.md) · [Whole-body coupling](MEAL_FLOW_LINK.md)
 
 ## What was learned
 

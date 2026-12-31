@@ -468,6 +468,7 @@
       ${big ? '' : S.WorldOutlook.markup(l)}
       ${!big && ['hr', 'oxygen', 'breaths', 'stepRate', 'steps', 'o2Pulse', 'ventilation', 'tidal'].includes(k) ? S.LiveMotionView.trigger(t) + S.WalkReturnView.trigger(t) : ''}
       ${['hr', 'flow', 'stroke', 'ventilation', 'breaths', 'tidal', 'oxygen', 'o2Pulse'].includes(k) ? btn('body-chest', st.preset === 'chest' ? t('전신 복원', 'Reset view') : t('전신 심장과 호흡', 'Heart & breathing'), icon('lungs', 16) + '<span>' + t('호흡·심장', 'Chest') + '</span><b>' + (st.preset === 'chest' ? t('전신 복원', 'Reset view') : t('한 호흡 보기', 'One breath')) + '</b>' + icon('more', 14), 'w-lv-open') : ''}
+      ${['glucose', 'gut', 'hr', 'stroke', 'flow'].includes(k) ? btn('pulse-open-food', t('지금 식사로 혈류 실험 열기', 'Explore blood flow after this meal'), icon('vessels',16) + '<span>' + t('식후 혈류', 'Meal flow') + '</span><b>' + t('장 · 신장', 'Gut · kidneys') + '</b>' + icon('more',14), 'w-lv-open') : ''}
       ${['glucose', 'insulin', 'gut'].includes(k) ? btn('body-digest', st.preset === 'digest' ? t('전신 복원', 'Reset view') : t('전신에서 소화와 흡수 보기', 'Digestion in the body'), icon('meal', 16) + '<span>' + (st.preset === 'digest' ? t('전신', 'Body') : t('소화·흡수', 'Digestion')) + '</span>', 'w-text-button') : ''}
       ${['bladder', 'voided', 'glucoseLoss', 'diuresis', 'retained', 'water'].includes(k) ? btn('body-tract', st.preset === 'tract' ? t('전신 복원', 'Reset view') : t('전신 비뇨기 보기', 'Urinary tract in body'), icon('group', 16) + '<span>' + t('전신 비뇨기', 'Urinary tract') + '</span><b>' + (st.preset === 'tract' ? t('전신 복원', 'Reset view') : t('용량과 배뇨', 'Filling & voiding')) + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['glucose', 'insulin', 'gut', 'bladder', 'voided', 'glucoseLoss'].includes(k) ? btn('ol-open', t('이 식사의 포도당을 전신에서 추적', 'Follow glucose from one meal'), icon('glucose',16) + '<span>' + t('식사 표식', 'Meal tracer') + '</span><b>' + t('혈액 · 소변', 'Blood · urine') + '</b>' + icon('more',14), 'w-lv-open') : ''}
@@ -903,6 +904,7 @@
       ['pulse-open-map'],
       '혈류분배|혈류분포|혈류량|부위별혈류|전신혈류|장기별혈류|blood flow distribution|regional blood flow|blood flow',
     ],
+    ['chest', ['pulse-open-food'], '식후혈류|식사후혈류|식후순환|식후장혈류|식후심박출량|meal flow|postprandial flow|post-meal flow|blood flow after eating'],
     ['chest', ['pulse-open-map0'], '머리혈류|머리와목혈류|head blood flow'],
     ['chest', ['pulse-open-map1'], '팔혈류|양팔혈류|arm blood flow'],
     [
@@ -3128,6 +3130,8 @@
       if (k === 'region-achilles' || k === 'detail-achilles') return command('achilles-open');
       if (k === 'detail-heart') return command('heart-four');
       if (k === 'detail-depth') return command('dp-open');
+      if (k === 'pulse-open-food' && node?.closest('#w-dialog')) panels.close();
+      if (k === 'meal-flow-study') return panels.open(k);
       if (k === 'kidney' && node?.id === 'wpf-kidney') {
         return panels.open(k, { tab: 'body', adapt: stage.info().perfusion?.enabled !== false });
       }
@@ -3903,6 +3907,7 @@
                 '#world/heart',
                 '#world/pulse',
                 '#world/perfusion',
+                '#world/meal-flow',
                 '#world/oxygen',
                 '#world/response', '#world/label',
                 '#world/void', '#world/recovery', '#world/motion', '#world/motion/compare', '#world/motion/compare/evidence',
@@ -4021,6 +4026,7 @@
       ['#world/paired-meals', ['observer-lab']],
       ['#world/meal-learning', ['meal-learn']],
       ['#world/forecast', ['rollout-lab']],
+      ['#world/meal-flow/study', ['meal-flow-study']],
       ['#world/kidney', ['kidney']],
       ['#world/kidney/pressure', ['kidney', { mode: 'pressure' }]],
       ['#world/kidney/flow', ['kidney', { mode: 'flow' }]],
@@ -4227,17 +4233,19 @@
               ? '#world/achilles/speeds'
               : S.AchillesView.active(st)
                 ? '#world/achilles'
-                : S.PerfusionView.active(st)
-                  ? '#world/perfusion'
-                  : S.PulseView.active(st)
-                    ? '#world/pulse'
-                    : st.studyMode
-                      ? '#world/heart'
-                      : st.multi
-                        ? '#world/layers'
-                        : ['tract', 'chest', 'digest'].includes(st.preset)
-                          ? '#world/' + st.preset
-                          : st.preset === 'state' && st.readout === 'hepatic' ? '#world/liver/body' : '#world';
+                : S.MealFlowView.active(st)
+                  ? '#world/meal-flow'
+                  : S.PerfusionView.active(st)
+                    ? '#world/perfusion'
+                    : S.PulseView.active(st)
+                      ? '#world/pulse'
+                      : st.studyMode
+                        ? '#world/heart'
+                        : st.multi
+                          ? '#world/layers'
+                          : ['tract', 'chest', 'digest'].includes(st.preset)
+                            ? '#world/' + st.preset
+                            : st.preset === 'state' && st.readout === 'hepatic' ? '#world/liver/body' : '#world';
       try {
         root.history.replaceState(root.history.state, '', next);
       } catch {
@@ -4258,6 +4266,7 @@
               '#world/heart',
               '#world/pulse',
               '#world/perfusion',
+              '#world/meal-flow',
               '#world/oxygen',
               '#world/response', '#world/label',
               '#world/void', '#world/recovery', '#world/motion', '#world/motion/compare', '#world/motion/compare/evidence',
@@ -4405,6 +4414,8 @@
           if (!S.StancePairView.active(st)) command('pace-open');
         } else if (system === 'achilles') {
           if (!S.AchillesView.active(st)) command('achilles-open');
+        } else if (system === 'meal-flow') {
+          if (!S.MealFlowView.active(st)) command('pulse-open-food');
         } else if (system === 'perfusion') {
           if (!S.PerfusionView.active(st)) command('pulse-open-map');
         } else if (system === 'pulse') {

@@ -9317,6 +9317,109 @@ def test_whole_body_achilles_stance_connects_to_the_same_stride_offline(staged_p
     assert not any(event.is_set() for event in started.values())
 
 
+def test_postmeal_circulation_keeps_the_schedule_and_group_evidence_separate(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1360, "height": 860})
+    page.goto(base + "#world/meal-flow", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hwm-world[data-pulse=true] #wmf-dock:visible")
+    page.context.set_offline(True)
+    diag = "__HWM_STUDIO_API__.world.diagnostics()"
+
+    def state():
+        return page.evaluate(diag + ".mealFlow")
+
+    def click(key):
+        page.locator(f'#hwm-world [data-w="{key}"]:visible').first.click()
+
+    def set_input(key, value):
+        page.locator("#" + key).evaluate("""(el, value) => {
+          el.value = value;
+          el.dispatchEvent(new Event('input', {bubbles:true}));
+        }""", value)
+
+    def prompt(s):
+        page.fill("#w-prompt", s)
+        page.press("#w-prompt", "Enter")
+
+    original = state()
+    schedule = page.inner_text("#w-events")
+    assert original["minute"] == 45 and original["meal"]["kcal"] == 240
+    assert original["mode"] == "clock" and original["exercise"]
+    assert original["after"]["sma"] == pytest.approx(989.63, abs=0.02)
+    assert original["after"]["output"] == pytest.approx(sum(original["after"]["regions"]))
+    assert original["key"] == "FJ3644" and original["agreement"] < 1e-7
+    click("mf-focus")
+    assert state()["focus"] == "gut"
+    click("mf-probe")
+    assert state()["key"] == "FJ3081"
+    click("mf-dose")
+    dose = state()
+    assert dose["after"]["sma"] < original["after"]["sma"]
+    assert dose["after"]["kidneys"] > dose["before"]["kidneys"]
+    click("mf-keep")
+    fixed = state()
+    for i in [36, 38]:
+        assert fixed["after"]["branches"][i] == pytest.approx(fixed["before"]["branches"][i])
+    assert fixed["after"]["sma"] == pytest.approx(dose["after"]["sma"])
+    assert fixed["after"]["output"] == dose["after"]["output"]
+    click("meal-flow-study")
+    page.wait_for_selector("#mfx-shell:visible")
+    assert page.inner_text("#mfx-scores strong:nth-child(2)").strip() == "497"
+    page.locator('[data-study="Gasbjerg"]').click()
+    assert "10.1002/nbm.70348" in page.inner_text("#mfx-detail")
+    page.locator('[data-mfx-index="1"]').click()
+    set_input("mfx-kcal", 239)
+    assert "239.01" in page.inner_text("#mfx-kcal-value")
+    set_input("mfx-kcal", 650)
+    set_input("mfx-duration", 10)
+    set_input("mfx-time", 40)
+    assert "2.133" in page.inner_text("#mfx-est")
+    for key, count in [("mfx-download", 9), ("mfx-curve", 132)]:
+        with page.expect_download() as event:
+            page.locator("#" + key).click()
+        data = event.value.path().read_text().splitlines()
+        assert len(data) == count
+        assert "minute_from_start" in data[0] if key == "mfx-curve" else "Balks" in data[1]
+    click("dismiss")
+    assert page.inner_text("#w-events") == schedule
+    assert state()["after"] == fixed["after"]
+    click("mf-off")
+    assert state()["before"] == state()["after"] == original["before"]
+    click("mf-clock")
+    click("mf-keep")
+    for w, h in [(390, 844), (320, 586), (844, 390), (568, 320)]:
+        page.set_viewport_size({"width": w, "height": h})
+        page.wait_for_function("""w => {
+          const dock = document.querySelector('#wmf-dock');
+          const controls = [...dock.querySelectorAll("button")].filter(b => b.offsetWidth);
+          return innerWidth===w && dock.clientWidth>=dock.scrollWidth && controls.length>=9 &&
+            controls.every(b=>{const r=b.getBoundingClientRect();
+              return r.left>=0 && r.right<=innerWidth && r.bottom<=innerHeight;
+            });
+        }""", arg=w)
+    page.set_viewport_size({"width": 1360, "height": 860})
+    set_input("wmf-minute", 60)
+    assert state()["minute"] == 60 and state()["meal"]["time"] == 60
+    page.press("#wmf-minute", "ArrowLeft")
+    assert state()["minute"] == 59
+    click("pulse-open-map2")
+    assert page.url == base + "#world/perfusion"
+    assert page.evaluate(diag + ".perfusion.minute") == 59
+    page.locator("#wpf-food").click()
+    assert page.url == base + "#world/meal-flow" and state()["minute"] == 59
+    click("region-state")
+    prompt("식후 혈류 보여줘")
+    page.wait_for_function(diag + ".mealFlow?.minute === 59")
+    assert page.inner_text("#w-events") == schedule
+    prompt("탄수화물 75g을 20분 동안 먹고 30분 뒤에 식후 혈류 보여줘")
+    page.wait_for_function(diag + ".mealFlow?.status === 'duration'")
+    assert not state()["active"] and page.is_visible("#wmf-reason")
+    assert not any(event.is_set() for event in started.values())
+
+
 def test_whole_body_perfusion_partitions_flow_and_preserves_probe_offline(staged_page):
     page, base, hold, started = staged_page
     for release in hold.values():
@@ -9343,7 +9446,10 @@ def test_whole_body_perfusion_partitions_flow_and_preserves_probe_offline(staged
           const nav = document.querySelector("#w-regions").getBoundingClientRect();
           const dock = document.querySelector("#wpf-dock");
           const buttons = [...document.querySelectorAll("#w-perfusion button")].filter(b => b.offsetWidth);
-          return buttons.length === 11 && dock.clientWidth >= dock.scrollWidth && buttons.every(b => {
+          const mealStudy = document.querySelector('#wpf-food');
+          const expected = document.querySelector('[data-w="perfusion-pick-2"]').getAttribute('aria-pressed') === 'true';
+          return mealStudy.hidden === !expected && buttons.length === (expected ? 12 : 11) &&
+            dock.clientWidth >= dock.scrollWidth && buttons.every(b => {
             const r = b.getBoundingClientRect();
             return r.left >= 0 && r.right <= innerWidth && r.bottom <= nav.top &&
               b.contains(document.elementFromPoint(r.x+r.width/2, r.y+r.height/2));

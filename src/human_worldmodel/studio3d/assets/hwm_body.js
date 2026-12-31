@@ -2721,9 +2721,9 @@
         return;
       }
       if (s.arteries) {
-        const { run, emphasis, branches } = s.arteries;
+        const { run, emphasis, branches, hot } = s.arteries;
         s.tissues ??= s.arteries.tissues;
-        s.arteries = S.PulseMesh.mesh().frame({ run, phase: s.beat, emphasis, branches }, projection.scale);
+        s.arteries = S.PulseMesh.mesh().frame({ run, phase: s.beat, emphasis, branches, hot }, projection.scale);
         s.reveal = false;
         s.pose = null;
         s.levels = s.tissues?.levels ?? S.PulseMesh.levels;
@@ -2849,7 +2849,10 @@
       const compare = !!(engine.software && snapshot.reference && snapshot.delta);
       const regular = options.studio && S.BodyFinish && !overlay && !options.studyLayers &&
         plainAtlas(snapshot, compare) && (!snapshot.reference || plainAtlas(snapshot.reference, compare));
-      const cpuAtlas = regular && backend === 'WebGL 2 · software';
+      // The arterial mesh already contains pressure and time colors.
+      // Shading its nearest surfaces on CPU also skips the many hidden
+      // fragments behind an enlarged abdomen on emulated WebGL.
+      const cpuAtlas = (regular || !!snapshot.arteries) && backend === 'WebGL 2 · software';
       const mode = scope ? 'deferred' : cpuAtlas ? 'anatomy' : '';
       if (auxMode !== mode) {
         dropAux();
@@ -2871,7 +2874,7 @@
       active = coarse ? preview : auxiliary || engine;
       if (small) small.style.display = coarse ? 'block' : 'none';
       canvas.style.display = active === engine ? 'block' : 'none';
-      const settledPixels = regular && engine.software ? 664000 :
+      const settledPixels = cpuAtlas && !regular ? 430000 : regular && engine.software ? 664000 :
         backend === 'Canvas 2D' ? 430000 : engine.software ? 810000 : 1230000;
       // Retain the normal playback/drag budget. Explicit inspection spends
       // its extra pixels only on settled frames. CPU layers share a buffer

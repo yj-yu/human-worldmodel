@@ -671,6 +671,7 @@
             ${S.HeartView.markup(t)}
             ${S.PulseView.markup(t)}
             ${S.PerfusionView.markup(t)}
+            ${S.MealFlowView.markup(t)}
             ${S.AchillesView.markup(t)}
             ${S.StancePairView.markup(t)}
             ${S.HandView.markup(t)}

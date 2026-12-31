@@ -1,6 +1,6 @@
 # 전신의 혈류 분배
 
-[혈류 분배 열기](https://yj-yu.github.io/human-worldmodel/#world/perfusion) · [한 박자의 맥파](78-arterial-pulse.md) · [심장 네 방](77-beating-heart.md) · [다른 장기로 이동](76-body-views.md)
+[혈류 분배 열기](https://yj-yu.github.io/human-worldmodel/#world/perfusion) · [식후 혈류](157-meal-flow.md) · [한 박자의 맥파](78-arterial-pulse.md) · [심장 네 방](77-beating-heart.md) · [다른 장기로 이동](76-body-views.md)
 
 산책할 때 심장이 분당 7 L를 내보낸다면 그중 다리 쪽으로 얼마나 갈까요? **양다리**를 고르면 같은 시각, 같은 심박출량에서 두 가정을 나란히 비교할 수 있습니다.
 

@@ -18,14 +18,6 @@
     const inputs = state(d.output * 1000, d.legShare, d.restFraction);
     return { ...inputs, minute, drive: d };
   }
-  function scaleLoad(model, id, ratio) {
-    const rows = model.rows.slice();
-    const v = rows[id],
-      resistance = v.load.resistance * ratio;
-    const r1 = Math.min(v.load.impedance, resistance);
-    rows[id] = { ...v, load: { ...v.load, resistance, r1, r2: resistance - r1 } };
-    return { ...model, rows };
-  }
   function cuts(fractions, output) {
     const organs = S.Perfusion.regions.map(
       ({ ids }) => ids.reduce((sum, id) => sum + fractions[id], 0) * output,
@@ -39,7 +31,7 @@
       here = 6 + side,
       other = 7 - side;
     const before = cuts(P.meanFractions(model), output);
-    const twice = cuts(P.meanFractions(scaleLoad(model, id, 2)), output);
+    const twice = cuts(P.meanFractions(P.scaleLoad(model, id, 2)), output);
     // Seen from one load, the rest of the fixed-source linear system is
     // a Thevenin equivalent. A second solution identifies R/(R + R_th).
     // Every other cut is affine in the current into this load.

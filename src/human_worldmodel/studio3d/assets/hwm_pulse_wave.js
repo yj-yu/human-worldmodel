@@ -305,6 +305,28 @@
     }
     return { model, hr, stroke, mean, width, p, q, field, sample, at };
   }
+  // Independent model copy for a one-terminal perturbation. Preserve
+  // characteristic impedance up to the new total resistance.
+  function scaleLoad(model, id, ratio) {
+    if (!(ratio > 0 && Number.isFinite(ratio)) || !model.rows[id]?.load)
+      throw RangeError('Arterial terminal load');
+    const rows = model.rows.slice();
+    const v = rows[id],
+      resistance = v.load.resistance * ratio;
+    if (!Number.isFinite(resistance) || resistance <= 0) throw RangeError('Arterial resistance');
+    const r1 = Math.min(v.load.impedance, resistance);
+    rows[id] = { ...v, load: { ...v.load, resistance, r1, r2: resistance - r1 } };
+    return { ...model, rows };
+  }
+  // Unit inflow. Pressure at the last station of each segment, in
+  // mmHg per mL/s. Used to recover terminal resistance for fixed flows.
+  function dc(model) {
+    const { p, q } = mode(model, 0, [1, 0]);
+    return {
+      flow: model.rows.map((r) => (r ? q[r.first][0] : 0)),
+      pressure: model.rows.map((r) => (r ? p[r.end][0] : 0)),
+    };
+  }
   function meanFractions(model) {
     const { q } = mode(model, 0, [1, 0]);
     return model.rows.map((r) => (r ? q[r.first][0] : 0));
@@ -331,6 +353,8 @@
     solve,
     recruit,
     fixedShare,
+    scaleLoad,
+    dc,
     meanFractions,
   });
 })(globalThis.HWMStudio);

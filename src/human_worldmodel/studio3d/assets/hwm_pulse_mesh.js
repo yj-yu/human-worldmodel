@@ -331,10 +331,10 @@
       for (let i = 0; i < 128; i++) amplitude = Math.max(amplitude, next.sample(0, i / 128).delta);
       stamp = '';
     }
-    function frame({ run, phase, emphasis, branches }, scale) {
+    function frame({ run, phase, emphasis, branches, hot = 0 }, scale) {
       if (run !== solution) parameterize(run);
       const radius = emphasis ? Math.min(0.005, 1.41 / scale) : 0;
-      const key = phase + '/' + radius;
+      const key = phase + '/' + radius + '/' + hot;
       if (stamp !== key) {
         const ms = (phase * 60000) / run.hr;
         solution.field(phase, values);
@@ -344,14 +344,15 @@
           const strength = clamp(pressure / amplitude);
           const lead = Math.max(0, 1 - Math.abs(ms - arrival[j]) * 0.075);
           const peak = lead * lead;
-          const expand = Math.max(0, radius - 0.47 * diameter[j]);
+          const selected = row[j] === hot;
+          const expand = Math.max(0, radius * (selected ? 1.33 : 1) - 0.47 * diameter[j]);
           for (let l = 0; l < 3; l++) vertices[i + l] = original[3 * j + l] + expand * vertices[i + 3 + l];
           vertices[i + 6] = strength;
           vertices[i + 7] = peak;
           vertices[i + 8] = 0;
-          const red = 159 + 91 * strength + 82 * peak;
-          const green = 32 + 72 * strength + 200 * peak;
-          const blue = 48 + 19 * strength + 144 * peak;
+          const red = selected ? 255 : 159 + 91 * strength + 82 * peak;
+          const green = selected ? 159 + 65 * strength + 96 * peak : 32 + 72 * strength + 200 * peak;
+          const blue = selected ? 47 + 41 * strength + 208 * peak : 48 + 19 * strength + 144 * peak;
           vertices[i + 9] = (Math.min(255, red) << 16) | (Math.min(255, green) << 8) | Math.min(255, blue);
         }
         revision++;

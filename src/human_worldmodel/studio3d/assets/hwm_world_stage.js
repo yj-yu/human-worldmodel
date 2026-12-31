@@ -652,9 +652,11 @@
             : calfMode()
               ? t('종아리', 'Calf')
               : pulseMode()
-                ? S.PerfusionView.active(st)
-                  ? t('혈류 분배', 'Distribution')
-                  : t('맥파', 'Pulse')
+                ? S.MealFlowView.active(st)
+                  ? t('식후 혈류', 'Meal flow')
+                  : S.PerfusionView.active(st)
+                    ? t('혈류 분배', 'Distribution')
+                    : t('맥파', 'Pulse')
                 : st.studyMode
                   ? t('심장', 'Heart')
                   : st.section
@@ -1066,7 +1068,7 @@
           st.referenceBreath = (st.referenceBreath + (seconds * data.breaths[st.minute]) / 60) % 1;
         }
         const { data } = st.result.current;
-        st.beat = (st.beat + (seconds * data.hr[st.minute]) / 60) % 1;
+        st.beat = (st.beat + (seconds * (pulse.rate() ?? data.hr[st.minute])) / 60) % 1;
         st.breath = (st.breath + (seconds * data.breaths[st.minute]) / 60) % 1;
       }
       if (
@@ -1739,7 +1741,7 @@
         if (liverLink) actions.layersChanged();
         return true;
       }
-      const artery = k.match(/^pulse-open-(map[0-5]?|current|5|8|15|22|36|38|44|50|48|54|29|45|51)$/);
+      const artery = k.match(/^pulse-open-(food|map[0-5]?|current|5|8|15|22|36|38|44|50|48|54|29|45|51)$/);
       const openingHand = k === 'hand-open';
       const openingOxygen = k === 'oxy-open';
       const openingLiver = k === 'hv-open';
@@ -2175,7 +2177,8 @@
         liver: liver.info(),
         tubule: tubule.info(),
         gas: gas.info(),
-        pulse: S.PerfusionView.active(st) ? null : pulse.info(),
+        pulse: S.PerfusionView.active(st) || S.MealFlowView.active(st) ? null : pulse.info(),
+        mealFlow: S.MealFlowView.active(st) ? pulse.info() : null,
         perfusion: S.PerfusionView.active(st) ? pulse.info() : null,
         systems: st.multi ? st.systems.slice() : null,
         organs: organs.info(),

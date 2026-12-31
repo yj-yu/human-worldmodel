@@ -45,6 +45,7 @@
       <div id="wpf-heading">
         <button type="button" data-w="perfusion-heart" title="${t('같은 박자의 심장 단면', 'Heart at this instant')}">${icon('pulse', 15)}<span>${t('심박출량', 'Output')}</span> <b id="wpf-total"></b> L/min</button>
         <button type="button" id="wpf-kidney" data-w="kidney" hidden title="${t('한쪽 신장 혈관망으로 이동', 'Open the single-kidney arterial network')}">${t('신장 3D', 'Kidney 3D')} ${icon('more',12)}</button>
+        <button type="button" id="wpf-food" data-w="pulse-open-food" title="${t('일정의 식사로 복부 혈류 비교', 'Compare abdominal blood flow after a meal')}">${t('식후 혈류', 'Meal flow')} ${icon('more',12)}</button>
         <span class="wpf-key">${t('색은 부위 구분', 'Region colors')}</span><span id="wpf-origin"></span>
       </div>
       <div id="wpf-bar" aria-hidden="true" title="${title}">${names.map((_, i) => `<i ${ink(i)}></i>`).join('')}</div>
@@ -128,6 +129,7 @@
         ui.origin.textContent = setRange(d);
         ui.origin.dataset.high = String(d.high);
         ui.kidney.hidden = selected !== 3;
+        ui.food.hidden = selected !== 2;
         ui.origin.title = t(
           '색은 합산한 영역을 구분합니다. 조직별 관류량은 추정하지 않습니다.',
           'Colors identify regions. Local tissue perfusion is not resolved.',

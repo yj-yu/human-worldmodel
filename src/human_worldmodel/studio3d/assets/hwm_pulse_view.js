@@ -4,7 +4,8 @@
 (function (S) {
   'use strict';
   const { btn, icon } = S.WorldView;
-  const active = (st) => st.studyMode === 'pulse' || S.PerfusionView.active(st);
+  const active = (st) =>
+    st.studyMode === 'pulse' || st.studyMode === 'meal-flow' || S.PerfusionView.active(st);
   const sites = [
     [15, 5],
     [22, 8],
@@ -144,7 +145,10 @@
     }
     const distribution = S.PerfusionView.create(host, st, fit);
     const regional = () => S.PerfusionView.active(st);
+    const meal = S.MealFlowView.create(host, st, fit, actions);
+    const feeding = () => S.MealFlowView.active(st);
     function route(value) {
+      if (value === 'food') return value;
       if (value === 'map' && st.studyMode === 'pulse') return 'map' + regions[index];
       if (value !== 'current') return value.startsWith('map') ? value : Number(value);
       if (regional() && regions[index] !== distribution.selected())
@@ -159,6 +163,7 @@
       st.labels = true;
       st.tall = false;
       focus = settings = false;
+      if (id === 'food') return meal.open();
       if (typeof id === 'string' && id.startsWith('map')) {
         distribution.open(id.length === 4 ? Number(id[3]) : undefined);
         return;
@@ -186,6 +191,7 @@
     }
     function command(k) {
       if (!active(st)) return false;
+      if (feeding()) return meal.command(k);
       if (regional()) return distribution.command(k);
       if (k === 'pulse-slow') st.slowPulse = !st.slowPulse;
       else if (k === 'pulse-play') st.motion = !st.motion;
@@ -291,13 +297,23 @@
       ui.root.hidden = ui.probe.hidden = !st.labels;
     }
     function tick() {
+      if (!feeding()) meal.hide();
       if (!regional()) distribution.hide();
       if (!active(st)) {
         state = null;
         root.hidden = true;
         return;
       }
-      root.hidden = regional();
+      root.hidden = regional() || feeding();
+      if (feeding()) {
+        const v = meal.tick(sample(), speed / 100);
+        state = v.state;
+        run = v.run;
+        dock = v.dock;
+        side = inset = v.side;
+        signature = '';
+        return;
+      }
       const q = sample(),
         id = sites[index][Number(right)];
       const current = S.Perfusion.calculate(
@@ -389,6 +405,7 @@
     }
     function annotate(f) {
       if (!state) return;
+      if (feeding()) return meal.annotate(f, dock, side);
       if (regional()) return distribution.annotate(f, dock, side);
       const { project, width: w, height: h } = f,
         topY = top(h),
@@ -438,11 +455,20 @@
       fit,
       route,
       options: () =>
-        state ? { run, emphasis, branches, tissues: regional() ? distribution.volume() : null } : null,
+        !state
+          ? null
+          : feeding()
+            ? { run, emphasis: true, branches: false, hot: meal.site(), tissues: meal.volume() }
+            : { run, emphasis, branches, tissues: regional() ? distribution.volume() : null },
+      rate: () => (feeding() ? state?.hr : undefined),
       centerX: (w) => (w - inset) / 2,
       centerY: (h) => centerY(h, dock),
       camera: (w, h) => {
-        const [target, sx, sy] = regional() ? (distribution.target() ?? []) : [focus ? site.point : null];
+        const [target, sx, sy] = feeding()
+          ? meal.target()
+          : regional()
+            ? (distribution.target() ?? [])
+            : [focus ? site.point : null];
         return camera(st.view, w, h, dock, target, w - inset, sx, sy);
       },
       info: () => (state ? { ...state } : null),
