@@ -10,11 +10,13 @@ if __package__:
     from . import cooldown_ranges as ranges
     from . import cooldown_replay as replay
     from . import cooldown_score as scores
+    from . import cooldown_support as support
 else:
     import cooldown_model as m
     import cooldown_ranges as ranges
     import cooldown_replay as replay
     import cooldown_score as scores
+    import cooldown_support as support
 
 PATH = m.ROOT / "src/human_worldmodel/studio3d/assets/hwm_cooldown_data.js"
 
@@ -24,11 +26,15 @@ def packed():
     test = json.loads(m.RESULTS.read_text(encoding="utf-8"))
     bounds = json.loads(ranges.PATH.read_text(encoding="utf-8"))
     demo = json.loads(replay.PATH.read_text(encoding="utf-8"))
+    ref = json.loads(support.PATH.read_text(encoding="utf-8"))
     if (
         test["lock"] != scores.LOCK_COMMIT
         or test["plan"] != m.PLAN
         or not (test["digest"] == bounds["digest"] == demo["models"] == scores.DIGEST)
         or bounds["plan"] != ranges.PLAN
+        or ref["plan"] != support.PLAN
+        or ref["digest"] != scores.DIGEST
+        or set(ref["test"]) != set(replay.FORECASTS)
     ):
         raise ValueError("Incompatible model and evaluations")
     if demo["n"] != 818 or any(g["n"] < 50 for g in demo["groups"].values()):
@@ -38,10 +44,12 @@ def packed():
         "protocols": replay.PROTOCOLS,
         "models": {k: estimates["models"][k] for k in replay.FORECASTS},
         "params": bounds["params"],
+        "support": {k: ref[k] for k in ("models", "mix", "reuse", "plan")},
         "scores": {
             "pulse": test["pulse"]["metrics"],
             "cuff": test["cuff"]["metrics"],
             "groups": test["pulse"]["groups"],
+            "support": ref["test"],
             "ranges": bounds["pulse"],
             "joint": bounds["joint"],
             "pairs": test["pulse"]["pairs"] | test["cuff"]["pairs"],

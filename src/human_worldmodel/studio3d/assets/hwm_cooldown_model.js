@@ -44,14 +44,30 @@
   function dot(w, x, b) {
     return w.reduce((y, v, i) => y + v * x[i], b);
   }
-  function predict(key, row) {
+  function standardize(key, row) {
     demand(Object.hasOwn(A.models, key), 'predictor');
-    const f = A.models[key],
-      z = f.inputs.map((k, i) => {
-        const v = row[k];
-        demand(Number.isFinite(v), k);
-        return (v - f.mean[i]) / f.scale[i];
-      });
+    const f = A.models[key];
+    return f.inputs.map((k, i) => {
+      const v = row[k];
+      demand(Number.isFinite(v), k);
+      return (v - f.mean[i]) / f.scale[i];
+    });
+  }
+  function support(key, row) {
+    const z = standardize(key, row);
+    const s = A.support;
+    const ref = s.models[s.reuse[key] ?? key];
+    const distance = dot(
+      z,
+      ref.precision.map((w) => dot(w, z, 0)),
+      0,
+    );
+    demand(Number.isFinite(distance) && distance >= 0, 'distance');
+    return Object.freeze({ distance, cut: ref.cut, unusual: distance > ref.cut });
+  }
+  function predict(key, row) {
+    const z = standardize(key, row),
+      f = A.models[key];
     if (f.slope) return dot(f.slope, z, f.intercept);
     let mean = 0;
     for (const net of f.net) {
@@ -314,10 +330,12 @@
       params,
       lock,
       protocols,
+      support: A.support,
     };
   }
   S.CooldownModel = Object.freeze({
     exportModel,
+    support,
     mph,
     modes,
     bounds,

@@ -2,7 +2,7 @@
 
 The next minute of slow walking is easier to predict after observing the first one. In the 2003–04 NHANES treadmill sample, using the +50 s pulse reduced mean absolute error at +110 s by **1.01 bpm** relative to forecasting from seated and late exercise pulses. For 423 of 1,177 people it **increased** the absolute error. The same measurement helped forecast systolic pressure by a small amount. Pressure added little to a pulse forecast.
 
-[Plan](COOLDOWN_PLAN.md) · [Frozen fits](COOLDOWN_LOCK.md) · [Full aggregates](cooldown_results.json) · [Scoring code](cooldown_score.py) · [Independent replay](cooldown_verify.py)
+[Plan](COOLDOWN_PLAN.md) · [Frozen fits](COOLDOWN_LOCK.md) · [Full aggregates](cooldown_results.json) · [Scoring code](cooldown_score.py) · [Independent replay](cooldown_verify.py) · [Joint coverage](COOLDOWN_RANGES.md) · [Unusual inputs](COOLDOWN_SUPPORT.md)
 
 ## Measurement and data reuse
 

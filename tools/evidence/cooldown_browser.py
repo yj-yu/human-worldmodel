@@ -18,11 +18,13 @@ if __package__:
     from . import cooldown_model as m
     from . import cooldown_ranges as bounds
     from . import cooldown_score as s
+    from . import cooldown_support as ref
 else:
     import cooldown_assets as asset
     import cooldown_model as m
     import cooldown_ranges as bounds
     import cooldown_score as s
+    import cooldown_support as ref
 
 JS = """
 const fs=require("node:fs");
@@ -33,6 +35,7 @@ const p=JSON.parse(fs.readFileSync(0,"utf8"));
 const out=p.data.map(data=>{
  const row=Object.fromEntries(p.keys.map((k,i)=>[k,data[i]]));
  return [...p.models.map(k=>M.predict(k,row)),
+         ...p.models.flatMap(k=>{const a=M.support(k,row);return [a.distance,Number(a.unusual)]}),
          ...M.modes.flatMap(k=>M.bounds.map(rule=>M.radius(k,row,rule))),
          ...p.joint.flatMap(key=>M.joint(row,key))];
 });
@@ -72,11 +75,16 @@ def compare(folder):
         raise ValueError("Stale browser bundle")
     estimates = s.locked()["models"]
     params = json.loads(bounds.PATH.read_text(encoding="utf-8"))["params"]
+    spec = json.loads(ref.PATH.read_text(encoding="utf-8"))
     base = m.load(folder, "2003")
     pulse = [k for k in estimates if k in asset.replay.FORECASTS and k in m.PULSE]
     pressure = [k for k in estimates if k in asset.replay.FORECASTS and k in m.CUFF]
     for rows, models, use in [(base, pulse, False), (m.subset(base), pressure, True)]:
         items = [m.predict(estimates[k], rows) for k in models]
+        for name in models:
+            detail = spec["models"][spec["reuse"].get(name, name)]
+            distance = ref.distance(ref.standardized(estimates[name], rows), detail)
+            items.extend([distance, distance > detail["cut"]])
         for k in bounds.METHODS:
             radii = bounds.widths(rows, params, k)
             items.extend(radii[v] for v in bounds.RULES)
@@ -98,14 +106,14 @@ def compare(folder):
         if expected.shape != got.shape or not np.allclose(
             expected, got, rtol=0, atol=3e-10
         ):
-            raise ValueError("Point or radius mismatch")
+            raise ValueError("Point, support or radius mismatch")
         print(
             "Verified",
             len(rows),
             "rows of",
             len(models),
-            "models and",
-            len(items) - len(models),
+            "models with distances, flags and",
+            len(items) - 3 * len(models),
             "radii",
         )
 

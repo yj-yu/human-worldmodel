@@ -11,6 +11,7 @@ from tools.evidence import cooldown_fit as train
 from tools.evidence import cooldown_model as m
 from tools.evidence import cooldown_ranges as bounds
 from tools.evidence import cooldown_score as s
+from tools.evidence import cooldown_support as support
 
 
 def forecast():
@@ -336,3 +337,53 @@ def test_temporal_clock_browser_inference_and_cuff_complete_replay():
         check=True,
         timeout=120,
     )
+
+
+def test_input_distance_has_a_fixed_rank_despite_collinear_workloads():
+    x = (np.arange(100) - 49.5) / 100
+    z = np.column_stack([x, x, x * x])
+    z = (z - z.mean(axis=0)) / z.std(axis=0)
+    info = support.reference(z)
+    support.verify(z, z[:1] * 0.9, info)
+    distance = support.distance(z, info)
+    assert info["cut"] == pytest.approx(sorted(distance)[94], abs=1e-10)
+    assert support.distance(np.array([[2, -2, 0]]), info)[0] > info["cut"]
+    assert support.distance(np.zeros((1, 3)), info)[0] == 0
+    with pytest.raises(ValueError):
+        support.reference(z + 1)
+    with pytest.raises(ValueError):
+        support.reference(z[:2])
+    with pytest.raises(ValueError):
+        support.distance(np.array([[1, 2, np.inf]]), info)
+    small = support.summary(x, x, 1, np.arange(100) < 19)
+    assert small["tail"] == {"n": 19} and small["usual"]["n"] == 81
+
+
+def test_input_diagnostics_use_separate_training_columns_and_keep_the_tail():
+    models = forecast()["models"]
+    a = json.loads(support.PATH.read_text())
+    assert a["plan"] == support.PLAN
+    assert a["digest"] == s.DIGEST
+    assert set(a["test"]) == set(asset.replay.FORECASTS)
+    packed = asset.packed()
+    for key, rows in a["test"].items():
+        k = a["reuse"].get(key, key)
+        assert models[k]["inputs"] == models[key]["inputs"]
+        assert models[k]["target"] not in models[k]["inputs"]
+        info = a["models"][k]
+        assert info["n"] == (1031 if key in m.PULSE else 975)
+        assert np.min(np.linalg.eigvalsh(info["precision"])) > 0
+        score = packed["scores"]["pulse" if key in m.PULSE else "cuff"][key]
+        assert sum(v["n"] for v in rows.values()) == score["n"]
+        assert sum(v["covered"] for v in rows.values()) == score["covered"]
+        for value in ("bias", "mae"):
+            weighted = sum(x[value] * x["n"] for x in rows.values()) / score["n"]
+            assert weighted == pytest.approx(score[value], abs=1.1e-6)
+    for key, n, covered in (
+        ("update", 77, 57),
+        ("netUpdate", 77, 57),
+        ("context", 50, 29),
+        ("pressureBoth", 51, 39),
+    ):
+        row = a["test"][key]["tail"]
+        assert row["n"] == n and row["covered"] == covered
