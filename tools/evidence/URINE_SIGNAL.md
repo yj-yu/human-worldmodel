@@ -4,6 +4,8 @@
 
 **Little on average under this protocol.** The plasma glucose model predicted a rise in all 45 comparisons, including all eight observed decreases. Its error was nearly identical to that of the corresponding drink and time average. A separate experiment using prior urine readings illustrates why predicting a change and predicting a final value can lead to different conclusions about calibration.
 
+[Interactive assay comparison](https://yj-yu.github.io/human-worldmodel/?lang=en#world/urine-signal) · [3D day and sample](https://yj-yu.github.io/human-worldmodel/?lang=en#world/urine-signal/day) · [Korean guide](../../docs/159-urine-signal.md)
+
 ## Study measurements
 
 [Krug et al.](https://doi.org/10.1096/fj.11-198093) and [Weinisch et al.](https://doi.org/10.1016/j.celrep.2024.114416) describe one cohort of 15 healthy young men. The [HuMet files](HUMET_PROTOCOL.md) contain 16 spot urine measurements per person for glucose and creatinine. The two signals were positive at all 240 spots. We used all complete paired records for three scheduled four-hour challenges. The sample after the glucose challenge was the sample before lunch. We withheld each participant's entire record when predicting for that person.
@@ -75,7 +77,8 @@ Use the [three verified downloads](HUMET_PROTOCOL.md) in one local folder under 
 ```sh
 python -m tools.evidence.urine_signal_score /path/to/hu-files --check
 python -m tools.evidence.urine_signal_verify /path/to/hu-files
-python -m pytest -q tests/test_urine_signal.py
+python -m tools.evidence.urine_signal_assets --check
+python -m pytest -q tests/test_urine_signal.py tests/test_urine_signal_browser.py
 ```
 
 The independent program joins records using the calendar, uses linear ratios before taking logs, solves by augmented least squares and eigendecomposition, and checks the released scores, refits, assignments and coefficients. The exported coefficients were fitted to all 15 participants. They must be kept separate from scores of models trained on 14. No participant rows, kernel exemplars or calibrated glucose concentrations are included.

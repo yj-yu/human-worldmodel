@@ -129,7 +129,7 @@
       active = k;
       if (!dialog.open) priorFocus = document.activeElement;
       dialog.className = wide ? 'w-wide' : '';
-      const labs = S.WorldLabs.lab(k) || k === 'cycle-breath' || k === 'meal-ride' || k === 'sensor-trend' || k === 'exercise-step' || k === 'cooldown' || k === 'stairs' || k === 'effort' || k === 'daily' || k === 'joint-power' || k === 'kidney' || k === 'meal-flow-study' || k === 'meal-heart'
+      const labs = S.WorldLabs.lab(k) || k === 'cycle-breath' || k === 'meal-ride' || k === 'sensor-trend' || k === 'exercise-step' || k === 'cooldown' || k === 'stairs' || k === 'effort' || k === 'daily' || k === 'joint-power' || k === 'kidney' || k === 'meal-flow-study' || k === 'meal-heart' || k === 'urine-signal'
         ? tool('lab-list', t('3D 실험실 목록', 'All 3D labs'), 'labs', 'w-lab-home')
         : '';
       dialog.innerHTML = `<div class="w-dialog-head">${labs}<h2 id="w-title">${title}</h2>${tool('dismiss', t('닫기', 'Close'), 'close')}</div>
@@ -1036,6 +1036,10 @@
         show('reach-lab', t('손목 경로 예측', 'Wrist forecast'), S.ReachLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'w-reach-dialog');
         studyViewer = S.ReachLab.create(dialog, l, a.stageInfo().reach);
+      } else if (k === 'urine-signal') {
+        show(k, t('소변 포도당 비교', 'Urine glucose comparison'), S.UrineSignalLab.markup(l), '', true);
+        dialog.classList.add('ys-dialog','u4h-dialog');
+        studyViewer = S.UrineSignalLab.create(dialog,l,st,data || {},save);
       } else if (k === 'meal-heart') {
         show(k, t('식후 맥박 예측', 'Breakfast pulse forecast'), S.MealHeartLab.markup(l), '', true);
         dialog.classList.add('ys-dialog','hbp-dialog');

@@ -28095,3 +28095,102 @@ def test_breakfast_pulse_forecasts_only_see_released_readings(staged_page):
     assert not page.locator("#hbp-shell").count()
     assert not [url for url in seen if url.startswith(("http:", "https:"))]
     assert not any(event.is_set() for event in started.values())
+
+
+def test_measured_urine_signal_and_simulated_sample_have_separate_clocks(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1310, "height": 888})
+    page.goto(base + "?lang=ko#world/urine-signal", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#u4h-research:visible")
+    page.context.set_offline(True)
+
+    def download(key):
+        with page.expect_download() as info:
+            page.click("#u4h-" + key)
+        return list(csv.DictReader(io.StringIO(info.value.path().read_text(encoding="utf-8"))))
+
+    def tab(i):
+        page.click(f'[data-u4h-tab="{i}"]')
+
+    def slide(key, v):
+        page.eval_on_selector("#u4h-" + key, """(e,v)=>{
+             e.value=v; e.dispatchEvent(new Event('input',{bubbles:true}));
+        }""", str(v))
+
+    assert page.inner_text("#u4h-observed") == "1.085×"
+    assert page.locator("#u4h-spots b").all_text_contents() == ["1×", "—", "—", "—", "1.085×"]
+    row = download("csv")[0]
+    assert row["unit"] == "relative_glucose_signal" and row["available_hour"] == "1"
+    assert row["h2_g_mg_dL"] == row["h1_i_uU_mL"] == row["initial_spot_over_fasting"] == ""
+    assert float(row["fold_pred4"]) == pytest.approx(1.2043, abs=0.0001)
+    assert not any("target_ml" in key for key in row)
+    slide("g1", 1000)
+    assert download("csv")[0]["h1_g_mg_dL"] == "142"
+    page.click('[data-u4h-drink="1"]')
+    assert page.inner_text("#u4h-observed") == "1.117×"
+    page.select_option("#u4h-model", "both")
+    assert "1 / 8" in page.inner_text("#u4h-comparison")
+    slide("u0", 0)
+    initial = download("csv")[0]
+    slide("u0", 1000)
+    later = download("csv")[0]
+    assert float(initial["fold_pred4"]) > float(later["fold_pred4"])
+    assert float(initial["relative_end_over_fasting"]) < float(later["relative_end_over_fasting"])
+    tab(1)
+    assert "+0.00004" in page.inner_text("#u4h-delta")
+    assert "−0.00443" in page.inner_text("#u4h-compare").replace("-", "−")
+    tab(2)
+    page.wait_for_selector("#u4h-3d canvas")
+    assert page.input_value("#u4h-end") == "60"
+    assert download("sample-csv")[0]["selection"] == "bladder_contents"
+    page.fill("#u4h-ml", "160")
+    page.fill("#u4h-mgdl", "5")
+    assert "0.00500% w/v" in page.inner_text("#u4h-error")
+    slide("end", 5)
+    assert page.input_value("#u4h-ml") == page.input_value("#u4h-mgdl") == ""
+    assert not page.inner_text("#u4h-error").strip()
+    page.click("[data-rv=tuft]")
+    assert page.locator("[data-rv=tuft]").get_attribute("aria-pressed") == "true"
+    for w, h in [(390, 844), (320, 586)]:
+        page.set_viewport_size({"width": w, "height": h})
+        for i in (0, 1, 2):
+            tab(i)
+            assert page.eval_on_selector(".u4h-dialog .w-dialog-body", "e=>e.scrollWidth===e.clientWidth")
+    page.set_viewport_size({"width": 1310, "height": 888})
+    page.click('#w-dialog [data-w="dismiss"]')
+
+    page.fill("#w-prompt", "초코파이 한 상자 먹고 한 시간 뒤에 소변, 배뇨 지표 보여줘")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_function("__HWM_STUDIO_API__.world.diagnostics().minute===80")
+    schedule = page.inner_text("#w-events")
+    page.click('#w-specimen [data-w="urine-signal"]')
+    assert page.input_value("#u4h-end") == "80"
+    assert "60분" in page.inner_text("#u4h-event")
+    rows = download("sample-csv")
+    assert len(rows) == 82 and rows[0]["selection"] == "simulated_void"
+    assert {row["target_min"] for row in rows} == {"80"}
+    mg = sum(float(r["share_glucose_mg"]) for r in rows)
+    ml = sum(float(r["share_ml"]) for r in rows)
+    assert mg == pytest.approx(9.799543758243)
+    assert ml == pytest.approx(164)
+    assert float(rows[0]["target_glucose_pct_wv"]) == pytest.approx(mg / (10 * ml))
+    slide("seek", 0)
+    assert "100.0 mL" in page.inner_text("#u4h-shares")
+    page.click("#u4h-play")
+    page.wait_for_function('Number(document.querySelector("#u4h-seek").value)>0')
+    slide("seek", 60)
+    assert page.locator("#u4h-play").get_attribute("aria-pressed") == "false"
+    assert download("sample-csv") == rows
+    page.click("#u4h-trace button")
+    assert page.input_value("#sp-end") == "80"
+    page.click('#w-dialog [data-w="dismiss"]')
+    page.fill("#w-prompt", "초콜릿 음료 요당 실측")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#u4h-research:visible")
+    assert page.inner_text("#u4h-observed") == "1.117×"
+    page.click('#w-dialog [data-w="dismiss"]')
+    assert page.inner_text("#w-events") == schedule
+    assert not any(event.is_set() for event in started.values())

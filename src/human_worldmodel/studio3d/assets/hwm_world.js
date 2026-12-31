@@ -379,6 +379,8 @@
       <span>${t('배뇨 전', 'Before')} ${fmt(sample.ml + sample.remaining)} mL<strong>${weightVolumePct === null ? t('검체 없음', 'No sample') : fmt(weightVolumePct) + '% w/v'}</strong></span>
     </button>
     ${S.BodySparks.balance(st,sample.at)}
+    <button type="button" class="w-trace-launch" data-w="urine-signal" data-sample="${sample.at}" aria-haspopup="dialog">
+      ${icon('chart',15)} ${t('검사값과 농도 비교','Compare measured concentration')} ${icon('right',14)}</button>
     <button type="button" class="w-trace-launch" data-w="sample-trace-${sample.at}" aria-haspopup="dialog">
       ${icon('lens', 15)} ${t('검체 추적 · 사구체 3D', 'Trace sample · 3D glomerulus')} ${icon('right', 14)}</button>
     ${st.events.some(e => e.kind === 'meal' && e.at < sample.at) && st.result.current.person.renal ?
@@ -479,6 +481,7 @@
       ${['glucose', 'bladder', 'voided', 'glucoseLoss'].includes(k) ? btn('tu-open', t('근위세뇨관과 포도당 재흡수', 'Proximal tubule and glucose return'), icon('lens', 16) + '<span>' + t('세뇨관', 'Renal tubule') + '</span><b>' + t('재흡수 · SGLT2', 'SGLT2') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['glucose', 'insulin', 'gut', 'bladder', 'voided', 'glucoseLoss'].includes(k) ? btn('pathway-lab', t('포도당의 이동 (F)', 'Glucose pathways (F)'), icon('pulse', 16) + '<span>' + t('포도당 경로', 'Glucose pathways') + '</span><b>' + t('식사 → 요당', 'Meal → urine') + '</b>' + icon('more', 14), 'w-lv-open w-path-open') : ''}
       ${['water', 'diuresis', 'bladder', 'voided', 'glucoseLoss'].includes(k) ? btn('kidney', t('신동맥의 혈류와 여과 한계', 'Renal flow and filtration limits'), icon('vessels',16) + '<span>' + t('신장 혈류', 'Renal flow') + '</span>', 'w-inline') : ''}
+      ${['glucose', 'glucoseLoss', 'bladder', 'voided'].includes(k) ? btn('urine-signal',t('혈당과 4시간 뒤 소변 검사','Plasma glucose and a urine sample four hours later'),icon('void',16)+'<span>'+t('요당 실측','Urine study')+'</span><b>HuMet</b>'+icon('more',14),'w-lv-open') : ''}
       ${['water', 'retained', 'diuresis', 'sweat', 'bladder', 'voided', 'glucoseLoss'].includes(k) ? btn('jets-lab', t('양쪽 요관의 흐름을 추적', 'Trace both ureters'), icon('water', 16) + '<span>' + t('요관과 방광','Ureter jets') + '</span><b>' + t('두 경로', 'Both sides') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['water', 'retained', 'diuresis', 'sweat'].includes(k) ? btn('water-lab', t('신장과 방광 (R)', 'Kidneys and bladder (R)'), icon('water', 16) + '<span>' + t('신장과 방광', 'Urinary tract') + '</span><b>' + t('3D 단면', '3D section') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${k === 'pressure' ? btn('sleep-lab', t('수면과 뇌파 (N)', 'Sleep and EEG (N)'), icon('sleep', 16) + '<span>' + t('수면과 뇌파', 'Sleep and EEG') + '</span><b>' + t('두피 전극', 'Scalp EEG') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
@@ -2189,6 +2192,13 @@
         message('');
         return panels.open('cycle-breath', stageBreath);
       }
+      const signalStudy = standalone && S.UrineSignal.request(text);
+      if (signalStudy) {
+        if (updateTimer) compute(false, true);
+        message('');
+        $('prompt').value = '';
+        return panels.open('urine-signal', signalStudy);
+      }
       const breakfastPulse = standalone && S.MealHeart.request(text);
       if (breakfastPulse?.invalid)
         return message(t('예시 입력은 “식후 맥박 보정 08:00 448 74 86”입니다. 05:00~10:59, 268·448·608·712 kcal와 30~220 bpm을 사용하세요.', 'Try “meal pulse 08:00 448 74 86”. Use 05:00–10:59, 268, 448, 608 or 712 kcal and 30–220 bpm.'));
@@ -3141,6 +3151,7 @@
       if (k === 'detail-heart') return command('heart-four');
       if (k === 'detail-depth') return command('dp-open');
       if (k === 'pulse-open-food' && node?.closest('#w-dialog')) panels.close();
+      if (k === 'urine-signal') return panels.open(k, node?.dataset.sample ? { tab: 2, end: Number(node.dataset.sample) } : {});
       if (k === 'meal-flow-study' || k === 'meal-heart') return panels.open(k);
       if (k === 'kidney' && node?.id === 'wpf-kidney') {
         return panels.open(k, { tab: 'body', adapt: stage.info().perfusion?.enabled !== false });
@@ -4037,6 +4048,12 @@
       ['#world/meal-learning', ['meal-learn']],
       ['#world/forecast', ['rollout-lab']],
       ['#world/meal-flow/study', ['meal-flow-study']],
+      ['#world/urine-signal', ['urine-signal']],
+      ['#world/urine-signal/chocolate', ['urine-signal', { drink: 1 }]],
+      ['#world/urine-signal/fat', ['urine-signal', { drink: 2 }]],
+      ['#world/urine-signal/spot', ['urine-signal', { model: 'both' }]],
+      ['#world/urine-signal/errors', ['urine-signal', { tab: 1 }]],
+      ['#world/urine-signal/day', ['urine-signal', { tab: 2 }]],
       ['#world/meal-heart', ['meal-heart']],
       ['#world/meal-heart/compare', ['meal-heart', { tab: 2 }]],
       ['#world/meal-heart/record', ['meal-heart', { tab: 1 }]],

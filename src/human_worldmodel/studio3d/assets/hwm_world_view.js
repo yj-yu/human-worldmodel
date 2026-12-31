@@ -1249,6 +1249,7 @@
   function urineEvidence(t) {
     return `    <p>${t('소변 100 mL당 포도당 g 수가 % w/v입니다. 특정 음식의 당을 식별하거나 한 시간 뒤 개인의 요당을 예측할 수 없습니다.', '% w/v is grams of glucose per 100 mL of urine. The model cannot attribute glucose to a particular food or predict someone’s urine glucose one hour later.')}</p>
     <p>${t('정맥 포도당을 받은 입원 환자 5명의 공개 그림을 읽어 별도로 비교했습니다. 한 명씩 제외한 요당 배설률 평균 절대 오차는 두 구획 8.44, 즉시 이동 8.35, 항상 0으로 두면 5.90 mg/min이었습니다. 식후 검체 농도를 검증한 자료가 아닙니다.', 'In a separate check on published figures from 5 inpatients given IV glucose, leave-one-person-out mean absolute error for glucose excretion was 8.44 for two pools, 8.35 for instant transfer and 5.90 mg/min for zero. This cannot validate post-meal urine concentrations.')}</p>
+    ${btn('urine-signal',t('섭취 4시간 뒤 소변 검사','Four-hour urine study'),icon('chart',15)+' '+t('4시간 뒤 실측과 비교','Four-hour study')+' '+icon('more',13),'w-inline')}
     ${research(t, 'renal')}`;
   }
   S.WorldView = Object.freeze({

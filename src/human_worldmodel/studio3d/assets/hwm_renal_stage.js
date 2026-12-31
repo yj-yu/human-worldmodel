@@ -68,14 +68,14 @@
    <span hidden id="rv-volume"></span></div>
    <div id="rv-hint"></div>`;
   }
-  function create(host, t) {
+  function create(host, t, { tract = false } = {}) {
     const get = (k) => host.querySelector('#rv-' + k),
       cmd = (k) => host.querySelector('[data-rv="' + k + '"]');
     const abort = new AbortController();
     const on = (obj, key, fn, opts = {}) => obj.addEventListener(key, fn, { ...opts, signal: abort.signal });
     const media = matchMedia('(prefers-reduced-motion: reduce)');
     const poses = [R.origin(), R.origin(true)];
-    let v = poses[0],
+    let v = poses[tract ? 1 : 0],
       canvas = get('mesh'),
       engine,
       projection,

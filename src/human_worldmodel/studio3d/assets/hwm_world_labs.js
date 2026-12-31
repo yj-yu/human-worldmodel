@@ -190,6 +190,7 @@
      ${V.btn('meal-heart',t('측정값을 반영한 식후 맥박 예측','Predict post-meal pulse with readings'),V.icon('pulse',15)+t('식후 맥박','Meal pulse')+V.icon('more',13),'w-inline')}
      ${V.btn('pulse-open-food',t('식후 혈류 실험','Post-meal circulation experiment'),V.icon('vessels',15)+t('식후 혈류','Meal flow')+V.icon('more',13),'w-inline')}
      ${V.btn('kidney',t('신장 동맥과 압력, 유량, 도착 시간','Renal arteries, pressure, flow and transit time'),V.icon('vessels',15)+t('신장 혈류','Kidney flow')+V.icon('more',13),'w-inline')}
+     ${V.btn('urine-signal',t('혈당과 4시간 뒤 소변 검사','Measured plasma glucose and a four-hour urine signal'),V.icon('void',15)+t('요당 실측','Urine study')+V.icon('more',13),'w-inline')}
      ${V.btn('jets-lab',t('양쪽 요관과 방광 속 분출','Trace both ureters and jets into the bladder'),V.icon('water',15)+t('요관과 방광','Ureter jets')+V.icon('more',13),'w-inline')}
      ${V.btn('beats-lab',t('호흡에 따라 달라지는 심박 간격','Compare beat timing through a breath'),V.icon('pulse',15)+t('호흡과 박동','Breath & beat')+V.icon('more',13),'w-inline')}
      ${V.btn('tidal-lab',t('한 호흡에 들어온 공기 추적','Follow air in a single breath'),V.icon('lungs',15)+t('일상 호흡','Tidal breath')+V.icon('more',13),'w-inline')}
