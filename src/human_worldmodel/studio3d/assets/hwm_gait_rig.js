@@ -1159,6 +1159,7 @@
     // Common bind-space primitives for the seated upper-limb rig.
     skinArms,
     skeleton: Object.freeze({
+      arm,
       sidePoint,
       spine,
       pelvis,

@@ -195,3 +195,81 @@ def test_envelopes_reset_on_missing_segments_and_only_use_observed_samples():
     assert np.isnan(b[3, 15:23]).all()
     assert np.array_equal(b[0], t[19::20])
     assert b[2, -1] > 2.5 * stable[2, -1] > 0
+
+
+def test_browser_stair_geometry_with_both_shoes_and_two_leg_lengths():
+    import subprocess
+    from pathlib import Path
+
+    subprocess.run(
+        ["node", Path(__file__).with_name("world_stairs.cjs")], check=True, timeout=120
+    )
+
+
+def test_footfall_clock_and_reference_pool_preserve_source_coverage():
+    from tools.evidence import stairs_pool as pool
+
+    a = pool.timing(np.full(6, 1.2))
+    assert a == pytest.approx([0.6] * 6)
+    scores = json.loads(m.RESULT.read_text())
+    paths = json.loads((m.HERE / "stairs_paths.json").read_text())
+    assert paths["sha256"] == m.DIGEST
+    assert paths["stages"] == [*m.MODES, "a1"]
+    assert np.array_equal(np.array(paths["strides"])[:, :, :5], scores["strides"])
+    assert min(np.ravel(paths["people"])) == 9
+    assert sum(np.array(paths["strides"])[:, :, 5].ravel()) == 309
+    for stride in np.array(paths["strideSeconds"]).reshape(-1, 6):
+        intervals = pool.timing(stride)
+        assert min(intervals) > 0.4
+        assert max(abs(intervals[:-1] + intervals[1:] - stride[:5])) < 0.05
+    assert len(paths["fits"]) == 16
+    for r in paths["fits"]:
+        assert r["knots"] == (80 if r["loop"] else 201)
+        assert r["maxSupportMissMm"] < 0.15
+        assert r["proxyAngleErrorDeg"][1] < 2
+        assert r["kneeMaxDeg"] < 8
+        assert r["minMm"] > -0.05
+    assert min(r["priorMinMm"] for r in paths["fits"]) < -50
+
+
+def test_single_stride_landing_and_missing_markers_fail_closed():
+    from tools.evidence import stairs_pool as pool
+
+    g = {
+        f"jointAngles/{name}Angles": np.zeros((3, 150))
+        for name in (*m.JOINTS, "Pelvis", "FootProgress")
+    }
+    g["events/StrideDetails"] = np.array([[1, 120, 119, 2]]).T
+    pts = np.ones((4, 150))
+    pts[1] = np.linspace(0, 1, 150)
+    g["markers/ANK"] = g["markers/TOE"] = pts
+    angles, path, z, duration, count = pool.segment(g, -1)
+    assert count == 1 and duration == 1.19
+    assert angles.shape == (5, 150) and path.shape == (3, 150)
+    assert path[1, -1] - path[1, 0] == pytest.approx(-1000)
+    assert path[1, 0] == pytest.approx(-z)
+    pts[3, 45] = 0
+    with pytest.raises(ValueError, match="Visibility"):
+        pool.segment(g, 1)
+
+
+def test_solid_stairs_cover_both_landings_and_defend_corners():
+    from tools.evidence import stairs_sole as sole
+
+    p = np.array([[[10, -30]], [[100, 5]], [[102, 5]], [[399, 1000]]])
+    distance, _ = sole.closest(p, sole.edges(1, 100, 300, False), 1)
+    assert distance.tolist() == [10, 0, 2, -1]
+    p[:, :, 1] = 900 - p[:, :, 1]
+    p[:, :, 0] -= 400
+    distance, _ = sole.closest(p, sole.edges(-1, 100, 300, False), -1)
+    assert distance.tolist() == [10, 0, 2, -1]
+
+
+def test_periodic_fit_preserves_a_linear_advance_without_an_endpoint_snap():
+    pytest.importorskip("scipy")
+    from tools.evidence import stairs_fit as fit
+
+    line = np.arange(16.0)
+    assert np.all(fit.difference(16, False) @ line == 0)
+    assert np.all(fit.difference(16, True) @ np.ones(16) == 0)
+    assert (fit.difference(16, True) @ line).tolist() == [16] + 14 * [0] + [-16]

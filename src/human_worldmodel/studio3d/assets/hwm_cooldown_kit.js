@@ -97,9 +97,9 @@
     const [mid, w] = profile(t);
     return shoe(s, t, mid + v * max(0.05, w - 3), rocker(t) + z);
   }
-  function buildShoe(s, { bind, wire, surface, detail }) {
+  function buildShoe(s, { bind, wire, surface, detail, grip }) {
     const leg = first(s),
-      n = detail ? 56 : 28;
+      n = detail || grip ? 56 : 28;
     bind(
       (p) => {
         const [x, y, z] = p;
@@ -182,7 +182,7 @@
               4,
             );
           panel(fixed(39), fixed(122), fixed(0.56), fixed(0.717), 1.98, navy, 18);
-          if (detail) {
+          if (detail || grip) {
             for (let k = 0; k < 16; k++) {
               const t = -66 + 15 * k;
               wire(
@@ -196,6 +196,8 @@
                 5,
               );
             }
+          }
+          if (detail) {
             for (let k = 0; k < 24; k++) {
               const t = 109 + (k % 8) * 6;
               const f = 0.38 + Math.floor(k / 8) * 0.17;
@@ -383,5 +385,5 @@
     }
     return new Float32Array(points);
   }
-  S.CooldownKit = Object.freeze({ append, fit, clearance, contacts });
+  S.CooldownKit = Object.freeze({ append, buildShoe, support, fit, clearance, contacts });
 })(globalThis.HWMStudio);

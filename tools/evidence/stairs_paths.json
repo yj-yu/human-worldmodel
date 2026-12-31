@@ -1,0 +1,547 @@
+{
+  "fits": [
+    {
+      "direction": "up",
+      "kneeMaxDeg": 5.3628,
+      "knots": 201,
+      "loop": false,
+      "maxSupportMissMm": 0.0459,
+      "minMm": 0.1329,
+      "priorMinMm": -7.0404,
+      "proxyAngleErrorDeg": [
+        2.0988,
+        1.123,
+        1.6233
+      ],
+      "rise": 97,
+      "swingAdjustmentMm": 12.9166
+    },
+    {
+      "direction": "up",
+      "kneeMaxDeg": 2.5059,
+      "knots": 80,
+      "loop": true,
+      "maxSupportMissMm": 0.0281,
+      "minMm": 0.1473,
+      "priorMinMm": -1.9552,
+      "proxyAngleErrorDeg": [
+        2.7116,
+        1.1976,
+        2.3803
+      ],
+      "rise": 97,
+      "swingAdjustmentMm": 12.6744
+    },
+    {
+      "direction": "up",
+      "kneeMaxDeg": 4.6863,
+      "knots": 201,
+      "loop": false,
+      "maxSupportMissMm": 0.0451,
+      "minMm": 0.1265,
+      "priorMinMm": -19.1817,
+      "proxyAngleErrorDeg": [
+        2.0977,
+        1.0173,
+        2.0118
+      ],
+      "rise": 120,
+      "swingAdjustmentMm": 13.0228
+    },
+    {
+      "direction": "up",
+      "kneeMaxDeg": 2.6674,
+      "knots": 80,
+      "loop": true,
+      "maxSupportMissMm": 0.038,
+      "minMm": 0.1423,
+      "priorMinMm": -1.329,
+      "proxyAngleErrorDeg": [
+        2.4983,
+        0.9291,
+        1.9739
+      ],
+      "rise": 120,
+      "swingAdjustmentMm": 15.828
+    },
+    {
+      "direction": "up",
+      "kneeMaxDeg": 6.5564,
+      "knots": 201,
+      "loop": false,
+      "maxSupportMissMm": 0.0817,
+      "minMm": 0.1048,
+      "priorMinMm": -15.9233,
+      "proxyAngleErrorDeg": [
+        1.8961,
+        1.2623,
+        2.1864
+      ],
+      "rise": 146,
+      "swingAdjustmentMm": 15.2245
+    },
+    {
+      "direction": "up",
+      "kneeMaxDeg": 4.1113,
+      "knots": 80,
+      "loop": true,
+      "maxSupportMissMm": 0.022,
+      "minMm": 0.1563,
+      "priorMinMm": -5.9219,
+      "proxyAngleErrorDeg": [
+        2.5255,
+        1.0961,
+        2.2763
+      ],
+      "rise": 146,
+      "swingAdjustmentMm": 16.6864
+    },
+    {
+      "direction": "up",
+      "kneeMaxDeg": 5.7498,
+      "knots": 201,
+      "loop": false,
+      "maxSupportMissMm": 0.0436,
+      "minMm": 0.131,
+      "priorMinMm": -11.3513,
+      "proxyAngleErrorDeg": [
+        2.1177,
+        1.3305,
+        2.1724
+      ],
+      "rise": 162,
+      "swingAdjustmentMm": 13.6826
+    },
+    {
+      "direction": "up",
+      "kneeMaxDeg": 4.4776,
+      "knots": 80,
+      "loop": true,
+      "maxSupportMissMm": 0.0205,
+      "minMm": 0.1499,
+      "priorMinMm": -2.3546,
+      "proxyAngleErrorDeg": [
+        2.1434,
+        1.2348,
+        1.9316
+      ],
+      "rise": 162,
+      "swingAdjustmentMm": 14.2827
+    },
+    {
+      "direction": "down",
+      "kneeMaxDeg": 5.9307,
+      "knots": 201,
+      "loop": false,
+      "maxSupportMissMm": 0.0646,
+      "minMm": 0.1257,
+      "priorMinMm": -29.007,
+      "proxyAngleErrorDeg": [
+        1.7889,
+        1.1337,
+        2.1
+      ],
+      "rise": 97,
+      "swingAdjustmentMm": 22.0489
+    },
+    {
+      "direction": "down",
+      "kneeMaxDeg": 4.2683,
+      "knots": 80,
+      "loop": true,
+      "maxSupportMissMm": 0.072,
+      "minMm": 0.1177,
+      "priorMinMm": -27.4497,
+      "proxyAngleErrorDeg": [
+        0.8532,
+        1.124,
+        2.6815
+      ],
+      "rise": 97,
+      "swingAdjustmentMm": 23.7957
+    },
+    {
+      "direction": "down",
+      "kneeMaxDeg": 5.3071,
+      "knots": 201,
+      "loop": false,
+      "maxSupportMissMm": 0.055,
+      "minMm": 0.1314,
+      "priorMinMm": -31.4974,
+      "proxyAngleErrorDeg": [
+        1.516,
+        1.1661,
+        2.6893
+      ],
+      "rise": 120,
+      "swingAdjustmentMm": 22.5991
+    },
+    {
+      "direction": "down",
+      "kneeMaxDeg": 5.5906,
+      "knots": 80,
+      "loop": true,
+      "maxSupportMissMm": 0.0602,
+      "minMm": 0.1257,
+      "priorMinMm": -35.382,
+      "proxyAngleErrorDeg": [
+        1.5296,
+        1.6761,
+        3.1902
+      ],
+      "rise": 120,
+      "swingAdjustmentMm": 35.1524
+    },
+    {
+      "direction": "down",
+      "kneeMaxDeg": 6.792,
+      "knots": 201,
+      "loop": false,
+      "maxSupportMissMm": 0.068,
+      "minMm": 0.102,
+      "priorMinMm": -30.6562,
+      "proxyAngleErrorDeg": [
+        1.3138,
+        1.3195,
+        3.692
+      ],
+      "rise": 146,
+      "swingAdjustmentMm": 22.0554
+    },
+    {
+      "direction": "down",
+      "kneeMaxDeg": 5.0635,
+      "knots": 80,
+      "loop": true,
+      "maxSupportMissMm": 0.075,
+      "minMm": 0.1021,
+      "priorMinMm": -54.8435,
+      "proxyAngleErrorDeg": [
+        1.8066,
+        1.672,
+        3.791
+      ],
+      "rise": 146,
+      "swingAdjustmentMm": 42.5476
+    },
+    {
+      "direction": "down",
+      "kneeMaxDeg": 6.2716,
+      "knots": 201,
+      "loop": false,
+      "maxSupportMissMm": 0.0649,
+      "minMm": 0.1051,
+      "priorMinMm": -31.3093,
+      "proxyAngleErrorDeg": [
+        1.1458,
+        1.3189,
+        3.2675
+      ],
+      "rise": 162,
+      "swingAdjustmentMm": 22.2107
+    },
+    {
+      "direction": "down",
+      "kneeMaxDeg": 5.6722,
+      "knots": 80,
+      "loop": true,
+      "maxSupportMissMm": 0.0634,
+      "minMm": 0.1168,
+      "priorMinMm": -39.2157,
+      "proxyAngleErrorDeg": [
+        1.011,
+        1.5047,
+        4.2986
+      ],
+      "rise": 162,
+      "swingAdjustmentMm": 32.9978
+    }
+  ],
+  "jointOrder": [
+    "Hip",
+    "Knee",
+    "Ankle"
+  ],
+  "people": [
+    [
+      [
+        10,
+        10,
+        10,
+        10,
+        10,
+        9
+      ],
+      [
+        10,
+        10,
+        10,
+        10,
+        10,
+        9
+      ],
+      [
+        10,
+        10,
+        10,
+        10,
+        10,
+        9
+      ],
+      [
+        10,
+        10,
+        10,
+        10,
+        10,
+        10
+      ]
+    ],
+    [
+      [
+        10,
+        10,
+        10,
+        10,
+        10,
+        10
+      ],
+      [
+        10,
+        10,
+        10,
+        10,
+        10,
+        10
+      ],
+      [
+        10,
+        10,
+        10,
+        10,
+        10,
+        10
+      ],
+      [
+        10,
+        10,
+        10,
+        10,
+        10,
+        10
+      ]
+    ]
+  ],
+  "sha256": "c83cad34fca5748dd565c212a335658c2e7ea0a5be1b162c6b7d70b010c03dae",
+  "source": "10.6084/m9.figshare.14558184.v1",
+  "stages": [
+    "w2s",
+    "s1",
+    "s2",
+    "s3",
+    "s2w",
+    "a1"
+  ],
+  "stepDistanceMm": [
+    [
+      [
+        583.7032,
+        488.2167,
+        332.4435,
+        309.5704,
+        430.6183
+      ],
+      [
+        637.5423,
+        531.7765,
+        302.258,
+        311.2668,
+        367.5361
+      ],
+      [
+        685.9971,
+        574.0549,
+        295.3532,
+        293.9476,
+        415.3604
+      ],
+      [
+        654.7941,
+        506.4602,
+        287.7084,
+        286.8344,
+        341.8753
+      ]
+    ],
+    [
+      [
+        553.0804,
+        335.3799,
+        317.418,
+        317.9957,
+        507.8017
+      ],
+      [
+        575.6212,
+        305.6503,
+        310.514,
+        301.5662,
+        485.3338
+      ],
+      [
+        552.0647,
+        299.5945,
+        298.8469,
+        287.2959,
+        451.4858
+      ],
+      [
+        568.2433,
+        300.0503,
+        281.692,
+        288.0851,
+        445.2313
+      ]
+    ]
+  ],
+  "strideSeconds": [
+    [
+      [
+        1.1875,
+        1.1525,
+        1.1425,
+        1.16,
+        1.245,
+        1.275
+      ],
+      [
+        1.175,
+        1.185,
+        1.165,
+        1.18,
+        1.29,
+        1.33
+      ],
+      [
+        1.225,
+        1.175,
+        1.1625,
+        1.1975,
+        1.3325,
+        1.39
+      ],
+      [
+        1.195,
+        1.205,
+        1.195,
+        1.195,
+        1.32,
+        1.355
+      ]
+    ],
+    [
+      [
+        1.24,
+        1.14,
+        1.055,
+        1.1075,
+        1.09,
+        1.09
+      ],
+      [
+        1.29,
+        1.175,
+        1.04,
+        1.065,
+        1.055,
+        1.095
+      ],
+      [
+        1.265,
+        1.2,
+        1.05,
+        1.09,
+        1.025,
+        1.06
+      ],
+      [
+        1.3625,
+        1.285,
+        1.035,
+        1.065,
+        1.03,
+        1.06
+      ]
+    ]
+  ],
+  "strides": [
+    [
+      [
+        50,
+        49,
+        50,
+        36,
+        47,
+        25
+      ],
+      [
+        51,
+        51,
+        51,
+        44,
+        47,
+        31
+      ],
+      [
+        50,
+        50,
+        51,
+        42,
+        45,
+        33
+      ],
+      [
+        50,
+        47,
+        49,
+        37,
+        46,
+        31
+      ]
+    ],
+    [
+      [
+        47,
+        48,
+        48,
+        47,
+        48,
+        48
+      ],
+      [
+        49,
+        50,
+        50,
+        50,
+        50,
+        47
+      ],
+      [
+        47,
+        49,
+        47,
+        51,
+        46,
+        48
+      ],
+      [
+        47,
+        44,
+        48,
+        44,
+        49,
+        46
+      ]
+    ]
+  ]
+}

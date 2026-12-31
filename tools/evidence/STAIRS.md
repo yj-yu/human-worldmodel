@@ -58,3 +58,22 @@ python -m pytest -q tests/test_stairs.py
 ```
 
 The cadence calculation uses only motion. The cache preparer also checks labels and retains separate metabolic and muscle channels for subsequent studies. The controlled labels, thresholds and study code are specific to these releases.
+
+## Moving the atlas over the four risers
+
+[Reconstruction](stairs_paths.py) · [Solver](stairs_fit.py) · [Fit diagnostics](stairs_paths.json) · [Independent rendering checks](../../tests/world_stairs.cjs)
+
+This is a separate use of the complete sample after the prediction test. The display combines all available heights and people. It does not depict a particular participant. Each stage uses the median within a person followed by the median across people. The fifth contact brings both feet to the landing. During that final transfer the leading leg finishes `s2w` while the other leg has started `a1`. For this supporting leg we used another 309 strides from 9 to 10 people per setting. They do not contribute to the held-out analysis.
+
+1. The two legs alternate from the approach to the landing. Same-leg intervals span two footfalls. We estimate six intervals from the five pooled durations with a weak penalty on successive differences. We assign the leading leg to the right. Pairing absolute frame numbers across trials would incorrectly imply a single continuous capture. A separate repeating mode uses the `s3` template, fitting a two-step cycle with one riser of vertical and one tread of forward travel per step.
+2. The fitted surface uses the **measured dimensions** in the lab README. For example, the condition named 30° used 146 × 295 mm. The label is not the arctangent of the dimension ratio. The landing positions come from the median inter-step ankle displacements. Forefoot flexion, foot placement within a tread, lateral sway, yaw, upper-body motion and toe release are modeling choices. Toe and ankle displacement supply a release cue in a restricted phase window. The markers are not switches.
+3. At 40 knots per step we solve for both legs and one shared pelvis with sparse Gauss–Newton iterations. The thigh and shank lengths remain fixed. The objective penalizes disagreement with the pooled angles and moving ankle, excessive curvature, knee hyperextension, motion relative to rolling contact targets and incursions into the union of stair solids. Roll follows the quantized weights on the actual outsole. On descent, a toe extending over the edge cannot define the level of the higher tread.
+4. Before fitting, the largest overlap between the shoe and the stairs on a marker-guided path was 54.84 mm. Over the eight finite flights, the mean absolute change to the pooled knee reference was **1.21°**, compared with **1.30°** for the eight repeated cycles. These are in-sample retargeting differences. The 6.01° on held-out knee angles above measures a different task. The hip and ankle diagnostics use sagittal proxies. Neither determines the error of internal tissue motion.
+5. The browser interpolates the fitted parameters, reconstructs the skeleton and adds a 1 mm rendering allowance for tread lugs between knots. The dense check compares both entire shoe meshes with independently constructed tread heights at 400 intervals per step. It also checks where triangle edges cross risers and follows material points through heel roll. In 22,416 sampled poses, the minimum vertical margin at a triangle edge crossing was 0.13 mm. The smallest vertex margin was 0.29 mm. The largest gap while marked in support was 1.94 mm. The maximum tangential displacement at consecutive supporting knots, averaging incoming and outgoing material points, was 0.24 mm. These are discrete numerical checks. They cannot certify continuous collision freedom between every pair of samples, identify joint loading or assess a person's balance.
+
+Rebuild with the same motion archive, NumPy and SciPy versions above and Node 24. Store the original file outside the checkout.
+
+```sh
+python tools/evidence/stairs_paths.py "$work/Normalized.mat" --check
+node tests/world_stairs.cjs --dense
+```

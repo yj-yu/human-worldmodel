@@ -747,6 +747,7 @@
     };
   }
   S.CooldownHardware = Object.freeze({
+    builder,
     wear,
     anchors,
     mesh,
