@@ -277,7 +277,8 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "meal-update.html", reports / "meal-hour.html", reports / "meal-day.html",
         reports / "meal-path.html", reports / "meal-next.html", reports / "meal-pair.html",
         reports / "cgm-resolution.html", reports / "cycle-breath.html", reports / "meal-ride.html", reports / "sensor-trend.html", reports / "exercise-step.html",
-        reports / "cooldown.html", reports / "stairs.html", reports / "effort.html", reports / "index.html",
+        reports / "cooldown.html", reports / "stairs.html", reports / "effort.html",
+        reports / "rolling-effort.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -27387,6 +27388,7 @@ def test_effort_replay_local_updates_and_exports_observe_the_same_clock(staged_p
     # Use only completed windows. At 90 s the first 30 s target of
     # the 15 s issue becomes available on the original rolling grid.
     click("tab", "clock")
+    assert page.is_visible('a[href="./research/rolling-effort.html"]')
     page.select_option("#ys-rc-origin", "15")
     page.select_option("#ys-rc-rule", "network")
     assert len(export("rc-file")["net"]) == 3

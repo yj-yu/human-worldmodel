@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>운동 중 연속 예측 · Rolling exercise forecasts · Human World Model</title>
+<style>:root{color:#17363d;background:#f7f7f2;font:17px/1.6 Arial,"Noto Sans CJK KR",sans-serif;--teal:#00655a;--orange:#a43d15;--line:#c9d6d1;--dim:#455e62}
+*{box-sizing:border-box}
+body{max-width:1296px;padding:0 clamp(16px,4vw,60px) 54px;margin:auto;overflow-wrap:anywhere;word-break:keep-all}
+a{color:var(--teal);text-underline-offset:4px}
+nav,.picker,footer,.legend,.links{display:flex;gap:8px;align-items:center}
+nav{height:76px;font-size:.87rem;border-bottom:2px solid var(--teal)}
+nav a{margin-right:auto;text-decoration:none;font-weight:bold}
+input{position:absolute;width:1px;height:1px;clip-path:inset(50%);margin:0}
+label{font-size:.87rem;border-radius:5px;padding:7px 14px;font-weight:bold;color:var(--teal);cursor:pointer}
+label:hover{background:#dfebe6}
+#ko:checked~nav [for=ko],#en:checked~nav [for=en],#h30:checked~.picker [for=h30],#h60:checked~.picker [for=h60],#h120:checked~.picker [for=h120]{color:white;background:var(--teal)}
+#ko:checked~main [lang=en],#en:checked~main [lang=ko],#ko:checked~footer [lang=en],#en:checked~footer [lang=ko],.result{display:none}
+#h30:checked~.t30,#h60:checked~.t60,#h120:checked~.t120{display:block}
+#ko:focus-visible~nav [for=ko],#en:focus-visible~nav [for=en],#h30:focus-visible~.picker [for=h30],#h60:focus-visible~.picker [for=h60],#h120:focus-visible~.picker [for=h120],a:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
+header{padding:44px 0 25px;max-width:980px}
+.kicker,.tag{font-size:.77rem;letter-spacing:.07em;font-weight:bold;color:var(--teal)}
+h1,h2,figcaption{letter-spacing:-.03em;line-height:1.26;text-wrap:balance}
+h1{font-size:clamp(2rem,4.3vw,3.35rem);margin:.36em 0}
+h1 [lang=en],h2 [lang=en]{font-family:Georgia,serif;font-weight:normal}
+h2{margin:1.55em 0 .5em;font-size:clamp(1.36rem,2.7vw,1.95rem)}
+p{margin:.6em 0}
+header p{font-size:1.14rem;max-width:870px}
+.note,.guide,.secondary,small,footer,.legend,.checks b{font-size:.87rem;color:var(--dim)}
+.note{margin-top:1.1em}
+.links{margin-top:22px;gap:12px 26px;flex-wrap:wrap}
+.links a:first-child{padding:11px 20px;border-radius:5px;background:var(--teal);color:white;text-decoration:none;font-weight:bold}
+.picker{gap:4px;border-top:1px solid var(--line);padding:19px 0 10px;flex-wrap:wrap}
+.picker>b{margin-right:10px}
+.result{font-variant-numeric:tabular-nums}
+.forests,.tables,.text{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:14px 0}
+figure,table{border-top:3px solid var(--teal);background:white;margin:0}
+figure{padding:22px 24px;--first:94px;--last:155px}
+figcaption{font-size:1.26rem;font-weight:700}
+.tag{vertical-align:middle;margin-right:14px}
+.secondary{margin:.35em 0 1em}
+.estimate{display:grid;grid-template-columns:var(--first) 1fr var(--last);align-items:center;border-top:1px solid #e2e9e5;font-size:.95rem}
+.estimate b,small{display:block;line-height:1.45}
+small{font-size:.74rem}
+.gain,.legend b{--tone:var(--teal)}
+.loss,.legend strong{--tone:var(--orange)}
+.plot{position:relative;height:65px;background:linear-gradient(to right,transparent calc(50% - .6px),#789090 calc(50% - .6px),#789090 calc(50% + .6px),transparent calc(50% + .6px))}
+.plot i,.plot b{display:block;position:absolute;top:50%;color:var(--tone);transform:translateY(-50%)}
+.plot i{height:11px;border-left:2px solid;border-right:2px solid;background:linear-gradient(currentColor,currentColor) no-repeat center/100% 2px}
+.plot b{margin-left:-5px;width:10px;height:10px;background:currentColor;border-radius:50%}
+.axis{display:flex;justify-content:space-between;margin:0 var(--last) 0 var(--first);font-size:.72rem;color:var(--dim);border-top:1px solid var(--line)}
+.axis span:nth-child(2){position:absolute;left:50%;transform:translateX(-50%)}
+.axis{position:relative}
+.value{text-align:right;white-space:nowrap}
+.value b,.legend strong,.legend b{color:var(--tone)}
+.legend{justify-content:center;text-align:center;gap:24px;font-size:.82rem}
+.legend b,.legend strong{white-space:nowrap}
+.tables{grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 26px}
+table{font-size:.84rem;border-collapse:collapse;line-height:1.32;width:100%}
+caption{text-align:left;font-weight:bold;font-size:1rem;margin-bottom:.55rem}
+caption small{display:inline;margin-left:6px;font-weight:normal}
+th,td{text-align:right;padding:10px 7px;border-bottom:1px solid #dee6e1;white-space:nowrap}
+th:first-child{text-align:left;white-space:normal}
+thead th{color:var(--teal)}
+th small{font-size:.69rem;font-weight:normal}
+tbody tr:nth-child(even){background:#e8f1eb}
+summary{color:var(--teal);cursor:pointer;font-weight:bold;padding:.85em 0}
+details{border-top:1px solid var(--line)}
+.checks b{display:block;margin-bottom:6px}
+.text{gap:10px 36px}
+.text h3{margin:12px 0 .5em}
+.text p{font-size:.96rem}
+article{margin-top:3em;border-top:2px solid var(--teal)}
+.refs{font-size:.83em;color:var(--dim)}
+.refs li{margin:.5em 0}
+footer{justify-content:space-between;border-top:1px solid var(--line);padding-top:18px;flex-wrap:wrap;margin-top:2.5em}
+@media(max-width:1180px){
+ .tables{gap:10px}
+ table{font-size:.79rem}
+ th,td{padding:10px 4px}
+ figure{padding:18px;--first:80px;--last:146px}
+}
+@media(max-width:1030px){
+ body{max-width:800px}
+ .forests,.tables,.text{grid-template-columns:1fr}
+ .tables{gap:26px}
+ table{font-size:.94rem}
+ th,td{padding:10px}
+ .text{gap:0}
+}
+@media(max-width:620px){
+ :root{font-size:16px}
+ nav{height:64px;gap:4px}
+ label{padding:8px 10px}
+ header{padding:28px 0 16px}
+ header p{font-size:1.04rem}
+ .links{font-size:.92rem}
+ .picker{font-size:.88rem}
+ .picker>b{display:block;width:100%}
+ .legend{display:grid;grid-template-columns:1fr 1fr;gap:6px;justify-items:start}
+ .legend strong{grid-column:2;grid-row:1;justify-self:end}
+ .legend>span{grid-column:1/-1;text-align:left}
+ figure{padding:16px 14px;--first:0;--last:0}
+ .estimate{grid-template-columns:1fr auto;padding-top:12px}
+ .site small{display:inline;margin-left:6px}
+ .site b{display:inline}
+ .value small{font-size:.71rem}
+ .plot{grid-column:1/-1;grid-row:2;height:34px}
+ table{font-size:clamp(12px,3.45vw,15px)}
+ th,td{padding:9px 3px}
+}
+@media(max-width:370px){
+ body{padding:0 12px 30px}
+ nav{font-size:.82rem}
+ nav label{font-size:.8rem;padding:7px}
+ .site small{display:block;margin-left:0}
+ .estimate{font-size:.9rem}
+ th,td{padding:8px 2px}
+ th small{font-size:10px}
+}
+@page{size:A4;margin:14mm}
+@media print{
+ :root{font-size:10pt;line-height:1.38;background:white}
+ body{padding:0;max-width:none}
+ nav,input,.picker,.links,details,footer{display:none}
+ header{padding:0 0 10px}
+ h1{font-size:24pt}
+ h2{font-size:17pt}
+ figure{padding:10px;--first:56px;--last:106px}
+ .forests,.text{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .legend{display:flex;gap:10px}
+ .estimate{grid-template-columns:var(--first) 1fr var(--last);font-size:9pt;padding:0}
+ .plot{grid-area:auto;height:43px;background:none}
+ .plot i{background:none}
+ .plot i:after{content:"";display:block;border-top:1px solid;position:relative;top:5px}
+ .plot b{border:4px solid}
+ .plot:before{content:"";position:absolute;left:50%;border-left:1px solid #789090;height:100%}
+ small,.value small,th small{font-size:7pt}
+ .tables{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ caption{font-size:9pt}
+ table{font-size:7.7pt}
+ th,td{padding:6px 2px}
+ article{break-before:page;margin-top:0}
+ .text p{font-size:10.2pt}
+ a{color:inherit}
+}
+
+body{max-width:1210px;font-variant-numeric:tabular-nums}
+header{max-width:1020px;padding:34px 0 12px}
+header p{max-width:955px}
+.part{padding:35px 0;border-top:2px solid var(--teal)}
+.part h2{margin:.35em 0 .62em}
+h3{font-size:1.13rem;margin:1.22em 0 .38em;line-height:1.3;letter-spacing:-.02em}
+table,figure,.summary{margin:14px 0 18px}
+th,td{padding:9px 7px}
+thead small{color:#43636c}
+.summary,.duo,.trio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px}
+.summary,.trio{grid-template-columns:repeat(3,minmax(0,1fr))}
+.summary div{padding:12px 14px;background:#e2ede7;border-top:3px solid var(--teal)}
+.summary b{display:block;font:normal 2.2rem Georgia,serif;color:var(--teal)}
+.summary small{font-size:.82rem;color:#264c46}
+.duo figure,.trio figure{padding:14px 15px;margin:0}
+figcaption{font-size:1rem;display:flex;align-items:baseline;justify-content:space-between;gap:5px}
+figcaption small{font-size:.76rem;letter-spacing:0;font-weight:normal}
+svg{display:block;width:100%;height:auto}
+figcaption+svg{margin-top:6px}
+svg text{font-family:Arial,sans-serif;fill:#36505d}
+.trio{gap:12px;margin-top:12px}
+.k{font-weight:bold;display:flex;gap:7px;align-items:center}
+.keys{display:flex;flex-wrap:wrap;gap:5px 18px;font-size:.82rem;margin:.75rem 0}
+.k i{width:11px;height:11px;border-radius:3px;background:var(--ink)}
+p.hint{font-size:.86rem;color:#475e65;line-height:1.5;margin:.62em 0 .8em}
+.side{border-left:3px solid var(--teal);padding-left:15px;font-size:.9rem}
+.linkset{margin:14px 0;display:flex;gap:10px 24px;flex-wrap:wrap;font-size:.94rem}
+.heat{background:white;padding:16px}
+.heat>div{display:grid;grid-template-columns:189px 1fr 67px;gap:10px;align-items:center;font-size:.89rem}
+.heat .bands{display:grid;grid-template-columns:repeat(15,1fr);gap:2px}
+.bands i{height:1.42rem;border-radius:1.5px}
+.heat b{text-align:right}
+.heat small{display:flex;justify-content:space-between}
+.heat .row{padding-block:3px}
+.heat figcaption{margin-bottom:8px}
+.fit{background:#e9f0ed;padding:12px 16px;font-size:.96rem}
+.fit b{font-weight:600;color:var(--teal)}
+.footnotes{font-size:.89rem;line-height:1.6}
+.refs{padding-left:1.4em}
+.refs li{padding:3px 0}
+@media(max-width:830px){
+ .trio{grid-template-columns:1fr 1fr}.summary{gap:5px}
+ .summary b{font-size:1.76rem}.summary div{padding:9px 8px}
+}
+@media(max-width:690px){
+ .duo,.trio{grid-template-columns:100%}
+ .summary{grid-template-columns:100%}
+ .summary div{display:grid;grid-template-columns:103px 1fr;align-items:center;padding:6px 10px}
+ .summary b{font-size:1.65rem}
+ .part{padding:23px 0}
+ .heat{padding:10px 7px}.heat>div{grid-template-columns:97px 1fr 45px;gap:5px;font-size:.78rem}
+ .heat .bands{gap:1px}
+ td,th{padding:7px 3px}
+ th{white-space:normal}
+ .linkset{gap:7px 16px}
+ th small{font-size:10.5px}
+}
+@media(max-width:420px){
+ table{font-size:clamp(10.4px,3.12vw,12px)}
+ td,th{padding:7px 1.5px}
+ .heat>div{grid-template-columns:86px 1fr 39px;gap:4px;font-size:.73rem}
+ th small{font-size:9px}
+ .bands i{height:1.3rem}
+}
+@media print{
+ :root{font-size:10pt;line-height:1.42}
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ body{max-width:none;padding:0}
+ header{padding:3px 0 5px}
+ nav,input,footer,.linkset{display:none}
+ .part{break-before:page;padding:10px 0 0}
+ figure,table,.fit,.summary{break-inside:avoid}
+ td,th{padding:5px 4px}
+ table{font-size:8.9pt}
+ .duo,.trio{gap:10px}
+ .duo figure,.trio figure{padding:9px}
+ .heat>div{grid-template-columns:155px 1fr 50px}
+ .summary b{font-size:1.95rem}
+ .summary div{padding:9px}
+ .summary,table{margin:9px 0 11px}
+ .part{padding-top:9px}
+ .part h2{margin:.25em 0 .48em}
+ header p{font-size:1.05rem}
+ h1{font-size:22pt}
+ .side{line-height:1.35}
+ .fit{padding:9px 12px}
+ #updates td,#updates th{padding:3.2px 4px}
+ #updates p{line-height:1.36}
+ #updates table{font-size:8.6pt;margin:8px 0}
+ #updates caption{margin-bottom:5px}
+ .footnotes{font-size:9.4pt}
+ h2{margin:.9em 0 .42em}
+}
+
+.knot{background:#f2ece2;border-left:4px solid #a24118;padding:.6rem 1rem}
+.knot b{color:#90330e}
+.timing{display:grid;grid-template-columns:8fr 1fr 3fr 4fr;min-height:31px;width:100%;margin:12px 0}
+.timing i:nth-child(1){background:#28475e}
+.timing i:nth-child(2){background:#006b60}
+.timing i:nth-child(3){background:repeating-linear-gradient(-45deg,#e4e8e8,#e4e8e8 4px,#f9faf9 4px,#f9faf9 8px)}
+.timing i:nth-child(4){background:#a24118}
+.paired{font-variant-numeric:tabular-nums}
+.paired strong{color:#006b60}
+.slot{padding:11px 15px;border-top:2px solid #83a19a;background:#fff}
+.slot b{font-size:1.05rem}
+.slot p{font-size:.92rem}
+.rate{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:1rem 0}
+.rate .small{color:var(--dim);font-size:.82rem}
+.rate strong{color:#954120;font:normal 1.85rem Georgia,serif;display:block}
+.tagline{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rate div{padding:12px 14px;background:#f6eee3;border-top:3px solid #a24118}
+.line{height:9px;background:#e5e9e6;max-width:220px;min-width:42px;position:relative}
+.line strong{position:absolute;left:0;top:0;height:9px;background:#006b60}
+.line i{position:absolute;top:-4px;height:17px;width:2px;background:#a24118}
+@media(max-width:720px){
+ .tagline{grid-template-columns:1fr}
+ .rate{gap:5px}
+ .rate div{padding:9px 7px}
+ .rate strong{font-size:1.45rem}
+ .rate .small{font-size:.72rem}
+}
+@media(max-width:420px){
+ .details th,.details td{padding:6px 3px}
+ .line{min-width:16px}
+}
+@media print{
+ .slot{padding:7px 10px}
+ .timing{min-height:22px}
+ .knot{padding:.45rem .8rem}
+ .rate{gap:10px}
+ .rate div{padding:9px 11px}
+ .part p{margin:.52em 0}
+}
+</style></head>
+<body><input type="radio" id="ko" name="language" checked>
+<input type="radio" id="en" name="language">
+<nav><a href="./index.html">Human World Model</a><label for="ko" lang="ko">한국어</label><label for="en" lang="en">English</label></nav>
+<main>
+    <header><div class="kicker">HUMAN WORLD MODEL &nbsp; / &nbsp; 66 · <span lang="ko">연속 예측</span><span lang="en">Rolling forecasts</span></div><h1><span lang="ko">운동이 바뀌는 순간을 몰라도 몸의 반응을 예측할 수 있을까?</span><span lang="en">Can we forecast effort without knowing when it changes?</span></h1><p><span lang="ko">운동 중인 열 명의 기록을 15초마다 읽었습니다. 근전도와 가속도를 더하자 산소 섭취량 예측이 나아졌습니다. 같은 신호로 운동이 막 바뀌었는지 판단하는 일은 훨씬 어려웠습니다.</span><span lang="en">Every 15 seconds we forecast oxygen uptake from ten people&#x27;s exercise recordings. Muscle and movement measurements improved the forecasts. The same inputs gave unreliable alerts about recent activity changes.</span></p></header>
+    <div class="summary"><div><b>3,515</b><small><span lang="ko">겹치는 운동 구간</span><span lang="en">Overlapping exercise windows</span></small></div><div><b>138.39</b><small><span lang="ko">호흡·맥박만 쓴 오차 · mL/min</span><span lang="en">O₂ error with history · mL/min</span></small></div><div><b>120.33</b><small><span lang="ko">센서 추가 후 오차 · mL/min</span><span lang="en">O₂ error with sensors · mL/min</span></small></div></div><div class="linkset"><a href="../?lang=auto#world/effort/clock"><span lang="ko">3D 연속 예측</span><span lang="en">Rolling forecasts in 3D</span> ↗</a><a href="../?lang=auto#world/effort/clock/edit"><span lang="ko">센서 수정</span><span lang="en">Edit a sensor</span> ↗</a><a href="../?lang=auto#world/effort/clock/network"><span lang="ko">심폐와 신경망</span><span lang="en">Heart, lungs and networks</span> ↗</a></div><h2><span lang="ko">걷기에서 달리기로</span><span lang="en">From walking to running</span></h2><p><span lang="ko">초속 1.2 m로 걷다가 2.2 m로 달린 5명의 평균입니다. 음영으로 표시한 0~15초 사이에 운동이 바뀌었습니다. 가로축은 시간입니다. 점 하나는 30초 평균이며 가운데 시각에 놓았습니다.</span><span lang="en">These 5 people switched from walking at 1.2 m/s to running at 2.2 m/s during the shaded 0–15 s interval. Time runs left to right. Each point marks the midpoint of a 30 s average.</span></p><div class="keys"><span class="k" style="--ink:#28475e"><i></i><span lang="ko">호흡·맥박 이력</span><span lang="en">Breath &amp; pulse history</span></span><span class="k" style="--ink:#006b60"><i></i><span lang="ko">두 센서 추가</span><span lang="en">With both sensors</span></span><span class="k" style="--ink:#a24118"><i></i><span lang="ko">관측 평균</span><span lang="en">Observed mean</span></span></div>
+    <div class="duo"><figure class="curve"><figcaption><span lang="ko">산소 섭취량</span><span lang="en">Oxygen uptake</span><small>mL/min</small></figcaption>
+    <svg viewBox="0 0 334 141" role="img" font-size="11.5" aria-label="O₂ · mL/min" fill="none">
+    <rect x="94.0" y="7" width="18.33" height="111" fill="#e6e3d9"/>
+    <text x="39.0" y="134" text-anchor="middle">−45</text><text x="94.0" y="134" text-anchor="middle">0</text><text x="167.33" y="134" text-anchor="middle">60</text><text x="240.67" y="134" text-anchor="middle">120</text><text x="314.0" y="134" text-anchor="middle">180 s</text><text x="34" y="120.0" text-anchor="end">600</text><path d="M39 116.0H314" stroke="#d9e5e2"/><text x="34" y="68.5" text-anchor="end">1400</text><path d="M39 64.5H314" stroke="#d9e5e2"/><text x="34" y="17.0" text-anchor="end">2200</text><path d="M39 13.0H314" stroke="#d9e5e2"/><polyline points="39.0,97.19 57.33,97.03 75.67,97.1 94.0,96.34 112.33,94.16 130.67,94.37 149.0,97.76 167.33,98.45 185.67,98.16 204.0,94.92 222.33,83.05 240.67,63.43 259.0,44.29 277.33,29.58 295.67,19.41 314.0,18.09" stroke="#28475e" stroke-width="2.15" stroke-dasharray="4 3"/><circle cx="39.0" cy="97.19" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="57.33" cy="97.03" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="75.67" cy="97.1" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="94.0" cy="96.34" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="112.33" cy="94.16" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="130.67" cy="94.37" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="149.0" cy="97.76" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="167.33" cy="98.45" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="185.67" cy="98.16" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="204.0" cy="94.92" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="222.33" cy="83.05" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="240.67" cy="63.43" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="259.0" cy="44.29" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="277.33" cy="29.58" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="295.67" cy="19.41" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="314.0" cy="18.09" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><polyline points="39.0,98.28 57.33,98.91 75.67,98.55 94.0,97.38 112.33,95.65 130.67,95.57 149.0,98.67 167.33,98.29 185.67,51.93 204.0,33.68 222.33,50.42 240.67,50.44 259.0,46.21 277.33,34.97 295.67,23.64 314.0,21.06" stroke="#006b60" stroke-width="2.15"/><circle cx="39.0" cy="98.28" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="57.33" cy="98.91" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="75.67" cy="98.55" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="94.0" cy="97.38" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="112.33" cy="95.65" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="130.67" cy="95.57" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="149.0" cy="98.67" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="167.33" cy="98.29" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="185.67" cy="51.93" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="204.0" cy="33.68" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="222.33" cy="50.42" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="240.67" cy="50.44" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="259.0" cy="46.21" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="277.33" cy="34.97" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="295.67" cy="23.64" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="314.0" cy="21.06" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><polyline points="39.0,101.83 57.33,102.0 75.67,101.82 94.0,99.74 112.33,91.81 130.67,74.5 149.0,53.31 167.33,37.36 185.67,28.35 204.0,27.29 222.33,26.44 240.67,23.48 259.0,25.37 277.33,24.79 295.67,23.93 314.0,25.76" stroke="#a24118" stroke-width="2.15"/><circle cx="39.0" cy="101.83" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="57.33" cy="102.0" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="75.67" cy="101.82" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="94.0" cy="99.74" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="112.33" cy="91.81" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="130.67" cy="74.5" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="149.0" cy="53.31" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="167.33" cy="37.36" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="185.67" cy="28.35" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="204.0" cy="27.29" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="222.33" cy="26.44" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="240.67" cy="23.48" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="259.0" cy="25.37" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="277.33" cy="24.79" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="295.67" cy="23.93" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="314.0" cy="25.76" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/></svg></figure><figure class="curve"><figcaption><span lang="ko">이산화탄소 배출량</span><span lang="en">CO₂ output</span><small>mL/min</small></figcaption>
+    <svg viewBox="0 0 334 141" role="img" font-size="11.5" aria-label="CO₂ · mL/min" fill="none">
+    <rect x="94.0" y="7" width="18.33" height="111" fill="#e6e3d9"/>
+    <text x="39.0" y="134" text-anchor="middle">−45</text><text x="94.0" y="134" text-anchor="middle">0</text><text x="167.33" y="134" text-anchor="middle">60</text><text x="240.67" y="134" text-anchor="middle">120</text><text x="314.0" y="134" text-anchor="middle">180 s</text><text x="34" y="120.0" text-anchor="end">600</text><path d="M39 116.0H314" stroke="#d9e5e2"/><text x="34" y="68.5" text-anchor="end">1400</text><path d="M39 64.5H314" stroke="#d9e5e2"/><text x="34" y="17.0" text-anchor="end">2200</text><path d="M39 13.0H314" stroke="#d9e5e2"/><polyline points="39.0,105.03 57.33,104.63 75.67,104.74 94.0,103.83 112.33,101.36 130.67,101.2 149.0,104.29 167.33,104.8 185.67,104.51 204.0,101.51 222.33,89.44 240.67,69.57 259.0,49.8 277.33,34.53 295.67,23.88 314.0,22.03" stroke="#28475e" stroke-width="2.15" stroke-dasharray="4 3"/><circle cx="39.0" cy="105.03" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="57.33" cy="104.63" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="75.67" cy="104.74" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="94.0" cy="103.83" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="112.33" cy="101.36" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="130.67" cy="101.2" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="149.0" cy="104.29" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="167.33" cy="104.8" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="185.67" cy="104.51" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="204.0" cy="101.51" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="222.33" cy="89.44" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="240.67" cy="69.57" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="259.0" cy="49.8" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="277.33" cy="34.53" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="295.67" cy="23.88" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="314.0" cy="22.03" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><polyline points="39.0,105.99 57.33,106.33 75.67,106.06 94.0,104.76 112.33,102.71 130.67,102.28 149.0,105.11 167.33,104.61 185.67,64.09 204.0,47.64 222.33,60.67 240.67,58.0 259.0,51.26 277.33,39.04 295.67,27.44 314.0,24.64" stroke="#006b60" stroke-width="2.15"/><circle cx="39.0" cy="105.99" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="57.33" cy="106.33" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="75.67" cy="106.06" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="94.0" cy="104.76" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="112.33" cy="102.71" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="130.67" cy="102.28" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="149.0" cy="105.11" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="167.33" cy="104.61" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="185.67" cy="64.09" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="204.0" cy="47.64" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="222.33" cy="60.67" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="240.67" cy="58.0" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="259.0" cy="51.26" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="277.33" cy="39.04" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="295.67" cy="27.44" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="314.0" cy="24.64" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><polyline points="39.0,107.91 57.33,108.07 75.67,107.66 94.0,106.18 112.33,100.36 130.67,87.19 149.0,70.54 167.33,57.04 185.67,46.84 204.0,41.48 222.33,37.23 240.67,31.71 259.0,31.62 277.33,29.3 295.67,27.76 314.0,29.77" stroke="#a24118" stroke-width="2.15"/><circle cx="39.0" cy="107.91" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="57.33" cy="108.07" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="75.67" cy="107.66" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="94.0" cy="106.18" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="112.33" cy="100.36" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="130.67" cy="87.19" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="149.0" cy="70.54" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="167.33" cy="57.04" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="185.67" cy="46.84" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="204.0" cy="41.48" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="222.33" cy="37.23" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="240.67" cy="31.71" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="259.0" cy="31.62" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="277.33" cy="29.3" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="295.67" cy="27.76" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="314.0" cy="29.77" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/></svg></figure></div>
+    <div class="trio"><figure class="curve"><figcaption><span lang="ko">분당 환기량</span><span lang="en">Ventilation</span><small>L/min</small></figcaption>
+    <svg viewBox="0 0 334 141" role="img" font-size="11.5" aria-label="Ventilation · L/min" fill="none">
+    <rect x="94.0" y="7" width="18.33" height="111" fill="#e6e3d9"/>
+    <text x="39.0" y="134" text-anchor="middle">−45</text><text x="94.0" y="134" text-anchor="middle">0</text><text x="167.33" y="134" text-anchor="middle">60</text><text x="240.67" y="134" text-anchor="middle">120</text><text x="314.0" y="134" text-anchor="middle">180 s</text><text x="34" y="120.0" text-anchor="end">20</text><path d="M39 116.0H314" stroke="#d9e5e2"/><text x="34" y="68.5" text-anchor="end">37.5</text><path d="M39 64.5H314" stroke="#d9e5e2"/><text x="34" y="17.0" text-anchor="end">55</text><path d="M39 13.0H314" stroke="#d9e5e2"/><polyline points="39.0,107.83 57.33,107.97 75.67,108.84 94.0,107.76 112.33,104.45 130.67,104.24 149.0,107.68 167.33,108.75 185.67,108.46 204.0,104.34 222.33,91.33 240.67,70.47 259.0,49.16 277.33,32.87 295.67,21.34 314.0,19.4" stroke="#28475e" stroke-width="2.15" stroke-dasharray="4 3"/><circle cx="39.0" cy="107.83" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="57.33" cy="107.97" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="75.67" cy="108.84" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="94.0" cy="107.76" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="112.33" cy="104.45" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="130.67" cy="104.24" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="149.0" cy="107.68" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="167.33" cy="108.75" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="185.67" cy="108.46" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="204.0" cy="104.34" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="222.33" cy="91.33" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="240.67" cy="70.47" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="259.0" cy="49.16" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="277.33" cy="32.87" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="295.67" cy="21.34" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="314.0" cy="19.4" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><polyline points="39.0,108.86 57.33,109.69 75.67,110.16 94.0,108.67 112.33,105.88 130.67,105.38 149.0,108.53 167.33,108.48 185.67,65.09 204.0,47.0 222.33,60.84 240.67,58.16 259.0,50.56 277.33,37.55 295.67,24.95 314.0,22.04" stroke="#006b60" stroke-width="2.15"/><circle cx="39.0" cy="108.86" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="57.33" cy="109.69" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="75.67" cy="110.16" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="94.0" cy="108.67" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="112.33" cy="105.88" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="130.67" cy="105.38" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="149.0" cy="108.53" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="167.33" cy="108.48" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="185.67" cy="65.09" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="204.0" cy="47.0" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="222.33" cy="60.84" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="240.67" cy="58.16" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="259.0" cy="50.56" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="277.33" cy="37.55" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="295.67" cy="24.95" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="314.0" cy="22.04" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><polyline points="39.0,112.17 57.33,113.59 75.67,112.99 94.0,109.6 112.33,104.33 130.67,92.97 149.0,77.5 167.33,65.25 185.67,54.32 204.0,48.09 222.33,43.8 240.67,38.03 259.0,38.9 277.33,35.77 295.67,32.5 314.0,34.74" stroke="#a24118" stroke-width="2.15"/><circle cx="39.0" cy="112.17" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="57.33" cy="113.59" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="75.67" cy="112.99" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="94.0" cy="109.6" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="112.33" cy="104.33" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="130.67" cy="92.97" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="149.0" cy="77.5" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="167.33" cy="65.25" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="185.67" cy="54.32" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="204.0" cy="48.09" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="222.33" cy="43.8" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="240.67" cy="38.03" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="259.0" cy="38.9" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="277.33" cy="35.77" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="295.67" cy="32.5" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="314.0" cy="34.74" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/></svg></figure><figure class="curve"><figcaption><span lang="ko">호흡수</span><span lang="en">Breathing rate</span><small>/min</small></figcaption>
+    <svg viewBox="0 0 334 141" role="img" font-size="11.5" aria-label="Respiratory rate · /min" fill="none">
+    <rect x="94.0" y="7" width="18.33" height="111" fill="#e6e3d9"/>
+    <text x="39.0" y="134" text-anchor="middle">−45</text><text x="94.0" y="134" text-anchor="middle">0</text><text x="167.33" y="134" text-anchor="middle">60</text><text x="240.67" y="134" text-anchor="middle">120</text><text x="314.0" y="134" text-anchor="middle">180 s</text><text x="34" y="120.0" text-anchor="end">18</text><path d="M39 116.0H314" stroke="#d9e5e2"/><text x="34" y="68.5" text-anchor="end">23</text><path d="M39 64.5H314" stroke="#d9e5e2"/><text x="34" y="17.0" text-anchor="end">28</text><path d="M39 13.0H314" stroke="#d9e5e2"/><polyline points="39.0,91.53 57.33,95.89 75.67,98.99 94.0,99.02 112.33,93.59 130.67,94.42 149.0,96.39 167.33,99.72 185.67,99.06 204.0,85.93 222.33,78.52 240.67,72.65 259.0,62.46 277.33,50.04 295.67,40.45 314.0,34.94" stroke="#28475e" stroke-width="2.15" stroke-dasharray="4 3"/><circle cx="39.0" cy="91.53" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="57.33" cy="95.89" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="75.67" cy="98.99" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="94.0" cy="99.02" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="112.33" cy="93.59" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="130.67" cy="94.42" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="149.0" cy="96.39" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="167.33" cy="99.72" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="185.67" cy="99.06" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="204.0" cy="85.93" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="222.33" cy="78.52" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="240.67" cy="72.65" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="259.0" cy="62.46" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="277.33" cy="50.04" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="295.67" cy="40.45" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="314.0" cy="34.94" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><polyline points="39.0,92.29 57.33,97.13 75.67,99.91 94.0,99.83 112.33,94.75 130.67,95.29 149.0,96.95 167.33,99.65 185.67,68.36 204.0,46.79 222.33,58.07 240.67,64.27 259.0,63.66 277.33,53.33 295.67,43.17 314.0,36.8" stroke="#006b60" stroke-width="2.15"/><circle cx="39.0" cy="92.29" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="57.33" cy="97.13" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="75.67" cy="99.91" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="94.0" cy="99.83" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="112.33" cy="94.75" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="130.67" cy="95.29" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="149.0" cy="96.95" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="167.33" cy="99.65" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="185.67" cy="68.36" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="204.0" cy="46.79" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="222.33" cy="58.07" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="240.67" cy="64.27" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="259.0" cy="63.66" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="277.33" cy="53.33" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="295.67" cy="43.17" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="314.0" cy="36.8" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><polyline points="39.0,104.97 57.33,109.41 75.67,105.77 94.0,72.65 112.33,71.87 130.67,98.07 149.0,101.51 167.33,90.32 185.67,77.01 204.0,67.54 222.33,60.9 240.67,64.06 259.0,66.47 277.33,60.25 295.67,59.1 314.0,53.1" stroke="#a24118" stroke-width="2.15"/><circle cx="39.0" cy="104.97" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="57.33" cy="109.41" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="75.67" cy="105.77" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="94.0" cy="72.65" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="112.33" cy="71.87" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="130.67" cy="98.07" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="149.0" cy="101.51" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="167.33" cy="90.32" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="185.67" cy="77.01" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="204.0" cy="67.54" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="222.33" cy="60.9" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="240.67" cy="64.06" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="259.0" cy="66.47" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="277.33" cy="60.25" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="295.67" cy="59.1" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="314.0" cy="53.1" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/></svg></figure><figure class="curve"><figcaption><span lang="ko">심박수</span><span lang="en">Heart rate</span><small>bpm</small></figcaption>
+    <svg viewBox="0 0 334 141" role="img" font-size="11.5" aria-label="Pulse · bpm" fill="none">
+    <rect x="94.0" y="7" width="18.33" height="111" fill="#e6e3d9"/>
+    <text x="39.0" y="134" text-anchor="middle">−45</text><text x="94.0" y="134" text-anchor="middle">0</text><text x="167.33" y="134" text-anchor="middle">60</text><text x="240.67" y="134" text-anchor="middle">120</text><text x="314.0" y="134" text-anchor="middle">180 s</text><text x="34" y="120.0" text-anchor="end">90</text><path d="M39 116.0H314" stroke="#d9e5e2"/><text x="34" y="68.5" text-anchor="end">117.5</text><path d="M39 64.5H314" stroke="#d9e5e2"/><text x="34" y="17.0" text-anchor="end">145</text><path d="M39 13.0H314" stroke="#d9e5e2"/><polyline points="39.0,108.29 57.33,107.74 75.67,107.35 94.0,105.96 112.33,102.96 130.67,102.61 149.0,106.28 167.33,106.26 185.67,105.67 204.0,101.99 222.33,84.84 240.67,60.3 259.0,41.0 277.33,26.98 295.67,17.53 314.0,15.02" stroke="#28475e" stroke-width="2.15" stroke-dasharray="4 3"/><circle cx="39.0" cy="108.29" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="57.33" cy="107.74" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="75.67" cy="107.35" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="94.0" cy="105.96" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="112.33" cy="102.96" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="130.67" cy="102.61" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="149.0" cy="106.28" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="167.33" cy="106.26" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="185.67" cy="105.67" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="204.0" cy="101.99" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="222.33" cy="84.84" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="240.67" cy="60.3" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="259.0" cy="41.0" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="277.33" cy="26.98" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="295.67" cy="17.53" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><circle cx="314.0" cy="15.02" r="2.5" fill="#28475e" stroke="white" stroke-width=".7"/><polyline points="39.0,109.54 57.33,109.8 75.67,108.65 94.0,107.06 112.33,104.44 130.67,103.76 149.0,107.39 167.33,106.06 185.67,54.98 204.0,35.93 222.33,49.88 240.67,46.22 259.0,42.87 277.33,32.58 295.67,21.69 314.0,17.83" stroke="#006b60" stroke-width="2.15"/><circle cx="39.0" cy="109.54" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="57.33" cy="109.8" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="75.67" cy="108.65" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="94.0" cy="107.06" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="112.33" cy="104.44" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="130.67" cy="103.76" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="149.0" cy="107.39" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="167.33" cy="106.06" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="185.67" cy="54.98" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="204.0" cy="35.93" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="222.33" cy="49.88" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="240.67" cy="46.22" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="259.0" cy="42.87" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="277.33" cy="32.58" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="295.67" cy="21.69" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><circle cx="314.0" cy="17.83" r="2.5" fill="#006b60" stroke="white" stroke-width=".7"/><polyline points="39.0,110.89 57.33,110.76 75.67,110.78 94.0,108.73 112.33,93.72 130.67,72.67 149.0,59.87 167.33,49.42 185.67,38.62 204.0,32.23 222.33,28.63 240.67,25.87 259.0,24.78 277.33,24.29 295.67,23.86 314.0,21.9" stroke="#a24118" stroke-width="2.15"/><circle cx="39.0" cy="110.89" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="57.33" cy="110.76" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="75.67" cy="110.78" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="94.0" cy="108.73" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="112.33" cy="93.72" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="130.67" cy="72.67" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="149.0" cy="59.87" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="167.33" cy="49.42" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="185.67" cy="38.62" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="204.0" cy="32.23" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="222.33" cy="28.63" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="240.67" cy="25.87" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="259.0" cy="24.78" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="277.33" cy="24.29" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="295.67" cy="23.86" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/><circle cx="314.0" cy="21.9" r="2.5" fill="#a24118" stroke="white" stroke-width=".7"/></svg></figure></div>
+    <p class="hint"><span lang="ko">그림은 각 시점에서 예측한 두 구간 중 첫 구간만 보여줍니다. 연결선은 읽기를 돕기 위한 것입니다. 오차 표는 두 구간을 모두 포함합니다.</span><span lang="en">Only the first of the two predicted averages from each issue appears here. Lines guide the eye. Tables include both intervals.</span></p>
+    <p class="side"><span lang="ko">예를 들어 +15초에 예측한 +60~90초의 평균 산소 섭취량은 1595.24, 실제 관측 평균은 1961.60 mL/min이었습니다. 사람별 절대오차 평균은 366.36 mL/min이었습니다.</span><span lang="en">For example, the +15 s forecast for +60 to +90 s averaged 1595.24 mL/min of oxygen uptake. The observed mean was 1961.60. Averaging absolute errors within people gave 366.36 mL/min.</span></p>
+    <section class="part" id="forecasts"><div class="kicker">01 &nbsp; / &nbsp; <span lang="ko">모형 비교</span><span lang="en">Model comparison</span></div>
+    <h2><span lang="ko">15초 뒤에 무엇을 알 수 있을까?</span><span lang="en">What do 15 seconds of signals add?</span></h2>
+    <p><span lang="ko">먼저 최근 2분의 호흡 기록과 맥박을 읽습니다. 이어지는 15초 동안 여덟 근육의 좌우 근전도와 네 위치의 가속도 변화를 측정합니다. 이때 두 개의 30초 평균을 예측합니다.</span><span lang="en">Start with two minutes of breathing and pulse. For 15 seconds measure changes in eight bilateral EMG channels and four accelerometer sites. Issue two forecasts of 30 s means.</span></p>
+    <div class="timing" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="keys"><span class="k" style="--ink:#28475e"><i></i><span lang="ko">직전 120초</span><span lang="en">120 s history</span></span><span class="k" style="--ink:#006b60"><i></i><span lang="ko">센서 15초</span><span lang="en">15 s sensors</span></span><span class="k" style="--ink:#c5cecb"><i></i><span lang="ko">예측 후 45초</span><span lang="en">45 s lead</span></span><span class="k" style="--ink:#a24118"><i></i><span lang="ko">30초씩 두 구간</span><span lang="en">Two 30 s targets</span></span></div>
+    <p><span lang="ko">센서 구간의 시작을 t로 놓으면 t+15초에 예측합니다. 목표는 t+60~90초와 t+90~120초입니다. 비교할 두 모형은 같은 시점까지 같은 호흡 기록을 봅니다.</span><span lang="en">With t at the start of sensor collection, issue at t+15 s. Targets span t+60 to 90 and t+90 to 120 s. Both models see exactly the same breath history.</span></p>
+    <p><span lang="ko">근전도는 평활한 진폭, 가속도는 각 축의 평균을 뺀 크기를 씁니다. 직전 1분과의 비율을 로그로 바꿉니다. ‘이전 센서’ 조건은 호흡 이력의 마지막 15초를 그 앞 45초와 비교합니다.</span><span lang="en">EMG uses smoothed amplitude. Acceleration uses RMS magnitude after removing each axis mean. Log ratios compare with the preceding minute. The earlier control compares the last 15 s of history with the preceding 45 s.</span></p><table><caption><span lang="ko">방법별 평균 절대오차 · 낮을수록 정확</span><span lang="en">Mean absolute error by method · lower is better</span></caption><thead><tr><th scope="col"><span lang="ko">입력과 모형</span><span lang="en">Inputs and model</span></th><th scope="col"><span lang="ko">산소 섭취량</span><span lang="en">Oxygen uptake</span><small>mL/min</small></th><th scope="col"><span lang="ko">이산화탄소 배출량</span><span lang="en">CO₂ output</span><small>mL/min</small></th><th scope="col"><span lang="ko">분당 환기량</span><span lang="en">Ventilation</span><small>L/min</small></th><th scope="col"><span lang="ko">호흡수</span><span lang="en">Breathing rate</span><small>/min</small></th><th scope="col"><span lang="ko">심박수</span><span lang="en">Heart rate</span><small>bpm</small></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">2분 평균</span><span lang="en">Two-minute mean</span></th><td>169.52</td><td>180.80</td><td>4.57</td><td>2.07</td><td>7.07</td></tr><tr><th scope="row"><span lang="ko">직전 30초</span><span lang="en">Last 30 seconds</span></th><td>133.67</td><td>138.15</td><td>3.65</td><td>2.10</td><td>5.51</td></tr><tr><th scope="row"><span lang="ko">호흡과 심박 이력</span><span lang="en">Breath and pulse history</span></th><td>138.39</td><td>131.53</td><td>3.42</td><td>1.91</td><td>5.34</td></tr><tr><th scope="row"><span lang="ko">이전 센서</span><span lang="en">Earlier sensors</span></th><td>127.42</td><td>123.75</td><td>3.26</td><td>1.90</td><td>5.01</td></tr><tr><th scope="row"><span lang="ko">가속도 추가</span><span lang="en">Add motion</span></th><td>130.57</td><td>126.82</td><td>3.32</td><td>1.89</td><td>5.10</td></tr><tr><th scope="row"><span lang="ko">근전도 추가</span><span lang="en">Add EMG</span></th><td>120.54</td><td>118.54</td><td>3.15</td><td>1.88</td><td>4.82</td></tr><tr><th scope="row"><span lang="ko">두 센서 추가</span><span lang="en">Add both sensors</span></th><td>120.33</td><td>118.61</td><td>3.16</td><td>1.88</td><td>4.80</td></tr><tr><th scope="row"><span lang="ko">신경망 세 개</span><span lang="en">Three networks</span></th><td>118.66</td><td>114.96</td><td>3.02</td><td>1.86</td><td>4.79</td></tr></tbody></table>
+    <div class="fit"><b><span lang="ko">두 센서 추가 후 산소 오차 변화와 95% 구간</span><span lang="en">Oxygen error change and 95% interval</span> · −18.06 [−20.96, −15.15] mL/min</b><p><span lang="ko">주요 비교에서 같은 릿지 회귀에 센서 두 종류를 추가하자 열 명 모두 산소 섭취량 오차가 감소했습니다. 두 센서를 합친 결과와 근전도만 더한 결과의 차이는 0.21 mL/min입니다.</span><span lang="en">Adding both sensors to the same ridge estimator reduced oxygen error in all ten participants. The difference between adding both and adding EMG alone was 0.21 mL/min.</span></p></div>
+    <h3><span lang="ko">신경망과 간단한 기준</span><span lang="en">Networks and simpler references</span></h3>
+    <p><span lang="ko">호흡·맥박 이력의 평균 오차 138.39는 마지막 30초 값을 반복한 133.67보다 컸습니다. 신경망 3개의 평균은 118.66로 가장 낮았습니다. 신경망 비교는 보조 분석입니다.</span><span lang="en">History ridge at 138.39 underperformed simply repeating the last 30 s at 133.67. The mean of three networks had the lowest numerical oxygen error at 118.66. The network comparison was secondary.</span></p>
+    <p class="hint"><span lang="ko">오차는 구간별 절댓값을 먼저 계산하고 참여자별 평균에 같은 가중치를 줬습니다. 예측기의 입력에는 다음 운동 명령이나 개인 식별자, 실험 시각이 없습니다.</span><span lang="en">Absolute errors were averaged within each participant, then equally across people. No model input contains an upcoming command, identity or session time.</span></p></section>
+    <section class="part" id="timing"><div class="kicker">02 &nbsp; / &nbsp; <span lang="ko">산소 섭취량</span><span lang="en">Oxygen uptake</span></div>
+    <h2><span lang="ko">어떤 순간에 센서가 도움이 될까?</span><span lang="en">When do sensors help?</span></h2>
+    <p><span lang="ko">모든 예측을 마치고 운동이 바뀐 시점에 따라 구간을 나눴습니다. 최근 15초 내 전환, 이후 전환, 과거 이력 내 전환, 줄곧 유지 순으로 한 번씩 분류했습니다. 음수는 오차 감소입니다.</span><span lang="en">After issuing forecasts we classified each window once. A switch in the last 15 seconds took priority, followed by a later switch, a switch in the history and steady activity. Negative changes indicate lower errors.</span></p>
+    <table><caption><span lang="ko">전환 시점별 평균 절대오차 · mL/min</span><span lang="en">Mean absolute error by switch timing · mL/min</span></caption><thead><tr><th scope="col"><span lang="ko">구분</span><span lang="en">Group</span></th><th scope="col">n</th><th scope="col"><span lang="ko">명</span><span lang="en">People</span></th><th scope="col"><span lang="ko">이력</span><span lang="en">History</span></th><th scope="col"><span lang="ko">센서</span><span lang="en">Sensors</span></th><th scope="col">Δ</th></tr></thead><tbody><tr><th scope="row"><span lang="ko">최근 15초</span><span lang="en">Most recent 15 s</span></th><td>123</td><td>10</td><td>356.42</td><td>239.16</td><td>−117.26</td></tr><tr><th scope="row"><span lang="ko">이후 전환</span><span lang="en">Switch still ahead</span></th><td>861</td><td>10</td><td>178.92</td><td>182.87</td><td>+3.96</td></tr><tr><th scope="row"><span lang="ko">이력 내 전환</span><span lang="en">Earlier in history</span></th><td>982</td><td>10</td><td>170.76</td><td>122.20</td><td>−48.56</td></tr><tr><th scope="row"><span lang="ko">줄곧 유지</span><span lang="en">Steady throughout</span></th><td>1549</td><td>10</td><td>78.21</td><td>74.91</td><td>−3.30</td></tr></tbody></table>
+    <p class="knot"><span lang="ko">방금 운동이 바뀐 구간에서 두 센서로 오차가 117.26 mL/min 줄었습니다. 앞으로 운동이 바뀌는 구간에서는 오차가 3.96 mL/min 커졌습니다. 측정값만으로 예정된 지시를 아는 데는 한계가 있습니다.</span><span lang="en">For a recent switch, the sensors reduced error by 117.26 mL/min. For a switch still to come, error rose by 3.96 mL/min. The measurements give limited evidence about an upcoming instruction.</span></p>
+    <table><caption><span lang="ko">운동 과제별 평균 절대오차 · mL/min</span><span lang="en">Mean absolute error by task · mL/min</span></caption><thead><tr><th scope="col"><span lang="ko">구분</span><span lang="en">Group</span></th><th scope="col">n</th><th scope="col"><span lang="ko">명</span><span lang="en">People</span></th><th scope="col"><span lang="ko">이력</span><span lang="en">History</span></th><th scope="col"><span lang="ko">센서</span><span lang="en">Sensors</span></th><th scope="col">Δ</th></tr></thead><tbody><tr><th scope="row"><span lang="ko">평지 걷기</span><span lang="en">Walking</span></th><td>543</td><td>10</td><td>108.72</td><td>97.43</td><td>−11.30</td></tr><tr><th scope="row"><span lang="ko">경사 보행</span><span lang="en">Incline</span></th><td>635</td><td>10</td><td>174.28</td><td>143.10</td><td>−31.18</td></tr><tr><th scope="row"><span lang="ko">뒤로 걷기</span><span lang="en">Backward</span></th><td>304</td><td>10</td><td>106.49</td><td>94.16</td><td>−12.34</td></tr><tr><th scope="row"><span lang="ko">걷기와 달리기</span><span lang="en">Walk and run</span></th><td>746</td><td>10</td><td>219.42</td><td>180.00</td><td>−39.43</td></tr><tr><th scope="row"><span lang="ko">자전거</span><span lang="en">Cycling</span></th><td>783</td><td>10</td><td>96.29</td><td>92.73</td><td>−3.56</td></tr><tr><th scope="row"><span lang="ko">계단 기구</span><span lang="en">Stairmill</span></th><td>504</td><td>9</td><td>86.60</td><td>82.80</td><td>−3.80</td></tr></tbody></table>
+    <p><span lang="ko">두 센서를 함께 쓴 모형에서 가까운 30초 구간의 오차는 106.14, 더 먼 구간에서는 134.51 mL/min이었습니다. 계단 기구에는 아홉 명이 참여했습니다. 각 소집단은 그 안에서 사람마다 같은 가중치를 줬습니다.</span><span lang="en">With both sensors, oxygen error was 106.14 mL/min for the nearer 30 s interval and 134.51 for the farther one. Nine people used the stairmill. Each subset equally weights the people present.</span></p>
+    <h3><span lang="ko">시계를 7.5초 옮기면</span><span lang="en">Shift the clock by 7.5 seconds</span></h3>
+    <p><span lang="ko">학습한 계수를 그대로 두고 구간 경계를 7.5초 옮겼습니다. 산소 섭취량 오차는 137.04에서 119.40 mL/min으로 줄었습니다.</span><span lang="en">Keeping the original coefficients fixed, we moved window boundaries by 7.5 s. Oxygen error fell from 137.04 to 119.40 mL/min.</span></p>
+    <p class="side"><span lang="ko">오차 변화와 95% 구간</span><span lang="en">Change and 95% interval</span> · −17.64 [−21.02, −14.08] mL/min.
+    <span lang="ko">자료가 겹치므로 같은 기록에서 경계에 따라 결과가 달라지는지 살펴보는 검사입니다.</span><span lang="en">The two grids overlap. This checks timing sensitivity within the same recordings.</span></p>
+    <div class="linkset"><a href="../?lang=auto#world/effort/clock/results"><span lang="ko">시간축과 신호별 차이 보기</span><span lang="en">Compare sampling clocks and signals</span> ↗</a></div></section>
+    <section class="part" id="alerts"><div class="kicker">03 &nbsp; / &nbsp; <span lang="ko">전환 감지</span><span lang="en">Change detection</span></div>
+    <h2><span lang="ko">확률 50%를 기준으로는 전환을 한 번도 맞히지 못했습니다</span><span lang="en">At a 50% threshold every switch was missed</span></h2>
+    <p><span lang="ko">운동 종류가 달라졌다는 기준은 실험 기록의 코드가 바뀐 시각입니다. 센서 변화량의 절댓값으로 최근 15초 안에 코드가 바뀌었을 확률을 예측했습니다.</span><span lang="en">We estimated the probability that a recorded protocol code changed within the most recent 15 s. A separate logistic model used the absolute changes in sensor readings.</span></p>
+    <div class="rate"><div><strong>0</strong><span class="small"><span lang="ko">맞힌 전환</span><span lang="en">Detected changes</span></span></div><div><strong>123</strong><span class="small"><span lang="ko">놓친 전환</span><span lang="en">Missed changes</span></span></div><div><strong>4</strong><span class="small"><span lang="ko">오경보</span><span lang="en">False alerts</span></span></div></div><table><caption><span lang="ko">두 가지 사전 기준 · 건수는 전체 합계</span><span lang="en">Two predefined thresholds · counts pooled</span></caption><thead><tr><th scope="col"><span lang="ko">기준</span><span lang="en">Cutoff</span></th><th scope="col"><span lang="ko">적중</span><span lang="en">Hits</span></th><th scope="col"><span lang="ko">오경보</span><span lang="en">False alerts</span></th><th scope="col"><span lang="ko">누락</span><span lang="en">Misses</span></th><th scope="col"><span lang="ko">음성 적중</span><span lang="en">True negatives</span></th><th scope="col"><span lang="ko">누락률</span><span lang="en">Miss rate</span></th></tr></thead><tbody><tr><th scope="row">50%</th><td>0</td><td>4</td><td>123</td><td>3,388</td><td>100.00%</td></tr><tr><th scope="row">10%</th><td>22</td><td>111</td><td>101</td><td>3,281</td><td>82.05%</td></tr></tbody></table>
+    <p><span lang="ko">기준을 10%로 낮췄을 때 알림 133번 중 22번이 맞았습니다. 대상 시간당 오경보는 0.27회에서 7.58회로 늘었습니다. 시계를 옮긴 검사에서도 50% 기준으로 전환 2건만 맞히고 121건을 놓쳤습니다.</span><span lang="en">At 10%, 22 of 133 alerts were correct. False alerts rose from 0.27 to 7.58 per eligible hour. On the offset clock the 50% threshold detected only 2 changes and missed 121.</span></p>
+    <h3><span lang="ko">높은 점수에서 실제보다 잦은 전환을 예상했습니다</span><span lang="en">High scores overstated change frequency</span></h3>
+    <div class="keys"><span class="k" style="--ink:#006b60"><i></i><span lang="ko">평균 예측 확률</span><span lang="en">Mean estimated probability</span></span><span class="k" style="--ink:#a24118"><i></i><span lang="ko">관측 빈도</span><span lang="en">Observed frequency</span></span></div><table><caption><span lang="ko">점수 구간별 보정 · 가로축 0~50%</span><span lang="en">Calibration by score · axis 0–50%</span></caption><thead><tr><th scope="col"><span lang="ko">점수</span><span lang="en">Band</span></th><th scope="col">n</th><th scope="col"><span lang="ko">전환</span><span lang="en">Events</span></th><th scope="col"><span lang="ko">예상</span><span lang="en">Forecast</span></th><th scope="col"><span lang="ko">관측</span><span lang="en">Observed</span></th><th scope="col">0–50%</th></tr></thead><tbody><tr><th scope="row">0–5%</th><td>3,206</td><td>78</td><td>2.64%</td><td>2.43%</td><td><div class="line"><strong style="width:5.288%"></strong><i style="left:4.863%"></i></div></td></tr><tr><th scope="row">5–20%</th><td>266</td><td>37</td><td>8.98%</td><td>13.92%</td><td><div class="line"><strong style="width:17.969%"></strong><i style="left:27.840%"></i></div></td></tr><tr><th scope="row">20–100%</th><td>43</td><td>8</td><td>33.90%</td><td>18.58%</td><td><div class="line"><strong style="width:67.810%"></strong><i style="left:37.165%"></i></div></td></tr></tbody></table>
+    <p><span lang="ko">가장 높은 구간은 43건뿐이었습니다. 평균 확률은 33.90%였으나 기록상 전환 빈도는 18.58%였습니다. 각 비율은 사람별 가중치를 적용했습니다. 참여자가 다섯 명 미만인 구간은 이웃 구간과 합쳤습니다.</span><span lang="en">The top band contained only 43 windows. Its mean probability was 33.90% and its recorded frequency was 18.58%. Rates use participant weights. Bands with fewer than five contributors were pooled with adjacent bands.</span></p>
+    <p class="side"><span lang="ko">참여자별 전환 빈도 평균은 3.50%입니다. 확률의 제곱오차인 브라이어 점수는 학습 집단 빈도를 쓸 때 0.033746, 두 센서를 쓸 때 0.033415입니다. 차이의 95% 구간에 0이 포함됐습니다.</span><span lang="en">The person-balanced event rate was 3.50%. Brier score, the mean squared error of probabilities, was 0.033746 for the training-frequency reference and 0.033415 with both sensors. The 95% interval for their difference included zero.</span> −0.000331 [−0.001494, +0.000752].</p>
+    <p class="knot"><span lang="ko">센서가 크게 변해도 실험 지시가 바뀌지 않을 수 있습니다. 3D 동작을 자동으로 바꾸는 용도로 이 점수를 사용하지 않습니다.</span><span lang="en">Large movements can occur without a new instruction. These scores never trigger an automatic switch in the 3D lab.</span></p>
+    <div class="linkset"><a href="../?lang=auto#world/effort/clock/alerts"><span lang="ko">기준별 오경보 비교</span><span lang="en">Compare alert thresholds</span> ↗</a></div>
+    </section>
+    <section class="part" id="methods"><div class="kicker">04 &nbsp; / &nbsp; <span lang="ko">방법과 한계</span><span lang="en">Methods and limits</span></div>
+    <h2><span lang="ko">사람을 한 명씩 빼고 다시 예측했습니다</span><span lang="en">One held-out person at a time</span></h2>
+    <p><span lang="ko">참여자 한 명의 모든 과제와 기록을 빼고 아홉 명으로 훈련했습니다. 이 과정을 열 번 반복했습니다. 배포용 모형은 검증을 끝내고 열 명으로 다시 학습했습니다.</span><span lang="en">We excluded every recording and task from one person and trained on the remaining nine. Each person was held out once. The deployment model was refit on all ten after evaluation.</span></p>
+    <div class="tagline"><div class="slot"><b><span lang="ko">포함 기준</span><span lang="en">Eligibility</span></b><p><span lang="ko">기록 61개에서 후보 6,920개를 찾았습니다. 시계 불규칙 112개, 운동 범위 이탈 3,283개, 호흡 이력 부족 8개, 결과 부족 2개를 제외했습니다.</span><span lang="en">61 recordings supplied 6,920 candidates. Exclusions included 112 for irregular timing, 3,283 outside supported exercise, 8 with incomplete history and 2 with incomplete targets.</span></p></div>
+    <div class="slot"><b><span lang="ko">센서와 시간</span><span lang="en">Sensor timing</span></b><p><span lang="ko">측정 시작 시점은 기록마다 정해진 규칙으로 달리했습니다. 전환 기록부터 판단까지 중앙값은 7.50초였습니다. 사분위수는 3.50초와 10.50초입니다. 근전도 141건은 한쪽만 사용했습니다.</span><span lang="en">A fixed rule varied the sampling phase between recordings. Median delay between the recorded change and scoring was 7.50 s, with quartiles 3.50 and 10.50 s. For 141 muscle ratios one side was usable.</span></p></div></div>
+    <h3><span lang="ko">모형과 불확실성</span><span lang="en">Models and uncertainty</span></h3>
+    <p><span lang="ko">최근 수준과 두 종류의 추세를 사용해 과거 평균의 오차를 보정했습니다. 두 센서를 합친 모형은 입력 27개로 두 시점의 값 10개를 출력합니다. 릿지 회귀의 벌점은 8입니다. 신경망은 은닉 유닛 16개와 tanh 함수를 사용해 200회 학습했습니다.</span><span lang="en">Levels and two trends informed a correction to the history mean. With both sensor groups the model maps 27 inputs to ten outputs across two intervals. The ridge penalty was 8. Three networks each used 16 tanh units and 200 training steps.</span></p>
+    <p><span lang="ko">두 센서를 쓴 릿지 회귀에서 하한 1에 걸린 값이 6개 있었습니다. 95% 구간은 예측값을 고정하고 사람 단위로 1만 번 복원 추출했습니다. 모형을 다시 학습할 때의 변동, 훈련 집단 중복과 여러 비교의 영향은 반영하지 않았습니다.</span><span lang="en">The combined ridge reached its lower bound of 1 on 6 outputs. Intervals use 10,000 paired draws of participants with forecasts fixed. They omit variability from refitting, shared training sets and multiple comparisons.</span></p>
+    <p class="knot"><span lang="ko">앞선 연구와 같은 열 명입니다. 운동이 목표 구간 끝까지 계속된 기록만 포함했습니다. 시간 구간이 겹칩니다. 별도 집단의 검증이 필요하며 일상생활, 질환, 운동 안전성이나 개인의 실제 상태를 판단할 수 없습니다.</span><span lang="en">The same ten people contributed to the earlier study. Windows overlap, and eligibility uses future data to require ongoing exercise through the last target. External validation is needed. Everyday activity, illness, safe effort and individual physiology remain outside these results.</span></p>
+    <h3><span lang="ko">자료와 재현</span><span lang="en">Sources and reproduction</span></h3><ol class="refs footnotes"><li><a href="https://doi.org/10.6084/m9.figshare.7473191.v4"><span lang="ko">Ingraham, Ferris &amp; Remy · 생리와 센서 자료 4판 · CC0</span><span lang="en">Ingraham, Ferris &amp; Remy · Physiological and sensor data, v4 · CC0</span> ↗</a></li><li><a href="https://doi.org/10.1152/japplphysiol.00714.2018"><span lang="ko">원 연구 · 활동 중 에너지 소비 추정</span><span lang="en">Original study · Estimating energy expenditure during activity</span> ↗</a></li><li><a href="https://github.com/yj-yu/human-worldmodel/commit/75c44c412e6e70da9f96b0b21de3b05b07c26840"><span lang="ko">결과 계산 전 고정한 분석 계획</span><span lang="en">Analysis plan committed before computing these results</span> ↗</a></li><li><a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/ROLLING_EFFORT.md"><span lang="ko">학습, 독립 계산, 브라우저 수치 검증</span><span lang="en">Training, independent computation and browser agreement</span> ↗</a></li><li><a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/rolling_effort_results.json"><span lang="ko">전체 결과와 구간별 오차</span><span lang="en">Complete results including both forecast horizons</span> ↗</a></li><li><a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/rolling_effort_fit.json"><span lang="ko">집단 모형의 가중치</span><span lang="en">Population model weights</span> ↗</a></li><li><a href="./effort.html"><span lang="ko">앞선 연구 · 전환 시점을 알 때의 예측</span><span lang="en">Earlier study · Forecasting at known switch times</span> ↗</a></li></ol>
+    <p class="hint"><span lang="ko">연구 초안 · 동료 평가 전 · 실험용 3D 인체 모형</span><span lang="en">Research draft · Prior to peer review · Experimental 3D human model</span></p>
+    </section></main>
+<footer><a href="./index.html">← <span lang="ko">연구 노트</span><span lang="en">Research index</span></a><a href="../?lang=auto#world/effort/clock">Human World Model · 3D ↗</a></footer>
+</body></html>

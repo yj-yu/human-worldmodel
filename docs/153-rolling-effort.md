@@ -1,6 +1,6 @@
 # 15초마다 몸의 예측을 다시 보기
 
-[전신과 연속 예측](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/effort/clock) · [근전도 수정](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/effort/clock/edit) · [신경망과 심폐](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/effort/clock/network) · [모델별 오차](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/effort/clock/results) · [전환 감지](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/effort/clock/alerts)
+[전신과 연속 예측](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/effort/clock) · [근전도 수정](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/effort/clock/edit) · [신경망과 심폐](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/effort/clock/network) · [모델별 오차](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/effort/clock/results) · [전환 감지](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/effort/clock/alerts) · [연구 노트 66](https://yj-yu.github.io/human-worldmodel/research/rolling-effort.html)
 
 ## 달리기를 시작할 때
 

@@ -1,6 +1,6 @@
 # 운동 전환과 근전도
 
-[전체 몸](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/effort) · [근전도](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/effort/emg) · [심박수](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/effort/pulse) · [직접 입력](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/effort/edit) · [연구 노트 65](https://yj-yu.github.io/human-worldmodel/research/effort.html)
+[전체 몸](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/effort) · [근전도](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/effort/emg) · [심박수](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/effort/pulse) · [직접 입력](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/effort/edit) · [연구 노트 65](https://yj-yu.github.io/human-worldmodel/research/effort.html) · [전환 시점을 숨기고 15초마다 예측하기](153-rolling-effort.md)
 
 ## 걷다가 뛰면 무엇이 먼저 바뀔까?
 
