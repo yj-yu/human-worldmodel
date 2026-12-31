@@ -255,6 +255,7 @@
  ${btn('rc-file', t('연속 모델 JSON', 'Rolling models JSON'), undefined, 'hidden')}
  ${S.WorldView.research(t, 'effort')}
  ${S.WorldView.research(t, 'rollingEffort')}
+ ${S.WorldView.research(t, 'change')}
  </div><p>${t('연구용입니다. 예측은 개인의 실제 상태와 다를 수 있습니다. CSV에는 현재 시점까지 공개된 기록과 입력값이, JSON에는 학습한 가중치가 들어갑니다.', 'Research use. Your actual response may differ. CSV includes inputs and records available by the current time. JSON contains the fitted weights.')}</p></div>
  </div></section></div>`;
   }

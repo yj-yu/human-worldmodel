@@ -270,7 +270,7 @@
       <nav aria-label="${t('분석 선택', 'Analysis')}" class="ys-nav">${bar('tab', c.tabs)}</nav>
       <div class="ys-board">
         ${examples(t, c)}${activity(t, c, false)}${activity(t, c, true)}${change(t)}${files(t)}${results(t, c)}
-        <div class="ys-foot"><p>${t('연구용 실험입니다. 개인의 건강이나 낙상 위험을 판단하는 용도로 사용할 수 없습니다.', 'Experimental research. Unsuitable for medical decisions or fall-risk assessment.')}</p></div>
+        <div class="ys-foot"><div class="ys-row">${S.WorldView.research(t, 'change')}</div><p>${t('연구용 실험입니다. 개인의 건강이나 낙상 위험을 판단하는 용도로 사용할 수 없습니다.', 'Experimental research. Unsuitable for medical decisions or fall-risk assessment.')}</p></div>
       </div>
       </section>
     </div>`;

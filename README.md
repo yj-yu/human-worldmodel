@@ -6,7 +6,7 @@
 
 **[두 센서로 일상 동작 보기](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/daily)** · `15초 뒤 자세 예측해 줘` · [예측과 실제 기록](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/daily/forecast) · [내 가속도 CSV](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/daily/file) · [구간 선택과 정확도](docs/155-daily-motion.md) · [English](https://yj-yu.github.io/human-worldmodel/?lang=en#world/daily)
 
-**[5초 센서로 운동 변화 찾기](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/effort/clock/onset)** · `5초 센서로 운동 전환 감지` · [내 센서 CSV](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/effort/clock/onset/file) · [신경망과 감지 지연](docs/154-onset.md)
+**[5초 센서로 운동 변화 찾기](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/effort/clock/onset)** · `5초 센서로 운동 전환 감지` · [내 센서 CSV](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/effort/clock/onset/file) · [신경망과 감지 지연](docs/154-onset.md) · [전환 감지 연구 노트](https://yj-yu.github.io/human-worldmodel/research/activity-change.html)
 
 **[운동 중 연속 예측](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/effort/clock)** · `운동 중 산소 섭취량을 15초마다 예측해 줘` · [센서 직접 수정](docs/153-rolling-effort.md) · [3,515개 구간에서의 오차와 전환 감지 결과](https://yj-yu.github.io/human-worldmodel/research/rolling-effort.html)
 

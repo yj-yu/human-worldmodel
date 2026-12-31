@@ -1210,6 +1210,7 @@
       tracer: ['tracer.html', t('혈장 표식 연구', 'Plasma tracer study')],
       visits: ['visits.html', t('실측 자료로 개인별 예측 비교', 'Compare predictions on measured visits')],
       clamp: ['clamp.html', t('요당 보정 연구', 'Excretion study')],
+      change: ['activity-change.html', t('전환 감지 연구', 'Change study')],
       rollingEffort: ['rolling-effort.html', t('연속 예측 연구', 'Rolling study')],
       effort: ['effort.html', t('근전도 예측 연구', 'EMG study')],
       stairs: ['stairs.html', t('계단 동작과 식후 실험', 'Stair study')],

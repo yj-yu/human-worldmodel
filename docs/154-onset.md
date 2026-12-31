@@ -56,4 +56,4 @@
 
 같은 실험실 자료에서 10명의 기록을 한 사람씩 통째로 제외해 검사했습니다. 위쪽 예시의 평균 확률은 한 번의 운동을 둘러싼 선택된 구간입니다. 검증 결과는 운동이 계속된 3,515개 구간 전체에서 계산합니다. 평소 생활이나 질환, 개인 장비에서의 정확도는 아직 확인되지 않았습니다.
 
-[일상 동작과 예측](155-daily-motion.md) · [자료와 재현 방법](../tools/evidence/EFFORT_ONSET.md) · [연속 산소 섭취량 예측](153-rolling-effort.md) · [운동 전환과 근전도](152-effort.md)
+[전환 감지 연구 노트](https://yj-yu.github.io/human-worldmodel/research/activity-change.html) · [일상 동작과 예측](155-daily-motion.md) · [자료와 재현 방법](../tools/evidence/EFFORT_ONSET.md) · [연속 산소 섭취량 예측](153-rolling-effort.md) · [운동 전환과 근전도](152-effort.md)
