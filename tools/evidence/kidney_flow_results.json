@@ -1,0 +1,3734 @@
+{
+  "format": "hwm.kidney.test.v1",
+  "plan": "d5c2d7de8b560bde1400d07d75d59968c55d3e02",
+  "model": {
+    "format": "hwm.kidney.v1",
+    "source": "10.5281/zenodo.23279552",
+    "credit": "Adapted from Yousef Javanmardi, KidneyFlowModel v1.0.0, CC BY 4.0.",
+    "revision": "1f365ab29d97859990215c000b24bfef38b87af7",
+    "edges": 1624206,
+    "leaves": 813926,
+    "kept": 16384,
+    "paths": 43136,
+    "points": 101741,
+    "coefficientBytes": 425984,
+    "supplyBytes": 1164620,
+    "displayBytes": 1817934,
+    "sha256": "52a9691f11cd2f053b8e8259fc19a744cc4bd041a38ab5258d506080e51708fd"
+  },
+  "files": {
+    "Nodes.txt": "560cd75ada300c85f4be9a8af90594bcb2e6b7b6caa0822b7d474241b69a05ae",
+    "Elements.txt": "f378035789940dd1ef9a10951f1195b8341339fd33a05c954b9e0ea32e84d1ce"
+  },
+  "levels": 340,
+  "junctionsWithShunt": 16084,
+  "lessThanChord": 780996,
+  "sourceLength": {
+    "inflow": 644.73549854,
+    "filtration": 49.921306774,
+    "tails": {
+      "n": 81392,
+      "low": 1.0752414967e-10,
+      "high": 0.59035008741,
+      "nL_per_min": [
+        1.9302625468e-41,
+        1.0193408616e-17,
+        1.0064490681e-05,
+        0.26149777436,
+        68.118430351,
+        839.33877558,
+        2658.5918246,
+        7315.0447641,
+        12645.20696
+      ],
+      "cv": 1.9267717839
+    },
+    "supply": [
+      {
+        "share": 1,
+        "count": 297599,
+        "excess": 1.8289183648,
+        "bounded": 48.09238841,
+        "wholeBelow": true
+      },
+      {
+        "share": 0.55,
+        "count": 324695,
+        "excess": 1.9834781965,
+        "bounded": 47.937828578,
+        "wholeBelow": true
+      },
+      {
+        "share": 0.65,
+        "count": 316830,
+        "excess": 1.9371780422,
+        "bounded": 47.984128732,
+        "wholeBelow": true
+      },
+      {
+        "share": 0.5,
+        "count": 329529,
+        "excess": 2.0110314041,
+        "bounded": 47.91027537,
+        "wholeBelow": true
+      }
+    ]
+  },
+  "endpointDistance": {
+    "inflow": 418.24959468,
+    "filtration": 34.350400884,
+    "tails": {
+      "n": 81392,
+      "low": 1.0870687312e-22,
+      "high": 0.75339922954,
+      "nL_per_min": [
+        1.9368743921e-144,
+        4.0880544995e-44,
+        1.8498154363e-17,
+        2.0888697247e-05,
+        3.0581593555,
+        264.81350491,
+        1561.390887,
+        7008.8623315,
+        12439.725475
+      ],
+      "cv": 2.5978640565
+    },
+    "supply": [
+      {
+        "share": 1,
+        "count": 437211,
+        "excess": 2.78541111,
+        "bounded": 31.564989774,
+        "wholeBelow": true
+      },
+      {
+        "share": 0.55,
+        "count": 462229,
+        "excess": 2.9375881464,
+        "bounded": 31.412812738,
+        "wholeBelow": true
+      },
+      {
+        "share": 0.65,
+        "count": 454889,
+        "excess": 2.8927408388,
+        "bounded": 31.457660046,
+        "wholeBelow": true
+      },
+      {
+        "share": 0.5,
+        "count": 466430,
+        "excess": 2.9640695774,
+        "bounded": 31.386331307,
+        "wholeBelow": true
+      }
+    ]
+  },
+  "consistentInflow": 644.75123679,
+  "sparse": {
+    "inflow": 644.73549853,
+    "endSum": 644.73549853,
+    "bloodCount": 297599,
+    "plasmaCount": 324695,
+    "maxPressureDifference": 1.5737114722e-08,
+    "maxSortedFlowDifference": 3.1471544121e-12
+  },
+  "summary": {
+    "max": {
+      "inflow": 3.2251322724e-08,
+      "filtration": 2.8941594898e-08,
+      "cv": 1.7685288678e-08,
+      "branchOverInflow": 3.3906427891e-08,
+      "pressure": 4.8433699931e-06,
+      "balance": 2.028498808e-16
+    },
+    "limits": {
+      "inflow": 0.001,
+      "filtration": 0.001,
+      "cv": 0.001,
+      "branchOverInflow": 1e-05,
+      "pressure": 0.01,
+      "balance": 1e-08
+    },
+    "pass": true,
+    "maxBinWidth": 13,
+    "countOutside": 0,
+    "lossOutside": 0,
+    "maxExcessError": 7.6822375128e-08,
+    "equalCVRatioRange": [
+      0.63868339867,
+      0.68818282452
+    ],
+    "loadFlowRatioRange": [
+      1.6529528914,
+      2.1493528664
+    ]
+  },
+  "rows": [
+    {
+      "inlet": 115,
+      "vessel": 1,
+      "scale": 1.0,
+      "terminals": 813926,
+      "local": 644.73549854,
+      "inflow": 644.73549854,
+      "filtration": 49.921306774,
+      "cv": 1.9267717839,
+      "equalCV": 1.2318759629,
+      "loadsOnly": 1320.2914017,
+      "errors": {
+        "inflow": 6.9029275629e-09,
+        "filtration": 6.1291698383e-09,
+        "cv": 3.524822656e-10,
+        "branchOverInflow": 8.2779170346e-09,
+        "pressure": 2.8050136507e-06,
+        "balance": 8.8165486451e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 297599,
+          "excess": 1.8289183648,
+          "bounded": 48.09238841,
+          "wholeBelow": true,
+          "binCounts": [
+            297596,
+            297601
+          ],
+          "binExcess": [
+            1.8289063437,
+            1.828930457
+          ],
+          "excessError": 3.5564176271e-08
+        },
+        {
+          "share": 0.55,
+          "count": 324695,
+          "excess": 1.9834781965,
+          "bounded": 47.937828578,
+          "wholeBelow": true,
+          "binCounts": [
+            324688,
+            324699
+          ],
+          "binExcess": [
+            1.9834633199,
+            1.9834931148
+          ],
+          "excessError": 2.0830325687e-08
+        }
+      ]
+    },
+    {
+      "inlet": 115,
+      "vessel": 1,
+      "scale": 0.3,
+      "terminals": 813926,
+      "local": 497.7502161,
+      "inflow": 497.7502161,
+      "filtration": 39.816068607,
+      "cv": 1.9267717839,
+      "equalCV": 1.2318759629,
+      "loadsOnly": 822.75765889,
+      "errors": {
+        "inflow": 1.1394367672e-09,
+        "filtration": 9.7930064058e-10,
+        "cv": 3.5248293173e-10,
+        "branchOverInflow": 5.479787936e-09,
+        "pressure": 2.0418016788e-06,
+        "balance": 5.7100345737e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 308125,
+          "excess": 1.8869244855,
+          "bounded": 37.929144122,
+          "wholeBelow": true,
+          "binCounts": [
+            308122,
+            308127
+          ],
+          "binExcess": [
+            1.8869111231,
+            1.8869378355
+          ],
+          "excessError": 6.1444831445e-09
+        },
+        {
+          "share": 0.55,
+          "count": 336442,
+          "excess": 2.0495705012,
+          "bounded": 37.766498106,
+          "wholeBelow": true,
+          "binCounts": [
+            336438,
+            336445
+          ],
+          "binExcess": [
+            2.0495544719,
+            2.0495865351
+          ],
+          "excessError": 2.2940214173e-09
+        }
+      ]
+    },
+    {
+      "inlet": 115,
+      "vessel": 1,
+      "scale": 0.6,
+      "terminals": 813926,
+      "local": 634.46365817,
+      "inflow": 634.46365817,
+      "filtration": 49.215117749,
+      "cv": 1.9267717839,
+      "equalCV": 1.2318759629,
+      "loadsOnly": 1277.9237244,
+      "errors": {
+        "inflow": 6.4995653304e-09,
+        "filtration": 5.7605675785e-09,
+        "cv": 3.5248270969e-10,
+        "branchOverInflow": 8.0820878793e-09,
+        "pressure": 2.749286665e-06,
+        "balance": 8.9592868131e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 298180,
+          "excess": 1.8324088493,
+          "bounded": 47.3827089,
+          "wholeBelow": true,
+          "binCounts": [
+            298176,
+            298183
+          ],
+          "binExcess": [
+            1.8323967683,
+            1.8324209996
+          ],
+          "excessError": 3.4693287354e-08
+        },
+        {
+          "share": 0.55,
+          "count": 325366,
+          "excess": 1.9874770002,
+          "bounded": 47.227640749,
+          "wholeBelow": true,
+          "binCounts": [
+            325362,
+            325367
+          ],
+          "binExcess": [
+            1.9874620739,
+            1.9874919747
+          ],
+          "excessError": 2.4104285901e-08
+        }
+      ]
+    },
+    {
+      "inlet": 115,
+      "vessel": 1,
+      "scale": 1.3,
+      "terminals": 813926,
+      "local": 645.74667241,
+      "inflow": 645.74667241,
+      "filtration": 49.990824978,
+      "cv": 1.9267717839,
+      "equalCV": 1.2318759629,
+      "loadsOnly": 1324.5387369,
+      "errors": {
+        "inflow": 6.9426266958e-09,
+        "filtration": 6.1655014427e-09,
+        "cv": 3.5248270969e-10,
+        "branchOverInflow": 8.2971905634e-09,
+        "pressure": 2.8105185379e-06,
+        "balance": 1.7605485646e-16
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 297557,
+          "excess": 1.8285781657,
+          "bounded": 48.162246812,
+          "wholeBelow": true,
+          "binCounts": [
+            297555,
+            297558
+          ],
+          "binExcess": [
+            1.828566144,
+            1.8285902579
+          ],
+          "excessError": 3.5280693034e-08
+        },
+        {
+          "share": 0.55,
+          "count": 324625,
+          "excess": 1.9830884022,
+          "bounded": 48.007736576,
+          "wholeBelow": true,
+          "binCounts": [
+            324621,
+            324628
+          ],
+          "binExcess": [
+            1.9830735322,
+            1.9831033131
+          ],
+          "excessError": 2.0505641629e-08
+        }
+      ]
+    },
+    {
+      "inlet": 115,
+      "vessel": 3,
+      "scale": 0.3,
+      "terminals": 460951,
+      "local": 32.788781654,
+      "inflow": 364.85808482,
+      "filtration": 30.679734581,
+      "cv": 2.7328312232,
+      "equalCV": 1.8806875101,
+      "loadsOnly": 784.20877044,
+      "errors": {
+        "inflow": 1.6479642984e-08,
+        "filtration": 1.3473886673e-08,
+        "cv": 1.7685288678e-08,
+        "branchOverInflow": 1.8899630165e-08,
+        "pressure": 2.2655524958e-06,
+        "balance": 1.1684697673e-16
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 362222,
+          "excess": 2.1948304622,
+          "bounded": 28.484904119,
+          "wholeBelow": true,
+          "binCounts": [
+            362221,
+            362225
+          ],
+          "binExcess": [
+            2.1948127657,
+            2.1948483101
+          ],
+          "excessError": 7.5725713256e-08
+        },
+        {
+          "share": 0.55,
+          "count": 400631,
+          "excess": 2.4076643901,
+          "bounded": 28.272070191,
+          "wholeBelow": true,
+          "binCounts": [
+            400627,
+            400632
+          ],
+          "binExcess": [
+            2.4076429955,
+            2.407685911
+          ],
+          "excessError": 6.3102694181e-08
+        }
+      ]
+    },
+    {
+      "inlet": 115,
+      "vessel": 3,
+      "scale": 0.6,
+      "terminals": 460951,
+      "local": 212.41749036,
+      "inflow": 544.26386117,
+      "filtration": 43.013881705,
+      "cv": 2.0199438374,
+      "equalCV": 1.3103966807,
+      "loadsOnly": 1055.4757369,
+      "errors": {
+        "inflow": 3.2251322724e-08,
+        "filtration": 2.8055699097e-08,
+        "cv": 1.28363703e-08,
+        "branchOverInflow": 3.3906427828e-08,
+        "pressure": 3.703753535e-06,
+        "balance": 1.0444092088e-16
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 306999,
+          "excess": 1.8809158133,
+          "bounded": 41.132965892,
+          "wholeBelow": true,
+          "binCounts": [
+            306997,
+            307000
+          ],
+          "binExcess": [
+            1.8809027093,
+            1.8809289762
+          ],
+          "excessError": 2.9389487954e-08
+        },
+        {
+          "share": 0.55,
+          "count": 335122,
+          "excess": 2.0422059786,
+          "bounded": 40.971675727,
+          "wholeBelow": true,
+          "binCounts": [
+            335121,
+            335125
+          ],
+          "binExcess": [
+            2.0421901133,
+            2.0422218431
+          ],
+          "excessError": 3.8181502404e-10
+        }
+      ]
+    },
+    {
+      "inlet": 115,
+      "vessel": 3,
+      "scale": 1.3,
+      "terminals": 460951,
+      "local": 328.05460828,
+      "inflow": 659.75746498,
+      "filtration": 50.954066967,
+      "cv": 1.9211029489,
+      "equalCV": 1.2269765606,
+      "loadsOnly": 1372.532064,
+      "errors": {
+        "inflow": 1.9430983489e-09,
+        "filtration": 1.7297090427e-09,
+        "cv": 1.1896561514e-09,
+        "branchOverInflow": 3.2812602767e-09,
+        "pressure": 2.6351983564e-06,
+        "balance": 8.6158053343e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 296638,
+          "excess": 1.8229836082,
+          "bounded": 49.131083359,
+          "wholeBelow": true,
+          "binCounts": [
+            296636,
+            296642
+          ],
+          "binExcess": [
+            1.8229716845,
+            1.8229956287
+          ],
+          "excessError": 4.8384615869e-08
+        },
+        {
+          "share": 0.55,
+          "count": 323593,
+          "excess": 1.9766700717,
+          "bounded": 48.977396895,
+          "wholeBelow": true,
+          "binCounts": [
+            323592,
+            323597
+          ],
+          "binExcess": [
+            1.9766552629,
+            1.9766849187
+          ],
+          "excessError": 1.9122256445e-08
+        }
+      ]
+    },
+    {
+      "inlet": 115,
+      "vessel": 2,
+      "scale": 0.3,
+      "terminals": 352975,
+      "local": 199.9146219,
+      "inflow": 513.08296475,
+      "filtration": 40.870195076,
+      "cv": 1.9352794132,
+      "equalCV": 1.2372776548,
+      "loadsOnly": 873.59874358,
+      "errors": {
+        "inflow": 2.3770710955e-08,
+        "filtration": 2.0516144783e-08,
+        "cv": 1.8741008745e-11,
+        "branchOverInflow": 2.3770710859e-08,
+        "pressure": 2.8058434083e-06,
+        "balance": 1.1078796757e-16
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 306019,
+          "excess": 1.8767701544,
+          "bounded": 38.993424922,
+          "wholeBelow": true,
+          "binCounts": [
+            306017,
+            306019
+          ],
+          "binExcess": [
+            1.8767571648,
+            1.8767832268
+          ],
+          "excessError": 4.1370363135e-08
+        },
+        {
+          "share": 0.55,
+          "count": 334912,
+          "excess": 2.0390195094,
+          "bounded": 38.831175567,
+          "wholeBelow": true,
+          "binCounts": [
+            334907,
+            334914
+          ],
+          "binExcess": [
+            2.039003522,
+            2.0390355314
+          ],
+          "excessError": 1.7349166104e-08
+        }
+      ]
+    },
+    {
+      "inlet": 115,
+      "vessel": 2,
+      "scale": 0.6,
+      "terminals": 352975,
+      "local": 320.1335687,
+      "inflow": 633.16111542,
+      "filtration": 49.125567935,
+      "cv": 1.9223552253,
+      "equalCV": 1.2280628129,
+      "loadsOnly": 1263.8679784,
+      "errors": {
+        "inflow": 8.7237603807e-09,
+        "filtration": 7.7300641443e-09,
+        "cv": 7.3895112251e-10,
+        "branchOverInflow": 8.723760356e-09,
+        "pressure": 2.805045753e-06,
+        "balance": 4.4888589552e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 298118,
+          "excess": 1.83211879,
+          "bounded": 47.293449145,
+          "wholeBelow": true,
+          "binCounts": [
+            298117,
+            298122
+          ],
+          "binExcess": [
+            1.832106708,
+            1.8321309283
+          ],
+          "excessError": 2.8166203814e-08
+        },
+        {
+          "share": 0.55,
+          "count": 325333,
+          "excess": 1.9871492244,
+          "bounded": 47.13841871,
+          "wholeBelow": true,
+          "binCounts": [
+            325329,
+            325334
+          ],
+          "binExcess": [
+            1.9871342886,
+            1.9871642049
+          ],
+          "excessError": 2.2315725268e-08
+        }
+      ]
+    },
+    {
+      "inlet": 115,
+      "vessel": 2,
+      "scale": 1.3,
+      "terminals": 352975,
+      "local": 332.88690706,
+      "inflow": 645.89951752,
+      "filtration": 50.001333079,
+      "cv": 1.9272483294,
+      "equalCV": 1.2322860667,
+      "loadsOnly": 1326.2415075,
+      "errors": {
+        "inflow": 6.7169581008e-09,
+        "filtration": 5.9652509599e-09,
+        "cv": 3.1027758141e-10,
+        "branchOverInflow": 8.263127333e-09,
+        "pressure": 2.8050108369e-06,
+        "balance": 1.7601319499e-16
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 297552,
+          "excess": 1.8286033,
+          "bounded": 48.172729779,
+          "wholeBelow": true,
+          "binCounts": [
+            297549,
+            297553
+          ],
+          "binExcess": [
+            1.8285912837,
+            1.8286153894
+          ],
+          "excessError": 3.6606770726e-08
+        },
+        {
+          "share": 0.55,
+          "count": 324632,
+          "excess": 1.9831172701,
+          "bounded": 48.018215809,
+          "wholeBelow": true,
+          "binCounts": [
+            324631,
+            324634
+          ],
+          "binExcess": [
+            1.9831024003,
+            1.9831321834
+          ],
+          "excessError": 2.1725485633e-08
+        }
+      ]
+    },
+    {
+      "inlet": 115,
+      "vessel": 5,
+      "scale": 0.3,
+      "terminals": 123120,
+      "local": 28.211821376,
+      "inflow": 564.00186278,
+      "filtration": 44.370869316,
+      "cv": 2.0371565865,
+      "equalCV": 1.3328005509,
+      "loadsOnly": 1125.8552076,
+      "errors": {
+        "inflow": 1.1331667826e-08,
+        "filtration": 9.9025980749e-09,
+        "cv": 2.8358383419e-09,
+        "branchOverInflow": 1.1331667888e-08,
+        "pressure": 2.805815086e-06,
+        "balance": 5.0392935389e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 306801,
+          "excess": 1.8809148352,
+          "bounded": 42.489954481,
+          "wholeBelow": true,
+          "binCounts": [
+            306800,
+            306802
+          ],
+          "binExcess": [
+            1.8809018622,
+            1.8809278368
+          ],
+          "excessError": 1.4252740765e-08
+        },
+        {
+          "share": 0.55,
+          "count": 335138,
+          "excess": 2.0434100395,
+          "bounded": 42.327459277,
+          "wholeBelow": true,
+          "binCounts": [
+            335135,
+            335142
+          ],
+          "binExcess": [
+            2.0433943243,
+            2.043425848
+          ],
+          "excessError": 4.6701598144e-08
+        }
+      ]
+    },
+    {
+      "inlet": 115,
+      "vessel": 5,
+      "scale": 0.6,
+      "terminals": 123120,
+      "local": 94.385583774,
+      "inflow": 629.80396724,
+      "filtration": 48.894763998,
+      "cv": 1.9278079032,
+      "equalCV": 1.2349713426,
+      "loadsOnly": 1263.364933,
+      "errors": {
+        "inflow": 8.8792597719e-09,
+        "filtration": 7.8630766343e-09,
+        "cv": 2.1410473394e-10,
+        "branchOverInflow": 8.8792597548e-09,
+        "pressure": 2.8050803138e-06,
+        "balance": 1.8051146648e-16
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 298431,
+          "excess": 1.833902428,
+          "bounded": 47.06086157,
+          "wholeBelow": true,
+          "binCounts": [
+            298430,
+            298434
+          ],
+          "binExcess": [
+            1.833890312,
+            1.8339145985
+          ],
+          "excessError": 2.7279789316e-08
+        },
+        {
+          "share": 0.55,
+          "count": 325677,
+          "excess": 1.9892174407,
+          "bounded": 46.905546557,
+          "wholeBelow": true,
+          "binCounts": [
+            325674,
+            325678
+          ],
+          "binExcess": [
+            1.989202484,
+            1.9892324484
+          ],
+          "excessError": 2.5479049537e-08
+        }
+      ]
+    },
+    {
+      "inlet": 115,
+      "vessel": 5,
+      "scale": 1.3,
+      "terminals": 123120,
+      "local": 111.11213238,
+      "inflow": 646.43657295,
+      "filtration": 50.03825564,
+      "cv": 1.9270916892,
+      "equalCV": 1.231882023,
+      "loadsOnly": 1327.8976786,
+      "errors": {
+        "inflow": 6.6485619232e-09,
+        "filtration": 5.9050582202e-09,
+        "cv": 3.2926172899e-10,
+        "branchOverInflow": 8.2563015092e-09,
+        "pressure": 2.8050083785e-06,
+        "balance": 8.7933482169e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 297514,
+          "excess": 1.8284040813,
+          "bounded": 48.209851559,
+          "wholeBelow": true,
+          "binCounts": [
+            297511,
+            297518
+          ],
+          "binExcess": [
+            1.8283920675,
+            1.8284161636
+          ],
+          "excessError": 3.4218796907e-08
+        },
+        {
+          "share": 0.55,
+          "count": 324582,
+          "excess": 1.982885918,
+          "bounded": 48.055369723,
+          "wholeBelow": true,
+          "binCounts": [
+            324579,
+            324585
+          ],
+          "binExcess": [
+            1.9828710546,
+            1.9829008222
+          ],
+          "excessError": 2.0400842349e-08
+        }
+      ]
+    },
+    {
+      "inlet": 115,
+      "vessel": 195,
+      "scale": 0.3,
+      "terminals": 11480,
+      "local": 1.0929387354,
+      "inflow": 642.86698032,
+      "filtration": 49.792846147,
+      "cv": 1.9340100563,
+      "equalCV": 1.2373169031,
+      "loadsOnly": 1319.0748055,
+      "errors": {
+        "inflow": 7.2449046762e-09,
+        "filtration": 6.4307192904e-09,
+        "cv": 1.031452701e-10,
+        "branchOverInflow": 8.3017207921e-09,
+        "pressure": 2.8050153134e-06,
+        "balance": 6.6316307184e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 298529,
+          "excess": 1.8339089436,
+          "bounded": 47.958937204,
+          "wholeBelow": true,
+          "binCounts": [
+            298526,
+            298532
+          ],
+          "binExcess": [
+            1.8338968225,
+            1.8339211272
+          ],
+          "excessError": 3.1259269173e-08
+        },
+        {
+          "share": 0.55,
+          "count": 325770,
+          "excess": 1.9894812082,
+          "bounded": 47.803364939,
+          "wholeBelow": true,
+          "binCounts": [
+            325765,
+            325773
+          ],
+          "binExcess": [
+            1.9894662362,
+            1.9894962139
+          ],
+          "excessError": 1.6791422253e-08
+        }
+      ]
+    },
+    {
+      "inlet": 115,
+      "vessel": 195,
+      "scale": 0.6,
+      "terminals": 11480,
+      "local": 4.0972320837,
+      "inflow": 644.31987671,
+      "filtration": 49.892732774,
+      "cv": 1.9278371969,
+      "equalCV": 1.2325973211,
+      "loadsOnly": 1319.8698701,
+      "errors": {
+        "inflow": 7.0247971884e-09,
+        "filtration": 6.2369280851e-09,
+        "cv": 2.4276691768e-10,
+        "branchOverInflow": 8.2831458518e-09,
+        "pressure": 2.805010908e-06,
+        "balance": 1.764447161e-16
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 297615,
+          "excess": 1.8292500193,
+          "bounded": 48.063482754,
+          "wholeBelow": true,
+          "binCounts": [
+            297612,
+            297617
+          ],
+          "binExcess": [
+            1.8292380101,
+            1.8292620982
+          ],
+          "excessError": 3.4814945815e-08
+        },
+        {
+          "share": 0.55,
+          "count": 324835,
+          "excess": 1.9839238544,
+          "bounded": 47.908808919,
+          "wholeBelow": true,
+          "binCounts": [
+            324830,
+            324838
+          ],
+          "binExcess": [
+            1.9839089423,
+            1.9839388043
+          ],
+          "excessError": 1.8941369806e-08
+        }
+      ]
+    },
+    {
+      "inlet": 115,
+      "vessel": 195,
+      "scale": 1.3,
+      "terminals": 11480,
+      "local": 5.0625728757,
+      "inflow": 644.78672198,
+      "filtration": 49.924828386,
+      "cv": 1.9266619846,
+      "equalCV": 1.2318063735,
+      "loadsOnly": 1320.3546957,
+      "errors": {
+        "inflow": 6.8860253055e-09,
+        "filtration": 6.1142169105e-09,
+        "cv": 3.6428304817e-10,
+        "branchOverInflow": 8.2772753732e-09,
+        "pressure": 2.8050141054e-06,
+        "balance": 8.8158482368e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 297599,
+          "excess": 1.8288864047,
+          "bounded": 48.095941982,
+          "wholeBelow": true,
+          "binCounts": [
+            297596,
+            297600
+          ],
+          "binExcess": [
+            1.8288743809,
+            1.8288984976
+          ],
+          "excessError": 3.4510033053e-08
+        },
+        {
+          "share": 0.55,
+          "count": 324675,
+          "excess": 1.9834407266,
+          "bounded": 47.94138766,
+          "wholeBelow": true,
+          "binCounts": [
+            324669,
+            324679
+          ],
+          "binExcess": [
+            1.9834258591,
+            1.9834556415
+          ],
+          "excessError": 2.3719791908e-08
+        }
+      ]
+    },
+    {
+      "inlet": 115,
+      "vessel": 219304,
+      "scale": 0.3,
+      "terminals": 2339,
+      "local": 1.4069755581,
+      "inflow": 644.21528248,
+      "filtration": 49.885541921,
+      "cv": 1.9278384268,
+      "equalCV": 1.2329694112,
+      "loadsOnly": 1319.8043088,
+      "errors": {
+        "inflow": 6.8906005346e-09,
+        "filtration": 6.1176710364e-09,
+        "cv": 4.4710879443e-10,
+        "branchOverInflow": 8.284656228e-09,
+        "pressure": 2.8050212819e-06,
+        "balance": 4.4118340876e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 297639,
+          "excess": 1.8291094509,
+          "bounded": 48.05643247,
+          "wholeBelow": true,
+          "binCounts": [
+            297636,
+            297641
+          ],
+          "binExcess": [
+            1.8290974246,
+            1.8291215499
+          ],
+          "excessError": 3.632546508e-08
+        },
+        {
+          "share": 0.55,
+          "count": 324728,
+          "excess": 1.9836550156,
+          "bounded": 47.901886905,
+          "wholeBelow": true,
+          "binCounts": [
+            324722,
+            324731
+          ],
+          "binExcess": [
+            1.9836401331,
+            1.9836699347
+          ],
+          "excessError": 1.835061747e-08
+        }
+      ]
+    },
+    {
+      "inlet": 115,
+      "vessel": 219304,
+      "scale": 0.6,
+      "terminals": 2339,
+      "local": 2.0215062593,
+      "inflow": 644.69172283,
+      "filtration": 49.918297195,
+      "cv": 1.9268369443,
+      "equalCV": 1.231949544,
+      "loadsOnly": 1320.2410712,
+      "errors": {
+        "inflow": 6.8998697866e-09,
+        "filtration": 6.1264082696e-09,
+        "cv": 3.6090574973e-10,
+        "branchOverInflow": 8.2784859971e-09,
+        "pressure": 2.8050144039e-06,
+        "balance": 8.8171473043e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 297601,
+          "excess": 1.8289300401,
+          "bounded": 48.089367155,
+          "wholeBelow": true,
+          "binCounts": [
+            297598,
+            297603
+          ],
+          "binExcess": [
+            1.828918019,
+            1.8289421326
+          ],
+          "excessError": 3.5681407384e-08
+        },
+        {
+          "share": 0.55,
+          "count": 324697,
+          "excess": 1.983490048,
+          "bounded": 47.934807147,
+          "wholeBelow": true,
+          "binCounts": [
+            324691,
+            324701
+          ],
+          "binExcess": [
+            1.983475171,
+            1.9835049664
+          ],
+          "excessError": 2.0680170909e-08
+        }
+      ]
+    },
+    {
+      "inlet": 115,
+      "vessel": 219304,
+      "scale": 1.3,
+      "terminals": 2339,
+      "local": 2.0841215759,
+      "inflow": 644.74026795,
+      "filtration": 49.921634671,
+      "cv": 1.9267649574,
+      "equalCV": 1.2318681506,
+      "loadsOnly": 1320.2970156,
+      "errors": {
+        "inflow": 6.9032943806e-09,
+        "filtration": 6.1295009068e-09,
+        "cv": 3.5156100253e-10,
+        "branchOverInflow": 8.2778550059e-09,
+        "pressure": 2.8050135086e-06,
+        "balance": 4.4082417127e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 297599,
+          "excess": 1.828917111,
+          "bounded": 48.09271756,
+          "wholeBelow": true,
+          "binCounts": [
+            297596,
+            297601
+          ],
+          "binExcess": [
+            1.8289050899,
+            1.8289292033
+          ],
+          "excessError": 3.5556658062e-08
+        },
+        {
+          "share": 0.55,
+          "count": 324695,
+          "excess": 1.9834769418,
+          "bounded": 47.93815773,
+          "wholeBelow": true,
+          "binCounts": [
+            324688,
+            324699
+          ],
+          "binExcess": [
+            1.983462065,
+            1.9834918602
+          ],
+          "excessError": 2.0823436309e-08
+        }
+      ]
+    },
+    {
+      "inlet": 115,
+      "vessel": 45287,
+      "scale": 0.3,
+      "terminals": 969,
+      "local": 0.0071363844253,
+      "inflow": 644.68759073,
+      "filtration": 49.918013113,
+      "cv": 1.9270659901,
+      "equalCV": 1.2322514871,
+      "loadsOnly": 1320.2820643,
+      "errors": {
+        "inflow": 6.8904411066e-09,
+        "filtration": 6.118032525e-09,
+        "cv": 3.7058467406e-10,
+        "branchOverInflow": 8.2655153424e-09,
+        "pressure": 2.8050231577e-06,
+        "balance": 1.7634407635e-16
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 297834,
+          "excess": 1.8306110336,
+          "bounded": 48.087402079,
+          "wholeBelow": true,
+          "binCounts": [
+            297831,
+            297837
+          ],
+          "binExcess": [
+            1.8305990134,
+            1.8306231262
+          ],
+          "excessError": 3.6222978617e-08
+        },
+        {
+          "share": 0.55,
+          "count": 324841,
+          "excess": 1.9849594137,
+          "bounded": 47.933053699,
+          "wholeBelow": true,
+          "binCounts": [
+            324835,
+            324845
+          ],
+          "binExcess": [
+            1.9849445691,
+            1.9849743086
+          ],
+          "excessError": 2.5148903182e-08
+        }
+      ]
+    },
+    {
+      "inlet": 115,
+      "vessel": 45287,
+      "scale": 0.6,
+      "terminals": 969,
+      "local": 0.074721792978,
+      "inflow": 644.71192744,
+      "filtration": 49.919686262,
+      "cv": 1.9268871813,
+      "equalCV": 1.2320562399,
+      "loadsOnly": 1320.2838657,
+      "errors": {
+        "inflow": 6.8942098697e-09,
+        "filtration": 6.1214044944e-09,
+        "cv": 3.6476821563e-10,
+        "branchOverInflow": 8.2692378461e-09,
+        "pressure": 2.8050296947e-06,
+        "balance": 4.408435492e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 297691,
+          "excess": 1.8292439459,
+          "bounded": 48.090442316,
+          "wholeBelow": true,
+          "binCounts": [
+            297689,
+            297693
+          ],
+          "binExcess": [
+            1.8292318993,
+            1.8292560562
+          ],
+          "excessError": 3.1837837255e-08
+        },
+        {
+          "share": 0.55,
+          "count": 324789,
+          "excess": 1.9839088781,
+          "bounded": 47.935777384,
+          "wholeBelow": true,
+          "binCounts": [
+            324783,
+            324793
+          ],
+          "binExcess": [
+            1.9838939877,
+            1.983923813
+          ],
+          "excessError": 2.22177583e-08
+        }
+      ]
+    },
+    {
+      "inlet": 115,
+      "vessel": 45287,
+      "scale": 1.3,
+      "terminals": 969,
+      "local": 0.15412311107,
+      "inflow": 644.74051893,
+      "filtration": 49.921651926,
+      "cv": 1.9267545508,
+      "equalCV": 1.2318386881,
+      "loadsOnly": 1320.2978824,
+      "errors": {
+        "inflow": 6.9053915919e-09,
+        "filtration": 6.1313631949e-09,
+        "cv": 3.5023206557e-10,
+        "branchOverInflow": 8.2803736495e-09,
+        "pressure": 2.8050075258e-06,
+        "balance": 1.7632959987e-16
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 297599,
+          "excess": 1.8288844293,
+          "bounded": 48.092767497,
+          "wholeBelow": true,
+          "binCounts": [
+            297597,
+            297601
+          ],
+          "binExcess": [
+            1.8288724063,
+            1.8288965232
+          ],
+          "excessError": 3.5421121591e-08
+        },
+        {
+          "share": 0.55,
+          "count": 324688,
+          "excess": 1.9834164827,
+          "bounded": 47.938235443,
+          "wholeBelow": true,
+          "binCounts": [
+            324682,
+            324693
+          ],
+          "binExcess": [
+            1.983401604,
+            1.9834314006
+          ],
+          "excessError": 1.9554386776e-08
+        }
+      ]
+    },
+    {
+      "inlet": 85,
+      "vessel": 1,
+      "scale": 1.0,
+      "terminals": 813926,
+      "local": 347.16526844,
+      "inflow": 347.16526844,
+      "filtration": 29.463353455,
+      "cv": 1.9267717839,
+      "equalCV": 1.2318759629,
+      "loadsOnly": 710.92613936,
+      "errors": {
+        "inflow": 6.9029275629e-09,
+        "filtration": 5.5919091579e-09,
+        "cv": 3.5248248764e-10,
+        "branchOverInflow": 8.2779169842e-09,
+        "pressure": 1.5103919395e-06,
+        "balance": 1.6373590341e-16
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 322992,
+          "excess": 1.9732882892,
+          "bounded": 27.490065166,
+          "wholeBelow": true,
+          "binCounts": [
+            322986,
+            322996
+          ],
+          "binExcess": [
+            1.9732735512,
+            1.9733030792
+          ],
+          "excessError": 2.5944023818e-08
+        },
+        {
+          "share": 0.55,
+          "count": 354469,
+          "excess": 2.1488824385,
+          "bounded": 27.314471017,
+          "wholeBelow": true,
+          "binCounts": [
+            354467,
+            354471
+          ],
+          "binExcess": [
+            2.1488646117,
+            2.1489002134
+          ],
+          "excessError": 2.5980501306e-08
+        }
+      ]
+    },
+    {
+      "inlet": 85,
+      "vessel": 1,
+      "scale": 0.3,
+      "terminals": 813926,
+      "local": 268.01934713,
+      "inflow": 268.01934713,
+      "filtration": 24.022071365,
+      "cv": 1.9267717839,
+      "equalCV": 1.2318759629,
+      "loadsOnly": 443.02335479,
+      "errors": {
+        "inflow": 1.1394365451e-09,
+        "filtration": 8.740144164e-10,
+        "cv": 3.5248315378e-10,
+        "branchOverInflow": 5.4797878544e-09,
+        "pressure": 1.0994316852e-06,
+        "balance": 2.7145168198e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 334509,
+          "excess": 2.0387985532,
+          "bounded": 21.983272812,
+          "wholeBelow": true,
+          "binCounts": [
+            334509,
+            334510
+          ],
+          "binExcess": [
+            2.0387827159,
+            2.0388144022
+          ],
+          "excessError": 5.80994719e-09
+        },
+        {
+          "share": 0.55,
+          "count": 367991,
+          "excess": 2.2256455111,
+          "bounded": 21.796425854,
+          "wholeBelow": true,
+          "binCounts": [
+            367987,
+            367994
+          ],
+          "binExcess": [
+            2.2256265461,
+            2.225664421
+          ],
+          "excessError": 2.7532402136e-08
+        }
+      ]
+    },
+    {
+      "inlet": 85,
+      "vessel": 1,
+      "scale": 0.6,
+      "terminals": 813926,
+      "local": 341.63427748,
+      "inflow": 341.63427748,
+      "filtration": 29.083097827,
+      "cv": 1.9267717839,
+      "equalCV": 1.2318759629,
+      "loadsOnly": 688.11277466,
+      "errors": {
+        "inflow": 6.4995653304e-09,
+        "filtration": 5.2490150004e-09,
+        "cv": 3.5248293173e-10,
+        "branchOverInflow": 8.0820879625e-09,
+        "pressure": 1.4803851229e-06,
+        "balance": 6.2395033163e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 323635,
+          "excess": 1.9772629901,
+          "bounded": 27.105834836,
+          "wholeBelow": true,
+          "binCounts": [
+            323630,
+            323639
+          ],
+          "binExcess": [
+            1.9772482077,
+            1.9772778224
+          ],
+          "excessError": 2.4927575337e-08
+        },
+        {
+          "share": 0.55,
+          "count": 355277,
+          "excess": 2.1535158325,
+          "bounded": 26.929581994,
+          "wholeBelow": true,
+          "binCounts": [
+            355275,
+            355280
+          ],
+          "binExcess": [
+            2.1534979362,
+            2.1535336714
+          ],
+          "excessError": 2.8663406315e-08
+        }
+      ]
+    },
+    {
+      "inlet": 85,
+      "vessel": 1,
+      "scale": 1.3,
+      "terminals": 813926,
+      "local": 347.70974668,
+      "inflow": 347.70974668,
+      "filtration": 29.500786334,
+      "cv": 1.9267717839,
+      "equalCV": 1.2318759629,
+      "loadsOnly": 713.21316602,
+      "errors": {
+        "inflow": 6.9426266958e-09,
+        "filtration": 5.6257418724e-09,
+        "cv": 3.5248293173e-10,
+        "branchOverInflow": 8.2971906389e-09,
+        "pressure": 1.5133561533e-06,
+        "balance": 8.1739754786e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 322931,
+          "excess": 1.972900826,
+          "bounded": 27.527885508,
+          "wholeBelow": true,
+          "binCounts": [
+            322927,
+            322933
+          ],
+          "binExcess": [
+            1.9728860925,
+            1.9729156118
+          ],
+          "excessError": 2.614274619e-08
+        },
+        {
+          "share": 0.55,
+          "count": 354384,
+          "excess": 2.1484310465,
+          "bounded": 27.352355288,
+          "wholeBelow": true,
+          "binCounts": [
+            354383,
+            354387
+          ],
+          "binExcess": [
+            2.1484132283,
+            2.1484488138
+          ],
+          "excessError": 2.5407973059e-08
+        }
+      ]
+    },
+    {
+      "inlet": 85,
+      "vessel": 3,
+      "scale": 0.3,
+      "terminals": 460951,
+      "local": 17.655497814,
+      "inflow": 196.46204567,
+      "filtration": 19.10250689,
+      "cv": 2.7328312232,
+      "equalCV": 1.8806875101,
+      "loadsOnly": 422.266261,
+      "errors": {
+        "inflow": 1.6479642984e-08,
+        "filtration": 1.165222363e-08,
+        "cv": 1.7685288345e-08,
+        "branchOverInflow": 1.8899630159e-08,
+        "pressure": 1.2199128747e-06,
+        "balance": 7.2333842736e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 398151,
+          "excess": 2.393475039,
+          "bounded": 16.709031851,
+          "wholeBelow": true,
+          "binCounts": [
+            398149,
+            398156
+          ],
+          "binExcess": [
+            2.3934538601,
+            2.3934963716
+          ],
+          "excessError": 7.6822375128e-08
+        },
+        {
+          "share": 0.55,
+          "count": 441085,
+          "excess": 2.6361659449,
+          "bounded": 16.466340945,
+          "wholeBelow": true,
+          "binCounts": [
+            441080,
+            441093
+          ],
+          "binExcess": [
+            2.6361411485,
+            2.6361907967
+          ],
+          "excessError": 2.7709972095e-08
+        }
+      ]
+    },
+    {
+      "inlet": 85,
+      "vessel": 3,
+      "scale": 0.6,
+      "terminals": 460951,
+      "local": 114.37864865,
+      "inflow": 293.06515601,
+      "filtration": 25.743970726,
+      "cv": 2.0199438374,
+      "equalCV": 1.3103966807,
+      "loadsOnly": 568.3330891,
+      "errors": {
+        "inflow": 3.2251322724e-08,
+        "filtration": 2.5241135626e-08,
+        "cv": 1.28363703e-08,
+        "branchOverInflow": 3.3906427891e-08,
+        "pressure": 1.9943288265e-06,
+        "balance": 9.6980855101e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 333222,
+          "excess": 2.0314911212,
+          "bounded": 23.712479605,
+          "wholeBelow": true,
+          "binCounts": [
+            333217,
+            333225
+          ],
+          "binExcess": [
+            2.0314754408,
+            2.0315068097
+          ],
+          "excessError": 3.9920928785e-09
+        },
+        {
+          "share": 0.55,
+          "count": 366039,
+          "excess": 2.2157499197,
+          "bounded": 23.528220806,
+          "wholeBelow": true,
+          "binCounts": [
+            366035,
+            366045
+          ],
+          "binExcess": [
+            2.2157312338,
+            2.2157685916
+          ],
+          "excessError": 6.9872330144e-09
+        }
+      ]
+    },
+    {
+      "inlet": 85,
+      "vessel": 3,
+      "scale": 1.3,
+      "terminals": 460951,
+      "local": 176.64478907,
+      "inflow": 355.2540196,
+      "filtration": 30.019455098,
+      "cv": 1.9211029489,
+      "equalCV": 1.2269765606,
+      "loadsOnly": 739.05572675,
+      "errors": {
+        "inflow": 1.9430983489e-09,
+        "filtration": 1.580897413e-09,
+        "cv": 1.1896563734e-09,
+        "branchOverInflow": 3.2812600674e-09,
+        "pressure": 1.4189529765e-06,
+        "balance": 8.0003906676e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 321895,
+          "excess": 1.966507399,
+          "bounded": 28.052947699,
+          "wholeBelow": true,
+          "binCounts": [
+            321891,
+            321900
+          ],
+          "binExcess": [
+            1.9664927268,
+            1.9665221145
+          ],
+          "excessError": 2.1636882064e-08
+        },
+        {
+          "share": 0.55,
+          "count": 353136,
+          "excess": 2.141178257,
+          "bounded": 27.878276841,
+          "wholeBelow": true,
+          "binCounts": [
+            353133,
+            353140
+          ],
+          "binExcess": [
+            2.1411605323,
+            2.1411959263
+          ],
+          "excessError": 2.7672341307e-08
+        }
+      ]
+    },
+    {
+      "inlet": 85,
+      "vessel": 2,
+      "scale": 0.3,
+      "terminals": 352975,
+      "local": 107.64633487,
+      "inflow": 276.27544256,
+      "filtration": 24.589677926,
+      "cv": 1.9352794132,
+      "equalCV": 1.2372776548,
+      "loadsOnly": 470.39932346,
+      "errors": {
+        "inflow": 2.3770710733e-08,
+        "filtration": 1.8361337562e-08,
+        "cv": 1.8741341812e-11,
+        "branchOverInflow": 2.3770710828e-08,
+        "pressure": 1.510838743e-06,
+        "balance": 1.0287454132e-16
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 333024,
+          "excess": 2.0282344391,
+          "bounded": 22.561443487,
+          "wholeBelow": true,
+          "binCounts": [
+            333017,
+            333025
+          ],
+          "binExcess": [
+            2.0282186257,
+            2.0282502958
+          ],
+          "excessError": 2.1591231025e-08
+        },
+        {
+          "share": 0.55,
+          "count": 365473,
+          "excess": 2.2140048882,
+          "bounded": 22.375673037,
+          "wholeBelow": true,
+          "binCounts": [
+            365470,
+            365476
+          ],
+          "binExcess": [
+            2.2139862801,
+            2.2140234067
+          ],
+          "excessError": 4.4873067928e-08
+        }
+      ]
+    },
+    {
+      "inlet": 85,
+      "vessel": 2,
+      "scale": 0.6,
+      "terminals": 352975,
+      "local": 172.37961392,
+      "inflow": 340.9329083,
+      "filtration": 29.034878696,
+      "cv": 1.9223552253,
+      "equalCV": 1.2280628129,
+      "loadsOnly": 680.54429604,
+      "errors": {
+        "inflow": 8.7237603807e-09,
+        "filtration": 7.0424754917e-09,
+        "cv": 7.3895112251e-10,
+        "branchOverInflow": 8.7237604201e-09,
+        "pressure": 1.5104092341e-06,
+        "balance": 8.3364523454e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 323619,
+          "excess": 1.9769315141,
+          "bounded": 27.057947182,
+          "wholeBelow": true,
+          "binCounts": [
+            323616,
+            323625
+          ],
+          "binExcess": [
+            1.9769167118,
+            1.976946357
+          ],
+          "excessError": 2.0247356902e-08
+        },
+        {
+          "share": 0.55,
+          "count": 355209,
+          "excess": 2.1532576859,
+          "bounded": 26.88162101,
+          "wholeBelow": true,
+          "binCounts": [
+            355209,
+            355210
+          ],
+          "binExcess": [
+            2.1532398059,
+            2.1532755158
+          ],
+          "excessError": 2.5071185128e-08
+        }
+      ]
+    },
+    {
+      "inlet": 85,
+      "vessel": 2,
+      "scale": 1.3,
+      "terminals": 352975,
+      "local": 179.24679611,
+      "inflow": 347.79204789,
+      "filtration": 29.506444543,
+      "cv": 1.9272483294,
+      "equalCV": 1.2322860667,
+      "loadsOnly": 714.13004251,
+      "errors": {
+        "inflow": 6.7169583229e-09,
+        "filtration": 5.4431226193e-09,
+        "cv": 3.1027713732e-10,
+        "branchOverInflow": 8.2631273392e-09,
+        "pressure": 1.5103904474e-06,
+        "balance": 8.172041196e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 322936,
+          "excess": 1.9729302326,
+          "bounded": 27.53351431,
+          "wholeBelow": true,
+          "binCounts": [
+            322933,
+            322940
+          ],
+          "binExcess": [
+            1.9729154987,
+            1.9729450205
+          ],
+          "excessError": 2.6986958446e-08
+        },
+        {
+          "share": 0.55,
+          "count": 354387,
+          "excess": 2.1484524894,
+          "bounded": 27.357992053,
+          "wholeBelow": true,
+          "binCounts": [
+            354384,
+            354388
+          ],
+          "binExcess": [
+            2.1484346729,
+            2.1484702555
+          ],
+          "excessError": 2.5169625939e-08
+        }
+      ]
+    },
+    {
+      "inlet": 85,
+      "vessel": 5,
+      "scale": 0.3,
+      "terminals": 123120,
+      "local": 15.190980741,
+      "inflow": 303.69331073,
+      "filtration": 26.474656363,
+      "cv": 2.0371565865,
+      "equalCV": 1.3328005509,
+      "loadsOnly": 606.22972714,
+      "errors": {
+        "inflow": 1.1331667826e-08,
+        "filtration": 8.9365819189e-09,
+        "cv": 2.8358376758e-09,
+        "branchOverInflow": 1.1331667888e-08,
+        "pressure": 1.5108235232e-06,
+        "balance": 9.3586880008e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 333305,
+          "excess": 2.032743409,
+          "bounded": 24.441912954,
+          "wholeBelow": true,
+          "binCounts": [
+            333304,
+            333307
+          ],
+          "binExcess": [
+            2.0327278414,
+            2.0327590537
+          ],
+          "excessError": 3.8591546847e-08
+        },
+        {
+          "share": 0.55,
+          "count": 366409,
+          "excess": 2.2172278197,
+          "bounded": 24.257428543,
+          "wholeBelow": true,
+          "binCounts": [
+            366405,
+            366413
+          ],
+          "binExcess": [
+            2.2172091118,
+            2.2172465721
+          ],
+          "excessError": 2.2189847293e-08
+        }
+      ]
+    },
+    {
+      "inlet": 85,
+      "vessel": 5,
+      "scale": 0.6,
+      "terminals": 123120,
+      "local": 50.823006648,
+      "inflow": 339.12521313,
+      "filtration": 28.910599653,
+      "cv": 1.9278079032,
+      "equalCV": 1.2349713426,
+      "loadsOnly": 680.27342548,
+      "errors": {
+        "inflow": 8.8792595498e-09,
+        "filtration": 7.1606500729e-09,
+        "cv": 2.1410495599e-10,
+        "branchOverInflow": 8.879259613e-09,
+        "pressure": 1.5104278646e-06,
+        "balance": 8.3808895151e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 324008,
+          "excess": 1.9789772348,
+          "bounded": 26.931622418,
+          "wholeBelow": true,
+          "binCounts": [
+            324005,
+            324010
+          ],
+          "binExcess": [
+            1.9789623987,
+            1.9789921338
+          ],
+          "excessError": 3.1469664652e-08
+        },
+        {
+          "share": 0.55,
+          "count": 355621,
+          "excess": 2.155469274,
+          "bounded": 26.755130379,
+          "wholeBelow": true,
+          "binCounts": [
+            355620,
+            355622
+          ],
+          "binExcess": [
+            2.1554513399,
+            2.1554871338
+          ],
+          "excessError": 3.7148118803e-08
+        }
+      ]
+    },
+    {
+      "inlet": 85,
+      "vessel": 5,
+      "scale": 1.3,
+      "terminals": 123120,
+      "local": 59.829609741,
+      "inflow": 348.08123159,
+      "filtration": 29.526325922,
+      "cv": 1.9270916892,
+      "equalCV": 1.231882023,
+      "loadsOnly": 715.02182693,
+      "errors": {
+        "inflow": 6.6485617012e-09,
+        "filtration": 5.3885462759e-09,
+        "cv": 3.2926172899e-10,
+        "branchOverInflow": 8.2563013333e-09,
+        "pressure": 1.5103891258e-06,
+        "balance": 8.1652519156e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 322893,
+          "excess": 1.9727019556,
+          "bounded": 27.553623966,
+          "wholeBelow": true,
+          "binCounts": [
+            322890,
+            322896
+          ],
+          "binExcess": [
+            1.9726872223,
+            1.9727167341
+          ],
+          "excessError": 2.2605810557e-08
+        },
+        {
+          "share": 0.55,
+          "count": 354295,
+          "excess": 2.14820315,
+          "bounded": 27.378122772,
+          "wholeBelow": true,
+          "binCounts": [
+            354293,
+            354297
+          ],
+          "binExcess": [
+            2.1481853511,
+            2.1482208847
+          ],
+          "excessError": 3.210852384e-08
+        }
+      ]
+    },
+    {
+      "inlet": 85,
+      "vessel": 195,
+      "scale": 0.3,
+      "terminals": 11480,
+      "local": 0.5885054729,
+      "inflow": 346.15914325,
+      "filtration": 29.394182348,
+      "cv": 1.9340100563,
+      "equalCV": 1.2373169031,
+      "loadsOnly": 710.27104911,
+      "errors": {
+        "inflow": 7.2449046762e-09,
+        "filtration": 5.8656994817e-09,
+        "cv": 1.0314571419e-10,
+        "branchOverInflow": 8.3017208236e-09,
+        "pressure": 1.5103928348e-06,
+        "balance": 4.1052952066e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 324050,
+          "excess": 1.9792342891,
+          "bounded": 27.414948059,
+          "wholeBelow": true,
+          "binCounts": [
+            324046,
+            324055
+          ],
+          "binExcess": [
+            1.9792194538,
+            1.9792491574
+          ],
+          "excessError": 1.6450834028e-08
+        },
+        {
+          "share": 0.55,
+          "count": 355531,
+          "excess": 2.1555954959,
+          "bounded": 27.238586853,
+          "wholeBelow": true,
+          "binCounts": [
+            355528,
+            355532
+          ],
+          "binExcess": [
+            2.1555776478,
+            2.1556133278
+          ],
+          "excessError": 8.099720894e-09
+        }
+      ]
+    },
+    {
+      "inlet": 85,
+      "vessel": 195,
+      "scale": 0.6,
+      "terminals": 11480,
+      "local": 2.2062018912,
+      "inflow": 346.94147207,
+      "filtration": 29.447967455,
+      "cv": 1.9278371969,
+      "equalCV": 1.2325973211,
+      "loadsOnly": 710.69916085,
+      "errors": {
+        "inflow": 7.0247974104e-09,
+        "filtration": 5.6899360779e-09,
+        "cv": 2.4276669564e-10,
+        "branchOverInflow": 8.2831460219e-09,
+        "pressure": 1.51039049e-06,
+        "balance": 8.1920761045e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 323142,
+          "excess": 1.9737112231,
+          "bounded": 27.474256232,
+          "wholeBelow": true,
+          "binCounts": [
+            323136,
+            323145
+          ],
+          "binExcess": [
+            1.9736964428,
+            1.973726049
+          ],
+          "excessError": 2.2773316344e-08
+        },
+        {
+          "share": 0.55,
+          "count": 354528,
+          "excess": 2.1495359259,
+          "bounded": 27.298431529,
+          "wholeBelow": true,
+          "binCounts": [
+            354526,
+            354530
+          ],
+          "binExcess": [
+            2.1495181238,
+            2.1495536948
+          ],
+          "excessError": 1.657393689e-08
+        }
+      ]
+    },
+    {
+      "inlet": 85,
+      "vessel": 195,
+      "scale": 1.3,
+      "terminals": 11480,
+      "local": 2.7260007792,
+      "inflow": 347.1928503,
+      "filtration": 29.465249708,
+      "cv": 1.9266619846,
+      "equalCV": 1.2318063735,
+      "loadsOnly": 710.96022075,
+      "errors": {
+        "inflow": 6.8860253055e-09,
+        "filtration": 5.5783013764e-09,
+        "cv": 3.6428304817e-10,
+        "branchOverInflow": 8.2772754109e-09,
+        "pressure": 1.5103922095e-06,
+        "balance": 4.0930723956e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 322990,
+          "excess": 1.9732540373,
+          "bounded": 27.491995671,
+          "wholeBelow": true,
+          "binCounts": [
+            322984,
+            322996
+          ],
+          "binExcess": [
+            1.9732392984,
+            1.9732688291
+          ],
+          "excessError": 2.642770025e-08
+        },
+        {
+          "share": 0.55,
+          "count": 354461,
+          "excess": 2.1488164338,
+          "bounded": 27.316433274,
+          "wholeBelow": true,
+          "binCounts": [
+            354459,
+            354463
+          ],
+          "binExcess": [
+            2.148798605,
+            2.1488342081
+          ],
+          "excessError": 2.7322217377e-08
+        }
+      ]
+    },
+    {
+      "inlet": 85,
+      "vessel": 219304,
+      "scale": 0.3,
+      "terminals": 2339,
+      "local": 0.75760222362,
+      "inflow": 346.88515211,
+      "filtration": 29.444095457,
+      "cv": 1.9278384268,
+      "equalCV": 1.2329694112,
+      "loadsOnly": 710.6638586,
+      "errors": {
+        "inflow": 6.8906005346e-09,
+        "filtration": 5.5810676081e-09,
+        "cv": 4.4710879443e-10,
+        "branchOverInflow": 8.2846562091e-09,
+        "pressure": 1.5103960891e-06,
+        "balance": 4.830829073e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 323020,
+          "excess": 1.973463241,
+          "bounded": 27.470632216,
+          "wholeBelow": true,
+          "binCounts": [
+            323014,
+            323025
+          ],
+          "binExcess": [
+            1.9734484994,
+            1.9734780299
+          ],
+          "excessError": 2.3578136554e-08
+        },
+        {
+          "share": 0.55,
+          "count": 354524,
+          "excess": 2.1491297992,
+          "bounded": 27.294965658,
+          "wholeBelow": true,
+          "binCounts": [
+            354522,
+            354526
+          ],
+          "binExcess": [
+            2.1491119657,
+            2.1491475841
+          ],
+          "excessError": 2.4311361368e-08
+        }
+      ]
+    },
+    {
+      "inlet": 85,
+      "vessel": 219304,
+      "scale": 0.6,
+      "terminals": 2339,
+      "local": 1.0885033704,
+      "inflow": 347.14169691,
+      "filtration": 29.461732913,
+      "cv": 1.9268369443,
+      "equalCV": 1.231949544,
+      "loadsOnly": 710.89903832,
+      "errors": {
+        "inflow": 6.8998697866e-09,
+        "filtration": 5.5893600859e-09,
+        "cv": 3.6090597177e-10,
+        "branchOverInflow": 8.2784861924e-09,
+        "pressure": 1.5103923801e-06,
+        "balance": 8.1873510683e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 322991,
+          "excess": 1.973300247,
+          "bounded": 27.488432666,
+          "wholeBelow": true,
+          "binCounts": [
+            322985,
+            322995
+          ],
+          "binExcess": [
+            1.9732855103,
+            1.9733150359
+          ],
+          "excessError": 2.6121993679e-08
+        },
+        {
+          "share": 0.55,
+          "count": 354471,
+          "excess": 2.1488995344,
+          "bounded": 27.312833378,
+          "wholeBelow": true,
+          "binCounts": [
+            354469,
+            354473
+          ],
+          "binExcess": [
+            2.148881708,
+            2.1489173091
+          ],
+          "excessError": 2.5803482906e-08
+        }
+      ]
+    },
+    {
+      "inlet": 85,
+      "vessel": 219304,
+      "scale": 1.3,
+      "terminals": 2339,
+      "local": 1.1222193101,
+      "inflow": 347.16783659,
+      "filtration": 29.463530015,
+      "cv": 1.9267649574,
+      "equalCV": 1.2318681506,
+      "loadsOnly": 710.92916225,
+      "errors": {
+        "inflow": 6.9032943806e-09,
+        "filtration": 5.5922142472e-09,
+        "cv": 3.5156100253e-10,
+        "branchOverInflow": 8.2778550122e-09,
+        "pressure": 1.5103919111e-06,
+        "balance": 8.1867346094e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 322992,
+          "excess": 1.9732869868,
+          "bounded": 27.490243029,
+          "wholeBelow": true,
+          "binCounts": [
+            322986,
+            322996
+          ],
+          "binExcess": [
+            1.9732722486,
+            1.9733017768
+          ],
+          "excessError": 2.5932360925e-08
+        },
+        {
+          "share": 0.55,
+          "count": 354468,
+          "excess": 2.1488806047,
+          "bounded": 27.314649411,
+          "wholeBelow": true,
+          "binCounts": [
+            354466,
+            354470
+          ],
+          "binExcess": [
+            2.1488627784,
+            2.1488983795
+          ],
+          "excessError": 2.5771114132e-08
+        }
+      ]
+    },
+    {
+      "inlet": 85,
+      "vessel": 45287,
+      "scale": 0.3,
+      "terminals": 969,
+      "local": 0.0038426685367,
+      "inflow": 347.13947193,
+      "filtration": 29.461579945,
+      "cv": 1.9270659901,
+      "equalCV": 1.2322514871,
+      "loadsOnly": 710.92111156,
+      "errors": {
+        "inflow": 6.8904411066e-09,
+        "filtration": 5.5817155342e-09,
+        "cv": 3.7058445201e-10,
+        "branchOverInflow": 8.2655153046e-09,
+        "pressure": 1.5103970838e-06,
+        "balance": 8.1874035448e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 323137,
+          "excess": 1.9747892189,
+          "bounded": 27.486790726,
+          "wholeBelow": true,
+          "binCounts": [
+            323133,
+            323143
+          ],
+          "binExcess": [
+            1.9747745141,
+            1.974803984
+          ],
+          "excessError": 3.0126167561e-08
+        },
+        {
+          "share": 0.55,
+          "count": 354526,
+          "excess": 2.150038808,
+          "bounded": 27.311541137,
+          "wholeBelow": true,
+          "binCounts": [
+            354524,
+            354529
+          ],
+          "binExcess": [
+            2.1500210311,
+            2.1500565386
+          ],
+          "excessError": 2.3207712641e-08
+        }
+      ]
+    },
+    {
+      "inlet": 85,
+      "vessel": 45287,
+      "scale": 0.6,
+      "terminals": 969,
+      "local": 0.040234811603,
+      "inflow": 347.15257632,
+      "filtration": 29.462480872,
+      "cv": 1.9268871813,
+      "equalCV": 1.2320562399,
+      "loadsOnly": 710.92208153,
+      "errors": {
+        "inflow": 6.8942098697e-09,
+        "filtration": 5.5848088376e-09,
+        "cv": 3.6476799359e-10,
+        "branchOverInflow": 8.2692378146e-09,
+        "pressure": 1.5104006224e-06,
+        "balance": 4.0935472425e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 323051,
+          "excess": 1.9737156008,
+          "bounded": 27.488765271,
+          "wholeBelow": true,
+          "binCounts": [
+            323046,
+            323058
+          ],
+          "binExcess": [
+            1.9737008655,
+            1.9737303941
+          ],
+          "excessError": 2.8984863842e-08
+        },
+        {
+          "share": 0.55,
+          "count": 354477,
+          "excess": 2.1493143274,
+          "bounded": 27.313166544,
+          "wholeBelow": true,
+          "binCounts": [
+            354476,
+            354479
+          ],
+          "binExcess": [
+            2.1492965252,
+            2.1493320811
+          ],
+          "excessError": 2.4283554723e-08
+        }
+      ]
+    },
+    {
+      "inlet": 85,
+      "vessel": 45287,
+      "scale": 1.3,
+      "terminals": 969,
+      "local": 0.082989367498,
+      "inflow": 347.16797173,
+      "filtration": 29.463539306,
+      "cv": 1.9267545508,
+      "equalCV": 1.2318386881,
+      "loadsOnly": 710.92962898,
+      "errors": {
+        "inflow": 6.9053915919e-09,
+        "filtration": 5.5939135546e-09,
+        "cv": 3.5023184353e-10,
+        "branchOverInflow": 8.2803737125e-09,
+        "pressure": 1.510388671e-06,
+        "balance": 8.1867314225e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 322988,
+          "excess": 1.9732255318,
+          "bounded": 27.490313775,
+          "wholeBelow": true,
+          "binCounts": [
+            322983,
+            322992
+          ],
+          "binExcess": [
+            1.973210791,
+            1.973240323
+          ],
+          "excessError": 2.5166298823e-08
+        },
+        {
+          "share": 0.55,
+          "count": 354431,
+          "excess": 2.1488216205,
+          "bounded": 27.314717686,
+          "wholeBelow": true,
+          "binCounts": [
+            354429,
+            354434
+          ],
+          "binExcess": [
+            2.1488038084,
+            2.1488393846
+          ],
+          "excessError": 2.4024543244e-08
+        }
+      ]
+    },
+    {
+      "inlet": 135,
+      "vessel": 1,
+      "scale": 1.0,
+      "terminals": 813926,
+      "local": 843.11565193,
+      "inflow": 843.11565193,
+      "filtration": 63.55994232,
+      "cv": 1.9267717839,
+      "equalCV": 1.2318759629,
+      "loadsOnly": 1726.5349099,
+      "errors": {
+        "inflow": 6.9029275629e-09,
+        "filtration": 6.2952023594e-09,
+        "cv": 3.5248270969e-10,
+        "branchOverInflow": 8.2779171383e-09,
+        "pressure": 3.6680947346e-06,
+        "balance": 1.0113099916e-16
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 288034,
+          "excess": 1.7719023918,
+          "bounded": 61.788039928,
+          "wholeBelow": true,
+          "binCounts": [
+            288032,
+            288035
+          ],
+          "binExcess": [
+            1.7718914487,
+            1.7719133943
+          ],
+          "excessError": 2.9698107085e-08
+        },
+        {
+          "share": 0.55,
+          "count": 313541,
+          "excess": 1.9181538724,
+          "bounded": 61.641788448,
+          "wholeBelow": true,
+          "binCounts": [
+            313538,
+            313543
+          ],
+          "binExcess": [
+            1.9181399949,
+            1.9181678008
+          ],
+          "excessError": 2.5433904982e-08
+        }
+      ]
+    },
+    {
+      "inlet": 135,
+      "vessel": 1,
+      "scale": 0.3,
+      "terminals": 813926,
+      "local": 650.90412875,
+      "inflow": 650.90412875,
+      "filtration": 50.345400102,
+      "cv": 1.9267717839,
+      "equalCV": 1.2318759629,
+      "loadsOnly": 1075.9138616,
+      "errors": {
+        "inflow": 1.1394367672e-09,
+        "filtration": 1.0127918504e-09,
+        "cv": 3.5248270969e-10,
+        "branchOverInflow": 5.479787842e-09,
+        "pressure": 2.6700483318e-06,
+        "balance": 1.7465988108e-16
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 297254,
+          "excess": 1.8268525269,
+          "bounded": 48.518547575,
+          "wholeBelow": true,
+          "binCounts": [
+            297252,
+            297255
+          ],
+          "binExcess": [
+            1.8268405424,
+            1.8268645842
+          ],
+          "excessError": 3.6370730871e-08
+        },
+        {
+          "share": 0.55,
+          "count": 324266,
+          "excess": 1.9811119031,
+          "bounded": 48.364288199,
+          "wholeBelow": true,
+          "binCounts": [
+            324264,
+            324267
+          ],
+          "binExcess": [
+            1.9810970755,
+            1.9811267798
+          ],
+          "excessError": 2.4478463256e-08
+        }
+      ]
+    },
+    {
+      "inlet": 135,
+      "vessel": 1,
+      "scale": 0.6,
+      "terminals": 813926,
+      "local": 829.6832453,
+      "inflow": 829.6832453,
+      "filtration": 62.636464365,
+      "cv": 1.9267717839,
+      "equalCV": 1.2318759629,
+      "loadsOnly": 1671.1310242,
+      "errors": {
+        "inflow": 6.4995653304e-09,
+        "filtration": 5.9189151358e-09,
+        "cv": 3.524822656e-10,
+        "branchOverInflow": 8.0820878793e-09,
+        "pressure": 3.5952210453e-06,
+        "balance": 6.8512193277e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 288592,
+          "excess": 1.7752536749,
+          "bounded": 60.86121069,
+          "wholeBelow": true,
+          "binCounts": [
+            288591,
+            288595
+          ],
+          "binExcess": [
+            1.7752426605,
+            1.7752647407
+          ],
+          "excessError": 2.572271951e-08
+        },
+        {
+          "share": 0.55,
+          "count": 314183,
+          "excess": 1.9219718002,
+          "bounded": 60.714492564,
+          "wholeBelow": true,
+          "binCounts": [
+            314180,
+            314187
+          ],
+          "binExcess": [
+            1.9219578695,
+            1.9219857894
+          ],
+          "excessError": 2.9304507265e-08
+        }
+      ]
+    },
+    {
+      "inlet": 135,
+      "vessel": 1,
+      "scale": 1.3,
+      "terminals": 813926,
+      "local": 844.43795623,
+      "inflow": 844.43795623,
+      "filtration": 63.650850741,
+      "cv": 1.9267717839,
+      "equalCV": 1.2318759629,
+      "loadsOnly": 1732.0891175,
+      "errors": {
+        "inflow": 6.9426266958e-09,
+        "filtration": 6.3322793675e-09,
+        "cv": 3.524822656e-10,
+        "branchOverInflow": 8.2971906773e-09,
+        "pressure": 3.6752934847e-06,
+        "balance": 6.7315092177e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 287978,
+          "excess": 1.7715759382,
+          "bounded": 61.879274802,
+          "wholeBelow": true,
+          "binCounts": [
+            287978,
+            287982
+          ],
+          "binExcess": [
+            1.7715650019,
+            1.7715869343
+          ],
+          "excessError": 2.9931535694e-08
+        },
+        {
+          "share": 0.55,
+          "count": 313471,
+          "excess": 1.9177818459,
+          "bounded": 61.733068895,
+          "wholeBelow": true,
+          "binCounts": [
+            313469,
+            313473
+          ],
+          "binExcess": [
+            1.9177679782,
+            1.9177957662
+          ],
+          "excessError": 2.6236439021e-08
+        }
+      ]
+    },
+    {
+      "inlet": 135,
+      "vessel": 3,
+      "scale": 0.3,
+      "terminals": 460951,
+      "local": 42.877637548,
+      "inflow": 477.12211091,
+      "filtration": 38.397886375,
+      "cv": 2.7328312232,
+      "equalCV": 1.8806875101,
+      "loadsOnly": 1025.5037767,
+      "errors": {
+        "inflow": 1.6479642984e-08,
+        "filtration": 1.4078057831e-08,
+        "cv": 1.7685288123e-08,
+        "branchOverInflow": 1.8899630176e-08,
+        "pressure": 2.9626456239e-06,
+        "balance": 1.1913809392e-16
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 348245,
+          "excess": 2.1184353323,
+          "bounded": 36.279451043,
+          "wholeBelow": true,
+          "binCounts": [
+            348241,
+            348250
+          ],
+          "binExcess": [
+            2.1184190948,
+            2.1184515797
+          ],
+          "excessError": 4.9181951844e-09
+        },
+        {
+          "share": 0.55,
+          "count": 384884,
+          "excess": 2.316940354,
+          "bounded": 36.080946021,
+          "wholeBelow": true,
+          "binCounts": [
+            384882,
+            384892
+          ],
+          "binExcess": [
+            2.3169202036,
+            2.3169606148
+          ],
+          "excessError": 5.5227313389e-08
+        }
+      ]
+    },
+    {
+      "inlet": 135,
+      "vessel": 3,
+      "scale": 0.6,
+      "terminals": 460951,
+      "local": 277.77671816,
+      "inflow": 711.7296646,
+      "filtration": 54.527155692,
+      "cv": 2.0199438374,
+      "equalCV": 1.3103966807,
+      "loadsOnly": 1380.2375021,
+      "errors": {
+        "inflow": 3.2251322724e-08,
+        "filtration": 2.8941594898e-08,
+        "cv": 1.2836370078e-08,
+        "branchOverInflow": 3.3906427837e-08,
+        "pressure": 4.8433699931e-06,
+        "balance": 7.9866586554e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 296463,
+          "excess": 1.8207269712,
+          "bounded": 52.70642872,
+          "wholeBelow": true,
+          "binCounts": [
+            296460,
+            296465
+          ],
+          "binExcess": [
+            1.8207150623,
+            1.8207388918
+          ],
+          "excessError": 5.8385229984e-09
+        },
+        {
+          "share": 0.55,
+          "count": 322961,
+          "excess": 1.9740632321,
+          "bounded": 52.553092459,
+          "wholeBelow": true,
+          "binCounts": [
+            322959,
+            322963
+          ],
+          "binExcess": [
+            1.9740485874,
+            1.9740778957
+          ],
+          "excessError": 9.4587546684e-09
+        }
+      ]
+    },
+    {
+      "inlet": 135,
+      "vessel": 3,
+      "scale": 1.3,
+      "terminals": 460951,
+      "local": 428.99448775,
+      "inflow": 862.75976189,
+      "filtration": 64.91047488,
+      "cv": 1.9211029489,
+      "equalCV": 1.2269765606,
+      "loadsOnly": 1794.8496221,
+      "errors": {
+        "inflow": 1.9430983489e-09,
+        "filtration": 1.7755896753e-09,
+        "cv": 1.1896559293e-09,
+        "branchOverInflow": 3.2812601145e-09,
+        "pressure": 3.4460286145e-06,
+        "balance": 6.5885570204e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 287027,
+          "excess": 1.7662050534,
+          "bounded": 63.144269827,
+          "wholeBelow": true,
+          "binCounts": [
+            287026,
+            287032
+          ],
+          "binExcess": [
+            1.7661942376,
+            1.7662159195
+          ],
+          "excessError": 2.5173331419e-08
+        },
+        {
+          "share": 0.55,
+          "count": 312521,
+          "excess": 1.9116089389,
+          "bounded": 62.998865941,
+          "wholeBelow": true,
+          "binCounts": [
+            312518,
+            312523
+          ],
+          "binExcess": [
+            1.9115951195,
+            1.9116228093
+          ],
+          "excessError": 2.5498735789e-08
+        }
+      ]
+    },
+    {
+      "inlet": 135,
+      "vessel": 2,
+      "scale": 0.3,
+      "terminals": 352975,
+      "local": 261.42681325,
+      "inflow": 670.95464621,
+      "filtration": 51.723873177,
+      "cv": 1.9352794132,
+      "equalCV": 1.2372776548,
+      "loadsOnly": 1142.398357,
+      "errors": {
+        "inflow": 2.3770710955e-08,
+        "filtration": 2.1199079381e-08,
+        "cv": 1.8741230789e-11,
+        "branchOverInflow": 2.3770710924e-08,
+        "pressure": 3.6691798471e-06,
+        "balance": 8.4720210497e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 295797,
+          "excess": 1.817327352,
+          "bounded": 49.906545825,
+          "wholeBelow": true,
+          "binCounts": [
+            295794,
+            295799
+          ],
+          "binExcess": [
+            1.8173154576,
+            1.8173392951
+          ],
+          "excessError": 2.4401909826e-08
+        },
+        {
+          "share": 0.55,
+          "count": 322769,
+          "excess": 1.9702508039,
+          "bounded": 49.753622373,
+          "wholeBelow": true,
+          "binCounts": [
+            322769,
+            322770
+          ],
+          "binExcess": [
+            1.9702359654,
+            1.9702656682
+          ],
+          "excessError": 1.2932481752e-08
+        }
+      ]
+    },
+    {
+      "inlet": 135,
+      "vessel": 2,
+      "scale": 0.6,
+      "terminals": 352975,
+      "local": 418.63620523,
+      "inflow": 827.97992016,
+      "filtration": 62.519360761,
+      "cv": 1.9223552253,
+      "equalCV": 1.2280628129,
+      "loadsOnly": 1652.7504332,
+      "errors": {
+        "inflow": 8.7237603807e-09,
+        "filtration": 7.942947855e-09,
+        "cv": 7.3895112251e-10,
+        "branchOverInflow": 8.7237604299e-09,
+        "pressure": 3.6681366993e-06,
+        "balance": 6.8653136962e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 288535,
+          "excess": 1.7749640924,
+          "bounded": 60.744396669,
+          "wholeBelow": true,
+          "binCounts": [
+            288531,
+            288536
+          ],
+          "binExcess": [
+            1.7749530941,
+            1.774975165
+          ],
+          "excessError": 3.7159752164e-08
+        },
+        {
+          "share": 0.55,
+          "count": 314102,
+          "excess": 1.9216236979,
+          "bounded": 60.597737063,
+          "wholeBelow": true,
+          "binCounts": [
+            314098,
+            314104
+          ],
+          "binExcess": [
+            1.9216097873,
+            1.9216376824
+          ],
+          "excessError": 3.6914278967e-08
+        }
+      ]
+    },
+    {
+      "inlet": 135,
+      "vessel": 2,
+      "scale": 1.3,
+      "terminals": 352975,
+      "local": 435.31364769,
+      "inflow": 844.6378306,
+      "filtration": 63.664592104,
+      "cv": 1.9272483294,
+      "equalCV": 1.2322860667,
+      "loadsOnly": 1734.3158175,
+      "errors": {
+        "inflow": 6.7169583229e-09,
+        "filtration": 6.1265774676e-09,
+        "cv": 3.1027758141e-10,
+        "branchOverInflow": 8.263127421e-09,
+        "pressure": 3.6680911251e-06,
+        "balance": 1.3459832558e-16
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 287997,
+          "excess": 1.7716008595,
+          "bounded": 61.892991244,
+          "wholeBelow": true,
+          "binCounts": [
+            287995,
+            287999
+          ],
+          "binExcess": [
+            1.7715899178,
+            1.7716118618
+          ],
+          "excessError": 3.0306290366e-08
+        },
+        {
+          "share": 0.55,
+          "count": 313476,
+          "excess": 1.9178122416,
+          "bounded": 61.746779862,
+          "wholeBelow": true,
+          "binCounts": [
+            313474,
+            313480
+          ],
+          "binExcess": [
+            1.9177983738,
+            1.9178261634
+          ],
+          "excessError": 2.7015809367e-08
+        }
+      ]
+    },
+    {
+      "inlet": 135,
+      "vessel": 5,
+      "scale": 0.3,
+      "terminals": 123120,
+      "local": 36.892381799,
+      "inflow": 737.54089749,
+      "filtration": 56.301677952,
+      "cv": 2.0371565865,
+      "equalCV": 1.3328005509,
+      "loadsOnly": 1472.2721945,
+      "errors": {
+        "inflow": 1.1331667826e-08,
+        "filtration": 1.0205429835e-08,
+        "cv": 2.8358378978e-09,
+        "branchOverInflow": 1.1331667734e-08,
+        "pressure": 3.669142842e-06,
+        "balance": 3.8535774121e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 296614,
+          "excess": 1.8210405234,
+          "bounded": 54.480637429,
+          "wholeBelow": true,
+          "binCounts": [
+            296610,
+            296618
+          ],
+          "binExcess": [
+            1.8210286627,
+            1.821052422
+          ],
+          "excessError": 1.8917486688e-08
+        },
+        {
+          "share": 0.55,
+          "count": 323655,
+          "excess": 1.9749492061,
+          "bounded": 54.326728746,
+          "wholeBelow": true,
+          "binCounts": [
+            323652,
+            323658
+          ],
+          "binExcess": [
+            1.9749343684,
+            1.9749640829
+          ],
+          "excessError": 1.9590835842e-08
+        }
+      ]
+    },
+    {
+      "inlet": 135,
+      "vessel": 5,
+      "scale": 0.6,
+      "terminals": 123120,
+      "local": 123.42730186,
+      "inflow": 823.58980332,
+      "filtration": 62.217540228,
+      "cv": 1.9278079032,
+      "equalCV": 1.2349713426,
+      "loadsOnly": 1652.0926047,
+      "errors": {
+        "inflow": 8.8792597719e-09,
+        "filtration": 8.0806741298e-09,
+        "cv": 2.141045119e-10,
+        "branchOverInflow": 8.8792597017e-09,
+        "pressure": 3.6681819608e-06,
+        "balance": 6.9019090125e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 288858,
+          "excess": 1.7766851381,
+          "bounded": 60.44085509,
+          "wholeBelow": true,
+          "binCounts": [
+            288855,
+            288860
+          ],
+          "binExcess": [
+            1.776674094,
+            1.7766962559
+          ],
+          "excessError": 3.6843480267e-08
+        },
+        {
+          "share": 0.55,
+          "count": 314627,
+          "excess": 1.9234781246,
+          "bounded": 60.294062103,
+          "wholeBelow": true,
+          "binCounts": [
+            314623,
+            314627
+          ],
+          "binExcess": [
+            1.9234640857,
+            1.9234922165
+          ],
+          "excessError": 2.6446147938e-08
+        }
+      ]
+    },
+    {
+      "inlet": 135,
+      "vessel": 5,
+      "scale": 1.3,
+      "terminals": 123120,
+      "local": 145.3004808,
+      "inflow": 845.34013386,
+      "filtration": 63.712875453,
+      "cv": 1.9270916892,
+      "equalCV": 1.231882023,
+      "loadsOnly": 1736.4815797,
+      "errors": {
+        "inflow": 6.6485619232e-09,
+        "filtration": 6.0646356825e-09,
+        "cv": 3.2926150695e-10,
+        "branchOverInflow": 8.2563014006e-09,
+        "pressure": 3.6680879134e-06,
+        "balance": 6.724325107e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 287961,
+          "excess": 1.7714065251,
+          "bounded": 61.941468928,
+          "wholeBelow": true,
+          "binCounts": [
+            287959,
+            287965
+          ],
+          "binExcess": [
+            1.7713955867,
+            1.7714175205
+          ],
+          "excessError": 2.8488093218e-08
+        },
+        {
+          "share": 0.55,
+          "count": 313443,
+          "excess": 1.9176107216,
+          "bounded": 61.795264731,
+          "wholeBelow": true,
+          "binCounts": [
+            313442,
+            313444
+          ],
+          "binExcess": [
+            1.9175968516,
+            1.9176246348
+          ],
+          "excessError": 2.1592781341e-08
+        }
+      ]
+    },
+    {
+      "inlet": 135,
+      "vessel": 195,
+      "scale": 0.3,
+      "terminals": 11480,
+      "local": 1.429227577,
+      "inflow": 840.67220504,
+      "filtration": 63.391955346,
+      "cv": 1.9340100563,
+      "equalCV": 1.2373169031,
+      "loadsOnly": 1724.9439764,
+      "errors": {
+        "inflow": 7.2449046762e-09,
+        "filtration": 6.6053820191e-09,
+        "cv": 1.0314571419e-10,
+        "branchOverInflow": 8.3017209637e-09,
+        "pressure": 3.6680969089e-06,
+        "balance": 2.028498808e-16
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 288927,
+          "excess": 1.7764639946,
+          "bounded": 61.615491352,
+          "wholeBelow": true,
+          "binCounts": [
+            288923,
+            288928
+          ],
+          "binExcess": [
+            1.7764529326,
+            1.7764750947
+          ],
+          "excessError": 1.907343794e-08
+        },
+        {
+          "share": 0.55,
+          "count": 314569,
+          "excess": 1.9238060121,
+          "bounded": 61.468149334,
+          "wholeBelow": true,
+          "binCounts": [
+            314566,
+            314571
+          ],
+          "binExcess": [
+            1.9237920226,
+            1.923820018
+          ],
+          "excessError": 8.1395903351e-09
+        }
+      ]
+    },
+    {
+      "inlet": 135,
+      "vessel": 195,
+      "scale": 0.6,
+      "terminals": 11480,
+      "local": 5.3579188787,
+      "inflow": 842.57214647,
+      "filtration": 63.52257632,
+      "cv": 1.9278371969,
+      "equalCV": 1.2325973211,
+      "loadsOnly": 1725.9836763,
+      "errors": {
+        "inflow": 7.0247971884e-09,
+        "filtration": 6.4059786364e-09,
+        "cv": 2.4276669564e-10,
+        "branchOverInflow": 8.28314594e-09,
+        "pressure": 3.6680912103e-06,
+        "balance": 1.3492831231e-16
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 288084,
+          "excess": 1.7722750872,
+          "bounded": 61.750301232,
+          "wholeBelow": true,
+          "binCounts": [
+            288082,
+            288086
+          ],
+          "binExcess": [
+            1.7722641471,
+            1.772286093
+          ],
+          "excessError": 3.2848916254e-08
+        },
+        {
+          "share": 0.55,
+          "count": 313586,
+          "excess": 1.9185108244,
+          "bounded": 61.604065495,
+          "wholeBelow": true,
+          "binCounts": [
+            313583,
+            313588
+          ],
+          "binExcess": [
+            1.9184969444,
+            1.9185247462
+          ],
+          "excessError": 2.0875255746e-08
+        }
+      ]
+    },
+    {
+      "inlet": 135,
+      "vessel": 195,
+      "scale": 1.3,
+      "terminals": 11480,
+      "local": 6.6202876067,
+      "inflow": 843.18263644,
+      "filtration": 63.564547505,
+      "cv": 1.9266619846,
+      "equalCV": 1.2318063735,
+      "loadsOnly": 1726.617679,
+      "errors": {
+        "inflow": 6.8860253055e-09,
+        "filtration": 6.2798319878e-09,
+        "cv": 3.6428327022e-10,
+        "branchOverInflow": 8.2772752954e-09,
+        "pressure": 3.6680953173e-06,
+        "balance": 3.3773490287e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 288036,
+          "excess": 1.7718643588,
+          "bounded": 61.792683146,
+          "wholeBelow": true,
+          "binCounts": [
+            288034,
+            288038
+          ],
+          "binExcess": [
+            1.7718534137,
+            1.7718753655
+          ],
+          "excessError": 3.0763072312e-08
+        },
+        {
+          "share": 0.55,
+          "count": 313532,
+          "excess": 1.918123503,
+          "bounded": 61.646424002,
+          "wholeBelow": true,
+          "binCounts": [
+            313529,
+            313534
+          ],
+          "binExcess": [
+            1.9181096265,
+            1.9181374283
+          ],
+          "excessError": 2.4403870924e-08
+        }
+      ]
+    },
+    {
+      "inlet": 135,
+      "vessel": 219304,
+      "scale": 0.3,
+      "terminals": 2339,
+      "local": 1.8398911145,
+      "inflow": 842.4353694,
+      "filtration": 63.513172896,
+      "cv": 1.9278384268,
+      "equalCV": 1.2329694112,
+      "loadsOnly": 1725.8979423,
+      "errors": {
+        "inflow": 6.8906005346e-09,
+        "filtration": 6.2835139314e-09,
+        "cv": 4.4710879443e-10,
+        "branchOverInflow": 8.2846562332e-09,
+        "pressure": 3.6681047675e-06,
+        "balance": 6.7475109576e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 288060,
+          "excess": 1.77208043,
+          "bounded": 61.741092466,
+          "wholeBelow": true,
+          "binCounts": [
+            288058,
+            288062
+          ],
+          "binExcess": [
+            1.772069485,
+            1.7720914333
+          ],
+          "excessError": 2.922810638e-08
+        },
+        {
+          "share": 0.55,
+          "count": 313559,
+          "excess": 1.9183417775,
+          "bounded": 61.594831119,
+          "wholeBelow": true,
+          "binCounts": [
+            313555,
+            313562
+          ],
+          "binExcess": [
+            1.9183279043,
+            1.918355703
+          ],
+          "excessError": 2.6171208756e-08
+        }
+      ]
+    },
+    {
+      "inlet": 135,
+      "vessel": 219304,
+      "scale": 0.6,
+      "terminals": 2339,
+      "local": 2.6435081853,
+      "inflow": 843.05840678,
+      "filtration": 63.556006716,
+      "cv": 1.9268369443,
+      "equalCV": 1.231949544,
+      "loadsOnly": 1726.4690931,
+      "errors": {
+        "inflow": 6.8998697866e-09,
+        "filtration": 6.2923761757e-09,
+        "cv": 3.6090663791e-10,
+        "branchOverInflow": 8.2784861009e-09,
+        "pressure": 3.668095772e-06,
+        "balance": 4.2354773693e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 288033,
+          "excess": 1.7719153205,
+          "bounded": 61.784091396,
+          "wholeBelow": true,
+          "binCounts": [
+            288031,
+            288034
+          ],
+          "binExcess": [
+            1.7719043784,
+            1.7719263217
+          ],
+          "excessError": 2.9545557112e-08
+        },
+        {
+          "share": 0.55,
+          "count": 313543,
+          "excess": 1.918166731,
+          "bounded": 61.637839985,
+          "wholeBelow": true,
+          "binCounts": [
+            313539,
+            313545
+          ],
+          "binExcess": [
+            1.918152854,
+            1.9181806601
+          ],
+          "excessError": 2.6094401973e-08
+        }
+      ]
+    },
+    {
+      "inlet": 135,
+      "vessel": 219304,
+      "scale": 1.3,
+      "terminals": 2339,
+      "local": 2.7253897531,
+      "inflow": 843.12188885,
+      "filtration": 63.560371109,
+      "cv": 1.9267649574,
+      "equalCV": 1.2318681506,
+      "loadsOnly": 1726.5422512,
+      "errors": {
+        "inflow": 6.9032943806e-09,
+        "filtration": 6.2955407554e-09,
+        "cv": 3.5156100253e-10,
+        "branchOverInflow": 8.2778550267e-09,
+        "pressure": 3.6680946209e-06,
+        "balance": 6.7420167371e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 288033,
+          "excess": 1.7719009996,
+          "bounded": 61.788470109,
+          "wholeBelow": true,
+          "binCounts": [
+            288031,
+            288034
+          ],
+          "binExcess": [
+            1.7718900566,
+            1.7719120015
+          ],
+          "excessError": 2.9450353933e-08
+        },
+        {
+          "share": 0.55,
+          "count": 313542,
+          "excess": 1.9181525089,
+          "bounded": 61.6422186,
+          "wholeBelow": true,
+          "binCounts": [
+            313539,
+            313544
+          ],
+          "binExcess": [
+            1.9181386309,
+            1.9181664378
+          ],
+          "excessError": 2.5515906055e-08
+        }
+      ]
+    },
+    {
+      "inlet": 135,
+      "vessel": 45287,
+      "scale": 0.3,
+      "terminals": 969,
+      "local": 0.0093321950177,
+      "inflow": 843.05300326,
+      "filtration": 63.555635224,
+      "cv": 1.9270659901,
+      "equalCV": 1.2322514871,
+      "loadsOnly": 1726.5226995,
+      "errors": {
+        "inflow": 6.8904411066e-09,
+        "filtration": 6.2837741677e-09,
+        "cv": 3.7058445201e-10,
+        "branchOverInflow": 8.2655152179e-09,
+        "pressure": 3.6681071833e-06,
+        "balance": 6.7425676251e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 288272,
+          "excess": 1.773622012,
+          "bounded": 61.782013212,
+          "wholeBelow": true,
+          "binCounts": [
+            288270,
+            288275
+          ],
+          "binExcess": [
+            1.7736110681,
+            1.7736330159
+          ],
+          "excessError": 2.9959177139e-08
+        },
+        {
+          "share": 0.55,
+          "count": 313714,
+          "excess": 1.9197711213,
+          "bounded": 61.635864103,
+          "wholeBelow": true,
+          "binCounts": [
+            313710,
+            313714
+          ],
+          "binExcess": [
+            1.9197572731,
+            1.9197850301
+          ],
+          "excessError": 3.0267686135e-08
+        }
+      ]
+    },
+    {
+      "inlet": 135,
+      "vessel": 45287,
+      "scale": 0.6,
+      "terminals": 969,
+      "local": 0.097713113894,
+      "inflow": 843.0848282,
+      "filtration": 63.557823188,
+      "cv": 1.9268871813,
+      "equalCV": 1.2320562399,
+      "loadsOnly": 1726.5250551,
+      "errors": {
+        "inflow": 6.8942096476e-09,
+        "filtration": 6.2872316242e-09,
+        "cv": 3.6476821563e-10,
+        "branchOverInflow": 8.2692378772e-09,
+        "pressure": 3.6681157951e-06,
+        "balance": 6.7423131054e-17
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 288098,
+          "excess": 1.7721536169,
+          "bounded": 61.785669572,
+          "wholeBelow": true,
+          "binCounts": [
+            288096,
+            288099
+          ],
+          "binExcess": [
+            1.7721426546,
+            1.7721646307
+          ],
+          "excessError": 2.5768859047e-08
+        },
+        {
+          "share": 0.55,
+          "count": 313613,
+          "excess": 1.9185825346,
+          "bounded": 61.639240654,
+          "wholeBelow": true,
+          "binCounts": [
+            313610,
+            313614
+          ],
+          "binExcess": [
+            1.9185686536,
+            1.9185964707
+          ],
+          "excessError": 2.7520245194e-08
+        }
+      ]
+    },
+    {
+      "inlet": 135,
+      "vessel": 45287,
+      "scale": 1.3,
+      "terminals": 969,
+      "local": 0.20154560678,
+      "inflow": 843.12221706,
+      "filtration": 63.560393673,
+      "cv": 1.9267545508,
+      "equalCV": 1.2318386881,
+      "loadsOnly": 1726.5433847,
+      "errors": {
+        "inflow": 6.9053913698e-09,
+        "filtration": 6.2974534476e-09,
+        "cv": 3.5023206557e-10,
+        "branchOverInflow": 8.2803736547e-09,
+        "pressure": 3.6680867339e-06,
+        "balance": 1.3484028225e-16
+      },
+      "supply": [
+        {
+          "share": 1,
+          "count": 288030,
+          "excess": 1.7718614136,
+          "bounded": 61.788532259,
+          "wholeBelow": true,
+          "binCounts": [
+            288028,
+            288031
+          ],
+          "binExcess": [
+            1.7718504706,
+            1.7718724167
+          ],
+          "excessError": 3.001941784e-08
+        },
+        {
+          "share": 0.55,
+          "count": 313502,
+          "excess": 1.9181014497,
+          "bounded": 61.642292223,
+          "wholeBelow": true,
+          "binCounts": [
+            313499,
+            313503
+          ],
+          "binExcess": [
+            1.918087589,
+            1.9181153662
+          ],
+          "excessError": 2.7956735149e-08
+        }
+      ]
+    }
+  ]
+}

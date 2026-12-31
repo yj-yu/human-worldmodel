@@ -1,0 +1,419 @@
+{
+  "format": "hwm.kidney.stress.v1",
+  "plan": "3317e9e4f0c97c657c7f29d6ef9c77a770ddbf7d",
+  "mri": "10.1007/s10286-018-0570-7",
+  "doppler": "10.14814/phy2.13674",
+  "mriStages": [
+    {
+      "suction": 0,
+      "map": 85,
+      "flow": 1152,
+      "target": 0.0,
+      "predicted": {
+        "unchanged": 0.0,
+        "pressure": 0.0,
+        "pressureFit": 0.0,
+        "buffered": 0.0,
+        "zero": 0.0,
+        "zeroFit": 0.0
+      }
+    },
+    {
+      "suction": 15,
+      "map": 83,
+      "flow": 1039,
+      "target": -9.80902778,
+      "predicted": {
+        "unchanged": 0.0,
+        "pressure": -5.71428571,
+        "pressureFit": -14.45315484,
+        "buffered": -9.31382923,
+        "zero": -2.35294118,
+        "zeroFit": -11.44020811
+      }
+    },
+    {
+      "suction": 30,
+      "map": 86,
+      "flow": 950,
+      "target": -17.53472222,
+      "predicted": {
+        "unchanged": 0.0,
+        "pressure": 2.85714286,
+        "pressureFit": -15.32588592,
+        "buffered": -17.76018431,
+        "zero": 1.17647059,
+        "zeroFit": -16.77872469
+      }
+    },
+    {
+      "suction": 0,
+      "map": 85,
+      "flow": 1012,
+      "target": -12.15277778,
+      "predicted": {
+        "unchanged": 0.0,
+        "pressure": 0.0,
+        "pressureFit": 0.0,
+        "buffered": 0.0,
+        "zero": 0.0,
+        "zeroFit": 0.0
+      }
+    }
+  ],
+  "slope": {
+    "pressureFit": 0.19453113,
+    "buffered": 0.19553063,
+    "zeroFit": 0.1953632
+  },
+  "first": {
+    "visit": "first",
+    "rows": [
+      {
+        "age": "young",
+        "visit": "first",
+        "suction": 15,
+        "map": 87,
+        "speed": 52.6,
+        "mapPoint": [
+          149,
+          213.5
+        ],
+        "speedPoint": [
+          145,
+          139
+        ],
+        "mapChange": -2.60859729,
+        "speedChange": -2.69230769,
+        "target": -5.11845569,
+        "predicted": {
+          "unchanged": 0.0,
+          "pressure": -7.05026293,
+          "pressureFit": -15.66530704,
+          "buffered": -9.31382923,
+          "zero": -2.99838768,
+          "zeroFit": -12.02558784
+        },
+        "ae": {
+          "unchanged": 5.11845569,
+          "pressure": 1.93180724,
+          "pressureFit": 10.54685136,
+          "buffered": 4.19537354,
+          "zero": 2.120068,
+          "zeroFit": 6.90713215
+        },
+        "range": [
+          8.59917534,
+          8.63091289
+        ]
+      },
+      {
+        "age": "young",
+        "visit": "first",
+        "suction": 30,
+        "map": 87,
+        "speed": 52.6,
+        "mapPoint": [
+          463,
+          289.5
+        ],
+        "speedPoint": [
+          462,
+          235
+        ],
+        "mapChange": -5.0158371,
+        "speedChange": -5.73303167,
+        "target": -10.89929976,
+        "predicted": {
+          "unchanged": 0.0,
+          "pressure": -13.5563165,
+          "pressureFit": -28.83778302,
+          "buffered": -17.76018431,
+          "zero": -5.76533,
+          "zeroFit": -22.48860461
+        },
+        "ae": {
+          "unchanged": 10.89929976,
+          "pressure": 2.65701674,
+          "pressureFit": 17.93848326,
+          "buffered": 6.86088455,
+          "zero": 5.13396976,
+          "zeroFit": 11.58930485
+        },
+        "range": [
+          15.25119977,
+          15.31173327
+        ]
+      },
+      {
+        "age": "older",
+        "visit": "first",
+        "suction": 15,
+        "map": 91,
+        "speed": 51.0,
+        "mapPoint": [
+          263,
+          109
+        ],
+        "speedPoint": [
+          260,
+          197
+        ],
+        "mapChange": 0.70135747,
+        "speedChange": -4.52941176,
+        "target": -8.88119954,
+        "predicted": {
+          "unchanged": 0.0,
+          "pressure": 1.71062797,
+          "pressureFit": -7.7164191,
+          "buffered": -9.31382923,
+          "zero": 0.77072249,
+          "zeroFit": -8.60724
+        },
+        "ae": {
+          "unchanged": 8.88119954,
+          "pressure": 10.5918275,
+          "pressureFit": 1.16478043,
+          "buffered": 0.43262969,
+          "zero": 9.65192203,
+          "zeroFit": 0.27395954
+        },
+        "range": [
+          -9.44136767,
+          -9.41272647
+        ]
+      },
+      {
+        "age": "older",
+        "visit": "first",
+        "suction": 30,
+        "map": 91,
+        "speed": 51.0,
+        "mapPoint": [
+          577,
+          260
+        ],
+        "speedPoint": [
+          577,
+          381
+        ],
+        "mapChange": -4.08144796,
+        "speedChange": -10.35746606,
+        "target": -20.30875699,
+        "predicted": {
+          "unchanged": 0.0,
+          "pressure": -9.95475113,
+          "pressureFit": -25.87290039,
+          "buffered": -17.76018431,
+          "zero": -4.48510765,
+          "zeroFit": -21.43557582
+        },
+        "ae": {
+          "unchanged": 20.30875699,
+          "pressure": 10.35400586,
+          "pressureFit": 5.5641434,
+          "buffered": 2.54857268,
+          "zero": 15.82364933,
+          "zeroFit": 1.12681883
+        },
+        "range": [
+          -5.31999039,
+          -4.25973453
+        ]
+      }
+    ],
+    "mae": {
+      "unchanged": 11.30192799,
+      "pressure": 6.38366434,
+      "pressureFit": 8.80356461,
+      "buffered": 3.50936511,
+      "zero": 8.18240228,
+      "zeroFit": 4.97430384
+    },
+    "difference": 2.41990028,
+    "byAge": {
+      "young": 11.94825532,
+      "older": -7.10845476
+    },
+    "range": [
+      2.27225426,
+      2.56754629
+    ],
+    "favorable": false
+  },
+  "repeat": {
+    "visit": "repeat",
+    "rows": [
+      {
+        "age": "young",
+        "visit": "repeat",
+        "suction": 15,
+        "map": 86,
+        "speed": 50.2,
+        "mapPoint": [
+          206,
+          226
+        ],
+        "speedPoint": [
+          202,
+          159.5
+        ],
+        "mapChange": -3.00452489,
+        "speedChange": -3.34162896,
+        "target": -6.65663139,
+        "predicted": {
+          "unchanged": 0.0,
+          "pressure": -8.34590246,
+          "pressureFit": -16.84086026,
+          "buffered": -9.31382923,
+          "zero": -3.49363359,
+          "zeroFit": -12.47474498
+        },
+        "ae": {
+          "unchanged": 6.65663139,
+          "pressure": 1.68927107,
+          "pressureFit": 10.18422886,
+          "buffered": 2.65719784,
+          "zero": 3.1629978,
+          "zeroFit": 5.81811359
+        },
+        "range": [
+          8.47864822,
+          8.51126737
+        ]
+      },
+      {
+        "age": "young",
+        "visit": "repeat",
+        "suction": 30,
+        "map": 86,
+        "speed": 50.2,
+        "mapPoint": [
+          520,
+          292
+        ],
+        "speedPoint": [
+          519,
+          315.5
+        ],
+        "mapChange": -5.09502262,
+        "speedChange": -8.28280543,
+        "target": -16.49961241,
+        "predicted": {
+          "unchanged": 0.0,
+          "pressure": -14.15284062,
+          "pressureFit": -29.32885394,
+          "buffered": -17.76018431,
+          "zero": -5.92444491,
+          "zeroFit": -22.61948233
+        },
+        "ae": {
+          "unchanged": 16.49961241,
+          "pressure": 2.34677179,
+          "pressureFit": 12.82924153,
+          "buffered": 1.2605719,
+          "zero": 10.5751675,
+          "zeroFit": 6.11986992
+        },
+        "range": [
+          9.90925746,
+          11.05568202
+        ]
+      },
+      {
+        "age": "older",
+        "visit": "repeat",
+        "suction": 15,
+        "map": 91,
+        "speed": 52.1,
+        "mapPoint": [
+          320,
+          176
+        ],
+        "speedPoint": [
+          317,
+          193
+        ],
+        "mapChange": -1.42081448,
+        "speedChange": -4.40271493,
+        "target": -8.45050851,
+        "predicted": {
+          "unchanged": 0.0,
+          "pressure": -3.46540117,
+          "pressureFit": -12.41270811,
+          "buffered": -9.31382923,
+          "zero": -1.56133459,
+          "zeroFit": -10.72227032
+        },
+        "ae": {
+          "unchanged": 8.45050851,
+          "pressure": 4.98510734,
+          "pressureFit": 3.9621996,
+          "buffered": 0.86332072,
+          "zero": 6.88917391,
+          "zeroFit": 2.27176181
+        },
+        "range": [
+          -1.5607839,
+          -0.48503157
+        ]
+      },
+      {
+        "age": "older",
+        "visit": "repeat",
+        "suction": 30,
+        "map": 91,
+        "speed": 52.1,
+        "mapPoint": [
+          634,
+          141.5
+        ],
+        "speedPoint": [
+          634,
+          336.5
+        ],
+        "mapChange": -0.3280543,
+        "speedChange": -8.9479638,
+        "target": -17.17459463,
+        "predicted": {
+          "unchanged": 0.0,
+          "pressure": -0.80013244,
+          "pressureFit": -18.33663012,
+          "buffered": -17.76018431,
+          "zero": -0.36049923,
+          "zeroFit": -18.04293748
+        },
+        "ae": {
+          "unchanged": 17.17459463,
+          "pressure": 16.37446219,
+          "pressureFit": 1.16203549,
+          "buffered": 0.58558968,
+          "zero": 16.8140954,
+          "zeroFit": 0.86834285
+        },
+        "range": [
+          -15.73730957,
+          -14.68754384
+        ]
+      }
+    ],
+    "mae": {
+      "unchanged": 12.19533673,
+      "pressure": 6.3489031,
+      "pressureFit": 7.03442637,
+      "buffered": 1.34167003,
+      "zero": 9.36035865,
+      "zeroFit": 3.76952204
+    },
+    "difference": 0.68552327,
+    "byAge": {
+      "young": 9.48871377,
+      "older": -8.11766722
+    },
+    "range": [
+      0.27245305,
+      1.0985935
+    ],
+    "favorable": false
+  }
+}
