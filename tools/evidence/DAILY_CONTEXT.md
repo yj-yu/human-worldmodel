@@ -71,3 +71,17 @@ python -m pytest -q tests/test_daily_context.py
 ```
 
 The first two commands independently reconstruct the base fold estimates, so allow extra CPU time. The original run reused the saved HARTH fold fits after verifying both temperatures. Small platform-dependent floating point differences may affect digests. The second command reconstructs gate inputs in a streaming loop and optimizes with PyTorch autograd. The stored gates agree to below 1.1 × 10⁻¹³ in the original run. The final two Python modules use the frozen release. The verifier reconstructs the scores by a second calculation, including all 12 bootstrap intervals. Test fixtures swap all labels and overwrite later sensor samples to check causality.
+
+## Offline comparison and CSV
+
+```sh
+python -m tools.evidence.daily_context_assets --external "$external" --check
+python -m tools.evidence.daily_context_browser "$train" "$external"
+node tests/world_daily.cjs
+```
+
+The ten replays reuse the [group definitions](daily_motion_assets.py). Recompute predictions within each clip with an empty history at clip start. This makes replay inputs available on the visible clock. Full-run statistics above use the original run boundaries. They apply to the whole evaluation archive. Selected replays are descriptive examples with known endpoints. Never measure accuracy on their group averages.
+
+For each three-second decision, compute the 17- and 46-input gates separately for every contributing clip. The online offset starts at zero and first updates for the decision at 18 s. Average each person's probabilities and component weights, then average across people. Group mean weights applied to group mean probabilities need not recover group forecasts. Display constants and manual blends by linear combination of the three displayed components. Short decimal rounding of replay means affects only the display. Evaluation uses full precision.
+
+In the [offline viewer](../../docs/155-daily-motion.md), `uniform`, `fixed`, `current`, `context` and `online` rows predict the activity in the three-second interval ending at `for_end_s`. The `_weight` suffix gives the corresponding weight on `carry`, `transition` or `future`. Each row becomes available at `available_s`, 15 s before the target. The current recognition itself is called `pair`. A user file supplies no video labels. Its target-time recognition is a noisy comparison, so no user accuracy can be inferred. Local histories are cleared on file replacement and are never fitted back into the downloadable population files.

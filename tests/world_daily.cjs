@@ -1,7 +1,9 @@
 'use strict';
 const assert = require('node:assert/strict');
 const root = '../src/human_worldmodel/studio3d/assets/hwm_';
-for (const k of 'effort_data effort_response onset_data daily_data daily_model daily_track'.split(' '))
+for (const k of 'effort_data effort_response onset_data daily_data daily_model daily_context_data daily_context daily_track'.split(
+  ' ',
+))
   require(root + k + '.js');
 const S = globalThis.HWMStudio,
   { DailyData: D, DailyModel: M, DailyTrack: T } = S;
@@ -132,3 +134,55 @@ assert.throws(() => T.snapshot(mine, 91), /cursor/);
 assert.throws(() => T.snapshot(mine, 33, 10), /anchor/);
 assert.throws(() => T.snapshot(mine, NaN), /cursor/);
 console.log('Daily models, both sampling rates, held-out groups and measurement deadlines verified.');
+
+const C = S.DailyContext;
+const learned = JSON.parse(C.save());
+eq(learned.components, ['carry', 'transition', 'future']);
+assert(!learned.clips && !learned.stats);
+eq(learned.context.center.length, 46);
+assert(Object.isFrozen(C.stats.next.methods.current));
+for (const t of [mine, ...Object.keys(D.replay).map((k) => T.group(k))]) {
+  for (const [i, frame] of t.frames.entries()) {
+    for (const k of C.methods) {
+      const { p, w } = C.read(frame, k);
+      eq(p.length, 9);
+      eq(w.length, 3);
+      for (const prob of [p, w]) {
+        assert(prob.every((x) => x >= 0 && x <= 1));
+        close(
+          prob.reduce((x, y) => x + y, 0),
+          1,
+          5e-6,
+        );
+      }
+      if (i < 5) eq(C.read(frame, 'context'), C.read(frame, 'online'));
+    }
+    for (let j = 0; j < 3; j++) {
+      const w = [0, 0, 0];
+      w[j] = 1;
+      eq(C.read(frame, 'manual', w).p, frame[C.experts[j]]);
+    }
+  }
+  const [, rows] = visible(t, t.anchor);
+  for (const k of C.methods) {
+    const r = rows.filter((row) => row[7] === k && +row[5] === t.anchor);
+    eq(r.length, 9);
+    assert(r.every((row) => +row[6] === t.anchor + 15));
+    eq(rows.filter((row) => row[7] === k + '_weight' && +row[5] === t.anchor).length, 3);
+  }
+}
+const stop = T.group('stop').frames[9];
+const mixed = C.read(stop, 'context');
+close(mixed.p[0], 0.638834);
+assert(Math.abs(C.read(stop, 'manual', mixed.w).p[0] - mixed.p[0]) > 1e-4);
+assert.throws(() => C.read(stop, 'manual', [0.2, 0.2, 0.2]), /simplex/);
+assert.throws(() => C.read(stop, 'manual', [1, 0.1, -0.1]), /simplex/);
+assert.throws(() => C.read(stop, 'constructor'), /method/);
+const reset = C.stream();
+for (const f of mine.frames) eq(reset(f), f.blends);
+eq(reset(mine.frames[0]), mine.frames[0].blends);
+const gap = { ...mine.frames[19], end: 33 };
+eq(reset(gap), C.stream()(gap));
+const feedback = C.stream();
+for (const f of mine.frames) eq(feedback({ ...f, observed: [1, 0, 0, 0, 0, 0, 0, 0, 0] }), f.blends);
+console.log('History gates, feedback reset, manual simplex and deadlines verified.');

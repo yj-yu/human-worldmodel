@@ -241,3 +241,28 @@ def test_frozen_context_release(model):
             check["correct"] == 0
             and check["matchesVideoNow"] == check["matchesCarry"] == check["n"] == n
         )
+
+
+def test_aggregated_gate_replay_and_browser():
+    import shutil
+
+    from tools.evidence import daily_context_assets as a
+    from tools.evidence import daily_context_browser as b
+
+    assert a.packed() == a.ASSET.read_text(encoding="utf-8")
+    assert json.loads(a.REPLAY.read_bytes())["stop"][9]["context"]["p"][0] == 0.638834
+    if not shutil.which("node"):
+        pytest.skip("Install Node.js to check the streaming model")
+
+    def run(hz, sec):
+        rng = np.random.default_rng(hz + sec)
+        t = np.arange(hz * sec)
+        return c.data.Run(
+            2,
+            hz,
+            t * (1000000 // hz),
+            rng.normal(size=(len(t), 6)),
+            np.ones(len(t), int),
+        )
+
+    assert b.verify([run(50, 45), run(50, 2), run(100, 79)]) == 41

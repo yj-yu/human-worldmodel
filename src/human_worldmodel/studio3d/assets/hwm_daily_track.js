@@ -3,6 +3,7 @@
 (function (S) {
   'use strict';
   const M = S.DailyModel,
+    C = S.DailyContext,
     { check, deep, exact } = S.EffortMath;
   const header = 'time_s,back_x,back_y,back_z,thigh_x,thigh_y,thigh_z';
   const limit = 12 * 1024 * 1024,
@@ -61,7 +62,7 @@
       people: g.people,
       anchor: g.anchor,
       end: g.frames.at(-1).end,
-      frames: g.frames,
+      frames: deep(g.frames.map((row, i) => ({ ...row, blends: C.replay(key, i) }))),
       alerts: g.change ? [{ end: 45, ...g.change }] : [],
     };
   }
@@ -75,7 +76,11 @@
       alerts = [],
       bins = [];
     const end = 3 * Math.floor(samples.length / (hz * 3));
-    for (let k = 3; k <= end; k += 3) frames.push({ end: k, ...M.read(samples, hz, hz * (k - 3)) });
+    const gate = C.stream();
+    for (let k = 3; k <= end; k += 3) {
+      const f = { end: k, ...M.read(samples, hz, hz * (k - 3)) };
+      frames.push({ ...f, blends: gate(f) });
+    }
     for (let k = 5; k <= end; k += 5) bins.push(M.bin(samples, hz, hz * (k - 5)));
     for (let i = 0; i + 9 <= bins.length; i += 3) {
       const now = M.detect(bins.slice(i, i + 9), 'now');
@@ -131,6 +136,11 @@
         if (!f[kind]) continue;
         const end = f.end + (['future', 'transition'].includes(kind) ? 15 : 0);
         f[kind].forEach((p, i) => emit(f.end, end, kind, M.actions[i], p));
+      }
+      for (const kind of C.methods) {
+        const { p, w } = C.read(f, kind);
+        p.forEach((v, i) => emit(f.end, f.end + 15, kind, M.actions[i], v));
+        w.forEach((v, i) => emit(f.end, f.end + 15, kind + '_weight', i === 0 ? 'carry' : C.experts[i], v));
       }
     }
     for (const a of snap.alerts) {
