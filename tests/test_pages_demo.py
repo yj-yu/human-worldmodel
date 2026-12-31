@@ -28280,3 +28280,95 @@ def test_sparse_draws_preserve_the_timeline_and_delayed_collection(staged_page):
     page.click('#w-dialog [data-w="dismiss"]')
     assert page.inner_text("#w-events") == schedule
     assert not any(event.is_set() for event in started.values())
+
+
+def test_tilt_three_clocks_update_only_the_measured_channel_offline(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1340, "height": 908})
+    page.goto(base + "?lang=ko#world/tilt", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#tt-body canvas:visible")
+    page.context.set_offline(True)
+    schedule = page.inner_text("#w-events")
+
+    def choose(group, key):
+        page.click(f'[data-tt-{group}="{key}"]')
+
+    def numbers():
+        return [page.inner_text(f"#tt-v-{i}") for i in range(7)]
+
+    assert page.get_attribute("#tt-play", "aria-pressed") == "false"
+    assert page.inner_text("#tt-angle").endswith("°")
+    assert page.eval_on_selector("#tt-rig", """e=> {
+        const g=e.getContext('2d'), {data}=g.getImageData(0,0,e.width,e.height);
+        return data.filter((x,i)=>i%4===3 && x>240).length > e.width*e.height*.02;
+    }""")
+    choose("at", "last")
+    original = numbers()
+    assert original[:3] == ["84.0", "64.8", "275"]
+    assert original[-1] == "5.44" and page.inner_text("#tt-angle") == "70.0°"
+    choose("at", "obs")
+    before = numbers()
+    page.click("#tt-settings")
+    page.fill("#tt-base-4", "142")
+    page.click("#tt-apply")
+    assert "수축기" in page.inner_text("#tt-error")
+    page.click("#tt-default")
+    page.fill("#tt-read-0", "88")
+    page.click("#tt-apply")
+    choose("at", "obs")
+    assert numbers() == before and "대기" in page.inner_text("#tt-sample")
+    choose("at", "last")
+    now = numbers()
+    assert now[0] != original[0] and now[-1] != original[-1]
+    assert now[1:-1] == original[1:-1]
+    choose("signal", 6)
+    assert page.locator("#tt-prior").is_visible()
+    with page.expect_download() as download:
+        page.click("#tt-csv")
+    rows = download.value.path().read_text().splitlines()
+    assert len(rows) == 23 and rows[7].split(",")[8:10] == ["", ""]
+    assert rows[8].split(",")[8:10] == ["88", ""]
+    page.click("#tt-detail")
+    choose("edge", "q")
+    assert "0.0 / 64.8" in page.inner_text("#tt-ml")
+    choose("edge", "end")
+    assert "64.8 / 64.8" in page.inner_text("#tt-ml")
+    assert numbers() == now
+    choose("layer", "wall")
+    page.wait_for_selector("#tt-lv canvas:visible")
+    page.set_viewport_size({"width": 320, "height": 704})
+    assert page.eval_on_selector("#tt-clock", "e=>e.scrollWidth<=e.clientWidth")
+    assert page.eval_on_selector("#tt-beat", "e=>e.clientWidth>55")
+    choose("view", "study")
+    choose("dir", "down")
+    assert "n = 21" in page.inner_text("#tt-study")
+    with page.expect_download() as weights:
+        page.click("#tt-fit-file")
+    aggregate = json.loads(weights.value.path().read_text())
+    assert len(aggregate["up"]["ridge"]) == 21 and "update" not in aggregate["up"]
+    choose("view", "interview")
+    assert "103.9 ms" in page.inner_text("#tt-talk-chart")
+    choose("task", "math")
+    assert "105.2 ms" in page.inner_text("#tt-talk-chart")
+    choose("clock", "rb")
+    page.fill("#tt-early", "")
+    assert page.locator("#tt-talk-error").is_visible()
+    assert page.inner_text("#tt-talk-chart") == ""
+    choose("view", "table")
+    assert page.inner_text("#tt-angle") == "70.0°"
+    choose("at", "last")
+    assert page.inner_text("#tt-angle") == "0.0°"
+    assert page.eval_on_selector(".tt-dialog .w-dialog-body", "e=>e.scrollWidth<=e.clientWidth")
+    page.click('#w-dialog [data-w="dismiss"]')
+    page.fill("#w-prompt", "기립 보정 62 90 80 68")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#tt-graph:visible")
+    page.click("#tt-settings")
+    assert [page.input_value(f"#tt-read-{i}") for i in range(2)] == ["80", "68"]
+    assert page.input_value("#w-prompt") == ""
+    page.click('#w-dialog [data-w="dismiss"]')
+    assert page.inner_text("#w-events") == schedule
+    assert not any(event.is_set() for event in started.values())

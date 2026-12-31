@@ -470,6 +470,7 @@
       ${big ? '' : S.WorldOutlook.markup(l)}
       ${!big && ['hr', 'oxygen', 'breaths', 'stepRate', 'steps', 'o2Pulse', 'ventilation', 'tidal'].includes(k) ? S.LiveMotionView.trigger(t) + S.WalkReturnView.trigger(t) : ''}
       ${['hr', 'flow', 'stroke', 'ventilation', 'breaths', 'tidal', 'oxygen', 'o2Pulse'].includes(k) ? btn('body-chest', st.preset === 'chest' ? t('전신 복원', 'Reset view') : t('전신 심장과 호흡', 'Heart & breathing'), icon('lungs', 16) + '<span>' + t('호흡·심장', 'Chest') + '</span><b>' + (st.preset === 'chest' ? t('전신 복원', 'Reset view') : t('한 호흡 보기', 'One breath')) + '</b>' + icon('more', 14), 'w-lv-open') : ''}
+      ${['hr', 'flow', 'stroke', 'pressure'].includes(k) ? btn('tilt', t('전신 기립 실험', 'Whole-body tilt'), icon('pulse',16) + '<span>' + t('기립 경사','Body tilt') + '</span><b>' + t('심장 보정','Calibrate') + '</b>' + icon('more',14), 'w-lv-open') : ''}
       ${k === 'hr' ? btn('meal-heart', t('아침 식사 후 맥박 보정', 'Breakfast pulse forecast'), icon('pulse',16) + '<span>' + t('식후 맥박', 'Meal pulse') + '</span><b>' + t('측정 보정', 'Update') + '</b>' + icon('more',14), 'w-lv-open') : ''}
       ${['glucose', 'gut', 'hr', 'stroke', 'flow'].includes(k) ? btn('pulse-open-food', t('지금 식사로 혈류 실험 열기', 'Explore blood flow after this meal'), icon('vessels',16) + '<span>' + t('식후 혈류', 'Meal flow') + '</span><b>' + t('장 · 신장', 'Gut · kidneys') + '</b>' + icon('more',14), 'w-lv-open') : ''}
       ${['glucose', 'insulin', 'gut'].includes(k) ? btn('body-digest', st.preset === 'digest' ? t('전신 복원', 'Reset view') : t('전신에서 소화와 흡수 보기', 'Digestion in the body'), icon('meal', 16) + '<span>' + (st.preset === 'digest' ? t('전신', 'Body') : t('소화·흡수', 'Digestion')) + '</span>', 'w-text-button') : ''}
@@ -2201,6 +2202,17 @@
         $('prompt').value = '';
         return panels.open('urine-signal', signalStudy);
       }
+      const tiltStudy = standalone && S.TiltModel.request(text);
+      if (tiltStudy?.invalid)
+        return message(tiltStudy.talk
+          ? t('휴식 간격(ms), 휴식 맥박, 과제 맥박을 입력하세요. 예시는 “면접 심박 보정 110 75 95”입니다.', 'Use pause delay in ms and pulse at rest and during task, e.g. “interview clock 110 75 95”.')
+          : t('시작 맥박과 1회 박출량을 넣으세요. “기립 보정 62 90 80 68”의 뒤 두 값은 정지 후 20~30초 측정입니다. 박출 시점은 “심장 박출 시점 136”처럼 입력하세요.', 'Try “tilt up 62 90 80 68” for starting pulse and stroke, then readings 20–30 s after motion. For timing use “ejection clock 136”.'));
+      if (tiltStudy) {
+        if (updateTimer) compute(false, true);
+        message('');
+        $('prompt').value = '';
+        return panels.open('tilt', tiltStudy);
+      }
       const breakfastPulse = standalone && S.MealHeart.request(text);
       if (breakfastPulse?.invalid)
         return message(t('예시 입력은 “식후 맥박 보정 08:00 448 74 86”입니다. 05:00~10:59, 268·448·608·712 kcal와 30~220 bpm을 사용하세요.', 'Try “meal pulse 08:00 448 74 86”. Use 05:00–10:59, 268, 448, 608 or 712 kcal and 30–220 bpm.'));
@@ -3154,7 +3166,7 @@
       if (k === 'detail-depth') return command('dp-open');
       if (k === 'pulse-open-food' && node?.closest('#w-dialog')) panels.close();
       if (k === 'urine-signal') return panels.open(k, node?.dataset.sample ? { tab: 2, end: Number(node.dataset.sample) } : {});
-      if (k === 'meal-flow-study' || k === 'meal-heart') return panels.open(k);
+      if (k === 'meal-flow-study' || k === 'meal-heart' || k === 'tilt') return panels.open(k);
       if (k === 'kidney' && node?.id === 'wpf-kidney') {
         return panels.open(k, { tab: 'body', adapt: stage.info().perfusion?.enabled !== false });
       }
@@ -4058,6 +4070,11 @@
       ['#world/urine-signal/day', ['urine-signal', { tab: 2 }]],
       ['#world/urine-signal/load', ['urine-signal', { tab: 3 }]],
       ['#world/urine-signal/study', ['urine-signal', { tab: 3, page: 'study' }]],
+      ['#world/tilt', ['tilt']],
+      ['#world/tilt/down', ['tilt', { dir: 'down' }]],
+      ['#world/tilt/heart', ['tilt', { view: 'heart' }]],
+      ['#world/tilt/study', ['tilt', { view: 'study' }]],
+      ['#world/tilt/interview', ['tilt', { view: 'interview' }]],
       ['#world/meal-heart', ['meal-heart']],
       ['#world/meal-heart/compare', ['meal-heart', { tab: 2 }]],
       ['#world/meal-heart/record', ['meal-heart', { tab: 1 }]],

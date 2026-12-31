@@ -277,13 +277,23 @@
   function initialView() {
     return { yaw: 0.115, pitch: 0, zoom: 1, x: 0, y: 0 };
   }
+  // A reclined table needs roll as well as yaw and pitch. Columns are the
+  // anatomical axes in camera coordinates. Lighting, picking and clipping
+  // all use the transpose as the inverse, so reject scale and reflections.
+  function cameraBasis(basis) {
+    if (basis.length !== 9 || !basis.every(Number.isFinite)) throw RangeError('camera basis');
+    const [a,b,c,d,e,f,g,h,i]=basis;
+    const errors = [a*a+b*b+c*c-1, d*d+e*e+f*f-1, a*d+b*e+c*f, b*f-c*e-g, c*d-a*f-h, a*e-b*d-i];
+    if (errors.some(v => !(Math.abs(v) < 1e-6))) throw RangeError('camera rotation');
+    return basis;
+  }
   function frame(view, width, height) {
     const { yaw, pitch, x, y, zoom } = view;
     const c = Math.cos(yaw),
       s = Math.sin(yaw),
       cp = Math.cos(pitch),
       sp = Math.sin(pitch);
-    const m = [c, s * sp, s * cp, 0, cp, -sp, -s, c * sp, c * cp];
+    const m = view.basis ? cameraBasis(view.basis) : [c, s * sp, s * cp, 0, cp, -sp, -s, c * sp, c * cp];
     const scale = Math.min(width / 0.795, height / 1.825) * zoom;
     const sx = (2 * scale) / width,
       sy = (2 * scale) / height;
@@ -292,7 +302,7 @@
         b = p[1] - center,
         d = p[2];
       return [
-        width / 2 + (a * m[0] + d * m[6] + x) * scale,
+        width / 2 + (a * m[0] + b * m[3] + d * m[6] + x) * scale,
         height / 2 - (a * m[1] + b * m[4] + d * m[7] + y) * scale,
         a * m[2] + b * m[5] + d * m[8],
       ];
@@ -1463,7 +1473,7 @@
       const { m, scale } = f;
       const cx = w / 2 + f.x * scale,
         cy = h / 2 + f.y * scale;
-      const dx = (0.36 * Math.abs(m[0]) + 0.19 * Math.abs(m[6])) * scale + 4;
+      const dx = (0.36 * Math.abs(m[0]) + 0.88 * Math.abs(m[3]) + 0.19 * Math.abs(m[6])) * scale + 4;
       const dy = (0.36 * Math.abs(m[1]) + 0.88 * Math.abs(m[4]) + 0.19 * Math.abs(m[7])) * scale + 4;
       const x = Math.max(0, Math.floor(cx - dx)),
         y = Math.max(0, Math.floor(cy - dy));
@@ -1831,12 +1841,12 @@
       if (proximal) out[j + 7] = Math.min(out[j + 7], proximal - v[i + 7]);
       if (foot) out[j + 7] = Math.min(out[j + 7], Math.sign(foot) * bind[i], Math.abs(foot) - bind[i + 1]);
       y -= center;
-      out[j] = f.width * 0.5 + f.scale * (m[0] * x + m[6] * z + f.x) - 0.5;
+      out[j] = f.width * 0.5 + f.scale * (m[0] * x + m[3] * y + m[6] * z + f.x) - 0.5;
       out[j + 1] = f.height * 0.5 - f.scale * (m[1] * x + m[4] * y + m[7] * z + f.y) - 0.5;
       out[j + 2] = m[2] * x + m[5] * y + m[8] * z + (kind === 30 && plane[3] < 0.4 ? 0.003 : 0);
       const nz = m[2] * a + m[5] * b + m[8] * c;
       const sign = nz < 0 ? -1 : 1;
-      const nx = (m[0] * a + m[6] * c) * sign,
+      const nx = (m[0] * a + m[3] * b + m[6] * c) * sign,
         ny = (m[1] * a + m[4] * b + m[7] * c) * sign;
       const front = Math.abs(nz);
       const edge = (1 - front) * (1 - front),
@@ -2127,7 +2137,7 @@
         x = ((t % w) + 0.5 - w * 0.5) / f.scale - f.x,
         yy = (h * 0.5 - 0.5 - Math.floor(t / w)) / f.scale - f.y,
         depth = skin.ids[t] ? skin.depth[t] : 0;
-      let y = center + yy * m[4] + depth * m[5];
+      let y = center + x * m[3] + yy * m[4] + depth * m[5];
       let bx = m[0] * x + m[1] * yy + depth * m[2],
         bz = m[6] * x + m[7] * yy + depth * m[8];
       if (basis) {
@@ -2305,7 +2315,7 @@
           const d =
             Math.hypot(
               m[0] * x + m[1] * yy + m[2] * zz - pos[0],
-              center + m[4] * yy + m[5] * zz - pos[1],
+              center + m[3] * x + m[4] * yy + m[5] * zz - pos[1],
               m[6] * x + m[7] * yy + m[8] * zz - pos[2],
             ) / radius;
           const band = 0.92 * (1 - smooth(0.027, 0.074, Math.abs(d - 1)));
