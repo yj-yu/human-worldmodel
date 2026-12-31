@@ -2379,11 +2379,12 @@
   // The moving meal marker shares atlas surfaces and part IDs. Its
   // digestive route uses an index subset, so it can use the same depth
   // pass. Keep other diagnostic palettes and custom organ shaders separate.
-  function plainAtlas(s) {
+  function plainAtlas(s, comparison = false) {
+    const pairedPose = comparison && (s.pose?.riding || s.pose?.motionSkin);
     const tracer = s.liveMotion && (s.response?.oral || !s.response);
     return !s.depthRay && !s.regional && !s.tissues && !s.arch && !s.arteries && !s.spot &&
-      (!s.response || tracer) && !s.delta && !s.meal && !s.heart && !s.pedaling && !s.hand && !s.achilles &&
-      !s.limb && (!s.pose || s.liveMotion) && !s.voidFrame && !s.gastricOpen && !s.aperture &&
+      (!s.response || tracer) && (!s.delta || comparison) && !s.meal && !s.heart && !s.pedaling && !s.hand && !s.achilles &&
+      !s.limb && (!s.pose || s.liveMotion || pairedPose) && !s.voidFrame && !s.gastricOpen && !s.aperture &&
       (!s.gutMode || (tracer && s.gutMode === 'route' && !s.wave)) &&
       !s.window3d && (!s.plane || (!s.plane[0] && !s.plane[1] && !s.plane[2] && s.plane[3] > 0));
   }
@@ -2426,7 +2427,7 @@
       const mask = layerMask(s);
       const animated = !!(rig && s.pose);
       const organ = s.voidFrame ?? s.swallowFrame;
-      const refined = !!(s.studio && S.BodyFinish && !overlay && !s.draft && plainAtlas(s));
+      const refined = !!(s.studio && S.BodyFinish && !overlay && !s.draft && plainAtlas(s, columns === 2));
       const finish = refined ? (finishing ??= S.BodyFinish.create(n)) : null;
       const key = f.m
         .concat(
@@ -2796,8 +2797,13 @@
       // atlas retain the full mesh and shade after depth testing instead.
       // Special-purpose study shaders and real GPUs stay on their path.
       const scope = !!(snapshot.depthRay && engine.software && S.DepthRaster);
+      // The signed A/B overlay is also implemented by compositeImage.
+      // On software WebGL the first comparison would otherwise compile the
+      // entire GL pipeline, then shade every occluded triangle in each arm.
+      // Keep sending custom study layers and hardware GL down their own paths.
+      const compare = !!(engine.software && snapshot.reference && snapshot.delta);
       const regular = options.studio && S.BodyFinish && !overlay && !options.studyLayers &&
-        plainAtlas(snapshot) && (!snapshot.reference || plainAtlas(snapshot.reference));
+        plainAtlas(snapshot, compare) && (!snapshot.reference || plainAtlas(snapshot.reference, compare));
       const cpuAtlas = regular && backend === 'WebGL 2 · software';
       const mode = scope ? 'deferred' : cpuAtlas ? 'anatomy' : '';
       if (auxMode !== mode) {
