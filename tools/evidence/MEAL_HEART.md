@@ -11,6 +11,8 @@ This is a retrospective model comparison. Relevant prior studies in the reposito
 | Recipe and person specificity | [f7f94576](https://github.com/yj-yu/human-worldmodel/blob/f7f94576/tools/evidence/MEAL_MEMORY_PLAN.md) | [History assignments](meal_heart_memory.py) | [Memory](meal_heart_memory_results.json) |
 | External transfer and study order | [881a23da](https://github.com/yj-yu/human-worldmodel/blob/881a23da/tools/evidence/MEAL_HEART_TRANSFER_PLAN.md) | [Readers](meal_heart_transfer_data.py), [transfer](meal_heart_transfer.py) | [External and order results](meal_heart_transfer.json) |
 
+[Follow-up with a pulse reading 30 minutes after the start](MEAL_INNOVATION.md)
+
 ## Forecast supplied at the recorded start
 
 A complete plan specifies one of four [CGMacros](https://doi.org/10.13026/3z8q-x658) shakes (268, 448, 608 or 712 kcal). Use the median heart rate during the preceding 15 minutes and the local clock's sine and cosine. Predict changes to the median in each ten-minute window ending 30, 60, 90 and 120 minutes after the start. Use at least two thirds valid minutes per window. Exclude other food in [−180,+120] min. Confirmed intake and later data completeness are retrospective inclusion rules. Predictors never use future pulse, achieved activity, subsequent glucose or meal images.

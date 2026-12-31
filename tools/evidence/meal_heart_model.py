@@ -114,7 +114,8 @@ def objective(p, x, y, w):
     return loss, grad
 
 
-def neural(train, test, *, context=False, iterations=300):
+def neural(train, test, *, context=False, iterations=300, capture=None):
+    """Optionally export the five pooled models for independent, offline inference."""
     from scipy.optimize import minimize
 
     w = weights(train.person)
@@ -126,6 +127,8 @@ def neural(train, test, *, context=False, iterations=300):
     z = (test[:, :n] - center) / scale
     estimates = []
     stats = []
+    if capture is not None:
+        capture.update(center=center, scale=scale, mean=base, sigma=sigma, networks=[])
     for seed in SEEDS:
         rng = np.random.default_rng(seed)
         init = np.r_[
@@ -147,6 +150,8 @@ def neural(train, test, *, context=False, iterations=300):
         if not np.isfinite(estimate).all():
             raise ValueError("Nonfinite ensemble member")
         estimates.append(estimate)
+        if capture is not None:
+            capture["networks"].append([a, b, c, d])
         stats.append((int(solution.success), solution.nit))
     return np.mean(estimates, axis=0), stats
 

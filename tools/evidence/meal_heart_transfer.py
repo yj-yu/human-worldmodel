@@ -86,7 +86,7 @@ def predictions(d, session, food):
     return initial, use, {k: v[use] for k, v in warm.items()}, sizes[use], gaps[use]
 
 
-def evaluate(samples, *, anytime=False, long=False, narrow=False, strict=False):
+def eligible(samples, *, anytime=False, long=False, narrow=False, strict=False):
     c = Counter()
     rows = []
     for s in samples:
@@ -103,7 +103,14 @@ def evaluate(samples, *, anytime=False, long=False, narrow=False, strict=False):
             c["missingLater"] += 1
         else:
             rows.append((s.person, s.session, s.time, s.meal, b, y))
-    out = {"screen": dict(c)}
+    return rows, dict(c)
+
+
+def evaluate(samples, *, anytime=False, long=False, narrow=False, strict=False):
+    rows, counts = eligible(
+        samples, anytime=anytime, long=long, narrow=narrow, strict=strict
+    )
+    out = {"screen": counts}
     if not rows:
         return out
     person, session, time, food, before, y = map(np.asarray, zip(*rows, strict=True))
