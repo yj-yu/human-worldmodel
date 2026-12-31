@@ -1,0 +1,102 @@
+{
+  "annotationHash": "17654a68a187eef551c8e0c95022c1bf4c3a9051fa33d0e44be4aac6dedd0b5d",
+  "clocks": {
+    "qb": {
+      "models": {
+        "carry": {
+          "constant": 0.0
+        },
+        "change": {
+          "constant": 0.0,
+          "diffRate": -0.2032235999
+        },
+        "early": {
+          "constant": 77.9996814148,
+          "currentRate": -0.2790037584,
+          "earlyMs": 0.5257696358,
+          "earlyRate": 0.0269449607,
+          "math": 1.3189472772,
+          "stress": -7.4582177815
+        },
+        "known": {
+          "constant": 140.4967744804,
+          "currentRate": -0.3201535507,
+          "earlyRate": -0.1576925646,
+          "math": 1.2598413831,
+          "stress": -7.889288414
+        },
+        "rate": {
+          "constant": 140.5393907326,
+          "currentRate": -0.5063200039
+        },
+        "stage": {
+          "constant": 94.5897727273,
+          "math": 1.7196969697,
+          "stress": -11.8409090909
+        },
+        "typical": {
+          "constant": 89.5291666667
+        },
+        "update": {
+          "constant": 16.8847019087,
+          "diffRate": -0.3095434461,
+          "math": 1.2750813073,
+          "stress": -6.5176348782
+        }
+      },
+      "people": 15,
+      "targets": 60
+    },
+    "rb": {
+      "models": {
+        "carry": {
+          "constant": 0.0
+        },
+        "change": {
+          "constant": 0.0,
+          "diffRate": -0.1758456585
+        },
+        "early": {
+          "constant": 63.8151519019,
+          "currentRate": -0.2415796943,
+          "earlyMs": 0.405170897,
+          "earlyRate": 0.0364788546,
+          "math": 1.8032344237,
+          "stress": -6.7969478645
+        },
+        "known": {
+          "constant": 92.4109609925,
+          "currentRate": -0.2492815541,
+          "earlyRate": -0.0665522178,
+          "math": 1.7921717844,
+          "stress": -6.6493664154
+        },
+        "rate": {
+          "constant": 93.3523768661,
+          "currentRate": -0.3472369034
+        },
+        "stage": {
+          "constant": 62.1039742621,
+          "math": 2.1502297071,
+          "stress": -9.619580727
+        },
+        "typical": {
+          "constant": 58.3692987521
+        },
+        "update": {
+          "constant": 17.6555727908,
+          "diffRate": -0.2996610516,
+          "math": 1.7198087157,
+          "stress": -6.4342284112
+        }
+      },
+      "people": 15,
+      "targets": 60
+    }
+  },
+  "format": "hwm.ejection.clock.v1",
+  "penalty": 0.1,
+  "plan": "48b50715a49a2db3413879c36a901e3bb444f2c0",
+  "training": "10.17605/osf.io/sh3xn",
+  "unit": "ms"
+}
