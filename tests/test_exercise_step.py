@@ -367,3 +367,143 @@ def test_studio_exercise_history_and_motion_contracts():
         check=True,
         timeout=120,
     )
+
+
+def test_followup_training_split_temporal_boundaries_and_control_inputs():
+    from tools.evidence import exercise_step_controls as c
+
+    groups = exercise()
+    train = d.windows(groups)[0]
+    # Only one synthetic rider finishes the last stage, so no
+    # reference can be estimated for that person's fold.
+    full = d.windows(groups, 4, m.ONSET)[0]
+    with pytest.raises(ValueError, match="no training episode"):
+        c.outside_fold(train, {"long": full})
+    all_cases = d.windows(groups, 4, m.ONSET[:-1])[0]
+    outer = all_cases.group % 5 == 0
+    a, b = all_cases.keep(~outer), all_cases.keep(outer)
+    models = c.fit_linear(train.keep(train.group % 5 != 0))
+    with pytest.raises(ValueError, match="stage"):
+        c.stage_reference(a, a)
+    h, p = c.update(b)
+    np.testing.assert_array_equal(h[:, :2], b.history[:, 2:])
+    np.testing.assert_array_equal(h[:, 2:], b.truth[:, :2])
+    np.testing.assert_array_equal(p, b.power[:, 2:])
+    after = b.truth.copy()
+    after[:, 2:] *= 3
+    later = replace(b, truth=after)
+    np.testing.assert_array_equal(c.update(later)[0], h)
+    for elapsed in (0, 2):
+        np.testing.assert_array_equal(
+            c.stage_reference(a, b, elapsed), c.stage_reference(a, later, elapsed)
+        )
+        with pytest.raises(ValueError, match="stage"):
+            c.stage_reference(a, b, elapsed + 1)
+    initial = c.predict(models, b.history, b.power, "previous")
+    change = b.power.copy()
+    change[:, 4] = 93
+    changed = c.predict(models, b.history, change, "previous")
+    np.testing.assert_array_equal(initial[:, 0], changed[:, 0])
+    assert not np.array_equal(initial[:, 1], changed[:, 1])
+    single = c.predict(models, b.history, b.power, "single")
+    x = b.history.copy()
+    x[:, :, 1:] *= 1.9
+    np.testing.assert_array_equal(
+        single[:, :, 0], c.predict(models, x, b.power, "single")[:, :, 0]
+    )
+    for k, end in enumerate(b.end):
+        idx = a.end == end
+        step = (a.truth[idx] - a.history[idx].mean(1, keepdims=True)).mean(0)
+        np.testing.assert_allclose(
+            c.stage_reference(a, b)[k], b.history[k].mean(0) + step
+        )
+    z = c.outside_fold(train, {"long": all_cases})["long"]
+    assert all(np.isfinite(p).all() for p in z.values())
+    np.testing.assert_allclose(
+        z["updated"][outer], m.rollout(h, 2, models, "action", p)
+    )
+    with pytest.raises(ValueError):
+        c.fit_linear(a)
+    with pytest.raises(ValueError):
+        c.update(train)
+
+
+def test_followup_scores_and_public_curves_keep_the_denominators_separate():
+    from tools.evidence import exercise_step_assets as asset
+    from tools.evidence import exercise_step_replay as replay
+
+    report = json.loads(asset.read("controls", replay.DIGEST))
+    bundle = asset.followup()
+    assert report["followup"] == bundle["method"]
+    assert bundle["first"]["count"] == 178 and bundle["second"]["count"] == 172
+    stages = bundle["stages"]
+    assert {k: v["n"] for k, v in stages.items()} == {
+        "75": 46,
+        "100": 46,
+        "130": 46,
+        "160": 43,
+        "190": 37,
+    }
+    for watts, row in stages.items():
+        assert set(row) == {
+            "from",
+            "to",
+            "n",
+            "history",
+            "observed",
+            "stage",
+            "action",
+            "updated",
+            "updated_stage",
+            "scores",
+        }
+        assert int(watts) == row["to"]
+        for name in (
+            "history",
+            "observed",
+            "stage",
+            "action",
+            "updated",
+            "updated_stage",
+        ):
+            y = np.array(row[name])
+            assert y.shape == (2 if "updated" in name else 4, 5)
+            assert np.isfinite(y).all() and y.min() > 0
+        for mode in ("action", "updated", "updated_stage"):
+            for j, signal in enumerate(m.SIGNALS):
+                diff = (
+                    np.asarray(row[mode])[-2:, j] - np.asarray(row["observed"])[-2:, j]
+                )
+                score = row["scores"][signal][mode]
+                assert abs(diff.mean() - score["bias"]) < 2e-8
+                assert np.abs(diff).mean() <= score["mae"] + 2e-8
+    for offset in ("nominal", "sensitivity"):
+        x = report[offset]
+        pairs = x["minute"]["metrics"]["oxygen"]["paired"]
+        assert pairs["action-stage"]["interval"][1] > 0
+        assert pairs["action-single"]["interval"][1] < 0
+        for i, a in enumerate(m.SIGNALS):
+            obs = x["long_second"]["metrics"][a]["paired"]
+            assert obs["updated-action"]["interval"][1] < 0
+            assert (obs["updated-updated_stage"]["interval"][1] > 0) == (i == 0)
+
+
+def test_second_fitter_and_masked_protocol_check():
+    from tools.evidence import exercise_step_controls as c
+    from tools.evidence import exercise_step_replay as r
+
+    groups = exercise()
+    train = d.windows(groups)[0]
+    w = d.windows(groups, 4, m.ONSET[:-1])[0]
+    main = c.outside_fold(train, {"long": w})["long"]
+    audit = r.estimate(train, {"long": w})["long"]
+    for k, out in main.items():
+        np.testing.assert_allclose(out, audit[k], rtol=0, atol=1e-10)
+    second = r.follow(w)
+    assert second.steps == 2
+    np.testing.assert_array_equal(second.end, w.end + 60)
+    np.testing.assert_array_equal(second.history, c.update(w)[0])
+    with pytest.raises(ValueError, match="insufficient"):
+        r.stages(w.keep(w.group < 2), audit)
+    with pytest.raises(ValueError, match="unknown"):
+        r.augmented(train, "wrong")

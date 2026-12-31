@@ -1,6 +1,6 @@
 # What can we predict during the first minute of harder cycling?
 
-The joint linear update reduced oxygen uptake error by **38.0%** compared with a mechanical forecast calibrated on the same two preceding minutes. This result covers 46 riders and 178 increases in one graded protocol. At a constant 75 W the linear update lost to averaging. Replacing it with a neural network also increased error at the increases. These figures concern *instrument averages*, not instantaneous tissue oxygen or the effect of choosing exercise.
+The joint linear update reduced oxygen uptake error by **38.0%** compared with a mechanical forecast calibrated on the same two preceding minutes. This result covers 46 riders and 178 increases in one graded protocol. A stronger [stage-matched control](#what-changes-after-a-minute-of-observations) was nearly as accurate (49.4 versus 48.7 mL/min). Updating the joint model with a minute of measurements cut its next-minute error by 15.4%. At a constant 75 W the linear update lost to averaging. Replacing it with a neural network also increased error at the increases. These figures concern *instrument averages*, not instantaneous tissue oxygen or the effect of choosing exercise.
 
 [Plan](https://github.com/yj-yu/human-worldmodel/commit/4c73ee5734fc5fccfd0ee3c49efe20fe3b6d6d38) · [Frozen estimator and scoring rules](https://github.com/yj-yu/human-worldmodel/commit/37b537205b19337bfabf264e7c777e51cd36d594) · [Parameter file](EXERCISE_STEP_LOCK.md) · [All cycling results](exercise_step_cv.json)
 
@@ -68,3 +68,35 @@ python tools/evidence/exercise_step_verify.py "$work" "$work"
 ```
 
 The digest of the transfer summary is `3bad8bc20712342df05cee5f9083c2dc68e4e4a51e0f9fafbd9098bfd6c983a3`. Do not commit raw files or individual estimates.
+
+## What changes after a minute of observations?
+
+We wrote a [follow-up plan](https://github.com/yj-yu/human-worldmodel/commit/536d3155f5f2a6efd4d09fc59f9acf4a7c276856) after seeing the initial results, then scored the new controls. This is an exploratory reanalysis. The two-minute histories, graded cycling protocol, people, folds, fitting rules and person-level resampling are unchanged.
+
+**How much does the schedule explain?** A rider has a different starting level at every stage. Take the rider's mean across the preceding four bins and add the mean change at that exact stage among training participants. For the first minute at 178 increases, this gave 49.4 mL/min oxygen MAE. The joint update gave 48.7. The paired difference was −0.74 [−4.67, +3.07] with lower error for 23/46 people. Using oxygen history and watts alone gave 51.1, paired difference −2.47 [−4.63, −0.43], 26/46. **The joint history failed the two-control criterion.** The 38% reduction relative to the mechanical predictor cannot demonstrate learning an individual's response beyond the shared protocol. At constant 75 W the stage reference won by 18.1 [6.8, 30.2] over two minutes.
+
+Hiding just the next instruction while retaining past watts gave first-bin oxygen error 49.9 versus 48.2 mL/min with the instruction. The joint minus hidden difference was −1.68 [−4.45, +1.22], 28/46. Moving the clock five seconds later changed this to −4.62 [−7.89, −1.19]. The comparison with all workloads hidden in the initial analysis removes much more information. For a causal question we would need genuine variation in chosen load at comparable states, ideally counterbalanced within people.
+
+**Updating on the ride.** We initially forecast four 30-second means. After the first minute we replaced the two early predictions with their observations as inputs and forecast the next two bins again. We kept the original predictions for comparison. Both sets of errors below use just seconds 60–120 of the same 172 completed rises and the same 46 riders. We also recomputed the stage reference at +60 s, anchored to the four latest bins.
+
+| Second-minute MAE | Original | Updated | Updated stage reference | Updated − original [95% interval] | People improved |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Oxygen, mL/min | 53.79 | 45.52 | 46.91 | −8.27 [−12.82, −3.56] | 33/46 |
+| Carbon dioxide, mL/min | 65.65 | 52.87 | 60.69 | −12.78 [−20.42, −5.35] | 36/46 |
+| Ventilation, L/min | 2.92 | 2.11 | 2.64 | −0.80 [−1.15, −0.46] | 32/46 |
+| Breaths/min | 2.43 | 1.76 | 2.09 | −0.67 [−0.97, −0.39] | 38/46 |
+| Beats/min | 3.97 | 2.65 | 3.45 | −1.32 [−1.82, −0.86] | 37/46 |
+
+The follow-up oxygen criterion for updating was met, including with the later clock (−8.44 [−13.32, −3.45]). The updated joint and updated stage forecasts had similar oxygen error (−1.40 [−4.55, +1.89]). At constant load the updated forecasts gave 56.54 versus 56.21 mL/min. For the other four signals at rises, the joint update had lower MAE than the updated stage reference at both offsets. Those secondary differences are exploratory with no multiplicity adjustment. A later forecast has the advantage of more recent data. No model weights were changed by the test readings.
+
+The [full summary](exercise_step_controls.json) includes signed biases, paired intervals, rates and comparison by load. The [replay](exercise_step_replay.json) includes the measured group trajectories at the 172 rises and the 46 warm-up intervals with two complete minutes. Each curve is a mean of individual observations or out-of-fold predictions at the same stage. Group curves can look nearly identical while individual errors are substantial. The MAEs are computed **before** averaging across people.
+
+The [independent solver](exercise_step_replay.py) reconstructs the time bins, re-estimates the linear predictors in physical units, reconstructs the stage trajectory as a group mean with a personal offset and checks every published score, including the per-load results. Follow the [source and environment instructions](EXERCISE_STEP_LOCK.md) first.
+
+```sh
+python tools/evidence/exercise_step_controls.py "$work" --check
+python tools/evidence/exercise_step_replay.py "$work" --check
+python tools/evidence/exercise_step_assets.py --check
+```
+
+These results concern changes during one cycling protocol. The model's alternative power paths, simulated initial history, illustrative breathing cycles, turbine speed and one-by-one manual updates have no matching validation here.

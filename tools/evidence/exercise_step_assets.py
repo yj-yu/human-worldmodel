@@ -14,6 +14,8 @@ DEST = (
 FIT = "8e13ba1f571f21adf53e664cbb65ad69a54eef6e1b4ac8c8837fcb851bd61637"
 CV = "d3d77b866ff85732f45070bfea02f0bb3c49fb71d695a71a3aa6ee913e68c8e2"
 TRANSFER = "3bad8bc20712342df05cee5f9083c2dc68e4e4a51e0f9fafbd9098bfd6c983a3"
+CONTROLS = "877efea7dce8209a94fc284d0691cbaccb197799d1ace48db5ff422c2a71092d"
+REPLAY = "322014ade2c17813923991dd888b3cd3bd7f1fceabf8feabd244134c2a577bb1"
 REVISION = "62855d70ea5112a233fae97e4b0d4a6764f5c6b0"
 PREFIX = """// Adapted from Šaclová et al., Biancardi et al. and Torres et al., CC BY 4.0.
 // Training and aggregate evaluation only. Credit in tools/evidence/EXERCISE_STEP_PLAN.md.
@@ -39,6 +41,35 @@ def trial(raw):
     }
 
 
+def followup():
+    study = json.loads(read("controls", CONTROLS))
+    rows = json.loads(read("replay", REPLAY))
+    if rows["controls"] != CONTROLS or study["cv"] != CV:
+        raise ValueError("mismatched follow-up")
+    nominal = study["nominal"]
+
+    def metrics(row):
+        return {k: v["models"] for k, v in row["metrics"].items()}
+
+    for watts, group in rows["stages"].items():
+        key = ("steady" if watts == "75" else "long") + "_second"
+        ref = nominal[key]["load"][watts]
+        if group["n"] != ref["people"] or group["n"] < 10:
+            raise ValueError("population mismatch")
+        group["scores"] = metrics(ref)
+    return {
+        "stages": rows["stages"],
+        "method": study["followup"],
+        "first": trial(nominal["minute"]),
+        "second": trial(nominal["long_second"]),
+        "steady": trial(nominal["steady_second"]),
+        "vsStage": {
+            k: v["paired"]["updated-updated_stage"]
+            for k, v in nominal["long_second"]["metrics"].items()
+        },
+    }
+
+
 def values():
     raw = read("fit", FIT)
     cv = json.loads(read("cv", CV))
@@ -47,6 +78,7 @@ def values():
         raise ValueError("mismatched parameters")
     return {
         "digest": FIT,
+        "context": followup(),
         "revision": REVISION,
         "raw": raw,  # keep the exact decimal spellings and final newline for file export
         "cycling": {k: trial(v) for k, v in cv["nominal"]["tasks"].items()},
