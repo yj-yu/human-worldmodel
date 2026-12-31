@@ -199,7 +199,7 @@
      ${stage(t, C)}
      <div class="cb-side">
        ${setup(t, C)}${ride(t, C)}${record(t, C)}${test(t, C)}
-       <div class="cb-footer"><div class="cb-links">${button('model', t('공유 모델 받기', 'Get shared model'), icon('data', 15) + t('학습 계수 JSON', 'Model JSON'))}${V.research(t, 'cycle-breath')}</div>
+       <div class="cb-footer"><div class="cb-links">${button('model', t('공유 모델 받기', 'Get shared model'), icon('data', 15) + t('학습 계수 JSON', 'Model JSON'))}${V.btn('exercise-step', t('2분 운동 반응 열기', 'Open the 2 min power experiment'), icon('pulse',15) + t('운동 반응','Power response'))}${V.research(t, 'cycle-breath')}</div>
         <p>${t('연구용 모의실험입니다. 개인의 운동 강도나 건강 상태를 판단할 수 없습니다.', 'Research simulation. It cannot assess health or recommend an exercise intensity.')}</p>
        </div>
      </div>

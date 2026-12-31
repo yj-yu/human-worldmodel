@@ -269,7 +269,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "calibration.html", reports / "sensor-gap.html", reports / "fruit.html",
         reports / "meal-update.html", reports / "meal-hour.html", reports / "meal-day.html",
         reports / "meal-path.html", reports / "meal-next.html", reports / "meal-pair.html",
-        reports / "cgm-resolution.html", reports / "cycle-breath.html", reports / "meal-ride.html", reports / "sensor-trend.html", reports / "index.html",
+        reports / "cgm-resolution.html", reports / "cycle-breath.html", reports / "meal-ride.html", reports / "sensor-trend.html", reports / "exercise-step.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -26944,3 +26944,103 @@ def test_sensor_trend_keeps_held_out_labels_and_local_inputs_separate_offline(st
     page.keyboard.press("Escape")
     page.wait_for_selector(".qt-shell", state="detached")
     assert world() == before and not requests
+
+
+def test_exercise_step_uses_only_visible_readings_and_keeps_the_world_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.set()
+    page.set_default_timeout(80000)
+    page.set_viewport_size({"width": 1310, "height": 837})
+    page.goto(base + "?lang=ko#world/exercise-step", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden", timeout=110000)
+    page.wait_for_selector('#ys-stage[data-backend][data-watts="130"] canvas:visible')
+    assert page.input_value("#ys-speed") == "0.5"
+    assert page.is_visible('a[href="./research/exercise-step.html"]')
+    requests = []
+    page.on("request", lambda r: requests.append(r.url) if r.url.startswith("http") else None)
+    page.context.set_offline(True)
+
+    def world():
+        return page.text_content("#w-events"), page.text_content("#w-now")
+
+    def choose(key, value):
+        page.click(f'[data-ys-{key}="{value}"]')
+
+    def download(key):
+        with page.expect_download() as dl:
+            page.click("#ys-" + key)
+        return dl.value.path().read_bytes()
+
+    before = world()
+    page.click("#ys-a")
+    page.wait_for_selector('#ys-stage[data-watts="100"]')
+    page.click("#ys-b")
+    page.wait_for_selector('#ys-stage[data-watts="130"]')
+    page.fill("#ys-to", "131")
+    assert page.is_visible("#ys-alert") and page.is_disabled("#ys-play")
+    page.fill("#ys-to", "119")
+    page.wait_for_selector('#ys-stage[data-watts="119"]')
+    page.fill("#ys-command", "운동 반응 75W에서 100W로 80rpm")
+    page.press("#ys-command", "Enter")
+    page.wait_for_selector('#ys-stage[data-watts="100"]')
+    assert "80 rpm" in page.inner_text("#ys-effort")
+    page.select_option("#ys-model", "neural")
+    assert page.get_attribute("#ys-shell", "data-model") == "neural"
+    choose("layer", "mask")
+    page.wait_for_selector('#ys-stage[data-layer="mask"]')
+    page.click("#ys-pin1")
+    page.wait_for_selector('#ys-stage[data-layer="meter"]')
+    page.press("#ys-gap", "Home")
+    assert page.inner_text("#ys-gap-val") == "0%"
+    assert not page.get_attribute("#ys-stage", "data-error")
+    choose("layer", "chest")
+    page.wait_for_selector('#ys-stage[data-layer="chest"]')
+    choose("tab", "replay")
+    choose("load", 190)
+    assert "37명" in page.inner_text("#ys-group")
+    assert page.is_hidden("#ys-measures") and page.is_hidden("#ys-csv")
+    choose("reveal", 2)
+    page.wait_for_selector('#ys-stage[data-seconds="75.000"]')
+    assert page.is_hidden("#ys-measures") and page.get_attribute("#ys-shell", "data-readings") == "2"
+    predictions = page.locator("#ys-data tbody tr").evaluate_all(
+        "rows=>rows.slice(-2).map(r=>Array.from(r.cells, x=>x.textContent))"
+    )
+    assert all(row[3:] == ["—", "—"] for row in predictions)
+    choose("reveal", 4)
+    assert page.locator("#ys-measures tbody tr").count() == 5
+    checked = page.locator("#ys-data tbody tr").evaluate_all(
+        "rows=>rows.slice(-2).map(r=>Array.from(r.cells, x=>x.textContent))"
+    )
+    assert [r[:3] for r in checked] == [r[:3] for r in predictions]
+    assert all("—" not in row for row in checked)
+    choose("tab", "score")
+    assert "48.7" in page.inner_text("#ys-report")
+    page.select_option("#ys-study", "second")
+    assert "45.5" in page.inner_text("#ys-report")
+    page.select_option("#ys-study", "outside")
+    assert page.locator("#ys-report tbody tr").count() == 3
+    weights = download("model-file")
+    assert hashlib.sha256(weights).hexdigest() == "8e13ba1f571f21adf53e664cbb65ad69a54eef6e1b4ac8c8837fcb851bd61637"
+    choose("tab", "input")
+    page.fill("#ys-past0-0", "0")
+    page.click("#ys-manual")
+    assert page.is_visible("#ys-alert") and page.is_disabled("#ys-append")
+    page.click("#ys-reload")
+    page.click("#ys-manual")
+    page.click("#ys-sample")
+    page.fill("#ys-new-0", "1.22111")
+    page.click("#ys-append")
+    assert page.get_attribute("#ys-shell", "data-readings") == "1"
+    assert b"manual,B,,input,0,30,100,80,1.22111000" in download("csv")
+    page.click("#ys-undo")
+    assert page.input_value("#ys-new-0") == "1.22111"
+    assert b"1.22111000" not in download("csv")
+    assert download("model-file") == weights
+    page.set_viewport_size({"width": 320, "height": 667})
+    for name in ("plan", "score", "replay", "input"):
+        choose("tab", name)
+        assert page.locator("#w-dialog .w-dialog-body").evaluate("e=>e.scrollWidth<=e.clientWidth+2")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#ys-shell", state="detached")
+    assert before == world() and not requests

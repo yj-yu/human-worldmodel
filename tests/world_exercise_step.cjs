@@ -215,3 +215,170 @@ assert.ok(!R.csv(partial).includes('초코'));
 console.log(
   'Checked prompts, history, observation updates, pulse, breaths, integrated flows and schedule isolation',
 );
+
+for (const name of ['mask', 'scene', 'plot', 'view']) require(root + 'exercise_step_' + name + '.js');
+{
+  const t = (ko, en) => en;
+  const V = S.ExerciseStepView;
+  const words = V.words(t);
+  for (const k of Object.keys(words.studies))
+    for (let j = 0; j < 5; j++) {
+      if (k === 'outside' && j === 4) continue;
+      assert.doesNotMatch(V.report(t, words, k, j), /undefined|NaN|Infinity/);
+    }
+  const ids = [...V.markup({ t }).matchAll(/\bid="ys-([^"]*)"/g)].map((m) => m[1]);
+  assert.equal(ids.length, new Set(ids).size);
+  // The first and second minutes must not leak into an earlier display.
+  // Both stage controls and learned responses are means of held-out forecasts.
+  for (const [w, n] of [
+    [75, 46],
+    [100, 46],
+    [130, 46],
+    [160, 43],
+    [190, 37],
+  ])
+    for (const stage of [false, true]) {
+      const [initial, first, both] = [0, 2, 4].map((r) => R.trial(w, r, stage));
+      assert.equal(initial.source.n, n);
+      assert.equal(initial.source.stage, stage);
+      assert.deepEqual(initial.observed, []);
+      assert.equal(first.scores, null);
+      assert.equal(initial.scores, null);
+      assert.ok(both.scores.oxygen.updated.mae > 0);
+      assert.deepEqual(first.observed, both.observed.slice(0, 2));
+      const c0 = initial.cases.action,
+        c1 = first.cases.action,
+        c2 = both.cases.action;
+      assert.deepEqual(c1.initial, c0.series);
+      assert.deepEqual(c1.series.slice(0, 2), c0.series.slice(0, 2));
+      assert.notDeepEqual(c1.series.slice(2), c0.series.slice(2));
+      assert.deepEqual(c2.series, c1.series);
+      assert.deepEqual(c1.errors, c2.errors.slice(0, 2));
+      assert.throws(() => R.csv(first), RangeError);
+      for (const s of [0, 29.98, 30, 59.99, 60, 75, 90, 120]) {
+        const f = R.play(first, 'action').frame(s);
+        assert.ok(f.playable);
+        assert.equal(f.status, s < 60 ? 'observed' : 'forecast');
+        assert.deepEqual(f.row, s < 60 ? both.observed[f.i] : c1.series[f.i]);
+        assert.deepEqual(
+          R.play(first, 'action', 'initial').frame(s),
+          R.play(initial, 'action', 'initial').frame(s),
+        );
+        assert.deepEqual(R.play(both, 'action').frame(s).row, both.observed[f.i]);
+      }
+      for (const display of [initial, first, both])
+        for (let j = 0; j < 5; j++) {
+          assert.doesNotMatch(
+            S.ExerciseStepPlot.chart(t, display, 'action', j, true),
+            /undefined|NaN|Infinity/,
+          );
+          assert.doesNotMatch(V.records(t, words, display, 'action', j), /undefined|NaN|Infinity/);
+        }
+    }
+  for (const x of [
+    [76, 4],
+    [130, 1],
+    [160, 3],
+    [130, -1],
+  ])
+    assert.throws(() => R.trial(...x), RangeError);
+}
+{
+  const mask = S.ExerciseStepMask,
+    scene = S.ExerciseStepScene;
+  const start = S.ReachRig.joints;
+  const J = start + 4;
+  assert.equal(mask.rig.joints, J);
+  assert.equal(mask.rig.vertex, S.GaitRig.shader(J));
+  const dist = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));
+  for (const fine of [false, true]) {
+    const surface = mask.mesh(fine);
+    assert.equal(surface, mask.mesh(fine));
+    assert.ok(surface.vertices.every(Number.isFinite));
+    assert.equal(surface.contact.length, 128);
+    assert.ok(surface.contact.every((mm) => mm > 25 && mm < 135));
+    assert.equal(surface.vertices.length, surface.count * 12);
+    assert.equal(surface.weights.length, surface.count * 8);
+    assert.equal(surface.indices.length % 3, 0);
+    assert.ok(surface.indices.every((i) => i < surface.count));
+    const bound = new Set();
+    for (let i = 0; i < surface.count; i++) {
+      bound.add(surface.weights[i * 8]);
+      assert.equal(surface.weights[i * 8 + 4], 255);
+    }
+    assert.deepEqual(
+      [...bound].sort((a, b) => a - b),
+      [2, start, start + 1, start + 2, start + 3],
+    );
+  }
+  assert.ok(mask.mesh(true).count > mask.mesh(false).count);
+  const playback = R.play(R.solve(R.generated()), 'action');
+  for (const s of [0, 0.07, 0.35, 3.55, 29.9, 43.35, 76, 115.1]) {
+    const { air } = playback.frame(s);
+    const pose = S.PedalRig.frame(air.crank);
+    const original = pose.bones.slice();
+    const fit = mask.wear(pose, air, 0, false),
+      zoom = mask.wear(pose, air, 1, false);
+    assert.equal(fit.bones.length, J * 8);
+    assert.ok(zoom.bones.every(Number.isFinite));
+    assert.deepEqual(fit.bones.slice(0, original.length), original);
+    assert.deepEqual(pose.bones, original);
+    assert.equal(fit.props.count, pose.props.count + mask.mesh(false).count);
+    assert.ok(fit.props.indices.every((i) => i < fit.props.count));
+    const a = mask.anchors(fit),
+      b = mask.anchors(zoom);
+    for (const [part, mm] of Object.entries({
+      face: 0,
+      seal: 0,
+      sample: 22,
+      housing: 55,
+      wheel: 91,
+      screen: 117,
+    }))
+      near(dist(a[part], b[part]) * 1000, mm, 0.001);
+    near(dist(a.housing, a.wheel), 0, 1e-6);
+    near(fit.phi, (-2 * Math.PI * air.volume) / 1250);
+    for (const mode of scene.modes.filter((k) => k !== 'sac'))
+      for (const w of [320, 640]) {
+        const h = w === 320 ? 278 : 501;
+        const view = scene.camera(scene.start(mode), w, h, zoom);
+        assert.ok(Number.isFinite(view.zoom) && view.zoom > 0);
+        if (mode === 'meter')
+          for (const key of ['wheel', 'screen', 'housing', 'sample']) {
+            const [x, y] = S.Body.frame(view, w, h).project(b[key]);
+            assert.ok(x > 0 && x < w && y > 0 && y < h);
+          }
+      }
+    assert.throws(() => mask.wear(pose, air, 1.1), RangeError);
+  }
+}
+
+{
+  // The software close-up splits the thin collar at exact material
+  // boundaries. Neither another view nor its vertex caches inherit it.
+  const A = S.Body.anatomy().layers;
+  const mask = S.ExerciseStepMask;
+  const f = R.play(R.solve(R.generated()), 'action').frame(45);
+  const pose = mask.wear(S.PedalRig.frame(f.air.crank), f.air);
+  for (const i of [0, 3]) {
+    const src = A[i];
+    const original = src.vertices.slice(),
+      idx = src.indices.slice();
+    const base = mask.rig.deform(src, pose, 0, 0);
+    const copy = base.vertices.slice();
+    const front = mask.rig.deform(src, { ...pose, closeMask: true }, 0, 0);
+    assert.equal(front.vertices.length, front.count * 12);
+    assert.ok(front.vertices.every(Number.isFinite));
+    assert.ok(front.indices.every((n) => n < front.count));
+    if (i === 0) {
+      assert.ok(front.count > src.count);
+      assert.ok(front.indices.length > src.indices.length);
+      assert.equal(front.triangles * 3, front.indices.length);
+    }
+    assert.notEqual(front.vertices, base.vertices);
+    assert.deepEqual(base.vertices, copy);
+    assert.deepEqual(mask.rig.deform(src, pose, 0, 0).vertices, copy);
+    assert.deepEqual(src.vertices, original);
+    assert.deepEqual(src.indices, idx);
+  }
+}

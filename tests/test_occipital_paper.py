@@ -9,8 +9,8 @@ def test_two_editions_keep_calibration_limits_and_all_visit_scores():
     current = paper.PAGE.read_text(encoding="utf8")
     index = paper.PAGE.with_name("index.html").read_text(encoding="utf8")
     assert index.count('href="brain.html"') == 1
-    assert index.count('class="study"') == 61
-    assert "61편" in index and "Sixty-one research drafts" in index
+    assert index.count('class="study"') == 62
+    assert "62편" in index and "Sixty-two research drafts" in index
     assert "<script" not in current and "default-src 'none'" in current
     for lang in ("ko", "en"):
         article = paper.edition(records, lang)

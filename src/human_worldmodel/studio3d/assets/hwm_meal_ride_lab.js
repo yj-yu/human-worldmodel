@@ -484,6 +484,8 @@
       q('config-error').hidden = valid;
       q('error').hidden = valid;
       set('error', e ? message(e) : '');
+      q('response').disabled = !valid || !rows.some((r) =>
+        r.kind === 'ergometer' && r.duration >= 2 && S.ExerciseStepRun.watts(r.amount) && S.ExerciseStepRun.rpm(r.rpm ?? 75));
       q('trend').disabled = q('apply').disabled = q('csv').disabled = q('play').disabled = !valid;
       q('tab-effect').disabled = !valid;
       q('stage-lock').hidden = valid;

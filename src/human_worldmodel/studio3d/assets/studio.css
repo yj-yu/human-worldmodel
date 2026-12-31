@@ -89572,3 +89572,289 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #tg-shell.qt-shell .qt-site{padding:8px}
  #tg-shell.qt-shell .qt-numbers span{font-size:11px}
 }
+
+/* Workload change. All traces use half-minute instrument means. */
+#hwm-world #w-dialog.ys-dialog{
+  --line:#273e51;--bg:#0b1824;--sub:#a7c0d3;--mint:#63e4d1;--hold:#ffbd82;--pad:20px;
+  width:min(1330px,96vw);max-width:96vw;height:min(956px,96dvh);max-height:96dvh;
+  color:#eaf4fe;background:var(--bg);overflow:hidden
+}
+#hwm-world .ys-dialog .w-dialog-head{
+ background:#101e2c;gap:10px;border-bottom:1px solid var(--line);padding:8px var(--pad)
+}
+#hwm-world .ys-dialog .w-dialog-head h2{flex:1;font-size:17px}
+#hwm-world .ys-dialog .w-dialog-head h2::after{
+ content:"CPET  /  +120 s";margin-left:12px;color:#8fabc4;font:550 11px ui-monospace,monospace;letter-spacing:.05em
+}
+#hwm-world .ys-dialog .w-dialog-body{padding:0;display:block;min-height:0;flex:1;overflow:hidden}
+#ys-shell{
+  display:grid;grid-template-columns:minmax(0,1.11fr) minmax(471px,1fr);height:100%;
+  color:#e8f2fb;font-size:13px;line-height:1.48;font-variant-numeric:tabular-nums;
+  word-break:keep-all;overflow-wrap:anywhere
+}
+#ys-shell *{box-sizing:border-box;min-width:0}
+#ys-shell [hidden]{display:none!important}
+#ys-shell :is(p,h3,table,section,small,em,button,label,summary,select,input,nav,strong,output){margin:0}
+#ys-shell :is(.ys-row,.ys-between,.ys-player,.ys-key,.ys-pair,.ys-sentence,.ys-observe,.ys-starts,.ys-views,.ys-nav){
+ display:flex;align-items:center;gap:8px
+}
+#ys-shell .ys-between{justify-content:space-between}
+#ys-shell :is(.ys-between,.ys-row,.ys-key){flex-wrap:wrap}
+#ys-shell :is(.ys-view,.ys-side,.ys-board,.ys-section,.ys-bottom,#ys-output,#ys-report,#ys-measures,.ys-foot){display:flex;flex-direction:column;min-height:0}
+#ys-shell :is(input,button,select,.ys-foot a){
+  font:inherit;font-weight:550;font-size:12.5px;line-height:1.32;color:#ebf6ff;letter-spacing:0;
+  background:#142939;border:1px solid #334e63;padding:7px 10px;white-space:normal;height:auto;
+  width:auto;max-width:100%;border-radius:8px;min-height:34px;cursor:pointer;font-variant-numeric:tabular-nums
+}
+#ys-shell :is(button,.ys-foot a){display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#ys-shell :is(button,.ys-foot a,select,summary):hover:not(:disabled){background:#224259;border-color:#4d738d;color:#fff}
+#ys-shell button[aria-pressed=true]{background:#143d42;border-color:#37827c;color:#99fff0}
+#ys-shell :is(select,button,input,summary,a,#ys-stage):focus-visible{outline:2px solid #79eadd;outline-offset:2px}
+#ys-shell :is(a,button) svg{pointer-events:none;flex-shrink:0}
+#ys-shell :is(input[type=number],input[type=text]){cursor:text;background:#0a1723;text-align:left}
+#ys-shell input[type=number]{text-align:center;padding:6px 3px;appearance:textfield;-moz-appearance:textfield}
+#ys-shell input[type=number]::-webkit-inner-spin-button{appearance:none}
+#ys-shell input[type=range]{accent-color:var(--mint);padding:0;background:none;height:30px;min-height:0;border:0;flex:1;cursor:pointer}
+#ys-shell input[aria-invalid=true]{border-color:#ed8978;background:#401f27}
+#ys-shell :disabled{opacity:.46;cursor:default}
+#ys-shell select{appearance:auto;text-align:left}
+#ys-shell h3{font-size:15px;line-height:1.35;letter-spacing:-.018em;color:#f5faff;font-weight:650}
+#ys-shell p{color:#b6cbdc;font-size:12.5px;line-height:1.53}
+#ys-shell h3 small{margin-right:6px;color:var(--mint);font:600 12px ui-monospace,monospace}
+#ys-shell :is(.ys-small,.ys-foot p,.ys-caption,.ys-note){font-size:11.9px;color:var(--sub);line-height:1.45}
+#ys-shell :is(.ys-nav,.ys-views){gap:4px;padding:10px 12px;background:#0d1d2b;border-bottom:1px solid var(--line)}
+#ys-shell :is(.ys-nav,.ys-views) button{
+ flex:1;border-color:transparent;background:transparent;color:#aec3d5;min-height:33px;padding:6px 5px
+}
+#ys-shell :is(.ys-nav,.ys-views) button[aria-pressed=true]{
+ color:#eaf9ff;background:#21394e;box-shadow:inset 0 0 0 1px #35566d
+}
+#ys-shell .ys-views button[aria-pressed=true]{background:#143a3d;color:#7df1d9;box-shadow:inset 0 0 0 1px #29605e}
+#ys-shell .ys-view{background:#09131f;border-right:1px solid var(--line)}
+#ys-stage{position:relative;isolation:isolate;overflow:hidden;min-height:0;flex:1 1 auto;touch-action:none;user-select:none;cursor:grab;background:radial-gradient(ellipse at 48% 42%,#253f50 0,#11293a 47%,#07131f 94%)}
+#ys-stage:active{cursor:grabbing}
+#ys-stage.ys-dim{opacity:.4}
+#ys-shell :is(#ys-floor,#ys-mesh,#ys-sac,#ys-guide){position:absolute;inset:0;width:100%;height:100%;pointer-events:none;max-width:none}
+#ys-shell :is(#ys-mesh,#ys-sac) canvas{position:absolute;inset:0;max-width:none;width:100%;height:100%;display:block}
+#ys-read,#ys-tools{position:absolute;top:13px;display:flex;align-items:center;gap:5px}
+#ys-read{left:15px;flex-direction:column;align-items:start;gap:1px;color:var(--mint);font-size:11.5px;text-shadow:0 2px 4px #000}
+#ys-read strong{font-size:21px;font-weight:570;color:#f2fbff;letter-spacing:-.03em}
+#ys-shell[data-arm=A] #ys-read{color:var(--hold)}
+#ys-tools{right:14px}
+#ys-shell #ys-tools :is(button,select){background:#0a1a2cd9;border-color:#45617c80;min-height:31px;font-size:12px;padding:6px}
+#ys-shell #ys-tools button{width:32px}
+#ys-shell #ys-tools #ys-labels[aria-pressed=true]{color:var(--mint);border-color:#397979}
+#ys-shell button.ys-pin{position:absolute;display:flex;flex-direction:column;align-items:start;gap:1px;padding:5px 10px;min-height:0;width:max-content;max-width:31%;color:#e4f6ff;font-size:12.3px;border-radius:8px;border-color:color-mix(in srgb,var(--pin) 33%,transparent);background:#071a29df;box-shadow:0 3px 16px #0002;transform:translateY(-50%)}
+#ys-shell .ys-pin b{font-size:13.5px;font-weight:600;color:var(--pin)}
+#ys-shell #ys-separate{display:flex;position:absolute;left:11%;width:78%;bottom:13px;gap:12px;align-items:center;background:#091c2ce6;border:1px solid #43607492;border-radius:12px;padding:4px 13px;font-size:12px}
+#ys-separate output{min-width:3.5em;text-align:right;color:var(--mint)}
+#ys-shell #ys-stop{position:absolute;inset:36% 13% auto;color:#f2cc96;text-align:center}
+#ys-shell #ys-scale{position:absolute;left:20px;bottom:12px;font-size:11.5px;text-align:center;border-bottom:2px solid #dceffb;text-shadow:0 2px 4px black}
+#ys-shell .ys-bottom{padding:11px var(--pad) 14px;gap:11px;background:linear-gradient(0deg,#102132,#0b1927)}
+#ys-shell .ys-caption{line-height:1.35;justify-content:space-between}
+#ys-effort{color:#dceffa;font-weight:600}
+#ys-live{display:grid;grid-template-columns:minmax(110px,1.65fr) 1fr 1fr 1fr;padding-block:11px;border-block:1px solid var(--line)}
+#ys-live>div{display:flex;flex-direction:column;gap:2px;justify-content:center;padding-left:16px;border-left:1px solid var(--line)}
+#ys-live>div:first-child{padding:0 18px 0 0;border:0;gap:6px}
+#ys-live span{font-size:12px;color:var(--sub)}
+#ys-live b,#ys-live strong{font-size:15px;color:#f0f7fe;font-weight:600}
+#ys-live #ys-direction{font-size:13px;color:var(--aqua)}
+#ys-live{--aqua:#71e1f4}
+#ys-live[data-air=out]{--aqua:#ffbd82}
+#ys-live .ys-lumen{background:#254256;height:5px;border-radius:4px;overflow:hidden}
+#ys-live .ys-lumen i{display:block;transform-origin:left;background:var(--aqua);height:100%;border-radius:4px}
+#ys-shell .ys-player{gap:13px}
+#ys-shell #ys-play{background:var(--mint);border-color:var(--mint);width:41px;height:41px;border-radius:50%;color:#102331}
+#ys-shell #ys-play:hover{background:#abffec}
+#ys-shell .ys-clock{flex:1;display:flex;flex-direction:column}
+#ys-shell .ys-clock input{width:100%;flex:none;height:24px}
+#ys-shell .ys-clock span{display:flex;justify-content:space-between;color:#99b4c8;font-size:11px}
+#ys-shell .ys-clock i{font-style:normal}
+#ys-shell #ys-seconds{width:4.8em;text-align:right;font-size:14px;font-weight:620}
+
+#ys-shell .ys-board{flex:1;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#31506b #0a1825}
+#ys-shell .ys-board>*{flex-shrink:0}
+#ys-shell .ys-board>:is(.ys-section,#ys-output,.ys-foot){
+ padding:16px var(--pad);gap:12px;border-bottom:1px solid var(--line)
+}
+#ys-shell #ys-alert{margin:12px var(--pad) 0;color:#ffd6a9;font-size:13px;border:1px solid #845d43;background:#382820;border-radius:10px;padding:11px 13px}
+#ys-shell .ys-kicker{font-weight:600;font-size:11.5px;color:#8eabc4;letter-spacing:.034em}
+#ys-shell #ys-heading{font-size:23px;letter-spacing:-.025em;color:white;font-weight:560}
+#ys-shell .ys-knobs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#ys-shell .ys-knobs label{display:flex;gap:6px;align-items:center;justify-content:space-between;color:var(--sub);font-size:12px;font-weight:500}
+#ys-shell .ys-knobs span{display:flex;align-items:center;gap:5px;color:#d4e8f6}
+#ys-shell .ys-knobs input{font-size:15px;color:white;width:55px;font-weight:620;min-height:33px}
+#ys-shell .ys-work{gap:13px}
+#ys-shell .ys-work button{min-height:31px;font-size:12px;padding:5px 9px;background:#122636}
+#ys-shell #ys-rise{color:var(--mint)}
+#ys-shell #ys-warning{color:#b4cfe1;font-size:12px}
+#ys-shell #ys-output{background:#0e1e2c;gap:9px}
+#ys-shell .ys-pair{gap:5px}
+#ys-shell .ys-pair button{padding-inline:13px;background:transparent}
+#ys-shell #ys-a{color:#ffca91}
+#ys-shell #ys-b{color:#7debdc}
+#ys-shell #ys-a[aria-pressed=true]{background:#392d24;border-color:#ba8554}
+#ys-shell #ys-b[aria-pressed=true]{background:#113e40;border-color:#4cc0ae}
+#ys-shell #ys-window{color:#b9d0e4;font-weight:560;font-size:12.5px}
+#ys-shell .ys-signalgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#ys-shell .ys-signalgrid button{
+ display:flex;flex-direction:column;align-items:start;justify-content:start;gap:2px;
+ text-align:left;background:#112333;border:1px solid #294355;padding:9px 11px;overflow:hidden
+}
+#ys-shell .ys-signalgrid button[aria-pressed=true]{background:color-mix(in srgb,var(--tone) 10%,#0f1f2d);border-color:var(--tone)}
+#ys-shell .ys-signalgrid span{font-size:12px;font-weight:540;color:#bfd5e6}
+#ys-shell .ys-signalgrid button[aria-pressed=true] span{color:white}
+#ys-shell .ys-signalgrid strong{font-size:clamp(16px,1.64vw,23px);font-weight:620;color:var(--tone);letter-spacing:-.033em;line-height:1.25}
+#ys-shell .ys-signalgrid small{font-size:11px;line-height:1.2;color:var(--sub);font-weight:450}
+#ys-shell .ys-signalgrid em{color:#e4effa;font-weight:550;font-style:normal;font-size:12.5px;margin-top:2px}
+#ys-shell .ys-chart{padding:11px 10px 9px;border:1px solid #2a4052;background:#091725;border-radius:11px}
+#ys-shell .ys-chart h3{font-size:13px;color:#d5e9fa;font-weight:560}
+#ys-shell .ys-chart #ys-compare{font-size:13px;color:var(--main);font-weight:580}
+#ys-plot{display:block;width:100%;height:clamp(131px,18vh,181px);margin-top:6px;cursor:crosshair}
+#ys-plot text{font-weight:500;letter-spacing:0}
+#ys-shell .ys-key{gap:4px 15px;justify-content:center;color:#c2d7ea;font-size:11.6px;margin-top:4px}
+#ys-shell .ys-key span{display:inline-flex;align-items:center;gap:5px}
+#ys-shell .ys-key span::before{content:"";display:block;width:15px;border-top:2px solid #aec5d5}
+#ys-shell .ys-key #ys-old::before{border-top:2px dashed var(--hold)}
+#ys-shell .ys-key #ys-future::before{border-top-color:var(--main)}
+#ys-shell .ys-key #ys-seen::before{width:7px;height:7px;background:white;border:0;transform:rotate(45deg)}
+#ys-shell details{margin:0}
+#ys-shell summary{color:#aeccdf;cursor:pointer;font-weight:550;font-size:12.5px;padding:4px 0}
+#ys-shell details p{margin-top:7px}
+#ys-shell :is(.ys-table,.ys-fields){width:100%;line-height:1.4;margin:5px 0;border-collapse:collapse;font-size:12px}
+#ys-shell :is(th,td){padding:6px;text-align:right;border-bottom:1px solid var(--line);font-weight:500;color:#dbecfb}
+#ys-shell th{color:#a9c2d6}
+#ys-shell tr th:first-child{text-align:left}
+#ys-shell :is(.ys-observe,.ys-starts){gap:5px}
+#ys-shell :is(.ys-observe,.ys-starts) button{flex:1;padding:7px 3px}
+#ys-shell .ys-starts button{font-size:13px;letter-spacing:-.02em}
+#ys-shell .ys-fields{table-layout:fixed}
+#ys-shell .ys-fields :is(td,th){text-align:center;padding:3px;border:0}
+#ys-shell .ys-fields tr th:first-child{width:48px;text-align:right}
+#ys-shell .ys-fields input{width:100%;font-size:13px}
+#ys-shell .ys-save{justify-content:flex-end;border-bottom:1px solid var(--line);padding-bottom:11px}
+#ys-input-power{font-size:12.5px;color:#b9d0e5}
+#ys-shell :is(#ys-append,#ys-manual){background:var(--mint);color:#062420;font-weight:650}
+#ys-shell :is(#ys-append,#ys-manual):hover{background:#aafff1}
+#ys-shell :is(#ys-measures,#ys-report){gap:10px}
+#ys-shell .ys-method span{font-size:12.5px;color:#e0edf8}
+#ys-shell .ys-method i{display:block;height:4px;background:#22384b;border-radius:5px;margin-top:5px}
+#ys-shell .ys-method i::before{content:"";display:block;width:var(--fill);height:100%;border-radius:5px;background:var(--stroke)}
+#ys-shell #ys-report th:first-child{width:50%}
+#ys-shell #ys-report th:first-child:has(~th:nth-child(5)){width:auto}
+#ys-shell #ys-report tbody tr:has(td:nth-child(5)) th{width:auto}
+#ys-shell .ys-callout{background:#152e37;border:1px solid #27505a;color:#bde4e5;border-radius:9px;padding:11px 13px}
+#ys-shell .ys-interval{display:grid;gap:8px}
+#ys-shell .ys-interval small{color:#9bb7cb}
+#ys-shell .ys-interval b{font-weight:570;color:#eaf5fd}
+#ys-shell #ys-ratio-box{display:flex;align-items:center;gap:9px;color:#b3cadd;font-size:12.3px}
+#ys-shell #ys-ratio-val{color:var(--mint);width:3em;text-align:right}
+#ys-shell .ys-sentence input{flex:1;min-height:37px}
+#ys-shell .ys-sentence input::placeholder{color:#93adc0}
+#ys-shell .ys-sentence button{min-height:37px;width:39px}
+#ys-shell .ys-foot{margin-top:auto;background:#0e1e2c}
+#ys-shell .ys-foot :is(a,button){flex:1 1 auto;font-size:12px;padding-inline:8px}
+#ys-shell .ys-foot a{color:#94eadd;text-decoration:none}
+
+@media(max-width:1110px){
+ #hwm-world #w-dialog.ys-dialog{--pad:14px}
+ #ys-shell{grid-template-columns:minmax(0,1fr) minmax(445px,1fr)}
+ #ys-shell .ys-knobs label{flex-direction:column;gap:3px;align-items:start}
+ #ys-shell .ys-knobs span{width:100%}
+ #ys-shell .ys-knobs input{width:67%;max-width:95px}
+ #ys-shell #ys-live>div{padding-left:9px}
+ #ys-shell #ys-live>div:first-child{padding-left:0;padding-right:9px}
+ #ys-shell #ys-live :is(b,strong){font-size:13px}
+ #ys-shell .ys-player{gap:8px}
+ #ys-shell .ys-signalgrid button{padding:7px}
+}
+@media(max-height:770px){
+ #ys-shell .ys-bottom{padding-block:9px;gap:8px}
+ #ys-shell #ys-live{padding-block:8px}
+ #ys-shell :is(.ys-nav,.ys-views){padding-block:6px}
+ #ys-shell .ys-board>:is(.ys-section,#ys-output,.ys-foot){padding-block:12px;gap:9px}
+ #ys-shell #ys-output{gap:7px}
+ #ys-shell .ys-signalgrid button{padding-block:7px}
+}
+@media(max-width:910px),(max-height:610px){
+ #hwm-world #w-dialog.ys-dialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0}
+ #hwm-world .ys-dialog .w-dialog-head{padding-block:5px}
+ #hwm-world .ys-dialog .w-dialog-body{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+ #ys-shell{grid-template-columns:100%;height:auto}
+ #ys-shell .ys-view{border-right:0;border-bottom:1px solid var(--line)}
+ #ys-shell .ys-board{flex:none;overflow:visible}
+ #ys-shell #ys-stage{flex:auto;height:clamp(310px,48dvh,500px)}
+ #ys-shell .ys-knobs label{flex-direction:row;gap:8px;justify-content:start;align-items:center}
+ #ys-shell .ys-knobs span{width:auto}
+ #ys-shell .ys-knobs input{width:68px}
+ #ys-shell .ys-nav{position:sticky;top:0;z-index:3;box-shadow:0 3px 12px #040f1a77}
+ #ys-shell .ys-bottom{gap:7px;padding-block:9px}
+ #ys-shell .ys-bottom .ys-small{font-size:11px}
+ #ys-shell .ys-bottom .ys-caption{gap:4px;font-size:11.5px}
+ #ys-shell :is(.ys-nav,.ys-views){padding:5px 10px}
+ #ys-shell .ys-signalgrid strong{font-size:22px}
+ #ys-shell .ys-signalgrid button{align-items:center;gap:3px}
+ #ys-shell .ys-board>:is(.ys-section,#ys-output,.ys-foot){padding-block:14px}
+ #ys-shell #ys-live{padding-block:7px}
+ #ys-shell .ys-player{gap:10px}
+ #ys-shell #ys-plot{height:153px}
+}
+@media(max-width:510px){
+ #hwm-world #w-dialog.ys-dialog{--pad:12px}
+ #hwm-world .ys-dialog .w-dialog-head h2{font-size:15px}
+ #hwm-world .ys-dialog .w-dialog-head h2::after{font-size:10px;margin-left:9px}
+ #ys-shell .ys-knobs label{flex-direction:column;align-items:start;gap:3px}
+ #ys-shell :is(.ys-views,.ys-nav){gap:1px;padding-inline:5px}
+ #ys-shell .ys-views button{padding-inline:1px;font-size:11.8px}
+ #ys-shell .ys-nav button{font-size:12px;padding-inline:2px}
+ #ys-shell #ys-stage{height:clamp(278px,41dvh,365px)}
+ #ys-shell #ys-read{left:8px;top:9px;font-size:10.5px}
+ #ys-shell #ys-read strong{font-size:17px}
+ #ys-shell #ys-tools{right:8px;top:8px;gap:3px}
+ #ys-shell #ys-tools select{max-width:90px}
+ #ys-shell #ys-separate{left:6%;width:88%;bottom:8px}
+ #ys-shell button.ys-pin{font-size:11px;padding:4px 7px}
+ #ys-shell button.ys-pin b{font-size:12px}
+ #ys-shell .ys-bottom .ys-caption{flex-wrap:nowrap;gap:6px}
+ #ys-shell #ys-effort{flex-shrink:0;font-size:10.5px}
+ #ys-shell .ys-bottom .ys-small{font-size:10.8px}
+ #ys-shell #ys-live{grid-template-columns:1.35fr 1fr 1fr 1fr}
+ #ys-shell #ys-live span{font-size:10.8px}
+ #ys-shell #ys-live>div{padding-left:7px}
+ #ys-shell #ys-live :is(b,strong){font-size:12px}
+ #ys-shell #ys-live .ys-between{gap:2px}
+ #ys-shell .ys-signalgrid{gap:4px}
+ #ys-shell .ys-signalgrid button{padding:7px 2px}
+ #ys-shell .ys-signalgrid span{font-size:11px}
+ #ys-shell .ys-signalgrid strong{font-size:clamp(15px,4.4vw,20px)}
+ #ys-shell .ys-signalgrid em{font-size:11.6px}
+ #ys-shell .ys-key{gap:3px 10px}
+ #ys-shell .ys-key span{gap:3px}
+ #ys-shell .ys-chart{padding:9px 6px}
+ #ys-shell .ys-chart :is(h3,#ys-compare){font-size:12px}
+ #ys-shell #ys-plot{height:132px}
+ #ys-shell .ys-fields input{font-size:12px;padding-inline:1px;border-radius:5px}
+ #ys-shell .ys-fields tr th:first-child{width:36px}
+ #ys-shell .ys-fields :is(th,td){padding:3px 1px;font-size:11.5px}
+ #ys-shell .ys-table :is(th,td){padding:6px 4px;font-size:11.5px}
+ #ys-shell #ys-heading{font-size:20px}
+ #ys-shell .ys-pair button{font-size:12px;padding-inline:9px}
+ #ys-shell .ys-player{gap:6px}
+ #ys-shell :is(.ys-observe,.ys-starts) button{font-size:12px;min-height:37px}
+ #ys-shell .ys-player #ys-play{width:35px;height:35px;padding:7px}
+ #ys-shell .ys-player #ys-speed{width:55px;padding-inline:3px}
+}
+@media(max-width:365px){
+ #hwm-world #w-dialog.ys-dialog{--pad:9px}
+ #hwm-world .ys-dialog .w-dialog-head h2::after{display:none}
+ #ys-shell :is(#ys-window,.ys-note,.ys-key,.ys-views button){font-size:11px}
+ #ys-shell :is(.ys-observe,.ys-starts){gap:3px}
+ #ys-shell :is(.ys-observe,.ys-starts) button{font-size:11.5px;padding-inline:1px}
+ #ys-shell .ys-signalgrid :is(span,small,em){font-size:10.5px}
+ #ys-shell .ys-knobs input{width:58px}
+ #ys-shell #ys-tools select{max-width:90px;padding-inline:4px}
+ #ys-shell #ys-live>div{padding-left:5px}
+ #ys-shell #ys-live>div:first-child{padding-right:5px}
+ #ys-shell #ys-live :is(#ys-flow,#ys-direction){font-size:11.6px}
+ #ys-shell #ys-live span{font-size:10px}
+}

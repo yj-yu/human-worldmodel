@@ -1199,6 +1199,7 @@
       tracer: ['tracer.html', t('혈장 표식 연구', 'Plasma tracer study')],
       visits: ['visits.html', t('실측 자료로 개인별 예측 비교', 'Compare predictions on measured visits')],
       clamp: ['clamp.html', t('요당 보정 연구', 'Excretion study')],
+      'exercise-step': ['exercise-step.html', t('운동 반응 연구', 'Exercise study')],
       'sensor-trend': ['sensor-trend.html', t('예측 검증 연구', 'Transfer study')],
       'meal-ride': ['meal-ride.html', t('식후 운동 연구', 'Exercise after meals')],
       'cycle-breath': ['cycle-breath.html', t('운동 호흡 연구', 'Exercise study')],

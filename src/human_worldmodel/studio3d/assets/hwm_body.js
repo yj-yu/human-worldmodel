@@ -2568,7 +2568,10 @@
         const capture = finish && i > 0 && i < 7 ? finish.begin() : null;
         if (native) heartHits ??= new Uint32Array(n * 2);
         rasterize(
-          i === 7 && field ? S.ThermalMesh.subset(source, field) : source,
+          // A close-up garment can split skin faces along narrow seams.
+          // Use those posed vertices and indices together for the skin.
+          i === 7 && field ? S.ThermalMesh.subset(source, field) :
+            i === 0 && layer.indices !== source.indices ? layer : source,
           scratch,
           w,
           h,

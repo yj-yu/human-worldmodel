@@ -4,6 +4,8 @@
 
 **[전신 시뮬레이터 열기](https://yj-yu.github.io/human-worldmodel/)** · [평균 곡선이 맞으면 개인도 맞을까?](https://yj-yu.github.io/human-worldmodel/research/visits.html) · [회수된 포도당은 얼마나 머물렀나](https://yj-yu.github.io/human-worldmodel/research/residence.html) · [혈중 유입 지도](https://yj-yu.github.io/human-worldmodel/#world/jets/map) · [검체 비교 방법](docs/128-entry-map.md) · [먼저 소변을 보면 다음 검체에 어떤 포도당이 남을까?](https://yj-yu.github.io/human-worldmodel/research/origins.html) · [그림 목차](https://yj-yu.github.io/human-worldmodel/#atlas) · [모근 확대](https://yj-yu.github.io/human-worldmodel/#skin-root) · [심장 네 방 단면](https://yj-yu.github.io/human-worldmodel/#heart-four-chamber) · [대뇌피질](https://yj-yu.github.io/human-worldmodel/#brain-lobes) · [기관지와 폐혈관](https://yj-yu.github.io/human-worldmodel/#lungs-tree) · [신장 내부](https://yj-yu.github.io/human-worldmodel/#kidney-interior)
 
+**[자전거 부하를 바꾼 뒤의 2분](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exercise-step)** · `운동 반응 100W에서 130W로 75rpm` · [전신과 마스크, 관측값 갱신](docs/149-exercise-step.md) · [46명의 예측 오차와 실측 재생](https://yj-yu.github.io/human-worldmodel/research/exercise-step.html)
+
 **[다음 센서값과 신경망 오차](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/sensor-trend)** · `센서 추세 초코파이 두 개 먹고 30분 뒤 실내 자전거 120W 75rpm 20분` · [상완 센서와 로컬 CSV](docs/148-sensor-trend.md) · [지역별 15분 예측 검증](https://yj-yu.github.io/human-worldmodel/research/sensor-trend.html) · [Training and calibration](tools/evidence/SENSOR_TREND.md)
 
 **[같은 식사, 다른 운동](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/meal-ride)** · `식후 운동 비교 초코파이 두 개 먹고 30분 뒤 실내 자전거 120W 75rpm 20분, 10분 뒤 소변` · [두 전신에서 근섬유와 GLUT4까지](docs/147-meal-ride.md) · [교차 시험 세 편의 실측과 오차](https://yj-yu.github.io/human-worldmodel/research/meal-ride.html) · [Training and replay](tools/evidence/MEAL_RIDE.md)

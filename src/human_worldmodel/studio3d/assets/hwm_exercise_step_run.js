@@ -134,6 +134,36 @@
     return { source, to, observed, cases, path };
   }
 
+  // Reported means of individual predictions from held-out folds.
+  // Advancing the reveal never fits a model to pooled observations.
+  function trial(load = 130, revealed = 0, stage = false) {
+    const group = S.ExerciseStepData.context.stages[load];
+    requireInput(Number.isInteger(load) && !!group && [0, 2, 4].includes(revealed), 'trial');
+    const { from, to, n, history, observed, scores } = group;
+    const control = group[stage ? 'stage' : 'action'].map((row) => row.slice());
+    const update = group[stage ? 'updated_stage' : 'updated'];
+    const initial = control.map((row) => row.slice());
+    const series = revealed ? control.slice(0, 2).concat(update.map((row) => row.slice())) : initial;
+    const read = observed.slice(0, revealed).map((row) => row.slice());
+    const errors = read.map((r, i) => series[i].map((v, j) => v - r[j]));
+    return {
+      source: {
+        kind: 'trial',
+        history: history.map((row) => row.slice()),
+        from,
+        n,
+        rpm: 75,
+        assumed: true,
+        stage,
+      },
+      observed: read,
+      to,
+      scores: revealed === 4 ? scores : null,
+      cases: { action: { series, initial, control, errors, completed: read.length } },
+      path: [...bins.map(() => from), ...bins.map(() => to)],
+    };
+  }
+
   // Draw a C¹ transition from preceding mean to new mean with zero
   // change in integrated area. Shorten the lead-in for a steep drop so
   // the small compensating lobe stays positive. No following bin used.
@@ -155,13 +185,19 @@
   // The geometry uses a smooth display clock. Numbers, plots, errors and
   // downloads always refer to the instrument bins. Seeking is stateless.
   function play(result, mode, arm = 'B') {
-    requireInput(modes.includes(mode) && ['A', 'B'].includes(arm), 'mode');
+    requireInput(modes.includes(mode) && ['A', 'B', 'initial'].includes(arm), 'mode');
     const { source, observed } = result,
       branch = result.cases[mode];
+    requireInput(!!branch, 'mode');
     const comparison = arm === 'A';
-    const means = comparison ? branch.control : branch.series.map((row, i) => observed[i] ?? row);
+    const means =
+      arm === 'initial'
+        ? branch.initial
+        : comparison
+          ? branch.control
+          : branch.series.map((row, i) => observed[i] ?? row);
     const initial = source.history[3];
-    const work = comparison ? source.from : result.to;
+    const work = comparison && source.kind !== 'trial' ? source.from : result.to;
     const integral = [initial.map(() => 0)];
     for (const row of means) {
       const prev = integral.at(-1);
@@ -173,7 +209,7 @@
         u = seconds / 30 - i;
       const prior = means[i - 1] ?? initial,
         row = means[i];
-      const status = !comparison && i < observed.length ? 'observed' : 'forecast';
+      const status = arm === 'B' && i < observed.length ? 'observed' : 'forecast';
       const reading = {
         seconds,
         i,
@@ -211,6 +247,7 @@
   }
 
   function csv(result) {
+    requireInput(['profile', 'manual', 'day', 'meal'].includes(result.source.kind), 'aggregate');
     const fields = ['vo2_L_min', 'vco2_L_min', 've_L_min', 'breaths_min', 'pulse_bpm'];
     const lines = [['source', 'arm', 'model', 'kind', 'start_s', 'end_s', 'W', 'rpm', ...fields].join(',')];
     const { source, observed, cases, to } = result;
@@ -259,6 +296,7 @@
     ride,
     custom,
     solve,
+    trial,
     play,
     csv,
   });

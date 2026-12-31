@@ -507,3 +507,43 @@ def test_second_fitter_and_masked_protocol_check():
         r.stages(w.keep(w.group < 2), audit)
     with pytest.raises(ValueError, match="unknown"):
         r.augmented(train, "wrong")
+
+
+def test_script_free_study_renders_the_frozen_replay_and_both_controls():
+    from tools.evidence import exercise_step_paper as paper
+
+    report = paper.render()
+    assert paper.PAGE.read_text(encoding="utf-8") == report
+    assert "<script" not in report and "default-src 'none'" in report
+    assert report.count('role="img"') == 25
+    assert report.count('class="panel w') == 25
+    for w in (75, 100, 130, 160, 190):
+        for key in paper.CHANNELS:
+            assert f'class="panel w{w} {key}"' in report
+            assert f"#w{w}:checked~#{key}:checked" in report
+    for item in (
+        paper.PLAN,
+        paper.LOCK,
+        paper.FOLLOWUP,
+        paper.RESULT,
+        "CC BY 4.0",
+        "45.52",
+        "46.91",
+        "53.79",
+        "15.4%",
+        "38.0%",
+        "−0.74",
+        "−4.67",
+        "+3.07",
+        "8.44",
+        "18 riders",
+    ):
+        assert item in report
+    assert report.count("https://doi.org/") == 4
+    assert (
+        paper.PAGE.with_name("index.html")
+        .read_text()
+        .count('href="exercise-step.html"')
+        == 1
+    )
+    assert '/update"' in report
