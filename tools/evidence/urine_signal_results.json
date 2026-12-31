@@ -1,0 +1,2557 @@
+{
+  "assignment": {
+    "bloodOnlySwap": {
+      "delta": -0.0027622772,
+      "high": 0.0082314049,
+      "improved": 9,
+      "low": -0.0130463415,
+      "people": 15
+    },
+    "both": {
+      "delta": -0.0451612257,
+      "high": -0.018238284,
+      "improved": 12,
+      "low": -0.0690208104,
+      "people": 15
+    },
+    "glucose": {
+      "delta": -0.0028666541,
+      "high": 0.008349541,
+      "improved": 10,
+      "low": -0.0129417309,
+      "people": 15
+    },
+    "loss": {
+      "bothOther": 0.2479371706,
+      "bothOwn": 0.202775945,
+      "other": 0.2292217824,
+      "otherBlood": 0.2055382222,
+      "own": 0.2263551283
+    }
+  },
+  "bloodKeys": [
+    [
+      21,
+      25,
+      27,
+      28,
+      29
+    ],
+    [
+      29,
+      30,
+      31,
+      32,
+      33
+    ],
+    [
+      40,
+      42,
+      44,
+      45,
+      46
+    ]
+  ],
+  "correlation": [
+    [
+      1.0,
+      0.2984105406,
+      0.3948318213
+    ],
+    [
+      0.2984105406,
+      1.0,
+      -0.7590708329
+    ],
+    [
+      0.3948318213,
+      -0.7590708329,
+      1.0
+    ]
+  ],
+  "digest": "27ca825187a8e1a96cb15f277555f78abb4d46f747428d3c90d82567fa0c30a7",
+  "format": "hwm.urine-signal.v1",
+  "kernelPenalty": 0.05,
+  "omitOne": {
+    "both": {
+      "below": 15,
+      "max": -0.0144290426,
+      "min": -0.0323573502
+    },
+    "glucose": {
+      "below": 6,
+      "max": 0.0060034935,
+      "min": -0.009813049
+    }
+  },
+  "pairs": 45,
+  "people": 15,
+  "plan": "1017dd2a293dc0d0dcb0d803f128ffbec48a3650",
+  "protocols": [
+    "glucose",
+    "formula",
+    "fat"
+  ],
+  "replicates": 10000,
+  "results": {
+    "creatinine": {
+      "change": {
+        "blood": {
+          "actualDown": 18,
+          "actualUp": 27,
+          "bias": -0.0104618736,
+          "correctDown": 7,
+          "correctUp": 19,
+          "mae": 0.3459709019,
+          "maeByEpisode": [
+            0.4764749602,
+            0.2775226524,
+            0.283915093
+          ],
+          "medianPrediction": [
+            0.2843957053,
+            0.0310744683,
+            -0.0079403841
+          ],
+          "predictedUp": 30,
+          "rmse": 0.4455094843,
+          "signByEpisode": [
+            12,
+            6,
+            8
+          ],
+          "signMatches": 26
+        },
+        "both": {
+          "actualDown": 18,
+          "actualUp": 27,
+          "bias": -0.0010078529,
+          "correctDown": 12,
+          "correctUp": 21,
+          "mae": 0.2419157928,
+          "maeByEpisode": [
+            0.2707487301,
+            0.1919432221,
+            0.2630554261
+          ],
+          "medianPrediction": [
+            0.2998368214,
+            0.0375146117,
+            -0.0494156922
+          ],
+          "predictedUp": 27,
+          "rmse": 0.2896731545,
+          "signByEpisode": [
+            13,
+            12,
+            8
+          ],
+          "signMatches": 33
+        },
+        "carry": {
+          "actualDown": 18,
+          "actualUp": 27,
+          "bias": -0.0949792783,
+          "correctDown": 0,
+          "correctUp": 0,
+          "mae": 0.3259444994,
+          "maeByEpisode": [
+            0.4692640224,
+            0.2511463146,
+            0.2574231612
+          ],
+          "medianPrediction": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "predictedUp": 0,
+          "rmse": 0.4141784837,
+          "signByEpisode": [
+            0,
+            0,
+            0
+          ],
+          "signMatches": 0
+        },
+        "concurrent": {
+          "actualDown": 18,
+          "actualUp": 27,
+          "bias": -0.0004909082,
+          "correctDown": 6,
+          "correctUp": 21,
+          "mae": 0.331944626,
+          "maeByEpisode": [
+            0.4374586314,
+            0.2552306354,
+            0.3031446112
+          ],
+          "medianPrediction": [
+            0.2770325393,
+            0.0269687669,
+            -0.0274496581
+          ],
+          "predictedUp": 33,
+          "rmse": 0.4047311974,
+          "signByEpisode": [
+            12,
+            9,
+            6
+          ],
+          "signMatches": 27
+        },
+        "earlier": {
+          "actualDown": 18,
+          "actualUp": 27,
+          "bias": 0.0014418858,
+          "correctDown": 5,
+          "correctUp": 19,
+          "mae": 0.3306103329,
+          "maeByEpisode": [
+            0.4350133344,
+            0.2805173241,
+            0.2763003402
+          ],
+          "medianPrediction": [
+            0.2807023631,
+            0.0620702916,
+            -0.0239014382
+          ],
+          "predictedUp": 32,
+          "rmse": 0.4063253801,
+          "signByEpisode": [
+            12,
+            5,
+            7
+          ],
+          "signMatches": 24
+        },
+        "glucose": {
+          "actualDown": 18,
+          "actualUp": 27,
+          "bias": -0.0073089998,
+          "correctDown": 6,
+          "correctUp": 20,
+          "mae": 0.3259354787,
+          "maeByEpisode": [
+            0.4458082552,
+            0.2586940316,
+            0.2733041494
+          ],
+          "medianPrediction": [
+            0.3010317715,
+            0.0393156164,
+            -0.019629502
+          ],
+          "predictedUp": 32,
+          "rmse": 0.4135177845,
+          "signByEpisode": [
+            12,
+            8,
+            6
+          ],
+          "signMatches": 26
+        },
+        "hour2": {
+          "actualDown": 18,
+          "actualUp": 27,
+          "bias": -0.0081131299,
+          "correctDown": 7,
+          "correctUp": 19,
+          "mae": 0.3556962727,
+          "maeByEpisode": [
+            0.501706131,
+            0.2779863904,
+            0.2873962967
+          ],
+          "medianPrediction": [
+            0.2427547799,
+            0.0413648088,
+            -0.0068414302
+          ],
+          "predictedUp": 30,
+          "rmse": 0.4595241443,
+          "signByEpisode": [
+            12,
+            5,
+            9
+          ],
+          "signMatches": 26
+        },
+        "kernel": {
+          "actualDown": 18,
+          "actualUp": 27,
+          "bias": -0.0174463002,
+          "correctDown": 13,
+          "correctUp": 17,
+          "mae": 0.2947488796,
+          "maeByEpisode": [
+            0.3814860147,
+            0.2136977866,
+            0.2890628374
+          ],
+          "medianPrediction": [
+            0.3230669364,
+            -0.0680481337,
+            -0.0900028099
+          ],
+          "predictedUp": 22,
+          "rmse": 0.3777670468,
+          "signByEpisode": [
+            12,
+            12,
+            6
+          ],
+          "signMatches": 30
+        },
+        "mean": {
+          "actualDown": 18,
+          "actualUp": 27,
+          "bias": 0.0,
+          "correctDown": 6,
+          "correctUp": 16,
+          "mae": 0.3220236602,
+          "maeByEpisode": [
+            0.4240685379,
+            0.2679585656,
+            0.2740438771
+          ],
+          "medianPrediction": [
+            0.298532205,
+            0.0145832056,
+            -0.0227995773
+          ],
+          "predictedUp": 28,
+          "rmse": 0.4044061766,
+          "signByEpisode": [
+            12,
+            4,
+            6
+          ],
+          "signMatches": 22
+        },
+        "median": {
+          "actualDown": 18,
+          "actualUp": 27,
+          "bias": -0.0015631747,
+          "correctDown": 8,
+          "correctUp": 20,
+          "mae": 0.3355698372,
+          "maeByEpisode": [
+            0.4459672499,
+            0.2841035824,
+            0.2766386794
+          ],
+          "medianPrediction": [
+            0.3113040133,
+            0.0694082856,
+            -0.0386868408
+          ],
+          "predictedUp": 30,
+          "rmse": 0.4101442163,
+          "signByEpisode": [
+            12,
+            8,
+            8
+          ],
+          "signMatches": 28
+        },
+        "panel": {
+          "actualDown": 18,
+          "actualUp": 27,
+          "bias": -0.004496281,
+          "correctDown": 12,
+          "correctUp": 21,
+          "mae": 0.256609534,
+          "maeByEpisode": [
+            0.2947371602,
+            0.1996666264,
+            0.2754248155
+          ],
+          "medianPrediction": [
+            0.2820042374,
+            0.0422453655,
+            -0.0382331884
+          ],
+          "predictedUp": 27,
+          "rmse": 0.3106317657,
+          "signByEpisode": [
+            13,
+            12,
+            8
+          ],
+          "signMatches": 33
+        },
+        "revert": {
+          "actualDown": 18,
+          "actualUp": 27,
+          "bias": 0.1546637761,
+          "correctDown": 7,
+          "correctUp": 24,
+          "mae": 0.257263981,
+          "maeByEpisode": [
+            0.2682917343,
+            0.226979044,
+            0.2765211648
+          ],
+          "medianPrediction": [
+            0.4530560249,
+            0.2198430143,
+            0.0980940367
+          ],
+          "predictedUp": 35,
+          "rmse": 0.3023170116,
+          "signByEpisode": [
+            14,
+            10,
+            7
+          ],
+          "signMatches": 31
+        },
+        "spot": {
+          "actualDown": 18,
+          "actualUp": 27,
+          "bias": 0.0013978036,
+          "correctDown": 11,
+          "correctUp": 21,
+          "mae": 0.2396785867,
+          "maeByEpisode": [
+            0.2553362055,
+            0.2065966243,
+            0.2571029303
+          ],
+          "medianPrediction": [
+            0.3236273025,
+            0.056955136,
+            -0.0374571254
+          ],
+          "predictedUp": 28,
+          "rmse": 0.2891867547,
+          "signByEpisode": [
+            13,
+            11,
+            8
+          ],
+          "signMatches": 32
+        },
+        "start": {
+          "actualDown": 18,
+          "actualUp": 27,
+          "bias": -0.0035739553,
+          "correctDown": 6,
+          "correctUp": 20,
+          "mae": 0.3175051643,
+          "maeByEpisode": [
+            0.4275766331,
+            0.2547306233,
+            0.2702082366
+          ],
+          "medianPrediction": [
+            0.3040528155,
+            0.0316001463,
+            -0.0280556522
+          ],
+          "predictedUp": 32,
+          "rmse": 0.4036907815,
+          "signByEpisode": [
+            12,
+            8,
+            6
+          ],
+          "signMatches": 26
+        }
+      },
+      "differences": {
+        "blood-glucose": {
+          "delta": 0.0200354231,
+          "high": 0.0366211831,
+          "improved": 5,
+          "low": 0.0055659136,
+          "people": 15
+        },
+        "both-glucose": {
+          "delta": -0.084019686,
+          "high": -0.029118934,
+          "improved": 12,
+          "low": -0.1393617025,
+          "people": 15
+        },
+        "both-spot": {
+          "delta": 0.0022372061,
+          "high": 0.0116281787,
+          "improved": 6,
+          "low": -0.0078925537,
+          "people": 15
+        },
+        "earlier-glucose": {
+          "delta": 0.0046748541,
+          "high": 0.0240707312,
+          "improved": 8,
+          "low": -0.0106070151,
+          "people": 15
+        },
+        "glucose-median": {
+          "delta": -0.0096343585,
+          "high": 0.0043556764,
+          "improved": 9,
+          "low": -0.0239990881,
+          "people": 15
+        },
+        "glucose-start": {
+          "delta": 0.0084303144,
+          "high": 0.0160971034,
+          "improved": 2,
+          "low": 0.0025490993,
+          "people": 15
+        },
+        "hour2-blood": {
+          "delta": 0.0097253709,
+          "high": 0.0241131633,
+          "improved": 7,
+          "low": -0.0034626194,
+          "people": 15
+        },
+        "kernel-glucose": {
+          "delta": -0.0311865992,
+          "high": -0.0026804862,
+          "improved": 12,
+          "low": -0.0574063654,
+          "people": 15
+        },
+        "panel-both": {
+          "delta": 0.0146937413,
+          "high": 0.0288174663,
+          "improved": 5,
+          "low": 0.002677695,
+          "people": 15
+        },
+        "spot-revert": {
+          "delta": -0.0175853943,
+          "high": 0.0404756582,
+          "improved": 8,
+          "low": -0.0724155409,
+          "people": 15
+        }
+      },
+      "endpoint": {
+        "both": {
+          "actualDown": 33,
+          "actualUp": 12,
+          "bias": -0.0010078529,
+          "correctDown": 32,
+          "correctUp": 0,
+          "mae": 0.2419157928,
+          "maeByEpisode": [
+            0.2707487301,
+            0.1919432221,
+            0.2630554261
+          ],
+          "medianPrediction": [
+            -0.2108190696,
+            -0.1575268066,
+            -0.1051511683
+          ],
+          "predictedUp": 1,
+          "rmse": 0.2896731545,
+          "signByEpisode": [
+            10,
+            12,
+            10
+          ],
+          "signMatches": 32
+        },
+        "endGlucose": {
+          "actualDown": 33,
+          "actualUp": 12,
+          "bias": -0.0013643159,
+          "correctDown": 33,
+          "correctUp": 0,
+          "mae": 0.2312293687,
+          "maeByEpisode": [
+            0.2395925392,
+            0.1987667026,
+            0.2553288642
+          ],
+          "medianPrediction": [
+            -0.1777968533,
+            -0.143731223,
+            -0.1362018458
+          ],
+          "predictedUp": 0,
+          "rmse": 0.2764196604,
+          "signByEpisode": [
+            11,
+            12,
+            10
+          ],
+          "signMatches": 33
+        },
+        "endMean": {
+          "actualDown": 33,
+          "actualUp": 12,
+          "bias": 0.0,
+          "correctDown": 33,
+          "correctUp": 0,
+          "mae": 0.2269336886,
+          "maeByEpisode": [
+            0.2213195605,
+            0.2078725804,
+            0.251608925
+          ],
+          "medianPrediction": [
+            -0.171198296,
+            -0.1617556477,
+            -0.1280332039
+          ],
+          "predictedUp": 0,
+          "rmse": 0.2776436518,
+          "signByEpisode": [
+            11,
+            12,
+            10
+          ],
+          "signMatches": 33
+        },
+        "glucose": {
+          "actualDown": 33,
+          "actualUp": 12,
+          "bias": -0.0073089998,
+          "correctDown": 25,
+          "correctUp": 5,
+          "mae": 0.3259354787,
+          "maeByEpisode": [
+            0.4458082552,
+            0.2586940316,
+            0.2733041494
+          ],
+          "medianPrediction": [
+            -0.2370688534,
+            -0.2115082654,
+            -0.1384919651
+          ],
+          "predictedUp": 13,
+          "rmse": 0.4135177845,
+          "signByEpisode": [
+            9,
+            11,
+            10
+          ],
+          "signMatches": 30
+        },
+        "mean": {
+          "actualDown": 33,
+          "actualUp": 12,
+          "bias": 0.0,
+          "correctDown": 25,
+          "correctUp": 5,
+          "mae": 0.3220236602,
+          "maeByEpisode": [
+            0.4240685379,
+            0.2679585656,
+            0.2740438771
+          ],
+          "medianPrediction": [
+            -0.1700787012,
+            -0.2003668745,
+            -0.1209028519
+          ],
+          "predictedUp": 13,
+          "rmse": 0.4044061766,
+          "signByEpisode": [
+            9,
+            11,
+            10
+          ],
+          "signMatches": 30
+        },
+        "panel": {
+          "actualDown": 33,
+          "actualUp": 12,
+          "bias": -0.004496281,
+          "correctDown": 30,
+          "correctUp": 0,
+          "mae": 0.256609534,
+          "maeByEpisode": [
+            0.2947371602,
+            0.1996666264,
+            0.2754248155
+          ],
+          "medianPrediction": [
+            -0.2289096548,
+            -0.1595306086,
+            -0.1101359625
+          ],
+          "predictedUp": 3,
+          "rmse": 0.3106317657,
+          "signByEpisode": [
+            9,
+            12,
+            9
+          ],
+          "signMatches": 30
+        },
+        "spot": {
+          "actualDown": 33,
+          "actualUp": 12,
+          "bias": 0.0013978036,
+          "correctDown": 30,
+          "correctUp": 0,
+          "mae": 0.2396785867,
+          "maeByEpisode": [
+            0.2553362055,
+            0.2065966243,
+            0.2571029303
+          ],
+          "medianPrediction": [
+            -0.1822922871,
+            -0.1628878783,
+            -0.1228562555
+          ],
+          "predictedUp": 3,
+          "rmse": 0.2891867547,
+          "signByEpisode": [
+            9,
+            12,
+            9
+          ],
+          "signMatches": 30
+        }
+      },
+      "observed": {
+        "beforeQuartiles": [
+          [
+            -0.7311907715,
+            -0.3307950405,
+            -0.2260515521
+          ],
+          [
+            -0.4530560249,
+            -0.2198430143,
+            -0.0980940367
+          ],
+          [
+            -0.2943146601,
+            0.0326275978,
+            0.0230284243
+          ]
+        ],
+        "endMean": [
+          -0.1744412772,
+          -0.158666476,
+          -0.1308835752
+        ],
+        "mean": [
+          0.293896173,
+          0.0157748012,
+          -0.0247331392
+        ],
+        "quartiles": [
+          [
+            0.0378531731,
+            -0.2469494928,
+            -0.2133681434
+          ],
+          [
+            0.228991724,
+            0.032457139,
+            -0.0518030062
+          ],
+          [
+            0.6239085599,
+            0.2357330797,
+            0.1439253148
+          ]
+        ],
+        "rise": [
+          12,
+          8,
+          7
+        ],
+        "unchanged": [
+          0,
+          0,
+          0
+        ]
+      },
+      "vsEndMean": {
+        "both": {
+          "delta": 0.0149821041,
+          "high": 0.0417210614,
+          "improved": 5,
+          "low": -0.0109288617,
+          "people": 15
+        },
+        "endGlucose": {
+          "delta": 0.00429568,
+          "high": 0.0140800171,
+          "improved": 6,
+          "low": -0.0062291579,
+          "people": 15
+        },
+        "glucose": {
+          "delta": 0.0990017901,
+          "high": 0.1764981039,
+          "improved": 3,
+          "low": 0.025362686,
+          "people": 15
+        },
+        "mean": {
+          "delta": 0.0950899716,
+          "high": 0.1714489379,
+          "improved": 2,
+          "low": 0.0232515492,
+          "people": 15
+        },
+        "panel": {
+          "delta": 0.0296758454,
+          "high": 0.0654841509,
+          "improved": 6,
+          "low": -0.0039360122,
+          "people": 15
+        },
+        "spot": {
+          "delta": 0.0127448981,
+          "high": 0.0384111815,
+          "improved": 6,
+          "low": -0.009471606,
+          "people": 15
+        }
+      },
+      "vsMean": {
+        "blood": {
+          "delta": 0.0239472417,
+          "high": 0.0406596799,
+          "improved": 5,
+          "low": 0.0088960488,
+          "people": 15
+        },
+        "both": {
+          "delta": -0.0801078674,
+          "high": -0.0274691719,
+          "improved": 14,
+          "low": -0.1334263608,
+          "people": 15
+        },
+        "carry": {
+          "delta": 0.0039208392,
+          "high": 0.0434180798,
+          "improved": 5,
+          "low": -0.039973047,
+          "people": 15
+        },
+        "concurrent": {
+          "delta": 0.0099209658,
+          "high": 0.0385523739,
+          "improved": 7,
+          "low": -0.0177327568,
+          "people": 15
+        },
+        "earlier": {
+          "delta": 0.0085866727,
+          "high": 0.0233941272,
+          "improved": 5,
+          "low": -0.0052328439,
+          "people": 15
+        },
+        "glucose": {
+          "delta": 0.0039118186,
+          "high": 0.0145358116,
+          "improved": 4,
+          "low": -0.0077779146,
+          "people": 15
+        },
+        "hour2": {
+          "delta": 0.0336726125,
+          "high": 0.0588129997,
+          "improved": 4,
+          "low": 0.0108803872,
+          "people": 15
+        },
+        "kernel": {
+          "delta": -0.0272747806,
+          "high": -0.0006523517,
+          "improved": 12,
+          "low": -0.0519231787,
+          "people": 15
+        },
+        "median": {
+          "delta": 0.013546177,
+          "high": 0.0248749129,
+          "improved": 3,
+          "low": 0.0010785024,
+          "people": 15
+        },
+        "panel": {
+          "delta": -0.0654141262,
+          "high": -0.0167129312,
+          "improved": 13,
+          "low": -0.1159293466,
+          "people": 15
+        },
+        "revert": {
+          "delta": -0.0647596792,
+          "high": 0.0147210146,
+          "improved": 7,
+          "low": -0.1508356671,
+          "people": 15
+        },
+        "spot": {
+          "delta": -0.0823450735,
+          "high": -0.0291462177,
+          "improved": 14,
+          "low": -0.1357402004,
+          "people": 15
+        },
+        "start": {
+          "delta": -0.0045184958,
+          "high": 0.0055814311,
+          "improved": 7,
+          "low": -0.0151788634,
+          "people": 15
+        }
+      }
+    },
+    "glucose": {
+      "change": {
+        "blood": {
+          "actualDown": 8,
+          "actualUp": 37,
+          "bias": -0.0038186858,
+          "correctDown": 0,
+          "correctUp": 37,
+          "mae": 0.2317914659,
+          "maeByEpisode": [
+            0.226257382,
+            0.2080426066,
+            0.261074409
+          ],
+          "medianPrediction": [
+            0.2543319301,
+            0.1919821054,
+            0.2212926151
+          ],
+          "predictedUp": 45,
+          "rmse": 0.2855088422,
+          "signByEpisode": [
+            13,
+            12,
+            12
+          ],
+          "signMatches": 37
+        },
+        "both": {
+          "actualDown": 8,
+          "actualUp": 37,
+          "bias": 0.0013270294,
+          "correctDown": 1,
+          "correctUp": 36,
+          "mae": 0.2025261292,
+          "maeByEpisode": [
+            0.1712779738,
+            0.2180451272,
+            0.2182552866
+          ],
+          "medianPrediction": [
+            0.2430830169,
+            0.219557261,
+            0.2024357712
+          ],
+          "predictedUp": 43,
+          "rmse": 0.2392559088,
+          "signByEpisode": [
+            13,
+            11,
+            13
+          ],
+          "signMatches": 37
+        },
+        "carry": {
+          "actualDown": 8,
+          "actualUp": 37,
+          "bias": -0.2247558842,
+          "correctDown": 0,
+          "correctUp": 0,
+          "mae": 0.261898333,
+          "maeByEpisode": [
+            0.2744177916,
+            0.2533383187,
+            0.2579388887
+          ],
+          "medianPrediction": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "predictedUp": 0,
+          "rmse": 0.3432124493,
+          "signByEpisode": [
+            0,
+            0,
+            0
+          ],
+          "signMatches": 0
+        },
+        "concurrent": {
+          "actualDown": 8,
+          "actualUp": 37,
+          "bias": 0.0029296346,
+          "correctDown": 0,
+          "correctUp": 37,
+          "mae": 0.2263889846,
+          "maeByEpisode": [
+            0.2032562952,
+            0.2091569685,
+            0.2667536902
+          ],
+          "medianPrediction": [
+            0.2510093107,
+            0.183084625,
+            0.1911046776
+          ],
+          "predictedUp": 45,
+          "rmse": 0.2778454333,
+          "signByEpisode": [
+            13,
+            12,
+            12
+          ],
+          "signMatches": 37
+        },
+        "earlier": {
+          "actualDown": 8,
+          "actualUp": 37,
+          "bias": 0.0069781075,
+          "correctDown": 0,
+          "correctUp": 37,
+          "mae": 0.2342886415,
+          "maeByEpisode": [
+            0.224967631,
+            0.2058230641,
+            0.2720752292
+          ],
+          "medianPrediction": [
+            0.2797871706,
+            0.2040180452,
+            0.2436082203
+          ],
+          "predictedUp": 45,
+          "rmse": 0.2862799648,
+          "signByEpisode": [
+            13,
+            12,
+            12
+          ],
+          "signMatches": 37
+        },
+        "glucose": {
+          "actualDown": 8,
+          "actualUp": 37,
+          "bias": -0.0016358201,
+          "correctDown": 0,
+          "correctUp": 37,
+          "mae": 0.2256557455,
+          "maeByEpisode": [
+            0.215616293,
+            0.1997619721,
+            0.2615889715
+          ],
+          "medianPrediction": [
+            0.2648355631,
+            0.1882285891,
+            0.234172516
+          ],
+          "predictedUp": 45,
+          "rmse": 0.278476783,
+          "signByEpisode": [
+            13,
+            12,
+            12
+          ],
+          "signMatches": 37
+        },
+        "hour2": {
+          "actualDown": 8,
+          "actualUp": 37,
+          "bias": -0.0023743306,
+          "correctDown": 0,
+          "correctUp": 37,
+          "mae": 0.226997068,
+          "maeByEpisode": [
+            0.2084433138,
+            0.2188923206,
+            0.2536555695
+          ],
+          "medianPrediction": [
+            0.244445324,
+            0.1997725659,
+            0.2293642788
+          ],
+          "predictedUp": 45,
+          "rmse": 0.2810839988,
+          "signByEpisode": [
+            13,
+            12,
+            12
+          ],
+          "signMatches": 37
+        },
+        "kernel": {
+          "actualDown": 8,
+          "actualUp": 37,
+          "bias": -0.0047120433,
+          "correctDown": 0,
+          "correctUp": 37,
+          "mae": 0.2205580663,
+          "maeByEpisode": [
+            0.2083782091,
+            0.1973254324,
+            0.2559705573
+          ],
+          "medianPrediction": [
+            0.2595217108,
+            0.1786974721,
+            0.2251415816
+          ],
+          "predictedUp": 45,
+          "rmse": 0.2756245911,
+          "signByEpisode": [
+            13,
+            12,
+            12
+          ],
+          "signMatches": 37
+        },
+        "mean": {
+          "actualDown": 8,
+          "actualUp": 37,
+          "bias": 0.0,
+          "correctDown": 0,
+          "correctUp": 37,
+          "mae": 0.2256125606,
+          "maeByEpisode": [
+            0.23177704,
+            0.1905127399,
+            0.254547902
+          ],
+          "medianPrediction": [
+            0.2751663322,
+            0.1893893673,
+            0.2269632995
+          ],
+          "predictedUp": 45,
+          "rmse": 0.2758395842,
+          "signByEpisode": [
+            13,
+            12,
+            12
+          ],
+          "signMatches": 37
+        },
+        "median": {
+          "actualDown": 8,
+          "actualUp": 37,
+          "bias": -0.0669421192,
+          "correctDown": 0,
+          "correctUp": 37,
+          "mae": 0.2321229495,
+          "maeByEpisode": [
+            0.2629182678,
+            0.1806130851,
+            0.2528374955
+          ],
+          "medianPrediction": [
+            0.2156799116,
+            0.1687935769,
+            0.1245737384
+          ],
+          "predictedUp": 45,
+          "rmse": 0.2926010234,
+          "signByEpisode": [
+            13,
+            12,
+            12
+          ],
+          "signMatches": 37
+        },
+        "panel": {
+          "actualDown": 8,
+          "actualUp": 37,
+          "bias": -0.0049969903,
+          "correctDown": 2,
+          "correctUp": 36,
+          "mae": 0.2005081026,
+          "maeByEpisode": [
+            0.1663075362,
+            0.2226605882,
+            0.2125561835
+          ],
+          "medianPrediction": [
+            0.2318787341,
+            0.174506395,
+            0.2079321763
+          ],
+          "predictedUp": 42,
+          "rmse": 0.240737002,
+          "signByEpisode": [
+            13,
+            12,
+            13
+          ],
+          "signMatches": 38
+        },
+        "revert": {
+          "actualDown": 8,
+          "actualUp": 37,
+          "bias": -0.149945086,
+          "correctDown": 6,
+          "correctUp": 23,
+          "mae": 0.2420477736,
+          "maeByEpisode": [
+            0.204163539,
+            0.2510831873,
+            0.2708965945
+          ],
+          "medianPrediction": [
+            0.2049042222,
+            -0.010755257,
+            -0.0406845646
+          ],
+          "predictedUp": 25,
+          "rmse": 0.2979250047,
+          "signByEpisode": [
+            11,
+            10,
+            8
+          ],
+          "signMatches": 29
+        },
+        "spot": {
+          "actualDown": 8,
+          "actualUp": 37,
+          "bias": 0.0017966049,
+          "correctDown": 2,
+          "correctUp": 35,
+          "mae": 0.2040797048,
+          "maeByEpisode": [
+            0.1862795102,
+            0.2130745113,
+            0.2128850927
+          ],
+          "medianPrediction": [
+            0.2445604131,
+            0.2043716328,
+            0.2055621944
+          ],
+          "predictedUp": 41,
+          "rmse": 0.2367223326,
+          "signByEpisode": [
+            12,
+            12,
+            13
+          ],
+          "signMatches": 37
+        },
+        "start": {
+          "actualDown": 8,
+          "actualUp": 37,
+          "bias": -0.0002713323,
+          "correctDown": 0,
+          "correctUp": 37,
+          "mae": 0.2219752962,
+          "maeByEpisode": [
+            0.2079490467,
+            0.1970911549,
+            0.2608856869
+          ],
+          "medianPrediction": [
+            0.2580518544,
+            0.1882779806,
+            0.2342048373
+          ],
+          "predictedUp": 45,
+          "rmse": 0.2735179668,
+          "signByEpisode": [
+            13,
+            12,
+            12
+          ],
+          "signMatches": 37
+        }
+      },
+      "differences": {
+        "blood-glucose": {
+          "delta": 0.0061357203,
+          "high": 0.0226660116,
+          "improved": 7,
+          "low": -0.0086722477,
+          "people": 15
+        },
+        "both-glucose": {
+          "delta": -0.0231296163,
+          "high": 0.0112433687,
+          "improved": 10,
+          "low": -0.053427943,
+          "people": 15
+        },
+        "both-spot": {
+          "delta": -0.0015535755,
+          "high": 0.0098511308,
+          "improved": 9,
+          "low": -0.0125664119,
+          "people": 15
+        },
+        "earlier-glucose": {
+          "delta": 0.0086328959,
+          "high": 0.0184752811,
+          "improved": 3,
+          "low": 0.0012980621,
+          "people": 15
+        },
+        "glucose-median": {
+          "delta": -0.0064672039,
+          "high": 0.0224346493,
+          "improved": 7,
+          "low": -0.0357699905,
+          "people": 15
+        },
+        "glucose-start": {
+          "delta": 0.0036804494,
+          "high": 0.0065001918,
+          "improved": 3,
+          "low": 0.0014518885,
+          "people": 15
+        },
+        "hour2-blood": {
+          "delta": -0.0047943979,
+          "high": 0.0115120808,
+          "improved": 9,
+          "low": -0.0223041053,
+          "people": 15
+        },
+        "kernel-glucose": {
+          "delta": -0.0050976793,
+          "high": 0.0016130208,
+          "improved": 8,
+          "low": -0.0116455116,
+          "people": 15
+        },
+        "panel-both": {
+          "delta": -0.0020180266,
+          "high": 0.0139217215,
+          "improved": 8,
+          "low": -0.0164537982,
+          "people": 15
+        },
+        "spot-revert": {
+          "delta": -0.0379680688,
+          "high": 0.0190182958,
+          "improved": 10,
+          "low": -0.0937823012,
+          "people": 15
+        }
+      },
+      "endpoint": {
+        "both": {
+          "actualDown": 14,
+          "actualUp": 31,
+          "bias": 0.0013270294,
+          "correctDown": 3,
+          "correctUp": 27,
+          "mae": 0.2025261292,
+          "maeByEpisode": [
+            0.1712779738,
+            0.2180451272,
+            0.2182552866
+          ],
+          "medianPrediction": [
+            0.0218745618,
+            0.2082909286,
+            0.2708210754
+          ],
+          "predictedUp": 38,
+          "rmse": 0.2392559088,
+          "signByEpisode": [
+            8,
+            9,
+            13
+          ],
+          "signMatches": 30
+        },
+        "endGlucose": {
+          "actualDown": 14,
+          "actualUp": 31,
+          "bias": 0.0005975441,
+          "correctDown": 2,
+          "correctUp": 26,
+          "mae": 0.2121146008,
+          "maeByEpisode": [
+            0.2277331233,
+            0.2290031996,
+            0.1796074795
+          ],
+          "medianPrediction": [
+            0.005679617,
+            0.2018433105,
+            0.2543658553
+          ],
+          "predictedUp": 38,
+          "rmse": 0.254222055,
+          "signByEpisode": [
+            5,
+            10,
+            13
+          ],
+          "signMatches": 28
+        },
+        "endMean": {
+          "actualDown": 14,
+          "actualUp": 31,
+          "bias": 0.0,
+          "correctDown": 0,
+          "correctUp": 26,
+          "mae": 0.2069601242,
+          "maeByEpisode": [
+            0.2182681368,
+            0.2339791614,
+            0.1686330744
+          ],
+          "medianPrediction": [
+            0.0064094484,
+            0.1934865404,
+            0.2520303342
+          ],
+          "predictedUp": 40,
+          "rmse": 0.2524414181,
+          "signByEpisode": [
+            3,
+            10,
+            13
+          ],
+          "signMatches": 26
+        },
+        "glucose": {
+          "actualDown": 14,
+          "actualUp": 31,
+          "bias": -0.0016358201,
+          "correctDown": 8,
+          "correctUp": 25,
+          "mae": 0.2256557455,
+          "maeByEpisode": [
+            0.215616293,
+            0.1997619721,
+            0.2615889715
+          ],
+          "medianPrediction": [
+            0.0004275721,
+            0.1785971422,
+            0.2982577054
+          ],
+          "predictedUp": 31,
+          "rmse": 0.278476783,
+          "signByEpisode": [
+            9,
+            12,
+            12
+          ],
+          "signMatches": 33
+        },
+        "mean": {
+          "actualDown": 14,
+          "actualUp": 31,
+          "bias": 0.0,
+          "correctDown": 6,
+          "correctUp": 27,
+          "mae": 0.2256125606,
+          "maeByEpisode": [
+            0.23177704,
+            0.1905127399,
+            0.254547902
+          ],
+          "medianPrediction": [
+            0.0527009646,
+            0.2171162767,
+            0.2653074607
+          ],
+          "predictedUp": 35,
+          "rmse": 0.2758395842,
+          "signByEpisode": [
+            9,
+            11,
+            13
+          ],
+          "signMatches": 33
+        },
+        "panel": {
+          "actualDown": 14,
+          "actualUp": 31,
+          "bias": -0.0049969903,
+          "correctDown": 4,
+          "correctUp": 27,
+          "mae": 0.2005081026,
+          "maeByEpisode": [
+            0.1663075362,
+            0.2226605882,
+            0.2125561835
+          ],
+          "medianPrediction": [
+            0.0190620104,
+            0.2248746078,
+            0.2847457715
+          ],
+          "predictedUp": 37,
+          "rmse": 0.240737002,
+          "signByEpisode": [
+            10,
+            9,
+            12
+          ],
+          "signMatches": 31
+        },
+        "spot": {
+          "actualDown": 14,
+          "actualUp": 31,
+          "bias": 0.0017966049,
+          "correctDown": 3,
+          "correctUp": 28,
+          "mae": 0.2040797048,
+          "maeByEpisode": [
+            0.1862795102,
+            0.2130745113,
+            0.2128850927
+          ],
+          "medianPrediction": [
+            0.0345414886,
+            0.2151268898,
+            0.2584115557
+          ],
+          "predictedUp": 39,
+          "rmse": 0.2367223326,
+          "signByEpisode": [
+            9,
+            9,
+            13
+          ],
+          "signMatches": 31
+        }
+      },
+      "observed": {
+        "beforeQuartiles": [
+          [
+            -0.3958791144,
+            -0.157953133,
+            -0.116327574
+          ],
+          [
+            -0.2049042222,
+            0.010755257,
+            0.0406845646
+          ],
+          [
+            -0.142921799,
+            0.1685985153,
+            0.1670970838
+          ]
+        ],
+        "endMean": [
+          0.0066991689,
+          0.1940978791,
+          0.24903821
+        ],
+        "mean": [
+          0.2646883907,
+          0.1873987101,
+          0.2221805516
+        ],
+        "quartiles": [
+          [
+            0.084352041,
+            0.1011040797,
+            0.0278019754
+          ],
+          [
+            0.1179972094,
+            0.1595295103,
+            0.1552220818
+          ],
+          [
+            0.4944986797,
+            0.3578581496,
+            0.3693601056
+          ]
+        ],
+        "rise": [
+          13,
+          12,
+          12
+        ],
+        "unchanged": [
+          0,
+          0,
+          0
+        ]
+      },
+      "vsEndMean": {
+        "both": {
+          "delta": -0.004433995,
+          "high": 0.0415902662,
+          "improved": 9,
+          "low": -0.0501827381,
+          "people": 15
+        },
+        "endGlucose": {
+          "delta": 0.0051544766,
+          "high": 0.0158977661,
+          "improved": 6,
+          "low": -0.0056601566,
+          "people": 15
+        },
+        "glucose": {
+          "delta": 0.0186956213,
+          "high": 0.0897700734,
+          "improved": 7,
+          "low": -0.0564579088,
+          "people": 15
+        },
+        "mean": {
+          "delta": 0.0186524364,
+          "high": 0.0847328905,
+          "improved": 7,
+          "low": -0.0533544976,
+          "people": 15
+        },
+        "panel": {
+          "delta": -0.0064520216,
+          "high": 0.0426227425,
+          "improved": 8,
+          "low": -0.0575102141,
+          "people": 15
+        },
+        "spot": {
+          "delta": -0.0028804195,
+          "high": 0.0377968503,
+          "improved": 8,
+          "low": -0.0473993226,
+          "people": 15
+        }
+      },
+      "vsMean": {
+        "blood": {
+          "delta": 0.0061789052,
+          "high": 0.0239646248,
+          "improved": 4,
+          "low": -0.0123514356,
+          "people": 15
+        },
+        "both": {
+          "delta": -0.0230864314,
+          "high": 0.0093918467,
+          "improved": 11,
+          "low": -0.0513757452,
+          "people": 15
+        },
+        "carry": {
+          "delta": 0.0362857724,
+          "high": 0.1003710093,
+          "improved": 7,
+          "low": -0.0261187153,
+          "people": 15
+        },
+        "concurrent": {
+          "delta": 0.000776424,
+          "high": 0.0189719638,
+          "improved": 9,
+          "low": -0.016559305,
+          "people": 15
+        },
+        "earlier": {
+          "delta": 0.0086760808,
+          "high": 0.0238981869,
+          "improved": 8,
+          "low": -0.0057838226,
+          "people": 15
+        },
+        "glucose": {
+          "delta": 4.31849e-05,
+          "high": 0.0112809355,
+          "improved": 9,
+          "low": -0.0103803445,
+          "people": 15
+        },
+        "hour2": {
+          "delta": 0.0013845073,
+          "high": 0.0221284278,
+          "improved": 8,
+          "low": -0.0220999494,
+          "people": 15
+        },
+        "kernel": {
+          "delta": -0.0050544944,
+          "high": 0.0075335254,
+          "improved": 11,
+          "low": -0.0164562336,
+          "people": 15
+        },
+        "median": {
+          "delta": 0.0065103889,
+          "high": 0.0327704101,
+          "improved": 7,
+          "low": -0.019407673,
+          "people": 15
+        },
+        "panel": {
+          "delta": -0.025104458,
+          "high": 0.0050211353,
+          "improved": 12,
+          "low": -0.0522457146,
+          "people": 15
+        },
+        "revert": {
+          "delta": 0.0164352129,
+          "high": 0.0828394574,
+          "improved": 7,
+          "low": -0.0481906744,
+          "people": 15
+        },
+        "spot": {
+          "delta": -0.0215328559,
+          "high": 0.0111673209,
+          "improved": 9,
+          "low": -0.0503976584,
+          "people": 15
+        },
+        "start": {
+          "delta": -0.0036372645,
+          "high": 0.0065168023,
+          "improved": 9,
+          "low": -0.0132782921,
+          "people": 15
+        }
+      }
+    },
+    "ratio": {
+      "change": {
+        "blood": {
+          "actualDown": 15,
+          "actualUp": 30,
+          "bias": 0.0066431877,
+          "correctDown": 2,
+          "correctUp": 23,
+          "mae": 0.3591616382,
+          "maeByEpisode": [
+            0.4973735606,
+            0.3551036175,
+            0.2250077364
+          ],
+          "medianPrediction": [
+            -0.0192644291,
+            0.1667603718,
+            0.2675533325
+          ],
+          "predictedUp": 36,
+          "rmse": 0.4252683017,
+          "signByEpisode": [
+            3,
+            9,
+            13
+          ],
+          "signMatches": 25
+        },
+        "both": {
+          "actualDown": 15,
+          "actualUp": 30,
+          "bias": 0.0063047503,
+          "correctDown": 9,
+          "correctUp": 25,
+          "mae": 0.250552213,
+          "maeByEpisode": [
+            0.4049826339,
+            0.1942857988,
+            0.1523882063
+          ],
+          "medianPrediction": [
+            -0.0290056387,
+            0.1167327357,
+            0.2850951193
+          ],
+          "predictedUp": 31,
+          "rmse": 0.3173550582,
+          "signByEpisode": [
+            9,
+            12,
+            13
+          ],
+          "signMatches": 34
+        },
+        "carry": {
+          "actualDown": 15,
+          "actualUp": 30,
+          "bias": -0.1297766059,
+          "correctDown": 0,
+          "correctUp": 0,
+          "mae": 0.3346683984,
+          "maeByEpisode": [
+            0.4152904959,
+            0.3134647033,
+            0.275249996
+          ],
+          "medianPrediction": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "predictedUp": 0,
+          "rmse": 0.4030338714,
+          "signByEpisode": [
+            0,
+            0,
+            0
+          ],
+          "signMatches": 0
+        },
+        "concurrent": {
+          "actualDown": 15,
+          "actualUp": 30,
+          "bias": 0.0034205427,
+          "correctDown": 3,
+          "correctUp": 24,
+          "mae": 0.3378989111,
+          "maeByEpisode": [
+            0.4702978676,
+            0.3277223018,
+            0.2156765641
+          ],
+          "medianPrediction": [
+            -0.0311422045,
+            0.1591724917,
+            0.2490482252
+          ],
+          "predictedUp": 36,
+          "rmse": 0.4161175085,
+          "signByEpisode": [
+            6,
+            8,
+            13
+          ],
+          "signMatches": 27
+        },
+        "earlier": {
+          "actualDown": 15,
+          "actualUp": 30,
+          "bias": 0.0038834989,
+          "correctDown": 2,
+          "correctUp": 23,
+          "mae": 0.338108094,
+          "maeByEpisode": [
+            0.4695100559,
+            0.347876992,
+            0.196937234
+          ],
+          "medianPrediction": [
+            -0.0365376432,
+            0.1798326809,
+            0.2573177512
+          ],
+          "predictedUp": 36,
+          "rmse": 0.4124771776,
+          "signByEpisode": [
+            3,
+            9,
+            13
+          ],
+          "signMatches": 25
+        },
+        "glucose": {
+          "actualDown": 15,
+          "actualUp": 30,
+          "bias": 0.0056731797,
+          "correctDown": 1,
+          "correctUp": 22,
+          "mae": 0.337006296,
+          "maeByEpisode": [
+            0.4809440029,
+            0.3325448714,
+            0.1975300137
+          ],
+          "medianPrediction": [
+            -0.0361962084,
+            0.1641770348,
+            0.2481294761
+          ],
+          "predictedUp": 36,
+          "rmse": 0.4115304881,
+          "signByEpisode": [
+            1,
+            9,
+            13
+          ],
+          "signMatches": 23
+        },
+        "hour2": {
+          "actualDown": 15,
+          "actualUp": 30,
+          "bias": 0.0057387993,
+          "correctDown": 1,
+          "correctUp": 23,
+          "mae": 0.3731983252,
+          "maeByEpisode": [
+            0.5222501053,
+            0.368488108,
+            0.2288567624
+          ],
+          "medianPrediction": [
+            -0.0601320579,
+            0.152824902,
+            0.2416776122
+          ],
+          "predictedUp": 37,
+          "rmse": 0.4423645417,
+          "signByEpisode": [
+            2,
+            9,
+            13
+          ],
+          "signMatches": 24
+        },
+        "kernel": {
+          "actualDown": 15,
+          "actualUp": 30,
+          "bias": 0.012734257,
+          "correctDown": 3,
+          "correctUp": 23,
+          "mae": 0.3219361552,
+          "maeByEpisode": [
+            0.4476989521,
+            0.3022179074,
+            0.2158916061
+          ],
+          "medianPrediction": [
+            -0.0420238146,
+            0.2220440258,
+            0.3149949565
+          ],
+          "predictedUp": 35,
+          "rmse": 0.3815101384,
+          "signByEpisode": [
+            4,
+            9,
+            13
+          ],
+          "signMatches": 26
+        },
+        "mean": {
+          "actualDown": 15,
+          "actualUp": 30,
+          "bias": 0.0,
+          "correctDown": 2,
+          "correctUp": 22,
+          "mae": 0.3220787006,
+          "maeByEpisode": [
+            0.4470403729,
+            0.32772408,
+            0.191471649
+          ],
+          "medianPrediction": [
+            -0.032956955,
+            0.1748105171,
+            0.2477552093
+          ],
+          "predictedUp": 35,
+          "rmse": 0.3892863727,
+          "signByEpisode": [
+            2,
+            9,
+            13
+          ],
+          "signMatches": 24
+        },
+        "median": {
+          "actualDown": 15,
+          "actualUp": 30,
+          "bias": -0.0147519702,
+          "correctDown": 0,
+          "correctUp": 22,
+          "mae": 0.3205309447,
+          "maeByEpisode": [
+            0.4611774354,
+            0.32006906,
+            0.1803463387
+          ],
+          "medianPrediction": [
+            -0.0172265456,
+            0.0936705912,
+            0.2333231231
+          ],
+          "predictedUp": 37,
+          "rmse": 0.3903712656,
+          "signByEpisode": [
+            0,
+            9,
+            13
+          ],
+          "signMatches": 22
+        },
+        "panel": {
+          "actualDown": 15,
+          "actualUp": 30,
+          "bias": 0.002844994,
+          "correctDown": 8,
+          "correctUp": 26,
+          "mae": 0.2642078497,
+          "maeByEpisode": [
+            0.4180438913,
+            0.2066816671,
+            0.1678979906
+          ],
+          "medianPrediction": [
+            -0.0477403932,
+            0.0840732882,
+            0.2435059029
+          ],
+          "predictedUp": 33,
+          "rmse": 0.3333135189,
+          "signByEpisode": [
+            8,
+            13,
+            13
+          ],
+          "signMatches": 34
+        },
+        "revert": {
+          "actualDown": 15,
+          "actualUp": 30,
+          "bias": -0.3046088621,
+          "correctDown": 14,
+          "correctUp": 10,
+          "mae": 0.3808652208,
+          "maeByEpisode": [
+            0.382608516,
+            0.3800653612,
+            0.3799217851
+          ],
+          "medianPrediction": [
+            -0.203703434,
+            -0.2324205494,
+            -0.0894200091
+          ],
+          "predictedUp": 11,
+          "rmse": 0.4175860447,
+          "signByEpisode": [
+            8,
+            11,
+            5
+          ],
+          "signMatches": 24
+        },
+        "spot": {
+          "actualDown": 15,
+          "actualUp": 30,
+          "bias": 0.0033774419,
+          "correctDown": 10,
+          "correctUp": 26,
+          "mae": 0.2393861716,
+          "maeByEpisode": [
+            0.3876280651,
+            0.1830861814,
+            0.1474442682
+          ],
+          "medianPrediction": [
+            -0.0475169905,
+            0.1197999705,
+            0.2799295895
+          ],
+          "predictedUp": 31,
+          "rmse": 0.300732402,
+          "signByEpisode": [
+            10,
+            13,
+            13
+          ],
+          "signMatches": 36
+        },
+        "start": {
+          "actualDown": 15,
+          "actualUp": 30,
+          "bias": 0.0033026231,
+          "correctDown": 2,
+          "correctUp": 22,
+          "mae": 0.3267077637,
+          "maeByEpisode": [
+            0.4581169834,
+            0.3282793528,
+            0.1937269549
+          ],
+          "medianPrediction": [
+            -0.039655234,
+            0.1653379422,
+            0.2454209191
+          ],
+          "predictedUp": 35,
+          "rmse": 0.3951578276,
+          "signByEpisode": [
+            2,
+            9,
+            13
+          ],
+          "signMatches": 24
+        }
+      },
+      "differences": {
+        "blood-glucose": {
+          "delta": 0.0221553422,
+          "high": 0.0371612344,
+          "improved": 3,
+          "low": 0.0071549165,
+          "people": 15
+        },
+        "both-glucose": {
+          "delta": -0.086454083,
+          "high": -0.0241496213,
+          "improved": 12,
+          "low": -0.1383826481,
+          "people": 15
+        },
+        "both-spot": {
+          "delta": 0.0111660414,
+          "high": 0.0204555849,
+          "improved": 2,
+          "low": 0.0038463278,
+          "people": 15
+        },
+        "earlier-glucose": {
+          "delta": 0.001101798,
+          "high": 0.0062006918,
+          "improved": 9,
+          "low": -0.0037322271,
+          "people": 15
+        },
+        "glucose-median": {
+          "delta": 0.0164753513,
+          "high": 0.032447937,
+          "improved": 6,
+          "low": 0.0003472508,
+          "people": 15
+        },
+        "glucose-start": {
+          "delta": 0.0102985323,
+          "high": 0.0199645639,
+          "improved": 5,
+          "low": 0.0022496523,
+          "people": 15
+        },
+        "hour2-blood": {
+          "delta": 0.014036687,
+          "high": 0.021828399,
+          "improved": 3,
+          "low": 0.0068170842,
+          "people": 15
+        },
+        "kernel-glucose": {
+          "delta": -0.0150701408,
+          "high": 0.0183718484,
+          "improved": 8,
+          "low": -0.0484581332,
+          "people": 15
+        },
+        "panel-both": {
+          "delta": 0.0136556367,
+          "high": 0.0240776794,
+          "improved": 4,
+          "low": 0.0039014379,
+          "people": 15
+        },
+        "spot-revert": {
+          "delta": -0.1414790492,
+          "high": -0.0743861894,
+          "improved": 12,
+          "low": -0.2099677861,
+          "people": 15
+        }
+      },
+      "endpoint": {
+        "both": {
+          "actualDown": 6,
+          "actualUp": 39,
+          "bias": 0.0063047503,
+          "correctDown": 0,
+          "correctUp": 38,
+          "mae": 0.250552213,
+          "maeByEpisode": [
+            0.4049826339,
+            0.1942857988,
+            0.1523882063
+          ],
+          "medianPrediction": [
+            0.1875308231,
+            0.3648448567,
+            0.3776916379
+          ],
+          "predictedUp": 44,
+          "rmse": 0.3173550582,
+          "signByEpisode": [
+            9,
+            14,
+            15
+          ],
+          "signMatches": 38
+        },
+        "endGlucose": {
+          "actualDown": 6,
+          "actualUp": 39,
+          "bias": 0.00196186,
+          "correctDown": 0,
+          "correctUp": 39,
+          "mae": 0.2374488008,
+          "maeByEpisode": [
+            0.3712442647,
+            0.2057718116,
+            0.135330326
+          ],
+          "medianPrediction": [
+            0.1781360419,
+            0.3418408988,
+            0.388735469
+          ],
+          "predictedUp": 45,
+          "rmse": 0.3057982713,
+          "signByEpisode": [
+            10,
+            14,
+            15
+          ],
+          "signMatches": 39
+        },
+        "endMean": {
+          "actualDown": 6,
+          "actualUp": 39,
+          "bias": 0.0,
+          "correctDown": 0,
+          "correctUp": 39,
+          "mae": 0.2274424747,
+          "maeByEpisode": [
+            0.3581854211,
+            0.1924078742,
+            0.1317341287
+          ],
+          "medianPrediction": [
+            0.1774775816,
+            0.352664397,
+            0.3786895047
+          ],
+          "predictedUp": 45,
+          "rmse": 0.2911574369,
+          "signByEpisode": [
+            10,
+            14,
+            15
+          ],
+          "signMatches": 39
+        },
+        "glucose": {
+          "actualDown": 6,
+          "actualUp": 39,
+          "bias": 0.0056731797,
+          "correctDown": 2,
+          "correctUp": 32,
+          "mae": 0.337006296,
+          "maeByEpisode": [
+            0.4809440029,
+            0.3325448714,
+            0.1975300137
+          ],
+          "medianPrediction": [
+            0.123689522,
+            0.414966065,
+            0.3744153521
+          ],
+          "predictedUp": 36,
+          "rmse": 0.4115304881,
+          "signByEpisode": [
+            7,
+            12,
+            15
+          ],
+          "signMatches": 34
+        },
+        "mean": {
+          "actualDown": 6,
+          "actualUp": 39,
+          "bias": 0.0,
+          "correctDown": 2,
+          "correctUp": 32,
+          "mae": 0.3220787006,
+          "maeByEpisode": [
+            0.4470403729,
+            0.32772408,
+            0.191471649
+          ],
+          "medianPrediction": [
+            0.1488748101,
+            0.3917361581,
+            0.3360921441
+          ],
+          "predictedUp": 36,
+          "rmse": 0.3892863727,
+          "signByEpisode": [
+            7,
+            12,
+            15
+          ],
+          "signMatches": 34
+        },
+        "panel": {
+          "actualDown": 6,
+          "actualUp": 39,
+          "bias": 0.002844994,
+          "correctDown": 0,
+          "correctUp": 38,
+          "mae": 0.2642078497,
+          "maeByEpisode": [
+            0.4180438913,
+            0.2066816671,
+            0.1678979906
+          ],
+          "medianPrediction": [
+            0.167068283,
+            0.3752516491,
+            0.3844119712
+          ],
+          "predictedUp": 44,
+          "rmse": 0.3333135189,
+          "signByEpisode": [
+            9,
+            14,
+            15
+          ],
+          "signMatches": 38
+        },
+        "spot": {
+          "actualDown": 6,
+          "actualUp": 39,
+          "bias": 0.0033774419,
+          "correctDown": 0,
+          "correctUp": 39,
+          "mae": 0.2393861716,
+          "maeByEpisode": [
+            0.3876280651,
+            0.1830861814,
+            0.1474442682
+          ],
+          "medianPrediction": [
+            0.178760894,
+            0.3599118119,
+            0.3711339523
+          ],
+          "predictedUp": 45,
+          "rmse": 0.300732402,
+          "signByEpisode": [
+            10,
+            14,
+            15
+          ],
+          "signMatches": 39
+        }
+      },
+      "observed": {
+        "beforeQuartiles": [
+          [
+            0.0292285434,
+            -0.1729477523,
+            0.036211119
+          ],
+          [
+            0.203703434,
+            0.2324205494,
+            0.0894200091
+          ],
+          [
+            0.3593522316,
+            0.5261601036,
+            0.231765081
+          ]
+        ],
+        "endMean": [
+          0.1811404461,
+          0.3527643551,
+          0.3799217851
+        ],
+        "mean": [
+          -0.0292077822,
+          0.171623909,
+          0.2469136909
+        ],
+        "quartiles": [
+          [
+            -0.517493832,
+            -0.1002403031,
+            0.0895153893
+          ],
+          [
+            0.0232806358,
+            0.1270113956,
+            0.2351324338
+          ],
+          [
+            0.3153411818,
+            0.5150145822,
+            0.4598425554
+          ]
+        ],
+        "rise": [
+          8,
+          9,
+          13
+        ],
+        "unchanged": [
+          0,
+          0,
+          0
+        ]
+      },
+      "vsEndMean": {
+        "both": {
+          "delta": 0.0231097383,
+          "high": 0.053792675,
+          "improved": 6,
+          "low": -0.0059587018,
+          "people": 15
+        },
+        "endGlucose": {
+          "delta": 0.0100063261,
+          "high": 0.0192389994,
+          "improved": 3,
+          "low": 0.0025804634,
+          "people": 15
+        },
+        "glucose": {
+          "delta": 0.1095638213,
+          "high": 0.1874021135,
+          "improved": 4,
+          "low": 0.0237998278,
+          "people": 15
+        },
+        "mean": {
+          "delta": 0.094636226,
+          "high": 0.1688308695,
+          "improved": 4,
+          "low": 0.0128541169,
+          "people": 15
+        },
+        "panel": {
+          "delta": 0.036765375,
+          "high": 0.0689961867,
+          "improved": 5,
+          "low": 0.0053761947,
+          "people": 15
+        },
+        "spot": {
+          "delta": 0.0119436969,
+          "high": 0.039628099,
+          "improved": 8,
+          "low": -0.0151613152,
+          "people": 15
+        }
+      },
+      "vsMean": {
+        "blood": {
+          "delta": 0.0370829375,
+          "high": 0.0519844362,
+          "improved": 2,
+          "low": 0.0224496071,
+          "people": 15
+        },
+        "both": {
+          "delta": -0.0715264877,
+          "high": -0.0125700252,
+          "improved": 12,
+          "low": -0.1201524941,
+          "people": 15
+        },
+        "carry": {
+          "delta": 0.0125896977,
+          "high": 0.054243399,
+          "improved": 8,
+          "low": -0.0326245864,
+          "people": 15
+        },
+        "concurrent": {
+          "delta": 0.0158202105,
+          "high": 0.0378267503,
+          "improved": 6,
+          "low": -0.0070650833,
+          "people": 15
+        },
+        "earlier": {
+          "delta": 0.0160293934,
+          "high": 0.0262107383,
+          "improved": 3,
+          "low": 0.0064634261,
+          "people": 15
+        },
+        "glucose": {
+          "delta": 0.0149275953,
+          "high": 0.0251476814,
+          "improved": 3,
+          "low": 0.0063879071,
+          "people": 15
+        },
+        "hour2": {
+          "delta": 0.0511196246,
+          "high": 0.0702300929,
+          "improved": 0,
+          "low": 0.0340664676,
+          "people": 15
+        },
+        "kernel": {
+          "delta": -0.0001425454,
+          "high": 0.0321537102,
+          "improved": 7,
+          "low": -0.0325472445,
+          "people": 15
+        },
+        "median": {
+          "delta": -0.001547756,
+          "high": 0.0125729674,
+          "improved": 8,
+          "low": -0.0157024931,
+          "people": 15
+        },
+        "panel": {
+          "delta": -0.057870851,
+          "high": 0.0033256709,
+          "improved": 12,
+          "low": -0.107528492,
+          "people": 15
+        },
+        "revert": {
+          "delta": 0.0587865201,
+          "high": 0.1539407692,
+          "improved": 7,
+          "low": -0.0319636614,
+          "people": 15
+        },
+        "spot": {
+          "delta": -0.0826925291,
+          "high": -0.021441098,
+          "improved": 12,
+          "low": -0.1332201416,
+          "people": 15
+        },
+        "start": {
+          "delta": 0.004629063,
+          "high": 0.0084275729,
+          "improved": 5,
+          "low": 0.001176411,
+          "people": 15
+        }
+      }
+    }
+  },
+  "seed": 73101,
+  "signals": [
+    "glucose",
+    "ratio",
+    "creatinine"
+  ],
+  "source": "8d53f6d8c46ca48bf4ce0157b16bad4f9cb4a21a",
+  "spots": 240
+}
