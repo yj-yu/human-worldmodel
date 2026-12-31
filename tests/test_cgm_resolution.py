@@ -218,3 +218,56 @@ def test_frozen_fit_and_internal_flow():
     assert sum(group[2][0] for group in review["partitions"]) == 58
     assert sum(group[2][2] for group in review["partitions"]) == 5665
     assert set(params["methods"]) == set(review["all"]["methods"])
+
+
+def test_release_checks_same_observations_and_paired_success_rule():
+    from hashlib import sha256
+
+    raw = m.EXT.read_bytes()
+    assert (
+        sha256(raw).hexdigest()
+        == "2e3593d0e71c9afb60f6a67c2d05c55d28b56e1655bf64ea37d330c48ae5dbb8"
+    )
+    results = json.loads(raw)
+    assert results["fit"] == transfer.FIT and results["internal"] == transfer.DEV
+    assert results["stanford"]["source"] == transfer.S1
+    assert results["duke"]["original"]["issues"] == 524
+    assert results["duke"]["all"]["meals"] == 131
+    for key, people, issues, strict, improved in (
+        ("stanford", 57, 23480, 23466, 53),
+        ("duke", 14, 1310, 1308, 14),
+    ):
+        site = results[key]
+        main = site["all"]
+        assert (main["people"], main["issues"], site["timing"]["issues"]) == (
+            people,
+            issues,
+            strict,
+        )
+        assert set(main["methods"]) == set(m.METHODS)
+        assert main["local_minus"]["previous"]["mae"]["improved"] == improved
+        for k in ("previous", "hold"):
+            diff = main["local_minus"][k]["mae"]
+            assert diff["improved"] + diff["worse"] + diff["ties"] == people
+            assert diff["interval"][0] <= diff["difference"] <= diff["interval"][1] < 0
+            assert diff["difference"] == pytest.approx(
+                main["methods"]["local"]["mae"] - main["methods"][k]["mae"]
+            )
+        assert main["methods"]["shared"]["mae"] > main["methods"]["previous"]["mae"]
+    flow = results["stanford"]["flow"]
+    assert flow["raw"] == flow["unusable"] + flow["timestamps"]
+    assert (
+        flow["issues"]
+        + sum(
+            flow[k]
+            for k in (
+                "missing_quarters",
+                "few_quarter_windows",
+                "missing_five",
+                "few_five_windows",
+                "missing_input",
+                "missing_target",
+            )
+        )
+        == flow["candidates"]
+    )
