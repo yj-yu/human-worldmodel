@@ -379,9 +379,38 @@
     }
     return y;
   }
-  function fit(bones, rot) {
+  // Cache the skinning groups of the physical outsole and tread lugs.
+  // Quick and detailed versions use the same tread. A flat deck only
+  // needs the lowest transformed vertex, even on the rounded bevel.
+  let underside;
+  function treadGroups() {
+    const mesh = { ...S.CooldownHardware.builder(true), grip: true };
+    for (const side of [-1, 1]) buildShoe(side, mesh);
+    const { vertices: v, weights: w } = mesh.finish();
+    const sets = new Map();
+    for (let i = 0, k = 0; i < v.length; i += 12, k += 8) {
+      if (v[i + 1] > 0.045 || w[k + 4] !== 0) continue;
+      const joint = w[k + 1] * 8;
+      const key = joint * 256 + w[k + 6];
+      if (!sets.has(key)) sets.set(key, { joint, toe: w[k + 6] / 255, xyz: [] });
+      sets.get(key).xyz.push(v[i], v[i + 1], v[i + 2]);
+    }
+    return Array.from(sets.values(), (g) => ({ ...g, xyz: Float32Array.from(g.xyz) }));
+  }
+  function heightOfTread(bones, up) {
+    let low = Infinity;
+    for (const { joint: j, toe, xyz: v } of (underside ??= treadGroups())) {
+      const t = blend(bones.subarray(j, j + 8), bones.subarray(j + 8, j + 16), toe);
+      const [a, b, c] = turn([-t[0], -t[1], -t[2], t[3]], up);
+      const h = dot(point(t, [0, 0, 0]), up);
+      for (let k = 0; k < v.length; k += 3) low = min(low, h + a * v[k] + b * v[k + 1] + c * v[k + 2]);
+    }
+    return low;
+  }
+  function fit(bones, rot, height) {
     const up = turn(rot, [0, 1, 0]);
-    const delta = mul(up, -0.0016 - clearance(bones, up));
+    const shift = height === undefined ? -0.0016 - clearance(bones, up) : height - heightOfTread(bones, up);
+    const delta = mul(up, shift);
     const q = [...mul(delta, 0.5), 0];
     for (let i = 0; i < S.ReachRig.joints * 8; i += 8) {
       const move = qmul(q, bones.subarray(i, i + 4));
@@ -403,5 +432,5 @@
     }
     return new Float32Array(points);
   }
-  S.CooldownKit = Object.freeze({ append, buildShoe, support, fit, clearance, contacts });
+  S.CooldownKit = Object.freeze({ append, buildShoe, support, fit, clearance, heightOfTread, contacts });
 })(globalThis.HWMStudio);

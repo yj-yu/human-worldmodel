@@ -56,3 +56,15 @@ python -m pytest -q tests/test_effort_timing.py tests/test_effort_lab.py
 ```
 
 The direct time-domain check recomputed the primary estimates on 780 ankle traces, checked command agreement and group quartiles, and verified each selected spectral bin against its two neighbors by direct Fourier projection. The largest primary rate difference versus FFT autocorrelation was 2.14 × 10⁻¹³ cycles/min or less.
+
+## Transitions on the display
+
+A 1.25 s quintic blend carries stride phase and belt travel across the new command. Integrate the same blend for step count and travel, and interpolate the angle with its instantaneous value. This is an animation convention. Neither the individual acceleration nor event timing within a stride was observed. The running belt follows the command. Its marker template is limited to 2.5–4.5 m/s, so the 1.8 and 2.2 m/s runs use the slowest reference shape with adjusted stance travel. The incline profiles cover 0.8–1.2 m/s at 0–10°. The 0.6 m/s incline uses the nearest shape. Backward playback reverses the phase of a level-walk template. The repeated stair geometry uses a 146 mm illustration height.
+
+The lowest point of each moving tread includes the rounded lugs, with the same tread detail during playback and pause. Add the lowest bare-foot height from the leg solver to a 0.05 mm tolerance above the transverse stripe. This retains airborne periods in the run. Test both shoe meshes directly against the plane at −1.60 mm. The belt itself is at −1.80 mm. Raised side markings begin at 201 mm from center.
+
+```sh
+node tests/world_effort_motion.cjs --dense
+```
+
+At 96 or more samples/s for all 45 same-task treadmill command pairs, including unchanged settings, the check examined 5,327 poses and 10,654 shoe surfaces (two detail levels). The minimum gap after subtracting flight height was 0.04997 mm. Maximum lateral extent was 189.22 mm. Maximum longitudinal extent was 584.54 mm inside an 820 mm half deck. A total of 249 poses had more than 1 mm of flight. These checks concern geometry in the simulation and supply no measured stride or force accuracy.

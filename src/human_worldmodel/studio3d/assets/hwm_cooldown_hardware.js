@@ -17,6 +17,8 @@
     cells = feet + 2,
     count = cells + sectors;
   const on = (pose, j, p) => point(pose.bones.subarray(8 * j, 8 * j + 8), p);
+  // Inside the running lane the highest surface is the transverse stripe.
+  const stripe = -0.0016;
   const pitch = 0.115,
     radius = 0.046,
     depth = 0.82;
@@ -166,7 +168,7 @@
     );
     for (let i = -6; i <= 7; i++) {
       const z = i * pitch * 1000;
-      surface(belt, 1, 1, (u, v) => [(u - 0.5) * 549, -1.6, z - 2 * v], 0x131e29, 15);
+      surface(belt, 1, 1, (u, v) => [(u - 0.5) * 549, stripe * 1000, z - 2 * v], 0x131e29, 15);
       for (const s of [-1, 1]) {
         surface(belt, 1, 1, (u, v) => [s * (238 + u * 35), -0.89, z - 5 * v - 27 * (1 - u)], 0x568087, 15);
         if (detail)
@@ -655,9 +657,12 @@
     const gear = builder(detail);
     let first = 0,
       end = 0;
-    if (mode === 'body' || mode === 'deck') treadmill(gear);
-    if (mode === 'body') S.CooldownKit.append(gear);
-    if (mode !== 'deck') {
+    const track = mode === 'training' || mode === 'shoes';
+    if (track) gear.grip = true;
+    if (mode === 'body' || mode === 'deck' || track) treadmill(gear);
+    if (mode === 'body' || mode === 'training') S.CooldownKit.append(gear);
+    if (mode === 'shoes') for (const s of [-1, 1]) S.CooldownKit.buildShoe(s, gear);
+    if (mode !== 'deck' && !track) {
       if (!['body', 'cuff', 'pads'].includes(mode)) throw new RangeError('view');
       first = gear.size();
       contacts(gear);
@@ -677,9 +682,15 @@
     const rot = qx((-angle * PI) / 180);
     const bones = new Float32Array(count * 8);
     bones.set(pose.bones);
-    const offset = mode === 'deck' ? zero : S.CooldownKit.fit(bones, rot);
+    const track = mode === 'training' || mode === 'shoes';
+    // Preserve the flight height of the two bare feet in the running rig.
+    // A walking-only contact constraint would pin one shoe to the belt.
+    if (track && !(Number.isFinite(kin.clearance) && kin.clearance >= 0)) throw new RangeError('clearance');
+    const height = track ? kin.clearance + stripe + 0.00005 : undefined;
+    const offset = mode === 'deck' ? zero : S.CooldownKit.fit(bones, rot, height);
     bones.set(transform(rot, zero, zero), 8 * deck);
-    bones.set(transform(rot, zero, turn(rot, [0, 0, -(travel % pitch)])), 8 * belt);
+    const shift = travel % pitch;
+    bones.set(transform(rot, zero, turn(rot, [0, 0, -(shift < 0 ? shift + pitch : shift)])), 8 * belt);
     const ground = turn(rot, [0, -0.161, bottomOffset(0)])[1] - 0.062;
     for (let i = 0; i < 2; i++) {
       const pivot = [0, -0.048, (2 * i - 1) * depth];
@@ -714,7 +725,8 @@
       ground,
       fill,
       side,
-      closeMask: mode !== 'deck',
+      closeMask: mode !== 'deck' && mode !== 'shoes',
+      plainKit: track,
     };
   }
   function leads(pose, c) {
@@ -758,6 +770,7 @@
     cells,
     count,
     pitch,
+    stripe,
     radius,
     depth,
     sectors,

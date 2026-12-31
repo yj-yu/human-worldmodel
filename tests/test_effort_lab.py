@@ -19,3 +19,7 @@ def run_js(name: str, *flags: str, timeout: int = 60):
 
 def test_effort_protocol_and_clock():
     run_js("run")
+
+
+def test_effort_motion_continuity_and_contact():
+    run_js("motion", timeout=150)

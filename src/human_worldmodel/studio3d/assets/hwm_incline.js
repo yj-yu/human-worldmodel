@@ -26,8 +26,10 @@
       grade > 15
     )
       throw new RangeError('incline');
+    return profiles(amount, (Math.atan(grade / 100) * 180) / Math.PI);
+  }
+  function profiles(amount, degrees) {
     const speed = clip(amount, 2.88, 4.32);
-    const degrees = (Math.atan(grade / 100) * 180) / Math.PI;
     const si = speed <= 3.6 ? 0 : 1;
     const ai = degrees <= 5 ? 0 : 1;
     const across = (i) =>
@@ -36,9 +38,27 @@
     return { ...out, speed, degrees, limited: speed !== amount };
   }
   function group(amount, grade) {
-    const label = amount + '/' + grade;
+    const key = 'p/' + amount + '/' + grade;
+    if (typeof amount === 'number' && typeof grade === 'number' && cache.has(key)) return cache.get(key);
+    return build(key, amount, reference(amount, grade));
+  }
+  // The six-task archive specifies degrees. Nine degrees lies within
+  // the measured profiles but outside the day editor's 15 percent.
+  function laboratory(amount, degrees) {
+    if (
+      !Number.isFinite(amount) ||
+      amount < 1.6 ||
+      amount > 6.5 ||
+      !Number.isFinite(degrees) ||
+      degrees < 0 ||
+      degrees > 10
+    )
+      throw new RangeError('belt');
+    const key = 'd/' + amount + '/' + degrees;
+    return cache.get(key) ?? build(key, amount, profiles(amount, degrees));
+  }
+  function build(label, amount, ref) {
     if (cache.has(label)) return cache.get(label);
-    const ref = reference(amount, grade);
     const { degrees, speed, cadence, support, series } = ref;
     const [hip, knee, , pelvis, progress] = series;
     // The lower-body study cannot specify the thorax and arms. Preserve
@@ -95,5 +115,5 @@
     );
     return { ...pose, markers, coordinates: coordinates(bones), incline: angle };
   }
-  S.Incline = Object.freeze({ reference, group, sampler, tilt });
+  S.Incline = Object.freeze({ reference, group, sampler, tilt, laboratory });
 })(globalThis.HWMStudio);
