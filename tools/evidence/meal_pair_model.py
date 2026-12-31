@@ -2,10 +2,6 @@
 
 from __future__ import annotations
 
-import json
-import subprocess
-from hashlib import sha256
-
 import numpy as np
 
 if __package__:
@@ -48,16 +44,7 @@ SPEC = {
 
 def reference(breakfast=False):
     """No measurements enter Node. Return changes from the simulated meal onset."""
-    base = source.ROOT / "src/human_worldmodel/studio3d/assets"
-    for name, digest in fruit.FILES.items():
-        if sha256((base / f"hwm_{name}.js").read_bytes()).hexdigest() != digest:
-            raise ValueError(f"Use reference solver at {SOLVER}")
     if not breakfast:
-        if (
-            sha256((ROOT / "fruit_sim.cjs").read_bytes()).hexdigest()
-            != "8742077fb338a57ba18a40e0eaa8405e37428534e6f578292334629a0d64d44e"
-        ):
-            raise ValueError("Bath simulation changed")
         return fruit.reference()[:, 1:]
     energy = 2121 / 4.184
     menu = {
@@ -67,15 +54,7 @@ def reference(breakfast=False):
         "fiber": 0,
         "duration": 15,
     }
-    result = subprocess.run(
-        ["node", ROOT / "meal_pair_sim.cjs"],
-        input=json.dumps(menu),
-        capture_output=True,
-        text=True,
-        check=True,
-        timeout=50,
-    )
-    a = np.array(json.loads(result.stdout))
+    a = np.array(fruit.frozen_meals.simulate("meal_pair_sim.cjs", fruit.FILES, SOLVER, menu))
     if a.shape != (121, 2) or not np.isfinite(a).all() or a[0].any():
         raise ValueError("Invalid synthetic breakfast")
     return a[list(TARGETS)]

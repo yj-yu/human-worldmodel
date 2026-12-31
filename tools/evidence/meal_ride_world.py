@@ -14,7 +14,7 @@ if __package__:
 else:
     import meal_ride_model as m
 
-DYNAMICS = m.HERE.parents[1] / "src/human_worldmodel/studio3d/assets/hwm_dynamics.js"
+DYNAMICS = m.HERE / "frozen/hwm_dynamics_exercise.js"
 PROGRAM = """
 require(process.argv[1]);
 const D=globalThis.HWMStudio.Dynamics;

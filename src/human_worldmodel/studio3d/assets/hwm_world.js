@@ -3580,7 +3580,7 @@
         else if (st.section) command('section-off');
         else if (st.reach) command('reach-stop');
         else if (st.sequence) command('sequence-stop');
-        else if (st.view.zoom !== 1 && st.view.zoom !== st.stride?.bikeZoom) command('home');
+        else if (st.view.zoom !== 1 && st.view.zoom !== st.stride?.motionZoom) command('home');
         else if (st.stride) command('stride-stop');
         else if (st.pair) command('pair');
         else if (st.multi) command('multi');

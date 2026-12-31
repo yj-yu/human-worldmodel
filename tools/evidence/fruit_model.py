@@ -2,15 +2,13 @@
 
 from __future__ import annotations
 
-import json
-import subprocess
-from hashlib import sha256
-
 import numpy as np
 
 if __package__:
+    from . import frozen_meals
     from . import fruit_source as source
 else:
+    import frozen_meals
     import fruit_source as source
 
 FILES = {
@@ -25,19 +23,8 @@ CHANNELS = ("capillary", "sensor")
 
 
 def reference():
-    assets = source.ROOT / "src" / "human_worldmodel" / "studio3d" / "assets"
-    for name, digest in FILES.items():
-        if sha256((assets / f"hwm_{name}.js").read_bytes()).hexdigest() != digest:
-            raise ValueError(f"Use the solver from {source.LOCK}")
-    result = subprocess.run(
-        ["node", source.HERE / "fruit_sim.cjs"],
-        input=json.dumps(list(source.FOODS.values())),
-        text=True,
-        capture_output=True,
-        check=True,
-        timeout=50,
-    )
-    a = np.asarray(json.loads(result.stdout), dtype=float)
+    data = frozen_meals.simulate("fruit_sim.cjs", FILES, source.LOCK, list(source.FOODS.values()))
+    a = np.asarray(data, dtype=float)
     if (
         a.shape != (len(source.FOODS), 121, 2)
         or not np.isfinite(a).all()

@@ -233,7 +233,8 @@ console.log(JSON.stringify(curves));
             body.tolist(),
         ]
     computed = subprocess.run(
-        ["node", "-e", script, w.DYNAMICS],
+        # Exercise the current browser modules against the archived study curves.
+        ["node", "-e", script, asset.DEST],
         check=True,
         text=True,
         capture_output=True,

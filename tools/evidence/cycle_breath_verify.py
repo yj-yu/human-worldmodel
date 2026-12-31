@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 
 TREE = Path(__file__).resolve().parent
-PROGRAM = TREE.parents[1] / "src/human_worldmodel/studio3d/assets/hwm_dynamics.js"
+PROGRAM = TREE / "frozen/hwm_dynamics_exercise.js"
 BOOTSTRAP = 74319
 OUTCOMES = ("ventilation", "frequency", "oxygen", "tidal")
 ARMS = ("personal", "shared", "full", "hold", "world", "anchored_world", "donor")

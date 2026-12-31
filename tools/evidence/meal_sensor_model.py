@@ -6,10 +6,6 @@ The observation API accepts a prefix, never the later measurements.
 
 from __future__ import annotations
 
-import json
-import subprocess
-from hashlib import sha256
-
 import numpy as np
 
 if __package__:
@@ -47,19 +43,8 @@ EXT = HERE / "meal_sensor_transfer.json"
 
 def simulator(menu):
     """Evaluate nutrient-only inputs in a local Node process."""
-    for name, digest in FILES.items():
-        path = ASSETS / f"hwm_{name}.js"
-        if sha256(path.read_bytes()).hexdigest() != digest:
-            raise ValueError(f"Use the reference modules from {SOLVER}")
-    task = subprocess.run(
-        ["node", HERE / "meal_sensor_sim.cjs"],
-        input=json.dumps(menu, allow_nan=False),
-        text=True,
-        capture_output=True,
-        check=True,
-        timeout=70,
-    )
-    curves = np.array(json.loads(task.stdout), dtype=float)
+    data = reference.frozen_meals.simulate("meal_sensor_sim.cjs", FILES, SOLVER, menu, timeout=70)
+    curves = np.array(data, dtype=float)
     if curves.shape != (len(menu), SIZE) or not np.isfinite(curves).all():
         raise ValueError("Unexpected tissue output")
     return curves

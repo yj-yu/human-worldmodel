@@ -11,11 +11,10 @@ import numpy as np
 
 if __package__:
     from . import cycle_breath_model as m
-    from . import ergometry
 else:
     import cycle_breath_model as m
-    import ergometry
 
+PROGRAM = m.ROOT / "frozen/hwm_dynamics_exercise.js"
 SIMULATION = """
 require(process.argv[1]);
 const D=globalThis.HWMStudio.Dynamics;
@@ -30,14 +29,14 @@ console.log(JSON.stringify(result));
 
 
 def simulate(people, duration):
-    if m.checksum(ergometry.DYNAMICS) != m.DYNAMICS:
+    if m.checksum(PROGRAM) != m.DYNAMICS:
         raise ValueError("Reproduce with the frozen world version")
     requests = [
         {"age": s.age, "mass": s.kg, "loads": s.power.tolist(), "time": duration}
         for s in people
     ]
     result = subprocess.run(
-        ["node", "-e", SIMULATION, str(ergometry.DYNAMICS)],
+        ["node", "-e", SIMULATION, str(PROGRAM)],
         check=True,
         input=json.dumps(requests, allow_nan=False),
         text=True,
