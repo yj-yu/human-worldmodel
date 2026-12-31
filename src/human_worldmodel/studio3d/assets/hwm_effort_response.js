@@ -54,9 +54,9 @@
     }
     return y;
   }
-  function network(z) {
+  function network(z, ensemble = weights.net) {
     return avg(
-      weights.net.map(([h, o]) => {
+      ensemble.map(([h, o]) => {
         const hidden = linear(z, h.w, h.b).map(Math.tanh);
         return linear(hidden, o.w, o.b);
       }),
@@ -140,5 +140,7 @@
     return JSON.stringify(fit, null, 2) + '\n';
   }
   deep(fit);
+  // Pure operations shared with the unannounced, fixed-clock forecasts.
+  S.EffortMath = deep({ series, check, exact, deep, avg, sub, linear, network, clean });
   S.EffortResponse = deep({ tasks, task, methods, updates, issue, advance, reveal, avg, save });
 })(globalThis);

@@ -232,3 +232,27 @@ def test_frozen_release_preserves_failure_and_no_trajectories():
                 assert sum(c[k] for k in ("tp", "fp", "tn", "fn")) == n
     first = summary["base"]["detectors"]["fusion"]["calls"][0]
     assert first["tp"] == 0 and first["fp"] == 4 and first["fn"] == 123
+
+
+def test_only_complete_group_replays_enter_the_public_browser_bundle():
+    from tools.evidence import rolling_effort_assets as assets
+
+    assert assets.ASSET.read_text() == assets.packed()
+    groups = json.loads(assets.REPLAY.read_text())
+    assert len(groups) == 10
+    assert sum(g["n"] for g in groups.values()) == 54
+    for group in groups.values():
+        frames = group["frames"]
+        assert group["n"] >= 5
+        assert [x["issued"] for x in frames] == list(range(-105, 121, 15))
+        for i, record in enumerate(frames):
+            assert set(record) == {"issued", "ratios", "history", "target", "forecasts"}
+            assert len(record["ratios"]) == 12
+            observed = np.asarray(record["target"])
+            if i >= 2:
+                assert frames[i - 2]["target"][1] == record["target"][0]
+            for row in record["forecasts"].values():
+                assert np.all(
+                    np.abs(np.asarray(row["mean"]) - observed)
+                    <= np.asarray(row["mae"]) + 2e-6
+                )

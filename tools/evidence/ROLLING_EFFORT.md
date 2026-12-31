@@ -86,3 +86,20 @@ python -m pytest -q tests/test_rolling_effort.py tests/test_early_effort.py test
 The [second calculation](rolling_effort_verify.py) shares the cache and its causal filter. It reconstructs all windows, computes RMS via axis variances, uses log ratios of scalar means, solves augmented least squares and fits signed logistic margins by trust-region optimization. It compares the original gradients, coefficients, probabilities, error tables, calibration, thresholds and intervals. It reuses the neural trainer and checks forward evaluation separately. The two reconstructions agreed on all 7,030 windows and all breath means. The largest absolute difference in a sensor feature was below 7 × 10⁻¹⁵.
 
 The reported intervals resample ten whole participants in 10,000 paired draws with fixed predictions and seed 65901. Overlap of training sets, refitting variability and selection across comparisons are outside the interval calculation. This study has no external cohort. The forecasts estimate transient means during supported laboratory exercise. They cannot diagnose a condition, establish personal physiology or prescribe a safe workload.
+
+
+## Continuous replays and browser inference
+
+The [replay builder](rolling_effort_assets.py) identifies 16 consecutive eligible origins in the original grid, eight before the origin containing a change and eight beginning with that origin. It groups illustrations by activity pair after forecasts have been made. There are 10 eligible pairs with 54 group memberships. The same person can appear in several groups. Keeping a complete strip for each contributor avoids changing the sample during a replay. Each strip shows a selected change, so it cannot be used to measure alert frequency.
+
+The viewer uses the start of the change window as zero. The first issue time is −105 s, the last +120 s. The last target becomes observable at +225 s. A displayed forecast is the participant-weighted mean of held-out forecasts. Its MAE is the mean of participants' absolute errors, computed before averaging. As a check, identical target intervals reached from different issue times have identical measured means. All exercise labels are for display. The avatar's motion is reconstructed using [separate cadence estimates](EFFORT_TIMING.md).
+
+For the heartbeat and ventilation animation, the most recent forecast whose target covers the current time supplies the rates. Before the first such interval, the last available history bin supplies the rates. Counts integrate these rates to preserve continuous phase. Editing a measurement compares two fresh evaluations of the population fit on the same mean history, with the original and edited inputs. A single edited forecast may override the two future display intervals it covers. The original predictions and their errors remain available. A hypothetical sensor value cannot show the causal effect of changing muscle activity.
+
+```sh
+python tools/evidence/rolling_effort_assets.py --replay "$work/effort" --check
+python tools/evidence/rolling_effort_browser.py "$work/effort"
+node tests/world_effort_clock.cjs
+```
+
+The [JavaScript comparison](rolling_effort_browser.py) ran each window on both grids with the corresponding held-person fit and with the deployment model. Across 14,060 evaluations, the largest absolute differences from Python were 9.10 × 10⁻¹³ on 984,200 forecast values and 3.89 × 10⁻¹⁶ on 56,240 change probabilities. This is a numerical replication check. Only the held-person fits contribute to the study's error estimates.

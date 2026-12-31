@@ -35,3 +35,7 @@ def test_effort_recorders_follow_breath_and_body():
 
 def test_effort_plots_respect_forecast_and_scoring_horizons():
     run_js("plot")
+
+
+def test_deadlines_and_single_window_edits_keep_original_forecasts():
+    run_js("clock")

@@ -196,26 +196,7 @@
         if (k >= 0) sum[j] += v * dt;
       });
     }
-    const frac = (v) => v - Math.floor(v);
-    const [oxygen, carbon, ventilation, breaths, hr] = rates;
-    const air = {
-      hr,
-      breaths,
-      ventilation,
-      oxygen,
-      carbon,
-      tidal: (1000 * ventilation) / breaths,
-      beat: frac(integral[4]),
-      breath: frac(integral[3]),
-      beats: integral[4],
-      cycles: integral[3],
-    };
-    const flow = S.Gas.budget(ventilation, breaths, oxygen, carbon);
-    const playable =
-      !!flow &&
-      air.tidal >= 50 &&
-      air.tidal <= 6000 &&
-      rates.every((v, j) => v >= bounds[j][0] && v <= bounds[j][1]);
+    const { flow, playable, air } = vitals(rates, integral);
     return {
       flow,
       playable,
@@ -239,6 +220,29 @@
       sum: blind || seconds < 0 ? null : sum,
       rule: i < 0 ? 'history' : blind && i < 2 ? 'coast' : i >= active.offset ? active.rule : base.rule,
     };
+  }
+  function vitals(rates, integral) {
+    const frac = (v) => v - Math.floor(v);
+    const [oxygen, carbon, ventilation, breaths, hr] = rates;
+    const air = {
+      hr,
+      breaths,
+      ventilation,
+      oxygen,
+      carbon,
+      tidal: (1000 * ventilation) / breaths,
+      beat: frac(integral[4]),
+      breath: frac(integral[3]),
+      beats: integral[4],
+      cycles: integral[3],
+    };
+    const flow = S.Gas.budget(ventilation, breaths, oxygen, carbon);
+    const playable =
+      !!flow &&
+      air.tidal >= 50 &&
+      air.tidal <= 6000 &&
+      rates.every((v, j) => v >= bounds[j][0] && v <= bounds[j][1]);
+    return { flow, playable, air };
   }
   function score(view, model, metric, since = 0) {
     check(Number.isInteger(metric) && metric >= 0 && metric <= 4);
@@ -316,6 +320,7 @@
     early,
     minute,
     bounds,
+    vitals,
     group,
     local,
     sense,

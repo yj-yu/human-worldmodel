@@ -67,12 +67,13 @@
     cache.set(code, row);
     return row;
   }
-  function clock(before, after) {
+  function clock(before, after, horizon = 120) {
+    if (![120, 225].includes(horizon)) throw new RangeError('elapsed');
     const a = template(before),
       b = template(after);
     if (a.task !== b.task) throw new RangeError('effort-kind');
     function settings(s) {
-      if (!Number.isFinite(s) || s < -120 || s > 120) throw new RangeError('elapsed');
+      if (!Number.isFinite(s) || s < -120 || s > horizon) throw new RangeError('elapsed');
       const u = Math.max(0, Math.min(1, s / seconds));
       const w = u * u * u * (10 - 15 * u + 6 * u * u);
       // Integral of the same quintic as the pose. No phase reset.
