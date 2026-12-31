@@ -1,0 +1,1107 @@
+{
+  "criteria": {
+    "update-initial": true,
+    "update-offsetF": true
+  },
+  "cuff": {
+    "metrics": {
+      "holdP": {
+        "bias": 15.35625,
+        "mae": 18.766964,
+        "mean": 166.014286,
+        "n": 1120,
+        "observed": 150.658036,
+        "p90": 37.0,
+        "rmse": 23.333701,
+        "target": "Z"
+      },
+      "holdPEarly": {
+        "bias": 9.405357,
+        "mae": 13.651786,
+        "mean": 166.014286,
+        "n": 1120,
+        "observed": 156.608929,
+        "p90": 29.1,
+        "rmse": 18.153414,
+        "target": "Q"
+      },
+      "holdQ": {
+        "bias": 5.950893,
+        "mae": 11.449107,
+        "mean": 156.608929,
+        "n": 1120,
+        "observed": 150.658036,
+        "p90": 24.0,
+        "rmse": 14.658767,
+        "target": "Z"
+      },
+      "offsetP": {
+        "bias": 0.35625,
+        "mae": 12.902679,
+        "mean": 151.014286,
+        "n": 1120,
+        "observed": 150.658036,
+        "p90": 28.0,
+        "rmse": 17.571969,
+        "target": "Z"
+      },
+      "offsetQ": {
+        "bias": -0.049107,
+        "mae": 10.022321,
+        "mean": 150.608929,
+        "n": 1120,
+        "observed": 150.658036,
+        "p90": 20.0,
+        "rmse": 13.396595,
+        "target": "Z"
+      },
+      "pressureBoth": {
+        "bias": 0.802643,
+        "coverage": 0.889286,
+        "covered": 996,
+        "mae": 8.748246,
+        "mean": 151.460679,
+        "n": 1120,
+        "observed": 150.658036,
+        "p90": 18.334919,
+        "rmse": 11.673443,
+        "target": "Z",
+        "width": 35.574377
+      },
+      "pressureEarly": {
+        "bias": 0.983312,
+        "coverage": 0.900893,
+        "covered": 1009,
+        "mae": 10.282828,
+        "mean": 157.592241,
+        "n": 1120,
+        "observed": 156.608929,
+        "p90": 21.263013,
+        "rmse": 13.247007,
+        "target": "Q",
+        "width": 42.664002
+      },
+      "pressureInitial": {
+        "bias": 1.232283,
+        "coverage": 0.883036,
+        "covered": 989,
+        "mae": 11.08879,
+        "mean": 151.890319,
+        "n": 1120,
+        "observed": 150.658036,
+        "p90": 23.388739,
+        "rmse": 14.427879,
+        "target": "Z",
+        "width": 44.19041
+      },
+      "pressurePulse": {
+        "bias": 1.19489,
+        "coverage": 0.89375,
+        "covered": 1001,
+        "mae": 10.802504,
+        "mean": 151.852925,
+        "n": 1120,
+        "observed": 150.658036,
+        "p90": 22.325714,
+        "rmse": 14.203501,
+        "target": "Z",
+        "width": 44.013551
+      },
+      "pressureUpdate": {
+        "bias": 0.680585,
+        "coverage": 0.883929,
+        "covered": 990,
+        "mae": 9.165354,
+        "mean": 151.338621,
+        "n": 1120,
+        "observed": 150.658036,
+        "p90": 19.210882,
+        "rmse": 12.130699,
+        "target": "Z",
+        "width": 36.893536
+      },
+      "pulseBoth": {
+        "bias": 0.231263,
+        "coverage": 0.891071,
+        "covered": 998,
+        "mae": 5.6648,
+        "mean": 116.400906,
+        "n": 1120,
+        "observed": 116.169643,
+        "p90": 11.732963,
+        "rmse": 7.546189,
+        "target": "Y",
+        "width": 22.96372
+      },
+      "pulseSubset": {
+        "bias": 0.219326,
+        "coverage": 0.89375,
+        "covered": 1001,
+        "mae": 5.667582,
+        "mean": 116.388969,
+        "n": 1120,
+        "observed": 116.169643,
+        "p90": 11.710512,
+        "rmse": 7.566562,
+        "target": "Y",
+        "width": 22.903715
+      }
+    },
+    "pairs": {
+      "pressureBoth-pressurePulse": {
+        "difference": -2.054258,
+        "interval": [
+          -2.428328,
+          -1.674315
+        ],
+        "loss": 433,
+        "tie": 0,
+        "win": 687
+      },
+      "pressureBoth-pressureUpdate": {
+        "difference": -0.417108,
+        "interval": [
+          -0.571517,
+          -0.263395
+        ],
+        "loss": 494,
+        "tie": 0,
+        "win": 626
+      },
+      "pressureEarly-holdPEarly": {
+        "difference": -3.368957,
+        "interval": [
+          -3.947493,
+          -2.779482
+        ],
+        "loss": 429,
+        "tie": 0,
+        "win": 691
+      },
+      "pressureInitial-offsetP": {
+        "difference": -1.813888,
+        "interval": [
+          -2.357613,
+          -1.276586
+        ],
+        "loss": 515,
+        "tie": 0,
+        "win": 605
+      },
+      "pressurePulse-pressureInitial": {
+        "difference": -0.286286,
+        "interval": [
+          -0.433028,
+          -0.14062
+        ],
+        "loss": 506,
+        "tie": 0,
+        "win": 614
+      },
+      "pressureUpdate-holdQ": {
+        "difference": -2.283753,
+        "interval": [
+          -2.668449,
+          -1.898403
+        ],
+        "loss": 385,
+        "tie": 0,
+        "win": 735
+      },
+      "pressureUpdate-offsetQ": {
+        "difference": -0.856967,
+        "interval": [
+          -1.16994,
+          -0.545739
+        ],
+        "loss": 490,
+        "tie": 0,
+        "win": 630
+      },
+      "pressureUpdate-pressureInitial": {
+        "difference": -1.923436,
+        "interval": [
+          -2.292066,
+          -1.545901
+        ],
+        "loss": 443,
+        "tie": 0,
+        "win": 677
+      },
+      "pulseBoth-pulseSubset": {
+        "difference": -0.002782,
+        "interval": [
+          -0.02365,
+          0.018234
+        ],
+        "loss": 551,
+        "tie": 0,
+        "win": 569
+      }
+    },
+    "perturb": {
+      "-5": {
+        "pressureBoth": {
+          "bias": -0.383352,
+          "coverage": 0.896429,
+          "covered": 1004,
+          "mae": 8.672063,
+          "mean": 150.274684,
+          "n": 1120,
+          "observed": 150.658036,
+          "p90": 18.502784,
+          "rmse": 11.652124,
+          "width": 35.574377
+        },
+        "pressurePulse": {
+          "bias": -0.08329,
+          "coverage": 0.891071,
+          "covered": 998,
+          "mae": 10.711303,
+          "mean": 150.574746,
+          "n": 1120,
+          "observed": 150.658036,
+          "p90": 22.828486,
+          "rmse": 14.153396,
+          "width": 44.013551
+        },
+        "pulseBoth": {
+          "bias": -3.009033,
+          "coverage": 0.859821,
+          "covered": 963,
+          "mae": 6.282282,
+          "mean": 113.160609,
+          "n": 1120,
+          "observed": 116.169643,
+          "p90": 12.974701,
+          "rmse": 8.1207,
+          "width": 22.96372
+        },
+        "pulseSubset": {
+          "bias": -3.015812,
+          "coverage": 0.858036,
+          "covered": 961,
+          "mae": 6.295419,
+          "mean": 113.153831,
+          "n": 1120,
+          "observed": 116.169643,
+          "p90": 13.043903,
+          "rmse": 8.142474,
+          "width": 22.903715
+        }
+      },
+      "5": {
+        "pressureBoth": {
+          "bias": 1.988638,
+          "coverage": 0.891071,
+          "covered": 998,
+          "mae": 8.938591,
+          "mean": 152.646674,
+          "n": 1120,
+          "observed": 150.658036,
+          "p90": 18.215827,
+          "rmse": 11.814386,
+          "width": 35.574377
+        },
+        "pressurePulse": {
+          "bias": 2.47307,
+          "coverage": 0.888393,
+          "covered": 995,
+          "mae": 11.001674,
+          "mean": 153.131105,
+          "n": 1120,
+          "observed": 150.658036,
+          "p90": 23.044652,
+          "rmse": 14.367594,
+          "width": 44.013551
+        },
+        "pulseBoth": {
+          "bias": 3.471559,
+          "coverage": 0.851786,
+          "covered": 954,
+          "mae": 6.311479,
+          "mean": 119.641202,
+          "n": 1120,
+          "observed": 116.169643,
+          "p90": 13.64968,
+          "rmse": 8.303205,
+          "width": 22.96372
+        },
+        "pulseSubset": {
+          "bias": 3.454465,
+          "coverage": 0.852679,
+          "covered": 955,
+          "mae": 6.309948,
+          "mean": 119.624107,
+          "n": 1120,
+          "observed": 116.169643,
+          "p90": 13.670601,
+          "rmse": 8.314931,
+          "width": 22.903715
+        }
+      }
+    }
+  },
+  "cycle": "2003",
+  "digest": "4c612fba72b63078ead93fd4bfcc269a45980f5fc233e6c07bcbcd6b5d3c4624",
+  "lock": "916fe871b9004fec18732ff45d0b8008f5ecbef5",
+  "n": 1177,
+  "paired": 1120,
+  "plan": "f2861850748942fd8e4a2e48c556899eee9a7d7e",
+  "pulse": {
+    "groups": {
+      "age18to34": {
+        "bias": 0.473681,
+        "coverage": 0.877193,
+        "covered": 750,
+        "mae": 6.046334,
+        "mean": 119.059646,
+        "n": 855,
+        "observed": 118.585965,
+        "p90": 12.743763,
+        "rmse": 8.134039,
+        "width": 23.207088
+      },
+      "age35to49": {
+        "bias": -0.774167,
+        "coverage": 0.944099,
+        "covered": 304,
+        "mae": 4.856541,
+        "mean": 109.082976,
+        "n": 322,
+        "observed": 109.857143,
+        "p90": 10.073486,
+        "rmse": 7.061212,
+        "width": 23.207088
+      },
+      "dropLarge": {
+        "bias": 0.74275,
+        "coverage": 0.862745,
+        "covered": 308,
+        "mae": 6.12759,
+        "mean": 110.451434,
+        "n": 357,
+        "observed": 109.708683,
+        "p90": 13.051119,
+        "rmse": 8.747556,
+        "width": 23.207088
+      },
+      "dropSmall": {
+        "bias": -0.088963,
+        "coverage": 0.919497,
+        "covered": 731,
+        "mae": 5.309579,
+        "mean": 118.468269,
+        "n": 795,
+        "observed": 118.557233,
+        "p90": 10.816861,
+        "rmse": 6.847728,
+        "width": 23.207088
+      },
+      "endHigh": {
+        "bias": -1.522771,
+        "coverage": 0.862454,
+        "covered": 232,
+        "mae": 6.542137,
+        "mean": 131.897304,
+        "n": 269,
+        "observed": 133.420074,
+        "p90": 12.803589,
+        "rmse": 8.893009,
+        "width": 23.207088
+      },
+      "endLow": {
+        "bias": -0.03043,
+        "coverage": 0.950649,
+        "covered": 366,
+        "mae": 4.602418,
+        "mean": 103.28905,
+        "n": 385,
+        "observed": 103.319481,
+        "p90": 9.992505,
+        "rmse": 6.127522,
+        "width": 23.207088
+      },
+      "endMid": {
+        "bias": 1.103359,
+        "coverage": 0.871893,
+        "covered": 456,
+        "mae": 6.121713,
+        "mean": 117.923626,
+        "n": 523,
+        "observed": 116.820268,
+        "p90": 12.918071,
+        "rmse": 8.399072,
+        "width": 23.207088
+      },
+      "female": {
+        "bias": 0.172035,
+        "coverage": 0.902482,
+        "covered": 509,
+        "mae": 5.569762,
+        "mean": 115.335155,
+        "n": 564,
+        "observed": 115.163121,
+        "p90": 11.467251,
+        "rmse": 7.243928,
+        "width": 23.207088
+      },
+      "male": {
+        "bias": 0.095739,
+        "coverage": 0.88907,
+        "covered": 545,
+        "mae": 5.85983,
+        "mean": 117.245821,
+        "n": 613,
+        "observed": 117.150082,
+        "p90": 12.39091,
+        "rmse": 8.37815,
+        "width": 23.207088
+      },
+      "rising": {
+        "bias": -1.548813,
+        "coverage": 0.6,
+        "covered": 15,
+        "mae": 12.990274,
+        "mean": 132.291187,
+        "n": 25,
+        "observed": 133.84,
+        "p90": 17.727289,
+        "rmse": 17.919786,
+        "width": 23.207088
+      }
+    },
+    "metrics": {
+      "body": {
+        "bias": 1.045857,
+        "mae": 11.235007,
+        "mean": 117.243818,
+        "n": 1177,
+        "observed": 116.197961,
+        "p90": 22.289162,
+        "rmse": 14.134302,
+        "target": "Y"
+      },
+      "bodyEarly": {
+        "bias": -5.516631,
+        "mae": 12.53696,
+        "mean": 129.329588,
+        "n": 1177,
+        "observed": 134.846219,
+        "p90": 25.53202,
+        "rmse": 16.207377,
+        "target": "F"
+      },
+      "context": {
+        "bias": -0.335954,
+        "coverage": 0.86661,
+        "covered": 1020,
+        "mae": 5.118681,
+        "mean": 115.862007,
+        "n": 1177,
+        "observed": 116.197961,
+        "p90": 10.76793,
+        "rmse": 7.045766,
+        "target": "Y",
+        "width": 19.768639
+      },
+      "decay": {
+        "bias": 0.691906,
+        "mae": 6.879661,
+        "mean": 116.889867,
+        "n": 1177,
+        "observed": 116.197961,
+        "p90": 14.6,
+        "rmse": 9.115831,
+        "target": "Y"
+      },
+      "early": {
+        "bias": 0.993728,
+        "coverage": 0.909091,
+        "covered": 1070,
+        "mae": 5.155728,
+        "mean": 135.839947,
+        "n": 1177,
+        "observed": 134.846219,
+        "p90": 10.449505,
+        "rmse": 7.732653,
+        "target": "F",
+        "width": 21.644246
+      },
+      "holdE": {
+        "bias": 30.26763,
+        "mae": 30.361088,
+        "mean": 146.46559,
+        "n": 1177,
+        "observed": 116.197961,
+        "p90": 44.0,
+        "rmse": 32.243854,
+        "target": "Y"
+      },
+      "holdF": {
+        "bias": 18.648258,
+        "mae": 19.037383,
+        "mean": 134.846219,
+        "n": 1177,
+        "observed": 116.197961,
+        "p90": 30.0,
+        "rmse": 21.018805,
+        "target": "Y"
+      },
+      "initial": {
+        "bias": 0.764544,
+        "coverage": 0.900595,
+        "covered": 1060,
+        "mae": 6.735269,
+        "mean": 116.962505,
+        "n": 1177,
+        "observed": 116.197961,
+        "p90": 14.363189,
+        "rmse": 8.95808,
+        "target": "Y",
+        "width": 28.836164
+      },
+      "latest": {
+        "bias": -0.391636,
+        "coverage": 0.88955,
+        "covered": 1047,
+        "mae": 6.392171,
+        "mean": 115.806325,
+        "n": 1177,
+        "observed": 116.197961,
+        "p90": 13.045608,
+        "rmse": 8.715021,
+        "target": "Y",
+        "width": 25.538762
+      },
+      "netInitial": {
+        "bias": 0.94192,
+        "coverage": 0.898895,
+        "covered": 1058,
+        "mae": 6.627745,
+        "mean": 117.139881,
+        "n": 1177,
+        "observed": 116.197961,
+        "p90": 13.924099,
+        "rmse": 8.785684,
+        "target": "Y",
+        "width": 27.672981
+      },
+      "netUpdate": {
+        "bias": 0.393974,
+        "coverage": 0.898046,
+        "covered": 1057,
+        "mae": 5.536961,
+        "mean": 116.591935,
+        "n": 1177,
+        "observed": 116.197961,
+        "p90": 11.443682,
+        "rmse": 7.430068,
+        "target": "Y",
+        "width": 22.790892
+      },
+      "offsetE": {
+        "bias": 1.26763,
+        "mae": 8.650807,
+        "mean": 117.46559,
+        "n": 1177,
+        "observed": 116.197961,
+        "p90": 18.0,
+        "rmse": 11.186759,
+        "target": "Y"
+      },
+      "offsetF": {
+        "bias": 0.648258,
+        "mae": 6.950722,
+        "mean": 116.846219,
+        "n": 1177,
+        "observed": 116.197961,
+        "p90": 14.0,
+        "rmse": 9.718685,
+        "target": "Y"
+      },
+      "pair": {
+        "bias": -0.41187,
+        "coverage": 0.8887,
+        "covered": 1046,
+        "mae": 6.386456,
+        "mean": 115.786091,
+        "n": 1177,
+        "observed": 116.197961,
+        "p90": 13.043522,
+        "rmse": 8.725716,
+        "target": "Y",
+        "width": 25.459012
+      },
+      "typical": {
+        "bias": -2.197961,
+        "mae": 12.746814,
+        "mean": 114.0,
+        "n": 1177,
+        "observed": 116.197961,
+        "p90": 26.0,
+        "rmse": 16.083919,
+        "target": "Y"
+      },
+      "update": {
+        "bias": 0.132299,
+        "coverage": 0.895497,
+        "covered": 1054,
+        "mae": 5.720834,
+        "mean": 116.33026,
+        "n": 1177,
+        "observed": 116.197961,
+        "p90": 11.76379,
+        "rmse": 7.855111,
+        "target": "Y",
+        "width": 23.207088
+      },
+      "warm": {
+        "bias": -1.517258,
+        "mae": 9.760731,
+        "mean": 114.680702,
+        "n": 1177,
+        "observed": 116.197961,
+        "p90": 20.204007,
+        "rmse": 12.606897,
+        "target": "Y"
+      },
+      "warmEarly": {
+        "bias": -8.079744,
+        "mae": 12.582746,
+        "mean": 126.766476,
+        "n": 1177,
+        "observed": 134.846219,
+        "p90": 26.381727,
+        "rmse": 16.283971,
+        "target": "F"
+      }
+    },
+    "pairs": {
+      "context-update": {
+        "difference": -0.602153,
+        "interval": [
+          -0.772084,
+          -0.429137
+        ],
+        "loss": 500,
+        "tie": 0,
+        "win": 677
+      },
+      "early-warmEarly": {
+        "difference": -7.427019,
+        "interval": [
+          -8.017584,
+          -6.833172
+        ],
+        "loss": 271,
+        "tie": 0,
+        "win": 906
+      },
+      "initial-offsetE": {
+        "difference": -1.915538,
+        "interval": [
+          -2.248244,
+          -1.57536
+        ],
+        "loss": 438,
+        "tie": 0,
+        "win": 739
+      },
+      "initial-warm": {
+        "difference": -3.025462,
+        "interval": [
+          -3.472066,
+          -2.565571
+        ],
+        "loss": 428,
+        "tie": 0,
+        "win": 749
+      },
+      "netInitial-initial": {
+        "difference": -0.107524,
+        "interval": [
+          -0.230036,
+          0.010807
+        ],
+        "loss": 549,
+        "tie": 0,
+        "win": 628
+      },
+      "netUpdate-netInitial": {
+        "difference": -1.090784,
+        "interval": [
+          -1.330189,
+          -0.853641
+        ],
+        "loss": 445,
+        "tie": 0,
+        "win": 732
+      },
+      "netUpdate-update": {
+        "difference": -0.183873,
+        "interval": [
+          -0.339801,
+          -0.045539
+        ],
+        "loss": 531,
+        "tie": 0,
+        "win": 646
+      },
+      "update-holdF": {
+        "difference": -13.316549,
+        "interval": [
+          -13.799698,
+          -12.808431
+        ],
+        "loss": 97,
+        "tie": 0,
+        "win": 1080
+      },
+      "update-initial": {
+        "difference": -1.014435,
+        "interval": [
+          -1.251249,
+          -0.765395
+        ],
+        "loss": 423,
+        "tie": 0,
+        "win": 754
+      },
+      "update-latest": {
+        "difference": -0.671337,
+        "interval": [
+          -0.870529,
+          -0.477545
+        ],
+        "loss": 511,
+        "tie": 0,
+        "win": 666
+      },
+      "update-offsetE": {
+        "difference": -2.929973,
+        "interval": [
+          -3.305354,
+          -2.543382
+        ],
+        "loss": 395,
+        "tie": 0,
+        "win": 782
+      },
+      "update-offsetF": {
+        "difference": -1.229888,
+        "interval": [
+          -1.511392,
+          -0.951541
+        ],
+        "loss": 487,
+        "tie": 0,
+        "win": 690
+      },
+      "update-pair": {
+        "difference": -0.665622,
+        "interval": [
+          -0.864126,
+          -0.472421
+        ],
+        "loss": 510,
+        "tie": 0,
+        "win": 667
+      },
+      "update-warm": {
+        "difference": -4.039897,
+        "interval": [
+          -4.518203,
+          -3.545826
+        ],
+        "loss": 379,
+        "tie": 0,
+        "win": 798
+      }
+    },
+    "perturb": {
+      "-5": {
+        "context": {
+          "bias": -3.328317,
+          "coverage": 0.833475,
+          "covered": 981,
+          "mae": 5.845033,
+          "mean": 112.869644,
+          "n": 1177,
+          "observed": 116.197961,
+          "p90": 11.950299,
+          "rmse": 7.785092,
+          "width": 19.768639
+        },
+        "latest": {
+          "bias": -4.077073,
+          "coverage": 0.84452,
+          "covered": 994,
+          "mae": 7.32381,
+          "mean": 112.120888,
+          "n": 1177,
+          "observed": 116.197961,
+          "p90": 14.870303,
+          "rmse": 9.61357,
+          "width": 25.538762
+        },
+        "netUpdate": {
+          "bias": -3.329361,
+          "coverage": 0.864061,
+          "covered": 1017,
+          "mae": 6.343644,
+          "mean": 112.8686,
+          "n": 1177,
+          "observed": 116.197961,
+          "p90": 12.810261,
+          "rmse": 8.125049,
+          "width": 22.790892
+        },
+        "pair": {
+          "bias": -4.172222,
+          "coverage": 0.842821,
+          "covered": 992,
+          "mae": 7.360651,
+          "mean": 112.025739,
+          "n": 1177,
+          "observed": 116.197961,
+          "p90": 14.864321,
+          "rmse": 9.663122,
+          "width": 25.459012
+        },
+        "update": {
+          "bias": -3.04888,
+          "coverage": 0.864061,
+          "covered": 1017,
+          "mae": 6.312848,
+          "mean": 113.149081,
+          "n": 1177,
+          "observed": 116.197961,
+          "p90": 13.057991,
+          "rmse": 8.425019,
+          "width": 23.207088
+        }
+      },
+      "5": {
+        "context": {
+          "bias": 2.656409,
+          "coverage": 0.851317,
+          "covered": 1002,
+          "mae": 5.55218,
+          "mean": 118.85437,
+          "n": 1177,
+          "observed": 116.197961,
+          "p90": 11.710789,
+          "rmse": 7.522397,
+          "width": 19.768639
+        },
+        "latest": {
+          "bias": 3.2938,
+          "coverage": 0.863212,
+          "covered": 1016,
+          "mae": 6.889042,
+          "mean": 119.491761,
+          "n": 1177,
+          "observed": 116.197961,
+          "p90": 14.259557,
+          "rmse": 9.308454,
+          "width": 25.538762
+        },
+        "netUpdate": {
+          "bias": 4.158406,
+          "coverage": 0.841971,
+          "covered": 991,
+          "mae": 6.558075,
+          "mean": 120.356367,
+          "n": 1177,
+          "observed": 116.197961,
+          "p90": 13.661321,
+          "rmse": 8.56826,
+          "width": 22.790892
+        },
+        "pair": {
+          "bias": 3.348483,
+          "coverage": 0.860663,
+          "covered": 1013,
+          "mae": 6.90279,
+          "mean": 119.546444,
+          "n": 1177,
+          "observed": 116.197961,
+          "p90": 14.288104,
+          "rmse": 9.337067,
+          "width": 25.459012
+        },
+        "update": {
+          "bias": 3.313477,
+          "coverage": 0.860663,
+          "covered": 1013,
+          "mae": 6.342751,
+          "mean": 119.511438,
+          "n": 1177,
+          "observed": 116.197961,
+          "p90": 13.605409,
+          "rmse": 8.524342,
+          "width": 23.207088
+        }
+      }
+    }
+  },
+  "shape": {
+    "1999": {
+      "excess": 5.796702,
+      "falls": [
+        10.681862,
+        18.614937,
+        29.296799
+      ],
+      "n": 1031,
+      "sensitivity": [
+        {
+          "above": 962,
+          "above22": 346,
+          "meanGap": 17.796702,
+          "meanTolerance": 4.1868,
+          "shift": -10
+        },
+        {
+          "above": 875,
+          "above22": 190,
+          "meanGap": 11.796702,
+          "meanTolerance": 2.959792,
+          "shift": -5
+        },
+        {
+          "above": 722,
+          "above22": 92,
+          "meanGap": 5.796702,
+          "meanTolerance": 1.898201,
+          "shift": 0
+        },
+        {
+          "above": 489,
+          "above22": 45,
+          "meanGap": -0.203298,
+          "meanTolerance": 1.093731,
+          "shift": 5
+        },
+        {
+          "above": 284,
+          "above22": 27,
+          "meanGap": -6.203298,
+          "meanTolerance": 0.580857,
+          "shift": 10
+        }
+      ],
+      "switch": 4.830585,
+      "toleranceQuartiles": [
+        0.0,
+        1.181818,
+        2.954545
+      ]
+    },
+    "2001": {
+      "excess": 4.259514,
+      "falls": [
+        11.51886,
+        18.082146,
+        29.601006
+      ],
+      "n": 1193,
+      "sensitivity": [
+        {
+          "above": 1111,
+          "above22": 336,
+          "meanGap": 16.259514,
+          "meanTolerance": 3.833841,
+          "shift": -10
+        },
+        {
+          "above": 993,
+          "above22": 176,
+          "meanGap": 10.259514,
+          "meanTolerance": 2.61556,
+          "shift": -5
+        },
+        {
+          "above": 763,
+          "above22": 76,
+          "meanGap": 4.259514,
+          "meanTolerance": 1.604625,
+          "shift": 0
+        },
+        {
+          "above": 496,
+          "above22": 33,
+          "meanGap": -1.740486,
+          "meanTolerance": 0.881315,
+          "shift": 5
+        },
+        {
+          "above": 269,
+          "above22": 18,
+          "meanGap": -7.740486,
+          "meanTolerance": 0.44182,
+          "shift": 10
+        }
+      ],
+      "switch": 3.549595,
+      "toleranceQuartiles": [
+        0.0,
+        0.863636,
+        2.590909
+      ]
+    },
+    "2003": {
+      "excess": 4.705013,
+      "falls": [
+        11.619371,
+        18.648258,
+        30.26763
+      ],
+      "n": 1177,
+      "sensitivity": [
+        {
+          "above": 1093,
+          "above22": 356,
+          "meanGap": 16.705013,
+          "meanTolerance": 3.987719,
+          "shift": -10
+        },
+        {
+          "above": 988,
+          "above22": 175,
+          "meanGap": 10.705013,
+          "meanTolerance": 2.767475,
+          "shift": -5
+        },
+        {
+          "above": 789,
+          "above22": 84,
+          "meanGap": 4.705013,
+          "meanTolerance": 1.722754,
+          "shift": 0
+        },
+        {
+          "above": 522,
+          "above22": 31,
+          "meanGap": -1.294987,
+          "meanTolerance": 0.953773,
+          "shift": 5
+        },
+        {
+          "above": 293,
+          "above22": 14,
+          "meanGap": -7.294987,
+          "meanTolerance": 0.482892,
+          "shift": 10
+        }
+      ],
+      "switch": 3.920844,
+      "toleranceQuartiles": [
+        0.0,
+        1.045455,
+        2.727273
+      ]
+    }
+  }
+}

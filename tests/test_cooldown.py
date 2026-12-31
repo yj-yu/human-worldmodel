@@ -8,6 +8,7 @@ import pytest
 np = pytest.importorskip("numpy")
 from tools.evidence import cooldown_fit as train
 from tools.evidence import cooldown_model as m
+from tools.evidence import cooldown_score as s
 
 
 def forecast():
@@ -128,3 +129,91 @@ def test_convexity_bound_uses_unequal_durations_and_point_errors():
 def test_refuse_reading_survey_inside_repository():
     with pytest.raises(ValueError, match="checkout"):
         m.load(m.ROOT, "2003")
+
+
+def test_coverage_includes_an_exact_boundary_and_mae_is_not_magnitude_of_bias():
+    expected = np.array([130.0, 125.0, 110.0])
+    got = s.score(expected + np.array([2.0, -2.0, 5.0]), expected, 2)
+    assert got["covered"] == 2 and got["width"] == 4 and got["coverage"] == 0.666667
+    assert got["mae"] == 3 and got["bias"] == 1.666667
+    with pytest.raises(ValueError):
+        s.score([1.0], [1, 2])
+    with pytest.raises(ValueError):
+        s.score([np.nan], [2])
+
+
+def test_changes_keep_pairs_intact_and_resample_at_person_level():
+    a = np.array([120.0, 110.0, 80.0])
+    better = s.compare(a + 1, a - 2, a)
+    assert better == {
+        "difference": -1,
+        "interval": [-1, -1],
+        "win": 3,
+        "loss": 0,
+        "tie": 0,
+    }
+    tied = s.compare(a + 3, a - 3, a)
+    assert tied["tie"] == 3 and tied["interval"] == [0, 0]
+    with pytest.raises(ValueError, match="paired"):
+        s.compare(a, a[:2], a)
+    with pytest.raises(ValueError, match="targets"):
+        s.assess({"F": a, "Y": a}, {}, {}, {"f": ("F", a), "y": ("Y", a)}, [("f", "y")])
+
+
+def test_slope_diagnostic_and_strict_five_bpm_cut():
+    x = {"E": [140, 142, 142], "F": [130, 137, 137], "Y": [118, 109, 108]}
+    got = s.shape(x)
+    assert got["n"] == 3 and got["sensitivity"][2]["above"] == 2
+    assert got["sensitivity"][2]["above22"] == 1
+    assert got["switch"] == 12.5
+    assert got["sensitivity"][3]["meanGap"] == 9
+
+
+def test_small_cells_do_not_leak_and_cutpoints_assign_one_bin():
+    n = 60
+    y = np.arange(n) + 80.0
+    data = {
+        "E": np.repeat([135.0, 140.0, 160.0], 20),
+        "F": np.repeat([120.0, 135.0, 170.0], 20),
+        "Y": y,
+        "RIDAGEYR": np.repeat([34, 35], [19, 41]),
+        "RIAGENDR": np.repeat([1, 2], [41, 19]),
+    }
+    groups = s.subgroups(data, y, 0)
+    assert "age18to34" not in groups and "female" not in groups
+    assert groups["male"]["n"] == 41 and groups["age35to49"]["n"] == 41
+    for k in ["rising", "dropSmall", "dropLarge", "endLow", "endMid", "endHigh"]:
+        assert groups[k]["n"] == groups[k]["covered"] == 20
+
+
+def test_complete_evaluation_preserves_failed_controls_and_eligibility():
+    d = json.loads(m.RESULTS.read_text())
+    assert (
+        d["plan"] == m.PLAN and d["lock"] == s.LOCK_COMMIT and d["digest"] == s.DIGEST
+    )
+    assert s.locked() == forecast()
+    assert d["n"] == 1177 and d["paired"] == 1120
+    assert d["criteria"] == {"update-initial": True, "update-offsetF": True}
+    for block, N in [("pulse", 1177), ("cuff", 1120)]:
+        a = d[block]
+        for info in a["metrics"].values():
+            assert info["n"] == N and info["rmse"] >= info["mae"] >= abs(info["bias"])
+            if "covered" in info:
+                assert info["coverage"] == round(info["covered"] / N, 6)
+        for key, comparison in a["pairs"].items():
+            new, old = (a["metrics"][k] for k in key.split("-"))
+            assert new["target"] == old["target"]
+            assert comparison["win"] + comparison["loss"] + comparison["tie"] == N
+            assert comparison["difference"] == pytest.approx(
+                new["mae"] - old["mae"], abs=2e-6
+            )
+        assert set(a["perturb"]) == {"5", "-5"}
+    p = d["pulse"]
+    assert p["metrics"]["update"]["covered"] == 1054
+    assert p["metrics"]["netUpdate"]["mae"] < p["metrics"]["update"]["mae"]
+    assert p["metrics"]["context"]["coverage"] < 0.88
+    assert p["groups"]["rising"]["covered"] == 15 and p["groups"]["rising"]["n"] == 25
+    assert p["perturb"]["5"]["netUpdate"]["mae"] > p["perturb"]["5"]["update"]["mae"]
+    assert d["cuff"]["pairs"]["pulseBoth-pulseSubset"]["interval"][1] > 0
+    assert d["cuff"]["pairs"]["pressureBoth-pressureUpdate"]["interval"][1] < 0
+    assert d["shape"]["2003"]["sensitivity"][3]["meanGap"] < 0
