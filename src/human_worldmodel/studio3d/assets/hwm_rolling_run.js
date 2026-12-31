@@ -76,18 +76,44 @@
     const previous = current(list, t, null);
     return { rates: previous?.history.at(-1) ?? seed, rule: 'prior', from: null, branch: false };
   }
-  function vitals(track, list, seconds, method, trial) {
+  function lastMeasured(list, t, seed, start) {
+    let rates = seed,
+      from = start;
+    // The two target windows can overlap those in earlier forecasts.
+    // Use one reading per endpoint and advance only on a completed bin.
+    for (const f of list) {
+      if (f.issued > t) break;
+      const end = f.issued - 15;
+      if (end > from) {
+        from = end;
+        rates = f.history.at(-1);
+      }
+      for (let i = 0; i < f.target.length; i++) {
+        const at = f.issued + 75 + 30 * i;
+        if (at <= t && at > from) {
+          from = at;
+          rates = f.target[i];
+        }
+      }
+    }
+    return { rates, rule: 'recorded', from, branch: false };
+  }
+  function vitals(track, list, seconds, method, trial, measured) {
     const integral = [0, 0, 0, 0, 0],
       seed = track.frames[0].history.at(-1);
+    const at = (t) =>
+      measured
+        ? lastMeasured(list, t, seed, track.start)
+        : lookup(list, Math.min(t, track.end - 1e-6), method, trial, seed);
     for (let t = track.start; t < seconds; t += 15) {
       const dt = Math.min(15, seconds - t) / 60;
-      const { rates } = lookup(list, t, method, trial, seed);
+      const { rates } = at(t);
       for (let k = 0; k < 5; k++) integral[k] += dt * rates[k];
     }
-    const row = lookup(list, Math.min(seconds, track.end - 1e-6), method, trial, seed);
+    const row = at(seconds);
     return { ...row, ...R.vitals(row.rates, integral) };
   }
-  function snapshot(track, seconds, { method = 'fusion', pin = null, trial = null } = {}) {
+  function snapshot(track, seconds, { method = 'fusion', pin = null, trial = null, measured = false } = {}) {
     const { start, end, n, key, source } = track;
     check(
       M.methods.includes(method) && Number.isFinite(seconds) && seconds >= start && seconds <= end,
@@ -107,7 +133,7 @@
         'clock-trial',
       );
     const active = focus && Object.hasOwn(focus.paths, method) ? method : 'history';
-    const captured = current(list, seconds, test);
+    const captured = current(list, seconds, measured ? null : test);
     const emg = captured?.emg ?? null,
       motion = captured?.motion ?? null;
     // A sensor value is a 15 s summary. Do not keep reusing it during
@@ -135,7 +161,8 @@
       trial: item,
       edited: test,
       measures,
-      ...vitals(track, list, seconds, method, test),
+      measured,
+      ...vitals(track, list, seconds, method, test, measured),
     };
   }
   function experiment(frame, emg, motion) {

@@ -1063,6 +1063,8 @@ STUDIO_JS_ASSETS: tuple[str, ...] = (
     "hwm_effort_recorder.js",
     "hwm_effort_scene.js",
     "hwm_effort_plot.js",
+    "hwm_rolling_plot.js",
+    "hwm_rolling_lab.js",
     "hwm_effort_view.js",
     "hwm_effort_lab.js",
     "hwm_world_panels.js",

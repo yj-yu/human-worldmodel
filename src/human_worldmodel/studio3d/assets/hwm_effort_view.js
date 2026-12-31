@@ -29,6 +29,7 @@
         forecast: t('예측', 'Forecast'),
         sensor: t('15초', '15 s'),
         feedback: t('60초', '60 s'),
+        clock: t('연속 AI', 'Rolling'),
         edit: t('직접 입력', 'Inputs'),
         study: t('검증', 'Evidence'),
       },
@@ -87,7 +88,12 @@
      <label id="ys-other-box">${t('주변', 'Other')} ${slider('other', t('주변 조직 불투명도', 'Other tissue opacity'), 0, 100)}</label>
     </div>
     ${menu('recorder', t('센서 위치', 'Recorder site'), c.sites)}
-    <span id="ys-action"></span><strong id="ys-method"></strong>
+    <span id="ys-action"></span>
+    <div id="ys-rc-drive" role="group" aria-label="${t('몸에 표시할 값', 'Drive the body with')}" hidden>
+      ${btn('rc-estimate', t('예측으로 몸 재생', 'Animate predicted rates'), t('예측', 'Model'))}
+      ${btn('rc-measured', t('완료된 관측으로 몸 재생', 'Animate completed measurements'), t('관측', 'Observed'))}
+    </div>
+    <strong id="ys-method"></strong>
    </div>
    <div id="ys-ef-live">${c.names.map((name, i) => `<button data-ef-metric="${i}" type="button" title="${c.metrics[i]}" aria-label="${c.metrics[i]}"><span>${c.symbols[i]}</span><b id="ys-live-${i}"></b><small>${c.units[i]}</small></button>`).join('')}</div>
    <div class="ys-player">
@@ -101,6 +107,7 @@
    <div id="ys-jumps">${Object.entries(c.stages)
      .map(([n, txt]) => `<button data-ef-go="${n}" type="button"><small>${n} s</small>${txt}</button>`)
      .join('')}</div>
+   <div id="ys-rc-jumps" hidden></div>
    <p id="ys-how" class="ys-small"></p>
  </div></section>`;
   }
@@ -185,7 +192,7 @@
         return [key, T.pair(t, before, after)];
       }),
     );
-    return `<section class="ys-section" data-ef-page="forecast sensor feedback">
+    return `<section class="ys-section" data-ef-page="forecast sensor feedback clock">
   <div class="ys-between"><h3>${t('운동 전환', 'Activity switch')}</h3>${btn('custom', t('조건 변경', 'Edit settings'), icon('edit', 14) + t('조건 변경', 'Edit settings'))}</div>
   ${menu('case', t('참여자 평균 또는 직접 입력', 'Group replay or local'), { ...cases, local: t('직접 입력한 실험', 'Local experiment') })}
   <p class="ys-small" id="ys-cohort"></p>
@@ -238,13 +245,14 @@
  <nav class="ys-nav" aria-label="${t('예측 단계', 'Forecast stages')}">${buttons('tab', c.tabs)}</nav>
  <div class="ys-board">
  <p id="ys-alert" role="alert" hidden></p>
- ${analysis(t, c)}${manual(t, c)}${evidence(t, c)}
+ ${analysis(t, c)}${S.RollingLab.markup(t, c, { btn, menu, slider, buttons, choose })}${manual(t, c)}${evidence(t, c)}
  <section class="ys-section" id="ys-run" data-ef-page="forecast sensor feedback">
   <div class="ys-between"><h3>${t('하루 모델과 연결', 'Day model')}</h3>${btn('apply', t('하루에서 비교', 'Compare in day'), icon('fork', 15) + t('하루에서 비교', 'Compare in day'), 'data-w="effort-apply"')}</div>
   <p id="ys-run-note" class="ys-small"></p>
  </section>
  <div class="ys-foot"><div class="ys-row">
  ${btn('csv', t('현재 기록 CSV', 'Visible data CSV'))}${btn('model-file', t('기본 모델 JSON', 'Base models JSON'))}${btn('early-file', t('센서 모델 JSON', 'Sensor models JSON'))}
+ ${btn('rc-file', t('연속 모델 JSON', 'Rolling models JSON'), undefined, 'hidden')}
  ${S.WorldView.research(t, 'effort')}
  </div><p>${t('연구용입니다. 예측은 개인의 실제 상태와 다를 수 있습니다. CSV에는 현재 시점까지 공개된 기록과 입력값이, JSON에는 학습한 가중치가 들어갑니다.', 'Research use. Your actual response may differ. CSV includes inputs and records available by the current time. JSON contains the fitted weights.')}</p></div>
  </div></section></div>`;

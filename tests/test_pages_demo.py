@@ -240,7 +240,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     # into a volatile controller pack in the published Studio.
     assert not [name for name, group in sources.items()
                 if name.endswith("_data.js") and group.startswith("hwm_pack_")]
-    for name in ("stairs", "meal_stairs", "effort", "cooldown"):
+    for name in ("stairs", "meal_stairs", "effort", "rolling", "cooldown"):
         assert sources[f"hwm_{name}_data.js"].startswith("hwm_tables_")
     assert sources["hwm_stairs_lab.js"].startswith("hwm_pack_")
     assert sources["hwm_oral_view.js"] != "hwm_micro_geometry.js"
@@ -27384,6 +27384,34 @@ def test_effort_replay_local_updates_and_exports_observe_the_same_clock(staged_p
     assert "84.70" in page.inner_text("#ys-score")
     page.select_option("#ys-dataset", "steady")
     assert "60.02" in page.inner_text("#ys-score")
+    # Use only completed windows. At 90 s the first 30 s target of
+    # the 15 s issue becomes available on the original rolling grid.
+    click("tab", "clock")
+    page.select_option("#ys-rc-origin", "15")
+    page.select_option("#ys-rc-rule", "network")
+    assert len(export("rc-file")["net"]) == 3
+    seek(89.99)
+    assert not any(r["kind"] == "observed" and r["issued_s"] == "15" for r in export())
+    seek(90)
+    visible = [r for r in export() if r["kind"] == "observed" and r["issued_s"] == "15"]
+    assert len(visible) == 5 and all(r["end_s"] == "90" for r in visible)
+    page.click("#ys-rc-measured")
+    assert stage()["rule"] == "recorded"
+    page.click("#ys-rc-estimate")
+    assert stage()["rule"] == "network"
+    click("rc", "edit")
+    page.click('[data-rc-factor="2"]')
+    assert any(r["kind"] == "modified_forecast" for r in export())
+    seek(14.99)
+    assert not any(r["kind"].startswith("modified") for r in export())
+    seek(15)
+    page.click("#ys-rc-undo")
+    click("rc", "alerts")
+    assert page.locator(".rc-counts b").all_text_contents() == ["0", "4", "123", "3388"]
+    page.select_option("#ys-rc-threshold", "0.1")
+    assert page.locator(".rc-counts b").all_text_contents() == ["22", "111", "101", "3281"]
+    click("rc", "timeline")
+    assert not calls and world() == before
     click("tab", "edit")
     weights = export("model-file")
     assert len(weights["actions"]) == 20 and "blindEmg" in export("early-file")["weights"]
@@ -27413,6 +27441,12 @@ def test_effort_replay_local_updates_and_exports_observe_the_same_clock(staged_p
             page.fill(f"#ys-end-{i}-{j}", str(x))
     page.click("#ys-finish")
     assert sum(r["kind"] == "observed" for r in export()) == 12
+    click("tab", "clock")
+    assert page.get_attribute("#ys-time", "min") == "0"
+    assert page.get_attribute("#ys-time", "max") == "120"
+    seek(120)
+    assert sum(r["kind"] == "absolute_error" for r in export()) == 70
+    click("tab", "feedback")
     seek(29.99)
     assert not any(r["kind"] == "observed" for r in export())
     assert export("model-file") == weights

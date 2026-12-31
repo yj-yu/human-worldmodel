@@ -52,7 +52,7 @@
     let seedKind = imported ? 'day' : 'reference',
       draftKind = seedKind;
     let time = options.seconds ?? 0,
-      clock = Q.clock(before, after);
+      clock = Q.clock(before, after, 225);
     let metric = options.metric ?? 0,
       tab = options.tab ?? 'forecast',
       layer = options.layer ?? 'body';
@@ -75,13 +75,27 @@
       raf = 0,
       last = null,
       restore;
+    const rolling = S.RollingLab.create({
+      root,
+      t,
+      c,
+      signal,
+      q,
+      options,
+      save,
+      get: () => ({ run, time, tab, metric }),
+      refresh,
+      selectMetric,
+      draw,
+      stop,
+    });
     const scene = G.create(root, l, signal, software, draw, chooseLayer);
     function warn(v = '') {
       hidden('alert', !v);
       txt('alert', v);
       if (v) board.scrollTop = 0;
     }
-    const sample = () => R.snapshot(run, time, choice);
+    const sample = () => (rolling.current() ? rolling.frame() : R.snapshot(run, time, choice));
     function policy() {
       if (choice.blind) choice.update = 'off';
       if (!run.sensor.issued[choice.input]) choice.input = 'off';
@@ -178,6 +192,7 @@
             ),
       );
       prev = priorTrace = '';
+      rolling.sync();
       if (tab === 'study') study();
     }
     function study() {
@@ -356,13 +371,14 @@
           .filter(Boolean)
           .join(' '),
       );
+      txt('headline', T.title(t, r.code));
+      if (rolling.current()) return;
       txt(
         'badge',
         v.locked
           ? t('집단 재생', 'Group replay') + ' · n = ' + D.replay[v.key].n
           : t('새 예측', 'Local forecast'),
       );
-      txt('headline', T.title(t, r.code));
       txt('method', c.rules[v.rule]);
     }
     // Switching a table or exporting a CSV leaves a settled 3D view intact.
@@ -376,7 +392,15 @@
       txt('seconds', P.clock(time));
       txt('action', P.num(f.rate) + (f.row.kind === 'cycle' ? ' rpm' : t(' 보/분', ' steps/min')));
       const id = [v.index, v.completed, v.active?.rule, time >= 15].join('/');
-      if (prev !== id) {
+      if (rolling.current()) {
+        const clockId = [Math.floor(time / 15), v.rule, v.from, v.branch].join('/');
+        if (prev !== clockId) {
+          prev = clockId;
+          v.rates.forEach((r, j) => txt('live-' + j, P.num(r, c.digits[j])));
+          explainMotion(f, v);
+        }
+        rolling.paint(v, metric);
+      } else if (prev !== id) {
         prev = id;
         mark('go', [0, 15, 60, 120].filter((a) => time >= a).at(-1));
         v.rates.forEach((r, j) => txt('live-' + j, P.num(r, c.digits[j])));
@@ -386,7 +410,7 @@
         q('chart').innerHTML = P.chart(t, c, v, metric);
         q('detail').innerHTML = P.detail(t, c, v, metric);
       } else q('moving')?.setAttribute('transform', 'translate(' + P.axis(time) + ',0)');
-      if (priorTrace !== v.measures.n) {
+      if (!rolling.current() && priorTrace !== v.measures.n) {
         priorTrace = v.measures.n;
         traces(v);
       }
@@ -407,6 +431,7 @@
       }
       if (
         reuse &&
+        !rolling.current() &&
         settled?.run === run &&
         settled.time === time &&
         settled.rule === v.rule &&
@@ -449,17 +474,17 @@
       if (!playing || signal.aborted) return;
       if (last != null)
         time = Math.min(
-          120,
+          rolling.limits().end,
           time + Math.min(0.25, Math.max(0, (now - last) * 0.001)) * Number(q('speed').value),
         );
       last = now;
-      if (time >= 120) return stop();
+      if (time >= rolling.limits().end) return stop();
       draw(true);
       raf = requestAnimationFrame(tick);
     }
     function toggle() {
       if (playing) return stop();
-      if (time >= 120) time = -120;
+      if (time >= rolling.limits().end) time = rolling.limits().start;
       playing = true;
       last = null;
       iconState();
@@ -467,8 +492,9 @@
     }
     function refresh(at = time, page = tab, top = false, camera = null) {
       stop(false);
-      time = at;
       tab = page;
+      const bounds = rolling.limits();
+      time = Math.max(bounds.start, Math.min(bounds.end, at));
       warn();
       if (camera) chooseLayer(camera);
       else {
@@ -512,7 +538,8 @@
       } else refresh(n, 'forecast', true);
     }
     function setTab(k) {
-      if (k === 'sensor') refresh(Math.max(15, time), k, true);
+      if (k === 'clock') refresh(time === 0 ? 15 : time, k, true);
+      else if (k === 'sensor') refresh(Math.max(15, time), k, true);
       else if (k === 'feedback') refresh(Math.max(60, time), k, true);
       else refresh(time, k, true);
     }
@@ -607,7 +634,7 @@
       run = next;
       if (!run.locked) recent = run;
       const { before, after } = run.state;
-      clock = Q.clock(before, after);
+      clock = Q.clock(before, after, 225);
       if (local) {
         choice.input = choice.update = 'off';
         choice.blind = false;
@@ -829,6 +856,7 @@
     });
     click('play', toggle);
     click('csv', () => {
+      if (rolling.current()) return rolling.csv();
       stop();
       save(
         new Blob([R.csv(sample())], { type: 'text/csv;charset=utf-8' }),

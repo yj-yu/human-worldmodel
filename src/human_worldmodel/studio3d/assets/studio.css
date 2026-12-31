@@ -90235,3 +90235,72 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #ys-shell.ef-lab .ef-signal{padding-inline:8px}
  #ys-shell.ef-lab .ys-player{gap:4px}
 }
+
+/* Consecutive 15 s exercise forecasts and sensor sensitivity */
+#ys-shell.ef-lab :is(.rc-stack,.rc-result){display:flex;flex-direction:column;gap:10px;min-width:0}
+#ys-shell.ef-lab .rc-sub,#ys-shell.ef-lab #ys-rc-jumps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#ys-shell.ef-lab :is(.rc-sub,#ys-rc-jumps) button{padding:6px 3px;min-height:33px;gap:5px}
+#ys-shell.ef-lab #ys-rc-jumps small{font-size:11.5px;color:#a8c6d8}
+#ys-shell.ef-lab .rc-ticks{position:relative;height:14px}
+#hwm-world #w-dialog.ef-dialog.rc-dialog .w-dialog-head h2::after{content:"EMG  /  15 s"}
+#ys-shell.ef-lab .rc-ticks i{position:absolute;top:0;white-space:nowrap;transform:translateX(-50%);font-variant-numeric:tabular-nums}
+#ys-shell.ef-lab .rc-ticks i:first-child{transform:none}
+#ys-shell.ef-lab .rc-ticks i:last-child{transform:translateX(-100%)}
+#ys-shell.ef-lab .rc-pick{display:grid;grid-template-columns:34px minmax(0,1fr) 34px auto auto;gap:6px}
+#ys-shell.ef-lab :is(#ys-rc-next,#ys-rc-prev){font-size:20px;line-height:1;padding:0}
+#ys-shell.ef-lab .rc-section select{min-width:0;text-overflow:ellipsis}
+#ys-shell.ef-lab #ys-rc-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+#ys-shell.ef-lab #ys-rc-fields.rc-only{grid-template-columns:auto}
+#ys-shell.ef-lab #ys-rc-plot{width:100%;display:block;aspect-ratio:516/189;cursor:crosshair;background:linear-gradient(180deg,#10243480,#11253205);border-radius:9px}
+#ys-shell.ef-lab #ys-rc-plot text{font:12px system-ui,sans-serif;fill:#c1d9e7;font-variant-numeric:tabular-nums}
+#ys-shell.ef-lab .rc-key{display:flex;flex-wrap:wrap;gap:5px 14px;justify-content:center;font-size:11.8px;color:#c4d9e8}
+#ys-shell.ef-lab .rc-key span{display:flex;gap:5px;align-items:center}
+#ys-shell.ef-lab .rc-key i{width:9px;height:9px;border-radius:50%}
+#ys-shell.ef-lab :is(.rc-values,.rc-trial) td:nth-child(3),#ys-shell.ef-lab .rc-minus{color:#79ebd5}
+#ys-shell.ef-lab .rc-trial td:nth-child(3){color:#ccaaff}
+#ys-shell.ef-lab .rc-values td:nth-child(4),#ys-shell.ef-lab .rc-plus{color:#ffbf8f}
+#ys-shell.ef-lab .rc-scale{display:flex;align-items:center;gap:14px}
+#ys-shell.ef-lab .rc-scale input[type=range]{flex:1;min-width:36px;cursor:ew-resize}
+#ys-shell.ef-lab .rc-scale label{display:flex;align-items:center;gap:6px;color:#a8cbe9}
+#ys-shell.ef-lab .rc-scale input[type=number]{width:92px;cursor:text;font-size:14px;color:#d8bfff}
+#ys-shell.ef-lab .rc-sites{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#ys-shell.ef-lab .rc-sites button{display:flex;flex-direction:column;line-height:1.17;gap:6px;align-items:stretch;text-align:left;padding:9px}
+#ys-shell.ef-lab .rc-sites span{font-size:11.2px;font-weight:450;overflow-wrap:anywhere;min-height:2.3em}
+#ys-shell.ef-lab .rc-sites b{font-size:16px;font-weight:550}
+#ys-shell.ef-lab .rc-sites i{position:relative;height:5px;border-radius:4px;background:#304859}
+#ys-shell.ef-lab .rc-sites i:before{content:'';position:absolute;height:100%;left:calc(50% + min(0%,var(--bias)));width:max(var(--bias),calc(-1 * var(--bias)));background:var(--signal);border-radius:4px}
+#ys-shell.ef-lab .rc-sites i:after{content:'';position:absolute;width:1px;top:-2px;bottom:-2px;left:50%;background:#a7d2df}
+#ys-shell.ef-lab .rc-counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#ys-shell.ef-lab .rc-counts div,#ys-shell.ef-lab .rc-result{background:#102638;padding:12px;border-radius:8px}
+#ys-shell.ef-lab .rc-result{gap:5px;color:#bad5e7;font-size:12.5px}
+#ys-shell.ef-lab .rc-result strong{font-size:21px;font-weight:570;color:#cdf0ee}
+#ys-shell.ef-lab .rc-counts div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px;color:#cbe1ee;font-size:12px}
+#ys-shell.ef-lab .rc-counts b{font-size:22px;font-weight:540;color:var(--accent)}
+@media(max-width:1180px){
+ #ys-shell.ef-lab .ys-nav button{padding-inline:3px;font-size:12px}
+ #ys-shell.ef-lab :is(#ys-rc-fields,.rc-pick) :is(button,select){padding-inline:5px}
+}
+@media(max-width:540px){
+ #ys-shell.ef-lab .rc-ticks i:nth-child(even){display:none}
+ #ys-shell.ef-lab .rc-sites{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #ys-shell.ef-lab button[data-ef-tab]{font-size:11.5px;padding-inline:1px}
+ #ys-shell.ef-lab :is(.rc-sub,#ys-rc-jumps) button{font-size:11.6px}
+ #ys-shell.ef-lab .rc-pick{grid-template-columns:28px minmax(0,1fr) 28px auto auto;gap:4px}
+ #ys-shell.ef-lab :is(#ys-rc-fields,.rc-pick) :is(button,select){font-size:11.5px}
+ #ys-shell.ef-lab .rc-table :is(td,th){font-size:11.5px;padding-inline:4px}
+ #ys-shell.ef-lab #ys-rc-plot text{font-size:14px}
+}
+@media(max-width:370px){
+ #ys-shell.ef-lab button[data-ef-tab]{font-size:11px}
+ #ys-shell.ef-lab #ys-rc-jumps button{flex-direction:column;gap:2px}
+ #ys-shell.ef-lab .rc-table :is(td,th){padding-inline:2px}
+}
+
+#ys-shell.ef-lab #ys-rc-drive{display:flex;gap:4px}
+#ys-shell.ef-lab #ys-rc-drive button{padding:3px 9px;min-height:29px;font-size:12px}
+#ys-shell.ef-lab #ys-rc-measured[aria-pressed=true]{background:#473222;color:#ffce99;border-color:#8f653f}
+#ys-shell.ef-lab #ys-rc-drive:not([hidden]):has(#ys-rc-measured[aria-pressed=true])+#ys-method{color:#ffce99}
+@media(max-width:440px){
+ #ys-shell.ef-lab #ys-rc-drive button{padding-inline:6px;font-size:11.5px}
+ #ys-shell.ef-lab #ys-method{font-size:11.5px}
+}

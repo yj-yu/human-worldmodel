@@ -170,3 +170,86 @@ assert.ok(K.csv(K.snapshot(finishedTrack, 120)).includes('absolute_error'));
 assert.ok(!K.csv(K.snapshot(finishedTrack, 120)).includes('participant_mae'));
 eq(JSON.parse(M.save()), D.fit);
 console.log(checks, 'timed forecasts checked with late outcomes and independent local edits');
+// Switch to the latest complete measured half-minute without seeing
+// unreleased targets. The baseline forecast remains independent.
+for (const key of R.groups) {
+  const run = K.group(key);
+  const seen = (t) => K.snapshot(run, t, { measured: true });
+  eq(seen(-120).rates, run.frames[0].history[3]);
+  eq(seen(-30.01).rates, run.frames[4].history[3]);
+  for (const f of run.frames)
+    for (let i = 0; i < 2; i++) {
+      const end = f.issued + 75 + i * 30;
+      const a = seen(end - 1e-5),
+        b = seen(end);
+      eq(b.rates, f.target[i]);
+      eq(b.rule, 'recorded');
+      eq(b.from, end);
+      assert.ok(a.from < end && b.playable);
+      near(a.air.beats, b.air.beats, 1e-4);
+      near(a.air.cycles, b.air.cycles, 1e-4);
+      eq(b.focus, K.snapshot(run, end).focus);
+    }
+}
+eq(K.snapshot(perturbed, 15, { measured: true }), K.snapshot(track, 15, { measured: true }));
+eq(K.snapshot(track, 60, { measured: true, trial }).rates, K.snapshot(track, 60, { measured: true }).rates);
+eq(
+  K.snapshot(track, 15, { measured: true, trial }).measures,
+  K.snapshot(track, 15, { measured: true }).measures,
+);
+
+const request = S.EffortTask.request;
+const rolling = { tab: 'clock', rolling: 'timeline', seconds: 45 };
+for (const line of [
+  '운동 중 산소 섭취량을 15초마다 예측해 줘',
+  '운동 연속 예측',
+  'rolling exercise forecast',
+  'forecast oxygen every 15 seconds',
+  '운동 전환 연속 예측',
+])
+  eq(request(line), rolling);
+eq(request('운동 전환 연속 예측 걷기 1.2m/s에서 달리기 2.2m/s로'), { ...rolling, before: 11, after: 13 });
+eq(request('운동 중 심박수를 15초마다 예측해줘'), { ...rolling, layer: 'chest', metric: 4 });
+eq(request('호흡 15초마다 예측'), { ...rolling, layer: 'meter', metric: 3 });
+eq(request('운동 전환 감지'), { tab: 'clock', rolling: 'alerts', layer: 'sensors', seconds: 15 });
+eq(request('운동 전환 연속 예측 걷기 1.2에서 달리기 2.2로 8분'), { invalid: true });
+for (const line of [
+  '연속 예측',
+  '15초마다 예측',
+  '식후 걷기 운동 중 혈당 15초마다 예측',
+  '5분 뒤 실내 자전거 3분',
+])
+  eq(request(line), null);
+// The four sections work for both languages and include no hidden truth.
+for (const part of ['effort_plot', 'rolling_plot']) require(root + part + '.js');
+const L = S.RollingPlot;
+for (const language of [0, 1]) {
+  const t = (a, b) => [a, b][language];
+  const c = {
+    units: ['mL/min', 'mL/min', 'L/min', '/min', 'bpm'],
+    names: ['oxygen', 'carbon', 'air', 'rate', 'pulse'],
+    symbols: ['O2', 'CO2', 'VE', 'RR', 'HR'],
+    digits: [0, 0, 1, 1, 1],
+  };
+  const valid = (text) => assert.doesNotMatch(text, /undefined|NaN|Infinity|object Object|\bnull\b/);
+  for (const seconds of [-120, -105, -15, 0, 15, 89.99, 90, 120, 225]) {
+    const v = frame(seconds);
+    for (const j of [0, 1, 2, 3, 4]) {
+      valid(L.plot(t, c, v, j));
+      valid(L.summary(t, c, v, j));
+      if (seconds < 90 && seconds >= 15) eq((L.summary(t, c, v, j).match(/<td>—<\/td>/g) || []).length, 4);
+    }
+    near(L.elapsed(v, L.x(v, Math.round(seconds))), Math.round(seconds));
+    eq(L.elapsed(v, 4), null);
+  }
+  for (const grid of ['base', 'shifted']) {
+    for (let j = 0; j < 5; j++) valid(L.results(t, c, j, grid));
+    for (const key of ['fusion', 'emg', 'motion']) {
+      for (const cut of [0.5, 0.1]) valid(L.alerts(t, grid, key, cut));
+    }
+  }
+  const clean = K.snapshot(track, 15);
+  const dirty = K.snapshot(perturbed, 15);
+  eq(L.plot(t, c, dirty, 0), L.plot(t, c, clean, 0));
+  eq(L.summary(t, c, dirty, 0), L.summary(t, c, clean, 0));
+}

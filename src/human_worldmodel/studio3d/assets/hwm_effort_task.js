@@ -167,6 +167,17 @@
       .trim();
     const lab = /운동\s*(?:전환|ai\b)|\b(?:effort(?: lab| ai)?|activity switch|exercise (?:switch|ai))\b/i;
     const standalone = /^(?:근전도|emg)\s*(?:(?:15\s*(?:초|s|seconds?))|ai|3d|연구|study|보정|lab)?$/;
+    const clockPrompt =
+      /^(?:운동(?:\s*중)?\s*)?(?:(?:산소\s*섭취량|호흡|심박수?)\s*(?:을|를)?\s*)?(?:15\s*초\s*마다\s*(?:다시\s*)?|연속\s*)예측\s*(?:해\s*줘|보기|보여\s*줘)?$|^(?:rolling exercise forecast|forecast oxygen every 15 seconds?)$/;
+    if (clockPrompt.test(x) && /운동|산소|호흡|심박|exercise|oxygen/.test(x)) {
+      const result = { tab: 'clock', rolling: 'timeline', seconds: 45 };
+      if (/심박/.test(x)) Object.assign(result, { layer: 'chest', metric: 4 });
+      if (/호흡/.test(x)) Object.assign(result, { layer: 'meter', metric: 3 });
+      return result;
+    }
+    if (/^(?:운동\s*전환\s*감지|activity switch detection)\s*(?:보기|보여\s*줘)?$/.test(x)) {
+      return { tab: 'clock', rolling: 'alerts', layer: 'sensors', seconds: 15 };
+    }
     if (!lab.test(x) && !standalone.test(x)) return null;
     const result = {};
     let text = x.replace(lab, ' ').trim().replace(/^ai\b/, '');
@@ -185,6 +196,15 @@
     if (/연구|\bstudy\b/.test(text)) {
       result.tab = 'study';
       text = text.replace(/연구|\bstudy\b/, ' ');
+    }
+    const live =
+      /연속\s*(?:예측|운동|AI)|운동\s*연속|전환\s*감지|\b(?:rolling(?: forecast)?|switch detection)\b/i;
+    if (live.test(text)) {
+      const detect = /전환\s*감지|\bswitch detection\b/.test(text);
+      result.tab = 'clock';
+      result.rolling = detect ? 'alerts' : 'timeline';
+      result.seconds = detect ? 15 : 45;
+      text = text.replace(live, ' ');
     }
     text = text.replace(/3d|보기|보여\s*줘|열어\s*줘|\b(?:show|open|the)\b/g, ' ').trim();
     if (!text) return result;
