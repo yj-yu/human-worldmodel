@@ -4,6 +4,8 @@
 
 **[전신 시뮬레이터 열기](https://yj-yu.github.io/human-worldmodel/)** · [평균 곡선이 맞으면 개인도 맞을까?](https://yj-yu.github.io/human-worldmodel/research/visits.html) · [회수된 포도당은 얼마나 머물렀나](https://yj-yu.github.io/human-worldmodel/research/residence.html) · [혈중 유입 지도](https://yj-yu.github.io/human-worldmodel/#world/jets/map) · [검체 비교 방법](docs/128-entry-map.md) · [먼저 소변을 보면 다음 검체에 어떤 포도당이 남을까?](https://yj-yu.github.io/human-worldmodel/research/origins.html) · [그림 목차](https://yj-yu.github.io/human-worldmodel/#atlas) · [모근 확대](https://yj-yu.github.io/human-worldmodel/#skin-root) · [심장 네 방 단면](https://yj-yu.github.io/human-worldmodel/#heart-four-chamber) · [대뇌피질](https://yj-yu.github.io/human-worldmodel/#brain-lobes) · [기관지와 폐혈관](https://yj-yu.github.io/human-worldmodel/#lungs-tree) · [신장 내부](https://yj-yu.github.io/human-worldmodel/#kidney-interior)
 
+**[운동 전환과 근전도](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/effort)** · `운동 전환 걷기 1.2 m/s에서 달리기 2.2 m/s` · [근육 8개와 가속도](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/effort/emg) · [수치 입력과 모델 다운로드](docs/152-effort.md) · [실측 비교](https://yj-yu.github.io/human-worldmodel/research/effort.html)
+
 **[계단과 무릎](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/stairs)** · `초코파이 두 개 먹고 30분 뒤 계단 3분 3D` · [전신과 관절 탐색](docs/151-stairs.md) · [내리기 실측과 식후 혈당 오차](https://yj-yu.github.io/human-worldmodel/research/stairs.html)
 
 **[속도를 낮춘 뒤 110초](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/cooldown)** · `회복 보행 AI 맥박 68 151 132 혈압 162 158` · [위팔 단면과 관측값 보정](docs/150-cooldown.md) · [1,177명의 맥박과 1,120명의 혈압 비교](https://yj-yu.github.io/human-worldmodel/research/cooldown.html)

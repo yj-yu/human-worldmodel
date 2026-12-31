@@ -277,7 +277,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "meal-update.html", reports / "meal-hour.html", reports / "meal-day.html",
         reports / "meal-path.html", reports / "meal-next.html", reports / "meal-pair.html",
         reports / "cgm-resolution.html", reports / "cycle-breath.html", reports / "meal-ride.html", reports / "sensor-trend.html", reports / "exercise-step.html",
-        reports / "cooldown.html", reports / "stairs.html", reports / "index.html",
+        reports / "cooldown.html", reports / "stairs.html", reports / "effort.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -27350,6 +27350,7 @@ def test_effort_replay_local_updates_and_exports_observe_the_same_clock(staged_p
     before = world()
     initial = stage()
     assert initial["available"] == "true" and initial["rule"] == "lag"
+    assert page.is_visible('a[href="./research/effort.html"]')
     assert "3.04" in page.inner_text("#ys-trace")
     for kind in ["single", "sensors", "chest", "meter", "sac", "body"]:
         click("layer", kind)

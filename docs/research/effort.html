@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>운동 전환과 근전도 · Activity switches and EMG · Human World Model</title>
+<style>:root{color:#17363d;background:#f7f7f2;font:17px/1.6 Arial,"Noto Sans CJK KR",sans-serif;--teal:#00655a;--orange:#a43d15;--line:#c9d6d1;--dim:#455e62}
+*{box-sizing:border-box}
+body{max-width:1296px;padding:0 clamp(16px,4vw,60px) 54px;margin:auto;overflow-wrap:anywhere;word-break:keep-all}
+a{color:var(--teal);text-underline-offset:4px}
+nav,.picker,footer,.legend,.links{display:flex;gap:8px;align-items:center}
+nav{height:76px;font-size:.87rem;border-bottom:2px solid var(--teal)}
+nav a{margin-right:auto;text-decoration:none;font-weight:bold}
+input{position:absolute;width:1px;height:1px;clip-path:inset(50%);margin:0}
+label{font-size:.87rem;border-radius:5px;padding:7px 14px;font-weight:bold;color:var(--teal);cursor:pointer}
+label:hover{background:#dfebe6}
+#ko:checked~nav [for=ko],#en:checked~nav [for=en],#h30:checked~.picker [for=h30],#h60:checked~.picker [for=h60],#h120:checked~.picker [for=h120]{color:white;background:var(--teal)}
+#ko:checked~main [lang=en],#en:checked~main [lang=ko],#ko:checked~footer [lang=en],#en:checked~footer [lang=ko],.result{display:none}
+#h30:checked~.t30,#h60:checked~.t60,#h120:checked~.t120{display:block}
+#ko:focus-visible~nav [for=ko],#en:focus-visible~nav [for=en],#h30:focus-visible~.picker [for=h30],#h60:focus-visible~.picker [for=h60],#h120:focus-visible~.picker [for=h120],a:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
+header{padding:44px 0 25px;max-width:980px}
+.kicker,.tag{font-size:.77rem;letter-spacing:.07em;font-weight:bold;color:var(--teal)}
+h1,h2,figcaption{letter-spacing:-.03em;line-height:1.26;text-wrap:balance}
+h1{font-size:clamp(2rem,4.3vw,3.35rem);margin:.36em 0}
+h1 [lang=en],h2 [lang=en]{font-family:Georgia,serif;font-weight:normal}
+h2{margin:1.55em 0 .5em;font-size:clamp(1.36rem,2.7vw,1.95rem)}
+p{margin:.6em 0}
+header p{font-size:1.14rem;max-width:870px}
+.note,.guide,.secondary,small,footer,.legend,.checks b{font-size:.87rem;color:var(--dim)}
+.note{margin-top:1.1em}
+.links{margin-top:22px;gap:12px 26px;flex-wrap:wrap}
+.links a:first-child{padding:11px 20px;border-radius:5px;background:var(--teal);color:white;text-decoration:none;font-weight:bold}
+.picker{gap:4px;border-top:1px solid var(--line);padding:19px 0 10px;flex-wrap:wrap}
+.picker>b{margin-right:10px}
+.result{font-variant-numeric:tabular-nums}
+.forests,.tables,.text{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:14px 0}
+figure,table{border-top:3px solid var(--teal);background:white;margin:0}
+figure{padding:22px 24px;--first:94px;--last:155px}
+figcaption{font-size:1.26rem;font-weight:700}
+.tag{vertical-align:middle;margin-right:14px}
+.secondary{margin:.35em 0 1em}
+.estimate{display:grid;grid-template-columns:var(--first) 1fr var(--last);align-items:center;border-top:1px solid #e2e9e5;font-size:.95rem}
+.estimate b,small{display:block;line-height:1.45}
+small{font-size:.74rem}
+.gain,.legend b{--tone:var(--teal)}
+.loss,.legend strong{--tone:var(--orange)}
+.plot{position:relative;height:65px;background:linear-gradient(to right,transparent calc(50% - .6px),#789090 calc(50% - .6px),#789090 calc(50% + .6px),transparent calc(50% + .6px))}
+.plot i,.plot b{display:block;position:absolute;top:50%;color:var(--tone);transform:translateY(-50%)}
+.plot i{height:11px;border-left:2px solid;border-right:2px solid;background:linear-gradient(currentColor,currentColor) no-repeat center/100% 2px}
+.plot b{margin-left:-5px;width:10px;height:10px;background:currentColor;border-radius:50%}
+.axis{display:flex;justify-content:space-between;margin:0 var(--last) 0 var(--first);font-size:.72rem;color:var(--dim);border-top:1px solid var(--line)}
+.axis span:nth-child(2){position:absolute;left:50%;transform:translateX(-50%)}
+.axis{position:relative}
+.value{text-align:right;white-space:nowrap}
+.value b,.legend strong,.legend b{color:var(--tone)}
+.legend{justify-content:center;text-align:center;gap:24px;font-size:.82rem}
+.legend b,.legend strong{white-space:nowrap}
+.tables{grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 26px}
+table{font-size:.84rem;border-collapse:collapse;line-height:1.32;width:100%}
+caption{text-align:left;font-weight:bold;font-size:1rem;margin-bottom:.55rem}
+caption small{display:inline;margin-left:6px;font-weight:normal}
+th,td{text-align:right;padding:10px 7px;border-bottom:1px solid #dee6e1;white-space:nowrap}
+th:first-child{text-align:left;white-space:normal}
+thead th{color:var(--teal)}
+th small{font-size:.69rem;font-weight:normal}
+tbody tr:nth-child(even){background:#e8f1eb}
+summary{color:var(--teal);cursor:pointer;font-weight:bold;padding:.85em 0}
+details{border-top:1px solid var(--line)}
+.checks b{display:block;margin-bottom:6px}
+.text{gap:10px 36px}
+.text h3{margin:12px 0 .5em}
+.text p{font-size:.96rem}
+article{margin-top:3em;border-top:2px solid var(--teal)}
+.refs{font-size:.83em;color:var(--dim)}
+.refs li{margin:.5em 0}
+footer{justify-content:space-between;border-top:1px solid var(--line);padding-top:18px;flex-wrap:wrap;margin-top:2.5em}
+@media(max-width:1180px){
+ .tables{gap:10px}
+ table{font-size:.79rem}
+ th,td{padding:10px 4px}
+ figure{padding:18px;--first:80px;--last:146px}
+}
+@media(max-width:1030px){
+ body{max-width:800px}
+ .forests,.tables,.text{grid-template-columns:1fr}
+ .tables{gap:26px}
+ table{font-size:.94rem}
+ th,td{padding:10px}
+ .text{gap:0}
+}
+@media(max-width:620px){
+ :root{font-size:16px}
+ nav{height:64px;gap:4px}
+ label{padding:8px 10px}
+ header{padding:28px 0 16px}
+ header p{font-size:1.04rem}
+ .links{font-size:.92rem}
+ .picker{font-size:.88rem}
+ .picker>b{display:block;width:100%}
+ .legend{display:grid;grid-template-columns:1fr 1fr;gap:6px;justify-items:start}
+ .legend strong{grid-column:2;grid-row:1;justify-self:end}
+ .legend>span{grid-column:1/-1;text-align:left}
+ figure{padding:16px 14px;--first:0;--last:0}
+ .estimate{grid-template-columns:1fr auto;padding-top:12px}
+ .site small{display:inline;margin-left:6px}
+ .site b{display:inline}
+ .value small{font-size:.71rem}
+ .plot{grid-column:1/-1;grid-row:2;height:34px}
+ table{font-size:clamp(12px,3.45vw,15px)}
+ th,td{padding:9px 3px}
+}
+@media(max-width:370px){
+ body{padding:0 12px 30px}
+ nav{font-size:.82rem}
+ nav label{font-size:.8rem;padding:7px}
+ .site small{display:block;margin-left:0}
+ .estimate{font-size:.9rem}
+ th,td{padding:8px 2px}
+ th small{font-size:10px}
+}
+@page{size:A4;margin:14mm}
+@media print{
+ :root{font-size:10pt;line-height:1.38;background:white}
+ body{padding:0;max-width:none}
+ nav,input,.picker,.links,details,footer{display:none}
+ header{padding:0 0 10px}
+ h1{font-size:24pt}
+ h2{font-size:17pt}
+ figure{padding:10px;--first:56px;--last:106px}
+ .forests,.text{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .legend{display:flex;gap:10px}
+ .estimate{grid-template-columns:var(--first) 1fr var(--last);font-size:9pt;padding:0}
+ .plot{grid-area:auto;height:43px;background:none}
+ .plot i{background:none}
+ .plot i:after{content:"";display:block;border-top:1px solid;position:relative;top:5px}
+ .plot b{border:4px solid}
+ .plot:before{content:"";position:absolute;left:50%;border-left:1px solid #789090;height:100%}
+ small,.value small,th small{font-size:7pt}
+ .tables{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ caption{font-size:9pt}
+ table{font-size:7.7pt}
+ th,td{padding:6px 2px}
+ article{break-before:page;margin-top:0}
+ .text p{font-size:10.2pt}
+ a{color:inherit}
+}
+
+body{max-width:1210px;font-variant-numeric:tabular-nums}
+header{max-width:1020px;padding:34px 0 12px}
+header p{max-width:955px}
+.part{padding:35px 0;border-top:2px solid var(--teal)}
+.part h2{margin:.35em 0 .62em}
+h3{font-size:1.13rem;margin:1.22em 0 .38em;line-height:1.3;letter-spacing:-.02em}
+table,figure,.summary{margin:14px 0 18px}
+th,td{padding:9px 7px}
+thead small{color:#43636c}
+.summary,.duo,.trio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px}
+.summary,.trio{grid-template-columns:repeat(3,minmax(0,1fr))}
+.summary div{padding:12px 14px;background:#e2ede7;border-top:3px solid var(--teal)}
+.summary b{display:block;font:normal 2.2rem Georgia,serif;color:var(--teal)}
+.summary small{font-size:.82rem;color:#264c46}
+.duo figure,.trio figure{padding:14px 15px;margin:0}
+figcaption{font-size:1rem;display:flex;align-items:baseline;justify-content:space-between;gap:5px}
+figcaption small{font-size:.76rem;letter-spacing:0;font-weight:normal}
+svg{display:block;width:100%;height:auto}
+figcaption+svg{margin-top:6px}
+svg text{font-family:Arial,sans-serif;fill:#36505d}
+.trio{gap:12px;margin-top:12px}
+.k{font-weight:bold;display:flex;gap:7px;align-items:center}
+.keys{display:flex;flex-wrap:wrap;gap:5px 18px;font-size:.82rem;margin:.75rem 0}
+.k i{width:11px;height:11px;border-radius:3px;background:var(--ink)}
+p.hint{font-size:.86rem;color:#475e65;line-height:1.5;margin:.62em 0 .8em}
+.side{border-left:3px solid var(--teal);padding-left:15px;font-size:.9rem}
+.linkset{margin:14px 0;display:flex;gap:10px 24px;flex-wrap:wrap;font-size:.94rem}
+.heat{background:white;padding:16px}
+.heat>div{display:grid;grid-template-columns:189px 1fr 67px;gap:10px;align-items:center;font-size:.89rem}
+.heat .bands{display:grid;grid-template-columns:repeat(15,1fr);gap:2px}
+.bands i{height:1.42rem;border-radius:1.5px}
+.heat b{text-align:right}
+.heat small{display:flex;justify-content:space-between}
+.heat .row{padding-block:3px}
+.heat figcaption{margin-bottom:8px}
+.fit{background:#e9f0ed;padding:12px 16px;font-size:.96rem}
+.fit b{font-weight:600;color:var(--teal)}
+.footnotes{font-size:.89rem;line-height:1.6}
+.refs{padding-left:1.4em}
+.refs li{padding:3px 0}
+@media(max-width:830px){
+ .trio{grid-template-columns:1fr 1fr}.summary{gap:5px}
+ .summary b{font-size:1.76rem}.summary div{padding:9px 8px}
+}
+@media(max-width:690px){
+ .duo,.trio{grid-template-columns:100%}
+ .summary{grid-template-columns:100%}
+ .summary div{display:grid;grid-template-columns:103px 1fr;align-items:center;padding:6px 10px}
+ .summary b{font-size:1.65rem}
+ .part{padding:23px 0}
+ .heat{padding:10px 7px}.heat>div{grid-template-columns:97px 1fr 45px;gap:5px;font-size:.78rem}
+ .heat .bands{gap:1px}
+ td,th{padding:7px 3px}
+ th{white-space:normal}
+ .linkset{gap:7px 16px}
+ th small{font-size:10.5px}
+}
+@media(max-width:420px){
+ table{font-size:clamp(10.4px,3.12vw,12px)}
+ td,th{padding:7px 1.5px}
+ .heat>div{grid-template-columns:86px 1fr 39px;gap:4px;font-size:.73rem}
+ th small{font-size:9px}
+ .bands i{height:1.3rem}
+}
+@media print{
+ :root{font-size:10pt;line-height:1.42}
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ body{max-width:none;padding:0}
+ header{padding:3px 0 5px}
+ nav,input,footer,.linkset{display:none}
+ .part{break-before:page;padding:10px 0 0}
+ figure,table,.fit,.summary{break-inside:avoid}
+ td,th{padding:5px 4px}
+ table{font-size:8.9pt}
+ .duo,.trio{gap:10px}
+ .duo figure,.trio figure{padding:9px}
+ .heat>div{grid-template-columns:155px 1fr 50px}
+ .summary b{font-size:1.95rem}
+ .summary div{padding:9px}
+ .summary,table{margin:9px 0 11px}
+ .part{padding-top:9px}
+ .part h2{margin:.25em 0 .48em}
+ header p{font-size:1.05rem}
+ h1{font-size:22pt}
+ .side{line-height:1.35}
+ .fit{padding:9px 12px}
+ #updates td,#updates th{padding:3.2px 4px}
+ #updates p{line-height:1.36}
+ #updates table{font-size:8.6pt;margin:8px 0}
+ #updates caption{margin-bottom:5px}
+ .footnotes{font-size:9.4pt}
+ h2{margin:.9em 0 .42em}
+}
+</style></head>
+<body><input type="radio" id="ko" name="language" checked>
+<input type="radio" id="en" name="language">
+<nav><a href="./index.html">Human World Model</a><label for="ko" lang="ko">한국어</label><label for="en" lang="en">English</label></nav>
+<main>
+<header><div class="kicker">HUMAN WORLD MODEL &nbsp; / &nbsp; 65 &nbsp; · &nbsp; <span lang="ko">운동 전환</span><span lang="en">Activity switches</span></div>
+<h1><span lang="ko">걷다가 뛰면 첫 2분 동안 몸은 어떻게 달라질까?</span><span lang="en">What happens in the first two minutes after a switch to running?</span></h1>
+<p><span lang="ko">열 명의 호흡 기록으로 운동 강도가 바뀐 뒤를 예측했습니다. 산소 섭취량은 간단한 반응식이 신경망보다 평균적으로 잘 맞았습니다. 다음 동작을 모르는 조건에선 다리 근전도가 오차를 크게 줄였습니다.</span><span lang="en">We forecast changes in effort using breath records from ten adults. A simple curve had smaller average oxygen errors than a neural ensemble. Leg EMG helped most when the next action was unknown.</span></p></header>
+<div class="summary"><div><b>122</b><small><span lang="ko">검증한 전환 횟수 · 6개 과제</span><span lang="en">Switches across six tasks</span></small></div><div><b>84.70</b><small><span lang="ko">45초 반응식의 산소 오차 · mL/min</span><span lang="en">O₂ error for the 45 s curve · mL/min</span></small></div><div><b>+4.00</b><small><span lang="ko">릿지 보정 후 오차 변화 · mL/min</span><span lang="en">Error change after ridge · mL/min</span></small></div></div>
+<div class="linkset"><a href="../?lang=auto#world/effort"><span lang="ko">3D에서 운동 바꾸기</span><span lang="en">Change activity in 3D</span> ↗</a><a href="../?lang=auto#world/effort/emg"><span lang="ko">첫 15초의 근전도</span><span lang="en">Explore 15 s of EMG</span> ↗</a><a href="../?lang=auto#world/effort/study"><span lang="ko">신호별 오차</span><span lang="en">Inspect signal errors</span> ↗</a></div>
+<h2><span lang="ko">초속 1.2 m로 걷다가 2.2 m로 달린 5명</span><span lang="en">5 people changed from a 1.2 m/s walk to a 2.2 m/s run</span></h2>
+<p><span lang="ko">0초에 운동이 바뀌었습니다. 첫 30초와 마지막 30초를 비교하면 평균 산소 섭취량은 1,071에서 1,987 mL/min으로, 평균 심박수는 106에서 137 bpm으로 늘었습니다.</span><span lang="en">Effort changed at zero. From the first to the last 30 s, mean oxygen uptake rose from 1,071 to 1,987 mL/min and mean heart rate from 106 to 137 bpm.</span></p>
+<div class="keys"><span class="k" style="--ink:#28475e"><i></i><span lang="ko">직전 기록</span><span lang="en">History</span></span><span class="k" style="--ink:#006b60"><i></i><span lang="ko">45초 반응식</span><span lang="en">45 s curve</span></span><span class="k" style="--ink:#6750a4"><i></i><span lang="ko">신경망</span><span lang="en">Networks</span></span><span class="k" style="--ink:#a24118"><i></i><span lang="ko">관측 평균</span><span lang="en">Observed mean</span></span></div>
+<div class="duo">
+ <figure class="curve"><figcaption><span lang="ko">산소 섭취량</span><span lang="en">Oxygen uptake</span><small>mL/min</small></figcaption>
+ <svg viewBox="0 0 336 132" role="img" aria-label="O₂ · mL/min" font-size="11.4" fill="none">
+ <rect x="47" y="9" width="136" height="99" fill="#edf3f4"/><text x="41" y="111.0" text-anchor="end">600</text><path stroke="#dbe6e1" d="M47 107.0H319"/><text x="41" y="63.0" text-anchor="end">1400</text><path stroke="#dbe6e1" d="M47 59.0H319"/><text x="41" y="15.0" text-anchor="end">2200</text><path stroke="#dbe6e1" d="M47 11.0H319"/><text x="47" y="126" text-anchor="middle">−120</text><text x="115" y="126" text-anchor="middle">−60</text><text x="183" y="126" text-anchor="middle">0</text><text x="251" y="126" text-anchor="middle">60</text><text x="319" y="126" text-anchor="middle">120 s</text>
+ <path d="M183 4V109" stroke="#618594"/><path d="M48 92.85h32" stroke="#28475e" stroke-width="2.4" stroke-linecap="round"/><path d="M82 91.88h32" stroke="#28475e" stroke-width="2.4" stroke-linecap="round"/><path d="M116 94.78h32" stroke="#28475e" stroke-width="2.4" stroke-linecap="round"/><path d="M150 93.95h32" stroke="#28475e" stroke-width="2.4" stroke-linecap="round"/><path d="M184 72.59h32" stroke="#006b60" stroke-width="2.4" stroke-linecap="round"/><path d="M218 45.28h32" stroke="#006b60" stroke-width="2.4" stroke-linecap="round"/><path d="M252 31.25h32" stroke="#006b60" stroke-width="2.4" stroke-linecap="round"/><path d="M286 24.05h32" stroke="#006b60" stroke-width="2.4" stroke-linecap="round"/>
+ <g stroke-dasharray="4 4"><path d="M184 77.47h32" stroke="#6750a4" stroke-width="2.4" stroke-linecap="round"/><path d="M218 49.15h32" stroke="#6750a4" stroke-width="2.4" stroke-linecap="round"/><path d="M252 32.19h32" stroke="#6750a4" stroke-width="2.4" stroke-linecap="round"/><path d="M286 27.98h32" stroke="#6750a4" stroke-width="2.4" stroke-linecap="round"/></g><circle cx="200" cy="78.71" r="3.6" fill="#a24118" stroke="white"/><circle cx="234" cy="43.44" r="3.6" fill="#a24118" stroke="white"/><circle cx="268" cy="23.76" r="3.6" fill="#a24118" stroke="white"/><circle cx="302" cy="23.77" r="3.6" fill="#a24118" stroke="white"/></svg>
+ </figure>
+ <figure class="curve"><figcaption><span lang="ko">이산화탄소 배출량</span><span lang="en">CO₂ output</span><small>mL/min</small></figcaption>
+ <svg viewBox="0 0 336 132" role="img" aria-label="CO₂ · mL/min" font-size="11.4" fill="none">
+ <rect x="47" y="9" width="136" height="99" fill="#edf3f4"/><text x="41" y="111.0" text-anchor="end">600</text><path stroke="#dbe6e1" d="M47 107.0H319"/><text x="41" y="63.0" text-anchor="end">1300</text><path stroke="#dbe6e1" d="M47 59.0H319"/><text x="41" y="15.0" text-anchor="end">2000</text><path stroke="#dbe6e1" d="M47 11.0H319"/><text x="47" y="126" text-anchor="middle">−120</text><text x="115" y="126" text-anchor="middle">−60</text><text x="183" y="126" text-anchor="middle">0</text><text x="251" y="126" text-anchor="middle">60</text><text x="319" y="126" text-anchor="middle">120 s</text>
+ <path d="M183 4V109" stroke="#618594"/><path d="M48 99.26h32" stroke="#28475e" stroke-width="2.4" stroke-linecap="round"/><path d="M82 97.35h32" stroke="#28475e" stroke-width="2.4" stroke-linecap="round"/><path d="M116 99.06h32" stroke="#28475e" stroke-width="2.4" stroke-linecap="round"/><path d="M150 98.42h32" stroke="#28475e" stroke-width="2.4" stroke-linecap="round"/><path d="M184 73.74h32" stroke="#006b60" stroke-width="2.4" stroke-linecap="round"/><path d="M218 41.16h32" stroke="#006b60" stroke-width="2.4" stroke-linecap="round"/><path d="M252 24.43h32" stroke="#006b60" stroke-width="2.4" stroke-linecap="round"/><path d="M286 15.85h32" stroke="#006b60" stroke-width="2.4" stroke-linecap="round"/>
+ <g stroke-dasharray="4 4"><path d="M184 84.36h32" stroke="#6750a4" stroke-width="2.4" stroke-linecap="round"/><path d="M218 57.82h32" stroke="#6750a4" stroke-width="2.4" stroke-linecap="round"/><path d="M252 36.71h32" stroke="#6750a4" stroke-width="2.4" stroke-linecap="round"/><path d="M286 26.75h32" stroke="#6750a4" stroke-width="2.4" stroke-linecap="round"/></g><circle cx="200" cy="84.81" r="3.6" fill="#a24118" stroke="white"/><circle cx="234" cy="53.52" r="3.6" fill="#a24118" stroke="white"/><circle cx="268" cy="30.24" r="3.6" fill="#a24118" stroke="white"/><circle cx="302" cy="22.74" r="3.6" fill="#a24118" stroke="white"/></svg>
+ </figure></div>
+<div class="trio">
+ <figure class="curve"><figcaption><span lang="ko">분당 환기량</span><span lang="en">Ventilation</span><small>L/min</small></figcaption>
+ <svg viewBox="0 0 336 132" role="img" aria-label="Ventilation · L/min" font-size="11.4" fill="none">
+ <rect x="47" y="9" width="136" height="99" fill="#edf3f4"/><text x="41" y="111.0" text-anchor="end">15</text><path stroke="#dbe6e1" d="M47 107.0H319"/><text x="41" y="63.0" text-anchor="end">35</text><path stroke="#dbe6e1" d="M47 59.0H319"/><text x="41" y="15.0" text-anchor="end">55</text><path stroke="#dbe6e1" d="M47 11.0H319"/><text x="47" y="126" text-anchor="middle">−120</text><text x="115" y="126" text-anchor="middle">−60</text><text x="183" y="126" text-anchor="middle">0</text><text x="251" y="126" text-anchor="middle">60</text><text x="319" y="126" text-anchor="middle">120 s</text>
+ <path d="M183 4V109" stroke="#618594"/><path d="M48 93.82h32" stroke="#28475e" stroke-width="2.4" stroke-linecap="round"/><path d="M82 90.39h32" stroke="#28475e" stroke-width="2.4" stroke-linecap="round"/><path d="M116 92.57h32" stroke="#28475e" stroke-width="2.4" stroke-linecap="round"/><path d="M150 92.43h32" stroke="#28475e" stroke-width="2.4" stroke-linecap="round"/><path d="M184 69.74h32" stroke="#006b60" stroke-width="2.4" stroke-linecap="round"/><path d="M218 40.08h32" stroke="#006b60" stroke-width="2.4" stroke-linecap="round"/><path d="M252 24.86h32" stroke="#006b60" stroke-width="2.4" stroke-linecap="round"/><path d="M286 17.04h32" stroke="#006b60" stroke-width="2.4" stroke-linecap="round"/>
+ <g stroke-dasharray="4 4"><path d="M184 80.03h32" stroke="#6750a4" stroke-width="2.4" stroke-linecap="round"/><path d="M218 59.62h32" stroke="#6750a4" stroke-width="2.4" stroke-linecap="round"/><path d="M252 43.41h32" stroke="#6750a4" stroke-width="2.4" stroke-linecap="round"/><path d="M286 35.16h32" stroke="#6750a4" stroke-width="2.4" stroke-linecap="round"/></g><circle cx="200" cy="81.43" r="3.6" fill="#a24118" stroke="white"/><circle cx="234" cy="59.29" r="3.6" fill="#a24118" stroke="white"/><circle cx="268" cy="42.63" r="3.6" fill="#a24118" stroke="white"/><circle cx="302" cy="36.03" r="3.6" fill="#a24118" stroke="white"/></svg>
+ </figure>
+ <figure class="curve"><figcaption><span lang="ko">호흡수</span><span lang="en">Breathing rate</span><small>/min</small></figcaption>
+ <svg viewBox="0 0 336 132" role="img" aria-label="Breaths · /min" font-size="11.4" fill="none">
+ <rect x="47" y="9" width="136" height="99" fill="#edf3f4"/><text x="41" y="111.0" text-anchor="end">18</text><path stroke="#dbe6e1" d="M47 107.0H319"/><text x="41" y="63.0" text-anchor="end">23</text><path stroke="#dbe6e1" d="M47 59.0H319"/><text x="41" y="15.0" text-anchor="end">28</text><path stroke="#dbe6e1" d="M47 11.0H319"/><text x="47" y="126" text-anchor="middle">−120</text><text x="115" y="126" text-anchor="middle">−60</text><text x="183" y="126" text-anchor="middle">0</text><text x="251" y="126" text-anchor="middle">60</text><text x="319" y="126" text-anchor="middle">120 s</text>
+ <path d="M183 4V109" stroke="#618594"/><path d="M48 100.55h32" stroke="#28475e" stroke-width="2.4" stroke-linecap="round"/><path d="M82 89.75h32" stroke="#28475e" stroke-width="2.4" stroke-linecap="round"/><path d="M116 97.63h32" stroke="#28475e" stroke-width="2.4" stroke-linecap="round"/><path d="M150 88.01h32" stroke="#28475e" stroke-width="2.4" stroke-linecap="round"/><path d="M184 70.25h32" stroke="#006b60" stroke-width="2.4" stroke-linecap="round"/><path d="M218 39.04h32" stroke="#006b60" stroke-width="2.4" stroke-linecap="round"/><path d="M252 23.02h32" stroke="#006b60" stroke-width="2.4" stroke-linecap="round"/><path d="M286 14.79h32" stroke="#006b60" stroke-width="2.4" stroke-linecap="round"/>
+ <g stroke-dasharray="4 4"><path d="M184 70.01h32" stroke="#6750a4" stroke-width="2.4" stroke-linecap="round"/><path d="M218 71.81h32" stroke="#6750a4" stroke-width="2.4" stroke-linecap="round"/><path d="M252 59.24h32" stroke="#6750a4" stroke-width="2.4" stroke-linecap="round"/><path d="M286 54.32h32" stroke="#6750a4" stroke-width="2.4" stroke-linecap="round"/></g><circle cx="200" cy="73.97" r="3.6" fill="#a24118" stroke="white"/><circle cx="234" cy="85.6" r="3.6" fill="#a24118" stroke="white"/><circle cx="268" cy="70.27" r="3.6" fill="#a24118" stroke="white"/><circle cx="302" cy="56.92" r="3.6" fill="#a24118" stroke="white"/></svg>
+ </figure>
+ <figure class="curve"><figcaption><span lang="ko">심박수</span><span lang="en">Heart rate</span><small>bpm</small></figcaption>
+ <svg viewBox="0 0 336 132" role="img" aria-label="Pulse · bpm" font-size="11.4" fill="none">
+ <rect x="47" y="9" width="136" height="99" fill="#edf3f4"/><text x="41" y="111.0" text-anchor="end">90</text><path stroke="#dbe6e1" d="M47 107.0H319"/><text x="41" y="63.0" text-anchor="end">117.5</text><path stroke="#dbe6e1" d="M47 59.0H319"/><text x="41" y="15.0" text-anchor="end">145</text><path stroke="#dbe6e1" d="M47 11.0H319"/><text x="47" y="126" text-anchor="middle">−120</text><text x="115" y="126" text-anchor="middle">−60</text><text x="183" y="126" text-anchor="middle">0</text><text x="251" y="126" text-anchor="middle">60</text><text x="319" y="126" text-anchor="middle">120 s</text>
+ <path d="M183 4V109" stroke="#618594"/><path d="M48 102.56h32" stroke="#28475e" stroke-width="2.4" stroke-linecap="round"/><path d="M82 99.51h32" stroke="#28475e" stroke-width="2.4" stroke-linecap="round"/><path d="M116 102.93h32" stroke="#28475e" stroke-width="2.4" stroke-linecap="round"/><path d="M150 102.24h32" stroke="#28475e" stroke-width="2.4" stroke-linecap="round"/><path d="M184 75.01h32" stroke="#006b60" stroke-width="2.4" stroke-linecap="round"/><path d="M218 39.77h32" stroke="#006b60" stroke-width="2.4" stroke-linecap="round"/><path d="M252 21.67h32" stroke="#006b60" stroke-width="2.4" stroke-linecap="round"/><path d="M286 12.38h32" stroke="#006b60" stroke-width="2.4" stroke-linecap="round"/>
+ <g stroke-dasharray="4 4"><path d="M184 78.94h32" stroke="#6750a4" stroke-width="2.4" stroke-linecap="round"/><path d="M218 48.85h32" stroke="#6750a4" stroke-width="2.4" stroke-linecap="round"/><path d="M252 31.44h32" stroke="#6750a4" stroke-width="2.4" stroke-linecap="round"/><path d="M286 23.57h32" stroke="#6750a4" stroke-width="2.4" stroke-linecap="round"/></g><circle cx="200" cy="78.68" r="3.6" fill="#a24118" stroke="white"/><circle cx="234" cy="53.14" r="3.6" fill="#a24118" stroke="white"/><circle cx="268" cy="30.49" r="3.6" fill="#a24118" stroke="white"/><circle cx="302" cy="24.8" r="3.6" fill="#a24118" stroke="white"/></svg>
+ </figure></div>
+<p class="hint"><span lang="ko">가로선 하나와 점 하나는 각각 30초 평균입니다. 각 참여자를 학습에서 제외한 뒤 그 사람을 예측했습니다. 그래프는 집단 평균이고 오차는 사람별로 먼저 계산합니다.</span><span lang="en">Each segment or dot represents a 30 s average. Participants were excluded when fitting their own forecasts. Charts show group means. We calculate errors before averaging across people.</span></p>
+<p class="side"><span lang="ko">위의 84.70은 122회 전환의 0–120초 평균 절대오차입니다. 15초 근전도 보정의 92.61는 60–120초만 평가합니다. 두 값은 평가 시간이 다릅니다.</span><span lang="en">The headline error covers 0–120 s across all switches. The 15 s EMG comparison scores only 60–120 s. Compare methods over the same forecast window.</span></p>
+<section class="part" id="issue">
+<div class="kicker">01 &nbsp; / &nbsp; 0–120 s</div>
+<h2><span lang="ko">처음부터 다음 운동을 아는 경우</span><span lang="en">When the next action is known</span></h2>
+<p><span lang="ko">직전 2분의 평균에서 출발합니다. 다른 참가자에게서 구한 운동 전후 기준값의 차이를 45초 시정수로 따라갑니다. 약 45초에 변화량의 63%에 도달하는 곡선입니다.</span><span lang="en">Start at the two-minute history mean. Estimate the difference between activity levels from other participants. With a 45 s time constant, the curve reaches about 63% of that change in 45 s.</span></p>
+<table><caption><span lang="ko">122회 전환 · 평균 절대오차</span><span lang="en">122 switches · mean absolute error</span></caption><thead><tr><th scope="col"><span lang="ko">방법</span><span lang="en">Method</span></th><th scope="col">V̇O₂<small>mL/min</small></th><th scope="col">V̇CO₂<small>mL/min</small></th><th scope="col">V̇E<small>L/min</small></th><th scope="col"><span lang="ko">호흡</span><span lang="en">Breaths</span><small>/min</small></th><th scope="col"><span lang="ko">맥박</span><span lang="en">Pulse</span><small>bpm</small></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">45초 반응식</span><span lang="en">45 s curve</span></th><td>84.70</td><td>93.61</td><td>3.05</td><td>2.36</td><td>4.09</td></tr><tr><th scope="row"><span lang="ko">릿지 회귀</span><span lang="en">Ridge</span></th><td>88.70</td><td>83.36</td><td>2.81</td><td>2.31</td><td>3.79</td></tr><tr><th scope="row"><span lang="ko">신경망</span><span lang="en">Networks</span></th><td>87.17</td><td>87.36</td><td>2.91</td><td>2.35</td><td>3.82</td></tr><tr><th scope="row"><span lang="ko">신호별 계수</span><span lang="en">Fitted gains</span></th><td>84.88</td><td>83.64</td><td>2.76</td><td>2.24</td><td>4.06</td></tr><tr><th scope="row"><span lang="ko">즉시 변화</span><span lang="en">Instant</span></th><td>171.81</td><td>207.95</td><td>5.57</td><td>2.69</td><td>8.02</td></tr><tr><th scope="row"><span lang="ko">직전 30초</span><span lang="en">Last bin</span></th><td>285.96</td><td>256.27</td><td>6.31</td><td>2.55</td><td>10.55</td></tr><tr><th scope="row"><span lang="ko">직전 2분 평균</span><span lang="en">Past mean</span></th><td>286.51</td><td>260.02</td><td>6.35</td><td>2.51</td><td>10.41</td></tr><tr><th scope="row"><span lang="ko">새 운동 기준값</span><span lang="en">New reference</span></th><td>241.41</td><td>256.41</td><td>7.10</td><td>4.61</td><td>18.05</td></tr><tr><th scope="row"><span lang="ko">변화 0으로 입력</span><span lang="en">Told no change</span></th><td>288.84</td><td>259.04</td><td>6.25</td><td>2.53</td><td>10.30</td></tr></tbody></table>
+<p class="hint"><span lang="ko">낮을수록 오차가 작습니다. V̇O₂는 산소 섭취량, V̇CO₂는 이산화탄소 배출량, V̇E는 분당 환기량입니다. 마지막 행은 이미 학습한 릿지 모델에 변화가 없다고 입력한 비교입니다.</span><span lang="en">Lower is better. V̇O₂ measures oxygen uptake, V̇CO₂ measures carbon dioxide output and V̇E is minute ventilation. The final row tells a fitted ridge model that effort will stay constant.</span></p>
+<p class="fit"><b><span lang="ko">계획한 비교</span><span lang="en">Planned comparison</span></b> · <span lang="ko">릿지 회귀에서 반응식의 산소 오차를 뺀 값</span><span lang="en">Oxygen error for ridge minus the curve</span> +4.00 [+1.15, +7.29] mL/min · 2/10 <span lang="ko">개선</span><span lang="en">improved</span>. <span lang="ko">신경망에서 반응식을 뺀 값</span><span lang="en">Networks minus the curve</span> +2.47 [−1.84, +7.34] mL/min.</p>
+<table><caption><span lang="ko">운동별 산소 섭취량 오차 · mL/min</span><span lang="en">Oxygen error by task · mL/min</span></caption><thead><tr><th scope="col"><span lang="ko">과제</span><span lang="en">Task</span></th><th scope="col">n</th><th scope="col"><span lang="ko">45초 반응식</span><span lang="en">45 s curve</span></th><th scope="col"><span lang="ko">릿지 회귀</span><span lang="en">Ridge</span></th><th scope="col"><span lang="ko">신경망</span><span lang="en">Networks</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">평지 걷기</span><span lang="en">Walking</span></th><td>19</td><td>49.75</td><td>60.18</td><td>60.16</td></tr><tr><th scope="row"><span lang="ko">경사 보행</span><span lang="en">Incline</span></th><td>20</td><td>82.15</td><td>90.75</td><td>87.71</td></tr><tr><th scope="row"><span lang="ko">뒤로 걷기</span><span lang="en">Backward</span></th><td>9</td><td>57.69</td><td>64.33</td><td>62.36</td></tr><tr><th scope="row"><span lang="ko">걷기와 달리기</span><span lang="en">Walk and run</span></th><td>27</td><td>136.69</td><td>141.26</td><td>138.60</td></tr><tr><th scope="row"><span lang="ko">자전거</span><span lang="en">Cycling</span></th><td>29</td><td>94.90</td><td>95.33</td><td>95.02</td></tr><tr><th scope="row"><span lang="ko">계단 기구</span><span lang="en">Stairmill</span></th><td>18</td><td>53.29</td><td>50.42</td><td>50.97</td></tr></tbody></table>
+<table><caption><span lang="ko">비교 조건을 바꾸면 · 산소 섭취량 오차</span><span lang="en">Changing conditions · oxygen error</span></caption><thead><tr><th scope="col"><span lang="ko">조건</span><span lang="en">Condition</span></th><th scope="col">n</th><th scope="col">45 s</th><th scope="col"><span lang="ko">릿지 회귀</span><span lang="en">Ridge</span></th><th scope="col"><span lang="ko">신경망</span><span lang="en">Networks</span></th><th scope="col"><span lang="ko">개선 인원</span><span lang="en">Improved</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">전환</span><span lang="en">Switch</span></th><td>122</td><td>84.70</td><td>88.70</td><td>87.17</td><td>4/10</td></tr><tr><th scope="row"><span lang="ko">유지</span><span lang="en">Sustained</span></th><td>194</td><td>72.61</td><td>60.15</td><td>60.02</td><td>10/10</td></tr><tr><th scope="row"><span lang="ko">과제 제외</span><span lang="en">Task held out</span></th><td>122</td><td>84.70</td><td>91.15</td><td>89.33</td><td>1/10</td></tr></tbody></table>
+<p class="hint"><span lang="ko">개선 인원은 반응식에 비해 신경망의 산소 오차가 줄어든 사람 수입니다. 유지 구간은 같은 운동을 150초간 계속한 시점에서 예측했습니다. 과제 제외는 해당 과제의 전환을 학습에서 빼고 다른 참가자의 운동 기준값은 쓰는 실험입니다.</span><span lang="en">Improved counts people whose networks beat the curve on oxygen. Sustained forecasts start 150 s into an unchanged workload. Task holdout excludes switches of the tested task from training and retains its reference levels from other people.</span></p>
+</section>
+<section class="part" id="early">
+<div class="kicker">02 &nbsp; / &nbsp; +15 s</div>
+<h2><span lang="ko">근육에서 먼저 읽을 수 있는 변화</span><span lang="en">What can the muscles tell us early?</span></h2>
+<p><span lang="ko">첫 15초의 근전도를 직전 60초와 비교했습니다. 걷기에서 달리기로 넘어갈 때 허벅지 바깥쪽과 엉덩이에서 신호가 커지는 모습을 볼 수 있습니다.</span><span lang="en">We compared the first 15 seconds of muscle activity with the preceding minute. The outer thigh and gluteal signals rose as the participants began to run.</span></p>
+
+ <figure class="heat">
+ <figcaption><span lang="ko">걷기에서 달리기로 · 근전도</span><span lang="en">From walking to running · EMG</span><small>n = 5</small></figcaption>
+ <div><span></span><small><span>0 s</span><span>5</span><span>10</span><span>15 s</span></small><b>0–15 s</b></div>
+ <div class="row"><span><span lang="ko">큰볼기근</span><span lang="en">Gluteus maximus</span></span><span class="bands"><i style="background:#b6cdb5" title="0–1 s · 1.21×"></i><i style="background:#b3ceb9" title="1–2 s · 1.18×"></i><i style="background:#e7bd7e" title="2–3 s · 1.88×"></i><i style="background:#cf844b" title="3–4 s · 2.80×"></i><i style="background:#d58e53" title="4–5 s · 2.64×"></i><i style="background:#c06936" title="5–6 s · 3.30×"></i><i style="background:#b65627" title="6–7 s · 3.70×"></i><i style="background:#b75829" title="7–8 s · 3.65×"></i><i style="background:#bc602f" title="8–9 s · 3.48×"></i><i style="background:#b75829" title="9–10 s · 3.66×"></i><i style="background:#b75829" title="10–11 s · 3.65×"></i><i style="background:#b35023" title="11–12 s · 3.83×"></i><i style="background:#b75829" title="12–13 s · 3.65×"></i><i style="background:#b65627" title="13–14 s · 3.70×"></i><i style="background:#b75829" title="14–15 s · 3.66×"></i></span><b>3.24×</b></div><div class="row"><span><span lang="ko">넙다리곧은근</span><span lang="en">Rectus femoris</span></span><span class="bands"><i style="background:#add0bf" title="0–1 s · 1.12×"></i><i style="background:#b1cfbb" title="1–2 s · 1.15×"></i><i style="background:#e9bd7c" title="2–3 s · 1.91×"></i><i style="background:#d9965a" title="3–4 s · 2.51×"></i><i style="background:#d0854c" title="4–5 s · 2.78×"></i><i style="background:#c6723d" title="5–6 s · 3.11×"></i><i style="background:#af491d" title="6–7 s · 4.19×"></i><i style="background:#bb602f" title="7–8 s · 3.49×"></i><i style="background:#b14c20" title="8–9 s · 3.92×"></i><i style="background:#b24f22" title="9–10 s · 3.85×"></i><i style="background:#c06836" title="10–11 s · 3.31×"></i><i style="background:#b45124" title="11–12 s · 3.80×"></i><i style="background:#bf6734" title="12–13 s · 3.34×"></i><i style="background:#bc602f" title="13–14 s · 3.47×"></i><i style="background:#bb5f2e" title="14–15 s · 3.51×"></i></span><b>3.12×</b></div><div class="row"><span><span lang="ko">가쪽넓은근</span><span lang="en">Vastus lateralis</span></span><span class="bands"><i style="background:#a8d2c5" title="0–1 s · 1.07×"></i><i style="background:#aed0bf" title="1–2 s · 1.12×"></i><i style="background:#ebb673" title="2–3 s · 2.07×"></i><i style="background:#ce824a" title="3–4 s · 2.83×"></i><i style="background:#c97943" title="4–5 s · 2.99×"></i><i style="background:#c87741" title="5–6 s · 3.02×"></i><i style="background:#b45224" title="6–7 s · 3.80×"></i><i style="background:#c06735" title="7–8 s · 3.33×"></i><i style="background:#bc602f" title="8–9 s · 3.48×"></i><i style="background:#bf6533" title="9–10 s · 3.36×"></i><i style="background:#c46f3b" title="10–11 s · 3.18×"></i><i style="background:#b75728" title="11–12 s · 3.68×"></i><i style="background:#c26b38" title="12–13 s · 3.25×"></i><i style="background:#bb5e2e" title="13–14 s · 3.51×"></i><i style="background:#bb5f2f" title="14–15 s · 3.49×"></i></span><b>3.04×</b></div><div class="row"><span><span lang="ko">반힘줄근</span><span lang="en">Semitendinosus</span></span><span class="bands"><i style="background:#d6c391" title="0–1 s · 1.62×"></i><i style="background:#cfc59a" title="1–2 s · 1.51×"></i><i style="background:#dec089" title="2–3 s · 1.73×"></i><i style="background:#dfa062" title="3–4 s · 2.36×"></i><i style="background:#d48c52" title="4–5 s · 2.66×"></i><i style="background:#d0844b" title="5–6 s · 2.80×"></i><i style="background:#c46f3b" title="6–7 s · 3.18×"></i><i style="background:#c7743f" title="7–8 s · 3.09×"></i><i style="background:#c97842" title="8–9 s · 3.00×"></i><i style="background:#d48c52" title="9–10 s · 2.66×"></i><i style="background:#d2884f" title="10–11 s · 2.73×"></i><i style="background:#d48b51" title="11–12 s · 2.67×"></i><i style="background:#d1864d" title="12–13 s · 2.77×"></i><i style="background:#ce8149" title="13–14 s · 2.85×"></i><i style="background:#d38a50" title="14–15 s · 2.69×"></i></span><b>2.64×</b></div><div class="row"><span><span lang="ko">넙다리두갈래근</span><span lang="en">Biceps femoris</span></span><span class="bands"><i style="background:#bccbae" title="0–1 s · 1.28×"></i><i style="background:#b5cdb7" title="1–2 s · 1.20×"></i><i style="background:#eab472" title="2–3 s · 2.08×"></i><i style="background:#cb7c45" title="3–4 s · 2.94×"></i><i style="background:#c5713d" title="4–5 s · 3.13×"></i><i style="background:#b85a2a" title="5–6 s · 3.61×"></i><i style="background:#b95b2b" title="6–7 s · 3.59×"></i><i style="background:#b8592a" title="7–8 s · 3.63×"></i><i style="background:#b85929" title="8–9 s · 3.64×"></i><i style="background:#b85a2a" title="9–10 s · 3.62×"></i><i style="background:#bf6533" title="10–11 s · 3.37×"></i><i style="background:#ba5e2d" title="11–12 s · 3.53×"></i><i style="background:#bc6130" title="12–13 s · 3.47×"></i><i style="background:#c26b38" title="13–14 s · 3.26×"></i><i style="background:#be6533" title="14–15 s · 3.38×"></i></span><b>3.13×</b></div><div class="row"><span><span lang="ko">장딴지근 안쪽갈래</span><span lang="en">Medial gastrocnemius</span></span><span class="bands"><i style="background:#b6cdb6" title="0–1 s · 1.20×"></i><i style="background:#b5cdb7" title="1–2 s · 1.20×"></i><i style="background:#ccc69d" title="2–3 s · 1.47×"></i><i style="background:#dbc18c" title="3–4 s · 1.69×"></i><i style="background:#dbc18c" title="4–5 s · 1.69×"></i><i style="background:#d4c394" title="5–6 s · 1.59×"></i><i style="background:#eabc7c" title="6–7 s · 1.92×"></i><i style="background:#e7bd7f" title="7–8 s · 1.87×"></i><i style="background:#eabc7c" title="8–9 s · 1.93×"></i><i style="background:#e3bf83" title="9–10 s · 1.81×"></i><i style="background:#e1bf86" title="10–11 s · 1.78×"></i><i style="background:#e0c087" title="11–12 s · 1.76×"></i><i style="background:#dec089" title="12–13 s · 1.74×"></i><i style="background:#e0c087" title="13–14 s · 1.76×"></i><i style="background:#e3bf83" title="14–15 s · 1.81×"></i></span><b>1.74×</b></div><div class="row"><span><span lang="ko">가자미근</span><span lang="en">Soleus</span></span><span class="bands"><i style="background:#bdcbae" title="0–1 s · 1.28×"></i><i style="background:#b1cfbb" title="1–2 s · 1.15×"></i><i style="background:#c4c9a6" title="2–3 s · 1.37×"></i><i style="background:#ddc08a" title="3–4 s · 1.72×"></i><i style="background:#d9c28e" title="4–5 s · 1.66×"></i><i style="background:#d6c392" title="5–6 s · 1.61×"></i><i style="background:#dbc18c" title="6–7 s · 1.68×"></i><i style="background:#dfc088" title="7–8 s · 1.74×"></i><i style="background:#d8c28f" title="8–9 s · 1.65×"></i><i style="background:#d8c290" title="9–10 s · 1.63×"></i><i style="background:#d2c497" title="10–11 s · 1.55×"></i><i style="background:#d7c290" title="11–12 s · 1.63×"></i><i style="background:#cdc69c" title="12–13 s · 1.49×"></i><i style="background:#d3c496" title="13–14 s · 1.56×"></i><i style="background:#d4c394" title="14–15 s · 1.59×"></i></span><b>1.60×</b></div><div class="row"><span><span lang="ko">앞정강근</span><span lang="en">Tibialis anterior</span></span><span class="bands"><i style="background:#bccbae" title="0–1 s · 1.28×"></i><i style="background:#b7cdb4" title="1–2 s · 1.22×"></i><i style="background:#c1caa9" title="2–3 s · 1.33×"></i><i style="background:#e0c087" title="3–4 s · 1.76×"></i><i style="background:#d0c598" title="4–5 s · 1.53×"></i><i style="background:#d9c28f" title="5–6 s · 1.65×"></i><i style="background:#e7bd7f" title="6–7 s · 1.87×"></i><i style="background:#e1bf86" title="7–8 s · 1.78×"></i><i style="background:#d9c28e" title="8–9 s · 1.66×"></i><i style="background:#dec089" title="9–10 s · 1.73×"></i><i style="background:#dac28d" title="10–11 s · 1.67×"></i><i style="background:#d9c28f" title="11–12 s · 1.65×"></i><i style="background:#d8c290" title="12–13 s · 1.64×"></i><i style="background:#dcc18c" title="13–14 s · 1.69×"></i><i style="background:#dac28d" title="14–15 s · 1.67×"></i></span><b>1.64×</b></div>
+ <div class="keys"><span class="k" style="--ink:#305982"><i></i>0.25×</span><span class="k" style="--ink:#348595"><i></i>0.5×</span><span class="k" style="--ink:#a1d4cd"><i></i>1×</span><span class="k" style="--ink:#eebb77"><i></i>2×</span><span class="k" style="--ink:#af491d"><i></i>4×</span></div>
+ </figure>
+<p class="hint"><span lang="ko">각 칸은 1초 구간을 나타냅니다. 오른쪽은 15초 전체에서 다시 계산한 배율입니다. 유효한 좌우 신호와 각 사람의 배율을 로그 척도에서 평균했습니다. 색은 0.25배와 4배에서 포화됩니다. 근력이나 산소포화도는 측정하지 않았습니다.</span><span lang="en">Each cell represents a second. The right column recomputes the ratio using all 15 seconds. We averaged log ratios over available sides and people. Colors saturate at 0.25× and 4×. EMG amplitude cannot establish force or oxygen saturation.</span></p>
+<table><caption><span lang="ko">산소 섭취량 오차 · 60–120초 · mL/min</span><span lang="en">Oxygen error · 60–120 s · mL/min</span></caption><thead><tr><th scope="col"><span lang="ko">과제</span><span lang="en">Task</span></th><th scope="col">n</th><th scope="col"><span lang="ko">명령</span><span lang="en">Known</span></th><th scope="col"><span lang="ko">명령 + 근전도</span><span lang="en">Known + EMG</span></th><th scope="col"><span lang="ko">숨김</span><span lang="en">Hidden</span></th><th scope="col"><span lang="ko">숨김 + 근전도</span><span lang="en">Hidden + EMG</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">평지 걷기</span><span lang="en">Walking</span></th><td>19</td><td>60.38</td><td>66.92</td><td>343.42</td><td>149.71</td></tr><tr><th scope="row"><span lang="ko">경사 보행</span><span lang="en">Incline</span></th><td>20</td><td>98.85</td><td>88.52</td><td>492.92</td><td>222.27</td></tr><tr><th scope="row"><span lang="ko">뒤로 걷기</span><span lang="en">Backward</span></th><td>9</td><td>58.43</td><td>58.84</td><td>282.56</td><td>226.94</td></tr><tr><th scope="row"><span lang="ko">걷기와 달리기</span><span lang="en">Walk and run</span></th><td>27</td><td>164.82</td><td>165.20</td><td>497.89</td><td>233.08</td></tr><tr><th scope="row"><span lang="ko">자전거</span><span lang="en">Cycling</span></th><td>29</td><td>103.57</td><td>91.45</td><td>181.53</td><td>131.92</td></tr><tr><th scope="row"><span lang="ko">계단 기구</span><span lang="en">Stairmill</span></th><td>18</td><td>45.77</td><td>44.57</td><td>148.48</td><td>105.61</td></tr></tbody></table>
+<p class="fit"><b><span lang="ko">다음 명령을 알려 준 경우</span><span lang="en">Known next action</span></b> · Δ MAE −3.18 [−10.51, +4.16] mL/min · 5/10 <span lang="ko">개선</span><span lang="en">improved</span>.<br>
+<b><span lang="ko">다음 명령을 숨긴 경우</span><span lang="en">Hidden next action</span></b> · Δ MAE −156.59 [−186.91, −124.74] mL/min · 10/10 <span lang="ko">개선</span><span lang="en">improved</span>.</p>
+<p><span lang="ko">첫 비교에서는 근전도의 추가 효과가 불확실합니다. 두 번째 비교에서는 운동 과제와 직전 기록은 알지만 다음 설정은 모릅니다. 이 경우 열 명 모두에서 오차가 줄었습니다. 새 명령이 알려진 릿지 모델의 평균 오차는 그보다도 작았습니다.</span><span lang="en">In the planned comparison the added value of EMG was uncertain. In a second comparison we retained the task and history and hid the new setting. Adding EMG reduced error for all ten. Ridge with the known action still had smaller average error.</span></p>
+<p class="hint"><span lang="ko">여기서는 전환 시점이 주어졌습니다. 전환이 발생했는지 감지하는 문제는 별도로 검증해야 합니다.</span><span lang="en">The instant of a switch was supplied here. Detecting whether a switch occurred requires separate validation.</span></p>
+<div class="linkset"><a href="../?lang=auto#world/effort/emg"><span lang="ko">여덟 근육 살펴보기</span><span lang="en">Inspect eight muscles</span> ↗</a><a href="../?lang=auto#world/effort/blind"><span lang="ko">명령 숨기기</span><span lang="en">Withhold the command</span> ↗</a><a href="../?lang=auto#world/effort/motion"><span lang="ko">가속도계 4개</span><span lang="en">Four accelerometers</span> ↗</a></div>
+</section>
+<section id="updates" class="part">
+<div class="kicker">03 &nbsp; / &nbsp; 60–120 s</div>
+<h2><span lang="ko">실제 맥박만 안다면?</span><span lang="en">What if we only measured pulse?</span></h2>
+<p><span lang="ko">한 번 낸 예측은 보존했습니다. 15초 센서 모델과 60초 보정 모델을 각각 따로 학습해 똑같은 마지막 두 구간에서 비교했습니다.</span><span lang="en">We preserved every issued forecast. The models for 15 s and 60 s were fitted separately. Both forecast the same two remaining half-minutes.</span></p>
+<table><caption><span lang="ko">첫 1분 뒤의 보정 · 평균 절대오차</span><span lang="en">Updating after a minute · mean absolute error</span></caption><thead><tr><th scope="col"><span lang="ko">방법</span><span lang="en">Method</span></th><th scope="col">V̇O₂<small>mL/min</small></th><th scope="col">V̇CO₂<small>mL/min</small></th><th scope="col">V̇E<small>L/min</small></th><th scope="col"><span lang="ko">호흡</span><span lang="en">Breaths</span><small>/min</small></th><th scope="col"><span lang="ko">맥박</span><span lang="en">Pulse</span><small>bpm</small></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">기존 릿지</span><span lang="en">Prior ridge</span></th><td>95.79</td><td>86.13</td><td>2.85</td><td>2.28</td><td>4.33</td></tr><tr><th scope="row"><span lang="ko">맥박</span><span lang="en">Pulse</span></th><td>93.86</td><td>82.97</td><td>2.67</td><td>2.21</td><td>3.44</td></tr><tr><th scope="row"><span lang="ko">다섯 신호</span><span lang="en">Five signals</span></th><td>74.75</td><td>62.05</td><td>1.91</td><td>1.69</td><td>3.33</td></tr><tr><th scope="row"><span lang="ko">평균 오차 이동</span><span lang="en">Mean shift</span></th><td>65.28</td><td>66.42</td><td>2.12</td><td>1.89</td><td>3.04</td></tr><tr><th scope="row"><span lang="ko">첫 1분 반복</span><span lang="en">Repeat mean</span></th><td>192.07</td><td>185.53</td><td>4.12</td><td>1.89</td><td>6.93</td></tr></tbody></table>
+<p class="fit"><span lang="ko">맥박만 더한 모델의 심박수 오차 변화</span><span lang="en">Pulse error change with pulse alone</span> −0.90 [−1.25, −0.56] bpm.<br>
+<span lang="ko">다섯 신호로 보정한 모델의 산소 오차 변화</span><span lang="en">Oxygen error change using all five signals</span> −21.05 [−31.51, −11.91] mL/min.</p>
+<p><span lang="ko">간단한 보정도 비교했습니다. 첫 1분 동안 관측한 값에서 45초 반응식이 예측한 값을 빼고, 그 차이의 평균을 다음 1분의 두 예측값에 더했습니다.</span><span lang="en">A simpler update used the mean difference between observations and the curve during the first minute. We added that offset to both remaining predictions.</span></p>
+<p class="side"><span lang="ko">다섯 신호를 쓴 릿지 회귀와 단순 이동을 비교하면 산소 오차는 커지고 환기량 오차는 작아졌습니다.</span><span lang="en">Compared with that shift, joint ridge increased oxygen error and decreased ventilation error.</span> Δ V̇O₂ +9.46 [+4.24, +15.59] mL/min. Δ V̇E −0.21 [−0.39, −0.06] L/min.</p>
+<table><caption><span lang="ko">센서를 더한 예측 · 평균 절대오차</span><span lang="en">Adding sensors · mean absolute error</span></caption><thead><tr><th scope="col"><span lang="ko">방법</span><span lang="en">Method</span></th><th scope="col">V̇O₂<small>mL/min</small></th><th scope="col">V̇CO₂<small>mL/min</small></th><th scope="col">V̇E<small>L/min</small></th><th scope="col"><span lang="ko">호흡</span><span lang="en">Breaths</span><small>/min</small></th><th scope="col"><span lang="ko">맥박</span><span lang="en">Pulse</span><small>bpm</small></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">45초 반응식</span><span lang="en">45 s curve</span></th><td>92.15</td><td>97.54</td><td>3.19</td><td>2.40</td><td>4.77</td></tr><tr><th scope="row"><span lang="ko">릿지 회귀</span><span lang="en">Ridge</span></th><td>95.79</td><td>86.13</td><td>2.85</td><td>2.28</td><td>4.33</td></tr><tr><th scope="row"><span lang="ko">근전도</span><span lang="en">EMG</span></th><td>92.61</td><td>84.01</td><td>2.76</td><td>2.35</td><td>4.13</td></tr><tr><th scope="row"><span lang="ko">가속도</span><span lang="en">Acceleration</span></th><td>95.25</td><td>84.84</td><td>2.73</td><td>2.21</td><td>4.23</td></tr><tr><th scope="row"><span lang="ko">두 센서 조합</span><span lang="en">Both sensors</span></th><td>93.17</td><td>83.50</td><td>2.72</td><td>2.31</td><td>4.10</td></tr><tr><th scope="row"><span lang="ko">명령 숨김</span><span lang="en">Hidden</span></th><td>332.80</td><td>301.73</td><td>7.12</td><td>2.51</td><td>12.39</td></tr><tr><th scope="row"><span lang="ko">명령 숨김 + 근전도</span><span lang="en">Hidden + EMG</span></th><td>176.21</td><td>168.77</td><td>4.30</td><td>2.26</td><td>6.62</td></tr><tr><th scope="row"><span lang="ko">명령 숨김 + 가속도</span><span lang="en">Hidden + motion</span></th><td>223.70</td><td>213.70</td><td>4.96</td><td>2.23</td><td>8.38</td></tr><tr><th scope="row"><span lang="ko">명령 숨김 + 둘 다</span><span lang="en">Hidden + both</span></th><td>175.32</td><td>167.92</td><td>4.32</td><td>2.27</td><td>6.43</td></tr></tbody></table>
+<table><caption><span lang="ko">근전도 관측 시간에 따른 산소 오차 · mL/min</span><span lang="en">Oxygen error by EMG window · mL/min</span></caption><thead><tr><th scope="col"><span lang="ko">신호</span><span lang="en">Signal</span></th><th scope="col">60–90 s</th><th scope="col">90–120 s</th><th scope="col">60–120 s</th></tr></thead><tbody><tr><th scope="row"><span lang="ko">릿지 회귀</span><span lang="en">Ridge</span></th><td>96.99</td><td>94.59</td><td>95.79</td></tr><tr><th scope="row"><span lang="ko">전환 전 신호</span><span lang="en">Earlier EMG</span></th><td>97.78</td><td>95.44</td><td>96.61</td></tr><tr><th scope="row">5 s</th><td>94.21</td><td>94.18</td><td>94.19</td></tr><tr><th scope="row">15 s</th><td>90.75</td><td>94.47</td><td>92.61</td></tr><tr><th scope="row">30 s</th><td>88.81</td><td>93.07</td><td>90.94</td></tr><tr><th scope="row"><span lang="ko">15초 통합</span><span lang="en">15 s pooled</span></th><td>92.35</td><td>93.98</td><td>93.16</td></tr></tbody></table>
+<p class="hint"><span lang="ko">전환 전 신호는 이전 15초와 앞선 45초를 비교한 대조 분석입니다. 통합 모델은 여덟 근육의 로그 변화량을 평균했습니다. 5초, 15초, 30초 결과 모두 기존 릿지 회귀와의 차이 구간이 0을 포함합니다.</span><span lang="en">The earlier control compares the previous 15 s with the preceding 45 s. The pooled model averages eight log changes. Intervals for the differences from ridge include zero for the 5, 15 and 30 s windows.</span></p>
+<div class="linkset"><a href="../?lang=auto#world/effort/pulse"><span lang="ko">심폐 반응과 맥박</span><span lang="en">Chest and pulse</span> ↗</a><a href="../?lang=auto#world/effort/edit"><span lang="ko">직접 기록 입력</span><span lang="en">Use your own readings</span> ↗</a></div>
+</section>
+<section class="part" id="methods">
+<div class="kicker">04 &nbsp; / &nbsp; <span lang="ko">자료와 검증 경계</span><span lang="en">Methods and limitations</span></div>
+<h2><span lang="ko">3D에서 무엇이 기록이고 무엇이 추정일까?</span><span lang="en">What in the 3D scene was measured?</span></h2>
+<p><span lang="ko">열 명이 참여한 61회 기록에 호흡 자료 39,574개와 활동 단계 198개가 있습니다. 같은 과제 안에서 서로 다른 운동이 이어진 126건 중 지원 인원이 적은 설정 3건과 완전한 기록이 없는 1건을 제외했습니다. 매 30초마다 다섯 신호가 동시에 양수인 호흡이 3번 이상이고 12초 이상에 걸쳐야 했습니다.</span><span lang="en">Across 61 recordings, ten people contributed 39,574 breath records and 198 active stages. Of 126 candidate switches, three involved a rare setting and one lacked a complete window. Each bin required three or more simultaneous positive five-signal readings spanning at least 12 seconds.</span></p>
+<h3><span lang="ko">개인을 통째로 제외한 학습</span><span lang="en">Person-level exclusion</span></h3>
+<p><span lang="ko">한 사람의 모든 과제를 평가용으로 남겨 뒀습니다. 운동 기준은 나머지 사람들의 210–330초 기록으로 구했습니다. 학습 사례마다 그 사람도 기준 계산에서 뺐습니다. 최근 평균, 기준값과의 차이, 마지막 구간, 추세, 다음 부하 차이로 반응식의 오차를 학습했습니다.</span><span lang="en">We held out all activities for one person at a time. Reference levels used seconds 210–330 from the others. Each training case also excluded its own person from references. Recent levels, reference offsets, the final bin, trends and the commanded change predicted residuals from the curve.</span></p>
+<p><span lang="ko">신경망은 은닉층 12개 유닛과 출력값 20개로 구성했습니다. 세 번 각각 200단계씩 학습해 예측을 평균했습니다. 근전도는 1 kHz 신호를 30–350 Hz 대역에서 걸러 절댓값을 취하고 5 Hz 저역 필터를 적용했습니다. 사용 가능한 쪽의 변화량을 ⅛–8배로 제한했습니다.</span><span lang="en">We averaged three 12-unit tanh networks with 20 outputs trained for 200 steps each. For EMG we filtered 1 kHz data at 30–350 Hz, rectified and low-pass filtered at 5 Hz using causal filters. Each available side contributed a ratio clipped to ⅛–8×.</span></p>
+<p class="side"><span lang="ko">절대오차는 각 사람 안에서 구간과 전환을 평균하고 그다음 사람마다 같은 가중치로 평균했습니다. 대괄호는 사람 단위 1만 회 복원 추출로 구한 95% 구간입니다. 학습 표본이 겹치며 재학습 변동과 다중 비교를 반영하지 않습니다.</span><span lang="en">MAE averages bins and switches within each person, then weights people equally. Brackets are descriptive 95% intervals from 10,000 participant resamples. Training sets overlap. Intervals omit refitting uncertainty and multiplicity adjustment.</span></p>
+<table><caption><span lang="ko">발목 센서 추정치와 지시 회전수</span><span lang="en">Ankle estimates against prescribed cadence</span></caption><thead><tr><th scope="col"><span lang="ko">회전수</span><span lang="en">Command</span></th><th scope="col"><span lang="ko">단계</span><span lang="en">Stages</span></th><th scope="col">±5%</th><th scope="col"><span lang="ko">오차</span><span lang="en">Error</span> · rpm</th></tr></thead><tbody><tr><th scope="row">70 rpm</th><td>30</td><td>29</td><td>2.07</td></tr><tr><th scope="row">100 rpm</th><td>10</td><td>7</td><td>6.37</td></tr><tr><th scope="row"><span lang="ko">전체</span><span lang="en">All</span></th><td>40</td><td>36</td><td>3.15</td></tr></tbody></table>
+<p class="hint"><span lang="ko">40회 중 36회가 지시값 5% 이내였습니다. 페달 각도 실측은 없습니다. 보행 리듬은 집단 자료를 쓰며, 뒤로 걷기는 전진 동작을 역재생합니다. 계단 기구는 부하 표기가 일치하지 않아 설정 코드만 사용합니다.</span><span lang="en">Estimates were within 5% in 36 of 40 stages. Crank angle was unavailable. Gait timing uses group references. Backward walking reverses a forward motion. Stairmill loads retain protocol codes because their labels conflict.</span></p>
+<p><span lang="ko">3D 관절은 다른 자료에서 재구성했고 호흡과 박동은 30초 평균으로 재생합니다. 직접 입력은 전체 표본으로 재학습한 모델을 사용합니다. 환자 진단이나 개인의 운동 안전성을 판단하는 근거로 삼을 수 없습니다.</span><span lang="en">The 3D joint paths come from separate sources. Breaths and beats replay 30 s means. New inputs use population refits. These results cannot establish a diagnosis or an individual&#x27;s exercise safety.</span></p>
+<h3><span lang="ko">자료와 재현</span><span lang="en">Sources and reproduction</span></h3>
+<ol class="refs footnotes">
+<li>Ingraham, Ferris &amp; Remy · <a href="https://doi.org/10.6084/m9.figshare.7473191.v4">Figshare v4 · CC0 · 10.6084/m9.figshare.7473191.v4</a> · <a href="https://doi.org/10.1152/japplphysiol.00714.2018"><span lang="ko">원 연구</span><span lang="en">Source study</span> · 10.1152/japplphysiol.00714.2018</a>.</li>
+<li><span lang="ko">분석 전 계획</span><span lang="en">Plans before analysis</span> · <a href="https://github.com/yj-yu/human-worldmodel/commit/fd1f551cd56376abf8849752e6851e5b2ead8c81"><span lang="ko">전환</span><span lang="en">Switch</span> · fd1f551c</a> · <a href="https://github.com/yj-yu/human-worldmodel/commit/13d545e07c9f21929710a5cc15de92ae9ca1b522">EMG · 13d545e0</a> · <a href="https://github.com/yj-yu/human-worldmodel/commit/aff123042529aa790ca10bae527a2802e8c8613d"><span lang="ko">리듬</span><span lang="en">Timing</span> · aff12304</a>.</li>
+<li><a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/EFFORT.md">EFFORT</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/EMG_EARLY.md">EMG_EARLY</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/EFFORT_TIMING.md">EFFORT_TIMING</a><br><a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/effort_results.json">effort_results</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/early_results.json">early_results</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/effort_timing.json">effort_timing</a><br><a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/effort_model.py">effort_model</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/early_effort.py">early_effort</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/effort_verify.py">effort_verify</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/early_verify.py">early_verify</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/timing_verify.py">timing_verify</a></li>
+<li>BodyParts3D 4.0 · The Database Center for Life Science · CC BY 4.0. <span lang="ko">하지 표면 181개에 관절과 색상을 적용했습니다.</span><span lang="en">We articulated and recolored 181 lower-body surfaces.</span></li>
+</ol>
+</section></main>
+<footer><a href="./index.html">← <span lang="ko">연구 노트</span><span lang="en">Research index</span></a><a href="../?lang=auto#world/effort/study">Human World Model · 3D ↗</a></footer>
+</body></html>
