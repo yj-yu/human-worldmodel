@@ -11,7 +11,7 @@ source checks after writing the plan, we saw the MRI supplement's
 rounded summaries. The plan was committed at `0fa59dd4` before opening
 the plots and analysing the participants. We used the supplement
 to cross-check the reading at 45 minutes. No change to the score rules.
-An [additional transfer plan](GALLBLADDER_FOLLOWUP.md) concerns new data.
+See also the [subsequent two-scan experiment](GALLBLADDER_TRANSFER.md).
 
 ## Fit and check
 
