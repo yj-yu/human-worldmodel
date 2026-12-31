@@ -127,6 +127,14 @@
     );
     return Object.freeze({ id, mode, group: group?.n ?? 0, row, early, before, after: null, answer: null });
   }
+  function restart(state) {
+    demand(!state.group, 'public replay');
+    if (!state.after && !state.answer) return state;
+    const row = { ...state.row };
+    delete row.F;
+    delete row.Q;
+    return Object.freeze({ ...state, row: Object.freeze(row), after: null, answer: null });
+  }
   function advance(state, follow) {
     demand(!state.after && !state.answer, 'already updated');
     demand(!state.group, 'public replay');
@@ -266,7 +274,50 @@
       return invalid;
     return { ...result, values };
   }
+  // Plain data for independent use. The worked example is synthetic and
+  // constant across sessions, including a panel with a private override.
+  function exportModel() {
+    const { models, params, lock, protocols } = A;
+    const test = { R: 68, E: 151, F: 132, P: 162, Q: 158 };
+    return {
+      schema: 'hwm.cooldown.v1',
+      study: 'CDC/NCHS NHANES 1999–2004',
+      description: 'tools/evidence/COOLDOWN.md',
+      reference: 'src/human_worldmodel/studio3d/assets/hwm_cooldown_model.js',
+      units: {
+        pulse: 'bpm',
+        systolic: 'mmHg',
+        age: 'years',
+        fitness: 'mL/kg/min',
+        speed: 'km/h',
+        grade: '%',
+      },
+      setting: '2, 3, 3 minutes of graded walking, then 2 minutes at 2 mph and 0% grade',
+      protocolColumns: ['warmup_mph', 'stages_mph', 'warmup_grade', 'stage1_grade', 'stage2_grade'],
+      pulse: { R: 'seated', E: 'late exercise', F: '+50 s', Y: '+110 s' },
+      systolic: { P: 'late exercise', Q: '+50 s', Z: '+110 s' },
+      transform: 'z = (inputs - mean) / scale, in order listed for each model',
+      regression: 'intercept + dot(slope, z)',
+      network: 'E + intercept + spread * mean(networks(z)). Hidden layers use tanh(Wx+b), output linear.',
+      interval: 'point +/- radius for a marginal range. See reference for conditional and paired rules.',
+      scope: 'Research on complete tests aged 18-49. No diagnosis, individual guarantee or exercise advice.',
+      example: {
+        inputs: test,
+        output: Object.fromEntries(
+          ['early', 'initial', 'update', 'netInitial', 'netUpdate', 'pressureBoth'].map((k) => [
+            k,
+            predict(k, test),
+          ]),
+        ),
+      },
+      models,
+      params,
+      lock,
+      protocols,
+    };
+  }
   S.CooldownModel = Object.freeze({
+    exportModel,
     mph,
     modes,
     bounds,
@@ -281,6 +332,7 @@
     radius,
     joint,
     issue,
+    restart,
     advance,
     reveal,
     replay,

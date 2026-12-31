@@ -279,7 +279,7 @@
           n(range[1]),
           n(v),
           n(v == null ? null : p.value - v),
-          n(p.mae),
+          n(v == null ? null : p.mae),
           method,
         ]);
       }
