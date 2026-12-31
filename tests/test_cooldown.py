@@ -387,3 +387,39 @@ def test_input_diagnostics_use_separate_training_columns_and_keep_the_tail():
     ):
         row = a["test"][key]["tail"]
         assert row["n"] == n and row["covered"] == covered
+
+
+def test_report_rebuilds_and_only_connects_a_measurement_when_used():
+    import re
+
+    from tools.evidence import cooldown_paper as paper
+
+    report = paper.render()
+    assert report == paper.PAGE.read_text(encoding="utf-8")
+    assert "default-src 'none'" in report and "<script" not in report
+    assert report.count('<figure class="panel test') == 36
+    assert report.count('role="img"') == 36
+    assert report.count("50 s pressure is withheld") == 6
+    panels = re.findall(
+        r'<figure class="panel test\d (\w+)">(.*?)</figure>', report, re.DOTALL
+    )
+    assert len(panels) == 36
+    for rule, panel in panels:
+        anchor = "224" if rule == "pressurePulse" else "234"
+        assert re.findall(r'<path d="M(\d+) [\d.]+L438 ', panel) == [anchor]
+    for ref in (
+        m.PLAN,
+        s.LOCK_COMMIT,
+        support.PLAN,
+        "cooldown_browser.py",
+        "cooldown_verify.py",
+        "5.72",
+        "−1.01",
+        "80.1%",
+        "1,120명",
+        "1,177 adults",
+        "#world/cooldown/update",
+    ):
+        assert ref in report
+    index = paper.PAGE.with_name("index.html").read_text(encoding="utf-8")
+    assert 'href="cooldown.html"' in index

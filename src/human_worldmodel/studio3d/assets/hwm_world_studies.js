@@ -278,9 +278,21 @@
      .join('')}
   </div>`;
     }
+    // The two summaries sort test 5 before test 4. Match actual settings
+    // instead of the displayed position. The paired sample differs.
+    function recoveryLink(walk, metric) {
+      const id = Object.keys(S.CooldownData?.groups ?? {}).find((k) => {
+        const p = S.CooldownModel.protocol(Number(k));
+        return walk.grade.every((v, j) => p.grades[j] === v && Math.abs(p.speeds[j] - walk.speed[j]) < 0.0051);
+      });
+      if (!id) return '';
+      const title = t('같은 부하의 별도 표본에서 50초 보정', '50 s update in a separate sample at this load');
+      return btn('cooldown', title, icon('pulse', 14) + title, 'w-inline', `data-protocol="${id}" data-metric="${metric}"`);
+    }
     const protocolPicker = () => `<div class="w-study-side">
        <div class="w-study-switch">${chip('incline', t('경사 걷기', 'Incline'), !cooldown)}${chip('cooldown', t('운동 후 회복', 'Recovery'), cooldown)}</div>
        ${chip('anchor', t('2분 심박 반영', 'Use 2-min pulse'), anchored)}
+       ${cooldown ? recoveryLink(cvx.protocols[index], 'hr') : ''}
     </div>
     <div class="w-study-switch"><b>${t('최종 경사', 'Final grade')}</b>${cvx.protocols.map((g, i) => chip('protocol-' + i, g.grade[2] + '%', index === i)).join('')}</div>`;
     let pressureIndex = systolic.protocols.reduce((at, g, i) => (g.n > systolic.protocols[at].n ? i : at), 0);
@@ -390,6 +402,7 @@
        )}
        <p>${t('집단 평균이 가까워도 개인의 오차는 클 수 있습니다. 표의 마지막 열은 개인별 절대오차의 평균입니다.', 'Similar group means can hide large individual errors. MAE averages the absolute errors across people.')}</p>
        <div class="w-study-switch">${chip('bp-incline', t('경사와 평지 비교', 'Incline vs level'), !bpCool)}${chip('bp-cool', t('걷기와 정지 비교', 'Walk vs stop'), bpCool)}</div>
+       ${bpCool ? recoveryLink(g, 'sbp') : ''}
        <p>${t('속도와 경사', 'Speed and grade')} · ${g.speed.map((v, i) => v.toFixed(2) + ' km/h (' + g.grade[i] + '%)').join(' → ')} · ${t('각각 2·3·3분. 회복할 때는 평지에서 3.22 km/h로 2분 더 걷습니다.', '2, 3 and 3 min. Recovery adds 2 min of level walking at 3.22 km/h.')}</p>
        <p>${t('3D는 내 기준값으로 재계산합니다. 18–49세의 짧은 걷기만 검증했습니다. 멈춘 뒤 수치와 장시간 운동은 외삽입니다.', '3D replay uses your baseline. Testing covered short walks at ages 18–49. Passive recovery and long bouts are extrapolations.')}</p>`
       );

@@ -204,6 +204,7 @@
      ${V.btn('wrist-forecast', t('손목 센서 예측과 외부 시험', 'Wrist forecasts and external test'), V.icon('pulse',15)+t('손목 예측','Wrist forecasts')+V.icon('more',13),'w-inline')}
      ${V.btn('challenge-lab', t('혈당 곡선과 이자섬 (Shift+O)', 'Glucose curve and islet (Shift+O)'), V.icon('lens',15)+t('혈당 곡선과 이자섬','Glucose and islet')+V.icon('more',13),'w-inline','aria-keyshortcuts="Shift+O"')}
      ${V.btn('prior-lab', t('검사 기억과 두 방문 비교 (Shift+M)', 'Paired visits (Shift+M)'), V.icon('clock',15)+t('검사 기억','Visit memory')+V.icon('more',13),'w-inline','aria-keyshortcuts="Shift+M"')}
+     ${V.btn('cooldown', t('회복 보행 중 맥박과 수축기압 보정', 'Update pulse and pressure while walking'), V.icon('pulse',15)+t('회복 보행','Active recovery')+V.icon('more',13),'w-inline')}
      ${V.btn('exercise-step', t('자전거 부하와 5가지 신호의 예측', 'Forecast five signals on the bike'), V.icon('pulse',15)+t('운동 반응','Exercise response')+V.icon('more',13),'w-inline')}
      ${V.btn('sensor-trend', t('15분 뒤 센서값과 신경망 오차','Next sensor reading and neural error'), V.icon('glucose',15)+t('다음 센서값','Next sensor reading')+V.icon('more',13),'w-inline')}
      ${V.btn('meal-ride', t('식후 운동 비교와 근육 단면', 'Compare post-meal exercise'), V.icon('pair',15)+t('식후 운동 비교','Exercise after a meal')+V.icon('more',13),'w-inline')}

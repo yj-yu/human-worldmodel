@@ -8,7 +8,7 @@ for (const name of [
   'gait_data gait_timing walkway walkway_motion reach_weights reach reach_props motion_jaw reach_bind reach_rig run_data run_model run_rig world_stride footing stride_transition walk_return_data walk_return live_motion',
   'motion_playback muscle_follow motion_compare motion_layers home_map chair_motion home_chair incline_data incline meal_breaks walk_day motion_sip sit_motion',
   'pedal_data pedal_model pedal_transfer_data pedal_transfer pedal_rig pedal_props meal_ride_data meal_ride_model meal_ride_common meal_ride_plot meal_ride_view',
-  'gas_data gas_model exercise_step_data exercise_step_model exercise_step_run',
+  'effort_viewport gas_data gas_model exercise_step_data exercise_step_model exercise_step_run',
 ]
   .join(' ')
   .split(' '))

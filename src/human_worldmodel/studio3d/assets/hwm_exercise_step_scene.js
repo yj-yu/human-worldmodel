@@ -21,16 +21,7 @@
     }[mode];
     return { mode, yaw, pitch, zoom: 1 };
   };
-  function centered(view, w, h, target, span, across) {
-    const base = B.frame({ ...view, x: 0, y: 0, zoom: 1 }, 0.795, 1.825);
-    const [x, y] = base.project(target);
-    return {
-      ...view,
-      x: 0.795 / 2 - x,
-      y: y - 1.825 / 2,
-      zoom: (view.zoom * Math.min(h / span, w / across)) / Math.min(h / 1.825, w / 0.795),
-    };
-  }
+  const { centered } = S.EffortViewport;
   function camera(view, w, h, pose) {
     const head = pose.bones.subarray(16, 24);
     switch (view.mode) {
@@ -59,63 +50,13 @@
       floor = q('floor'),
       guide = q('guide'),
       scale = q('scale');
-    const pins = [q('pin1'), q('pin2')];
-    const on = (node, key, fn, options) => node.addEventListener(key, fn, { ...options, signal });
+    const control = S.EffortViewport.create(root, signal, redraw, choose, modes, start);
     let body = null,
       film = null,
-      view = start('body'),
-      drag = null,
-      tags = true,
       grid = '';
     const teal = '#64ede1',
       amber = '#ffbe7b',
       red = '#ff9487';
-    const txt = (node, val) => {
-      if (node.textContent !== val) node.textContent = val;
-    };
-    function reset(mode = view.mode) {
-      if (!modes.includes(mode)) throw new RangeError('scene');
-      view = start(mode);
-      grid = '';
-      redraw();
-    }
-    function orbit(dx, dy) {
-      view.yaw = (view.yaw + 0.008 * dx) % (Math.PI * 2);
-      view.pitch = clamp(view.pitch + 0.007 * dy, -1.29, 1.29);
-      redraw(true);
-    }
-    function zoom(factor) {
-      view.zoom = clamp(view.zoom * factor, 0.61, 3.8);
-      redraw(true);
-    }
-    function attach(cam, pin, k, line, paths) {
-      if (!tags || !line) {
-        pin.hidden = true;
-        return;
-      }
-      const { width: w, height: h, project } = cam;
-      const [p, name, value, link, color, offset] = line;
-      const [x, y] = project(p);
-      if (x < 1 || x > w || y < 1 || y > h) {
-        pin.hidden = true;
-        return;
-      }
-      pin.hidden = false;
-      pin.dataset.next = link;
-      txt(pin.firstElementChild, name);
-      txt(pin.lastElementChild, value);
-      pin.style.setProperty('--pin', color);
-      const right = k === 0,
-        gap = w < 385 ? 6 : 12;
-      const edge = right ? w - gap - pin.offsetWidth : gap + pin.offsetWidth;
-      const ty = clamp(h * offset, 72, h - 55);
-      pin.style.left = (right ? edge : gap) + 'px';
-      pin.style.top = ty + 'px';
-      const elbow = right ? Math.max(x, edge - 17) : Math.min(x, edge + 17);
-      paths.push(
-        `<path d="M${x} ${y}L${elbow} ${ty}H${edge}" stroke="${color}" opacity=".73"/><circle cx="${x}" cy="${y}" r="7" stroke="${color}" opacity=".64"/><circle cx="${x}" cy="${y}" r="3" fill="${color}"/>`,
-      );
-    }
     function wind(cam, a, air) {
       // Short arrows are direction cues. They carry no molecule count.
       const dir = unit(sub(a.screen, a.sample));
@@ -148,7 +89,8 @@
       const w = surface.clientWidth,
         h = surface.clientHeight;
       if (w < 40 || h < 60 || signal.aborted) return;
-      quick = quick || !!drag;
+      const { view, tags, pins, txt } = control;
+      quick = quick || control.dragging;
       const mode = view.mode,
         sac = mode === 'sac',
         close = face(mode);
@@ -314,68 +256,18 @@
                     ],
                     [a.screen, t('유량', 'Flow'), meter[2], 'mask', teal, 0.744],
                   ];
-      guide.setAttribute('viewBox', `0 0 ${w} ${h}`);
-      pins.forEach((pin, i) => attach(cam, pin, i, rows[i], paths));
-      guide.innerHTML = paths.join('');
+      control.guideLines(cam, rows, paths);
     }
 
-    for (const pin of pins) on(pin, 'click', () => choose(pin.dataset.next));
-    on(q('reset'), 'click', () => reset());
-    on(q('in'), 'click', () => zoom(1.19));
-    on(q('out'), 'click', () => zoom(1 / 1.19));
-    on(q('labels'), 'click', () => {
-      tags = !tags;
-      q('labels').setAttribute('aria-pressed', String(tags));
-      if (!tags) for (const el of pins) el.hidden = true;
-      redraw();
-    });
-    on(surface, 'pointerdown', (e) => {
-      if (!e.isPrimary || e.button !== 0 || e.target.closest('button,input,select')) return;
-      drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
-      surface.setPointerCapture(e.pointerId);
-    });
-    on(surface, 'pointermove', (e) => {
-      if (e.pointerId !== drag?.id) return;
-      orbit(e.clientX - drag.x, e.clientY - drag.y);
-      drag.x = e.clientX;
-      drag.y = e.clientY;
-    });
-    on(surface, 'lostpointercapture', () => {
-      drag = null;
-      redraw();
-    });
-    on(
-      surface,
-      'wheel',
-      (e) => {
-        if (e.ctrlKey || e.target.closest('button,select')) return;
-        e.preventDefault();
-        zoom(Math.exp(-clamp(e.deltaY, -95, 95) * 0.0018));
-      },
-      { passive: false },
-    );
-    on(surface, 'keydown', (e) => {
-      if (e.target !== surface) return;
-      const d = { ArrowLeft: [-13, 0], ArrowRight: [13, 0], ArrowUp: [0, -13], ArrowDown: [0, 13] }[e.key];
-      if (d) orbit(...d);
-      else if (e.key === '0') reset();
-      else if (['+', '=', '-'].includes(e.key)) zoom(e.key === '-' ? 1 / 1.19 : 1.19);
-      else return;
-      e.stopPropagation();
-      e.preventDefault();
-    });
-    const observer = new ResizeObserver(() => redraw());
-    observer.observe(surface);
     signal.addEventListener(
       'abort',
       () => {
-        observer.disconnect();
         film?.dispose();
         body?.dispose();
       },
       { once: true },
     );
-    return { paint, reset };
+    return { paint, reset: control.reset };
   }
   S.ExerciseStepScene = Object.freeze({ modes, create, camera, start });
 })(globalThis.HWMStudio);

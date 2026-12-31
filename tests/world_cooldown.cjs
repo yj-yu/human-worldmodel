@@ -11,6 +11,7 @@ for (const name of [
   'exercise_step_data exercise_step_model exercise_step_run exercise_step_mask',
   'cooldown_kit',
   'micro_mesh micro_spheres micro_render cooldown_data cooldown_model cooldown_run cooldown_arm cooldown_cut cooldown_hardware cooldown_gear',
+  'effort_viewport cooldown_scene cooldown_plot cooldown_view cooldown_lab',
 ]
   .join(' ')
   .split(' '))
@@ -243,6 +244,101 @@ for (const t of [-360, -180, 0, 50]) {
 near(R.cuffFill(17), 1);
 near(R.cuffFill(77), 1);
 for (const t of [-1, 0, 10, 50, 60, 70, 110]) near(R.cuffFill(t), 0);
+
+{
+  const V = S.CooldownView,
+    P = S.CooldownPlot;
+  const export1 = M.exportModel();
+  assert.equal(export1.lock, A.lock);
+  for (const k of ['netInitial', 'netUpdate']) assert.equal(export1.models[k].net.length, 3);
+  assert.equal(export1.example.output.netUpdate, M.predict('netUpdate', row));
+  assert.equal(export1.groups, undefined);
+  assert.equal(export1.scores, undefined);
+  assert.equal(M.restart(a), a);
+  assert.deepEqual(M.support('initial', sealed), M.support('netInitial', c.row));
+  assert.deepEqual(M.support('initial', a.row), M.support('early', c.row));
+  assert.deepEqual(M.support('update', b.row), M.support('netUpdate', c.row));
+  assert.equal(M.support('netUpdate', row).unusual, false);
+  assert.equal(M.support('netUpdate', { R: 64, E: 155, F: 164 }).unusual, true);
+  assert.throws(() => M.support('early', { R: 65 }));
+  assert.throws(() => M.support('update', a.row));
+  const returned = M.restart(c);
+  assert.deepEqual(returned, a);
+  assert.equal(returned.before, a.before);
+  assert.deepEqual(M.advance(returned, row), b);
+  assert.throws(() => M.restart(M.replay(4)));
+  for (const lang of [0, 1]) {
+    const t = (ko, en) => [ko, en][lang];
+    const words = V.words(t);
+    const html = S.CooldownLab.markup({ t });
+    const ids = Array.from(html.matchAll(/\sid="([^"]+)"/g), (m) => m[1]);
+    assert.ok(ids.length > 64 && new Set(ids).size === ids.length);
+    assert.ok(!/undefined|NaN|Infinity|\[object Object\]/.test(html));
+    for (const mode of M.modes) {
+      for (const key of Object.keys(words.study)) {
+        const view = V.report(t, words, key, mode);
+        assert.ok(view.includes('<table'));
+        assert.ok(!/undefined|NaN|Infinity/.test(view));
+      }
+    }
+    for (const entry of [
+      a,
+      b,
+      c,
+      M.advance(a, { Q: 138 }),
+      M.advance(a, { F: 125 }),
+      M.reveal(a, { Z: 135 }),
+      M.issue(4, { R: 68, E: 133 }),
+      M.replay(4),
+      M.replay(4, 'update', 1),
+      M.replay(4, 'netUpdate', 2),
+    ]) {
+      const run = R.clock(entry.group ? R.group(4) : ctx, entry);
+      const bands = M.ranges(entry);
+      for (const k of ['hr', 'sbp']) {
+        const table = V.records(t, words, entry, bands, k);
+        assert.ok(!/undefined|NaN|Infinity/.test(table));
+        const info = V.comparison(t, words, entry, k);
+        if (!entry.before[k] || entry.group) assert.equal(info, null);
+        else assert.ok(!/undefined|NaN|Infinity/.test(info.html) && info.html.includes('MAE'));
+        if (!entry.before[k]) continue;
+        if (entry.group) assert.equal(table.includes('MAE</th>'), !!entry.after);
+        else {
+          const { covered, text } = V.coverage(t, entry, bands, 'fixed', k, null);
+          assert.ok(covered.endsWith('%') && text.includes('/'));
+        }
+        for (const start of [-480, 0]) {
+          const chart = P.trace(run, k, bands, start, !!lang);
+          assert.ok(!/undefined|NaN|Infinity/.test(chart));
+          assert.ok(chart.includes('id="cd-tick"'));
+          for (const s of [start, 0, 50, 110]) {
+            const svg = { getBoundingClientRect: () => ({ left: 8, width: 270 }) };
+            near(P.seek(svg, 8 + P.x(s, start) / 2, start), s);
+          }
+        }
+      }
+    }
+    for (const joint of Object.keys(A.scores.joint)) {
+      const out = V.jointResult(t, c, M.ranges(c, 'fixed', joint));
+      assert.ok(out.includes(A.scores.joint[joint].covered + ' / 1120'));
+      assert.ok(!/undefined|NaN|Infinity/.test(out));
+    }
+  }
+  for (const step of [0, 1, 2]) {
+    const rows = R.csv(M.replay(4, 'context', step))
+      .trim()
+      .split('\r\n')
+      .slice(1);
+    assert.equal(rows.length, step ? 6 : 4);
+    for (const line of rows) {
+      const data = line.split(',');
+      const open = step === (+data[4] === 50 ? 1 : 2) || step === 2;
+      for (const ix of [11, 12, 13]) assert.equal(!!data[ix], open);
+    }
+  }
+  assert.deepEqual(M.exportModel(), export1);
+}
+
 console.log('Paired clocks, time-locked forecasts, missing channels, protocol replay, exports and gait OK');
 
 // Check both actual atlases in their own upper-arm frame. A test of

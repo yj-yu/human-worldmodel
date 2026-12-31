@@ -269,7 +269,8 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "calibration.html", reports / "sensor-gap.html", reports / "fruit.html",
         reports / "meal-update.html", reports / "meal-hour.html", reports / "meal-day.html",
         reports / "meal-path.html", reports / "meal-next.html", reports / "meal-pair.html",
-        reports / "cgm-resolution.html", reports / "cycle-breath.html", reports / "meal-ride.html", reports / "sensor-trend.html", reports / "exercise-step.html", reports / "index.html",
+        reports / "cgm-resolution.html", reports / "cycle-breath.html", reports / "meal-ride.html", reports / "sensor-trend.html", reports / "exercise-step.html",
+        reports / "cooldown.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -27044,3 +27045,131 @@ def test_exercise_step_uses_only_visible_readings_and_keeps_the_world_offline(st
     page.keyboard.press("Escape")
     page.wait_for_selector("#ys-shell", state="detached")
     assert before == world() and not requests
+
+
+def test_cooldown_keeps_recovery_updates_and_only_transfers_workload(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.set()
+    page.set_default_timeout(85000)
+    page.set_viewport_size({"width": 1330, "height": 868})
+    page.goto(base + "?lang=ko#world/cooldown", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden", timeout=110000)
+    page.wait_for_selector('#ys-stage[data-layer="body"][data-side="-1"] canvas:visible')
+    assert page.is_visible('a[href="./research/cooldown.html"]')
+    calls = []
+    page.on("request", lambda r: calls.append(r.url) if r.url.startswith("http") else None)
+    page.context.set_offline(True)
+
+    def world():
+        return page.text_content("#w-events"), page.text_content("#w-now")
+
+    def click(key, value):
+        page.click(f'[data-cd-{key}="{value}"]')
+
+    def export(key):
+        with page.expect_download() as dl:
+            page.click("#ys-" + key)
+        return dl.value.path().read_bytes()
+
+    def rows():
+        return list(csv.DictReader(io.StringIO(export("csv").decode())))
+
+    before = world()
+    weights = export("get")
+    data = json.loads(weights)
+    assert data["example"]["inputs"]["E"] == 151 and "groups" not in data
+    for k in ("netInitial", "netUpdate"):
+        assert len(data["models"][k]["net"]) == 3
+    phase = page.get_attribute("#ys-stage", "data-phase")
+    page.click("#ys-pin2")
+    page.wait_for_selector('#ys-stage[data-layer="cuff"][data-fill="1.00000"]')
+    page.click("#ys-pin2")
+    page.wait_for_selector('#ys-stage[data-layer="section"] canvas:visible')
+    assert float(page.get_attribute("#ys-stage", "data-area")) == pytest.approx(18.36, abs=0.01)
+    page.select_option("#ys-side", "1")
+    page.wait_for_selector('#ys-stage[data-side="1"]')
+    assert float(page.get_attribute("#ys-stage", "data-area")) == pytest.approx(19.2, abs=0.01)
+    assert page.get_attribute("#ys-stage", "data-phase") == phase
+    page.click("#ys-pin1")
+    assert page.input_value("#ys-focus") == "artery"
+    click("window", 2)
+    page.wait_for_selector('#ys-stage[data-seconds="-175.000"]')
+    assert float(page.get_attribute("#ys-stage", "data-angle")) == pytest.approx(4.86, abs=0.01)
+    click("span", "recovery")
+    page.fill("#ys-command", "회복 보행 AI 맥박 64 155 132 혈압 163 158")
+    page.press("#ys-command", "Enter")
+    page.wait_for_selector('#ys-shell[data-step="1"][data-model="netUpdate"]')
+    assert page.get_attribute("#ys-support", "data-unusual") == "false"
+    issued = rows()
+    assert len(issued) == 6 and issued[-2]["method"] == "netUpdate"
+    click("tab", "input")
+    page.fill("#ys-val-F", "500")
+    page.click("#ys-revise")
+    assert page.is_visible("#ys-alert") and page.is_disabled("#ys-csv")
+    page.click("#ys-restore")
+    page.click("#ys-first")
+    assert [v["forecast"] for v in rows()] == [v["forecast"] for v in issued[:4]]
+    page.fill("#ys-val-F", "164")
+    page.click("#ys-revise")
+    assert page.get_attribute("#ys-support", "data-unusual") == "true"
+    assert "8.12" in page.inner_text("#ys-support summary")
+    assert "15" in page.inner_text("#ys-risk") and page.is_hidden("#ys-both")
+    page.fill("#ys-val-F", "132")
+    page.fill("#ys-val-Q", "158")
+    page.click("#ys-revise")
+    assert rows() == issued
+    page.select_option("#ys-model", "update")
+    page.click("#ys-both summary")
+    for key, count in (("bonferroni", 999), ("constant", 992), ("scaled", 988), ("marginal", 897)):
+        page.select_option("#ys-joint", key)
+        assert str(count) in page.inner_text("#ys-rectangle")
+    click("time", 50)
+    page.wait_for_selector('#ys-stage[data-seconds="50.000"][data-pulse="132.0000"]')
+    click("time", 110)
+    page.wait_for_selector('#ys-stage[data-seconds="110.000"]')
+    beat = page.get_attribute("#ys-stage", "data-beat")
+    frozen = rows()
+    page.fill("#ys-val-Y", "116.351")
+    page.fill("#ys-val-Z", "160.668")
+    page.click("#ys-reveal")
+    assert page.get_attribute("#ys-stage", "data-beat") == beat
+    checked = rows()
+    assert [v["forecast"] for v in checked] == [v["forecast"] for v in frozen]
+    assert checked[-1]["observation"] == "160.668000"
+    assert export("get") == weights
+    click("tab", "replay")
+    assert page.is_hidden("#ys-support")
+    assert not any(v["individual_mae"] or v["observation"] for v in rows())
+    click("open", 1)
+    projected = rows()
+    assert all(bool(v["individual_mae"]) == (v["target_s"] == "50") for v in projected)
+    click("open", 2)
+    scored = rows()
+    assert [v["forecast"] for v in projected] == [v["forecast"] for v in scored]
+    assert all(v["individual_mae"] and v["observation"] for v in scored)
+    page.set_viewport_size({"width": 320, "height": 668})
+    for key in ("score", "input", "replay", "setup"):
+        click("tab", key)
+        assert page.locator("#w-dialog .w-dialog-body").evaluate("e=>e.scrollWidth<=e.clientWidth+2")
+    assert page.input_value("#ys-val-Z") == "160.668"
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#ys-shell", state="detached")
+    assert world() == before and not calls
+    page.set_viewport_size({"width": 1280, "height": 870})
+    if not page.is_visible("#w-prompt"):
+        page.locator('[data-w="tab-entry"]:visible').first.click()
+    page.fill("#w-prompt", "회복 보행 AI 검사 5번 맥박 67 158 134 혈압 166 150")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector('#ys-shell[data-step="1"][data-protocol="5"]')
+    assert page.input_value("#w-prompt") == "" and world() == before
+    page.click("#ys-apply")
+    page.wait_for_selector("#ys-shell", state="detached")
+    assert world() != before
+    page.locator('[data-w="cooldown"][data-day]:visible').first.click()
+    page.wait_for_selector('#ys-shell[data-origin="day"][data-protocol="5"][data-step="0"]')
+    assert page.input_value("#ys-val-F") == page.input_value("#ys-val-Q") == ""
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#ys-shell", state="detached")
+    page.locator('[data-w="undo"]:visible').first.click()
+    assert world() == before and not calls

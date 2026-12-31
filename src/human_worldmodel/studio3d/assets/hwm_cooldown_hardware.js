@@ -717,14 +717,28 @@
       closeMask: mode !== 'deck',
     };
   }
-  function anchors(pose, h = 64) {
+  function leads(pose, c) {
+    const pos = mm(hub),
+      b = pose.bones;
+    // Use the same quantized trunk weight as the central cable junction.
+    const w = Math.round(255 * smooth(0.953, 1.269, pos[1])) / 255;
+    const q = G.skeleton.blend(b.subarray(0, 8), b.subarray(8, 16), w);
+    if (!c) return point(q, pos);
+    const delta = [];
+    S.Thorax.field(S.Body.anatomy().byId[1781], ...pos, delta);
+    return point(
+      q,
+      pos.map((x, j) => x + delta[j] + delta[3 + j] * c.t),
+    );
+  }
+  function anchors(pose, h = 64, c = null) {
     const arm = S.CooldownArm.forSide(pose.side);
     const p = arm.section(h).metrics.center;
     return {
       cuff: arm.attach(pose, arm.world(-6, 100, -9)),
       dial: arm.attach(pose, arm.sleeve(dialU, 107, 24 + pose.fill * 4.8)),
       artery: arm.attach(pose, p),
-      hub: on(pose, 1, mm(hub)),
+      hub: leads(pose, c),
       heart: on(pose, 1, [0.037, 1.236, 0.025]),
       pads: on(pose, 1, [0, 1.21, 0.122]),
       toe: on(pose, deck, [0, 0, 0.53]),
