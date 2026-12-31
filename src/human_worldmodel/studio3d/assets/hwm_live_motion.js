@@ -29,7 +29,11 @@
     function frame(seconds, activity = false) {
       const state = clock.frame(seconds);
       const { minute, steps } = state;
-      const item = at(minute);
+      let item = at(minute);
+      if (item?.direction === 'both' && item.group.stairs) {
+        // The second clock can resolve the middle of an odd minute.
+        item = W.stepsItem({ ...item, amount: item.cadence }, state.seconds / 60);
+      }
       // An independent reference can supply the group cadence for visual
       // playback. Do not copy its timing into the person's metabolic day.
       const visualSteps = item?.group.incline ? item.cadence * (state.seconds / 60 - item.at) : steps;
@@ -44,11 +48,16 @@
         transition = null;
       if (item) {
         const current = make(item);
-        if (elapsed < ramp && !same(at(minute - 1), item)) {
-          const prev = at(minute - 1);
+        // Contact-constrained stair poses carry a moving deck. Cross
+        // fading it with level ground would drive the foot through a
+        // riser. Cut at the boundary and retain continuous physiology.
+        if (item.group.stairs) pose = current;
+        else if (elapsed < ramp && !same(at(minute - 1), item)) {
+          const prior = at(minute - 1);
+          const prev = prior?.group.stairs ? null : prior;
           transition = prev ? 'change' : 'start';
           pose = S.StrideTransition.join(prev ? make(prev) : null, current, elapsed / ramp);
-        } else if (elapsed > 60 - ramp && !at(minute + 1)) {
+        } else if (elapsed > 60 - ramp && (!at(minute + 1) || at(minute + 1).group.stairs)) {
           transition = 'stop';
           pose = S.StrideTransition.join(current, null, 1 - (60 - elapsed) / ramp);
         } else {

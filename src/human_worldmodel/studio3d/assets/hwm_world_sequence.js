@@ -32,11 +32,12 @@
     const allSeated = rows.every((r) => r.seated),
       table = rows.some((r) => r.seated);
     const ride = rows.some((r) => r.move?.kind === 'ergometer'),
-      running = rows.some((r) => r.move?.kind === 'run');
+      running = rows.some((r) => r.move?.kind === 'run'),
+      stairs = rows.some((r) => r.move?.kind === 'stairs');
     const moving = rows.some((r) => r.move);
-    const depth = ride ? 1.47 : running ? 1.45 : table ? 1.18 : moving ? 1.12 : 0.8;
-    const height = allSeated ? 1.52 : ride ? 2.06 : 1.875;
-    const yaw = ride ? -1.04 : running ? -1.0 : table ? -0.84 : moving ? -0.74 : -0.26;
+    const depth = stairs ? 1.52 : ride ? 1.47 : running ? 1.45 : table ? 1.18 : moving ? 1.12 : 0.8;
+    const height = stairs ? 2.24 : allSeated ? 1.52 : ride ? 2.06 : 1.875;
+    const yaw = stairs ? -1.16 : ride ? -1.04 : running ? -1.0 : table ? -0.84 : moving ? -0.74 : -0.26;
     const scale = Math.min((w - space) / depth, h / height);
     const zoom = scale / B.frame(B.initialView(), w, h).scale;
     return {

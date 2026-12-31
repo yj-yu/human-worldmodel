@@ -10,7 +10,7 @@ from tools.evidence import meal_stairs as m
 
 def test_frozen_workloads_before_publication_outcome_readout():
     subprocess.run(
-        ["node", m.HERE / "meal_stairs_prior.cjs", "--check"], check=True, timeout=60
+        ["node", m.HERE / "meal_stairs_prior.cjs", "--check", "--live"], check=True, timeout=60
     )
     report = m.build()
     for path, data in m.render(report).items():

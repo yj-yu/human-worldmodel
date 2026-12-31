@@ -509,5 +509,34 @@
     const props = mesh(g, detail, kit, rail);
     return { ...pose, bones, props, contacts, torso, closeMask: kit, plainKit: true };
   }
-  S.StairsStage = Object.freeze({ deck, rig, mesh, wear, schedule });
+  // The daily stage uses the 58-joint reach palette. During locomotion
+  // the table pivot is free. Bind the moving treads to it and retain
+  // both shoe bindings. Keep this mesh separate from the laboratory
+  // shader, where joint 58 and the texture channels have other roles.
+  const daily = new Map();
+  function dayMesh(g) {
+    const id = g.direction + g.rise;
+    if (daily.has(id)) return daily.get(id);
+    const gear = H.builder(false);
+    for (const row of schedule(g)) if (row.n >= -2 && row.n <= 7) board(gear, g, row);
+    for (const side of [-1, 1]) K.buildShoe(side, { ...gear, grip: true, soleOnly: true });
+    const props = gear.finish();
+    for (let i = 0; i < props.count; i++) {
+      const k = 12 * i;
+      props.vertices[k + 10] = 11 * 4096 + 4095;
+      for (let j = i * 8; j < i * 8 + 4; j++) {
+        if (props.weights[j] === deck) props.weights[j] = S.ReachProps.still;
+      }
+    }
+    props.triangles = props.indices.length / 3;
+    daily.set(id, props);
+    return props;
+  }
+  function dayPose(g, phase) {
+    if (!g.loop) throw new RangeError('loop');
+    const p = S.StairsRig.pose(g, phase / 50);
+    p.bones.set(transform(eye, zero, p.offset), 8 * S.ReachProps.still);
+    return { ...p, stairs: true, props: dayMesh(g) };
+  }
+  S.StairsStage = Object.freeze({ deck, rig, mesh, wear, schedule, dayPose });
 })(globalThis.HWMStudio);

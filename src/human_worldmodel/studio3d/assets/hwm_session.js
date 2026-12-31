@@ -444,6 +444,7 @@
       ['exercise', 'run', '(?:러닝|조깅|달리기|뛰는\\s*(?:것|걸))', '(?:run(?:ning)?|jog(?:ging)?)'],
       ['exercise', 'cycle', '(?:사이클|자전거(?:\\s*타기)?)', '(?:cycling|biking)'],
       ['exercise', 'ergometer', '(?:에르고미터|실내\\s*자전거)', '(?:ergometer|indoor cycling)'],
+      ['exercise', 'stairs', '계단', '(?:stairs|stair climbing)'],
       ['exercise', 'lift', '(?:근력\\s*운동|웨이트)', '(?:strength training|lifting)'],
       ['heat', 'heat', '(?:더위|열\\s*노출|기온|환경)', '(?:heat exposure|heat|climate)'],
       ['wind', 'wind', '(?:바람|풍속|맞바람|뒷바람|역풍|순풍)', '(?:airflow|headwind|tailwind|wind)'],

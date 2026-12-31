@@ -778,6 +778,7 @@
           change: t('속도 전환', 'Changing pace'),
           stop: t('멈추는 중', 'Stopping'),
         }[transition];
+      if (item?.group.stairs) return t(item.group.stairs.direction === 'up' ? '계단 오르기' : '계단 내려가기', item.group.stairs.direction === 'up' ? 'Climb stairs' : 'Descend stairs') + ' · ' + item.cadence + t('보/분', ' spm');
       if (item) return eventName(bout.kind) + ' · ' + Number(item.speed.toFixed(2)) + ' km/h';
       if (bout) return eventName(bout.kind);
       return range.bout && seconds >= range.zero
@@ -898,6 +899,9 @@
             '이 운동은 심폐 계산에 반영합니다. 이 화면에 맞는 동작 자료가 없어 전신은 기준 자세로 보입니다.',
             'This effort affects the scenario. The body remains in its reference pose because no corresponding gait is available here.',
           )
+        : row.item?.group.stairs
+          ? t(`한 단 ${row.item.rise} mm · 자세 기준 ${row.item.group.stairs.rise} mm.${row.item.direction === 'both' ? ' 왕복 부하는 평균으로, 동작은 절반씩 나눠 표시합니다.' : ''}`,
+              `Riser ${row.item.rise} mm · pose at ${row.item.group.stairs.rise} mm.${row.item.direction === 'both' ? ' Workload is averaged. Motion switches at halfway.' : ''}`)
         : row.item
           ? row.transition
             ? t('기준 자세 사이의 전환 동작입니다.', 'Synthesised transition between reference poses.')
@@ -1063,7 +1067,7 @@
                     ? tract.height
                     : chest
                       ? 0.54
-                      : 1.9),
+                      : actor?.stairs ? 2.24 : 1.9),
         );
       const [x, y] = B.frame({ ...v, x: 0, y: 0, zoom: 1 }, 0.795, 1.825).project(target);
       return {
@@ -1088,6 +1092,7 @@
                 ? -0.135
                 : layer === 'chest'
                   ? -0.15
+                  : row?.pose?.stairs ? -1.16
                   : duo.model()?.trial
                     ? -0.86
                     : -0.55),

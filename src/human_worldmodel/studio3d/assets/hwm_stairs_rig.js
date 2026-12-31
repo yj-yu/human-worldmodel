@@ -38,6 +38,10 @@
     return { s, hip, ankle, ball, axis: center(D.hinge), cap: center(D.cap) };
   });
   const sizes = D.groups.slice(0, 4).map((g) => g.rise);
+  function nearest(rise) {
+    if (!Number.isFinite(rise)) throw new RangeError('rise');
+    return sizes.reduce((a, b) => (Math.abs(a - rise) <= Math.abs(b - rise) ? a : b));
+  }
   function reference(direction = 'up', rise = 146, mode = 'flight') {
     const row = D.groups.find((g) => g.direction === direction && g.rise === rise);
     if (!row || !['flight', 'loop'].includes(mode)) throw new RangeError('stair setting');
@@ -228,5 +232,16 @@
     const k = Math.floor((z * 1000) / g.depth) + 1;
     return 0.001 * g.sign * g.rise * (g.loop ? k : clip(k, 0, 4));
   }
-  S.StairsRig = Object.freeze({ sizes, patellar, reference, steps, time, sample, pose, frame, surface });
+  S.StairsRig = Object.freeze({
+    sizes,
+    nearest,
+    patellar,
+    reference,
+    steps,
+    time,
+    sample,
+    pose,
+    frame,
+    surface,
+  });
 })(globalThis.HWMStudio);

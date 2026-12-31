@@ -949,7 +949,7 @@
       let camera = st.studyMode ? study().camera(panelWidth(), el.clientHeight) : st.view;
       if (st.multi && st.stride && walkPose && !st.sequence && !st.reach && !fitted) {
         // Allow for forward foot travel and handlebars in a narrow pane.
-        const span = walkPose.riding ? 1.58 : walkPose.running ? 1.51 : 1.16;
+        const span = walkPose.stairs ? 1.52 : walkPose.riding ? 1.58 : walkPose.running ? 1.51 : 1.16;
         const depth = Math.max(
           0.795,
           span * Math.abs(Math.sin(camera.yaw)) + 0.49 * Math.abs(Math.cos(camera.yaw)),

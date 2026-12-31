@@ -137,7 +137,7 @@
     let motion = null;
     const walk = () => {
       const item = S.WorldStride.sample(st.result.current, st.minute);
-      return item && !item.group.running && !item.group.riding ? item : null;
+      return item && !item.group.stairs && !item.group.running && !item.group.riding ? item : null;
     };
     const gait = () => (motion ? (phase * motion.group.motion.stance) / 100 : null);
     function clear() {

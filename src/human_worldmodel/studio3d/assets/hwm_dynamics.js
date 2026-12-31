@@ -95,6 +95,8 @@
   const drinkRate = range(1, 4, 2.5, 'kcal/min', 0.1);
   const grade = range(0, 15, 0, '%', 0.5);
   const rpm = range(50, 110, 75, 'rpm');
+  const stairRise = range(90, 200, 146, 'mm');
+  const stairDirections = ['up', 'down', 'both'];
   const climate = {
     humidity: range(0, 100, 50, '%', 1),
     air: range(0.1, 4, 1, 'm/s', 0.1),
@@ -114,6 +116,7 @@
     run: { ...range(6, 20, 9, 'km/h', 0.1), duration: 30, exercise: true },
     cycle: { ...range(8, 38, 18, 'km/h', 0.1), duration: 40, exercise: true },
     ergometer: { ...range(50, 200, 100, 'W'), duration: 20, exercise: true },
+    stairs: { ...range(20, 150, 100, 'steps/min'), duration: 3, exercise: true },
     lift: { ...range(3, 8, 5, 'MET', 0.1), duration: 30, exercise: true },
     // 2024 Adult Compendium 13040, a grouped 19–59 y grooming estimate.
     // Route through the existing demand model, with no intake or new steps.
@@ -240,6 +243,14 @@
     if (kind === 'void' && changes.duration !== undefined) throw new RangeError('duration');
     if (kind === 'walk' || kind === 'run') e.grade = changes.grade === undefined ? 0 : changes.grade;
     else if (changes.grade !== undefined) throw new RangeError('grade');
+    if (kind === 'stairs') {
+      e.rise = changes.rise === undefined ? stairRise.value : changes.rise;
+      e.direction = changes.direction === undefined ? 'up' : changes.direction;
+      stairsCost(e, profile.mass.value);
+    } else {
+      if (changes.rise !== undefined) throw new RangeError('rise');
+      if (changes.direction !== undefined) throw new RangeError('direction');
+    }
     for (const key of Object.keys(climate)) {
       if (changes[key] === undefined) continue;
       if (kind !== 'heat' || !within(changes[key], climate[key])) throw new RangeError(key);
@@ -565,9 +576,32 @@
     return base + (e.aero?.oxygen ?? 0);
   }
 
+  // MEAL_STAIRS_PLAN.md. Forward travel plus a direction-specific
+  // vertical cost. For a return trip the rates are time averages, not
+  // simulated landings or a prediction of actual route completion.
+  function stairsCost({ amount, direction = 'up', rise = stairRise.value }, mass) {
+    if (!within(amount, events.stairs) || !Number.isInteger(amount)) throw new RangeError('stairs');
+    if (!Number.isInteger(rise) || !within(rise, stairRise)) throw new RangeError('rise');
+    if (!stairDirections.includes(direction)) throw new RangeError('direction');
+    if (!within(mass, profile.mass)) throw new RangeError('mass');
+    const depth = { 97: 315, 120: 305, 146: 295, 162: 285 }[rise] ?? 300;
+    const up = direction === 'up' ? 1 : direction === 'down' ? 0 : 0.5;
+    const down = 1 - up;
+    const vertical = amount * (rise / 1000);
+    const oxygen = 3.5 + amount * (0.1 * (depth / 1000) + 1.8 * (rise / 1000) * (up + 0.33 * down));
+    return {
+      depth,
+      oxygen,
+      ascent: vertical * up,
+      descent: vertical * down,
+      work: (mass * 9.81 * vertical * (up - down)) / 60,
+    };
+  }
+
   // ACSM metabolic equations. The grade supplied by the UI is in percent.
   // The vertical component uses the ratio of rise to horizontal distance.
-  function demand({ kind, amount, grade = 0, rpm: cadence }, mass) {
+  function demand({ kind, amount, grade = 0, rpm: cadence, rise, direction }, mass) {
+    if (kind === 'stairs') return stairsCost({ amount, rise, direction }, mass).oxygen;
     // Formenti et al. 2015, equations 1 (ACSM) and 4 (MWPR).
     // Power in W, body mass in kg and crank cadence in revolutions/min.
     if (kind === 'ergometer') {
@@ -1074,12 +1108,22 @@
   function bareVaporTransport(surface, { temperature, humidity, air }) {
     return 16.5 * convective(air) * positive(vapor(surface) - (vapor(temperature) * humidity) / 100);
   }
-  function heatBalance({ area, metabolic, work = 0, dragWork = 0, temperature, humidity, air, seated = true }) {
+  function heatBalance({
+    area,
+    metabolic,
+    work = 0,
+    dragWork = 0,
+    gravityWork = 0,
+    temperature,
+    humidity,
+    air,
+    seated = true,
+  }) {
     if (
-      ![area, metabolic, work, dragWork, temperature, humidity, air].every(Number.isFinite) ||
+      ![area, metabolic, work, dragWork, gravityWork, temperature, humidity, air].every(Number.isFinite) ||
       area <= 0 ||
       work < 0 ||
-      metabolic < work + dragWork ||
+      metabolic < work + dragWork + gravityWork ||
       temperature < 0 ||
       temperature > 50 ||
       !within(humidity, climate.humidity) ||
@@ -1095,7 +1139,7 @@
       metabolic *
       (0.001516 * (28.56 + 0.641 * pressure - 0.885 * temperature) +
         respiratoryLatent(temperature, pressure));
-    const generated = metabolic - (work + dragWork);
+    const generated = metabolic - (work + dragWork + gravityWork);
     const required = positive(generated - dry - respiratory);
     const capacity = evaporativeCapacity(area, skin, pressure, hc);
     // No positive vapour gradient or insufficient evaporative capacity:
@@ -1109,7 +1153,7 @@
       air,
       area,
       metabolic,
-      work: work + dragWork,
+      work: work + dragWork + gravityWork,
       generated,
       dry,
       respiratory,
@@ -1160,6 +1204,7 @@
         area: 0.007184 * height ** 0.725 * mass ** 0.425,
         metabolic,
         work,
+        gravityWork: bout?.kind === 'stairs' ? stairsCost(bout, mass).work * fraction : 0,
         dragWork: (wind?.effect?.work ?? 0) * mass * fraction,
         temperature: env?.amount ?? 22,
         humidity: env?.humidity ?? climate.humidity.value,
@@ -1380,9 +1425,13 @@
     });
     // Fluxes describe the environment and steady work imposed during
     // [minute,minute+1). They change only at exposure or workload boundaries.
-    // Both feet in the preceding minute of a level walk or run. Keep
+    // Both feet in the preceding minute on stairs, a level walk or a run. Keep
     // unrounded expected counts across changes of gait and wind.
     for (const bout of bouts) {
+      if (bout.kind === 'stairs') {
+        data.stepRate.fill(bout.amount, bout.at + 1, bout.at + bout.duration + 1);
+        continue;
+      }
       if (bout.grade || !['walk', 'run'].includes(bout.kind)) continue;
       const running = bout.kind === 'run';
       const tempo = running ? levelRun(bout.amount, bout.wind) : levelWalk(bout.amount, person.height);
@@ -1991,6 +2040,9 @@
     maxDuration,
     grade,
     rpm,
+    stairRise,
+    stairDirections,
+    stairsCost,
     ingredients,
     intakeRate,
     mealDetails,

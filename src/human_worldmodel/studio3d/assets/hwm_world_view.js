@@ -65,6 +65,7 @@
     run: 'M15 4a1.7 1.7 0 1 0 3.4 0A1.7 1.7 0 1 0 15 4M3 11l4-4 6 1-4 6-3 2H2m7-2 6 2-1 6M13 8l4 4 5-2',
     cycle:
       'M1 16a4 4 0 1 0 8 0 4 4 0 1 0-8 0m14 0a4 4 0 1 0 8 0 4 4 0 1 0-8 0M5 16l4-8 5 8H5l4-8h7m3 8L15 5h-4M6 6h4',
+    stairs: 'M2 20h4v-4h5v-4h5V8h6M2 13l10-10m-6 0h6v6',
     ergometer: 'M1 21h22M5 21l4-10 5 10M4 8h6m-3 0 2 3h7l3-7h-5M13 16a4 4 0 1 0 8 0 4 4 0 1 0-8 0m4 0-5 2',
     cook: 'M4 11h16v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3zM2 13h2m16 0h2M3 8h18M9 8V6h6v2M8 2l1 1m6-1 1 1',
     dishes: 'M2 13h20c-2 5-5 6-10 6s-8-1-10-6ZM7 21h10M4 10l2-3 6 1 1 2M17 3v6M14 6h6M9 3v2M8 4h2',
@@ -155,7 +156,7 @@
     caffeineRate: pair('카페인 흡수 속도 상수', 'Caffeine absorption rate'),
     pressure: pair('수면 압력', 'Sleep pressure'),
     stepRate: pair('분당 걸음 수', 'Step rate'),
-    steps: pair('평지 걸음 수', 'Level steps'),
+    steps: pair('걸음 수', 'Steps'),
     sweatRate: pair('발한율', 'Sweat rate'),
     sweat: pair('추가 발한량', 'Extra sweat'),
     evap: pair('증발 냉각 필요량', 'Cooling demand'),
@@ -171,6 +172,7 @@
     run: pair('달리기', 'Running'),
     cycle: pair('자전거', 'Cycling'),
     ergometer: pair('실내 자전거', 'Cycle ergometer'),
+    stairs: pair('계단', 'Stairs'),
     lift: pair('근력 운동', 'Resistance'),
     wash: pair('손 씻기', 'Wash hands'),
     dishes: pair('설거지', 'Wash dishes'),
@@ -298,12 +300,12 @@
       'Maximum evaporative cooling with 34°C skin, light sportswear and fully wet skin. This theoretical limit does not establish safety.',
     ),
     stepRate: pair(
-      '직전 1분 동안 평지에서 걷거나 뛴 양발의 걸음 수입니다. 걷기는 속도와 키, 달리기는 속도에 따른 집단 평균으로 계산하고 바람 효과를 더합니다.',
-      'Both feet in the last minute on level ground. Uses speed and height for walking, a group speed model for running and a wind correction for both.',
+      '직전 1분 동안 양발의 걸음 수입니다. 계단은 입력한 속도를 씁니다. 평지 걷기는 속도와 키, 달리기는 속도에 따른 집단 평균으로 계산하고 바람 효과를 더합니다.',
+      'Both feet in the last minute. Uses the entered stair cadence, speed and height for level walking, a group speed model for level running and a wind correction for both level activities.',
     ),
     steps: pair(
-      '시작 후 평지에서 걷거나 뛴 걸음 수를 모두 더해 반올림합니다. 경사 구간은 제외합니다. 실제 보폭이나 피로에 따라 달라질 수 있습니다.',
-      'Estimated steps on level walks and runs since the start. Hills are excluded. Only the total is rounded. Step length and fatigue vary between people.',
+      '평지 걷기와 달리기, 계단의 걸음 수를 더해 반올림합니다. 경사로는 제외합니다. 보폭과 피로에 따라 달라질 수 있습니다.',
+      'Estimated steps on level walks, runs and stairs since the start. Slopes are excluded. Only the total is rounded. Step length and fatigue vary between people.',
     ),
     sweatRate: pair(
       '직전 1분의 추가 땀을 시간당 단위로 환산했습니다. 0분은 0으로 시작합니다. 한 시간 예측값이나 음수 권장량과 다릅니다.',
@@ -437,6 +439,7 @@
     walk: 'hr',
     cycle: 'hr',
     ergometer: 'oxygen',
+    stairs: 'oxygen',
     lift: 'hr',
     wash: 'energy',
     dishes: 'energy',
@@ -479,7 +482,14 @@
     const t = (k, e) => (ko ? k : e);
     const name = (key) => t(...names[key]);
     const eventName = (k) => (k === 'water' ? t('물', 'Water') : name(k));
-    const eUnit = (k) => (k === 'sleep' ? t('시간', 'h') : D.events[k].unit);
+    const stairWay = (k) =>
+      k === 'both'
+        ? t('왕복', 'Round trip')
+        : k === 'down'
+          ? t('내려가기', 'Descent')
+          : t('오르기', 'Ascent');
+    const eUnit = (k) =>
+      k === 'sleep' ? t('시간', 'h') : k === 'stairs' ? t('걸음/분', 'steps/min') : D.events[k].unit;
     const info = (key) => t(...notes[key]);
     const at = (start, n) =>
       clock(start + n) + (start + n >= 1440 ? ' +' + Math.floor((start + n) / 1440) : '');
@@ -507,6 +517,7 @@
             : '') +
           (e.awake ? ' · ' + t('기상 후 ' + e.awake + '분', e.awake + ' min since waking') : '') +
           (e.rpm ? ' · ' + e.rpm + ' rpm' : '') +
+          (e.kind === 'stairs' ? ' · ' + stairWay(e.direction) + ' · ' + e.rise + ' mm' : '') +
           (e.kind === 'heat'
             ? ' · ' +
               (e.humidity ?? D.climate.humidity.value) +
@@ -551,7 +562,7 @@
         'cycle',
       ],
     ];
-    return { ko, t, name, eventName, eUnit, at, info, eventLine, examples };
+    return { ko, t, name, eventName, eUnit, stairWay, at, info, eventLine, examples };
   }
   function markup(l) {
     const { ko, t, name, examples } = l;

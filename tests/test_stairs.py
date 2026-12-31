@@ -345,3 +345,14 @@ def test_rendered_stairs_and_native_knee_use_the_same_joints():
         check=True,
         timeout=140,
     )
+
+
+def test_stair_cost_prompt_live_clock_and_ordinary_day_pose():
+    import subprocess
+    from pathlib import Path
+
+    subprocess.run(
+        ["node", Path(__file__).with_name("world_stairs_day.cjs")],
+        check=True,
+        timeout=120,
+    )

@@ -17,7 +17,7 @@
       const heel = transform(id + 2, [s * 0.062, 0.003, -0.059]);
       const ball = transform(id + 2, [s * 0.113, 0.003, 0.083]);
       const toe = transform(id + 3, [s * 0.134, 0.005, 0.124]);
-      const stance = pose?.track ? !!pose.markers[i].stance : !pose?.riding;
+      const stance = pose?.track || pose?.stairs ? !!pose.markers[i].stance : !pose?.riding;
       return {
         heel,
         ball,
@@ -481,7 +481,8 @@
         ctx.rect(0, 0, frame.width, h);
         ctx.clip();
         const pose = poses[pair === 2 ? i : 1];
-        if (floor) panel(ctx, frame, pose, selection);
+        // A stair deck supplies its own moving support surfaces.
+        if (floor && !pose?.stairs) panel(ctx, frame, pose, selection);
         if (trail) traces(ctx, frame, pose);
         ctx.restore();
       }

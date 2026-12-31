@@ -151,6 +151,8 @@
         'Use 0–240 whole minutes for water.',
       ),
       sip: t('마시는 시간은 0–120분 사이의 정수로 입력하세요.', 'Enter a whole drinking time of 0–120 min.'),
+      direction: t('계단을 오를지, 내려갈지, 왕복할지 고르세요.', 'Choose ascent, descent or a round trip.'),
+      rise: t('한 단의 높이는 정수로 90–200 mm입니다.', 'Use a whole riser height of 90–200 mm.'),
       rpm: t('실내 자전거 회전수는 50–110 rpm입니다.', 'Use 50–110 rpm on the cycle ergometer.'),
       wattsRequired: t(
         '페달 회전수와 함께 출력도 입력하세요. 예를 들어 실내 자전거 100W 80rpm입니다.',
@@ -524,9 +526,12 @@
     const { t } = l;
     const labels = {
       gi: 'GI',
+      rise: t('단 높이', 'riser height'),
+      direction: t('방향', 'direction'),
       amount:
         kind === 'void'
           ? t('비울 비율', 'fraction emptied')
+          : kind === 'stairs' ? t('걸음 빈도', 'cadence')
           : kind === 'ergometer'
             ? t('출력', 'power')
             : D.events[kind]?.exercise && D.events[kind].unit !== 'MET'
@@ -657,6 +662,7 @@
     const amountLabel =
       e.kind === 'wind'
         ? t('맞바람 + / 뒷바람 −', 'Head + / Tail −')
+        : e.kind === 'stairs' ? t('걸음 빈도', 'Cadence')
         : e.kind === 'ergometer'
           ? t('기계 출력', 'Mechanical power')
           : spec.exercise
@@ -677,6 +683,9 @@
       ${e.drinkRate ? rangeInput('duration', t('마시는 시간', 'Drinking time'), { min: 1, max: 120, step: 1 }, e.duration, t('분', 'min')) : e.kind === 'meal' ? rangeInput('duration', t('먹는 시간', 'Eating time'), { min: 0, max: 120, step: 1 }, e.duration ?? 0, t('분', 'min')) + `<small>${t('0분은 기본 식사 곡선을 사용합니다. 시간을 정하면 그동안 나누어 먹습니다.', 'Use 0 for the default meal curve. A specified time spreads intake evenly.')}</small>` : ['coffee', 'water'].includes(e.kind) ? rangeInput('duration', t('마시는 시간', 'Drinking time'), { min: 0, max: e.kind === 'water' ? D.maxDuration('water') : 120, step: 1 }, e.duration ?? 0, t('분', 'min')) + `<small>${t('0분이면 한 번에, 나머지는 일정한 속도로 마십니다.', 'Zero models one dose. Otherwise the drink is consumed evenly.')}</small>` : e.duration ? rangeInput('duration', t('지속 시간', 'Duration'), { min: 1, max: D.maxDuration(e.kind) }, e.duration, t('분', 'min')) : ''}
       ${['walk', 'run'].includes(e.kind) ? `<div id="w-walk-fields">${walking(e, person, t)}</div>` : ''}
       ${e.kind === 'ergometer' ? pedaling(e, t) : ''}
+      ${e.kind === 'stairs' ? `<label class="w-row">${t('방향', 'Direction')}<select id="w-stair-way" data-value="direction">${D.stairDirections.map((k) => `<option value="${k}" ${k === e.direction ? 'selected' : ''}>${l.stairWay(k)}</option>`).join('')}</select></label>
+        ${rangeInput('rise', t('한 단 높이', 'Riser height'), D.stairRise, e.rise)}
+        <small>${t('왕복은 같은 시간씩 오르고 내려간 평균입니다. 순서가 중요하면 두 구간으로 입력하세요.', 'A round trip averages equal time in each direction. Enter two bouts to specify the order.')}</small>` : ''}
       ${e.kind === 'wind' ? `<small>${t('몸에 닿는 바람입니다. 양수는 맞바람, 음수는 뒷바람입니다. 걷거나 달릴 때 운동 부담이 달라집니다. 이 시간의 냉각에는 기온 설정의 풍속 대신 이 크기를 0.1~4 m/s로 제한해 씁니다.', 'Enter airflow at the body. Positive means headwind and negative means tailwind. It changes the cost of walking and running. While active, its magnitude overrides air speed for cooling, bounded to 0.1–4 m/s.')}</small>` : ''}
       ${e.kind === 'heat' ? rangeInput('humidity', t('상대습도', 'Relative humidity'), D.climate.humidity, e.humidity ?? D.climate.humidity.value) + rangeInput('air', t('풍속', 'Air speed'), D.climate.air, e.air ?? D.climate.air.value) + `<small>${person.thermalSweat ? t('습도와 풍속을 증발 냉각과 발한량에 반영합니다.', 'Humidity and air speed affect both cooling and sweat.') : t('습도와 풍속은 증발 냉각에 반영합니다. 발한량에도 반영하려면 기준 설정에서 열수지 발한을 켜세요.', 'Humidity and air speed affect cooling. Enable heat-based sweat in Profile to include both in sweat loss.')}</small>` : ''}
       ${e.kind === 'meal' ? mealForm(e, l) : ''}
@@ -703,7 +712,7 @@
     const { t, eventName, eventLine, at } = l;
     const motion = (e, i) => {
       const shape = S.WorldReach.shapeOf(e);
-      if (!shape && !((['walk', 'run'].includes(e.kind) && !e.grade) || (e.kind === 'ergometer' && e.rpm)))
+      if (!shape && e.kind !== 'stairs' && !((['walk', 'run'].includes(e.kind) && !e.grade) || (e.kind === 'ergometer' && e.rpm)))
         return '';
       const label = shape
         ? S.WorldReach.motionName(shape, t) + ' (U)'
@@ -2504,10 +2513,11 @@
         error.hidden = !text;
         error.textContent = text;
       };
-      if (!changingCost && !togglingCadence && (!input.value || !Number.isFinite(input.valueAsNumber)))
+      if (key !== 'direction' && !changingCost && !togglingCadence && (!input.value || !Number.isFinite(input.valueAsNumber)))
         return report(t('숫자나 시각을 입력하세요.', 'Enter a number or time.'));
       const numeric = input.valueAsNumber;
-      if (changingCost) {
+      if (key === 'direction') next.direction = input.value;
+      else if (changingCost) {
         if (input.checked) next.levelCost = true;
         else delete next.levelCost;
       } else if (togglingCadence) {
@@ -2560,7 +2570,7 @@
         editingSweat ||
         (next.kind === 'water' && ['diuresis', 'retained'].includes(st.metric)) ||
         (next.kind === 'meal' && ['gut', 'insulin'].includes(st.metric)) ||
-        (['walk', 'run'].includes(next.kind) &&
+        (['walk', 'run', 'stairs'].includes(next.kind) &&
           !changingCost &&
           ((next.kind === 'walk' && st.metric === 'sbp') ||
             (!next.grade && ['stepRate', 'steps', 'oxygen'].includes(st.metric))))
@@ -3200,7 +3210,8 @@
         const view = stride?.current || stride?.reference;
         if (view?.riding && k === 'stride-study' && S.PedalLab) return panels.open('pedal-lab', view);
         if (view?.running && k === 'stride-study' && S.RunLab) return panels.open('run-lab', view);
-        if (view && !view.running && !view.riding)
+        if (view?.stairs && k === 'stride-study' && S.StairsLab) return panels.open('stairs', view);
+        if (view && !view.stairs && !view.running && !view.riding)
           return panels.open('gait-lab', { speed: view.speed, phase: view.phase });
       }
       if (panels?.command(k, node)) return;

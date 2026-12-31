@@ -13,12 +13,23 @@
       (e) =>
         minute > e.at &&
         minute <= e.at + e.duration &&
-        ((e.kind === 'ergometer' && e.rpm) || (['walk', 'run'].includes(e.kind) && !e.grade)),
+        (e.kind === 'stairs' ||
+          (e.kind === 'ergometer' && e.rpm) ||
+          (['walk', 'run'].includes(e.kind) && !e.grade)),
     );
+  }
+  // Rates are averaged for a round trip. Display ascent then descent
+  // in equal time, without synthesising the turn or a landing.
+  function stepsItem(walk, t) {
+    const { amount: cadence, rise, direction, at, duration } = walk;
+    const way = direction === 'both' ? (t < at + duration / 2 ? 'up' : 'down') : direction;
+    const g = S.StairsRig.reference(way, S.StairsRig.nearest(rise), 'loop');
+    return { group: { stairs: g }, cadence, direction, rise, duration, at };
   }
   function sample(run, minute) {
     const walk = motionAt(run?.events, minute);
     if (!walk) return null;
+    if (walk.kind === 'stairs') return stepsItem(walk, minute - 1);
     if (walk.kind === 'ergometer') {
       const { amount: watts, rpm } = walk;
       return { group: { riding: true, watts, model: S.PedalModel.predict(watts, rpm) }, cadence: rpm };
@@ -40,6 +51,7 @@
   }
   function makePose(item, phase) {
     if (!item) return null;
+    if (item.group.stairs) return S.StairsStage.dayPose(item.group.stairs, phase);
     if (item.group.riding) return S.PedalRig.frame(phase);
     const pose = R.frame(item.group, phase);
     // Keep anatomical colours or the selected whole-body change scale.
@@ -176,8 +188,14 @@
         !st.lens &&
         (auto || (!wasShowing && !v.x && !v.y && v.yaw === neutral.yaw && v.zoom === 1))
       ) {
-        v.yaw = current.group.riding ? -1.02 : current.group.running ? -0.84 : -0.55;
-        v.zoom = current.group.riding ? 0.915 : 1;
+        v.yaw = current.group.riding
+          ? -1.02
+          : current.group.stairs
+            ? -1.16
+            : current.group.running
+              ? -0.84
+              : -0.55;
+        v.zoom = current.group.stairs ? 0.817 : current.group.riding ? 0.915 : 1;
         auto = { view: v, yaw: v.yaw, zoom: v.zoom };
       }
       wasShowing = show;
@@ -228,15 +246,22 @@
       const defaults = S.Body.initialView();
       if (st.view.yaw !== defaults.yaw && st.view.yaw !== state.angle) return;
       const bike = current?.group.riding || reference?.group.riding;
-      state.angle = bike ? -1.04 : (current || reference).group.running ? -1.07 : -0.68;
-      if (st.view.zoom === 1 || st.view.zoom === state.bikeZoom) {
-        st.view.zoom = bike ? 0.915 : 1;
-        state.bikeZoom = bike ? st.view.zoom : null;
+      const steps = current?.group.stairs || reference?.group.stairs;
+      state.angle = bike
+        ? -1.04
+        : (current || reference).group.stairs
+          ? -1.16
+          : (current || reference).group.running
+            ? -1.07
+            : -0.68;
+      if (st.view.zoom === 1 || st.view.zoom === state.motionZoom) {
+        st.view.zoom = steps ? 0.817 : bike ? 0.915 : 1;
+        state.motionZoom = steps || bike ? st.view.zoom : null;
       }
       st.view.yaw = state.angle;
     }
     function stop() {
-      if (state?.bikeZoom && st.view.zoom === state.bikeZoom) st.view.zoom = 1;
+      if (state?.motionZoom && st.view.zoom === state.motionZoom) st.view.zoom = 1;
       if (state?.adjusted && st.view.yaw === state.angle) st.view.yaw = S.Body.initialView().yaw;
       state = st.stride = null;
     }
@@ -296,6 +321,9 @@
         on,
         moving(),
         dayPose.active(),
+        group.stairs?.direction,
+        item.rise,
+        item.direction,
         group.running,
         group.riding,
         group.watts,
@@ -310,20 +338,36 @@
         stamp = key;
         const ref = group.condition ? group.speed.toFixed(2) : String(group.speed);
         const left = referenceOnly ? t('기준 · ', 'Ref · ') : '';
-        const range = group.riding
-          ? t(
-              `${left}실내 자전거 ${group.watts} W · ${cadence} rpm · 왼발 기준, 오른발은 반 바퀴 차이로 합성`,
-              `${left}Indoor cycle ${group.watts} W · ${cadence} rpm · right foot mirrors left half a turn later`,
-            )
-          : group.running
+        const stairs = group.stairs;
+        const range = stairs
+          ? left +
+            st.l.stairWay(item.direction) +
+            ' · ' +
+            item.rise +
+            ' mm · ' +
+            cadence +
+            ' ' +
+            st.l.eUnit('stairs') +
+            ' · ' +
+            t('자세 ', 'Pose ') +
+            st.l.stairWay(stairs.direction) +
+            ' ' +
+            stairs.rise +
+            ' mm'
+          : group.riding
             ? t(
-                `${left}달리기 ${speed} km/h · 분당 ${cadence.toFixed(1)}걸음 · 다리는 ${ref} km/h 추정 · 상체는 합성 동작`,
-                `${left}Running ${speed} km/h · ${cadence.toFixed(1)} steps/min · leg estimate at ${ref} km/h · illustrative upper body`,
+                `${left}실내 자전거 ${group.watts} W · ${cadence} rpm · 왼발 기준, 오른발은 반 바퀴 차이로 합성`,
+                `${left}Indoor cycle ${group.watts} W · ${cadence} rpm · right foot mirrors left half a turn later`,
               )
-            : t(
-                `${left}입력 ${speed} km/h · 분당 ${cadence.toFixed(1)}걸음 · ${ref} km/h 집단의 자세`,
-                `${left}Input ${speed} km/h · ${cadence.toFixed(1)} steps/min · pose from ${ref} km/h group`,
-              );
+            : group.running
+              ? t(
+                  `${left}달리기 ${speed} km/h · 분당 ${cadence.toFixed(1)}걸음 · 다리는 ${ref} km/h 추정 · 상체는 합성 동작`,
+                  `${left}Running ${speed} km/h · ${cadence.toFixed(1)} steps/min · leg estimate at ${ref} km/h · illustrative upper body`,
+                )
+              : t(
+                  `${left}입력 ${speed} km/h · 분당 ${cadence.toFixed(1)}걸음 · ${ref} km/h 집단의 자세`,
+                  `${left}Input ${speed} km/h · ${cadence.toFixed(1)} steps/min · pose from ${ref} km/h group`,
+                );
         const action = dayPose.active()
           ? t('동작을 재생하고 자세 고정하기', 'Inspect and freeze this motion')
           : group.riding
@@ -334,7 +378,9 @@
               ? t('걸음 멈추기', 'Pause stride')
               : group.running
                 ? t('달리기 재생', 'Play run')
-                : t('걷기 재생', 'Play walk');
+                : stairs
+                  ? t('계단 재생', 'Play stairs')
+                  : t('걷기 재생', 'Play walk');
         button.title = button.ariaLabel = `${action} (W) · ${range}`;
         button.setAttribute('aria-pressed', String(moving()));
         button.innerHTML =
@@ -343,25 +389,32 @@
             ? `<span>${left}${Math.round(cadence)}${group.riding ? ' rpm' : t('보/분', ' spm')}</span>`
             : `<span>${action}</span>`);
         panel.hidden = !on;
-        calf.hidden = !current || !!group.riding || !!group.running || st.pair || st.multi;
-        input.ariaLabel = group.riding
-          ? t('왼쪽 페달의 회전 위치', 'Left pedal position')
-          : t('오른발 보행 주기 위치', 'Right gait cycle position');
-        link.hidden = group.riding ? !S.PedalLab : !!group.running && !S.RunLab;
-        link.title = link.ariaLabel = group.riding
-          ? t(`페달과 무릎 (E) · ${range}`, `Pedal and knee (E) · ${range}`)
-          : group.running
-            ? t(`달리기 관절과 힘 (Q) · ${range}`, `Running mechanics (Q) · ${range}`)
-            : t(`보행 주기와 근전도 (G) · ${range}`, `Gait and EMG (G) · ${range}`);
-        if (link.dataset.motion !== String(group.riding)) {
-          link.innerHTML = icon(group.riding ? 'ergometer' : 'walk', 15) + '<span></span>';
-          link.dataset.motion = String(group.riding);
+        calf.hidden = !current || !!stairs || !!group.riding || !!group.running || st.pair || st.multi;
+        input.ariaLabel = stairs
+          ? t('계단 두 걸음 중의 위치', 'Position in two stair steps')
+          : group.riding
+            ? t('왼쪽 페달의 회전 위치', 'Left pedal position')
+            : t('오른발 보행 주기 위치', 'Right gait cycle position');
+        link.hidden = stairs ? !S.StairsLab : group.riding ? !S.PedalLab : !!group.running && !S.RunLab;
+        link.title = link.ariaLabel = stairs
+          ? t('계단 동작과 무릎', 'Stair motion and knee') + ' · ' + range
+          : group.riding
+            ? t(`페달과 무릎 (E) · ${range}`, `Pedal and knee (E) · ${range}`)
+            : group.running
+              ? t(`달리기 관절과 힘 (Q) · ${range}`, `Running mechanics (Q) · ${range}`)
+              : t(`보행 주기와 근전도 (G) · ${range}`, `Gait and EMG (G) · ${range}`);
+        const symbol = stairs ? 'stairs' : group.riding ? 'ergometer' : 'walk';
+        if (link.dataset.motion !== symbol) {
+          link.innerHTML = icon(symbol, 15) + '<span></span>';
+          link.dataset.motion = symbol;
         }
-        link.querySelector('span').textContent = group.riding
-          ? t('무릎 모멘트', 'Knee moment')
-          : group.running
-            ? t('관절과 힘', 'Run lab')
-            : t(`${ref} km/h 자세`, `${ref} km/h pose`);
+        link.querySelector('span').textContent = stairs
+          ? t('계단과 무릎', 'Stair lab')
+          : group.riding
+            ? t('무릎 모멘트', 'Knee moment')
+            : group.running
+              ? t('관절과 힘', 'Run lab')
+              : t(`${ref} km/h 자세`, `${ref} km/h pose`);
       }
       if (on) {
         const p = referenceOnly ? state.referencePhase : state.phase;
@@ -373,32 +426,44 @@
     }
     function info() {
       const short = (item, p) =>
-        item?.group.riding
+        item?.group.stairs
           ? {
-              riding: true,
-              watts: item.group.watts,
-              rpm: item.cadence,
+              stairs: true,
+              direction: item.direction,
+              rise: item.rise,
+              poseRise: item.group.stairs.rise,
+              way: item.group.stairs.direction,
+              amount: item.cadence,
+              at: item.at,
+              duration: item.duration,
               phase: p,
-              angle: S.PedalModel.leg(1, p * 0.02 * Math.PI).flex,
-              moment: item.group.model?.moment(p * 0.02 * Math.PI) ?? null,
-              grid: item.group.model?.grid ?? false,
             }
-          : item
+          : item?.group.riding
             ? {
-                speed: item.speed,
-                source: item.group.speed,
-                cadence: item.cadence,
+                riding: true,
+                watts: item.group.watts,
+                rpm: item.cadence,
                 phase: p,
-                ...(item.group.running
-                  ? {
-                      running: true,
-                      wind: item.group.model.wind,
-                      duty: item.group.model.duty,
-                      force: item.group.model.force(p),
-                    }
-                  : {}),
+                angle: S.PedalModel.leg(1, p * 0.02 * Math.PI).flex,
+                moment: item.group.model?.moment(p * 0.02 * Math.PI) ?? null,
+                grid: item.group.model?.grid ?? false,
               }
-            : null;
+            : item
+              ? {
+                  speed: item.speed,
+                  source: item.group.speed,
+                  cadence: item.cadence,
+                  phase: p,
+                  ...(item.group.running
+                    ? {
+                        running: true,
+                        wind: item.group.model.wind,
+                        duty: item.group.model.duty,
+                        force: item.group.model.force(p),
+                      }
+                    : {}),
+                }
+              : null;
       if (!state || st.section) return null;
       return {
         playing: moving(),
@@ -425,5 +490,5 @@
       },
     };
   }
-  S.WorldStride = Object.freeze({ markup, create, sample, motionAt, advance, makePose, preview });
+  S.WorldStride = Object.freeze({ markup, create, sample, stepsItem, motionAt, advance, makePose, preview });
 })(globalThis);

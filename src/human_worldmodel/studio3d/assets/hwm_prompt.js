@@ -192,6 +192,56 @@
 
   const voidWords =
     /쉬(?:를\s*|(?=하|할|했|한|해))(?:(?:하|할|한|해|했)|(?:누|눌|보|볼))?|소변(?:을|이)?\s*(?:보(?:기|고|면|는|다|자)?|봐|봤|볼|눈|누|눌|눴|배출|가리)|배뇨(?!\s*(?:연구|논문|실측|실험실|량))|\b(?:void(?:ed|ing)?|pee(?:d|ing)?|urinat(?:e|ed|ing))\b/g;
+  const stairNoun = /계단|\b(?:stairs?|staircase|upstairs|downstairs)\b/;
+  // Expand only an explicit second direction governed by the same
+  // staircase. A bare "내려" elsewhere can mean getting off a bus.
+  function stairPhrases(text) {
+    let last = -1;
+    return text
+      .replace(
+        /\b(?:walking|walk|go|going|climb(?:ing)?)\s+(up(?:\s+and\s+down)?|down)\s+(?:the\s+)?stairs?\b/g,
+        '$1 stairs',
+      )
+      .replace(/\b(?:walk(?:ing)?|go(?:ing)?)\s+(upstairs|downstairs)\b/g, '$1')
+      .replace(
+        /\b((?:and\s+)?then\s+)(ascend|descend|climb)(?!\w|\s+(?:the\s+)?(?:stairs?|staircase))(?=\s+(?:for|at|\d)|[,.!?]|$)/g,
+        '$1$2 stairs',
+      )
+      .replace(/\b(?:stair|stairs)\s+climb(?:ing)?\b/g, 'climb stairs')
+      .replace(
+        /계단(?:을|에서)?\s*((?:\d+\s*(?:시간|분)(?:간|동안)?\s*){0,2})(?:걷기|걷고|걸어)(?=\s|$|[.?!,]|올라|내려)/g,
+        '계단 $1 ',
+      )
+      .replace(/계단|오르내[리려]?|오르(?!막)|오를|내리(?!막)|올라|내려|올랐|내렸/g, (verb, i, line) => {
+        if (verb === '계단') {
+          last = -1;
+          return verb;
+        }
+        const before = line.slice(0, i);
+        if (!before.includes('계단')) return verb;
+        const bridge = last < 0 ? '' : before.slice(last);
+        last = i + verb.length;
+        return bridge &&
+          /고|다가|쉬|[,;]|다음|뒤|후|분|시간|이어서/.test(bridge) &&
+          !/달리|뛰|자전거|혈당|심박|버스|기온|온도|수치/.test(bridge) &&
+          !/^(?:가는|오는|갈|올)?\s*계단/.test(line.slice(last))
+          ? '계단 ' + verb
+          : verb;
+      });
+  }
+  function stairWay(context, assumptions) {
+    if (
+      /왕복|오르내|올라갔다\s*내려|오르고\s*내리|\b(?:both|round trip|up and down|down and up)\b/.test(
+        context,
+      )
+    )
+      return 'both';
+    if (/하행|하강|내려|내리|내렸|내림|\b(?:down(?:stairs)?|descend\w*|descent)\b/.test(context))
+      return 'down';
+    if (!/상행|상승|오르|오를|올라|올랐|오름|\b(?:up(?:stairs)?|ascend\w*|ascent|climb\w*)\b/.test(context))
+      assumptions.push('direction');
+    return 'up';
+  }
   const actions = [
     ['void', voidWords],
     [
@@ -210,7 +260,14 @@
       'meal',
       /포도당\s*(?:음료|용액|물)|탄수화물\s*(?:음료|용액)|\b(?:glucose|carb(?:ohydrate)?)\s+(?:drink|solution)\b|탄수화물|탄수(?:를|[\s0-9])|간식|\bsnacks?\b|식사|식후|밥|공기밥|아침\s*(?:밥|먹|을\s*먹)|점심(?!\s*\d+\s*시)|저녁\s*(?:밥|먹|을\s*먹)|바나나|식빵|라면|김밥|샌드위치|고구마|\b(?:carb(?:ohydrate)?s?|rice|meal|breakfast|lunch|dinner|banana|sandwich|toast)\b/g,
     ],
-    ['walk', /걷기|걷는|걷|걸어|걸었|걸은|걸으|도보|산책|속보|워킹|\b(?:walk(?:ed|ing|s)?|stroll(?:ed|ing)?)\b/g],
+    [
+      'stairs',
+      /계단|\b(?:(?:up and down|down and up|climb(?:ing)?(?: down)?|descend(?:ing)?|ascend(?:ing)?|up|down)\s+(?:the\s+)?)?(?:stairs?|staircase|downstairs|upstairs)\b/g,
+    ],
+    [
+      'walk',
+      /걷기|걷는|걷|걸어|걸었|걸은|걸으|도보|산책|속보|워킹|\b(?:walk(?:ed|ing|s)?|stroll(?:ed|ing)?)\b/g,
+    ],
     [
       'run',
       /달리|달려|달린|달렸|(?:러닝|런닝)(?!\s*머신)|조깅|뛰(?:기|면|는|고|어|었|었어|었을|자|다|다가|자마자|어서|면서)|뛴|뛰$|\b(?:run(?:ning|s)?|ran|jog(?:ged|ging)?)\b/g,
@@ -231,7 +288,7 @@
   const timing = /후에?|뒤에?|있다가|지나서|later|after(?:wards)?\b|from now/;
   const concurrent = /동안에|하면서|동시에|도중|중에|while|during|together|같이/;
   const stopped =
-    /인슐린\s*(?:맞|투|주|용|처|\d)|약물|약\s*(?:복용|먹|투여|처방)|복용|처방|약효|주사|투약|진단|치료|아프|아파|통증|실신|흉통|가슴이\s*(?:두근|뛰)|호흡\s*곤란|심장병|당뇨|혈압약|수술|임신|질환|맥주|소주|음주|(?<![가-힣])술|에너지\s*(?:드링크|음료)|낮잠|수영|등산|계단|감기|약을\s*먹|담배|흡연|마약|코카인|\b(?:dose|medication|medicine|drugs?|alcohol|beer|wine|nicotine|smok\w*|diabet\w*|pregnan\w*|diagnos\w*|pain\w*|hurts?|aching|nap|swim\w*|energy drink|hiking|faint\w*)\b/;
+    /인슐린\s*(?:맞|투|주|용|처|\d)|약물|약\s*(?:복용|먹|투여|처방)|복용|처방|약효|주사|투약|진단|치료|아프|아파|통증|실신|흉통|가슴이\s*(?:두근|뛰)|호흡\s*곤란|심장병|당뇨|혈압약|수술|임신|질환|맥주|소주|음주|(?<![가-힣])술|에너지\s*(?:드링크|음료)|낮잠|수영|등산|감기|약을\s*먹|담배|흡연|마약|코카인|\b(?:dose|medication|medicine|drugs?|alcohol|beer|wine|nicotine|smok\w*|diabet\w*|pregnan\w*|diagnos\w*|pain\w*|hurts?|aching|nap|swim\w*|energy drink|hiking|faint\w*)\b/;
   const negative =
     /(?<!동)안\s*(?:먹|마|하|걷|뛰|달리|잔|자)|(?:먹|마시|걷|뛰|하|달리|자)지\s*(?:않|말)|(?<!정신)없(?:이|는)|빼고|제외|건너뛰|말고|대신|안\s*했|못\s*(?:먹|마|하|걷|뛰|달리)|\b(?:without|don't|skip(?:ped)?|never|except|instead|didn't|not|no)\b/;
   const alternatives = /[~≈～]|또는|아니면|혹은|비교|(?:\d+)\s*[-–]\s*(?:\d+)|\b(?:or|vs|versus|compare)\b/;
@@ -463,6 +520,18 @@
       }
     }
     const n = (m) => Number(m[1]);
+    if (stairNoun.test(text)) {
+      claim(
+        /(\d+(?:\.\d+)?)\s*(?:spm\b|(?:걸음|보|단|칸|steps?)\s*(?:\/\s*(?:분|min(?:ute)?s?\b)|(?:per|a)\s+min(?:ute)?\b))|분당\s*(\d+(?:\.\d+)?)\s*(?:걸음|보|단|칸)/g,
+        'spm',
+        (m) => Number(m[1] || m[2]),
+      );
+      claim(
+        /(\d+(?:\.\d+)?)\s*(mm\b|cm\b|밀리미터|센티미터)/g,
+        'rise',
+        (m) => Number(m[1]) * (/cm|센티/.test(m[2]) ? 10 : 1),
+      );
+    }
     claim(
       /(\d+(?:\.\d+)?)\s*(?:steps?\b|걸음(?!걸이)|보(?=$|[^\p{L}]|를|는|씩|걷|걸|까지|이상|만큼))/gu,
       'steps',
@@ -833,7 +902,9 @@
       mg: ['coffee'],
       sip: ['coffee', 'water'],
       eating: ['meal'],
-      steps: ['walk', 'run'],
+      spm: ['stairs'],
+      rise: ['stairs'],
+      steps: ['walk', 'run', 'stairs'],
       speed: ['walk', 'run', 'cycle'],
       watts: ['cycle'],
       rpm: ['cycle'],
@@ -844,7 +915,7 @@
       temp: ['heat'],
       humidity: ['heat'],
       air: ['heat'],
-      minutes: ['walk', 'run', 'cycle', 'lift', 'stress', 'sleep', 'heat', 'wind'],
+      minutes: ['walk', 'run', 'cycle', 'stairs', 'lift', 'stress', 'sleep', 'heat', 'wind'],
     };
     for (const q of values) {
       if (q.type === 'label' || q.type === 'wind') continue;
@@ -914,9 +985,18 @@
         } else {
           if (Object.hasOwn(a.fields, q.type)) cost += 35;
           if (
+            a.kind === 'stairs' &&
             behind &&
             q.type === 'minutes' &&
-            (/^\s*for\s*$/.test(gap) || (D.events[a.kind].exercise && /\bfor\s*$/.test(gap) && !cut.test(gap)))
+            /(?:오르기|올라가기|내리기|내려가기|상행|하행)\s*$/.test(gap) &&
+            !cut.test(gap)
+          )
+            cost -= 14;
+          if (
+            behind &&
+            q.type === 'minutes' &&
+            (/^\s*for\s*$/.test(gap) ||
+              (D.events[a.kind].exercise && /\bfor\s*$/.test(gap) && !cut.test(gap)))
           )
             cost -= 24;
           if (
@@ -969,6 +1049,21 @@
       context,
     );
     const easy = /느리|천천히|가볍|가벼|살살|저강도|산책|조깅|easy|slow|stroll|jog|light/.test(context);
+    if (kind === 'stairs') {
+      const direction = stairWay(context, assumptions);
+      if (f.rise == null) assumptions.push('rise');
+      amount = f.spm ?? (f.steps != null && duration ? f.steps / duration : undefined);
+      if (amount == null) {
+        assumptions.push('amount');
+        amount = hard ? 120 : easy ? 60 : spec.value;
+      }
+      if (f.steps != null) {
+        if (duration == null) duration = f.steps / amount;
+        if (f.steps !== amount * duration || !Number.isInteger(duration)) throw new RangeError('stairs');
+      }
+      if (duration == null) assumptions.push('duration');
+      return { event: D.makeEvent(kind, at, { amount, duration, rise: f.rise, direction }), assumptions };
+    }
     if (spec.exercise) {
       amount = f.watts ?? f.speed ?? f.met;
       if (f.km != null) {
@@ -1428,6 +1523,22 @@
         keep: true,
       };
     let text = normalize(line);
+    const stairText = stairNoun.test(text);
+    if (stairText) {
+      if (
+        /(?:안|못)\s*(?:계단|오르|올라|내려|내리)|(?:계단|오르|내리|내려가|올라가)(?:지|를)?\s*(?:않|말|안\s*가|못)|포기/.test(
+          text,
+        )
+      )
+        return fail('negative');
+      if (
+        /에스컬레이터|계단식|넘어지|넘어짐|넘어졌|굴러|추락|낙상|미끄러|점프|두\s*(?:칸|단|계단)씩|뛰어?\s*(?:올라|내려)|재활|부상|골절|관절염|\b(?:escalator|fall\w*|fell|jump\w*|skip\w*|injur\w*|rehab\w*|arthritis|fracture\w*)\b/.test(
+          text,
+        )
+      )
+        return fail('unsupported');
+      text = stairPhrases(text);
+    }
     if (
       stopped.test(text) ||
       /신부전|신장\s*(?:질환|기능|결석|손상|암)|방광(?:염|암)|요로\s*(?:결석|감염)|요실금|혈뇨|배뇨통|투석|이뇨제|신장병|요폐|사구체\s*여과|\b(?:kidney (?:disease|stones?|failure|injury|function)|bladder (?:pain|cancer|infection)|uti|ckd|dialysis|diuretics?|renal (?:failure|disease)|urinary (?:retention|infection|tract infection)|blood in (?:the )?urine|egfr|gfr)\b/.test(
@@ -1688,6 +1799,7 @@
       return fail('quantity');
     try {
       if (
+        !stairText &&
         /(?:분당\s*\d+(?:\.\d+)?\s*(?:걸음|보)|\d+(?:\.\d+)?\s*(?:걸음|보|steps?)\s*(?:\/\s*(?:분|min)|per min|a min))/.test(
           text,
         )
@@ -1901,7 +2013,11 @@
           (bridge.split(/[,;+!?]|고 |뒤 |후 |and |then /).at(-1) || '') +
           text.slice(token.i, token.j) +
           (text.slice(token.j, next?.i).split(/[,;+!?]|고 |뒤 |후 |and |then /)[0] || '');
-        const item = build(token, at, local, options.height ?? D.profile.height.value);
+        const description =
+          token.kind === 'stairs'
+            ? (local.split('다가').find((part) => part.includes('계단')) ?? local)
+            : local;
+        const item = build(token, at, description, options.height ?? D.profile.height.value);
         if (token.kind === 'sleep' && sequence.last !== undefined) {
           if (Math.abs(item.event.amount - sequence.last) > 1e-6) return fail('sleepLog');
           if (sequence.earlier) item.event.earlier = sequence.earlier;
@@ -1921,8 +2037,13 @@
         if (bout) event.duration = bout.event.duration;
       }
       const events = D.check(result.map((x) => x.event));
+      const focusText = stairText
+        ? values
+            .filter((v) => v.type === 'spm')
+            .reduce((s, v) => s.slice(0, v.i) + ' '.repeat(v.j - v.i) + s.slice(v.j), text)
+        : text;
       const focus =
-        focusWords.find(([, re]) => re.test(text))?.[0] ??
+        focusWords.find(([, re]) => re.test(focusText))?.[0] ??
         (values.some((q) => q.type === 'steps')
           ? 'steps'
           : events.some((e) => e.kind === 'wind')
@@ -1933,7 +2054,7 @@
               ? 'ceiling'
               : events.some((e) => e.kind === 'meal')
                 ? 'glucose'
-                : events.some((e) => e.kind === 'ergometer')
+                : events.some((e) => e.kind === 'ergometer' || e.kind === 'stairs')
                   ? 'oxygen'
                   : events.some((e) => D.events[e.kind].exercise || e.kind === 'stress')
                     ? 'hr'
@@ -1949,11 +2070,11 @@
         return fail('walkingBP');
       if (
         ['steps', 'stepRate'].includes(focus) &&
-        !events.some((e) => (e.kind === 'walk' || e.kind === 'run') && !e.grade)
+        !events.some((e) => ['walk', 'run', 'stairs'].includes(e.kind) && !e.grade)
       )
         return fail('stepGoal');
       const plan = { ok: true, events, start, focus, assumptions: result.map((x) => x.assumptions) };
-      if (values.some((q) => q.type === 'steps')) plan.roundedSteps = true;
+      if (tokens.some((a) => a.kind !== 'stairs' && a.fields.steps != null)) plan.roundedSteps = true;
       if (pathway) {
         plan.view = 'pathway-lab';
         plan.panel = pathway.panel;
