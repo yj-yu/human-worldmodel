@@ -1,0 +1,606 @@
+{
+  "capillary": {
+    "beats_zero_each_time": true,
+    "gain": true,
+    "schedules": {
+      "early": {
+        "methods": {
+          "capillary": {
+            "bias": 2.116589,
+            "directions": 3,
+            "errors": [
+              -0.328013,
+              1.55632,
+              2.088429,
+              3.669347,
+              3.596864
+            ],
+            "mae": 2.247795,
+            "prediction": [
+              -2.129573,
+              -0.24524,
+              0.286869,
+              0.066227,
+              -0.006256
+            ]
+          },
+          "zero": {
+            "bias": 2.522184,
+            "directions": 0,
+            "errors": [
+              1.80156,
+              1.80156,
+              1.80156,
+              3.60312,
+              3.60312
+            ],
+            "mae": 2.522184,
+            "prediction": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "minutes": [
+          30,
+          45,
+          60,
+          90,
+          120
+        ],
+        "observed": [
+          -1.80156,
+          -1.80156,
+          -1.80156,
+          -3.60312,
+          -3.60312
+        ]
+      },
+      "late": {
+        "methods": {
+          "capillary": {
+            "bias": -0.068587,
+            "directions": 3,
+            "errors": [
+              6.596006,
+              -5.075019,
+              -1.72675
+            ],
+            "mae": 4.465925,
+            "prediction": [
+              -2.411794,
+              0.329661,
+              0.07481
+            ]
+          },
+          "zero": {
+            "bias": 0.60052,
+            "directions": 0,
+            "errors": [
+              9.0078,
+              -5.40468,
+              -1.80156
+            ],
+            "mae": 5.40468,
+            "prediction": [
+              0.0,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "minutes": [
+          60,
+          90,
+          120
+        ],
+        "observed": [
+          -9.0078,
+          5.40468,
+          1.80156
+        ]
+      }
+    },
+    "sensitivity": {
+      "appendix": {
+        "gain": true,
+        "mae": {
+          "capillary": 3.373496,
+          "zero": 3.963432
+        }
+      },
+      "centered": {
+        "gain": true,
+        "mae": {
+          "capillary": 3.358301,
+          "zero": 3.963432
+        }
+      },
+      "constant": {
+        "gain": true,
+        "mae": {
+          "capillary": 3.39803,
+          "zero": 3.963432
+        }
+      },
+      "heavy": {
+        "gain": true,
+        "mae": {
+          "capillary": 3.352801,
+          "zero": 3.963432
+        }
+      },
+      "light": {
+        "gain": true,
+        "mae": {
+          "capillary": 3.36254,
+          "zero": 3.963432
+        }
+      },
+      "short": {
+        "gain": true,
+        "mae": {
+          "capillary": 3.362369,
+          "zero": 3.963432
+        }
+      },
+      "unloaded": {
+        "gain": true,
+        "mae": {
+          "capillary": 3.870019,
+          "zero": 3.963432
+        }
+      }
+    },
+    "smaller_average_than_all": true,
+    "summary": {
+      "capillary": {
+        "bias": 1.024001,
+        "directions": 6,
+        "mae": 3.35686,
+        "n": 8
+      },
+      "zero": {
+        "bias": 1.561352,
+        "directions": 0,
+        "mae": 3.963432,
+        "n": 8
+      }
+    }
+  },
+  "fit": "6ec25e3e3ac2e137f3d81dd61cc5c7a3cb8c48098fbebc9bc8ad98f120c376f0",
+  "freeze": "9dc871518eb5022ca00cfcf3cc67a105a41fabf1",
+  "pixels": {
+    "capillary": {
+      "quantiles": [
+        3.348699,
+        3.357272,
+        3.365651
+      ]
+    },
+    "sensor": {
+      "quantiles": [
+        7.482819,
+        7.549917,
+        7.627092
+      ]
+    }
+  },
+  "plan": "79e39cab1bc59836f2d4a331601a8f8a0d53a3bd",
+  "predictions": "bfd8fd9272de475f07581a02ffc504d5428fdec0c48edbaff7cb66298b049346",
+  "sensor": {
+    "beats_zero_each_time": true,
+    "gain": false,
+    "schedules": {
+      "breaks": {
+        "block_average": -5.0,
+        "blocks": [
+          30,
+          60,
+          90,
+          120
+        ],
+        "methods": {
+          "filtered_capillary": {
+            "bias": 2.098422,
+            "directions": 3,
+            "errors": [
+              3.0,
+              5.517523,
+              2.131176,
+              -2.255012
+            ],
+            "mae": 3.225928,
+            "prediction": [
+              0.0,
+              -4.482477,
+              -3.868824,
+              -3.255012
+            ],
+            "two_hour_error": 1.098422,
+            "two_hour_estimate": -2.901578
+          },
+          "filtered_studio": {
+            "bias": 3.492789,
+            "directions": 3,
+            "errors": [
+              3.0,
+              7.08816,
+              4.160296,
+              -0.2773
+            ],
+            "mae": 3.631439,
+            "prediction": [
+              0.0,
+              -2.91184,
+              -1.839704,
+              -1.2773
+            ],
+            "two_hour_error": 2.492789,
+            "two_hour_estimate": -1.507211
+          },
+          "sensor": {
+            "bias": 4.443673,
+            "directions": 2,
+            "errors": [
+              3.0,
+              8.108668,
+              5.313979,
+              1.352044
+            ],
+            "mae": 4.443673,
+            "prediction": [
+              0.0,
+              -1.891332,
+              -0.686021,
+              0.352044
+            ],
+            "two_hour_error": 3.443673,
+            "two_hour_estimate": -0.556327
+          },
+          "zero": {
+            "bias": 5.0,
+            "directions": 0,
+            "errors": [
+              3.0,
+              10.0,
+              6.0,
+              1.0
+            ],
+            "mae": 5.0,
+            "prediction": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "two_hour_error": 4.0,
+            "two_hour_estimate": 0.0
+          }
+        },
+        "observed": [
+          -3.0,
+          -10.0,
+          -6.0,
+          -1.0
+        ],
+        "two_hour_printed": -4
+      },
+      "delayed": {
+        "block_average": -5.75,
+        "blocks": [
+          30,
+          60,
+          90,
+          120
+        ],
+        "methods": {
+          "filtered_capillary": {
+            "bias": 2.350307,
+            "directions": 3,
+            "errors": [
+              9.999817,
+              10.56747,
+              -10.099463,
+              -1.066595
+            ],
+            "mae": 7.933336,
+            "prediction": [
+              -1.000183,
+              -13.43253,
+              -0.099463,
+              0.933405
+            ],
+            "two_hour_error": 1.600307,
+            "two_hour_estimate": -3.399693
+          },
+          "filtered_studio": {
+            "bias": 3.900376,
+            "directions": 3,
+            "errors": [
+              10.58411,
+              17.404103,
+              -10.715848,
+              -1.670863
+            ],
+            "mae": 10.093731,
+            "prediction": [
+              -0.41589,
+              -6.595897,
+              -0.715848,
+              0.329137
+            ],
+            "two_hour_error": 3.150376,
+            "two_hour_estimate": -1.849624
+          },
+          "sensor": {
+            "bias": 5.82919,
+            "directions": 3,
+            "errors": [
+              13.654784,
+              15.181679,
+              -6.438986,
+              0.919283
+            ],
+            "mae": 9.048683,
+            "prediction": [
+              2.654784,
+              -8.818321,
+              3.561014,
+              2.919283
+            ],
+            "two_hour_error": 5.07919,
+            "two_hour_estimate": 0.07919
+          },
+          "zero": {
+            "bias": 5.75,
+            "directions": 0,
+            "errors": [
+              11.0,
+              24.0,
+              -10.0,
+              -2.0
+            ],
+            "mae": 11.75,
+            "prediction": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "two_hour_error": 5.0,
+            "two_hour_estimate": 0.0
+          }
+        },
+        "observed": [
+          -11.0,
+          -24.0,
+          10.0,
+          2.0
+        ],
+        "two_hour_printed": -5
+      },
+      "immediate": {
+        "block_average": -9.0,
+        "blocks": [
+          30,
+          60,
+          90,
+          120
+        ],
+        "methods": {
+          "filtered_capillary": {
+            "bias": 6.290802,
+            "directions": 3,
+            "errors": [
+              14.097161,
+              9.799963,
+              -0.895272,
+              2.161357
+            ],
+            "mae": 6.738438,
+            "prediction": [
+              -8.902839,
+              -3.200037,
+              1.104728,
+              0.161357
+            ],
+            "two_hour_error": 5.290802,
+            "two_hour_estimate": -2.709198
+          },
+          "filtered_studio": {
+            "bias": 7.337336,
+            "directions": 3,
+            "errors": [
+              18.352783,
+              10.05689,
+              -1.149517,
+              2.089189
+            ],
+            "mae": 7.912095,
+            "prediction": [
+              -4.647217,
+              -2.94311,
+              0.850483,
+              0.089189
+            ],
+            "two_hour_error": 6.337336,
+            "two_hour_estimate": -1.662664
+          },
+          "sensor": {
+            "bias": 9.161843,
+            "directions": 3,
+            "errors": [
+              20.098783,
+              12.386627,
+              1.285965,
+              2.875999
+            ],
+            "mae": 9.161843,
+            "prediction": [
+              -2.901217,
+              -0.613373,
+              3.285965,
+              0.875999
+            ],
+            "two_hour_error": 8.161843,
+            "two_hour_estimate": 0.161843
+          },
+          "zero": {
+            "bias": 9.0,
+            "directions": 0,
+            "errors": [
+              23.0,
+              13.0,
+              -2.0,
+              2.0
+            ],
+            "mae": 10.0,
+            "prediction": [
+              0.0,
+              0.0,
+              0.0,
+              0.0
+            ],
+            "two_hour_error": 8.0,
+            "two_hour_estimate": 0.0
+          }
+        },
+        "observed": [
+          -23.0,
+          -13.0,
+          2.0,
+          -2.0
+        ],
+        "two_hour_printed": -8
+      }
+    },
+    "sensitivity": {
+      "appendix": {
+        "gain": false,
+        "mae": {
+          "filtered_capillary": 6.039824,
+          "filtered_studio": 7.212421,
+          "sensor": 7.646542,
+          "zero": 8.916667
+        }
+      },
+      "baseline": {
+        "gain": false,
+        "mae": {
+          "filtered_capillary": 5.682568,
+          "filtered_studio": 6.929088,
+          "sensor": 7.187072,
+          "zero": 8.666667
+        }
+      },
+      "breaks_25": {
+        "gain": false,
+        "mae": {
+          "filtered_capillary": 5.921242,
+          "filtered_studio": 7.15659,
+          "sensor": 7.559532,
+          "zero": 8.916667
+        }
+      },
+      "centered": {
+        "gain": false,
+        "mae": {
+          "filtered_capillary": 5.947585,
+          "filtered_studio": 7.212421,
+          "sensor": 7.636889,
+          "zero": 8.916667
+        }
+      },
+      "constant": {
+        "gain": false,
+        "mae": {
+          "filtered_capillary": 6.223322,
+          "filtered_studio": 7.212421,
+          "sensor": 7.558658,
+          "zero": 8.916667
+        }
+      },
+      "heavy": {
+        "gain": false,
+        "mae": {
+          "filtered_capillary": 5.86907,
+          "filtered_studio": 7.212421,
+          "sensor": 7.51761,
+          "zero": 8.916667
+        }
+      },
+      "lag15": {
+        "gain": false,
+        "mae": {
+          "filtered_capillary": 6.40304,
+          "filtered_studio": 7.456924,
+          "sensor": 7.5514,
+          "zero": 8.916667
+        }
+      },
+      "lag5": {
+        "gain": false,
+        "mae": {
+          "filtered_capillary": 5.652221,
+          "filtered_studio": 7.041554,
+          "sensor": 7.5514,
+          "zero": 8.916667
+        }
+      },
+      "light": {
+        "gain": false,
+        "mae": {
+          "filtered_capillary": 6.09786,
+          "filtered_studio": 7.212421,
+          "sensor": 7.595303,
+          "zero": 8.916667
+        }
+      },
+      "short": {
+        "gain": false,
+        "mae": {
+          "filtered_capillary": 6.007681,
+          "filtered_studio": 7.212421,
+          "sensor": 7.550989,
+          "zero": 8.916667
+        }
+      }
+    },
+    "smaller_average_than_all": false,
+    "summary": {
+      "filtered_capillary": {
+        "bias": 3.579844,
+        "directions": 9,
+        "mae": 5.965901,
+        "n": 12,
+        "two_hour_mae": 2.663177
+      },
+      "filtered_studio": {
+        "bias": 4.910167,
+        "directions": 9,
+        "mae": 7.212421,
+        "n": 12,
+        "two_hour_mae": 3.9935
+      },
+      "sensor": {
+        "bias": 6.478235,
+        "directions": 8,
+        "mae": 7.5514,
+        "n": 12,
+        "two_hour_mae": 5.561569
+      },
+      "zero": {
+        "bias": 6.583333,
+        "directions": 0,
+        "mae": 8.916667,
+        "n": 12,
+        "two_hour_mae": 5.666667
+      }
+    }
+  },
+  "units": "mg/dL, cycling minus seated, error = prediction minus observed"
+}

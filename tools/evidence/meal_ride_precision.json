@@ -1,0 +1,104 @@
+{
+  "capillary": {
+    "zero": {
+      "each": {
+        "early": [
+          -0.405595,
+          0.544331
+        ],
+        "late": [
+          -0.938755,
+          -0.888882
+        ]
+      },
+      "gap": -0.606572,
+      "overall": [
+        -0.672175,
+        -0.172275
+      ]
+    }
+  },
+  "exploratory": {
+    "baseline_adjusted": {
+      "early": {
+        "capillary": 1.264955,
+        "zero": 0.720624
+      },
+      "late": {
+        "capillary": 4.465925,
+        "zero": 5.40468
+      }
+    },
+    "late_text_60": {
+      "capillary": 4.105613,
+      "zero": 5.044368
+    }
+  },
+  "sensor": {
+    "filtered_capillary": {
+      "each": {
+        "breaks": [
+          0.717745,
+          1.717745
+        ],
+        "delayed": [
+          0.655705,
+          1.615347
+        ],
+        "immediate": [
+          1.923405,
+          2.871041
+        ]
+      },
+      "gap": 1.585499,
+      "overall": [
+        1.098952,
+        2.068044
+      ]
+    },
+    "filtered_studio": {
+      "each": {
+        "breaks": [
+          0.312234,
+          0.950884
+        ],
+        "delayed": [
+          -1.50469,
+          -0.545048
+        ],
+        "immediate": [
+          0.749749,
+          1.749749
+        ]
+      },
+      "gap": 0.338979,
+      "overall": [
+        -0.147569,
+        0.718528
+      ]
+    },
+    "zero": {
+      "each": {
+        "breaks": [
+          -0.556327,
+          -0.556327
+        ],
+        "delayed": [
+          -3.160959,
+          -2.201317
+        ],
+        "immediate": [
+          -1.338157,
+          -0.338157
+        ]
+      },
+      "gap": -1.365267,
+      "overall": [
+        -1.685147,
+        -1.031934
+      ]
+    }
+  },
+  "transfer": "a5d639c5691c503749ad05189fba376ed14ff9db52bfccb1be806f9e3d51554e",
+  "units": "mg/dL, MAE of learned readout minus reference MAE"
+}

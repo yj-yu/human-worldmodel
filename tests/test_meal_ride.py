@@ -135,3 +135,70 @@ def test_two_hour_blocks_are_integrals_and_freeze_all_requested_forecasts():
         forecasts["primary"]["immediate"]["filtered_capillary"]
         != forecasts["lag5"]["immediate"]["filtered_capillary"]
     )
+
+
+def test_compare_only_matching_target_clocks_and_weight_groups_equally():
+    from tools.evidence import meal_ride_transfer as tr
+
+    p = tr.locked()["primary"]
+    sensor = tr.evaluate(p, "sensor")
+    assert sensor["beats_zero_each_time"]
+    assert not sensor["gain"] and not sensor["smaller_average_than_all"]
+    np.testing.assert_array_equal(
+        sensor["schedules"]["delayed"]["observed"], [-11, -24, 10, 2]
+    )
+    np.testing.assert_allclose(sensor["schedules"]["immediate"]["two_hour_printed"], -8)
+    assert sensor["schedules"]["immediate"]["block_average"] == -9
+    assert sensor["summary"]["sensor"]["mae"] == pytest.approx(7.5514, abs=1e-5)
+    assert (
+        sensor["summary"]["filtered_capillary"]["mae"]
+        < sensor["summary"]["filtered_studio"]["mae"]
+    )
+    cap = tr.evaluate(p, "capillary")
+    assert cap["gain"]
+    assert cap["summary"]["zero"]["mae"] == pytest.approx((0.14 + 0.30) * c.MG * 0.5)
+    assert cap["summary"]["capillary"]["mae"] == pytest.approx(3.35686, abs=1e-5)
+    with pytest.raises(ValueError):
+        tr.schedule("capillary", "early", p["late"])
+    with pytest.raises(ValueError):
+        tr.target("capillary", "delayed")
+    with pytest.raises(ValueError):
+        tr.schedule(
+            "sensor", "immediate", {**p["immediate"], "blocks": [0, 30, 60, 90]}
+        )
+    assert tr.run() == json.loads(m.TRANSFER.read_text())
+
+
+def test_equivalent_convolution_and_independent_errors():
+    from tools.evidence import meal_ride_verify as audit
+
+    audit.independent()
+
+
+def test_rounding_bounds_are_tight_with_a_shared_control_and_reversed_preferences():
+    from itertools import product
+
+    from tools.evidence import meal_ride_precision as pr
+
+    # Quarter-unit inputs give all control knots on the grid used for the exhaustive check.
+    d = np.array([-2.25, 0, 0.5])
+    p = np.array([0.25, 0, -0.5])
+    q = np.array([-1.75, -0.25, 0.5])
+    choices = np.linspace(-0.5, 0.5, 5)
+    candidates = np.array(list(product(choices, repeat=4)))
+    outcomes = d + candidates[:, 1:] - candidates[:, :1]
+    gap = (abs(p - outcomes) - abs(q - outcomes)).mean(axis=1)
+    np.testing.assert_allclose(pr.gap_bounds(d, p, q, 0.5), [gap.min(), gap.max()])
+    np.testing.assert_allclose(pr.gap_bounds(d, p, p, 0.5), [0, 0])
+    independent = np.mean(
+        [pr.gap_bounds(a, b, z, 0.5) for a, b, z in zip(d, p, q, strict=True)], axis=0
+    )
+    assert independent[0] <= gap.min() and independent[1] >= gap.max()
+    assert independent[0] < gap.min() or independent[1] > gap.max()
+    with pytest.raises(ValueError):
+        pr.gap_bounds(d, p, q, -0.5)
+    result = pr.run()
+    assert result == json.loads(pr.FILE.read_text())
+    assert result["sensor"]["filtered_capillary"]["overall"][0] > 1
+    assert result["capillary"]["zero"]["overall"][1] < 0
+    assert result["capillary"]["zero"]["each"]["early"][1] > 0
