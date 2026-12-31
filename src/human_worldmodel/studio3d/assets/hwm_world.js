@@ -476,6 +476,7 @@
       ${['glucose', 'insulin', 'gut'].includes(k) ? btn('hv-open', t('간소엽의 단백질 분포와 글리코겐 변화', 'Liver proteins and glycogen changes'), icon('lens', 16) + '<span>' + t('간소엽', 'Liver') + '</span><b>' + t('간세포 · 당 저장', 'Cells · Glycogen') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['glucose', 'bladder', 'voided', 'glucoseLoss'].includes(k) ? btn('tu-open', t('근위세뇨관과 포도당 재흡수', 'Proximal tubule and glucose return'), icon('lens', 16) + '<span>' + t('세뇨관', 'Renal tubule') + '</span><b>' + t('재흡수 · SGLT2', 'SGLT2') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['glucose', 'insulin', 'gut', 'bladder', 'voided', 'glucoseLoss'].includes(k) ? btn('pathway-lab', t('포도당의 이동 (F)', 'Glucose pathways (F)'), icon('pulse', 16) + '<span>' + t('포도당 경로', 'Glucose pathways') + '</span><b>' + t('식사 → 요당', 'Meal → urine') + '</b>' + icon('more', 14), 'w-lv-open w-path-open') : ''}
+      ${['water', 'diuresis', 'bladder', 'voided', 'glucoseLoss'].includes(k) ? btn('kidney', t('신동맥의 혈류와 여과 한계', 'Renal flow and filtration limits'), icon('vessels',16) + '<span>' + t('신장 혈류', 'Renal flow') + '</span>', 'w-inline') : ''}
       ${['water', 'retained', 'diuresis', 'sweat', 'bladder', 'voided', 'glucoseLoss'].includes(k) ? btn('jets-lab', t('양쪽 요관의 흐름을 추적', 'Trace both ureters'), icon('water', 16) + '<span>' + t('요관과 방광','Ureter jets') + '</span><b>' + t('두 경로', 'Both sides') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['water', 'retained', 'diuresis', 'sweat'].includes(k) ? btn('water-lab', t('신장과 방광 (R)', 'Kidneys and bladder (R)'), icon('water', 16) + '<span>' + t('신장과 방광', 'Urinary tract') + '</span><b>' + t('3D 단면', '3D section') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${k === 'pressure' ? btn('sleep-lab', t('수면과 뇌파 (N)', 'Sleep and EEG (N)'), icon('sleep', 16) + '<span>' + t('수면과 뇌파', 'Sleep and EEG') + '</span><b>' + t('두피 전극', 'Scalp EEG') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
@@ -2098,6 +2099,17 @@
       // The B clause has its own grammar. Do not let another lab claim
       // its numbers or pass them to an optional local planner.
       const standalone = !useDemo && !compare;
+      // Existing regional flow and pulse commands keep their time and point of view.
+      const renalRequest = standalone && S.KidneyLab?.request(text);
+      const renalTree = renalRequest && !bodyRequest(text) && renalRequest;
+      if (renalTree?.invalid)
+        return message(t('남은 지름 30~130%, 입구 압력 85~135 mmHg를 입력하세요. 예) 신동맥 3번 지름 50% 115 mmHg', 'Enter diameter remaining (30–130%) and inlet pressure (85–135 mmHg). Try “renal artery #3 diameter 50% 115 mmHg”.'));
+      if (renalTree) {
+        if (updateTimer) compute(false, true);
+        message('');
+        $('prompt').value = '';
+        return panels.open('kidney', renalTree);
+      }
       const power = standalone && S.JointPowerLab?.request(text);
       if (power?.invalid === 'sample')
         return message(t('외부 예시에서는 ±10° 경사와 1.0 m/s 모델을 사용합니다.', 'The external example uses ±10° and the 1.0 m/s model.'));
@@ -3114,7 +3126,7 @@
       if (k === 'region-achilles' || k === 'detail-achilles') return command('achilles-open');
       if (k === 'detail-heart') return command('heart-four');
       if (k === 'detail-depth') return command('dp-open');
-      if (k === 'daily' || k === 'joint-power') return panels.open(k, detail);
+      if (k === 'daily' || k === 'joint-power' || k === 'kidney') return panels.open(k, detail);
       if (k === 'onset-effort') return panels.open('effort', { tab: 'clock', rolling: 'onset', seconds: 15, layer: 'emg', site:6 });
       if (k === 'rolling-effort') return panels.open('effort', { tab: 'clock', seconds: 45 });
       if (k === 'effort' && node?.dataset.day) return panels.open(k, { day: true, metric: Number(node.dataset.metric) });
@@ -4004,6 +4016,16 @@
       ['#world/paired-meals', ['observer-lab']],
       ['#world/meal-learning', ['meal-learn']],
       ['#world/forecast', ['rollout-lab']],
+      ['#world/kidney', ['kidney']],
+      ['#world/kidney/pressure', ['kidney', { mode: 'pressure' }]],
+      ['#world/kidney/flow', ['kidney', { mode: 'flow' }]],
+      ['#world/kidney/change', ['kidney', { mode: 'change', scale: 0.5 }]],
+      ['#world/kidney/section', ['kidney', { cut: 44 }]],
+      ['#world/kidney/arrival', ['kidney', { tab: 'time' }]],
+      ['#world/kidney/supply', ['kidney', { tab: 'supply' }]],
+      ['#world/kidney/stress', ['kidney', { tab: 'people' }]],
+      ['#world/kidney/doppler', ['kidney', { tab: 'people', study: 'velocity' }]],
+      ['#world/kidney/meal', ['kidney', { tab: 'people', study: 'meal' }]],
       ['#world/power', ['joint-power']],
       ['#world/power/down', ['joint-power', { degrees: -10, joint: 1 }]],
       ['#world/power/up', ['joint-power', { degrees: 10, joint: 2 }]],

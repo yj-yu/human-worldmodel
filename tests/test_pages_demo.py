@@ -27738,3 +27738,115 @@ def test_joint_power_local_calibration_keeps_pose_units_and_files_separate(stage
     page.keyboard.press("Escape")
     page.wait_for_selector("#ys-shell", state="detached")
     assert world() == before and not calls
+
+
+def test_renal_tree_keeps_exported_flows_and_observed_groups_separate(staged_page):
+    page, base, hold, started = staged_page
+    page.set_default_timeout(85_000)
+    for gate in hold.values():
+        gate.set()
+    page.set_viewport_size({"width": 1280, "height": 860})
+    page.goto(base + "?lang=ko#world/kidney", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden", timeout=110_000)
+    view = '#kb-viewport[data-quality="full"] canvas:visible'
+    page.wait_for_selector(view)
+    assert {k for k, gate in started.items() if gate.is_set()} == {"kidney"}
+
+    def download(key):
+        with page.expect_download() as out:
+            page.click("#kb-" + key)
+        return out.value.path().read_text()
+
+    def world():
+        return page.text_content("#w-events"), page.text_content("#w-now")
+
+    def command(s):
+        page.fill("#w-prompt", s)
+        page.press("#w-prompt", "Enter")
+
+    def tab(key):
+        page.click(f"[data-kb-tab={key}]")
+
+    before = world()
+    assert page.input_value("#kb-id") == "3"
+    assert "644.7" in page.inner_text("#kb-output")
+    assert "313.0" in page.inner_text("#kb-field")
+    page.click("#kb-half")
+    assert "484.1" in page.inner_text("#kb-output")
+    assert "152.2" in page.inner_text("#kb-field")
+    assert page.get_attribute("[data-kb-mode=change]", "aria-pressed") == "true"
+    page.click("#kb-base")
+    assert page.input_value("#kb-size") == "100"
+    page.click("#kb-base")
+    assert page.input_value("#kb-size") == "50"
+    page.fill("#kb-id", "2")
+    page.press("#kb-id", "Enter")
+    assert "331.9" in page.inner_text("#kb-probe")
+    assert page.input_value("#kb-id") == "3"
+    assert page.input_value("#kb-size") == "50"
+    page.click("[data-kb-probe=close]")
+    page.click("#kb-coat")
+    assert page.get_attribute("#kb-coat", "aria-pressed") == "false"
+    page.click("#kb-isolate")
+    page.click("#kb-trace")
+    page.press("#kb-viewport", "f")
+    page.wait_for_function("parseFloat(document.querySelector('#kb-zoom').textContent)>2")
+    page.press("#kb-viewport", "0")
+    page.wait_for_function("parseFloat(document.querySelector('#kb-zoom').textContent)===1")
+    page.click("#kb-isolate")
+    tab("supply")
+    assert "344,647" in page.inner_text("#kb-audit")
+    page.click("[data-kb-limit=blood]")
+    assert page.is_hidden("#kb-hct")
+    assert not started["kidneyTime"].is_set() and not started["kidneyLate"].is_set()
+    tab("time")
+    page.wait_for_selector("#kb-arrived:visible")
+    assert "256.1 ms" in page.inner_text("#kb-quantiles")
+    assert {k for k, gate in started.items() if gate.is_set()} == {"kidney", "kidneyTime", "kidneyLate"}
+    calls = []
+    page.on("request", lambda r: calls.append(r.url) if r.url.startswith("http") else None)
+    page.context.set_offline(True)
+    page.click("#kb-start")
+    assert page.inner_text("#kb-arrived") == "0.00%"
+    page.click("#kb-play")
+    page.wait_for_function("parseFloat(document.querySelector('#kb-sec').textContent) > 0.08")
+    page.click("#kb-play")
+    page.press("#kb-time", "End")
+    assert page.inner_text("#kb-sec") == "0.500 s"
+    data = json.loads(download("snapshot"))
+    assert data["selected_source_id"] == 3 and data["diameter_ratio"] == 0.5
+    assert data["flow_mL_min"] == pytest.approx(484.118, abs=0.001)
+    assert data["arterial_transport"]["median_s"] == pytest.approx(0.256087, abs=1e-5)
+    rows = list(csv.DictReader(io.StringIO(download("data"))))
+    assert len(rows) == 16384
+    assert rows[2]["source_id"] == "3" and rows[2]["parent_source_id"] == "1"
+    assert float(rows[2]["flow_mL_min"]) == pytest.approx(152.197, abs=0.001)
+    assert float(rows[2]["distal_arrival_s"]) == pytest.approx(0.03576, abs=1e-5)
+    assert sum(float(v["outlet_flow_group_mL_min"]) for v in rows) == pytest.approx(data["flow_mL_min"])
+    tab("people")
+    page.click("[data-kb-study=velocity]")
+    assert "6.38" in page.inner_text("#kb-human") and "8.80" in page.inner_text("#kb-human")
+    page.click("[data-kb-visit=repeat]")
+    assert "6.35" in page.inner_text("#kb-human")
+    page.click("[data-kb-study=meal]")
+    assert "11±5%" in page.inner_text("#kb-human")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#kb-shell", state="detached")
+    assert world() == before
+    command("신동맥 3번 지름 65% 입구 압력 105 mmHg")
+    page.wait_for_selector(view)
+    assert page.input_value("#w-prompt") == ""
+    assert page.input_value("#kb-size") == "65" and page.input_value("#kb-inlet") == "105"
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.wait_for_function("""() => {
+       const e = document.querySelector('#kb-viewport');
+       return e.clientWidth <= 320 && e.dataset.quality === 'full';
+    }""")
+    assert page.evaluate("""() => {
+       const e = document.querySelector('.w-dialog-body');
+       const ids = [...e.querySelectorAll('[id]')].map(x=>x.id);
+       return ids.length===new Set(ids).size && e.scrollWidth<=e.clientWidth+1;
+    }""")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#kb-shell", state="detached")
+    assert world() == before and not calls

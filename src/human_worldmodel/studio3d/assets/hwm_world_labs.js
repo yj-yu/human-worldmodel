@@ -187,6 +187,7 @@
      ${V.btn('timeline-lab', t('상태 갱신과 두 시간 예측 (Shift+P)', 'State updates and forecasts (Shift+P)'), V.icon('pulse',15)+t('상태 갱신','State updates')+V.icon('more',13),'w-inline','aria-keyshortcuts="Shift+P"')}
      ${V.btn('liquid-lab',t('두 속도의 순서와 혈당 예측','Compare two orders of transport'),V.icon('stomach',15)+t('위와 소장 학습','Fit liquid rates')+V.icon('more',13),'w-inline')}
      ${V.btn('jets-journey-lab',t('검체에 남은 식사 표식의 몸속 경로','Trace the retained meal mark through the body'),V.icon('play',15)+t('몸속 경로','Meal journey')+V.icon('more',13),'w-inline')}
+     ${V.btn('kidney',t('신장 동맥과 압력, 유량, 도착 시간','Renal arteries, pressure, flow and transit time'),V.icon('vessels',15)+t('신장 혈류','Kidney flow')+V.icon('more',13),'w-inline')}
      ${V.btn('jets-lab',t('양쪽 요관과 방광 속 분출','Trace both ureters and jets into the bladder'),V.icon('water',15)+t('요관과 방광','Ureter jets')+V.icon('more',13),'w-inline')}
      ${V.btn('beats-lab',t('호흡에 따라 달라지는 심박 간격','Compare beat timing through a breath'),V.icon('pulse',15)+t('호흡과 박동','Breath & beat')+V.icon('more',13),'w-inline')}
      ${V.btn('tidal-lab',t('한 호흡에 들어온 공기 추적','Follow air in a single breath'),V.icon('lungs',15)+t('일상 호흡','Tidal breath')+V.icon('more',13),'w-inline')}
