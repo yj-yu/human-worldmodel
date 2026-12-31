@@ -141,7 +141,7 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
     body = {
         "hwm_world_data.js", "hwm_digestive_data.js", "hwm_cardiac_data.js", "hwm_urinary_data.js",
         "hwm_pulse_mesh.js", "hwm_achilles_mesh.js", "hwm_hand_mesh.js", "hwm_arch_mesh.js",
-        "hwm_muscle_oxygen_mesh.js", "hwm_muscle_oxygen_data.js",
+        "hwm_muscle_oxygen_mesh.js", "hwm_muscle_oxygen_data.js", "hwm_effort_limb.js",
         "hwm_gait_data.js", "hwm_walkway_motion.js", "hwm_gait_rig.js", "hwm_live_motion.js",
         "hwm_anatomy_geom.js", "hwm_gl_pbr.js",
         "hwm_swallow_mesh.js", "hwm_bolus_mesh.js", "hwm_mouth_mesh.js", "hwm_body_response_mesh.js",
@@ -346,8 +346,10 @@ def lung_pages(assets: Path, data: bytes, source: bytes) -> list[dict]:
     return [{**page("hwm_breath.lod", base), "primary": True}, page("hwm_lung.mesh", extra)]
 
 
-def atlas_records(data: bytes, source: bytes, labels: list[str]) -> bytes:
-    """Select whole independently decodable records in manifest order."""
+def atlas_records(
+    data: bytes, source: bytes, labels: list[str], *, parents: set[str] | None = None
+) -> bytes:
+    """Select whole records. Paired surfaces require an explicit decoded parent."""
     keys = set(labels)
     if not keys or len(keys) != len(labels):
         raise ValueError("Invalid atlas selection")
@@ -357,7 +359,7 @@ def atlas_records(data: bytes, source: bytes, labels: list[str]) -> bytes:
     for row in index:
         end = offset + row[8]
         if row[0] in keys:
-            if len(row) > 12:
+            if len(row) > 12 and (not parents or index[row[12]][0] not in parents):
                 raise ValueError("Paired atlas part depends on a different surface")
             parts.append(data[offset:end])
             keys.remove(row[0])
@@ -402,6 +404,23 @@ def cycling_records(data: bytes, source: bytes, html: str) -> bytes:
     ):
         raise ValueError("Incomplete cycling selection")
     return base64.b64encode(atlas_records(data, source, labels))
+
+
+def effort_records(data: bytes, source: bytes, html: str) -> bytes:
+    """The left residuals depend on right records already in the body pack."""
+
+    def selection(name: str) -> set[str]:
+        match = re.search(rf"const {name}Ids\s*=\s*'([0-9M ]+)'", html)
+        if not match:
+            raise ValueError("Missing lower limb records")
+        return {"FJ" + v for v in match[1].split()}
+
+    labels = selection("effort")
+    parents = selection("achilles") | selection("cycling")
+    expected = {"FJ1397M", "FJ1418M", "FJ1433M", "FJ1442M", "FJ3259", "FJ3282", "FJ3393"}
+    if len(labels) != 91 or not expected <= labels or parents & labels:
+        raise ValueError("Incomplete paired leg selection")
+    return base64.b64encode(atlas_records(data, source, sorted(labels), parents=parents))
 
 
 def hand_records(data: bytes, source: bytes, html: str) -> bytes:
@@ -588,6 +607,7 @@ def build(output: Path, revision: str, with_language: bool = False, pack: Path |
                     "hwm_achilles_mesh.js": (b"achilles", achilles_records(decoded, prefix, html)),
                     "hwm_hand_mesh.js": (b"hand", hand_records(decoded, prefix, html)),
                     "hwm_muscle_oxygen_mesh.js": (b"cycling", cycling_records(decoded, prefix, html)),
+                    "hwm_effort_limb.js": (b"effort", effort_records(decoded, prefix, html)),
                 }
             del decoded
             meshes.append({"script": script, "field": field, "key": key, "pages": pages})

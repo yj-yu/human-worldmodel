@@ -20,9 +20,9 @@
   ];
   const keys = cyclingIds.split(' ').map((n) => 'FJ' + n);
   const pack = (c) => c.reduce((n, x) => 256 * n + Math.round(255 * x), 0);
-  function native() {
+  function native(shared = null) {
     const bytes = cyclingRecords ? Uint8Array.from(atob(cyclingRecords), (c) => c.charCodeAt(0)) : null;
-    return S.AchillesMesh.native().concat(S.AtlasRenderer.studySurfaces(keys, bytes));
+    return S.AchillesMesh.native(shared).concat(S.AtlasRenderer.studySurfaces(keys, bytes, shared));
   }
   // During software playback keep every part, including the native
   // triangles at all four measured sites. Use the overview resolution
@@ -50,32 +50,30 @@
       return { key, n, id: p.id, geometry: { positions, normals, uvs, indices } };
     });
   }
-  // Only the isolated right leg uses these three spare transforms. The
+  // Only isolated leg views use these three spare transforms per side. The
   // hands and torso keep the original full-body pose in the other pane.
   // Each local frame moves its origin with the pelvis. Its orientation
   // follows the rotating femur, partially for the broad gluteal surface.
   const { first, blend, transform, point, kneecap, smooth } = R.skeleton;
-  const thigh = first(-1),
-    shin = thigh + 1,
-    patella = kneecap(-1);
   const origins = [
     [-0.05, 0.837, -0.049], // ischial tuberosity
     [-0.047, 0.923, -0.075], // posterior ilium
     [-0.025, 0.86, 0.025], // pubic region
   ];
-  const ischium = 38,
-    ilium = 39,
-    pubis = 40;
-  function detail(pose) {
-    if (pose.legOnly) return pose;
-    const bones = pose.bones.slice(),
-      pelvis = bones.subarray(0, 8),
-      femur = bones.subarray(8 * thigh, 8 * thigh + 8);
-    origins.forEach((origin, i) => {
-      const q = i === 1 ? blend(pelvis, femur, 0.67) : femur;
-      bones.set(transform(q.slice(0, 4), origin, point(pelvis, origin)), 8 * (ischium + i));
-    });
-    return { ...pose, bones, props: null, legOnly: true };
+  function detail(pose, both = false) {
+    if (pose.legOnly && (!both || pose.bilateral)) return pose;
+    const bones = both ? pose.bones.slice(0, S.ReachRig.joints * 8) : pose.bones.slice(),
+      pelvis = bones.subarray(0, 8);
+    for (const side of both ? [-1, 1] : [-1]) {
+      const j = first(side);
+      const femur = bones.subarray(8 * j, 8 * j + 8);
+      origins.forEach(([x, y, z], i) => {
+        const origin = [-side * x, y, z];
+        const q = i === 1 ? blend(pelvis, femur, 0.67) : femur;
+        bones.set(transform(q.slice(0, 4), origin, point(pelvis, origin)), 8 * (38 + (side > 0 ? 3 : 0) + i));
+      });
+    }
+    return { ...pose, bones, props: null, legOnly: true, bilateral: both };
   }
   // Blend across attachment regions on this atlas (metres). A single
   // hip-height threshold can pull adductors across the medial seam and
@@ -86,12 +84,21 @@
   function bind(layer, ranges) {
     const w = R.bind(layer).slice(),
       v = layer.vertices;
-    for (const [key, { first, n, layer: group }] of ranges) {
+    for (const [name, { first: start, n, layer: group }] of ranges) {
       if (group !== 1) continue;
+      const left = name.endsWith('M'),
+        key = left ? name.slice(0, -1) : name;
+      const side = left ? 1 : -1,
+        thigh = first(side),
+        shin = thigh + 1,
+        patella = kneecap(side);
+      const ischium = left ? 41 : 38,
+        ilium = ischium + 1,
+        pubis = ischium + 2;
       const adductor = adductors.has(key),
         posterior = hamstrings.has(key),
         vastus = vasti.has(key);
-      for (let i = first; i < first + n; i++) {
+      for (let i = start; i < start + n; i++) {
         const x = Math.abs(v[12 * i]),
           y = v[12 * i + 1],
           j = i * 8;

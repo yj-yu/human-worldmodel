@@ -75,3 +75,27 @@ node tests/world_early.cjs
 ```
 
 The full population fits agreed across JavaScript and Python on 75,400 outputs across 754 windows (largest absolute difference 4.55 × 10⁻¹³). This tests numerical implementation. Generalization is assessed separately using the held-person results above.
+
+## Linking the signal to the atlas
+
+The 3D viewer associates the eight bilateral signals with the following BodyParts3D 4.0 structures (DBCLS, CC BY 4.0). The original archive writes “Semitendinosis” for channel four. The UI uses the anatomical term semitendinosus.
+
+| Channel | Right IDs | Left IDs |
+| --- | --- | --- |
+| Gluteus maximus | FJ1418 | FJ1418M |
+| Rectus femoris | FJ1433 | FJ1433M |
+| Vastus lateralis | FJ1442 | FJ1442M |
+| Semitendinosus | FJ1436 | FJ1436M |
+| Biceps femoris | FJ1395, FJ1444 | FJ1395M, FJ1444M |
+| Medial gastrocnemius | FJ1397 | FJ1397M |
+| Soleus | FJ1437 | FJ1437M |
+| Tibialis anterior | FJ1439 | FJ1439M |
+
+Both heads of biceps femoris share one signal. Color interpolates between blue at 0.25×, turquoise at 1× and amber at 4× on a log scale. Numerical values retain the full 0.125–8× analysis range. Positions use native left and right records, with soft tissue weights and camera targets specific to the displayed atlas. The source supplies neither the depicted subject's electrode locations nor time-resolved anatomical surfaces. The [motion timing analysis](EFFORT_TIMING.md) uses separate stable windows.
+
+The 181 surfaces have 359,657 vertices and 717,534 triangles, including 70,144 triangles in the measured muscles. The hosted version reuses two regional bundles and appends 451,903 bytes from 91 further records, including 57 left-side corrections. The geometry check compares every position, normal, texture coordinate and index against the full atlas, then verifies labels at the deformed surface in all ten transitions.
+
+```sh
+node tests/world_effort_limb.cjs
+python -m pytest -q tests/test_pages_demo.py::test_demo_contains_only_the_synthetic_studio_and_verified_assets
+```

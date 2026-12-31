@@ -23,3 +23,7 @@ def test_effort_protocol_and_clock():
 
 def test_effort_motion_continuity_and_contact():
     run_js("motion", timeout=150)
+
+
+def test_effort_native_counterparts_and_signal_channels():
+    run_js("limb", timeout=120)

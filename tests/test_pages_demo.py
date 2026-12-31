@@ -444,6 +444,26 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
             assert packed and not keys and native
             assert base64.b64decode(packed.group(1), validate=True) == native
             resources[module] = leg.replace(packed.group(0), b"const cyclingRecords = '';")
+            module = "hwm_effort_limb.js"
+            limbs = resources[module]
+            ids = re.search(rb"const effortIds\s*=\s*'([0-9M ]+)'", limbs)
+            assert ids
+            keys = {"FJ" + v for v in ids.group(1).decode().split()}
+            assert len(keys) == 91 and {"FJ1418M", "FJ3259", "FJ3282"} <= keys
+            native = bytearray()
+            offset = pairs = 0
+            for row in index:
+                if row[0] in keys:
+                    if len(row) > 12:
+                        assert index[row[12]][0] + "M" == row[0]
+                        pairs += 1
+                    native.extend(raw[offset:offset + row[8]])
+                    keys.remove(row[0])
+                offset += row[8]
+            packed = re.search(rb"const effortRecords = '([A-Za-z0-9+/=]+)';", limbs)
+            assert packed and not keys and len(native) == 451903 and pairs == 57
+            assert base64.b64decode(packed.group(1), validate=True) == native
+            resources[module] = limbs.replace(packed.group(0), b"const effortRecords = '';")
             module = "hwm_hand_mesh.js"
             hand = resources[module]
             ids = re.search(rb"const handIds\s*=\s*'([0-9 ]+)'", hand)

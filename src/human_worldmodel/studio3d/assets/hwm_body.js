@@ -2703,12 +2703,12 @@
     function breathe(s, reference = false) {
       s.pump = wave(s.beat);
       s.air = expiration(s.breath, s.tidal);
-      s.limb = s.hand ?? s.achilles ?? s.pedaling;
+      s.limb = s.hand ?? s.achilles ?? s.pedaling ?? s.effortLimb;
       if (s.limb) {
         if (s.hand) s.plane = s.hand.plane;
-        s.levels = [0, 1, 0, 0, 0, 0, 0, 0];
+        s.levels = s.effortLimb?.levels ?? [0, 1, 0, 0, 0, 0, 0, 0];
         s.reveal = false;
-        s.pose = s.pedaling?.pose ?? null;
+        s.pose = s.pedaling?.pose ?? s.effortLimb?.pose ?? null;
         s.pump = s.air = 0;
         return;
       }

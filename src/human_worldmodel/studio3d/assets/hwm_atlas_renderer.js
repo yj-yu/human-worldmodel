@@ -6749,9 +6749,9 @@
   // Small multi-organ studies can use exactly the reference triangles without
   // allocating the entire digestive and vascular atlas. A compact hosted stream
   // is the selected records concatenated in original manifest order. Each
-  // record is independently coded. Paired predictions need their parent and
-  // are deliberately not accepted here.
-  function studySurfaces(keys, packed = null) {
+  // independent record can also supply a subsequent paired record via
+  // the caller's temporary, local map. Never retain it after assembly.
+  function studySurfaces(keys, packed = null, shared = null) {
     const wanted = new Set(keys);
     if (!wanted.size || wanted.size !== keys.length) throw Error('Invalid study part list');
     const records = [];
@@ -6759,7 +6759,7 @@
       size = 0;
     for (const [i, row] of REF_INDEX.entries()) {
       if (wanted.has(row[0])) {
-        if (row[12] !== undefined) throw Error('Paired reference surface');
+        if (row[12] !== undefined && !shared?.has(REF_INDEX[row[12]][0])) throw Error('Paired reference surface');
         records.push({ row, id: i + 1, sourceOffset, dest: size });
         size += row[8];
       }
@@ -6778,6 +6778,35 @@
         const skip = sourceOffset % 3;
         bytes = decodeBytes(REF_DATA.slice(start, end)).subarray(skip, skip + length);
       } else bytes = REF_DATA.read(sourceOffset, length);
+      if (row[12] !== undefined) {
+        // Restore the source's side-specific integer residuals, UVs
+        // and winding with the same reader as the full atlas. Reuse the
+        // original compressed parent from the other regional module.
+        const parent = REF_INDEX[row[12]];
+        const prior = shared.get(parent[0]);
+        if (!(prior instanceof Uint8Array) || prior.length !== parent[8])
+          throw Error('Missing study parent');
+        const block = new Uint8Array(prior.length + bytes.length);
+        block.set(prior);
+        block.set(bytes, prior.length);
+        const pair = row.slice();
+        pair[12] = 0;
+        const input = { byteLength: block.length, read: (i, n) => block.subarray(i, i + n) };
+        const { groups, parts } = decodeGeometry([parent, pair], input, id - 1);
+        const part = parts[1], g = groups.get(part.group).geometry;
+        const indices = g.indices.slice(part.start);
+        for (let i = 0; i < indices.length; i++) indices[i] -= part.vertex;
+        return {
+          ...part, start: 0, vertex: 0,
+          geometry: {
+            positions: g.positions.slice(3 * part.vertex),
+            normals: g.normals.slice(3 * part.vertex),
+            uvs: g.uvs.slice(2 * part.vertex),
+            indices,
+          },
+        };
+      }
+      shared?.set(row[0], bytes);
       const input = { byteLength: bytes.byteLength, read: (i, n) => bytes.subarray(i, i + n) };
       const { groups, parts } = decodeGeometry([row], input, id);
       const part = parts[0];

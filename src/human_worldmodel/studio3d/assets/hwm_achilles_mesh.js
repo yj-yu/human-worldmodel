@@ -102,9 +102,9 @@
   function transform(m, v) {
     return [0, 1, 2].map((k) => m[k] * v[0] + m[k + 3] * v[1] + m[k + 6] * v[2] + m[k + 9]);
   }
-  function native() {
+  function native(shared = null) {
     const bytes = achillesRecords ? Uint8Array.from(atob(achillesRecords), (c) => c.charCodeAt(0)) : null;
-    return S.AtlasRenderer.studySurfaces(keys, bytes);
+    return S.AtlasRenderer.studySurfaces(keys, bytes, shared);
   }
   function build() {
     const parts = native().map((p) => refine(p));
