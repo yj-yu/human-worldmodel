@@ -59,8 +59,8 @@
       let depth = -Infinity;
       const row = map.get(Math.floor(y / 4));
       let candidates = row ?? [];
-      if (row && t === 0) {
-        // Index the many frontal samples of a contact pad once per
+      if (row && (t === 0 || t === Math.PI)) {
+        // Index both front and back samples of a contact pad once per
         // 8 mm column. Oblique headset rays still use the full row.
         const key = Math.floor(x / 8);
         const grid = (row.columns ??= new Map());

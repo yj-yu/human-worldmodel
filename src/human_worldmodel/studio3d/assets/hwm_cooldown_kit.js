@@ -279,7 +279,10 @@
     const a = PI * u;
     const width = 184 - 18 * hip;
     const front = 129 - 8 * smooth(802, 903, y);
-    const back = 118 + 29 * smooth(758, 882, y) - 36 * hip;
+    // The posterior waistband needs clearance for the outer gluteal
+    // surface, especially near y=947 where the folds turn inward.
+    const ease = 11.5 * smooth(863, 927, y) * (1 - smooth(955, 1006, y));
+    const back = 118 + 29 * smooth(758, 882, y) - 36 * hip + ease;
     const fold = (cos(13 * angle + 0.004 * y) + 0.43 * sin(21 * angle + 0.0062 * y)) * (2.26 - 1.29 * hip);
     const twist = 3.1 * sin(y * 0.06 + 5 * sin(a * 3)) * smooth(626, 744, y) * (1 - smooth(784, 897, y));
     const x = lerp(width * Math.pow(max(0, sin(a)), 0.89), legX, lower);
@@ -432,5 +435,5 @@
     }
     return new Float32Array(points);
   }
-  S.CooldownKit = Object.freeze({ append, buildShoe, support, fit, clearance, heightOfTread, contacts });
+  S.CooldownKit = Object.freeze({ append, buildShoe, support, fit, clearance, heightOfTread, contacts, shortsPoint: drape });
 })(globalThis.HWMStudio);

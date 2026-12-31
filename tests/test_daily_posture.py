@@ -317,6 +317,7 @@ def test_daily_browser_release_and_complete_clocks():
         pytest.skip(
             "Install Node.js to verify the offline probability and file readers"
         )
-    subprocess.run(
-        ["node", Path(__file__).with_name("world_daily.cjs")], check=True, timeout=60
-    )
+    for name in ("world_daily.cjs", "world_daily_scene.cjs"):
+        subprocess.run(
+            ["node", Path(__file__).with_name(name)], check=True, timeout=90
+        )
