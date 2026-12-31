@@ -110,3 +110,46 @@ def test_frozen_timing_model_contains_aggregates_only():
             assert all(isinstance(x, float) and np.isfinite(x) for x in coeff.values())
             if name in m.FEATURES:
                 assert set(coeff) == set(m.FEATURES[name]) | {"constant"}
+
+
+def test_transfer_is_conditioned_only_on_early_time_and_two_rates():
+    from tools.evidence.ejection_clock_study import transfer
+
+    lab = {
+        ("a", "tilt", "pause"): s.Window(60, 125),
+        ("a", "tilt", "tiltup"): s.Window(82, 141),
+        ("b", "tilt", "tiltup"): s.Window(74, 170),
+        ("c", "tilt", "pause"): s.Window(90, 100),
+        ("c", "tilt", "tiltlevel"): s.Window(89, 102),
+    }
+    y = transfer(lab, -0.2)
+    assert y["tiltup"]["n"] == 1
+    assert y["tiltup"]["meanEstimate"] == pytest.approx(-4.4)
+    assert y["tiltup"]["transferred"] == pytest.approx(20.4)
+    lab["a", "tilt", "tiltup"] = s.Window(82, 241)
+    second = transfer(lab, -0.2)
+    assert second["tiltup"]["meanEstimate"] == y["tiltup"]["meanEstimate"]
+    assert second["tiltlevel"]["transferred"] == y["tiltlevel"]["transferred"]
+
+
+def test_primary_intervals_cross_zero_and_the_tilt_sign_does_not_transfer():
+    import hashlib
+    import json
+
+    from tools.evidence.ejection_clock_study import RESULT
+
+    y = json.loads(RESULT.read_bytes())
+    assert y["modelHash"] == hashlib.sha256(f.FIT.read_bytes()).hexdigest()
+    for clock, v in y["clocks"].items():
+        e = v["pooled"]["empkins"]
+        assert e["n"] == 15
+        assert not e["promising"]
+        for other in ("carry", "known"):
+            ci = e["versus"][other]["ci"]
+            assert ci[0] < 0 < ci[1]
+            assert e["scores"]["early"]["mae"] < e["scores"][other]["mae"]
+        for split in v.values():
+            g = split["guardian"]["tiltup"]
+            assert g["meanEstimate"] < 0 < g["meanChange"]
+            assert g["difference"]["better"] == 1
+        assert clock in ("qb", "rb")
