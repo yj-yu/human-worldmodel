@@ -463,6 +463,11 @@
     const layer = S.Body.anatomy(quick).layers[0],
       v = layer.vertices,
       w = bind(layer);
+    const out = soleHull(side, v, w);
+    feet.set(id, out);
+    return out;
+  }
+  function soleHull(side, v, w, tread = false) {
     // With a fixed blend weight, pitch changes height by a linear
     // functional of depth and height. Keep its lower convex hull. This
     // retains extreme toe vertices even at steep heel rise without
@@ -475,7 +480,7 @@
       const x = v[i],
         y = v[i + 1],
         z = v[i + 2];
-      if (x * side <= 0 || y > 0.047) continue;
+      if (x * side <= 0 || y > (tread ? 0.045 : 0.047) || (tread && w[j + 4] !== 0)) continue;
       const key = w[j + 6];
       if (!buckets.has(key)) buckets.set(key, []);
       buckets.get(key).push({ p: [x, y, z], toe: key / 255, depth: z * co + x * si });
@@ -496,7 +501,6 @@
       }
       out.push(...hull);
     }
-    feet.set(id, out);
     return out;
   }
   function solePoint(leg, sample) {
@@ -504,7 +508,7 @@
       { p, toe } = sample;
     return point(toe === 0 ? anklePose : toe === 1 ? toePose : blend(anklePose, toePose, toe), p);
   }
-  function foot(leg, angles, s) {
+  function foot(leg, angles, s, outsole) {
     const { ankle, ball } = leg,
       tag = sideName(s);
     const pitch = angles[tag + 'foot'],
@@ -517,7 +521,7 @@
     leg.floor = -Infinity;
     // Fit the same support plane at both levels of detail. The
     // simplified heel can extend slightly beyond the scanned hull.
-    const hull = angles.running ? soleSamples(s).concat(soleSamples(s, true)) : soleSamples(s);
+    const hull = outsole?.[s] ?? (angles.running ? soleSamples(s).concat(soleSamples(s, true)) : soleSamples(s));
     for (const sample of hull) {
       const u = solePoint(leg, sample);
       if (-u[1] > leg.floor) {
@@ -537,7 +541,7 @@
   // Preserve the pitch quadrant across a horizontal shank.
   const runDirection = (pitch, lateral) =>
     unit([Math.tan(lateral * deg), -Math.cos(pitch * deg), Math.sin(pitch * deg)]);
-  function rawFrame(a) {
+  function rawFrame(a, outsole) {
     const origin = add(pelvis, [a.lateral * 0.001, a.vertical * 0.001, a.advance * 0.001]);
     const base = transform(orient(a.pelvis, 0, -a.roll), pelvis, origin);
     const legs = signs.map((side) => {
@@ -554,7 +558,7 @@
       const k = add(h, mul(d, upper)),
         p = add(k, mul(u, lower));
       const leg = { hip, knee, ankle, ball, h, k, p, upper, lower, side };
-      foot(leg, a, side);
+      foot(leg, a, side, outsole);
       return leg;
     });
     return { a, origin, legs };
@@ -905,7 +909,7 @@
     const walkway = !!group.motion.markerLength;
     if (walkway) adaptMarkers(pose);
     const track = Array.from({ length: 100 }, (_, i) =>
-      rawFrame(Object.fromEntries(Object.entries(pose).map(([k, v]) => [k, v[i]]))),
+      rawFrame(Object.fromEntries(Object.entries(pose).map(([k, v]) => [k, v[i]])), group.outsole),
     );
     const travel = displayStride(group) / 100;
     for (let side = 0; side < 2; side++)
@@ -1145,6 +1149,7 @@
     frame,
     compile,
     displayStride,
+    soleHull,
     anchor,
     attach,
     at,

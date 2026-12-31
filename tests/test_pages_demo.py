@@ -240,12 +240,13 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     # into a volatile controller pack in the published Studio.
     assert not [name for name, group in sources.items()
                 if name.endswith("_data.js") and group.startswith("hwm_pack_")]
-    for name in ("stairs", "meal_stairs", "effort", "rolling", "onset", "cooldown", "daily", "daily_context"):
+    for name in ("stairs", "meal_stairs", "effort", "rolling", "onset", "cooldown", "daily", "daily_context", "joint_power"):
         assert sources[f"hwm_{name}_data.js"].startswith("hwm_tables_")
     for name in ("home_light", "home_floor", "home_mesh", "home_materials", "atlas_renderer"):
         assert sources[f"hwm_{name}.js"] == "hwm_micro_geometry.js"
     assert sources["hwm_home_lab.js"].startswith("hwm_pack_")
     assert sources["hwm_daily_track.js"].startswith("hwm_pack_")
+    assert sources["hwm_joint_power.js"].startswith("hwm_pack_")
     assert sources["hwm_stairs_lab.js"].startswith("hwm_pack_")
     assert sources["hwm_oral_view.js"] != "hwm_micro_geometry.js"
     for name in ("hwm_studies.js", "hwm_meal_sample.js", "hwm_dynamics_example.js", "hwm_lab_art.js",

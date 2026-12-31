@@ -691,7 +691,9 @@
     bones.set(transform(rot, zero, zero), 8 * deck);
     const shift = travel % pitch;
     bones.set(transform(rot, zero, turn(rot, [0, 0, -(shift < 0 ? shift + pitch : shift)])), 8 * belt);
-    const ground = turn(rot, [0, -0.161, bottomOffset(0)])[1] - 0.062;
+    // A descending deck pivots about the front support. Keep all four
+    // pads on a common horizontal plane, below both ends of the belt.
+    const ground = turn(rot, [0, -0.161, bottomOffset(angle < 0 ? 1 : 0)])[1] - 0.062;
     for (let i = 0; i < 2; i++) {
       const pivot = [0, -0.048, (2 * i - 1) * depth];
       bones.set(transform(qmul(rot, qx(-travel / radius)), pivot, turn(rot, pivot)), (roller + i) * 8);

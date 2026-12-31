@@ -385,11 +385,18 @@
   // Cache the skinning groups of the physical outsole and tread lugs.
   // Quick and detailed versions use the same tread. A flat deck only
   // needs the lowest transformed vertex, even on the rounded bevel.
-  let underside;
+  let underside, supportHulls;
+  function outsoleHulls() {
+    underside ??= treadGroups();
+    return supportHulls;
+  }
   function treadGroups() {
     const mesh = { ...S.CooldownHardware.builder(true), grip: true };
     for (const side of [-1, 1]) buildShoe(side, mesh);
     const { vertices: v, weights: w } = mesh.finish();
+    // The walking solver can roll about exactly the same underside that
+    // the rendering pass uses for its final plane clearance.
+    supportHulls = Object.fromEntries([-1, 1].map((s) => [s, S.GaitRig.soleHull(s, v, w, true)]));
     const sets = new Map();
     for (let i = 0, k = 0; i < v.length; i += 12, k += 8) {
       if (v[i + 1] > 0.045 || w[k + 4] !== 0) continue;
@@ -435,5 +442,5 @@
     }
     return new Float32Array(points);
   }
-  S.CooldownKit = Object.freeze({ append, buildShoe, support, fit, clearance, heightOfTread, contacts, shortsPoint: drape });
+  S.CooldownKit = Object.freeze({ append, buildShoe, support, outsoleHulls, fit, clearance, heightOfTread, contacts, shortsPoint: drape });
 })(globalThis.HWMStudio);

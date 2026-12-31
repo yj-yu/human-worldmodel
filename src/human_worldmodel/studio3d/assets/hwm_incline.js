@@ -57,7 +57,28 @@
     const key = 'd/' + amount + '/' + degrees;
     return cache.get(key) ?? build(key, amount, profiles(amount, degrees));
   }
-  function build(label, amount, ref) {
+  // Use the separate power grid on both sides of level without extending
+  // the day editor's validated grade range or sharing its cache entries.
+  function paired(ref, level) {
+    const { speed, degrees, cadence, support } = ref;
+    if (
+      ![speed, degrees, cadence, support].every(Number.isFinite) ||
+      level.speed !== speed ||
+      level.degrees !== 0 ||
+      Math.abs(degrees) > 10 ||
+      speed < 2.88 - 1e-8 ||
+      speed > 4.32 + 1e-8 ||
+      cadence <= 0 ||
+      support <= 50 ||
+      support >= 76 ||
+      ![ref, level].every(
+        (p) => p.series.length === 5 && p.series.every((a) => a.length === 100 && a.every(Number.isFinite)),
+      )
+    )
+      throw new RangeError('paired belt');
+    return build(null, speed, ref, level.series[3]);
+  }
+  function build(label, amount, ref, levelPelvis) {
     if (cache.has(label)) return cache.get(label);
     const { degrees, speed, cadence, support, series } = ref;
     const [hip, knee, , pelvis, progress] = series;
@@ -66,7 +87,7 @@
     const poses = S.GaitData.speeds;
     const nearest = poses.reduce((a, b) => (Math.abs(a.speed - speed) <= Math.abs(b.speed - speed) ? a : b));
     const pose = { ...nearest.motion.pose };
-    const baseline = reference(amount, 0).series[3];
+    const baseline = levelPelvis ?? reference(amount, 0).series[3];
     const tilt = pelvis.reduce((a, x, i) => a + x - baseline[i], 0) / 100;
     pose.lean = pose.lean.map((x) => x + degrees + tilt);
     for (const [side, phase] of [
@@ -92,6 +113,7 @@
       motion: { cadence, stance: support, pose },
       emg: { amplitude: { center: [] } },
     };
+    if (label === null) return out;
     if (cache.size >= 20) cache.delete(cache.keys().next().value);
     cache.set(label, out);
     return out;
@@ -115,5 +137,5 @@
     );
     return { ...pose, markers, coordinates: coordinates(bones), incline: angle };
   }
-  S.Incline = Object.freeze({ reference, group, sampler, tilt, laboratory });
+  S.Incline = Object.freeze({ reference, group, sampler, tilt, laboratory, paired });
 })(globalThis.HWMStudio);
