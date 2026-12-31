@@ -99,3 +99,59 @@ def test_constant_input_covariance_floor_and_frozen_structure():
             q = u.Joint.read(model["joint"])
             assert q.beta.shape == (len(name), 4)
             assert np.linalg.eigvalsh(q.covariance).min() > 0
+
+
+def test_independent_loo_precision_intervals_and_direct_cutoff():
+    from tools.evidence import load_update_study as study
+    from tools.evidence import load_update_verify as verify
+
+    x, y = synthetic()
+    for xx in (x[:, :1], x):
+        f = u.frozen(xx, y)
+        verify.check_fit(f, xx, y)
+    folds = (x[5:], y[5:])
+    xin = x[:5, 0]
+    with pytest.raises(ValueError):
+        study.direct(folds, (120,), xin, {120: y[:5, -1]})
+    with pytest.raises(ValueError):
+        study.direct(folds, (), xin, {120: y[:5, -1]})
+    for obs in ((), (30,), (30, 60, 90)):
+        z = study.direct(folds, obs, xin, u.reveal(y[:5], obs))
+        assert len(z) == 5 and np.all(z > 0)
+    # Tied errors contribute to the interval but never to better.
+    v = study.paired(np.array([1, 2, 5]), np.array([3, 3, 3]), np.array([5, 4, 4]))
+    assert (v["delta"], v["better"], v["same"]) == (1.0, 0, 1)
+    assert v["omitTarget"] == [0.5, 1.5]
+
+
+def test_directional_criteria_and_independent_path_summary():
+    from hashlib import sha256
+
+    from tools.evidence import load_update_study as study
+    from tools.evidence import load_update_verify as verify
+
+    saved = json.loads(study.OUTPUT.read_text())
+    diag = json.loads(verify.SUMMARY.read_text())
+    assert saved["sha256"] == study.DIGEST == sha256(u.FIT.read_bytes()).hexdigest()
+    assert saved["primary"] and not saved["feature"]
+    for key, n in [("sugar", 94), ("norway", 53)]:
+        v = saved[key]
+        assert v["n"] == n
+        assert v["pairs"]["GP-survey"]["delta"] == pytest.approx(
+            v["masks"]["60"]["GP"]["mae"] - v["survey"]["mae"]
+        )
+        assert v["pairs"]["GP-midpoint"]["delta"] > 0
+        for name, obs in u.MASKS.items():
+            for mode in ("G", "GP"):
+                row = v["masks"][name][mode]
+                view = diag[key][mode]["times"][name]
+                assert view["hidden"] == [t for t in u.CLOCK if t not in obs]
+                assert view["mae"][-1] == pytest.approx(row["mae"])
+                assert view["simultaneous"] <= min(view["coverage"])
+                assert row["coverage"] == pytest.approx(
+                    1 - (row["above"] + row["below"]) / n
+                )
+    assert saved["sugar"]["pairs"]["GP-survey"]["bothCI"][1] < 0
+    for site in saved["other"].values():
+        one = site["masks"]["60"]
+        assert one["midpoint"]["mae"] < one["G"]["mae"]

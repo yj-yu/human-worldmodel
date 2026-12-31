@@ -318,8 +318,8 @@ def refit(training, test, fit):
         )
 
 
-def check_external(folder, fit, report):
-    """Read worksheet XML and cross-check the published site biases."""
+def workbooks(folder):
+    """Read five-draw panels directly from the two worksheet XML formats."""
     import re
     import zipfile
     from collections import Counter
@@ -399,9 +399,14 @@ def check_external(folder, fit, report):
                     unit * float(r[prefix + "0"]),
                     float(r[age]),
                     float(r[bmi]),
-                    unit * float(r[prefix + "120"]),
+                    *(unit * float(r[prefix + str(k)]) for k in (30, 60, 90, 120)),
                 ]
             )
+        yield cohort, records
+
+
+def check_external(folder, fit, report):
+    for cohort, records in workbooks(folder):
         summary = report["external"][cohort]
         if len(records) != summary["n"]:
             raise ValueError("External count mismatch")

@@ -1,5 +1,7 @@
 # Public-data checks for the studio
 
+[Updating the glucose curve with one draw](LOAD_UPDATE.md) compares eight observation sets across studies. A simple average is hard to beat at one hour. Earlier draws matter for the modeled two-hour urine collection even when the final blood forecast changes little.
+
 [Forecasting a second glucose draw](LOAD_FORECAST.md) uses 4,262 people for training, 1,767 for interval calibration and 1,585 in a later survey cycle. Two more studies reveal substantial underprediction. [Analysis plan](LOAD_FORECAST_PLAN.md) · [Independent replay and retraining](load_forecast_verify.py)
 
 [Bilingual draft 48](../../docs/research/visits.html) · [Can two tracer visits reconstruct a third?](ORAL_HISTORY.md) We held out each of 12 men in turn. His other two visits helped recover the observed level. Their raw average beat the fitted model. Predicting the difference between exercise or breakfast conditions from a third visit proved harder. [Plan saved before scoring](ORAL_HISTORY_PLAN.md) · [Recalculate the scores independently](oral_history_audit.py)
