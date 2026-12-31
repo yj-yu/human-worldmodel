@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>15분 뒤 센서값 · Forecasting the next glucose reading · Human World Model</title>
+<style>:root{color:#17363d;background:#f7f7f2;font:17px/1.6 Arial,"Noto Sans CJK KR",sans-serif;--teal:#00655a;--orange:#a43d15;--line:#c9d6d1;--dim:#455e62}
+*{box-sizing:border-box}
+body{max-width:1296px;padding:0 clamp(16px,4vw,60px) 54px;margin:auto;overflow-wrap:anywhere;word-break:keep-all}
+a{color:var(--teal);text-underline-offset:4px}
+nav,.picker,footer,.legend,.links{display:flex;gap:8px;align-items:center}
+nav{height:76px;font-size:.87rem;border-bottom:2px solid var(--teal)}
+nav a{margin-right:auto;text-decoration:none;font-weight:bold}
+input{position:absolute;width:1px;height:1px;clip-path:inset(50%);margin:0}
+label{font-size:.87rem;border-radius:5px;padding:7px 14px;font-weight:bold;color:var(--teal);cursor:pointer}
+label:hover{background:#dfebe6}
+#ko:checked~nav [for=ko],#en:checked~nav [for=en],#h30:checked~.picker [for=h30],#h60:checked~.picker [for=h60],#h120:checked~.picker [for=h120]{color:white;background:var(--teal)}
+#ko:checked~main [lang=en],#en:checked~main [lang=ko],#ko:checked~footer [lang=en],#en:checked~footer [lang=ko],.result{display:none}
+#h30:checked~.t30,#h60:checked~.t60,#h120:checked~.t120{display:block}
+#ko:focus-visible~nav [for=ko],#en:focus-visible~nav [for=en],#h30:focus-visible~.picker [for=h30],#h60:focus-visible~.picker [for=h60],#h120:focus-visible~.picker [for=h120],a:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
+header{padding:44px 0 25px;max-width:980px}
+.kicker,.tag{font-size:.77rem;letter-spacing:.07em;font-weight:bold;color:var(--teal)}
+h1,h2,figcaption{letter-spacing:-.03em;line-height:1.26;text-wrap:balance}
+h1{font-size:clamp(2rem,4.3vw,3.35rem);margin:.36em 0}
+h1 [lang=en],h2 [lang=en]{font-family:Georgia,serif;font-weight:normal}
+h2{margin:1.55em 0 .5em;font-size:clamp(1.36rem,2.7vw,1.95rem)}
+p{margin:.6em 0}
+header p{font-size:1.14rem;max-width:870px}
+.note,.guide,.secondary,small,footer,.legend,.checks b{font-size:.87rem;color:var(--dim)}
+.note{margin-top:1.1em}
+.links{margin-top:22px;gap:12px 26px;flex-wrap:wrap}
+.links a:first-child{padding:11px 20px;border-radius:5px;background:var(--teal);color:white;text-decoration:none;font-weight:bold}
+.picker{gap:4px;border-top:1px solid var(--line);padding:19px 0 10px;flex-wrap:wrap}
+.picker>b{margin-right:10px}
+.result{font-variant-numeric:tabular-nums}
+.forests,.tables,.text{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:14px 0}
+figure,table{border-top:3px solid var(--teal);background:white;margin:0}
+figure{padding:22px 24px;--first:94px;--last:155px}
+figcaption{font-size:1.26rem;font-weight:700}
+.tag{vertical-align:middle;margin-right:14px}
+.secondary{margin:.35em 0 1em}
+.estimate{display:grid;grid-template-columns:var(--first) 1fr var(--last);align-items:center;border-top:1px solid #e2e9e5;font-size:.95rem}
+.estimate b,small{display:block;line-height:1.45}
+small{font-size:.74rem}
+.gain,.legend b{--tone:var(--teal)}
+.loss,.legend strong{--tone:var(--orange)}
+.plot{position:relative;height:65px;background:linear-gradient(to right,transparent calc(50% - .6px),#789090 calc(50% - .6px),#789090 calc(50% + .6px),transparent calc(50% + .6px))}
+.plot i,.plot b{display:block;position:absolute;top:50%;color:var(--tone);transform:translateY(-50%)}
+.plot i{height:11px;border-left:2px solid;border-right:2px solid;background:linear-gradient(currentColor,currentColor) no-repeat center/100% 2px}
+.plot b{margin-left:-5px;width:10px;height:10px;background:currentColor;border-radius:50%}
+.axis{display:flex;justify-content:space-between;margin:0 var(--last) 0 var(--first);font-size:.72rem;color:var(--dim);border-top:1px solid var(--line)}
+.axis span:nth-child(2){position:absolute;left:50%;transform:translateX(-50%)}
+.axis{position:relative}
+.value{text-align:right;white-space:nowrap}
+.value b,.legend strong,.legend b{color:var(--tone)}
+.legend{justify-content:center;text-align:center;gap:24px;font-size:.82rem}
+.legend b,.legend strong{white-space:nowrap}
+.tables{grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 26px}
+table{font-size:.84rem;border-collapse:collapse;line-height:1.32;width:100%}
+caption{text-align:left;font-weight:bold;font-size:1rem;margin-bottom:.55rem}
+caption small{display:inline;margin-left:6px;font-weight:normal}
+th,td{text-align:right;padding:10px 7px;border-bottom:1px solid #dee6e1;white-space:nowrap}
+th:first-child{text-align:left;white-space:normal}
+thead th{color:var(--teal)}
+th small{font-size:.69rem;font-weight:normal}
+tbody tr:nth-child(even){background:#e8f1eb}
+summary{color:var(--teal);cursor:pointer;font-weight:bold;padding:.85em 0}
+details{border-top:1px solid var(--line)}
+.checks b{display:block;margin-bottom:6px}
+.text{gap:10px 36px}
+.text h3{margin:12px 0 .5em}
+.text p{font-size:.96rem}
+article{margin-top:3em;border-top:2px solid var(--teal)}
+.refs{font-size:.83em;color:var(--dim)}
+.refs li{margin:.5em 0}
+footer{justify-content:space-between;border-top:1px solid var(--line);padding-top:18px;flex-wrap:wrap;margin-top:2.5em}
+@media(max-width:1180px){
+ .tables{gap:10px}
+ table{font-size:.79rem}
+ th,td{padding:10px 4px}
+ figure{padding:18px;--first:80px;--last:146px}
+}
+@media(max-width:1030px){
+ body{max-width:800px}
+ .forests,.tables,.text{grid-template-columns:1fr}
+ .tables{gap:26px}
+ table{font-size:.94rem}
+ th,td{padding:10px}
+ .text{gap:0}
+}
+@media(max-width:620px){
+ :root{font-size:16px}
+ nav{height:64px;gap:4px}
+ label{padding:8px 10px}
+ header{padding:28px 0 16px}
+ header p{font-size:1.04rem}
+ .links{font-size:.92rem}
+ .picker{font-size:.88rem}
+ .picker>b{display:block;width:100%}
+ .legend{display:grid;grid-template-columns:1fr 1fr;gap:6px;justify-items:start}
+ .legend strong{grid-column:2;grid-row:1;justify-self:end}
+ .legend>span{grid-column:1/-1;text-align:left}
+ figure{padding:16px 14px;--first:0;--last:0}
+ .estimate{grid-template-columns:1fr auto;padding-top:12px}
+ .site small{display:inline;margin-left:6px}
+ .site b{display:inline}
+ .value small{font-size:.71rem}
+ .plot{grid-column:1/-1;grid-row:2;height:34px}
+ table{font-size:clamp(12px,3.45vw,15px)}
+ th,td{padding:9px 3px}
+}
+@media(max-width:370px){
+ body{padding:0 12px 30px}
+ nav{font-size:.82rem}
+ nav label{font-size:.8rem;padding:7px}
+ .site small{display:block;margin-left:0}
+ .estimate{font-size:.9rem}
+ th,td{padding:8px 2px}
+ th small{font-size:10px}
+}
+@page{size:A4;margin:14mm}
+@media print{
+ :root{font-size:10pt;line-height:1.38;background:white}
+ body{padding:0;max-width:none}
+ nav,input,.picker,.links,details,footer{display:none}
+ header{padding:0 0 10px}
+ h1{font-size:24pt}
+ h2{font-size:17pt}
+ figure{padding:10px;--first:56px;--last:106px}
+ .forests,.text{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .legend{display:flex;gap:10px}
+ .estimate{grid-template-columns:var(--first) 1fr var(--last);font-size:9pt;padding:0}
+ .plot{grid-area:auto;height:43px;background:none}
+ .plot i{background:none}
+ .plot i:after{content:"";display:block;border-top:1px solid;position:relative;top:5px}
+ .plot b{border:4px solid}
+ .plot:before{content:"";position:absolute;left:50%;border-left:1px solid #789090;height:100%}
+ small,.value small,th small{font-size:7pt}
+ .tables{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ caption{font-size:9pt}
+ table{font-size:7.7pt}
+ th,td{padding:6px 2px}
+ article{break-before:page;margin-top:0}
+ .text p{font-size:10.2pt}
+ a{color:inherit}
+}
+
+article{margin:38px 0 0}
+article>h2:first-child{margin-top:0}
+h3{font-size:1.11rem;line-height:1.4}
+.context{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:34px}
+article p{max-width:930px}
+.data{font-variant-numeric:tabular-nums}
+.chart{padding:21px 24px}
+.site{font-size:1.25rem;font-weight:bold;letter-spacing:-.035em}
+.site small{font-size:.81rem;display:block;font-weight:normal;letter-spacing:0;padding-top:3px}
+.rank{display:grid;grid-template-columns:8.05em minmax(0,1fr) 3.1em;align-items:center;gap:6px;font-size:.87rem;padding:7px 0}
+.rank b{text-align:right}
+.rank:first-of-type{margin-top:16px}
+.track{background:#e8edeb;height:10px;border-radius:2px}
+.track i{display:block;border-radius:2px;height:100%;background:#88a5aa}
+.rank-neural .track i{background:var(--teal)}
+.rank-adaptive .track i{background:#bd652e}
+.rank-neural,.res-teal{color:var(--teal);font-weight:700}
+.rank-adaptive,.res-amber{color:var(--orange);font-weight:700}
+.primary{display:grid;gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:1.25rem}
+.primary small{font-size:.81rem}
+.clock{display:flex;align-items:center;gap:0;margin:24px 0 15px;justify-content:center;text-align:center;font-size:.9rem}
+.clock span{display:inline}
+.clock .zero{font-weight:700;padding:.46em .85em;border:1.5px solid currentColor}
+.clock>div{width:38%;padding:.55em 5px;border-block:1px solid var(--line)}
+.clock>div:first-child{color:var(--teal);background:#deeee9}
+.clock>div:last-child{color:var(--orange);background:#f4e8dd}
+.bands{margin:10px 0 7px}
+.cover{display:grid;grid-template-columns:5.75em 1fr 3.7em;align-items:center;gap:.44em;font-size:.9em;margin-top:6px}
+.cover b{text-align:right}
+.cover .track{height:13px;background:#edf1ef;position:relative}
+.cover .track i{background:var(--site)}
+.cover .track:after{content:"";position:absolute;inset:-4px 10% -4px auto;border-left:1.5px dashed #293239}
+.bands h3{font-size:.88rem;margin-bottom:3px}
+.bands small{display:inline;margin-left:10px;font-weight:normal}
+.bands :first-child{font-weight:600}
+.table-pair{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:18px 0}
+.table-pair>section{min-width:0}
+.methods tr>:not(:first-child),.data td{font-variant-numeric:tabular-nums}
+.provenance{font-size:.82rem;line-height:1.65;border-top:1px solid var(--line);margin-top:1.1rem;padding-top:.7rem}
+.provenance p{max-width:none}
+.provenance a{font-weight:bold}
+.series{display:none}
+.print{display:none}
+@media(max-width:910px){
+ .table-pair,.context{grid-template-columns:1fr}
+ .table-pair>section+section{margin-top:2px}
+ .chart{padding:17px}
+}
+@media(max-width:520px){
+ .rank{grid-template-columns:7.8em minmax(0,1fr) 2.7em;gap:3px;font-size:.83rem}
+ .chart{padding:15px 12px}
+ .clock{font-size:.75rem}
+ .clock .zero{padding:.3em}
+ .data table,table{font-size:.78rem}
+ .data th,.data td{padding:8px 4px}
+ .methods th,.methods td{font-size:.76rem;padding:7px 3px}
+ .cover{font-size:.81rem;grid-template-columns:5em minmax(0,1fr) 3.55em}
+ .picker>b{display:block;width:100%;margin-bottom:5px}
+ .picker label{font-size:.74rem;padding:7px}
+ .primary{font-size:1.11rem}
+}
+@media print{
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ header{padding-bottom:5pt}
+ article{margin:0}
+ article h2{margin:7pt 0 5pt}
+ h3{margin:6pt 0 4pt}
+ .print{display:block}
+ .chart{padding:9pt}
+ .rank{padding:4pt 0;font-size:8.8pt}
+ .table-pair,.context{grid-template-columns:1fr 1fr;gap:12pt}
+ .table-pair{margin:9pt 0}
+ .primary{margin-top:8pt;padding-top:7pt;gap:3pt;font-size:12pt}
+ .forests{margin:7pt 0}
+ .data table,table{font-size:8.3pt}
+ .data td,.data th,.methods td,.methods th{padding:4pt 2pt;font-size:8.2pt}
+ .clock{margin:8pt auto}
+ .clock>div{padding:4pt}
+ .bands h3{margin:8pt 0 3pt}
+ .cover{margin-top:5pt}
+ .track,.cover .track{height:6pt}
+ .screen{display:none!important}
+ .provenance{font-size:8.3pt;line-height:1.4;padding-top:3pt}
+ :root{font-size:10.8pt;line-height:1.44}
+ .primary-checks{margin-top:14pt;font-variant-numeric:tabular-nums}
+ .primary-checks :is(td,th){padding:5.6pt 3pt;font-size:9pt}
+ .print .cover{font-size:9.75pt;grid-template-columns:4.1em 1fr 4em}
+ .primary-checks th:first-child{width:21%}
+ .rank{padding:5pt 0;font-size:9.4pt}
+}
+
+#s-all:checked~.picker label[for=s-all]{background:var(--teal);color:white}
+#s-all:focus-visible~.picker label[for=s-all]{outline:3px solid var(--orange);outline-offset:2px}
+@media screen{#s-all:checked~.v-all{display:grid}}
+
+#s-exact:checked~.picker label[for=s-exact]{background:var(--teal);color:white}
+#s-exact:focus-visible~.picker label[for=s-exact]{outline:3px solid var(--orange);outline-offset:2px}
+@media screen{#s-exact:checked~.v-exact{display:grid}}
+
+#s-unique:checked~.picker label[for=s-unique]{background:var(--teal);color:white}
+#s-unique:focus-visible~.picker label[for=s-unique]{outline:3px solid var(--orange);outline-offset:2px}
+@media screen{#s-unique:checked~.v-unique{display:grid}}
+
+#s-early:checked~.picker label[for=s-early]{background:var(--teal);color:white}
+#s-early:focus-visible~.picker label[for=s-early]{outline:3px solid var(--orange);outline-offset:2px}
+@media screen{#s-early:checked~.v-early{display:grid}}
+@media print{.data .series.v-all{display:grid}.data .series:not(.v-all){display:none}}
+#recent:checked~.picker label[for=recent]{color:white;background:var(--teal)}
+#recent:focus-visible~.picker label[for=recent]{outline:3px solid var(--orange);outline-offset:2px}
+@media screen{#recent:checked~.c-recent{display:grid}}
+
+#future:checked~.picker label[for=future]{color:white;background:var(--teal)}
+#future:focus-visible~.picker label[for=future]{outline:3px solid var(--orange);outline-offset:2px}
+@media screen{#future:checked~.c-future{display:grid}}
+</style></head>
+<body>
+<input type="radio" id="ko" name="language" checked>
+<input type="radio" id="en" name="language">
+<nav><a href="./index.html">Human World Model</a><label for="ko" lang="ko">한국어</label><label for="en" lang="en">English</label></nav>
+<main><header>
+<div class="kicker">61 &nbsp; / &nbsp; <span lang="ko">후향적 연구 초안 · 연속혈당측정기</span><span lang="en">RETROSPECTIVE STUDY · CONTINUOUS GLUCOSE MONITORS</span></div>
+<h1><span lang="ko">15분 뒤 센서값을 신경망이 더 잘 맞힐까?</span><span lang="en">Does a neural network improve a 15-minute sensor forecast?</span></h1>
+<p><span lang="ko">개인의 이전 기록으로 맞춘 선형 예측에 신경망을 더했습니다. 평균 절대오차가 마드리드에서는 23명 모두 줄었지만 스탠퍼드에서는 57명 중 24명만 줄었습니다.</span><span lang="en">We added a neural correction to a linear forecast fitted to each person’s earlier readings. Mean absolute error fell for all 23 people in Madrid and for only 24 of 57 at Stanford.</span></p>
+<div class="note"><span lang="ko">두 외부 집단에서 220,260회 비교했습니다. 같은 사람의 기록이 반복됩니다. 목표는 기기에 저장된 다음 측정값입니다. 혈액이나 소변 속 농도와 다를 수 있습니다.</span><span lang="en">The 220,260 comparisons include repeated readings in two external cohorts. The target is the next stored monitor reading. Blood and urine concentrations can differ.</span></div>
+<div class="links"><a href="../?lang=auto#world/sensor-trend"><span lang="ko">3D에서 직접 예측하기</span><span lang="en">Try a 3D forecast</span> ↗</a>
+<a href="#coverage"><span lang="ko">급변과 오차 범위</span><span lang="en">Rapid changes and intervals</span> ↓</a>
+<a href="#method"><span lang="ko">방법과 출처</span><span lang="en">Methods and sources</span> ↓</a>
+<a href="./cgm-resolution.html"><span lang="ko">5분 기록 연구</span><span lang="en">Five-minute inputs</span> →</a></div>
+</header>
+<div class="data"><input type="radio" name="subset" id="s-all" checked><input type="radio" name="subset" id="s-exact"><input type="radio" name="subset" id="s-unique"><input type="radio" name="subset" id="s-early"><div class="picker"><b><span lang="ko">비교할 기록</span><span lang="en">Use readings</span></b><label for="s-all"><span lang="ko">전체</span><span lang="en">All</span></label><label for="s-exact"><span lang="ko">정확히 15분</span><span lang="en">Exactly 15 min</span></label><label for="s-unique"><span lang="ko">중복 제외</span><span lang="en">No repeats</span></label><label for="s-early"><span lang="ko">첫 14일</span><span lang="en">First 14 days</span></label></div><div class="forests series v-all"><figure class="chart"><figcaption class="site"><span lang="ko">마드리드</span><span lang="en">Madrid</span>
+      <small><span lang="ko">23명 · 146,821회</span><span lang="en">23 people · 146,821 forecasts</span></small></figcaption>
+      <div class="rank rank-hold"><span><span lang="ko">현재값 유지</span><span lang="en">Hold latest</span></span>
+        <div class="track" aria-hidden="true"><i style="width:97.1446%"></i></div>
+        <b>9.71</b></div><div class="rank rank-trend"><span><span lang="ko">직전 변화의 절반</span><span lang="en">Half trend</span></span>
+        <div class="track" aria-hidden="true"><i style="width:70.1443%"></i></div>
+        <b>7.01</b></div><div class="rank rank-adaptive"><span><span lang="ko">개인별 선형</span><span lang="en">Local linear</span></span>
+        <div class="track" aria-hidden="true"><i style="width:65.2890%"></i></div>
+        <b>6.53</b></div><div class="rank rank-neural"><span><span lang="ko">신경망 보정</span><span lang="en">Neural residual</span></span>
+        <div class="track" aria-hidden="true"><i style="width:58.9271%"></i></div>
+        <b>5.89</b></div>
+      <div class="primary"><b class="res-teal">Δ −0.636 mg/dL</b>
+      <small>95% [−0.743, −0.532] · <span lang="ko">오차 감소</span><span lang="en">Lower error</span> 23/23</small></div>
+      </figure><figure class="chart"><figcaption class="site"><span lang="ko">스탠퍼드</span><span lang="en">Stanford</span>
+      <small><span lang="ko">57명 · 73,439회</span><span lang="en">57 people · 73,439 forecasts</span></small></figcaption>
+      <div class="rank rank-hold"><span><span lang="ko">현재값 유지</span><span lang="en">Hold latest</span></span>
+        <div class="track" aria-hidden="true"><i style="width:57.1922%"></i></div>
+        <b>5.72</b></div><div class="rank rank-trend"><span><span lang="ko">직전 변화의 절반</span><span lang="en">Half trend</span></span>
+        <div class="track" aria-hidden="true"><i style="width:56.3042%"></i></div>
+        <b>5.63</b></div><div class="rank rank-adaptive"><span><span lang="ko">개인별 선형</span><span lang="en">Local linear</span></span>
+        <div class="track" aria-hidden="true"><i style="width:52.1460%"></i></div>
+        <b>5.21</b></div><div class="rank rank-neural"><span><span lang="ko">신경망 보정</span><span lang="en">Neural residual</span></span>
+        <div class="track" aria-hidden="true"><i style="width:52.3907%"></i></div>
+        <b>5.24</b></div>
+      <div class="primary"><b class="res-amber">Δ +0.024 mg/dL</b>
+      <small>95% [−0.010, +0.064] · <span lang="ko">오차 감소</span><span lang="en">Lower error</span> 24/57</small></div>
+      </figure></div><div class="forests series v-exact"><figure class="chart"><figcaption class="site"><span lang="ko">마드리드</span><span lang="en">Madrid</span>
+      <small><span lang="ko">23명 · 137,308회</span><span lang="en">23 people · 137,308 forecasts</span></small></figcaption>
+      <div class="rank rank-hold"><span><span lang="ko">현재값 유지</span><span lang="en">Hold latest</span></span>
+        <div class="track" aria-hidden="true"><i style="width:96.3872%"></i></div>
+        <b>9.64</b></div><div class="rank rank-trend"><span><span lang="ko">직전 변화의 절반</span><span lang="en">Half trend</span></span>
+        <div class="track" aria-hidden="true"><i style="width:69.1328%"></i></div>
+        <b>6.91</b></div><div class="rank rank-adaptive"><span><span lang="ko">개인별 선형</span><span lang="en">Local linear</span></span>
+        <div class="track" aria-hidden="true"><i style="width:64.3063%"></i></div>
+        <b>6.43</b></div><div class="rank rank-neural"><span><span lang="ko">신경망 보정</span><span lang="en">Neural residual</span></span>
+        <div class="track" aria-hidden="true"><i style="width:57.8003%"></i></div>
+        <b>5.78</b></div>
+      <div class="primary"><b class="res-teal">Δ −0.651 mg/dL</b>
+      <small>95% [−0.762, −0.543] · <span lang="ko">오차 감소</span><span lang="en">Lower error</span> 23/23</small></div>
+      </figure><figure class="chart"><figcaption class="site"><span lang="ko">스탠퍼드</span><span lang="en">Stanford</span>
+      <small><span lang="ko">57명 · 66,286회</span><span lang="en">57 people · 66,286 forecasts</span></small></figcaption>
+      <div class="rank rank-hold"><span><span lang="ko">현재값 유지</span><span lang="en">Hold latest</span></span>
+        <div class="track" aria-hidden="true"><i style="width:56.7808%"></i></div>
+        <b>5.68</b></div><div class="rank rank-trend"><span><span lang="ko">직전 변화의 절반</span><span lang="en">Half trend</span></span>
+        <div class="track" aria-hidden="true"><i style="width:55.8104%"></i></div>
+        <b>5.58</b></div><div class="rank rank-adaptive"><span><span lang="ko">개인별 선형</span><span lang="en">Local linear</span></span>
+        <div class="track" aria-hidden="true"><i style="width:51.6873%"></i></div>
+        <b>5.17</b></div><div class="rank rank-neural"><span><span lang="ko">신경망 보정</span><span lang="en">Neural residual</span></span>
+        <div class="track" aria-hidden="true"><i style="width:51.9764%"></i></div>
+        <b>5.20</b></div>
+      <div class="primary"><b class="res-amber">Δ +0.029 mg/dL</b>
+      <small>95% [−0.007, +0.070] · <span lang="ko">오차 감소</span><span lang="en">Lower error</span> 24/57</small></div>
+      </figure></div><div class="forests series v-unique"><figure class="chart"><figcaption class="site"><span lang="ko">마드리드</span><span lang="en">Madrid</span>
+      <small><span lang="ko">22명 · 82,510회</span><span lang="en">22 people · 82,510 forecasts</span></small></figcaption>
+      <div class="rank rank-hold"><span><span lang="ko">현재값 유지</span><span lang="en">Hold latest</span></span>
+        <div class="track" aria-hidden="true"><i style="width:98.1710%"></i></div>
+        <b>9.82</b></div><div class="rank rank-trend"><span><span lang="ko">직전 변화의 절반</span><span lang="en">Half trend</span></span>
+        <div class="track" aria-hidden="true"><i style="width:70.8662%"></i></div>
+        <b>7.09</b></div><div class="rank rank-adaptive"><span><span lang="ko">개인별 선형</span><span lang="en">Local linear</span></span>
+        <div class="track" aria-hidden="true"><i style="width:65.8769%"></i></div>
+        <b>6.59</b></div><div class="rank rank-neural"><span><span lang="ko">신경망 보정</span><span lang="en">Neural residual</span></span>
+        <div class="track" aria-hidden="true"><i style="width:59.4554%"></i></div>
+        <b>5.95</b></div>
+      <div class="primary"><b class="res-teal">Δ −0.642 mg/dL</b>
+      <small>95% [−0.751, −0.539] · <span lang="ko">오차 감소</span><span lang="en">Lower error</span> 22/22</small></div>
+      </figure><figure class="chart"><figcaption class="site"><span lang="ko">스탠퍼드</span><span lang="en">Stanford</span>
+      <small><span lang="ko">57명 · 73,439회</span><span lang="en">57 people · 73,439 forecasts</span></small></figcaption>
+      <div class="rank rank-hold"><span><span lang="ko">현재값 유지</span><span lang="en">Hold latest</span></span>
+        <div class="track" aria-hidden="true"><i style="width:57.1922%"></i></div>
+        <b>5.72</b></div><div class="rank rank-trend"><span><span lang="ko">직전 변화의 절반</span><span lang="en">Half trend</span></span>
+        <div class="track" aria-hidden="true"><i style="width:56.3042%"></i></div>
+        <b>5.63</b></div><div class="rank rank-adaptive"><span><span lang="ko">개인별 선형</span><span lang="en">Local linear</span></span>
+        <div class="track" aria-hidden="true"><i style="width:52.1460%"></i></div>
+        <b>5.21</b></div><div class="rank rank-neural"><span><span lang="ko">신경망 보정</span><span lang="en">Neural residual</span></span>
+        <div class="track" aria-hidden="true"><i style="width:52.3907%"></i></div>
+        <b>5.24</b></div>
+      <div class="primary"><b class="res-amber">Δ +0.024 mg/dL</b>
+      <small>95% [−0.010, +0.064] · <span lang="ko">오차 감소</span><span lang="en">Lower error</span> 24/57</small></div>
+      </figure></div><div class="forests series v-early"><figure class="chart"><figcaption class="site"><span lang="ko">마드리드</span><span lang="en">Madrid</span>
+      <small><span lang="ko">23명 · 23,862회</span><span lang="en">23 people · 23,862 forecasts</span></small></figcaption>
+      <div class="rank rank-hold"><span><span lang="ko">현재값 유지</span><span lang="en">Hold latest</span></span>
+        <div class="track" aria-hidden="true"><i style="width:95.9413%"></i></div>
+        <b>9.59</b></div><div class="rank rank-trend"><span><span lang="ko">직전 변화의 절반</span><span lang="en">Half trend</span></span>
+        <div class="track" aria-hidden="true"><i style="width:69.3315%"></i></div>
+        <b>6.93</b></div><div class="rank rank-adaptive"><span><span lang="ko">개인별 선형</span><span lang="en">Local linear</span></span>
+        <div class="track" aria-hidden="true"><i style="width:64.8378%"></i></div>
+        <b>6.48</b></div><div class="rank rank-neural"><span><span lang="ko">신경망 보정</span><span lang="en">Neural residual</span></span>
+        <div class="track" aria-hidden="true"><i style="width:58.4805%"></i></div>
+        <b>5.85</b></div>
+      <div class="primary"><b class="res-teal">Δ −0.636 mg/dL</b>
+      <small>95% [−0.744, −0.530] · <span lang="ko">오차 감소</span><span lang="en">Lower error</span> 23/23</small></div>
+      </figure><figure class="chart"><figcaption class="site"><span lang="ko">스탠퍼드</span><span lang="en">Stanford</span>
+      <small><span lang="ko">57명 · 71,208회</span><span lang="en">57 people · 71,208 forecasts</span></small></figcaption>
+      <div class="rank rank-hold"><span><span lang="ko">현재값 유지</span><span lang="en">Hold latest</span></span>
+        <div class="track" aria-hidden="true"><i style="width:56.9448%"></i></div>
+        <b>5.69</b></div><div class="rank rank-trend"><span><span lang="ko">직전 변화의 절반</span><span lang="en">Half trend</span></span>
+        <div class="track" aria-hidden="true"><i style="width:56.0626%"></i></div>
+        <b>5.61</b></div><div class="rank rank-adaptive"><span><span lang="ko">개인별 선형</span><span lang="en">Local linear</span></span>
+        <div class="track" aria-hidden="true"><i style="width:51.8910%"></i></div>
+        <b>5.19</b></div><div class="rank rank-neural"><span><span lang="ko">신경망 보정</span><span lang="en">Neural residual</span></span>
+        <div class="track" aria-hidden="true"><i style="width:52.1477%"></i></div>
+        <b>5.21</b></div>
+      <div class="primary"><b class="res-amber">Δ +0.026 mg/dL</b>
+      <small>95% [−0.008, +0.060] · <span lang="ko">오차 감소</span><span lang="en">Lower error</span> 24/57</small></div>
+      </figure></div></div>
+<p class="guide"><span lang="ko">막대는 사람별 평균 절대오차를 같은 비중으로 평균한 값입니다. 짧을수록 좋습니다. Δ는 신경망에서 개인별 선형의 오차를 뺀 값입니다. 괄호는 사람 단위로 재표집한 95% 구간입니다.</span><span lang="en">Bars show equally weighted averages of person-level mean absolute error in mg/dL. Shorter is better. Δ is neural minus local linear error, with paired 95% participant bootstrap intervals.</span></p>
+<div class="context"><section><h3><span lang="ko">비교 대상이 중요한 이유</span><span lang="en">The baseline matters</span></h3>
+<p><span lang="ko">전체 기록에서 최신 값을 그대로 쓰거나 직전 변화의 절반만 연장하는 방법과 비교하면 두 집단 모두 신경망의 오차가 작았습니다. 개인별 선형 방법은 전날의 변화 패턴까지 반영합니다.</span><span lang="en">The network beat holding the last value and carrying forward half of the most recent change in both cohorts. The local linear comparator also learns from changes on the earlier day.</span></p></section>
+<section><h3><span lang="ko">기본 예측을 유지한 이유</span><span lang="en">Why we retained the default</span></h3>
+<p><span lang="ko">두 집단 모두에서 오차 차이의 95% 구간 상한이 0보다 작아야 한다고 미리 정했습니다. 스탠퍼드에서는 개인별 선형 대비 차이의 구간에 0이 포함됩니다. 작은 개선이나 악화가 모두 가능합니다.</span><span lang="en">Adoption required the upper 95% endpoint for the error difference to be below zero at both sites. The interval against the local linear forecast at Stanford included zero, allowing a small gain or loss.</span></p></section></div>
+<div class="print primary-checks"><table><caption><span lang="ko">신경망과 각 비교 방법의 평균 절대오차 차이 · mg/dL</span><span lang="en">Neural minus comparator MAE · mg/dL</span></caption><thead><tr><th scope="col"><span lang="ko">비교 기준</span><span lang="en">Reference</span></th><th scope="col"><span lang="ko">마드리드</span><span lang="en">Madrid</span></th><th scope="col"><span lang="ko">스탠퍼드</span><span lang="en">Stanford</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">개인별 선형</span><span lang="en">Local linear</span></th><td>−0.636 [−0.743, −0.532]</td><td>+0.024 [−0.010, +0.064]</td></tr><tr><th scope="row"><span lang="ko">현재값 유지</span><span lang="en">Hold latest</span></th><td>−3.822 [−4.352, −3.292]</td><td>−0.480 [−0.602, −0.368]</td></tr><tr><th scope="row"><span lang="ko">직전 변화의 절반</span><span lang="en">Half trend</span></th><td>−1.122 [−1.355, −0.896]</td><td>−0.391 [−0.466, −0.318]</td></tr><tr><th scope="row"><span lang="ko">선형 보정</span><span lang="en">Linear residual</span></th><td>−0.575 [−0.675, −0.479]</td><td>+0.019 [−0.013, +0.056]</td></tr></tbody></table></div>
+<p class="guide print"><a href="https://yj-yu.github.io/human-worldmodel/?lang=auto#world/sensor-trend"><span lang="ko">3D 실험</span><span lang="en">Open the 3D experiment</span></a> · <a href="https://yj-yu.github.io/human-worldmodel/research/sensor-trend.html"><span lang="ko">비교 조건 바꿔 보기</span><span lang="en">Explore the subsets</span></a></p>
+<article class="data" id="coverage">
+<h2><span lang="ko">급변하기 전과 후, 어떤 정보가 있었나?</span><span lang="en">What was known when the reading changed quickly?</span></h2>
+<p><span lang="ko">두 구간의 중심은 같은 신경망 예측값입니다. 기준 폭은 전날 기록의 변동에 비례합니다. 가변 폭은 직전 변화에도 반응합니다. 보정 자료에서 목표 포함률은 90%였습니다.</span><span lang="en">The two intervals share the same neural forecast. The reference width scales with variability on the earlier day. The variable width also responds to the recent trajectory. The calibration target was 90%.</span></p>
+<div class="clock"><div><span lang="ko">이미 관측한 변화</span><span lang="en">Change already observed</span></div><b class="zero"><span lang="ko">예측</span><span lang="en">Forecast</span></b><div><span lang="ko">나중에 확인한 변화</span><span lang="en">Change learned later</span></div></div>
+<div class="screen"><input type="radio" name="clock" id="recent" checked><input type="radio" name="clock" id="future"><div class="picker"><b><span lang="ko">변화량 기준 시점</span><span lang="en">Group by change</span></b><label for="recent"><span lang="ko">예측 직전 15분</span><span lang="en">Previous 15 min</span></label><label for="future"><span lang="ko">예측 이후 15분</span><span lang="en">Following 15 min</span></label></div><div class="forests series c-recent"><figure class="chart"><figcaption class="site"><span lang="ko">마드리드</span><span lang="en">Madrid</span></figcaption><div class="bands"><h3><span lang="ko">전체</span><span lang="en">All</span><small>146,821</small></h3><div class="cover"><span><span lang="ko">전날 폭</span><span lang="en">Earlier day</span></span><div class="track" aria-hidden="true"><i style="width:93.515%;--site:#749199"></i></div><b>93.5%</b></div><div class="cover"><span><span lang="ko">가변 폭</span><span lang="en">Variable</span></span><div class="track" aria-hidden="true"><i style="width:86.132%;--site:#08776b"></i></div><b>86.1%</b></div></div><div class="bands"><h3>≤5<small>77,148</small></h3><div class="cover"><span><span lang="ko">전날 폭</span><span lang="en">Earlier day</span></span><div class="track" aria-hidden="true"><i style="width:95.726%;--site:#749199"></i></div><b>95.7%</b></div><div class="cover"><span><span lang="ko">가변 폭</span><span lang="en">Variable</span></span><div class="track" aria-hidden="true"><i style="width:87.047%;--site:#08776b"></i></div><b>87.0%</b></div></div><div class="bands"><h3>5 &lt; |Δ| &lt; 15<small>47,311</small></h3><div class="cover"><span><span lang="ko">전날 폭</span><span lang="en">Earlier day</span></span><div class="track" aria-hidden="true"><i style="width:94.026%;--site:#749199"></i></div><b>94.0%</b></div><div class="cover"><span><span lang="ko">가변 폭</span><span lang="en">Variable</span></span><div class="track" aria-hidden="true"><i style="width:86.720%;--site:#08776b"></i></div><b>86.7%</b></div></div><div class="bands"><h3>≥15<small>22,362</small></h3><div class="cover"><span><span lang="ko">전날 폭</span><span lang="en">Earlier day</span></span><div class="track" aria-hidden="true"><i style="width:87.632%;--site:#749199"></i></div><b>87.6%</b></div><div class="cover"><span><span lang="ko">가변 폭</span><span lang="en">Variable</span></span><div class="track" aria-hidden="true"><i style="width:83.613%;--site:#08776b"></i></div><b>83.6%</b></div></div></figure><figure class="chart"><figcaption class="site"><span lang="ko">스탠퍼드</span><span lang="en">Stanford</span></figcaption><div class="bands"><h3><span lang="ko">전체</span><span lang="en">All</span><small>73,439</small></h3><div class="cover"><span><span lang="ko">전날 폭</span><span lang="en">Earlier day</span></span><div class="track" aria-hidden="true"><i style="width:88.901%;--site:#749199"></i></div><b>88.9%</b></div><div class="cover"><span><span lang="ko">가변 폭</span><span lang="en">Variable</span></span><div class="track" aria-hidden="true"><i style="width:89.377%;--site:#08776b"></i></div><b>89.4%</b></div></div><div class="bands"><h3>≤5<small>47,480</small></h3><div class="cover"><span><span lang="ko">전날 폭</span><span lang="en">Earlier day</span></span><div class="track" aria-hidden="true"><i style="width:92.943%;--site:#749199"></i></div><b>92.9%</b></div><div class="cover"><span><span lang="ko">가변 폭</span><span lang="en">Variable</span></span><div class="track" aria-hidden="true"><i style="width:89.429%;--site:#08776b"></i></div><b>89.4%</b></div></div><div class="bands"><h3>5 &lt; |Δ| &lt; 15<small>19,309</small></h3><div class="cover"><span><span lang="ko">전날 폭</span><span lang="en">Earlier day</span></span><div class="track" aria-hidden="true"><i style="width:84.997%;--site:#749199"></i></div><b>85.0%</b></div><div class="cover"><span><span lang="ko">가변 폭</span><span lang="en">Variable</span></span><div class="track" aria-hidden="true"><i style="width:88.955%;--site:#08776b"></i></div><b>89.0%</b></div></div><div class="bands"><h3>≥15<small>6,650</small></h3><div class="cover"><span><span lang="ko">전날 폭</span><span lang="en">Earlier day</span></span><div class="track" aria-hidden="true"><i style="width:70.772%;--site:#749199"></i></div><b>70.8%</b></div><div class="cover"><span><span lang="ko">가변 폭</span><span lang="en">Variable</span></span><div class="track" aria-hidden="true"><i style="width:90.019%;--site:#08776b"></i></div><b>90.0%</b></div></div></figure></div><div class="forests series c-future"><figure class="chart"><figcaption class="site"><span lang="ko">마드리드</span><span lang="en">Madrid</span></figcaption><div class="bands"><h3><span lang="ko">전체</span><span lang="en">All</span><small>146,821</small></h3><div class="cover"><span><span lang="ko">전날 폭</span><span lang="en">Earlier day</span></span><div class="track" aria-hidden="true"><i style="width:93.515%;--site:#749199"></i></div><b>93.5%</b></div><div class="cover"><span><span lang="ko">가변 폭</span><span lang="en">Variable</span></span><div class="track" aria-hidden="true"><i style="width:86.132%;--site:#b25222"></i></div><b>86.1%</b></div></div><div class="bands"><h3>≤5<small>77,109</small></h3><div class="cover"><span><span lang="ko">전날 폭</span><span lang="en">Earlier day</span></span><div class="track" aria-hidden="true"><i style="width:98.138%;--site:#749199"></i></div><b>98.1%</b></div><div class="cover"><span><span lang="ko">가변 폭</span><span lang="en">Variable</span></span><div class="track" aria-hidden="true"><i style="width:95.399%;--site:#b25222"></i></div><b>95.4%</b></div></div><div class="bands"><h3>5 &lt; |Δ| &lt; 15<small>47,352</small></h3><div class="cover"><span><span lang="ko">전날 폭</span><span lang="en">Earlier day</span></span><div class="track" aria-hidden="true"><i style="width:96.423%;--site:#749199"></i></div><b>96.4%</b></div><div class="cover"><span><span lang="ko">가변 폭</span><span lang="en">Variable</span></span><div class="track" aria-hidden="true"><i style="width:85.687%;--site:#b25222"></i></div><b>85.7%</b></div></div><div class="bands"><h3>≥15<small>22,360</small></h3><div class="cover"><span><span lang="ko">전날 폭</span><span lang="en">Earlier day</span></span><div class="track" aria-hidden="true"><i style="width:77.810%;--site:#749199"></i></div><b>77.8%</b></div><div class="cover"><span><span lang="ko">가변 폭</span><span lang="en">Variable</span></span><div class="track" aria-hidden="true"><i style="width:66.480%;--site:#b25222"></i></div><b>66.5%</b></div></div></figure><figure class="chart"><figcaption class="site"><span lang="ko">스탠퍼드</span><span lang="en">Stanford</span></figcaption><div class="bands"><h3><span lang="ko">전체</span><span lang="en">All</span><small>73,439</small></h3><div class="cover"><span><span lang="ko">전날 폭</span><span lang="en">Earlier day</span></span><div class="track" aria-hidden="true"><i style="width:88.901%;--site:#749199"></i></div><b>88.9%</b></div><div class="cover"><span><span lang="ko">가변 폭</span><span lang="en">Variable</span></span><div class="track" aria-hidden="true"><i style="width:89.377%;--site:#b25222"></i></div><b>89.4%</b></div></div><div class="bands"><h3>≤5<small>47,459</small></h3><div class="cover"><span><span lang="ko">전날 폭</span><span lang="en">Earlier day</span></span><div class="track" aria-hidden="true"><i style="width:98.766%;--site:#749199"></i></div><b>98.8%</b></div><div class="cover"><span><span lang="ko">가변 폭</span><span lang="en">Variable</span></span><div class="track" aria-hidden="true"><i style="width:99.318%;--site:#b25222"></i></div><b>99.3%</b></div></div><div class="bands"><h3>5 &lt; |Δ| &lt; 15<small>19,328</small></h3><div class="cover"><span><span lang="ko">전날 폭</span><span lang="en">Earlier day</span></span><div class="track" aria-hidden="true"><i style="width:84.995%;--site:#749199"></i></div><b>85.0%</b></div><div class="cover"><span><span lang="ko">가변 폭</span><span lang="en">Variable</span></span><div class="track" aria-hidden="true"><i style="width:78.677%;--site:#b25222"></i></div><b>78.7%</b></div></div><div class="bands"><h3>≥15<small>6,652</small></h3><div class="cover"><span><span lang="ko">전날 폭</span><span lang="en">Earlier day</span></span><div class="track" aria-hidden="true"><i style="width:25.569%;--site:#749199"></i></div><b>25.6%</b></div><div class="cover"><span><span lang="ko">가변 폭</span><span lang="en">Variable</span></span><div class="track" aria-hidden="true"><i style="width:43.970%;--site:#b25222"></i></div><b>44.0%</b></div></div></figure></div>
+<p class="guide"><span lang="ko">각 행은 15분 동안 변한 절댓값(mg/dL)과 비교 횟수입니다. 점선은 90%입니다. 하위 집단별로 한 사람당 10회 이상, 최소 5명을 요구했습니다. 각 구간에 23명과 57명이 모두 포함됐습니다.</span><span lang="en">Rows show absolute change over 15 min (mg/dL) and the number of comparisons. Dashed lines mark 90%. Each subgroup required at least 10 observations per person and 5 people. All 23 and 57 people contributed to every subgroup.</span></p></div>
+<div class="print"><table><caption><span lang="ko">포함률 · 전날 폭 → 가변 폭</span><span lang="en">Coverage · earlier day → variable</span></caption><thead><tr><th scope="col"><span lang="ko">변화량</span><span lang="en">Change</span></th><th scope="col"><span lang="ko">마드리드</span><span lang="en">Madrid</span></th><th scope="col"><span lang="ko">스탠퍼드</span><span lang="en">Stanford</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">직전</span><span lang="en">Prior</span> · ≤5</th><td>95.7% → 87.0%</td><td>92.9% → 89.4%</td></tr><tr><th scope="row"><span lang="ko">직전</span><span lang="en">Prior</span> · 5 &lt; |Δ| &lt; 15</th><td>94.0% → 86.7%</td><td>85.0% → 89.0%</td></tr><tr><th scope="row"><span lang="ko">직전</span><span lang="en">Prior</span> · ≥15</th><td>87.6% → 83.6%</td><td>70.8% → 90.0%</td></tr><tr><th scope="row"><span lang="ko">이후</span><span lang="en">Next</span> · ≤5</th><td>98.1% → 95.4%</td><td>98.8% → 99.3%</td></tr><tr><th scope="row"><span lang="ko">이후</span><span lang="en">Next</span> · 5 &lt; |Δ| &lt; 15</th><td>96.4% → 85.7%</td><td>85.0% → 78.7%</td></tr><tr><th scope="row"><span lang="ko">이후</span><span lang="en">Next</span> · ≥15</th><td>77.8% → 66.5%</td><td>25.6% → 44.0%</td></tr></tbody></table><h3><span lang="ko">15 mg/dL 이상 급변한 구간의 가변 폭 포함률 · 점선은 90%</span><span lang="en">Variable coverage during changes of at least 15 mg/dL · dashed line at 90%</span></h3><div class="forests"><figure class="chart"><figcaption class="site"><span lang="ko">마드리드</span><span lang="en">Madrid</span></figcaption><div class="cover"><span><span lang="ko">직전</span><span lang="en">Before</span></span><div class="track" aria-hidden="true"><i style="width:83.6127%;--site:#08776b"></i></div><b>83.61%</b></div><div class="cover"><span><span lang="ko">이후</span><span lang="en">After</span></span><div class="track" aria-hidden="true"><i style="width:66.4805%;--site:#b25222"></i></div><b>66.48%</b></div></figure><figure class="chart"><figcaption class="site"><span lang="ko">스탠퍼드</span><span lang="en">Stanford</span></figcaption><div class="cover"><span><span lang="ko">직전</span><span lang="en">Before</span></span><div class="track" aria-hidden="true"><i style="width:90.0189%;--site:#08776b"></i></div><b>90.02%</b></div><div class="cover"><span><span lang="ko">이후</span><span lang="en">After</span></span><div class="track" aria-hidden="true"><i style="width:43.9697%;--site:#b25222"></i></div><b>43.97%</b></div></figure></div></div>
+<div class="context">
+<section><h3><span lang="ko">이미 급격히 변한 경우</span><span lang="en">When the last change was large</span></h3>
+<p><span lang="ko">스탠퍼드에서 직전 변화가 15 mg/dL 이상인 6,650회 동안 평균 폭은 23.10에서 39.21 mg/dL로 넓어졌습니다. 포함률은 70.77%에서 90.02%로 올랐습니다. 당시 관측한 변화로 그룹을 나눌 수 있습니다.</span><span lang="en">At Stanford in 6,650 forecasts after a change of at least 15 mg/dL, mean width rose from 23.10 to 39.21 mg/dL and coverage from 70.77% to 90.02%. The preceding change is known at issue.</span></p></section>
+<section><h3><span lang="ko">그 뒤 급격히 변한 경우</span><span lang="en">When the next change was large</span></h3>
+<p><span lang="ko">이후 15분에 같은 기준만큼 변한 6,652회에서는 25.57%와 43.97%였습니다. 이 그룹은 결과를 보고 나서만 알 수 있습니다. 두 집합은 일부 겹칠 수 있습니다.</span><span lang="en">For 6,652 forecasts followed by a change of that size, the two rates were 25.57% and 43.97%. This group requires the outcome. The two sets of forecasts may overlap.</span></p></section>
+</div>
+<table><caption><span lang="ko">같은 신경망 예측값, 두 가지 오차 범위</span><span lang="en">Two intervals around the same neural forecast</span></caption><thead><tr><th scope="col"><span lang="ko">지역 · 폭</span><span lang="en">Site · radius</span></th><th scope="col"><span lang="ko">포함률</span><span lang="en">Coverage</span></th><th scope="col"><span lang="ko">평균 폭</span><span lang="en">Width</span></th><th scope="col"><span lang="ko">구간 점수</span><span lang="en">Score</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">마드리드</span><span lang="en">Madrid</span> · <span lang="ko">전날</span><span lang="en">Earlier</span></th><td>93.52%</td><td>32.53</td><td>40.40</td></tr><tr><th scope="row"><span lang="ko">마드리드</span><span lang="en">Madrid</span> · <span lang="ko">가변</span><span lang="en">Variable</span></th><td>86.13%</td><td>21.86</td><td>36.54</td></tr><tr><th scope="row"><span lang="ko">스탠퍼드</span><span lang="en">Stanford</span> · <span lang="ko">전날</span><span lang="en">Earlier</span></th><td>88.90%</td><td>23.08</td><td>36.88</td></tr><tr><th scope="row"><span lang="ko">스탠퍼드</span><span lang="en">Stanford</span> · <span lang="ko">가변</span><span lang="en">Variable</span></th><td>89.38%</td><td>22.51</td><td>33.99</td></tr></tbody></table>
+<p class="guide"><span lang="ko">구간 점수는 전체 폭에 구간을 벗어난 거리의 20배를 더합니다. 폭과 점수는 mg/dL입니다. 가변 폭의 평균 점수가 마드리드에서 3.86, 스탠퍼드에서 2.89 낮았습니다. 마드리드에서는 23명 모두 포함률이 낮아졌습니다.</span><span lang="en">Interval score equals full width plus 20 times distance outside the interval. Width and score are in mg/dL. The variable radius lowered mean score by 3.86 in Madrid and 2.89 at Stanford. Coverage fell for all 23 people in Madrid.</span></p>
+<p><b><span lang="ko">점수는 좋아져도 포함률을 놓칠 수 있습니다.</span><span lang="en">A better score can coexist with insufficient coverage.</span></b>
+<span lang="ko">마드리드의 가변 폭은 86.13%만 포함해 적용 기준 88%를 넘지 못했습니다. 개별 사람이나 전체 궤적에 대한 보장은 없습니다.</span><span lang="en">The variable interval covered only 86.13% in Madrid, below the 88% adoption threshold. There is no guarantee for a person or a complete path.</span></p>
+</article>
+<article id="method" class="methods data">
+<h2><span lang="ko">무엇을 학습했고 어떻게 시험했나?</span><span lang="en">How were the forecasts trained and tested?</span></h2>
+<div class="context">
+<section><h3><span lang="ko">학습과 범위 보정</span><span lang="en">Training and calibration</span></h3>
+<p><span lang="ko">브르노 46명과 상하이 78명의 201,241개 시점으로 학습했습니다. 겹치지 않는 12명과 20명의 49,286개 시점으로 범위의 배율을 정했습니다. 두 지역에 같은 가중치를 주고 각 지역 안에서 사람별로 같은 가중치를 부여했습니다.</span><span lang="en">Training used 201,241 issues from 46 people in Brno and 78 in Shanghai. Disjoint groups of 12 and 20 people supplied 49,286 calibration issues for radius multipliers. Weight sites equally, then people within site equally.</span></p>
+<p><span lang="ko">전날의 연속된 값 네 개씩을 사용해 직전 변화의 절반을 기준으로 선형 계수 세 개를 보정합니다. 신경망은 최근 변화, 농도, 전날 계수와 변동성을 포함한 12개 입력을 받아 보정량을 더합니다. 다른 신경망은 절대오차의 90백분위수를 추정합니다.</span><span lang="en">A local ridge fit uses earlier four-point sequences, with three coefficients centred on half trend. A neural residual uses 12 inputs, including changes, level, local slopes and variability. Another network estimates the 90th percentile of absolute error.</span></p>
+</section>
+<section><h3><span lang="ko">누락과 시각</span><span lang="en">Missingness and timing</span></h3>
+<p><span lang="ko">같은 시각의 반복값은 중앙값 하나로 합쳤습니다. 25시간 전부터 15분마다 7분 이내의 가장 가까운 값을 고릅니다. 앞의 95칸 중 76칸과 완전한 네 칸 묶음 32개가 있어야 합니다. 마지막 6개는 연속이며 간격이 13~17분입니다.</span><span lang="en">Use timestamp medians and the nearest reading within seven minutes of each quarter hour over 25 h. Require 76 of the first 95 slots, 32 complete four-point sequences and six recent readings with 13–17 min gaps.</span></p>
+<p><span lang="ko">15분 뒤 허용 오차 1분 안에 측정값이 없으면 채점에서 제외했습니다. 마드리드 149,130회 중 2,309회, 스탠퍼드 74,792회 중 1,353회가 해당했습니다. 미래 값은 예측 시점의 선택이나 입력에 쓰지 않았습니다.</span><span lang="en">Leave issues unscored if there is no target within one minute of +15. This affected 2,309 of 149,130 issues in Madrid and 1,353 of 74,792 at Stanford. Future values cannot change eligibility or features.</span></p>
+</section></div>
+<div class="table-pair"><section><table><caption><span lang="ko">평균 절대오차 · mg/dL</span><span lang="en">Mean absolute error · mg/dL</span></caption><thead><tr><th scope="col"><span lang="ko">모형</span><span lang="en">Method</span></th><th scope="col"><span lang="ko">마드리드</span><span lang="en">Madrid</span></th><th scope="col"><span lang="ko">스탠퍼드</span><span lang="en">Stanford</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">현재값 유지</span><span lang="en">Hold latest</span></th><td>9.714</td><td>5.719</td></tr><tr><th scope="row"><span lang="ko">직전 변화의 절반</span><span lang="en">Half trend</span></th><td>7.014</td><td>5.630</td></tr><tr><th scope="row"><span lang="ko">브르노 계수 갱신</span><span lang="en">Prior Brno update</span></th><td>6.961</td><td>5.426</td></tr><tr><th scope="row"><span lang="ko">개인별 선형</span><span lang="en">Local linear</span></th><td>6.529</td><td>5.215</td></tr><tr><th scope="row"><span lang="ko">선형 보정</span><span lang="en">Linear residual</span></th><td>6.468</td><td>5.220</td></tr><tr><th scope="row"><span lang="ko">일부 입력 고정</span><span lang="en">Inputs held fixed</span></th><td>6.072</td><td>5.743</td></tr><tr><th scope="row"><span lang="ko">신경망 보정</span><span lang="en">Neural residual</span></th><td>5.893</td><td>5.239</td></tr></tbody></table></section><section><table><caption><span lang="ko">신경망 − 개인별 선형 · mg/dL</span><span lang="en">Neural − local linear · mg/dL</span></caption><thead><tr><th scope="col"><span lang="ko">선택</span><span lang="en">Subset</span></th><th scope="col"><span lang="ko">마드리드</span><span lang="en">Madrid</span></th><th scope="col"><span lang="ko">스탠퍼드</span><span lang="en">Stanford</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">전체</span><span lang="en">All</span></th><td>−0.636</td><td>+0.024</td></tr><tr><th scope="row"><span lang="ko">정확히 15분</span><span lang="en">Exactly 15 min</span></th><td>−0.651</td><td>+0.029</td></tr><tr><th scope="row"><span lang="ko">중복 제외</span><span lang="en">No repeats</span></th><td>−0.642</td><td>+0.024</td></tr><tr><th scope="row"><span lang="ko">첫 14일</span><span lang="en">First 14 days</span></th><td>−0.636</td><td>+0.026</td></tr></tbody></table>
+<p class="guide"><span lang="ko">입력 고정은 계수와 변화 척도를 기준값으로 바꾼 경우입니다. 중복을 제외하면 마드리드 22명이 남았습니다. 어느 한 명씩 제외해도 주 분석의 차이는 마드리드 −0.654~−0.608, 스탠퍼드 +0.012~+0.029였습니다.</span><span lang="en">The fixed-input check substitutes reference coefficients and scale. Excluding repeats leaves 22 people in Madrid. Omitting one person at a time gave primary differences from −0.654 to −0.608 and +0.012 to +0.029.</span></p></section></div>
+<h3><span lang="ko">해석의 범위</span><span lang="en">Limits of interpretation</span></h3>
+<p><span lang="ko">동일인을 단위로 비교했습니다. 95% 구간은 해당 모형을 고정해 1만 번 재표집한 결과로, 학습·연구 선택의 불확실성을 포함하지 않습니다. 각 지역은 기기, 기록 간격, 참여자, 자료 처리가 함께 달라 차이의 원인을 가릴 수 없습니다.</span><span lang="en">The 95% intervals use 10,000 paired resamples of participants conditional on the fitted parameters. They omit training and study-selection uncertainty. Devices, people, recording density and prior processing differ together.</span></p>
+<p><span lang="ko">여러 자료를 이전 연구에서도 분석했습니다. 새로운 비교의 계획과 평가 코드는 외부 채점 전에 각각 고정했습니다. 정식 사전등록이나 새로운 임상시험은 아닙니다. 이 결과로 식사·운동 효과, 치료, 혈액 또는 소변의 당 농도를 판단할 수 없습니다.</span><span lang="en">Earlier studies used these sources. We froze this plan and the evaluation code before external scoring. This retrospective study has no formal registration. It cannot establish action effects, guide treatment or validate blood or urine glucose.</span></p>
+<div class="provenance"><b><span lang="ko">재현 파일과 출처</span><span lang="en">Reproduction and credits</span></b>
+<p><a href="https://github.com/yj-yu/human-worldmodel/blob/942a78b48947eff0640931907a6cf55c7ec91a3d/tools/evidence/SENSOR_TREND_PLAN.md"><span lang="ko">비교 계획</span><span lang="en">Plan</span></a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/b47189684fe268284a6923e0eaa26c8c73a7f834/tools/evidence/SENSOR_TREND_LOCK.md"><span lang="ko">학습 고정</span><span lang="en">Fit freeze</span></a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/36b74e13a9b7353b407e2d2af535dd5b436c6a00/tools/evidence/SENSOR_TREND.md"><span lang="ko">분석과 점검</span><span lang="en">Analysis</span></a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/36b74e13a9b7353b407e2d2af535dd5b436c6a00/tools/evidence/sensor_trend_transfer.json"><span lang="ko">전체 수치</span><span lang="en">Full results</span></a></p>
+<p><a href="https://doi.org/10.13026/hv8f-3w60">Šaclová et al. · BUT CGM</a> · <a href="https://doi.org/10.6084/m9.figshare.20444397.v3">Zhu · Shanghai T2DM</a> · <a href="https://doi.org/10.17632/3hbcscwz44.1">Hidalgo et al. · HUPA-UCM</a> · <a href="https://doi.org/10.1371/journal.pbio.2005143.s010">Hall et al. · Stanford S1</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <span lang="ko">공개 기록을 정렬해 모형과 집계값을 계산했습니다.</span><span lang="en">We aligned source records and derived fits and aggregate summaries.</span></p>
+<a href="https://yj-yu.github.io/human-worldmodel/research/sensor-trend.html">https://yj-yu.github.io/human-worldmodel/research/sensor-trend.html</a></div></article>
+</main><footer><a href="./index.html">← <span lang="ko">연구 노트</span><span lang="en">Research index</span></a><a href="../?lang=auto#world/sensor-trend">Human World Model · 3D ↗</a></footer>
+</body></html>

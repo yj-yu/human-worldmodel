@@ -173,6 +173,7 @@
    <p id="mr-config-error" hidden></p>
    <div class="mr-examples"><span>${t('15분 자전거 예시', '15 min on bike')}</span>
      ${btn('immediate', t('즉시', 'Now'))}${btn('delayed', t('20분 후', '+20 min'))}${btn('breaks', t('3회 분할', '3 × 5 min'))}</div>
+   ${V.btn('sensor-trend', t('운동 조건 B를 15분 센서 기록으로 살펴보기','Explore B on the 15-minute sensor grid'), icon('glucose',15)+t('B · 다음 센서값','B · Next sensor reading')+icon('more',13),'mr-primary','id="mr-trend" disabled')}
    <details class="mr-apply-box"><summary>${t('이 비교를 내 하루에 적용', 'Use comparison in my day')}</summary>
    <p>${t('현재 일정을 이 화면의 두 조건으로 바꿉니다. 전신 계산만 옮겨집니다. 실행 취소로 돌아갈 수 있습니다.', 'Replace the current timeline with this A/B comparison. Only the body simulation carries over. You can undo it.')}</p>
    ${V.btn('meal-ride-apply', t('타임라인 바꾸기', 'Replace timeline'), icon('fork', 15) + t('타임라인 바꾸기', 'Replace timeline'), 'mr-primary', 'id="mr-apply" disabled')}

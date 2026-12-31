@@ -5,7 +5,7 @@
   const { icon } = S.WorldView;
   const { clamp } = S.Math;
   const modes = ['skin', 'tip', 'capillary', 'molecule'];
-  function markup(t) {
+  function markup(t, standalone = false) {
     const tool = (id, label, symbol) =>
       `<button id="tg-${id}" type="button" aria-label="${label}" title="${label}">${icon(symbol, 16)}</button>`;
     return `<section id="tg-visual" class="tg-visual">
@@ -37,9 +37,7 @@
    <span id="tg-flow"></span>
    </div>
    <div class="tg-meta"><strong id="tg-heading"></strong><span id="tg-caption"></span></div>
-   ${S.MealProbe.markup(t)}
-   ${S.MealPairView.glance(t, 'micro')}
-   ${S.CgmResolutionView.strip(t,'micro')}
+   ${standalone ? '' : S.MealProbe.markup(t) + S.MealPairView.glance(t, 'micro') + S.CgmResolutionView.strip(t, 'micro')}
    </section>`;
   }
   function create(root, t) {

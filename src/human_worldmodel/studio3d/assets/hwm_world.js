@@ -489,6 +489,7 @@
       ${['breaths', 'ventilation', 'tidal', 'oxygen', 'stepRate', 'steps'].includes(k) ? btn('rhythm-lab', t('걸음과 호흡 (Shift+B)', 'Walking and breathing (Shift+B)'), icon('walk', 16) + '<span>' + t('걸음과 호흡', 'Walk & breathe') + '</span><b>Shift+B</b>' + icon('more', 14), 'w-lv-open w-lung-open') : ''}
       ${['hr', 'flow', 'stroke', 'ventilation', 'breaths', 'tidal', 'o2Pulse'].includes(k) ? btn('beats-lab', t('호흡에 따른 심박 간격 비교', 'Compare beat intervals across breaths'), icon('pulse', 16) + '<span>' + t('호흡과 박동', 'Breath & beat') + '</span><b>' + t('3D 비교', '3D pair') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['breaths', 'ventilation', 'tidal', 'oxygen'].includes(k) ? btn('tidal-lab', t('이번 호흡에 들어온 공기 추적','Trace the intake in this breath'), icon('lungs', 16) + '<span>' + t('일상 호흡', 'Tidal breath') + '</span><b>' + t('공기 추적', 'Track air') + '</b>' + icon('more', 14), 'w-lv-open w-lung-open') : ''}
+      ${['glucose', 'insulin'].includes(k) ? btn('sensor-trend', t('다음 센서값과 예측 오차', 'Next sensor reading and error'), icon('glucose',16) + '<span>' + t('센서 추세', 'Sensor trend') + '</span><b>' + t('15분 뒤', 'Next 15 min') + '</b>' + icon('more',14), 'w-lv-open w-roll-open','data-day="1"') : ''}
       ${['glucose', 'insulin', 'glucoseLoss'].includes(k) ? btn('meal-ride', t('식후 운동 두 조건으로 비교', 'Compare post-meal exercise'), icon('pair', 16) + '<span>' + t('식후 운동', 'After a meal') + '</span><b>' + t('두 조건 비교', 'Compare exercise') + '</b>' + icon('more', 14), 'w-lv-open w-roll-open', 'data-day="1"') : ''}
       ${['breaths', 'ventilation', 'tidal', 'oxygen'].includes(k) ? btn('cycle-breath', t('운동 호흡 보정과 실측 비교', 'Calibrate cycling breaths'), icon('ergometer', 16) + '<span>' + t('운동 호흡', 'Cycling breaths') + '</span><b>' + t('기록 보정', 'Calibrate') + '</b>' + icon('more', 14), 'w-lv-open w-lung-open') : ''}
       ${['breaths', 'ventilation', 'tidal', 'oxygen'].includes(k) ? btn('lung-lab', t('폐의 호흡 운동을 3D로 보기 (B)', '3D lung movement (B)'), icon('lungs', 16) + '<span>' + t('폐와 호흡', 'Lung movement') + '</span><b>' + t('3D 확대', '3D view') + '</b>' + icon('more', 14), 'w-lv-open w-lung-open') : ''}
@@ -2081,6 +2082,12 @@
       // The B clause has its own grammar. Do not let another lab claim
       // its numbers or pass them to an optional local planner.
       const standalone = !useDemo && !compare;
+      const trend = standalone && S.SensorTrendModel.request(text);
+      if (trend) {
+        if (updateTimer) compute(false, true);
+        message('');
+        return panels.open('sensor-trend', trend);
+      }
       const ride = standalone && S.MealRideModel.request(text);
       if (ride) {
         if (updateTimer) compute(false, true);
@@ -3036,6 +3043,7 @@
       if (k === 'region-achilles' || k === 'detail-achilles') return command('achilles-open');
       if (k === 'detail-heart') return command('heart-four');
       if (k === 'detail-depth') return command('dp-open');
+      if (k === 'sensor-trend' && node?.dataset.day) return panels.open(k, { day: true });
       if (k === 'meal-ride' && node?.dataset.day && S.MealRideModel.meals(st.result.current).length)
         return panels.open(k, { day: true });
       if (k === 'jets-lab' && detail?.changes) return panels.open(k, detail);
@@ -3916,6 +3924,9 @@
       ['#world/paired-meals', ['observer-lab']],
       ['#world/meal-learning', ['meal-learn']],
       ['#world/forecast', ['rollout-lab']],
+      ['#world/sensor-trend', ['sensor-trend']],
+      ['#world/sensor-trend/device', ['sensor-trend', { layer: 'open' }]],
+      ['#world/sensor-trend/study', ['sensor-trend', { results: true }]],
       ['#world/meal-ride', ['meal-ride']],
       ['#world/meal-ride/fiber', ['meal-ride', { layer: 'fiber' }]],
       ['#world/meal-ride/sarcomere', ['meal-ride', { layer: 'unit' }]],

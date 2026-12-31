@@ -484,7 +484,7 @@
       q('config-error').hidden = valid;
       q('error').hidden = valid;
       set('error', e ? message(e) : '');
-      q('apply').disabled = q('csv').disabled = q('play').disabled = !valid;
+      q('trend').disabled = q('apply').disabled = q('csv').disabled = q('play').disabled = !valid;
       q('tab-effect').disabled = !valid;
       q('stage-lock').hidden = valid;
       for (const el of root.querySelectorAll('.mr-stage > :not(#mr-stage-lock), .mr-summary'))
@@ -840,6 +840,7 @@
     if (valid && !reduced && !R.fine(mode)) toggle();
     return {
       trial: () => (valid ? pair.trial(minute(), metric) : null),
+      trend: () => valid ? { run: pair.arms[1], minute: pair.start + minute() } : null,
       dispose() {
         owner.abort();
         observer.disconnect();

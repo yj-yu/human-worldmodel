@@ -45,7 +45,9 @@
     }
     return w.map((row) => row[n]);
   }
-  function history(days) {
+  function history(days, anchor = A.pooled) {
+    if (!Array.isArray(anchor) || anchor.length !== 3 || ![...anchor].every(Number.isFinite))
+      throw new RangeError('prior');
     if (
       !Array.isArray(days) ||
       days.length !== A.bins ||
@@ -79,7 +81,7 @@
     const r = A.local_ridge * count;
     for (let j = 0; j < 3; j++) {
       gram[j][j] += r;
-      rhs[j] += r * A.pooled[j];
+      rhs[j] += r * anchor[j];
     }
     return { median: m, count, spread, local: solve(gram, rhs) };
   }

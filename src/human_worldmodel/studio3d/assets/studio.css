@@ -89386,3 +89386,185 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 #mr-surface[data-layer=pair][data-tight=true] .mr-read span{font-size:11px}
 #mr-shell .mr-side{position:relative}
 #mr-shell .mr-section{scroll-margin-top:53px}
+
+/* Next stored sensor reading. The body, its virtual observation and
+   the optional local time series keep separate rendering paths. */
+#hwm-world #w-dialog.qt-dialog{--tg-side:49%;--tg-height:min(824px,calc(95dvh - 63px));max-height:min(95dvh,1010px)}
+#hwm-world .qt-dialog .w-dialog-head h2::after{margin-left:.65em;font-size:.75em;letter-spacing:.05em}
+#hwm-world .qt-dialog .w-dialog-head{padding-block:11px}
+#hwm-world .qt-dialog .w-dialog-body{padding:0}
+@media(max-width:860px){
+ #hwm-world #w-dialog.qt-dialog{max-height:100dvh;max-width:100vw;width:100vw}
+ #hwm-world .qt-dialog .w-dialog-head{padding-block:6px}
+}
+#tg-shell.qt-shell{--mint:#63edcd;--apricot:#ffc87c;--answer:#e4b4ff}
+#qt-visual .qt-views{flex:none;align-self:center;margin:14px 9px 3px}
+#tg-shell.qt-shell .qt-views button{font-size:13px;padding:6px 13px;gap:5px}
+#qt-stage{
+ flex:1;min-height:290px;position:relative;isolation:isolate;overflow:hidden;
+ background:radial-gradient(ellipse at 50% 46%,#243342,#0a1321 73%);
+}
+#qt-stage[data-mode=pair]{background:
+ radial-gradient(ellipse 28% 70% at 24% 48%,#1e3346,transparent),
+ radial-gradient(ellipse 34% 63% at 78% 48%,#233a46,transparent),#0a1321}
+#qt-pose{position:absolute;inset:0;pointer-events:none;z-index:1;
+ background:linear-gradient(#0a1321 0%,transparent 11%,transparent 88%,#0a1321 100%)}
+#qt-stage[data-mode=pair] #qt-pose::after{
+ content:"";position:absolute;inset:0 auto 0 50%;width:1px;background:linear-gradient(transparent,#6b97aabd,transparent)
+}
+#qt-mesh,#qt-mesh canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
+#qt-mesh{cursor:grab;touch-action:none}
+#qt-mesh:active{cursor:grabbing}
+#qt-stage .qt-float{position:absolute;z-index:2;top:16px;pointer-events:none;max-width:47%;padding:5px 10px;
+ border:1px solid #6dabae73;background:#0a2032dc;color:#c0f0ed;font-size:12px;font-weight:600;border-radius:18px}
+#qt-activity{left:13px}
+#qt-implant{right:13px}
+#qt-stage[data-mode=body] #qt-implant{display:none}
+#qt-tools{position:absolute;bottom:12px;left:12px;display:flex;gap:5px;align-items:center;z-index:3}
+#tg-shell #qt-tools button{background:#102134ed;padding:6px;min-width:31px;min-height:31px;border-radius:8px}
+#tg-shell #qt-tools #qt-play{padding-inline:11px}
+#qt-unit{position:absolute;bottom:12px;right:16px;font-size:11px;color:#ddfaf4;text-align:center;
+ z-index:2;pointer-events:none;text-shadow:0 1px 4px #000}
+#qt-unit i{display:block;box-sizing:border-box;height:5px;border:1.5px solid #ddfaf4;border-top:0;margin:0 auto 3px}
+#qt-physical{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);background:#101e2c}
+#qt-physical div{padding:11px var(--pad) 8px}
+#qt-physical div+div{border-left:1px solid var(--line)}
+#qt-physical span{display:block;color:#abc1d0;font-size:12px;margin-bottom:3px}
+#qt-physical b{font-size:clamp(13px,1.09vw,16px);font-weight:600;color:#d4e3ef}
+#qt-blood{color:var(--blood)!important}
+#qt-fluid{color:var(--mint)!important}
+#qt-schematic{color:#a5bdce;background:#101e2c;font-size:12px;padding:4px var(--pad) 14px}
+#tg-shell #qt-private{padding:var(--pad);justify-content:center;gap:14px;box-sizing:border-box}
+#qt-private>strong{font-size:19px}
+#tg-shell #qt-private p,#tg-shell .qt-panel p{margin:0;color:#b4cadb;line-height:1.63;font-size:13px}
+#qt-history,#qt-plot{width:100%;display:block;font-family:inherit;font-size:12px;font-weight:470;overflow:visible}
+#qt-history{height:172px}
+#qt-hist-detail{font-size:13px;color:var(--mint)}
+#tg-shell .qt-board{gap:14px;padding-top:17px;min-width:0}
+#tg-shell .qt-panel{display:flex;flex-direction:column;align-items:stretch;gap:12px;min-width:0}
+#tg-shell .qt-row,.qt-title{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-width:0}
+#tg-shell .qt-navigation{padding-bottom:11px;border-bottom:1px solid var(--line)}
+#qt-source{color:#8beade;font-weight:610;font-size:12px;display:inline-flex;align-items:center;gap:7px}
+#qt-source::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 9px currentColor}
+#tg-shell[data-kind=file] #qt-source,#tg-shell[data-kind=manual] #qt-source{color:var(--answer)}
+#tg-shell .qt-title strong{font-weight:610;font-size:17px;letter-spacing:-.015em;color:#f4faff}
+#qt-origin{color:#abc2d5;font-size:12px}
+#tg-shell .qt-numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:1px 0 0}
+#tg-shell .qt-numbers>div{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0}
+#tg-shell .qt-numbers>div+div{padding-left:16px;border-left:1px solid var(--line)}
+#tg-shell .qt-numbers strong{font-size:clamp(25px,2.68vw,40px);font-weight:550;letter-spacing:-.045em;line-height:1.18}
+#tg-shell .qt-numbers small{color:#afc4d6;font-size:12px}
+#tg-shell .qt-numbers span{font-size:13px;font-weight:570}
+#tg-shell .qt-adaptive{color:var(--mint)}
+#tg-shell .qt-neural{color:var(--apricot)}
+#qt-plot{height:auto}
+#tg-shell .qt-chart{padding:8px 4px 4px 0;border-radius:10px;background:#091420;border:1px solid #1d3343}
+#tg-shell .qt-slider{display:flex;align-items:center;gap:12px}
+#tg-shell #qt-clock{width:100%;flex:1;cursor:pointer;accent-color:var(--ice);height:28px}
+#tg-shell .qt-slider button{min-width:48px}
+#qt-question{border:1px solid #294255;background:#102436;display:flex;align-items:center;gap:13px;padding:8px 10px;border-radius:10px}
+#qt-question button{flex:none}
+#qt-answer{font-size:12.5px;color:#c3d4e5}
+#qt-question .qt-verified{color:var(--answer);font-weight:560}
+#tg-shell .qt-bands b{font-size:13px;font-weight:530}
+#tg-shell #qt-range-note{font-size:12.5px;margin-top:-5px}
+#tg-shell .qt-callout{border-left:2px solid #efb869;padding:3px 0 3px 11px;font-size:12.5px;color:#e9c893;line-height:1.55}
+#tg-shell .qt-panel details{border-top:1px solid var(--line);padding-top:9px;min-width:0}
+#tg-shell .qt-panel summary{display:list-item;list-style:revert;cursor:pointer;text-align:left;padding:4px 0;
+ min-height:0;border:0;background:none;color:#bfe4f2;font-size:13.5px;line-height:1.5}
+#tg-shell .qt-panel summary::marker{color:#82acbb;font-size:10px}
+#tg-shell .qt-panel details[open]>*+*{margin-top:11px}
+#qt-edit{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+#tg-shell #qt-edit label,#tg-shell .qt-tune label{display:grid;gap:5px;min-width:0;color:#b6cfe0;font-size:12px}
+#tg-shell .qt-panel input[type=number],#qt-prompt{
+ box-sizing:border-box;padding:7px 9px;border-radius:8px;background:#08131e;color:#eefaff;border:1px solid #395570;
+ font:inherit;font-variant-numeric:tabular-nums;line-height:1.5;min-width:0;width:100%
+}
+#tg-shell #qt-edit input{appearance:textfield;font-size:14px;color:var(--mint)}
+#qt-edit input::-webkit-inner-spin-button{appearance:none}
+#qt-prompt{resize:vertical;min-height:74px;font-size:14px;outline-color:var(--mint)}
+#tg-shell .qt-tune{display:grid;gap:13px;grid-template-columns:1fr 1fr}
+#qt-setup hr{margin:6px 0;border:0;border-top:1px solid var(--line)}
+#qt-error{color:#ffd3c3;background:#422630;border-radius:9px;padding:10px 12px}
+#tg-shell .qt-table{width:100%;border-collapse:collapse;font-size:12.5px;margin:6px 0 3px;text-align:right;color:#e5f2fa}
+#tg-shell .qt-table :is(td,th){font:inherit;border-bottom:1px solid var(--line);padding:7px 4px;text-align:right;overflow-wrap:normal}
+#tg-shell .qt-table th{font-weight:500;color:#b3cada}
+#tg-shell .qt-table :first-child:is(th,td){text-align:left}
+#tg-shell .qt-table .qt-chosen{background:#123539;color:#94f2de}
+#tg-shell .qt-sites{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#tg-shell .qt-site{border:1px solid #294354;background:#102436;border-radius:12px;padding:13px;display:grid;gap:7px}
+#tg-shell .qt-site>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px;align-items:center}
+#tg-shell .qt-site small{font-size:11px;color:var(--faint)}
+#tg-shell .qt-site strong{font-weight:540;color:var(--mint);font-size:22px}
+#tg-shell .qt-site:last-child strong{color:var(--apricot)}
+#tg-shell .qt-site>span{font-size:12px;color:#bed5e4}
+#tg-shell .qt-kicker{font-size:12.5px;font-weight:540;color:#c7ddec}
+#tg-shell #qt-results>strong{font-size:15px;margin-top:7px}
+#tg-shell .qt-formula{font-size:16px;margin-top:7px;color:var(--mint)}
+#tg-shell .qt-panel code{display:block;overflow-wrap:anywhere;word-break:break-all;color:var(--ice)}
+#tg-shell #qt-strata{min-width:0}
+#tg-shell #qt-setup label{color:#bacfe1}
+#tg-shell #qt-setup label[for=qt-prompt]{margin-bottom:-7px}
+@media(max-width:1120px){
+ #tg-shell.qt-shell .qt-views button{padding-inline:9px}
+ #tg-shell.qt-shell #qt-physical div{padding:9px 10px 7px}
+ #tg-shell.qt-shell .qt-board{padding-inline:14px}
+ #tg-shell.qt-shell .qt-tune label{align-content:space-between}
+}
+@media(max-width:860px){
+ #tg-shell.qt-shell #qt-stage{height:clamp(248px,40dvh,455px);min-height:0;flex:auto}
+ #tg-shell.qt-shell #qt-private{padding:16px;gap:9px}
+ #tg-shell.qt-shell #qt-history{height:136px}
+ #tg-shell.qt-shell .qt-board{padding:13px var(--pad) 24px;gap:12px}
+ #tg-shell.qt-shell .qt-panel{gap:10px}
+ #tg-shell.qt-shell .qt-numbers strong{font-size:30px}
+ #tg-shell.qt-shell #qt-visual .qt-views{margin:9px 6px 2px}
+ #tg-shell.qt-shell #qt-schematic{font-size:11.5px;padding-bottom:10px}
+ #tg-shell.qt-shell #qt-tools{left:9px;bottom:7px;gap:4px}
+ #tg-shell.qt-shell #qt-unit{bottom:6px;right:12px}
+}
+@media(max-width:580px){
+ #tg-shell.qt-shell #qt-activity{left:7px}
+ #tg-shell.qt-shell #qt-implant{right:7px}
+ #tg-shell.qt-shell #qt-stage .qt-float{padding:4px 7px;font-size:10.5px;top:6px}
+ #tg-shell.qt-shell #qt-stage{height:clamp(229px,33dvh,344px)}
+ #tg-shell.qt-shell #qt-physical b{font-size:12px}
+ #tg-shell.qt-shell #qt-physical span{font-size:11px;margin-bottom:1px}
+ #tg-shell.qt-shell .qt-numbers>div+div{padding-left:10px}
+ #tg-shell.qt-shell .qt-numbers span{font-size:12px}
+ #tg-shell.qt-shell .qt-numbers strong{font-size:26px}
+ #tg-shell.qt-shell .qt-navigation{padding-bottom:8px}
+ #tg-shell.qt-shell .qt-board{gap:10px}
+ #tg-shell.qt-shell .qt-panel{gap:9px}
+ #tg-shell.qt-shell .tg-tabs{gap:1px;padding:2px}
+ #tg-shell.qt-shell .tg-tabs button{font-size:12px;padding-inline:8px}
+ #tg-shell.qt-shell .qt-site{padding:10px}
+ #tg-shell.qt-shell .qt-site strong{font-size:19px}
+ #tg-shell.qt-shell .qt-site>span{font-size:11px}
+ #tg-shell.qt-shell .qt-table{font-size:12px}
+ #tg-shell.qt-shell .qt-title strong{font-size:16px}
+ #tg-shell.qt-shell #qt-edit{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #tg-shell.qt-shell #qt-prompt,#tg-shell.qt-shell .qt-panel input[type=number]{font-size:16px}
+ #tg-shell.qt-shell .qt-bands{gap:5px}
+ #qt-question{gap:9px;padding:7px}
+ #qt-question #qt-answer{font-size:12px}
+ #tg-shell.qt-shell #qt-micro svg{display:none}
+}
+@media(max-width:405px){
+ #tg-shell.qt-shell #qt-physical div{padding:6px 7px 4px}
+ #tg-shell.qt-shell .tg-tabs button{font-size:11.5px;padding:5px 6px}
+ #tg-shell.qt-shell #qt-source{font-size:11px;gap:5px}
+ #tg-shell.qt-shell #qt-visual .qt-views{margin-top:7px}
+ #tg-shell.qt-shell .qt-site strong{font-size:16px}
+ #tg-shell.qt-shell .qt-table{font-size:11px}
+ #tg-shell.qt-shell #qt-mesh{touch-action:none}
+ #tg-shell.qt-shell .qt-bands b{font-size:12px}
+ #tg-shell.qt-shell #qt-visual .qt-views,#tg-shell.qt-shell .tg-level{flex-wrap:wrap;justify-content:center}
+ #tg-shell.qt-shell #qt-schematic{font-size:11px;padding-top:2px}
+ #tg-shell.qt-shell .qt-numbers>div+div{padding-left:7px}
+ #tg-shell.qt-shell .qt-numbers strong{font-size:23px}
+ #tg-shell.qt-shell .qt-numbers small{font-size:11px}
+ #tg-shell.qt-shell #qt-origin{font-size:11px}
+ #tg-shell.qt-shell .qt-site{padding:8px}
+ #tg-shell.qt-shell .qt-numbers span{font-size:11px}
+}

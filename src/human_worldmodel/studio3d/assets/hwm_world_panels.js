@@ -129,7 +129,7 @@
       active = k;
       if (!dialog.open) priorFocus = document.activeElement;
       dialog.className = wide ? 'w-wide' : '';
-      const labs = S.WorldLabs.lab(k) || k === 'cycle-breath' || k === 'meal-ride'
+      const labs = S.WorldLabs.lab(k) || k === 'cycle-breath' || k === 'meal-ride' || k === 'sensor-trend'
         ? tool('lab-list', t('3D 실험실 목록', 'All 3D labs'), 'labs', 'w-lab-home')
         : '';
       dialog.innerHTML = `<div class="w-dialog-head">${labs}<h2 id="w-title">${title}</h2>${tool('dismiss', t('닫기', 'Close'), 'close')}</div>
@@ -1036,6 +1036,11 @@
         show('reach-lab', t('손목 경로 예측', 'Wrist forecast'), S.ReachLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'w-reach-dialog');
         studyViewer = S.ReachLab.create(dialog, l, a.stageInfo().reach);
+      } else if (k === 'sensor-trend') {
+        const options = data || (active === 'meal-ride' ? studyViewer.trend() : null) || {};
+        show(k, t('다음 센서값', 'Next sensor reading'), S.SensorTrendLab.markup(l), '', true);
+        dialog.classList.add('tg-dialog', 'qt-dialog');
+        studyViewer = S.SensorTrendLab.create(dialog, l, st, options, save, a.stageInfo()?.backend === 'Canvas 2D');
       } else if (k === 'meal-ride') {
         show(k, t('식후 운동 비교', 'Exercise after a meal'), S.MealRideLab.markup(l), '', true);
         dialog.classList.add('mr-dialog');

@@ -294,3 +294,86 @@ def test_external_evaluation_is_frozen_and_includes_negative_results():
     assert s["all"]["point"]["adaptive"]["interval"][1] > 0
     assert s["recent"]["rapid"]["metrics"]["conditional"]["coverage"] > 0.89
     assert s["future"]["rapid"]["metrics"]["conditional"]["coverage"] < 0.45
+
+
+def test_browser_matches_frozen_predictions_and_bounded_history():
+    import subprocess
+
+    from tools.evidence import sensor_trend_assets as asset
+
+    assert asset.script() == asset.DEST.read_text(encoding="utf-8")
+    fit = transfer.load()
+    rng = np.random.default_rng(265)
+    x = rng.uniform(70, 175, size=(63, 101))
+    x[:3] = 98
+    x[1, -1] = 600
+    x[2, -1] = 20
+    x[3:15, :19] = np.nan
+    x[15:30, 12:23] = np.nan
+    x[30:, :] = rng.uniform(20, 600, size=(33, 101))
+    inputs = m.features(x, fit["previous"])
+    p = m.predict(inputs, fit["models"]).scaled(fit["factor"])
+    code = """
+const dir=process.argv[1]+'/hwm_';
+for(const name of ['dynamics','meal_next_data','meal_next_model','sensor_trend_data','sensor_trend_model'])require(dir+name+'.js');
+const S=globalThis.HWMStudio;
+const rows=JSON.parse(require('node:fs').readFileSync(0,'utf8'));
+const results=rows.map(S.SensorTrendModel.forecast);
+const digest=require('node:crypto').createHash('sha256').update(S.SensorTrendData.raw).digest('hex');
+console.log(JSON.stringify({results,digest}));
+"""
+    reply = subprocess.run(
+        ["node", "-e", code, asset.DEST.parent],
+        input=json.dumps(
+            [[float(z) if np.isfinite(z) else None for z in row] for row in x],
+            allow_nan=False,
+        ),
+        timeout=30,
+        capture_output=True,
+        check=True,
+        text=True,
+    )
+    got = json.loads(reply.stdout)
+    assert got["digest"] == transfer.FIT
+    rows = got["results"]
+    np.testing.assert_allclose(
+        [row["profile"]["x"] for row in rows], inputs.x, rtol=0, atol=1e-11
+    )
+    for key in m.METHODS:
+        for name, ref in (("center", p.center[key]), ("r", p.radius[key])):
+            np.testing.assert_allclose(
+                [row["values"][key][name] for row in rows], ref, atol=1e-10, rtol=0
+            )
+
+
+def test_studio_time_series_and_local_replay():
+    import subprocess
+    from pathlib import Path
+
+    subprocess.run(
+        ["node", Path(__file__).with_name("world_sensor_trend.cjs")],
+        timeout=70,
+        check=True,
+    )
+
+
+def test_public_report_matches_both_sites_and_all_clock_sensitivities():
+    from tools.evidence import sensor_trend_paper as paper
+
+    doc = paper.PAGE.read_text(encoding="utf-8")
+    assert doc == paper.render()
+    assert "default-src 'none'" in doc and "<script" not in doc
+    assert doc.count('name="subset"') == 4 and doc.count('name="clock"') == 2
+    assert doc.count('href="../?lang=auto#world/sensor-trend"') >= 1
+    assert "43.97%" in doc and "86.13%" in doc and "90.02%" in doc
+    x = json.loads(m.EXT.read_bytes())
+    for name, d in x["sites"].items():
+        for key in paper.MODES:
+            assert paper.chart(name, d[key]) in doc
+        for group in ("recent", "future"):
+            assert paper.coverage(name, d, group) in doc
+        for method in m.POINT:
+            stat = d["all"]["metrics"][method]
+            assert f"{stat['mae']:.3f}" in doc
+    assert transfer.FIT == paper.v.transfer.FIT
+    assert all(key in doc for key in (m.PLAN, paper.v.LOCK, paper.RESULT))

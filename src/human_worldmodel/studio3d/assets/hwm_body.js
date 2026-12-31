@@ -446,7 +446,7 @@
       gl_Position=vec4((q.xy+uFrame.xy)*uFrame.zw,-q.z-bias,1.);
     }
 `;
-  const fs = (registerHeight, digestion, lumen = false, part = false, cardiac = false) =>
+  const fs = (registerHeight, digestion, lumen = false, part = false, cardiac = false, skinStudy = null) =>
     '#version 300 es\n' +
     String.raw`
     precision highp float;
@@ -465,6 +465,7 @@
     uniform float uKeep;
     uniform vec3 uPartClip;
     uniform bool uRegional;
+    ${skinStudy ? 'uniform vec4 uSkinCentre; uniform vec3 uSkinAxis;' : ''}
     ${lumen ? S.VoidMesh.declarations : ''}
     ${S.ThermalMesh?.tag ?? ''}
     flat in float part;
@@ -523,6 +524,7 @@
         spec=.135;power=33.;
         grain=.046*(textureValue-.5)+.076*(micro-.5);
         relief=.000075*(micro-.5)+.000062*(rough(local*1440.)-.5)*closeUp;
+        ${skinStudy?.relief ?? ''}
       }else if(kind==2.){
         // All three spatial scales stay on a fixed, per-muscle basis
         // during orbit. These are appearance cues, not tractography.
@@ -708,6 +710,7 @@
         lit+=vec3(.008,.027,.03)*ridge*(1.-smoothstep(.6,5.,abs(brow-4.)));
         lit+=vec3(.05,.22,.26)*edge;
         lit=mix(lit,lit*.64+vec3(.019,.059,.065),orbit);
+        ${skinStudy?.finish ?? ''}
       }
       if(kind==9.){
         // In the local coordinates of the two BodyParts3D iris surfaces.
@@ -1192,7 +1195,7 @@
     // The home view stays on the static shader until the first walk.
     // Compile just the requested variant. Both use the same geometry,
     // ID attachments, camera, compositing and hit testing.
-    const fragment = fs(overlay?.registerHeight, layers[4]?.gut ? S.BodyDigestive : null, false, partOnly, cardiac);
+    const fragment = fs(overlay?.registerHeight, layers[4]?.gut ? S.BodyDigestive : null, false, partOnly, cardiac, rig?.skinStudy);
     let stationary, walking, lumen;
     let attachBase,
       attachRun,
@@ -1516,6 +1519,7 @@
           s.limb?.layer.triangles,
           s.limb?.revision,
           !!s.regional,
+          !!s.skinStudy,
           !!s.voidFrame,
           !!s.swallowFrame,
         )
@@ -1568,6 +1572,13 @@
         gl.uniform1f(mesh.uProximal, s.hand?.proximal ?? 0);
         gl.uniform1f(mesh.uFootScan, s.footScan || 0);
         if (mesh.uRegional) gl.uniform1i(mesh.uRegional, +!!s.regional);
+        if (mesh.uSkinCentre) {
+          const mark = s.skinStudy;
+          if (mark) {
+            gl.uniform4f(mesh.uSkinCentre, ...mark.bounds.center, 1);
+            gl.uniform3fv(mesh.uSkinAxis, mark.normal);
+          } else gl.uniform4f(mesh.uSkinCentre, 0, 0, 0, 0);
+        }
         if (mesh.uSipLevel) gl.uniform1f(mesh.uSipLevel, s.swallowFrame ? s.swallowFrame.level || -1 : 0);
         if (mesh.uAntrum) gl.uniform1f(mesh.uAntrum, s.swallowFrame ? -200 : s.wave?.x ?? 0);
         if (animated) rig.uniforms(gl, mesh, s.pose);
@@ -1775,7 +1786,7 @@
     out[3] = co;
     out[4] = si;
   }
-  function projectVertices(layer, out, f, pump, air, plane, proximal = 0, foot = 0, bind = null) {
+  function projectVertices(layer, out, f, pump, air, plane, proximal = 0, foot = 0, bind = null, skinStudy = null) {
     const tmp = new Float64Array(5);
     const v = layer.vertices,
       m = f.m;
@@ -1846,6 +1857,15 @@
         red = 31 * gain + edge * 61 + highlight;
         green = 84 * gain + edge * 160 + rim;
         blue = 109 * gain + edge * 175 + rim;
+        if (skinStudy && bind) {
+          const p = skinStudy.bounds.center;
+          const radius = Math.hypot(bind[i] - p[0], bind[i + 1] - p[1], bind[i + 2] - p[2]);
+          const t = 1 - smooth(.123, .177, radius);
+          const shade = gain * (.7 + .3 * smooth(.018, .024, radius));
+          red += t * (209 * shade + 23 * back + highlight * .62 - red);
+          green += t * (145 * shade + 19 * back + highlight * .47 - green);
+          blue += t * (112 * shade + 20 * back + highlight * .44 - blue);
+        }
       } else if (kind === 36 || kind === 37) {
         // The CPU window uses the same inner surface and ring. Darken
         // deep tissue and preserve the boundary when seen edge on.
@@ -2451,6 +2471,7 @@
           s.limb?.layer.triangles,
           s.limb?.revision,
           !!s.regional,
+          !!s.skinStudy,
           !!s.voidFrame,
           !!s.swallowFrame,
           s.wave?.index,
@@ -2526,6 +2547,7 @@
           s.hand?.proximal,
           s.footScan,
           layers[i].vertices,
+          s.skinStudy,
         );
         if (s.trim) {
           // A retained layer may extend further than the nominal pose.

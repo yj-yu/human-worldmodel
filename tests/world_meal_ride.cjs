@@ -274,3 +274,62 @@ for (const language of [true, false]) {
     }
   }
 }
+
+// The sensor is attached at the very same skin vertex across rig variants.
+// Exercise, cup and seat props must survive when a housing is added.
+for (const name of ['cgm_resolution_scene', 'sensor_trend_patch', 'sensor_trend_scene'])
+  require(root + name + '.js');
+{
+  const mark = S.CgmResolutionScene.landmark(),
+    R = S.ReachRig;
+  const skin = S.Body.anatomy().layers[0],
+    j = mark.layerVertex * 8;
+  const anchor = R.bind(skin).slice(j, j + 8);
+  for (const binding of [R.riderBind(skin), R.bind(skin, true)])
+    assert.deepEqual(binding.slice(j, j + 8), anchor);
+  const P = S.SensorTrendPatch;
+  const row = M.make('ergometer', 30);
+  const ride = M.compare(M.prepare(initial), [row]).arms[1];
+  const phases = [
+    null,
+    S.LiveMotion.body(ride, true).frame(42 * 60).pose,
+    S.LiveMotion.body(ride, true).frame(10 * 60).pose,
+    S.LiveMotion.body(joint.arms[1], true).frame(61 * 60).pose,
+    S.LiveMotion.body(walking.arms[1], true).frame(112 * 60).pose,
+    R.frame('glass', 0.5, { room: true }),
+  ];
+  for (const exploded of [false, true]) {
+    const device = P.housing(exploded);
+    assert.equal(device.count * 12, device.vertices.length);
+    assert.ok(device.count > 10000 && device.vertices.every(Number.isFinite));
+    assert.ok(device.indices.every((i) => i < device.count));
+    assert.ok(device.indices.length / 3 > 12000 && device.weights.length === device.count * 8);
+    for (let i = 0; i < device.count; i += 79) {
+      const n = device.vertices.slice(i * 12 + 3, i * 12 + 6);
+      near(Math.hypot(...n), 1, 2e-5);
+      assert.deepEqual(device.weights.slice(i * 8, i * 8 + 8), anchor);
+    }
+    for (const sample of phases) {
+      const old = sample?.props;
+      const pose = P.attach(sample, exploded);
+      assert.equal(sample?.props, old);
+      assert.notEqual(sample, pose);
+      assert.equal(pose.props.count, device.count + (old?.count || 0));
+      assert.equal(pose.props, P.attach(sample, exploded).props);
+      const output = R.deform(pose.props, pose);
+      for (const at of [0, device.count - 1, 450]) {
+        const p = Array.from(device.vertices.slice(12 * at, 12 * at + 3));
+        R.anchor(mark, pose, p).forEach((v, i) => near(v, output.vertices[12 * at + i], 2e-6));
+      }
+      if (old) {
+        const original = R.deform(old, sample);
+        assert.deepEqual(output.vertices.slice(device.count * 12), original.vertices);
+      }
+      const view = { yaw: 0, pitch: 0, zoom: 1 };
+      const camera = S.SensorTrendScene.camera(exploded ? 'open' : 'arm', pose, view, 160, 264);
+      const frame = S.Body.frame(camera, 160, 264);
+      const [x, y] = frame.project(R.anchor(mark, pose, device.center));
+      assert.ok(x > 0 && x < 160 && y > 0 && y < 264);
+    }
+  }
+}

@@ -269,7 +269,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "calibration.html", reports / "sensor-gap.html", reports / "fruit.html",
         reports / "meal-update.html", reports / "meal-hour.html", reports / "meal-day.html",
         reports / "meal-path.html", reports / "meal-next.html", reports / "meal-pair.html",
-        reports / "cgm-resolution.html", reports / "cycle-breath.html", reports / "meal-ride.html", reports / "index.html",
+        reports / "cgm-resolution.html", reports / "cycle-breath.html", reports / "meal-ride.html", reports / "sensor-trend.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -26842,4 +26842,99 @@ def test_meal_ride_keeps_effects_mechanisms_and_world_separate_offline(staged_pa
     page.keyboard.press("Escape")
     page.wait_for_selector("#mr-shell", state="detached")
     page.locator('[data-w="undo"]:visible').first.click()
+    assert world() == before and not requests
+
+
+def test_sensor_trend_keeps_held_out_labels_and_local_inputs_separate_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.set()
+    page.set_default_timeout(85000)
+    page.set_viewport_size({"width": 1280, "height": 835})
+    page.goto(base + "?lang=ko#world/sensor-trend", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden", timeout=100000)
+    stage = page.wait_for_selector("#qt-stage[data-backend]")
+    assert stage.get_attribute("data-minute") == "45" and stage.get_attribute("data-rpm") == "75"
+    assert page.is_visible("#qt-mesh canvas")
+    requests = []
+    page.on("request", lambda r: requests.append(r.url) if r.url.startswith("http") else None)
+    page.context.set_offline(True)
+
+    def world():
+        return page.locator("#w-events").text_content(), page.locator("#w-now").text_content()
+
+    def readings():
+        return [page.inner_text("#qt-" + name) for name in ("now", "adaptive", "neural")]
+
+    def tab(name):
+        page.click(f'[data-qt-tab="{name}"]')
+
+    def download(key):
+        with page.expect_download() as dl:
+            page.click("#qt-" + key)
+        return dl.value.path().read_bytes()
+
+    def series(content):
+        page.set_input_files("#qt-file", {"name": "unnamed.csv", "mimeType": "text/csv", "buffer": content})
+
+    before = world()
+    assert readings() == ["112.4", "113.7", "111.1"]
+    assert "106.7" not in page.inner_text("#qt-forecast")
+    page.click("#qt-reveal")
+    assert "mg/dL/min" in page.inner_text("#qt-rate")
+    for label in ("106.7", "선형 오차 +7.0", "신경망 오차 +4.4"):
+        assert label in page.inner_text("#qt-answer")
+    page.click('[data-qt-range="conditional"]')
+    assert "86.1%" in page.inner_text("#qt-range-note")
+    page.click('[data-qt-view="open"]')
+    page.wait_for_selector('#qt-stage[data-mode="open"] canvas:visible')
+    page.click("#qt-micro")
+    page.wait_for_selector("#tg-mesh canvas:visible")
+    page.click('[data-tg-mode="capillary"]')
+    assert "110.0" in page.inner_text("#tg-visual")
+    page.click("#mu-whole")
+    page.click("#qt-inputs summary")
+    page.fill("#qt-g5", "160.5")
+    page.click("#qt-apply")
+    assert readings()[0] == "160.5" and page.is_disabled("#qt-reveal")
+    assert page.is_visible("#qt-private") and page.is_hidden("#qt-visual")
+    page.click("#qt-undo")
+    assert readings() == ["112.4", "113.7", "111.1"]
+    assert "106.7" not in page.inner_text("#qt-answer")
+    tab("results")
+    assert page.is_visible('a[href="./research/sensor-trend.html"]')
+    page.click('[data-qt-group="future"]')
+    assert "44.0%" in page.inner_text("#qt-strata")
+    weights = download("weights")
+    assert hashlib.sha256(weights).hexdigest() == "598ac34e69b475bd9a311e7d92994557c20ddf804b52633872ef9302cd5b6501"
+
+    tab("setup")
+    rows = download("template").splitlines()
+    series(b"minute,glucose,extra\n0,100,x")
+    page.wait_for_selector("#qt-error:visible")
+    series(b"\n".join(rows))
+    page.wait_for_selector('#tg-shell[data-kind="file"]')
+    issued = readings()
+    assert page.is_hidden("#qt-visual")
+    assert not page.input_value("#qt-file")
+    page.click("#qt-forecast details:last-child summary")
+    page.click("#qt-audit")
+    assert "27 / 28" in page.inner_text("#qt-audit-results")
+    tab("setup")
+    rows[102] = b"1515,504.1256"
+    series(b"\n".join(rows))
+    page.wait_for_selector("#qt-forecast:visible")
+    assert readings() == issued and "504.1" not in page.inner_text("#tg-shell")
+    page.click("#qt-reveal")
+    assert "504.1" in page.inner_text("#qt-answer")
+    tab("results")
+    assert download("weights") == weights
+    page.set_viewport_size({"width": 320, "height": 663})
+    for name in ("results", "setup", "forecast"):
+        tab(name)
+        assert page.locator("#w-dialog .w-dialog-body").evaluate("e => e.scrollWidth <= e.clientWidth + 2")
+    page.click("#qt-reset-local")
+    assert page.is_hidden("#qt-private") and "504.1" not in page.text_content("#tg-shell")
+    page.keyboard.press("Escape")
+    page.wait_for_selector(".qt-shell", state="detached")
     assert world() == before and not requests
