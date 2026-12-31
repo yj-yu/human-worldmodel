@@ -167,3 +167,34 @@ def test_unnumbered_correction_needs_the_matching_reference_and_note():
         with pytest.raises(ValueError):
             v.check_paper(original, record, {doi})
     assert v.notice_id("", {"id": "38636956"}) == "pmid:38636956"
+
+
+def test_registry_links_are_tied_to_the_exact_result_record(monkeypatch):
+    from tools.evidence import verify_sources as check
+
+    rows = sources["load"]()
+    trial = next(r for r in rows if r["id"] == "NCT01451775")
+    assert sources["link"](trial) == "https://clinicaltrials.gov/study/NCT01451775"
+    changed = [{**r, "site": "clinicaltrials.gov/study/NCT01242176"}
+               if r is trial else r for r in rows]
+    with pytest.raises(ValueError, match="trial record"):
+        sources["verify"](changed)
+    target = {
+        "protocolSection": {
+            "identificationModule": {
+                "nctId": trial["id"], "briefTitle": trial["title"],
+            },
+            "statusModule": {"resultsFirstPostDateStruct": {"date": trial["year"] + "-01-01"}},
+        },
+        "resultsSection": {"outcomeMeasuresModule": {"outcomeMeasures": [{}]}},
+    }
+
+    def lookup(url):
+        assert url == "https://clinicaltrials.gov/api/v2/studies/NCT01451775"
+        return target
+
+    monkeypatch.setattr(check, "fetch", lookup)
+    check.check_other(trial, {})
+    del target["resultsSection"]
+    with pytest.raises(ValueError, match="results availability"):
+        check.check_other(trial, {})

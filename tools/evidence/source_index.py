@@ -67,6 +67,11 @@ TOPICS = {
         "Heat & sweat",
         "tools/evidence/README.md#exercise-in-a-hot-chamber",
     ),
+    "exposure": (
+        "약물과 임상시험",
+        "Drug exposure & trials",
+        "tools/evidence/EXPOSURE_PLAN.md",
+    ),
     "coffee": (
         "커피",
         "Coffee",
@@ -86,6 +91,7 @@ ROLES = {
 }
 KINDS = {
     "article": ("논문", "Article"),
+    "trial": ("임상시험 등록 결과", "Trial results"),
     "chapter": ("책의 장", "Book chapter"),
     "dataset": ("데이터셋", "Dataset"),
     "software": ("소프트웨어", "Software"),
@@ -118,6 +124,7 @@ ARXIV = re.compile(
 )
 SITES = {
     "www.airkorea.or.kr",
+    "clinicaltrials.gov",
     "www.cdc.gov",
     "wwwn.cdc.gov",
     "www.bls.gov",
@@ -227,6 +234,13 @@ def verify(entries):
             or ".." in site
         ):
             raise ValueError("untrusted source site " + k)
+        if r["kind"] == "trial" or site.startswith("clinicaltrials.gov/"):
+            if (
+                r["kind"] != "trial"
+                or not re.fullmatch(r"NCT\d{8}", k)
+                or site != "clinicaltrials.gov/study/" + k
+            ):
+                raise ValueError("inconsistent trial record " + k)
         if not (site or pmc or k.startswith("pmid:") or doi):
             raise ValueError("no source link " + k)
         if (r["kind"] == "correction") != (r["role"] == "correction"):
