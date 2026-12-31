@@ -1,0 +1,49 @@
+# Do early signals still help on a clock that runs through activity changes?
+
+[The preceding experiment](EMG_EARLY.md) showed a large oxygen error reduction from EMG when the next action was hidden, conditional on knowing **when** a change occurred. It used an event-aligned window, including action labels to select within-window samples. We also know errors of models supplied with commands for 194 continuing bouts. These observations motivate this follow-up. The same ten people and source recordings have been studied previously. Freeze this protocol before computing its new rolling forecasts, detector scores, window counts and calibration. This is a within-source follow-up with held-out people. A separate study is needed for independent replication.
+
+## Question and decision
+
+**Primary comparison**
+
+Once every 15 seconds during eligible exercise, forecast mean oxygen uptake in two future half-minutes. Compare ridge using the eight muscle changes and four acceleration changes plus prior physiology with ridge using the same prior physiology alone. Measure participant-balanced MAE of the first model minus the second in mL/min. Count each window once, including quiet periods and changes that have yet to happen. A negative difference favors the sensors. Use a paired percentile interval with 10,000 participant draws (seed 65901). Claim a clear gain in this comparison only if the upper endpoint is below zero. Retain the original #65 commanded-action predictor regardless of the result.
+
+**Separate detection task**
+
+Estimate whether an activity code changed during the most recent 15 seconds. This is a fixed-clock classification problem with natural prevalence. Compare the Brier score with an intercept-only estimate of event frequency from the training people. Report balanced-over-people miss and false-alarm rates and the pooled confusion matrix at probability 0.5. This comparison and other secondary results are descriptive. A positive call can be checked at the end of a non-overlapping 15 s window. No joining consecutive alerts or selecting an optimal threshold after inspection.
+
+## Frozen sample
+
+- Reuse the [Ingraham, Ferris & Remy data](https://doi.org/10.6084/m9.figshare.7473191.v4) (CC0), [archive reader](effort_archive.py) and [time base](effort_data.py). Use the 61 recordings and original ten participants. Include all six activity groups. Only the synchronized clock and measured values may reach the predictor. Drop every activity row from all sensor inputs. Keep those labels separately to define eligibility, reference transitions and stratified errors. Use the APDM clock for labels. Retain the archive reader's causal 50 Hz EMG envelope, 128 Hz acceleration and original breath clock.
+- Use one regular grid per recording, with no alignment to activity boundaries. Index owners from zero and recordings from zero in sorted cache key order within a person. The first possible origin `t` is the recording's first APDM time plus 120 seconds plus `(7 × person + 4 × recording) mod 15 + 0.5` seconds. Subsequent origins are 15 seconds apart. This deterministic phase varies the latency to an unscheduled change. Do not put timestamps, recording indices, session duration, identity, workload, task or phase on the model's input vector.
+- Keep origins with regular coverage over [t−120, t+120), wholly within supported active codes (1–21 except 10). Reject recordings with invalid clocks. For the two-minute input history require four consecutive half-minute means of the five prior signals, in the same units and with the same positive, simultaneous and minimum-breath checks as before. Ignore breath action labels. The sensor interval is [t, t+15). The forecast is issued at t+15. For scoring require complete 30-second means over **[t+60,t+90)** and **[t+90,t+120)**. No breath at or after t enters features. No motion or EMG sample at or after t+15 may enter. Right endpoints are exclusive. No other completeness requirement on intermediate breaths. Evaluate detection and forecasting on the same eligible windows. Eligibility uses the future to restrict inference to ongoing exercise. This excludes exits to rest, device dropout and some other unresolved outcomes. Disclose this restriction.
+- Primary sensor channels use the [fixed 15 s ratio rules](early_data.py) with activity filters removed, relative to [t−60,t). Retain averaging of usable sides, clipping at ±3 in log base 2, and a zero change fallback for unusable channels. Report availability. As a timing control use [t−15,t) against [t−60,t−15) for **both** sensor groups. Train separate fits with this earlier control.
+- Define an event by at least one supported change timestamp in [t,t+15), including a change at t. Classify remaining windows, in order, as a later change in [t+15,t+120), a change inside the history (t−120,t), or steady throughout. A window may contain effects of a change despite a negative detector label. Never purge such windows. Report event frequency, exclusions, distinct events inside the active sample, elapsed time from change to detection opportunity, and error by stratum. Windows overlap and may share readings or events. Sampling more windows cannot increase the number of independent people.
+
+## Models and validation
+
+Leave all recordings for one participant out at a time. Fit each input/output mapping using only the remaining participants. Give each training person equal total weight and normalize so weights sum to the number of training windows. No upweighting of event windows, feature screening or case removal based on prediction error. No visiting the same person across train and test in any fold. For deployment, refit once on all eligible people, after evaluation.
+
+### Forecast at t+15 s
+
+1. Use the prior four-bin mean as the physical persistence prior. Make fifteen inputs by concatenating its difference from the fixed center, the latest bin minus this mean, and the latest two-bin mean minus the earliest two-bin mean. Scale by [500,500,15,6,20], center [1000,900,30,20,110] in the original channel order. Clip normalized inputs to ±4. Append twelve signed log ratios for the full comparison. Record matched fits with EMG alone added, accelerometers alone added, and the earlier placebo instead. Report simple persistence and the last bin too.
+2. For each ridge model, fit the ten residuals from persistence divided by the five scales, minimizing the weighted sum of squared residuals plus 8 times the sum of squared non-intercept coefficients, as in [the original model](effort_model.py). Return the ten corrected predictions, with a floor of 1 as in #65. Report floor counts.
+3. For a secondary nonlinear check, average three tanh networks with 16 hidden units, ten outputs and the 27 inputs for the full sensor model. Use seeds 6601–6603, CPU PyTorch float64, default double linear initialization, full batch Adam (0.01) for 200 steps. Minimize weighted MSE averaged over examples and outputs plus 0.002 times the sum of squared weights excluding biases. Score on the same windows. No training search or early stopping.
+4. Report MAE and signed bias for all five channels and both bins. Also report the primary differences for the earlier placebo, EMG only, motion only and networks versus history. Report the main comparison by stratum and task with participating counts. For subsets, give equal weight to people present within the subset. List mean errors on steady windows separately even if the pooled result favors the sensors.
+
+### Was there a transition?
+
+Use four preassigned scores to avoid selecting a threshold from the held-out subjects.
+
+- Reference probability equal to the weighted training frequency.
+- Logistic regression on the absolute values of the eight EMG ratios in log space.
+- The same on the absolute values of the four accelerometer log ratios.
+- Primary detector, logistic regression on the twelve absolute log changes.
+
+Minimize weighted total Bernoulli negative log likelihood plus **one half** the squared norm of non-intercept coefficients. Keep the natural class proportions. Check the gradient and the probability calculation independently. Decision threshold 0.5. Report diagnostic counts also at 0.1. Measure calibration with weighted mean predicted and observed frequency in fixed half-open bands [0,.01), [.01,.05), [.05,.2), [.2,.5), [.5,.8) and [.8,1]. Report Brier and log loss, excluding no probabilities (evaluate loss from logits). Tally false positives per eligible recording hour assuming every eligible opportunity represents 15 s. Compute participant-balanced rates by averaging rates across people for whom their denominators are positive. Report absolute counts and the number of distinct people for calibration bins. Merge adjacent bins for public display if fewer than five people contribute. Never export row-level probabilities.
+
+## Checks, release and limits
+
+Repeat the primary analysis on a second grid shifted by 7.5 s modulo 15 as a sensitivity check using the **original fold weights**, without refitting. Verify sample construction, cutoff behavior, leave-one-person-out isolation, fitted scores, numerical execution and browser export against a separate calculation. Publish code, population weights, and aggregate comparisons. Do not publish individual trajectories. Keep labels and forward outcomes in scoring functions and never replay them as sensor inputs. The two grids overlap. Any reported interval resamples entire people, holding the fitted models fixed. It omits training variability, fold dependence, and adjustment for multiple comparisons.
+
+A change of recorded protocol is a proxy label. People may move early or late. Repeated within-session windows reflect exercise in a laboratory, with only ten participants. Performance in everyday movement, rest, illness, or different devices requires new evidence. This experiment does not establish safe exercise or diagnose a person.
