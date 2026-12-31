@@ -147,15 +147,21 @@
         ? t('전신 좌표 · mm', 'Both kidneys · mm')
         : t('합성 모형 · µm', 'Illustration · µm');
       get('pick').textContent = where();
-      get('hint').textContent = v.tract
-        ? t(
-            '방광의 청록색은 선택한 검체 중 방광에 모인 부피 비율입니다. 흐름은 방향만 나타냅니다.',
-            'Bladder tint shows the fraction of the target volume already there. Motion indicates direction only.',
-          )
-        : t(
-            '구조를 누르면 이름이 보입니다. 한 사구체의 예시이며 빛은 흐름 방향만 나타냅니다.',
-            'Pick a structure to identify it. One illustrative glomerulus. Highlights show flow direction only.',
-          );
+      get('hint').textContent =
+        v.tract && state?.here.stain
+          ? t(
+              '색은 소변의 포도당 농도입니다. 신장은 새로 나온 소변, 요관은 위치별 이동 순서를 나타냅니다. 빛은 방향만 표시합니다.',
+              'Color shows urine glucose. Kidneys show new urine and the ureters show its passage in order. Highlights indicate direction only.',
+            )
+          : v.tract
+            ? t(
+                '방광의 청록색은 선택한 검체 중 방광에 모인 부피 비율입니다. 흐름은 방향만 나타냅니다.',
+                'Bladder tint shows the fraction of the target volume already there. Motion indicates direction only.',
+              )
+            : t(
+                '구조를 누르면 이름이 보입니다. 한 사구체의 예시이며 빛은 흐름 방향만 나타냅니다.',
+                'Pick a structure to identify it. One illustrative glomerulus. Highlights show flow direction only.',
+              );
     }
     let lastLabels = '';
     // The bilateral numbers refer to both organs. Canonical landmarks
@@ -197,7 +203,8 @@
   <text x="9" y="12" fill="#f8fdff" font-size="${small ? 11.5 : 13.5}" font-weight="600">${number}</text></g>`;
       };
       if (modelWidth * 92 + box + left < width * 0.56) {
-        const mass = here.t ? here.source.mg.toFixed(3) : '—';
+        const mass = here.t || here.stain ? here.source.mg.toFixed(3) : '—';
+        const level = (y) => (y === null ? '—' : (y < 100 ? y.toFixed(1) : Math.round(y)) + ' mg/dL');
         callout(
           'kidneys',
           [
@@ -207,8 +214,8 @@
           1,
           0.24,
           '#feb194',
-          t('양쪽 신장 · 배설', 'Both · excreted'),
-          mass + ' mg',
+          here.stain ? t('새 소변', 'New urine') : t('양쪽 신장 · 배설', 'Both · excreted'),
+          here.stain ? level(here.solute[2]) : mass + ' mg',
         );
         callout(
           'ureters',
@@ -220,7 +227,7 @@
           0.54,
           '#ffca79',
           t('이동하는 소변', 'In transit'),
-          here.moving.ml.toFixed(2) + ' mL',
+          here.stain ? level(here.solute[1]) : here.moving.ml.toFixed(2) + ' mL',
         );
         callout(
           'reservoir',
@@ -229,7 +236,7 @@
           0.79,
           '#82e9d9',
           t('방광 전체', 'In bladder'),
-          here.stock.ml.toFixed(1) + ' mL',
+          here.stain ? level(here.solute[0]) : here.stock.ml.toFixed(1) + ' mL',
         );
       }
       if (html !== lastLabels) {
@@ -254,11 +261,14 @@
       const { here, trace } = state;
       v.ml = here.stock.ml;
       const fraction = (x, n) => (n ? clamp(x / n, 0, 1) : 0);
-      v.signal = [
-        fraction(here.inBladder.ml, trace.sample.ml),
-        fraction(here.enRoute.ml, here.moving.ml),
-        fraction(here.delta.ml, here.source.ml),
-      ];
+      v.stain = here.stain;
+      v.signal = here.stain
+        ? [0, 0, 0]
+        : [
+            fraction(here.inBladder.ml, trace.sample.ml),
+            fraction(here.enRoute.ml, here.moving.ml),
+            fraction(here.delta.ml, here.source.ml),
+          ];
       if (motion && last) phase = (phase + Math.min(120, time - last) / 4600) % 1;
       last = time;
       v.phase = motion ? phase : -1;
@@ -381,7 +391,9 @@
     toolbar();
     return {
       update(here, trace, quick = false) {
+        const changed = Boolean(here.stain) !== Boolean(state?.here.stain);
         state = { here, trace };
+        if (changed) toolbar();
         const { low, high } = S.Urinary;
         const shown = clamp(here.stock.ml, low, high);
         get('volume').textContent =

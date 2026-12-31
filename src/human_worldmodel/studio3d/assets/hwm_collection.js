@@ -142,5 +142,11 @@
       balance,
     };
   }
-  S.Collection = Object.freeze({ collect, interpolate: prepare });
+  // Continuous bounds can have fractional-minute corners. Use the same
+  // exact integral as the integer sampling clock, including both bends.
+  function rate(a, b, renal = {}) {
+    if (![a, b].every((v) => Number.isFinite(v) && v >= 0)) throw new RangeError('endpoint');
+    return operator(D.kidney(renal))(a, b);
+  }
+  S.Collection = Object.freeze({ collect, rate, interpolate: prepare });
 })(globalThis);

@@ -154,6 +154,7 @@ uniform vec4 rect;
 uniform float scale;
 uniform float clock;
 uniform vec3 signal;
+uniform float uUrine[17];
 uniform float selected;
 uniform bool macro;
 out vec4 result;
@@ -221,6 +222,21 @@ void main(){
  float pulse=wave(f.x);
  float scatter=1.;
  ${style?.material ?? renalMaterial}
+ // Map a one-minute delay line along the atlas superior-inferior
+ // coordinate. This is a tracer display, not a local velocity estimate.
+ if(macro && uUrine[0]>=0. && (k==13 || k==14 || k==16)){
+   float dye=k==16?uUrine[1]:uUrine[2];
+   if(k==14){
+     int slot=clamp(int(floor(f.x*uUrine[0])),0,max(0,int(uUrine[0])-1));
+     dye=uUrine[0]>0.?uUrine[2+slot]:-1.;
+   }
+   if(dye>=0.){
+     vec3 cold=vec3(.18,.48,.83), mid=vec3(.16,.84,.71), hot=vec3(1.,.51,.18);
+     vec3 heat=mix(mix(cold,mid,min(1.,dye*2.)),hot,max(0.,dye*2.-1.));
+     color=mix(color,heat,k==13?.56:.93)+.13*variation;
+     signalStrength=.07+dye*.14+(k==14?.7*pulse:0.);
+   }
+ }
  float ao=shadow(N,pixel,z,macro?17.:8.4);
  vec3 n=normalize(N+rot*(a*.08+b*fine+c*(.55*fine)));
  float forward=max(0.,n.z);
@@ -251,6 +267,7 @@ void main(){
 }
 `;
 
+  const noUrine = new Float32Array(17).fill(-1);
   function shaderProgram(gl, vs, fs) {
     const handle = gl.createProgram();
     for (const [kind, code] of [
@@ -344,7 +361,8 @@ void main(){
         if (maps[i]) gl.deleteTexture(maps[i]);
         const t = texture(i);
         const target = gl.TEXTURE_2D;
-        for (const k of [gl.TEXTURE_MAG_FILTER, gl.TEXTURE_MIN_FILTER]) gl.texParameteri(target, k, gl.NEAREST);
+        for (const k of [gl.TEXTURE_MAG_FILTER, gl.TEXTURE_MIN_FILTER])
+          gl.texParameteri(target, k, gl.NEAREST);
         for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(target, k, gl.CLAMP_TO_EDGE);
         if (i === 2)
           gl.texImage2D(target, 0, gl.DEPTH_COMPONENT24, w, h, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
@@ -377,7 +395,13 @@ void main(){
         gl.enable(gl.DEPTH_TEST);
         geometry.use();
         gl.uniformMatrix3fv(geometry.loc('rot'), false, rotation);
-        gl.uniform4f(geometry.loc('frame'), (2 * unit) / w, (2 * unit) / h, (tx * 2) / w - 1, (ty * 2) / h - 1);
+        gl.uniform4f(
+          geometry.loc('frame'),
+          (2 * unit) / w,
+          (2 * unit) / h,
+          (tx * 2) / w - 1,
+          (ty * 2) / h - 1,
+        );
         gl.uniform1f(geometry.loc('section'), v.section);
         gl.uniform1f(geometry.loc('opening'), v.opening);
         for (const m of meshes) {
@@ -397,6 +421,7 @@ void main(){
       gl.uniform1f(shade.loc('clock'), v.phase);
       gl.uniform1i(shade.loc('macro'), v.tract ? 1 : 0);
       gl.uniform3fv(shade.loc('signal'), v.signal);
+      gl.uniform1fv(shade.loc('uUrine[0]'), v.stain || noUrine);
       gl.uniform1f(shade.loc('selected'), v.selected);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
@@ -634,6 +659,31 @@ void main(){
         }
         if (k === 13) light += v.signal[2] * 20;
         if (k === 14) light += v.signal[1] * 60;
+        const dye = v.tract && v.stain;
+        if (dye && (k === 13 || k === 14 || k === 16)) {
+          const level =
+            k === 13
+              ? dye[2]
+              : k === 16
+                ? dye[1]
+                : dye[0] > 0
+                  ? dye[2 + Math.min(dye[0] - 1, Math.max(0, Math.floor(phase[j] * dye[0])))]
+                  : -1;
+          if (level >= 0) {
+            // Preserve the cached material's relief as the scale changes.
+            const f = Math.min(1, 2 * level),
+              g = Math.max(0, 2 * level - 1);
+            const a = rgb[j * 3],
+              b = rgb[j * 3 + 1],
+              c = rgb[j * 3 + 2];
+            const shine = 0.2 + (a * 0.4 + b * 0.35 + c * 0.25) / 207;
+            const blend = k === 13 ? 0.56 : 0.93;
+            pixels[index] = a * (1 - blend) + blend * shine * (46 - 5 * f + 214 * g) + light;
+            pixels[index + 1] = b * (1 - blend) + blend * shine * (122 + 92 * f - 84 * g) + light * 0.8;
+            pixels[index + 2] = c * (1 - blend) + blend * shine * (212 - 31 * f - 135 * g) + light * 0.41;
+            continue;
+          }
+        }
         const m = k === 16 ? v.signal[0] : 0;
         pixels[index] = rgb[j * 3] * (1 - 0.72 * m) + light;
         pixels[index + 1] = rgb[j * 3 + 1] * (1 + 0.63 * m) + light * 0.8;

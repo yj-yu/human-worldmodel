@@ -2192,7 +2192,9 @@
         message('');
         return panels.open('cycle-breath', stageBreath);
       }
-      const signalStudy = standalone && S.UrineSignal.request(text);
+      const signalStudy = standalone && (S.SparseCollection.request(text) || S.UrineSignal.request(text));
+      if (signalStudy?.invalid)
+        return message(t('혈당 복원 뒤에 0·120분, 0·60·120분 또는 30분 간격 혈당 5개를 입력하세요. 범위는 40~400 mg/dL입니다.', 'Use 2, 3 or 5 glucose values from 40 to 400 mg/dL at 0/120, 0/60/120 or 30 min intervals.'));
       if (signalStudy) {
         if (updateTimer) compute(false, true);
         message('');
@@ -4054,6 +4056,8 @@
       ['#world/urine-signal/spot', ['urine-signal', { model: 'both' }]],
       ['#world/urine-signal/errors', ['urine-signal', { tab: 1 }]],
       ['#world/urine-signal/day', ['urine-signal', { tab: 2 }]],
+      ['#world/urine-signal/load', ['urine-signal', { tab: 3 }]],
+      ['#world/urine-signal/study', ['urine-signal', { tab: 3, page: 'study' }]],
       ['#world/meal-heart', ['meal-heart']],
       ['#world/meal-heart/compare', ['meal-heart', { tab: 2 }]],
       ['#world/meal-heart/record', ['meal-heart', { tab: 1 }]],

@@ -28194,3 +28194,89 @@ def test_measured_urine_signal_and_simulated_sample_have_separate_clocks(staged_
     page.click('#w-dialog [data-w="dismiss"]')
     assert page.inner_text("#w-events") == schedule
     assert not any(event.is_set() for event in started.values())
+
+
+def test_sparse_draws_preserve_the_timeline_and_delayed_collection(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1330, "height": 895})
+    page.goto(base + "?lang=ko#world/urine-signal/load", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#us-replay:visible")
+    page.context.set_offline(True)
+    schedule = page.inner_text("#w-events")
+
+    def slide(key, value):
+        page.eval_on_selector("#us-" + key, """(e,v)=>{
+             e.value=v; e.dispatchEvent(new Event('input',{bubbles:true}));
+        }""", str(value))
+
+    def mask(i):
+        page.click(f'[data-us-mask="{i}"]')
+
+    assert page.locator("#us-g1").is_disabled()
+    assert page.get_attribute("#us-g1", "placeholder") == "173.1"
+    assert "28.11" in page.inner_text("#us-sample")
+    assert page.inner_text("#us-r3") == "7.40"
+    assert "+60" in page.inner_text("#us-at")
+    assert page.locator("#us-stage #rv-mesh").is_visible()
+    slide("seek", 120)
+    assert page.inner_text("#us-r3") == "28.11"
+    page.click('[data-us-model="0"]')
+    assert page.inner_text("#us-r3") == "22.50"
+    page.click("#us-controls summary")
+    slide("speed", 1)
+    assert "최소" in page.inner_text("#us-bounds")
+    slide("background", 1.5)
+    assert "180.0 mL" in page.inner_text("#us-sample")
+    page.click("#us-default")
+    mask(0)
+    assert "5.13" in page.inner_text("#us-sample")
+    page.fill("#us-g0", "93")
+    mask(4)
+    assert [page.input_value(f"#us-g{i}") for i in range(5)] == ["93", "", "", "", "100"]
+    assert page.locator("#us-csv").is_disabled()
+    assert page.locator("#us-left").is_hidden()
+    page.fill("#us-g2", "210")
+    mask(2)
+    with page.expect_download() as info:
+        page.click("#us-csv")
+    rows = list(csv.DictReader(io.StringIO(info.value.path().read_text(encoding="utf-8"))))
+    assert len(rows) == 121
+    assert [r["draw_mg_dl"] for r in rows if r["draw_mg_dl"]] == ["93", "210", "100"]
+    assert rows[0]["bladder_mg_dl"] == ""
+    assert float(rows[-1]["bladder_ml"]) == pytest.approx(96)
+    assert float(rows[-1]["bladder_mg_dl"]) == pytest.approx(float(rows[-1]["bladder_mg"]) / 0.96)
+    page.click("#us-evidence")
+    assert "93 / 95" in page.inner_text("#us-study")
+    page.select_option("#us-cohort", "exerciseV")
+    page.select_option("#us-draw", "t90")
+    page.click("#us-spots summary")
+    assert page.locator("#us-spots table").is_visible()
+    page.click("#us-back")
+    page.click('[data-u4h-tab="2"]')
+    assert page.locator("#u4h-day #rv-mesh").is_visible()
+    page.click('[data-u4h-tab="3"]')
+    assert page.input_value("#us-g0") == "93"
+    page.set_viewport_size({"width": 360, "height": 770})
+    page.click("#us-to-3d")
+    assert page.evaluate("document.activeElement.id") == "us-left"
+    page.click("#us-play")
+    page.wait_for_function("Number(document.querySelector('#us-seek').value)>60")
+    slide("seek", 0)
+    assert page.get_attribute("#us-play", "aria-pressed") == "false"
+    assert page.inner_text("#us-r3") == "0.00"
+    page.click("#us-to-plot")
+    assert page.evaluate("document.activeElement.id") == "us-right"
+    assert page.eval_on_selector(".u4h-dialog .w-dialog-body", "e=>e.scrollWidth<=e.clientWidth")
+    page.click('#w-dialog [data-w="dismiss"]')
+    page.fill("#w-prompt", "혈당 복원 91 198 102")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#us-replay:visible")
+    assert page.input_value("#us-g2") == "198"
+    assert page.input_value("#us-g4") == "102"
+    assert page.input_value("#w-prompt") == ""
+    page.click('#w-dialog [data-w="dismiss"]')
+    assert page.inner_text("#w-events") == schedule
+    assert not any(event.is_set() for event in started.values())

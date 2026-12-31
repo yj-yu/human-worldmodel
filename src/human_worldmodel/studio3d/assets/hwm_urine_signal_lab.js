@@ -45,7 +45,7 @@
   function markup({ t }) {
     return `<div id="u4h-shell">
     <nav class="u4h-group" aria-label="${t('소변 비교', 'Urine comparison')}">
-      ${tabs('tab', [icon('chart', 15) + t('실측과 예측', 'Measurements'), icon('pair', 15) + t('예측 성능', 'Errors'), icon('void', 16) + t('내 일정 3D', 'My day · 3D')])}
+      ${tabs('tab', [icon('chart', 15) + t('실측과 예측', 'Measurements'), icon('pair', 15) + t('예측 성능', 'Errors'), icon('void', 16) + t('내 일정 3D', 'My day · 3D'), icon('chart', 15) + t('혈당 복원', '75 g test')])}
     </nav>
     <section id="u4h-research">
      <div class="u4h-row u4h-intro">
@@ -112,7 +112,8 @@
      </div>
     </section>
     ${A.markup(t)}
-    <p class="u4h-bottom">${t('검사 신호와 내 일정의 모의 농도는 별개입니다. 이 연구로 음식별 요당이나 개인의 검사 결과를 예측할 수 없습니다.', 'Study signals and simulated concentrations use separate scales. This research cannot identify a food’s contribution or predict your clinical test.')}</p>
+    ${S.SparseLab.markup(t)}
+    <p id="u4h-endnote" class="u4h-bottom">${t('검사 신호와 내 일정의 모의 농도는 별개입니다. 이 연구로 음식별 요당이나 개인의 검사 결과를 예측할 수 없습니다.', 'Study signals and simulated concentrations use separate scales. This research cannot identify a food’s contribution or predict your clinical test.')}</p>
    </div>`;
   }
 
@@ -213,18 +214,33 @@
       key = config.model ?? 'glucose',
       analyte = 0,
       day = null,
+      load = null,
+      stage = null,
       active = 0;
     let input = M.fixture(j),
       d = null;
     function choose(k) {
       active = k;
       press('tab', k);
-      q('research').hidden = k === 2;
+      q('research').hidden = k >= 2;
+      q('endnote').hidden = k === 3;
+      q('load').hidden = k !== 3;
+      root.dataset.tab = String(k);
       q('demo').hidden = k !== 0;
       q('validation').hidden = k !== 1;
       q('day').hidden = k !== 2;
       if (k !== 2) day?.pause();
-      if (k === 2 && !day) day = A.create(root, l, st, config, save);
+      if (k !== 3) load?.pause();
+      if (k === 2 || k === 3) {
+        const dest = k === 2 ? q('day-stage') : root.querySelector('#us-stage');
+        if (dest !== q('3d').parentElement) dest.append(q('3d'));
+        stage ??= S.RenalStage.create(q('3d'), t, { tract: true });
+        if (k === 2) {
+          if (day) day.refresh();
+          else day = A.create(root, l, st, config, save, stage);
+        } else if (load) load.refresh();
+        else load = S.SparseLab.create(root, l, config, save, stage);
+      }
       if (k === 0) plot();
     }
     function fields() {
@@ -387,6 +403,8 @@
         observer.disconnect();
         abort.abort();
         day?.dispose();
+        load?.dispose();
+        stage?.dispose();
         d = null;
       },
     };

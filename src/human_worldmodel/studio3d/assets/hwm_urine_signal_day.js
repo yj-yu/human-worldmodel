@@ -14,7 +14,7 @@
     return `<div class="u4h-pair" id="u4h-day" hidden>
      <div class="u4h-panel u4h-space">
        <div class="u4h-row"><h3>${t('내 일정의 모의 검체', 'A simulated sample from this day')}</h3><b class="u4h-orange" id="u4h-stamp"></b></div>
-       <div id="u4h-3d">${R.markup(t)}</div>
+       <div id="u4h-day-stage"><div id="u4h-3d">${R.markup(t)}</div></div>
        <div class="u4h-row"><button type="button" id="u4h-play"></button><output for="u4h-seek" id="u4h-at"></output></div>
        <input id="u4h-seek" type="range" step="1" min="0" aria-label="${t('검체 추적 시각', 'Track at time')}">
        <div class="u4h-fill"><i></i><i></i><i></i></div>
@@ -56,12 +56,11 @@
     add(ledger.n, 'last');
     return [...targets].sort(([a], [b]) => a - b);
   }
-  function create(panel, { t, at }, st, config, save) {
+  function create(panel, { t, at }, st, config, save, stage) {
     const abort = new AbortController();
     const q = (id) => panel.querySelector('#u4h-' + id);
     const ledger = S.Pathway.ledger(st.result.current);
     const clock = (i) => at(ledger.start, i);
-    const stage = R.create(q('3d'), t, { tract: true });
     const slots = targets(ledger, st.minute);
     const label = ({ kind, extra }) =>
       kind === 'void'
@@ -266,10 +265,10 @@
     update(end);
     return {
       pause,
+      refresh: show,
       dispose() {
         pause();
         abort.abort();
-        stage.dispose();
         q('ml').value = '';
         q('mgdl').value = '';
         q('error').textContent = '';
