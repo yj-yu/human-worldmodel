@@ -83,7 +83,7 @@
       q,
       options,
       save,
-      get: () => ({ run, time, tab, metric }),
+      get: () => ({ run, time, tab, metric, layer, site: display.site, recorder: display.recorder }),
       refresh,
       selectMetric,
       draw,

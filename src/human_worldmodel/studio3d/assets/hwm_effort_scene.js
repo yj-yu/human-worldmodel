@@ -241,6 +241,8 @@
         available: String(!!(v.measures.emg || v.measures.motion)),
         samples: String(v.measures.trace.length),
         heat: String(!!v.measures.heat),
+        binWidth: String(v.measures.period ?? 15),
+        sensorEnd: String(v.measures.at ?? ''),
         beat: air.beat.toFixed(6),
         breath: air.breath.toFixed(6),
         detail: String(!quick),

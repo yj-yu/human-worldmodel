@@ -1,11 +1,13 @@
 'use strict';
 const assert = require('node:assert/strict');
 const root = '../src/human_worldmodel/studio3d/assets/hwm_';
-for (const key of 'effort_data effort_response onset_data effort_onset'.split(' '))
+for (const key of 'effort_data effort_response onset_data effort_onset onset_track'.split(' '))
   require(root + key + '.js');
 const S = globalThis.HWMStudio;
 const { EffortOnset: O, OnsetData: D } = S;
 const eq = assert.deepEqual;
+
+const T = S.OnsetTrack;
 
 const fit = JSON.parse(O.save());
 assert(!fit.replay);
@@ -72,3 +74,95 @@ const incomplete = saved.series.slice();
 delete incomplete[5];
 assert.throws(() => O.issue(incomplete, 'later'));
 eq(JSON.parse(O.save()), fit);
+const interval = T.group('11-13');
+eq(interval.frames.length, 16);
+const read = (t) => T.snapshot(interval, t, 8);
+function rows(v) {
+  const [header, ...data] = T.csv(v)
+    .trim()
+    .split('\n')
+    .map((s) => s.split(','));
+  return data.map((r) => Object.fromEntries(header.map((h, i) => [h, r[i]])));
+}
+for (const [t, count, hasNow, hasLater, at] of [
+  [-0.001, 0, false, false, null],
+  [0, 6, false, false, 0],
+  [4.999, 6, false, false, 0],
+  [10, 8, false, false, 10],
+  [14.999, 8, false, false, 10],
+  [15, 9, true, false, 15],
+  [24.999, 10, true, false, 20],
+  [29.999, 11, true, false, 25],
+  [30, 12, true, true, 30],
+  [35, 12, true, true, null],
+]) {
+  const snap = read(t);
+  eq(snap.focus.series.length, count);
+  eq(!!snap.focus.now, hasNow);
+  eq(!!snap.focus.later, hasLater);
+  eq(T.signals(snap).at, at);
+  const output = rows(snap);
+  assert(output.every((r) => +r.available_s <= t && +r.end_s <= t));
+  const f = output.filter((r) => +r.end_s === 15 && r.kind !== 'five_second_input');
+  eq(
+    f.some((r) => r.kind === 'immediate'),
+    hasNow,
+  );
+  eq(
+    f.some((r) => r.kind === 'delayed'),
+    hasLater,
+  );
+}
+assert.throws(() => T.group('constructor'));
+assert.throws(() => T.snapshot(interval, NaN, 8));
+assert.throws(() => T.snapshot(interval, 10, 8.5));
+const original = T.template('waist');
+for (const text of [
+  original.replace('waist', 'name'),
+  original.replace('waist', 'waist,date'),
+  original.replace('10,', '15,'),
+  original + '\n',
+  original.slice(0, original.indexOf('45,')),
+  original.repeat(5000),
+])
+  assert.throws(() => T.parse(text));
+for (const x of ['', ' 2', '0', 'NaN', '0x40', '2,1', '1e8+5', '1e999', '3 ', '-20', '=X', '<b>'])
+  assert.throws(() => T.parse(original.replace(/^5,.*$/m, '5,' + x)));
+for (const format of Object.keys(T.fields)) {
+  const body = T.template(format);
+  const parsed = T.parse('\uFEFF' + body.replaceAll('\n', '\r\n'));
+  const track = T.local(parsed);
+  eq(track.kind, format);
+  eq(track.frames.length, 6);
+  const full = T.snapshot(track, 30, 0);
+  const view = T.snapshot(track, 15, 0);
+  eq(view.time + view.offset, 45);
+  eq(T.signals(view).at, 45);
+  eq(view.focus.later, null);
+  const report = rows(view);
+  assert(report.every((r) => +r.available_s <= 45 && +r.end_s <= 45));
+  assert(!report.some((r) => r.kind === 'delayed'));
+  assert(rows(full).some((r) => r.kind === 'delayed' && +r.available_s === 60));
+  const partial = T.local(T.parse(body.split('\n').slice(0, 10).join('\n')));
+  eq(T.snapshot(partial, 15, 0).focus, view.focus);
+  eq(T.snapshot(partial, 30, 0).focus.later, null);
+  eq(T.signals(T.snapshot(partial, 20, 0)).at, null);
+  const raw = parsed.raw.map((r, i) => r.map((x, j) => (i >= 9 ? 0.5 : x)));
+  const alt = T.local({ kind: format, raw });
+  eq(T.snapshot(alt, 15, 0).focus, view.focus);
+  assert.notDeepEqual(T.snapshot(alt, 30, 0).focus.later, full.focus.later);
+}
+
+const extended = T.local(
+  T.parse(
+    'end_s,waist\n' + Array.from({ length: 720 }, (_, i) => [(i + 1) * 5, (i % 7) + 1].join(',')).join('\n'),
+  ),
+);
+eq(extended.frames.length, 238);
+const last = T.snapshot(extended, 15, 237);
+eq(last.time + last.offset, 3600);
+assert(last.focus.now && !last.focus.later);
+assert(rows(last).every((r) => +r.available_s <= 3600));
+const invalidLength =
+  'end_s,waist\n' + Array.from({ length: 721 }, (_, i) => [(i + 1) * 5, (i % 7) + 1].join(',')).join('\n');
+assert.throws(() => T.parse(invalidLength));

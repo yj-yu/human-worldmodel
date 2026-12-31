@@ -253,3 +253,34 @@ for (const language of [0, 1]) {
   eq(L.plot(t, c, dirty, 0), L.plot(t, c, clean, 0));
   eq(L.summary(t, c, dirty, 0), L.summary(t, c, clean, 0));
 }
+
+for (const phrase of [
+  '5초 센서로 운동 전환 감지',
+  '운동 5초 근전도로 변화 감지',
+  '5초마다 운동 변화 감지해줘',
+  'five second switch detection',
+]) {
+  eq(request(phrase), { tab: 'clock', rolling: 'onset', layer: 'emg', seconds: 15, site: 6 });
+}
+eq(request('내 운동 센서 CSV 열기'), {
+  tab: 'clock',
+  rolling: 'onset',
+  layer: 'sensors',
+  seconds: 15,
+  onsetFile: true,
+});
+eq(request('운동 전환 감지 신경망'), {
+  tab: 'clock',
+  rolling: 'onset',
+  layer: 'sensors',
+  seconds: 30,
+  onsetModel: 'network',
+  recorder: 3,
+});
+for (const text of [
+  '운동 중 5초 센서 비교 후 초코파이를 먹었다',
+  'walk five seconds',
+  '오늘 5초마다 심박수가 바뀐 것 같아',
+  '센서 csv 내용을 보내줘',
+])
+  eq(request(text), null);

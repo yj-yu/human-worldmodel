@@ -167,6 +167,24 @@
       .trim();
     const lab = /운동\s*(?:전환|ai\b)|\b(?:effort(?: lab| ai)?|activity switch|exercise (?:switch|ai))\b/i;
     const standalone = /^(?:근전도|emg)\s*(?:(?:15\s*(?:초|s|seconds?))|ai|3d|연구|study|보정|lab)?$/;
+    if (
+      /^(?:(?:운동\s*(?:중\s*)?)?(?:5\s*초\s*(?:단위로\s*|마다\s*|씩\s*)?(?:근전도|신호|센서)?\s*(?:로\s*)?(?:운동\s*)?(?:변화|전환)?\s*(?:비교|감지|보기)|(?:내\s*)?(?:운동\s*)?센서\s*csv\s*(?:입력|불러오기|열기)|운동\s*전환\s*감지\s*신경망)|(?:five|5)\s*(?:second|s)\s*(?:sensors?|switch detection)|exercise sensor csv)\s*(?:해\s*줘|보여\s*줘)?$/.test(
+        x,
+      )
+    ) {
+      const file = /csv/.test(x),
+        network = /신경망/.test(x);
+      const entry = {
+        tab: 'clock',
+        rolling: 'onset',
+        layer: file || network ? 'sensors' : 'emg',
+        seconds: network ? 30 : 15,
+      };
+      if (file) entry.onsetFile = true;
+      else if (network) Object.assign(entry, { onsetModel: 'network', recorder: 3 });
+      else entry.site = 6;
+      return entry;
+    }
     const clockPrompt =
       /^(?:운동(?:\s*중)?\s*)?(?:(?:산소\s*섭취량|호흡|심박수?)\s*(?:을|를)?\s*)?(?:15\s*초\s*마다\s*(?:다시\s*)?|연속\s*)예측\s*(?:해\s*줘|보기|보여\s*줘)?$|^(?:rolling exercise forecast|forecast oxygen every 15 seconds?)$/;
     if (clockPrompt.test(x) && /운동|산소|호흡|심박|exercise|oxygen/.test(x)) {

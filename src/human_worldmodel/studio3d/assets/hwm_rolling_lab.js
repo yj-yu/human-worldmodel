@@ -9,6 +9,7 @@
   const views = (t) => ({
     timeline: t('연속 예측', 'Timeline'),
     edit: t('센서 수정', 'Edit sensors'),
+    onset: t('5초 신호', '5 s bins'),
     scores: t('검증 결과', 'Validation'),
     alerts: t('전환 감지', 'Detection'),
   });
@@ -62,10 +63,12 @@
       <div id="ys-rc-sites" class="rc-sites">${labels.map((x, i) => `<button type="button" data-rc-probe="${i}"><span>${x}</span><b>—</b><i></i></button>`).join('')}</div>
       <p class="ys-small">${t('각 근육의 좌우 근전도와 네 곳의 가속도 변화입니다. 버튼을 누르면 선택한 측정 시각의 3D 위치를 볼 수 있습니다.', 'Bilateral EMG changes and acceleration at four sites. Select a signal to locate the measurement in 3D at its issue time.')}</p>
     </div>
+    ${S.OnsetView.markup(t, c, { btn, menu })}
     <div data-rc-panel="alerts scores" class="rc-stack" hidden>
        ${menu('rc-grid', t('측정 시간축', 'Sampling grid'), { base: t('원래 시간축', 'Original clock'), shifted: t('7.5초 옮긴 시간축', 'Clock shifted by 7.5 s') })}
+       <div data-rc-panel="alerts" hidden>${menu('rc-decision', t('전환 감지 시점', 'Timing of detection'), { original: t('기존 방식 · 15초 평균', 'Previous · 15 s summary'), now: t('5초 신호 · 즉시 판정', '5 s bins · immediate'), later: t('5초 신호 · 15초 더 관측', '5 s bins · 15 s later') })}</div>
        <div class="ef-pair" data-rc-panel="alerts" hidden>
-        ${menu('rc-detector', t('전환 감지 센서', 'Sensors for detection'), choose(['fusion', 'emg', 'motion'], names))}
+        ${menu('rc-detector', t('전환 감지 센서', 'Sensors for detection'), { ...choose(['fusion', 'emg', 'motion'], names), waist: t('허리 가속도', 'Waist only'), network: names.network })}
         ${menu('rc-threshold', t('전환 판단 기준', 'Alert threshold'), { 0.5: t('기준 50%', 'Cutoff 50%'), 0.1: t('기준 10%', 'Cutoff 10%') })}
        </div>
        <div id="ys-rc-tables" class="rc-stack"></div>
@@ -112,7 +115,30 @@
       return track;
     }
     let measured = false;
-    const frame = () => K.snapshot(trackOf(get().run), get().time, { method, pin, trial, measured });
+    const onset = S.OnsetLab.create({
+      root,
+      q,
+      t,
+      c,
+      options,
+      get,
+      signal,
+      refresh,
+      stop,
+      save,
+      current: () => current() && view === 'onset',
+      compare: (k, later) => {
+        view = 'alerts';
+        put('decision', later ? 'later' : 'now');
+        put('detector', k === 'both' ? 'fusion' : k);
+        put('grid', 'base');
+        refresh(get().time, 'clock', true);
+      },
+    });
+    const frame = () => {
+      const v = K.snapshot(trackOf(get().run), get().time, { method, pin, trial, measured });
+      return view === 'onset' ? onset.add(v) : v;
+    };
     const current = () => get().tab === 'clock';
     function limits() {
       const st = get();
@@ -176,7 +202,7 @@
       put('site', site);
       btns.forEach((b) => b.setAttribute('aria-pressed', String(view === b.dataset.efRc)));
       sections.forEach((n) => (n.hidden = !n.dataset.rcPanel.split(' ').includes(view)));
-      el('fields').hidden = view === 'alerts';
+      el('fields').hidden = view === 'alerts' || view === 'onset';
       el('rule').hidden = view === 'scores';
       el('fields').classList.toggle('rc-only', view === 'scores');
       q('cohort').textContent =
@@ -189,19 +215,24 @@
               '직접 입력한 기록으로 15초에 한 번 예측합니다. 운동 명령은 3D 동작에만 쓰입니다.',
               'Your inputs supply one forecast at 15 s. Commands drive only the 3D motion.',
             );
+      if (view === 'onset') onset.sync();
       if (view === 'alerts' || view === 'scores') showStudy();
       else dataset = '';
     }
     function showStudy() {
       const { metric } = get(),
         grid = el('grid').value;
+      const decision = el('decision').value;
+      for (const option of el('detector').options)
+        option.disabled = decision === 'original' && ['network', 'waist'].includes(option.value);
+      if (el('detector').selectedOptions[0]?.disabled) put('detector', 'fusion');
       const sensor = el('detector').value,
         cut = Number(el('threshold').value);
-      const key = [view, grid, metric, sensor, cut].join('/');
+      const key = [view, grid, metric, sensor, cut, decision].join('/');
       if (dataset === key) return;
       dataset = key;
       el('tables').innerHTML =
-        view === 'scores' ? L.results(t, c, metric, grid) : L.alerts(t, grid, sensor, cut);
+        view === 'scores' ? L.results(t, c, metric, grid) : L.alerts(t, grid, sensor, cut, decision);
     }
     function state(v) {
       const active = !!v.focus;
@@ -280,6 +311,14 @@
       body.innerHTML = `<h3>${names[channel]} · ${c.units[j]}</h3>${L.table(h, rows, 'rc-trial')}${note ? `<p class="ys-small">${note}</p>` : ''}`;
     }
     function render(v, j) {
+      if (view === 'onset') {
+        txt(
+          'time',
+          v.onset?.source === 'local' ? t('기기 안에서 계산', 'On device') : t('신호 비교', 'Comparison'),
+        );
+        onset.paint(v);
+        return;
+      }
       txt(
         'time',
         view === 'alerts' || view === 'scores'
@@ -430,7 +469,7 @@
       trial = null;
       refresh();
     });
-    for (const id of ['grid', 'detector', 'threshold']) change(id, showStudy);
+    for (const id of ['grid', 'detector', 'threshold', 'decision']) change(id, showStudy);
     on(el('chart'), 'click', (e) => {
       const v = frame(),
         svg = el('plot'),
@@ -446,7 +485,8 @@
       if (!b) return;
       if (b.efRc) {
         view = b.efRc;
-        refresh();
+        if (view === 'onset') refresh(15, 'clock', true, onset.camera());
+        else refresh();
       } else if (b.rcProbe != null) locate(Number(b.rcProbe), true);
       else if (b.rcAt != null) {
         pin = null;

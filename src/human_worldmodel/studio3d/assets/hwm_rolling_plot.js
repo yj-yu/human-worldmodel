@@ -215,9 +215,11 @@
     <p class="ys-small">${t('음수는 오차가 줄었다는 뜻입니다. 전환 시점은 검증할 때만 구분했습니다. 다른 활동으로 바뀔 예정이라는 정보는 모델에 주지 않습니다.', 'Negative differences mean lower error. Timing groups were assigned for scoring. Models have no access to future commands.')}</p>
     <p class="ys-small">${t('주요 비교는 호흡·맥박 이력에 근전도와 가속도를 함께 더했을 때의 산소 섭취량입니다. 7.5초 이동 검사는 같은 기록과 모델을 다시 씁니다.', 'The primary comparison tests both sensors versus history for oxygen uptake. The 7.5 s offset reuses the same recordings and models.')}</p>`;
   }
-  function alerts(t, grid, sensor, cut) {
+  function alerts(t, grid, sensor, cut, decision = 'original') {
     const row = D.scores[grid],
-      det = row.detectors[sensor],
+      recent = decision !== 'original',
+      kind = sensor === 'fusion' ? 'both' : sensor;
+    const det = recent ? S.OnsetData.scores[grid][decision + '_' + kind] : row.detectors[sensor],
       ref = row.detectors.reference;
     const x = det.calls.find((r) => r.cut === cut),
       pct = (p) => num(100 * p, 2) + '%';
@@ -231,14 +233,23 @@
     ]);
     const events = x.tp + x.fn,
       total = events + x.fp + x.tn;
-    return `<div class="ys-between"><h3>${t('최근 15초의 운동 전환 감지', 'Activity changes in the last 15 seconds')}</h3><small class="ys-kicker">${events} / ${total}</small></div>
+    const label =
+      decision === 'later'
+        ? t('15초 더 관측한 뒤의 판정', 'Decisions after 15 extra seconds')
+        : t('최근 15초의 운동 전환 감지', 'Activity changes in the last 15 seconds');
+    const more = recent
+      ? `<div class="rc-result">${t('적중한 전환의 지연 중앙값', 'Median latency for detections')} · ${x.latency.quartiles ? num(x.latency.quartiles[1], 1) + ' s' : '—'}
+    <p>${t('평균 정밀도', 'Average precision')} ${num(det.ap, 3)} · ${t('정밀도', 'Precision')} ${x.pooledPrecision == null ? '—' : pct(x.pooledPrecision)}</p></div>
+    ${S.OnsetView.comparison(t, grid, kind, cut)}`
+      : '';
+    return `<div class="ys-between"><h3>${label}</h3><small class="ys-kicker">${events} / ${total}</small></div>
     <div class="rc-counts">
     ${square(t('맞힌 전환', 'Detected changes'), x.tp, cyan)}${square(t('오경보', 'False alerts'), x.fp, orange)}
     ${square(t('놓친 전환', 'Missed changes'), x.fn, orange)}${square(t('전환 없음 적중', 'Correct negatives'), x.tn, blue)}</div>
     <div class="rc-result"><strong>${num(x.fpPerHour, 2)}</strong> ${t('회 · 평가 대상 운동 1시간당 오경보', 'false alerts per eligible hour')}
     <p>${t('놓친 비율', 'Miss rate')} ${pct(x.miss)} · ${t('오경보율', 'False positive rate')} ${pct(x.false)}</p></div>
     <p class="ef-caution">${t('전환을 많이 놓쳐 이 점수로 3D 운동을 자동 변경하지 않습니다. 낮은 점수도 안전을 의미하지 않습니다.', 'Frequent misses make automatic activity changes unreliable. Scores do not establish safety.')}</p>
-    <h3>${t('예상한 빈도와 기록된 빈도', 'Predicted and recorded frequency')}</h3>
+    ${more}<h3>${t('예상한 빈도와 기록된 빈도', 'Predicted and recorded frequency')}</h3>
     ${table([t('점수', 'Score'), 'n', t('전환', 'Events'), t('예상', 'Predicted'), t('관측', 'Observed')], groups)}
     <p>${t('브라이어 점수', 'Brier score')} ${num(ref.brier, 6)} → ${num(det.brier, 6)}</p>
     <p class="ys-small">${t('브라이어 점수는 확률과 실제 발생 여부의 평균 제곱 차이입니다. 작을수록 좋습니다. 비교 기준은 학습 집단의 전환 빈도입니다.', 'The Brier score is the mean squared difference between predicted probabilities and outcomes. Lower is better. The reference uses event frequency in the training sample.')}</p>

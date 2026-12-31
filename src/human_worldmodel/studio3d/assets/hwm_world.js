@@ -3093,6 +3093,7 @@
       if (k === 'region-achilles' || k === 'detail-achilles') return command('achilles-open');
       if (k === 'detail-heart') return command('heart-four');
       if (k === 'detail-depth') return command('dp-open');
+      if (k === 'onset-effort') return panels.open('effort', { tab: 'clock', rolling: 'onset', seconds: 15, layer: 'emg', site:6 });
       if (k === 'rolling-effort') return panels.open('effort', { tab: 'clock', seconds: 45 });
       if (k === 'effort' && node?.dataset.day) return panels.open(k, { day: true, metric: Number(node.dataset.metric) });
       if (k === 'cooldown' && node?.dataset.day) return panels.open(k, { day: true, metric: node.dataset.metric });
@@ -3993,6 +3994,9 @@
       ['#world/effort/clock/edit', ['effort', { tab: 'clock', layer: 'emg', seconds: 15, rolling: 'edit' }]],
       ['#world/effort/clock/network', ['effort', { tab: 'clock', layer: 'chest', seconds: 90, initial: 'network' }]],
       ['#world/effort/clock/results', ['effort', { tab: 'clock', layer: 'sensors', seconds: 15, rolling: 'scores' }]],
+      ['#world/effort/clock/onset', ['effort', { tab: 'clock', layer: 'emg', site:6, seconds: 15, rolling: 'onset' }]],
+      ['#world/effort/clock/onset/later', ['effort', { tab: 'clock', layer: 'sensors', recorder:3, seconds: 30, rolling: 'onset', onsetModel:'network' }]],
+      ['#world/effort/clock/onset/file', ['effort', { tab: 'clock', layer: 'sensors', seconds: 15, rolling: 'onset', onsetFile:true }]],
       ['#world/effort/clock/alerts', ['effort', { tab: 'clock', layer: 'sensors', seconds: 15, rolling: 'alerts' }]],
       ['#world/effort/edit', ['effort', { tab: 'edit' }]],
       ['#world/effort/study', ['effort', { tab: 'study', layer: 'single', seconds: 15, input: 'emg', trial: 'sensor' }]],

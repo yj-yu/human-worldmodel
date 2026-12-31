@@ -27336,7 +27336,9 @@ def test_effort_replay_local_updates_and_exports_observe_the_same_clock(staged_p
         with page.expect_download() as dl:
             page.click("#ys-" + key)
         data = dl.value.path().read_text()
-        return list(csv.DictReader(io.StringIO(data))) if key == "csv" else json.loads(data)
+        if key in ("csv", "os-export"):
+            return list(csv.DictReader(io.StringIO(data)))
+        return json.loads(data)
 
     def seek(seconds):
         page.eval_on_selector(
@@ -27412,6 +27414,46 @@ def test_effort_replay_local_updates_and_exports_observe_the_same_clock(staged_p
     assert page.locator(".rc-counts b").all_text_contents() == ["0", "4", "123", "3388"]
     page.select_option("#ys-rc-threshold", "0.1")
     assert page.locator(".rc-counts b").all_text_contents() == ["22", "111", "101", "3281"]
+    page.select_option("#ys-rc-threshold", "0.5")
+    # Keep the delayed classifier and the final three sensor bins sealed.
+    click("rc", "onset")
+    assert stage()["binWidth"] == "5" and stage()["sensorEnd"] == "15"
+    assert page.locator("#ys-os-cards strong").all_text_contents() == [
+        "21.4%", "74.4%", "—"
+    ]
+    seek(29.99)
+    assert not any(r["kind"] == "delayed" and r["end_s"] == "15" for r in export("os-export"))
+    page.click("#ys-os-later")
+    assert page.inner_text("#ys-os-later strong") == "92.9%"
+    rows = export("os-export")
+    assert all(float(r["available_s"]) <= float(r["as_of_s"]) for r in rows)
+    assert any(r["kind"] == "delayed" and r["end_s"] == "15" for r in rows)
+    page.click("#ys-os-compare")
+    assert page.locator(".rc-counts b").all_text_contents() == ["65", "16", "58", "3376"]
+    page.select_option("#ys-rc-decision", "now")
+    assert page.locator(".rc-counts b").all_text_contents() == ["54", "11", "69", "3381"]
+    click("rc", "onset")
+    page.click("#ys-os-open")
+    with page.expect_download() as template:
+        page.click("#ys-os-form")
+    body = template.value.path().read_bytes()
+    assert body.startswith(b"end_s,waist\n5,")
+    upload = page.locator("#ys-os-file")
+    upload.set_input_files({
+        "name": "bad.csv", "mimeType": "text/csv", "buffer": body.replace(b"waist", b"name")
+    })
+    page.wait_for_selector("#ys-os-error")
+    upload.set_input_files({
+        "name": "example.csv", "mimeType": "text/csv", "buffer": body
+    })
+    page.wait_for_selector("#ys-os-user", state="hidden")
+    assert page.is_hidden("#ys-os-old") and stage()["sensorEnd"] == "45"
+    assert page.inner_text("#ys-os-now strong") == "64.6%"
+    assert "n =" not in page.inner_text("#ys-badge")
+    assert not any(r["kind"] == "delayed" for r in export("os-export"))
+    page.click("#ys-os-open")
+    page.click("#ys-os-forget")
+    assert page.is_visible("#ys-os-old") and stage()["sensorEnd"] == "15"
     click("rc", "timeline")
     assert not calls and world() == before
     click("tab", "edit")
