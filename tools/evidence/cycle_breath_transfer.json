@@ -1,0 +1,6095 @@
+{
+  "bag": {
+    "all": {
+      "metrics": {
+        "frequency": {
+          "mean": 29.756923077,
+          "methods": {
+            "anchored_world": {
+              "bias": 2.443639945,
+              "mae": 4.288643433,
+              "mean": 32.200563022,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "donor": {
+              "bias": -1.534429054,
+              "mae": 5.534410711,
+              "mean": 28.222494022,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "full": {
+              "bias": -1.482237506,
+              "mae": 3.7571744,
+              "mean": 28.274685571,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "hold": {
+              "bias": -7.26,
+              "mae": 7.26,
+              "mean": 22.496923077,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "personal": {
+              "bias": -1.534429054,
+              "mae": 3.756892923,
+              "mean": 28.222494022,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "shared": {
+              "bias": -3.677723674,
+              "mae": 5.413675344,
+              "mean": 26.079199403,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "world": {
+              "bias": -0.80681727,
+              "mae": 4.322849157,
+              "mean": 28.950105807,
+              "missing": 0,
+              "nonpositive": 0
+            }
+          },
+          "paired": {
+            "anchored_world": {
+              "delete_one": [
+                -1.141839381,
+                -0.245111665
+              ],
+              "difference": -0.531750509,
+              "improved": 8,
+              "interval": [
+                -2.216493925,
+                1.374277439
+              ],
+              "ties": 0,
+              "worse": 5
+            },
+            "donor": {
+              "delete_one": [
+                -2.0249452,
+                -1.402635332
+              ],
+              "difference": -1.777517788,
+              "improved": 11,
+              "interval": [
+                -2.933271018,
+                -0.730658018
+              ],
+              "ties": 0,
+              "worse": 2
+            },
+            "full": {
+              "delete_one": [
+                -0.013070227,
+                0.009530534
+              ],
+              "difference": -0.000281477,
+              "improved": 5,
+              "interval": [
+                -0.040125952,
+                0.04035666
+              ],
+              "ties": 0,
+              "worse": 8
+            },
+            "hold": {
+              "delete_one": [
+                -3.857129457,
+                -3.212454039
+              ],
+              "difference": -3.503107077,
+              "improved": 11,
+              "interval": [
+                -4.64229993,
+                -2.263912993
+              ],
+              "ties": 0,
+              "worse": 2
+            },
+            "shared": {
+              "delete_one": [
+                -1.936841182,
+                -1.270628936
+              ],
+              "difference": -1.656782421,
+              "improved": 11,
+              "interval": [
+                -2.903970367,
+                -0.500206991
+              ],
+              "ties": 0,
+              "worse": 2
+            },
+            "world": {
+              "delete_one": [
+                -0.918828091,
+                -0.068218595
+              ],
+              "difference": -0.565956234,
+              "improved": 6,
+              "interval": [
+                -2.306253457,
+                1.026774046
+              ],
+              "ties": 0,
+              "worse": 7
+            }
+          },
+          "people": 13,
+          "stages": 37
+        },
+        "oxygen": {
+          "mean": 2.187788038,
+          "methods": {
+            "anchored_world": {
+              "bias": 7.1249e-05,
+              "mae": 0.072825022,
+              "mean": 2.187859287,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "donor": {
+              "bias": -0.148710576,
+              "mae": 0.182651323,
+              "mean": 2.039077462,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "full": {
+              "bias": -0.224406086,
+              "mae": 0.226417226,
+              "mean": 1.963381952,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "hold": {
+              "bias": -1.036288166,
+              "mae": 1.036288166,
+              "mean": 1.151499872,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "personal": {
+              "bias": -0.148710576,
+              "mae": 0.154136616,
+              "mean": 2.039077462,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "shared": {
+              "bias": 0.03465476,
+              "mae": 0.121800012,
+              "mean": 2.222442798,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "world": {
+              "bias": -0.044746512,
+              "mae": 0.096528683,
+              "mean": 2.143041525,
+              "missing": 0,
+              "nonpositive": 0
+            }
+          },
+          "paired": {
+            "anchored_world": {
+              "delete_one": [
+                0.067152969,
+                0.09862613
+              ],
+              "difference": 0.081311595,
+              "improved": 3,
+              "interval": [
+                0.022605126,
+                0.137200153
+              ],
+              "ties": 0,
+              "worse": 10
+            },
+            "donor": {
+              "delete_one": [
+                -0.043006817,
+                -0.018240209
+              ],
+              "difference": -0.028514707,
+              "improved": 8,
+              "interval": [
+                -0.075400491,
+                0.020735248
+              ],
+              "ties": 0,
+              "worse": 5
+            },
+            "full": {
+              "delete_one": [
+                -0.078962344,
+                -0.066825795
+              ],
+              "difference": -0.07228061,
+              "improved": 12,
+              "interval": [
+                -0.095363928,
+                -0.04768592
+              ],
+              "ties": 0,
+              "worse": 1
+            },
+            "hold": {
+              "delete_one": [
+                -0.919807556,
+                -0.87031362
+              ],
+              "difference": -0.88215155,
+              "improved": 13,
+              "interval": [
+                -0.945669089,
+                -0.793063155
+              ],
+              "ties": 0,
+              "worse": 0
+            },
+            "shared": {
+              "delete_one": [
+                0.016203972,
+                0.047657185
+              ],
+              "difference": 0.032336604,
+              "improved": 4,
+              "interval": [
+                -0.03171844,
+                0.092635956
+              ],
+              "ties": 0,
+              "worse": 9
+            },
+            "world": {
+              "delete_one": [
+                0.041754745,
+                0.067711383
+              ],
+              "difference": 0.057607933,
+              "improved": 5,
+              "interval": [
+                0.006445799,
+                0.11203993
+              ],
+              "ties": 0,
+              "worse": 8
+            }
+          },
+          "people": 13,
+          "stages": 37
+        },
+        "tidal": {
+          "mean": 2.021166667,
+          "methods": {
+            "anchored_world": {
+              "bias": -0.168048993,
+              "mae": 0.298731242,
+              "mean": 1.853117674,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "donor": {
+              "bias": -0.080873907,
+              "mae": 0.27181638,
+              "mean": 1.940292759,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "full": {
+              "bias": -0.095882606,
+              "mae": 0.267793424,
+              "mean": 1.925284061,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "hold": {
+              "bias": -0.627995111,
+              "mae": 0.649367183,
+              "mean": 1.393171556,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "personal": {
+              "bias": -0.083113755,
+              "mae": 0.262906007,
+              "mean": 1.938052912,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "shared": {
+              "bias": 0.225760499,
+              "mae": 0.292688261,
+              "mean": 2.246927165,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "world": {
+              "bias": -0.089564626,
+              "mae": 0.230050256,
+              "mean": 1.931602041,
+              "missing": 0,
+              "nonpositive": 0
+            }
+          },
+          "paired": {
+            "anchored_world": {
+              "delete_one": [
+                -0.051895239,
+                -0.026027394
+              ],
+              "difference": -0.035825235,
+              "improved": 10,
+              "interval": [
+                -0.087670472,
+                0.020964867
+              ],
+              "ties": 0,
+              "worse": 3
+            },
+            "donor": {
+              "delete_one": [
+                -0.026468079,
+                0.014053892
+              ],
+              "difference": -0.008910373,
+              "improved": 7,
+              "interval": [
+                -0.084367365,
+                0.063040098
+              ],
+              "ties": 0,
+              "worse": 6
+            },
+            "full": {
+              "delete_one": [
+                -0.006723987,
+                -0.003914266
+              ],
+              "difference": -0.004887417,
+              "improved": 9,
+              "interval": [
+                -0.009493512,
+                0.000500217
+              ],
+              "ties": 0,
+              "worse": 4
+            },
+            "hold": {
+              "delete_one": [
+                -0.442574852,
+                -0.362457167
+              ],
+              "difference": -0.386461176,
+              "improved": 11,
+              "interval": [
+                -0.52875645,
+                -0.213285666
+              ],
+              "ties": 0,
+              "worse": 2
+            },
+            "shared": {
+              "delete_one": [
+                -0.067148474,
+                -0.004282488
+              ],
+              "difference": -0.029782254,
+              "improved": 8,
+              "interval": [
+                -0.131359855,
+                0.079234665
+              ],
+              "ties": 0,
+              "worse": 5
+            },
+            "world": {
+              "delete_one": [
+                0.004685082,
+                0.057240517
+              ],
+              "difference": 0.032855751,
+              "improved": 5,
+              "interval": [
+                -0.060922054,
+                0.126132491
+              ],
+              "ties": 0,
+              "worse": 8
+            }
+          },
+          "people": 13,
+          "stages": 37
+        },
+        "ventilation": {
+          "mean": 59.301461078,
+          "methods": {
+            "anchored_world": {
+              "bias": 0.252345311,
+              "mae": 4.838049756,
+              "mean": 59.553806389,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "donor": {
+              "bias": -4.778975299,
+              "mae": 9.023227207,
+              "mean": 54.522485779,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "full": {
+              "bias": -5.033026476,
+              "mae": 8.171252204,
+              "mean": 54.268434601,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "hold": {
+              "bias": -28.288977405,
+              "mae": 28.288977405,
+              "mean": 31.012483672,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "personal": {
+              "bias": -4.778975299,
+              "mae": 8.061343149,
+              "mean": 54.522485779,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "shared": {
+              "bias": -0.713786035,
+              "mae": 7.444508654,
+              "mean": 58.587675042,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "world": {
+              "bias": -3.180065068,
+              "mae": 6.910951387,
+              "mean": 56.121396009,
+              "missing": 0,
+              "nonpositive": 0
+            }
+          },
+          "paired": {
+            "anchored_world": {
+              "delete_one": [
+                2.686215801,
+                3.727729163
+              ],
+              "difference": 3.223293394,
+              "improved": 5,
+              "interval": [
+                0.971049371,
+                5.515899044
+              ],
+              "ties": 0,
+              "worse": 8
+            },
+            "donor": {
+              "delete_one": [
+                -1.341884799,
+                -0.47294295
+              ],
+              "difference": -0.961884057,
+              "improved": 8,
+              "interval": [
+                -2.757617418,
+                0.728564175
+              ],
+              "ties": 0,
+              "worse": 5
+            },
+            "full": {
+              "delete_one": [
+                -0.137845748,
+                -0.079635736
+              ],
+              "difference": -0.109909055,
+              "improved": 7,
+              "interval": [
+                -0.235743415,
+                0.011370624
+              ],
+              "ties": 0,
+              "worse": 6
+            },
+            "hold": {
+              "delete_one": [
+                -21.216443494,
+                -19.716473056
+              ],
+              "difference": -20.227634256,
+              "improved": 13,
+              "interval": [
+                -22.627233025,
+                -17.481727276
+              ],
+              "ties": 0,
+              "worse": 0
+            },
+            "shared": {
+              "delete_one": [
+                0.049748092,
+                1.529214472
+              ],
+              "difference": 0.616834496,
+              "improved": 6,
+              "interval": [
+                -2.01244001,
+                3.110064324
+              ],
+              "ties": 0,
+              "worse": 7
+            },
+            "world": {
+              "delete_one": [
+                0.634095056,
+                1.873157311
+              ],
+              "difference": 1.150391762,
+              "improved": 7,
+              "interval": [
+                -1.096900633,
+                3.323931029
+              ],
+              "ties": 0,
+              "worse": 6
+            }
+          },
+          "people": 13,
+          "stages": 37
+        }
+      },
+      "people": 13,
+      "stages": 37
+    },
+    "anchor": {
+      "age": 29.615384615,
+      "mass": 80.994050913,
+      "means": {
+        "frequency": 22.496923077,
+        "oxygen": 1.151499872,
+        "tidal": 1.375846154,
+        "ventilation": 31.012483672
+      },
+      "watts": 50
+    },
+    "by_load": {
+      "100": {
+        "metrics": {
+          "frequency": {
+            "mean": 25.943461538,
+            "methods": {
+              "anchored_world": {
+                "bias": 1.01925991,
+                "mae": 2.667846476,
+                "mean": 26.962721448,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "donor": {
+                "bias": -0.06145566,
+                "mae": 4.530410488,
+                "mean": 25.882005878,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "full": {
+                "bias": -0.009264112,
+                "mae": 2.18084021,
+                "mean": 25.934197427,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "hold": {
+                "bias": -3.446538462,
+                "mae": 3.446538462,
+                "mean": 22.496923077,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "personal": {
+                "bias": -0.06145566,
+                "mae": 2.163262535,
+                "mean": 25.882005878,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "shared": {
+                "bias": -2.20475028,
+                "mae": 3.664758591,
+                "mean": 23.738711258,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "world": {
+                "bias": -2.231197305,
+                "mae": 3.61296715,
+                "mean": 23.712264234,
+                "missing": 0,
+                "nonpositive": 0
+              }
+            },
+            "paired": {
+              "anchored_world": {
+                "delete_one": [
+                  -0.736319198,
+                  -0.352247656
+                ],
+                "difference": -0.504583941,
+                "improved": 11,
+                "interval": [
+                  -1.066333392,
+                  0.11373386
+                ],
+                "ties": 0,
+                "worse": 2
+              },
+              "donor": {
+                "delete_one": [
+                  -2.591451778,
+                  -2.017526281
+                ],
+                "difference": -2.367147952,
+                "improved": 11,
+                "interval": [
+                  -3.407123377,
+                  -1.3911794
+                ],
+                "ties": 0,
+                "worse": 2
+              },
+              "full": {
+                "delete_one": [
+                  -0.031807774,
+                  -0.008971002
+                ],
+                "difference": -0.017577674,
+                "improved": 7,
+                "interval": [
+                  -0.061668869,
+                  0.028769209
+                ],
+                "ties": 0,
+                "worse": 6
+              },
+              "hold": {
+                "delete_one": [
+                  -1.686851957,
+                  -1.015434418
+                ],
+                "difference": -1.283275926,
+                "improved": 10,
+                "interval": [
+                  -2.475301615,
+                  0.08879786
+                ],
+                "ties": 0,
+                "worse": 3
+              },
+              "shared": {
+                "delete_one": [
+                  -1.871533653,
+                  -1.10240204
+                ],
+                "difference": -1.501496056,
+                "improved": 10,
+                "interval": [
+                  -2.855025136,
+                  -0.17647794
+                ],
+                "ties": 0,
+                "worse": 3
+              },
+              "world": {
+                "delete_one": [
+                  -1.71956518,
+                  -1.025612674
+                ],
+                "difference": -1.449704614,
+                "improved": 10,
+                "interval": [
+                  -2.723623139,
+                  -0.307477253
+                ],
+                "ties": 0,
+                "worse": 3
+              }
+            },
+            "people": 13,
+            "stages": 13
+          },
+          "oxygen": {
+            "mean": 1.668765795,
+            "methods": {
+              "anchored_world": {
+                "bias": 0.022552927,
+                "mae": 0.064405701,
+                "mean": 1.691318722,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "donor": {
+                "bias": -0.100342647,
+                "mae": 0.147236318,
+                "mean": 1.568423148,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "full": {
+                "bias": -0.176038157,
+                "mae": 0.176038157,
+                "mean": 1.492727638,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "hold": {
+                "bias": -0.517265923,
+                "mae": 0.517265923,
+                "mean": 1.151499872,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "personal": {
+                "bias": -0.100342647,
+                "mae": 0.104972963,
+                "mean": 1.568423148,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "shared": {
+                "bias": 0.083022689,
+                "mae": 0.123652072,
+                "mean": 1.751788484,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "world": {
+                "bias": -0.022264835,
+                "mae": 0.081323891,
+                "mean": 1.64650096,
+                "missing": 0,
+                "nonpositive": 0
+              }
+            },
+            "paired": {
+              "anchored_world": {
+                "delete_one": [
+                  0.027701881,
+                  0.055405518
+                ],
+                "difference": 0.040567262,
+                "improved": 5,
+                "interval": [
+                  -0.015466417,
+                  0.093633152
+                ],
+                "ties": 0,
+                "worse": 8
+              },
+              "donor": {
+                "delete_one": [
+                  -0.054996706,
+                  -0.033134578
+                ],
+                "difference": -0.042263355,
+                "improved": 9,
+                "interval": [
+                  -0.084649994,
+                  0.002976612
+                ],
+                "ties": 0,
+                "worse": 4
+              },
+              "full": {
+                "delete_one": [
+                  -0.078962344,
+                  -0.065509096
+                ],
+                "difference": -0.071065194,
+                "improved": 12,
+                "interval": [
+                  -0.094966649,
+                  -0.044978353
+                ],
+                "ties": 0,
+                "worse": 1
+              },
+              "hold": {
+                "delete_one": [
+                  -0.41813963,
+                  -0.405969462
+                ],
+                "difference": -0.412292961,
+                "improved": 13,
+                "interval": [
+                  -0.43671376,
+                  -0.386643513
+                ],
+                "ties": 0,
+                "worse": 0
+              },
+              "shared": {
+                "delete_one": [
+                  -0.029170359,
+                  -0.000679748
+                ],
+                "difference": -0.018679109,
+                "improved": 5,
+                "interval": [
+                  -0.080629619,
+                  0.037944986
+                ],
+                "ties": 0,
+                "worse": 8
+              },
+              "world": {
+                "delete_one": [
+                  0.010955421,
+                  0.035884473
+                ],
+                "difference": 0.023649072,
+                "improved": 6,
+                "interval": [
+                  -0.024355871,
+                  0.073878507
+                ],
+                "ties": 0,
+                "worse": 7
+              }
+            },
+            "people": 13,
+            "stages": 13
+          },
+          "tidal": {
+            "mean": 1.729769231,
+            "methods": {
+              "anchored_world": {
+                "bias": -0.056261455,
+                "mae": 0.254766521,
+                "mean": 1.673507776,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "donor": {
+                "bias": -0.147531427,
+                "mae": 0.267192438,
+                "mean": 1.582237804,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "full": {
+                "bias": -0.167281977,
+                "mae": 0.304864366,
+                "mean": 1.562487253,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "hold": {
+                "bias": -0.336597675,
+                "mae": 0.396669883,
+                "mean": 1.393171556,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "personal": {
+                "bias": -0.153909245,
+                "mae": 0.296809983,
+                "mean": 1.575859986,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "shared": {
+                "bias": 0.157633343,
+                "mae": 0.243297968,
+                "mean": 1.887402573,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "world": {
+                "bias": 0.016889758,
+                "mae": 0.22190105,
+                "mean": 1.746658989,
+                "missing": 0,
+                "nonpositive": 0
+              }
+            },
+            "paired": {
+              "anchored_world": {
+                "delete_one": [
+                  0.03097179,
+                  0.06239593
+                ],
+                "difference": 0.042043463,
+                "improved": 4,
+                "interval": [
+                  -0.017926745,
+                  0.09662828
+                ],
+                "ties": 0,
+                "worse": 9
+              },
+              "donor": {
+                "delete_one": [
+                  0.016453966,
+                  0.054942586
+                ],
+                "difference": 0.029617546,
+                "improved": 5,
+                "interval": [
+                  -0.046943452,
+                  0.099211736
+                ],
+                "ties": 0,
+                "worse": 8
+              },
+              "full": {
+                "delete_one": [
+                  -0.010284907,
+                  -0.006717278
+                ],
+                "difference": -0.008054383,
+                "improved": 9,
+                "interval": [
+                  -0.014602883,
+                  -0.000846274
+                ],
+                "ties": 0,
+                "worse": 4
+              },
+              "hold": {
+                "delete_one": [
+                  -0.123784933,
+                  -0.085905064
+                ],
+                "difference": -0.0998599,
+                "improved": 9,
+                "interval": [
+                  -0.171266493,
+                  -0.019697305
+                ],
+                "ties": 0,
+                "worse": 4
+              },
+              "shared": {
+                "delete_one": [
+                  0.014410251,
+                  0.084505889
+                ],
+                "difference": 0.053512016,
+                "improved": 5,
+                "interval": [
+                  -0.084858922,
+                  0.193747051
+                ],
+                "ties": 0,
+                "worse": 8
+              },
+              "world": {
+                "delete_one": [
+                  0.050242697,
+                  0.100591917
+                ],
+                "difference": 0.074908933,
+                "improved": 4,
+                "interval": [
+                  -0.023775809,
+                  0.171588467
+                ],
+                "ties": 0,
+                "worse": 9
+              }
+            },
+            "people": 13,
+            "stages": 13
+          },
+          "ventilation": {
+            "mean": 45.37811668,
+            "methods": {
+              "anchored_world": {
+                "bias": -0.870161753,
+                "mae": 2.489155216,
+                "mean": 44.507954927,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "donor": {
+                "bias": -5.054564078,
+                "mae": 6.730759838,
+                "mean": 40.323552603,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "full": {
+                "bias": -5.308615255,
+                "mae": 5.383910247,
+                "mean": 40.069501425,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "hold": {
+                "bias": -14.365633008,
+                "mae": 14.365633008,
+                "mean": 31.012483672,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "personal": {
+                "bias": -5.054564078,
+                "mae": 5.135306483,
+                "mean": 40.323552603,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "shared": {
+                "bias": -0.989374814,
+                "mae": 4.166198712,
+                "mean": 44.388741866,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "world": {
+                "bias": -4.302572133,
+                "mae": 5.287184333,
+                "mean": 41.075544547,
+                "missing": 0,
+                "nonpositive": 0
+              }
+            },
+            "paired": {
+              "anchored_world": {
+                "delete_one": [
+                  2.297092014,
+                  3.119237388
+                ],
+                "difference": 2.646151268,
+                "improved": 3,
+                "interval": [
+                  0.923075135,
+                  4.249884148
+                ],
+                "ties": 0,
+                "worse": 10
+              },
+              "donor": {
+                "delete_one": [
+                  -2.044968888,
+                  -1.203784284
+                ],
+                "difference": -1.595453355,
+                "improved": 9,
+                "interval": [
+                  -3.200817062,
+                  0.119043316
+                ],
+                "ties": 0,
+                "worse": 4
+              },
+              "full": {
+                "delete_one": [
+                  -0.278413797,
+                  -0.21298793
+                ],
+                "difference": -0.248603764,
+                "improved": 11,
+                "interval": [
+                  -0.369374951,
+                  -0.130542077
+                ],
+                "ties": 0,
+                "worse": 2
+              },
+              "hold": {
+                "delete_one": [
+                  -9.445786823,
+                  -9.033907242
+                ],
+                "difference": -9.230326525,
+                "improved": 13,
+                "interval": [
+                  -10.103687256,
+                  -8.333310505
+                ],
+                "ties": 0,
+                "worse": 0
+              },
+              "shared": {
+                "delete_one": [
+                  0.418890746,
+                  1.829983723
+                ],
+                "difference": 0.969107771,
+                "improved": 5,
+                "interval": [
+                  -1.536211271,
+                  3.45475234
+                ],
+                "ties": 0,
+                "worse": 8
+              },
+              "world": {
+                "delete_one": [
+                  -0.6737576,
+                  0.264256494
+                ],
+                "difference": -0.15187785,
+                "improved": 7,
+                "interval": [
+                  -2.018777622,
+                  1.830848718
+                ],
+                "ties": 0,
+                "worse": 6
+              }
+            },
+            "people": 13,
+            "stages": 13
+          }
+        },
+        "people": 13,
+        "stages": 13
+      },
+      "150": {
+        "metrics": {
+          "frequency": {
+            "mean": 29.731666667,
+            "methods": {
+              "anchored_world": {
+                "bias": 2.607232709,
+                "mae": 4.17001419,
+                "mean": 32.338899375,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "donor": {
+                "bias": -0.803004867,
+                "mae": 4.681930697,
+                "mean": 28.9286618,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "full": {
+                "bias": -1.133641018,
+                "mae": 3.136573797,
+                "mean": 28.598025649,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "hold": {
+                "bias": -7.4375,
+                "mae": 7.4375,
+                "mean": 22.294166667,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "personal": {
+                "bias": -1.177416568,
+                "mae": 3.133432985,
+                "mean": 28.554250098,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "shared": {
+                "bias": -2.975100387,
+                "mae": 4.418949649,
+                "mean": 26.75656628,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "world": {
+                "bias": -0.331819298,
+                "mae": 3.186505726,
+                "mean": 29.399847368,
+                "missing": 0,
+                "nonpositive": 0
+              }
+            },
+            "paired": {},
+            "people": 12,
+            "stages": 12
+          },
+          "oxygen": {
+            "mean": 2.208473461,
+            "methods": {
+              "anchored_world": {
+                "bias": 0.000298833,
+                "mae": 0.063564661,
+                "mean": 2.208772294,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "donor": {
+                "bias": -0.196394121,
+                "mae": 0.209641438,
+                "mean": 2.01207934,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "full": {
+                "bias": -0.271630419,
+                "mae": 0.271630419,
+                "mean": 1.936843042,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "hold": {
+                "bias": -1.079338867,
+                "mae": 1.079338867,
+                "mean": 1.129134594,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "personal": {
+                "bias": -0.196061614,
+                "mae": 0.196061614,
+                "mean": 2.012411848,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "shared": {
+                "bias": -0.013003207,
+                "mae": 0.093413459,
+                "mean": 2.195470254,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "world": {
+                "bias": -0.042731906,
+                "mae": 0.090124245,
+                "mean": 2.165741555,
+                "missing": 0,
+                "nonpositive": 0
+              }
+            },
+            "paired": {},
+            "people": 12,
+            "stages": 12
+          },
+          "tidal": {
+            "mean": 1.987083333,
+            "methods": {
+              "anchored_world": {
+                "bias": -0.160201051,
+                "mae": 0.296885465,
+                "mean": 1.826882282,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "donor": {
+                "bias": -0.100061818,
+                "mae": 0.258732403,
+                "mean": 1.887021516,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "full": {
+                "bias": -0.098999268,
+                "mae": 0.250506192,
+                "mean": 1.888084065,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "hold": {
+                "bias": -0.610476685,
+                "mae": 0.614857693,
+                "mean": 1.376606648,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "personal": {
+                "bias": -0.086326222,
+                "mae": 0.24205244,
+                "mean": 1.900757112,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "shared": {
+                "bias": 0.195830891,
+                "mae": 0.271690803,
+                "mean": 2.182914224,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "world": {
+                "bias": -0.094013214,
+                "mae": 0.226694115,
+                "mean": 1.893070119,
+                "missing": 0,
+                "nonpositive": 0
+              }
+            },
+            "paired": {},
+            "people": 12,
+            "stages": 12
+          },
+          "ventilation": {
+            "mean": 58.089753739,
+            "methods": {
+              "anchored_world": {
+                "bias": 0.012842879,
+                "mae": 3.198655377,
+                "mean": 58.102596618,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "donor": {
+                "bias": -4.283308777,
+                "mae": 7.709250598,
+                "mean": 53.806444962,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "full": {
+                "bias": -4.865789771,
+                "mae": 7.145865672,
+                "mean": 53.223963968,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "hold": {
+                "bias": -27.800173482,
+                "mae": 27.800173482,
+                "mean": 30.289580257,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "personal": {
+                "bias": -4.593825784,
+                "mae": 7.105181951,
+                "mean": 53.495927955,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "shared": {
+                "bias": -0.242005437,
+                "mae": 6.454183101,
+                "mean": 57.847748302,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "world": {
+                "bias": -2.953849127,
+                "mae": 4.801513414,
+                "mean": 55.135904612,
+                "missing": 0,
+                "nonpositive": 0
+              }
+            },
+            "paired": {},
+            "people": 12,
+            "stages": 12
+          }
+        },
+        "people": 12,
+        "stages": 12
+      },
+      "200": {
+        "metrics": {
+          "frequency": {
+            "mean": 34.307916667,
+            "methods": {
+              "anchored_world": {
+                "bias": 4.187289522,
+                "mae": 6.834800596,
+                "mean": 38.495206189,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "donor": {
+                "bias": -3.336846578,
+                "mae": 7.616493403,
+                "mean": 30.971070089,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "full": {
+                "bias": -3.667482729,
+                "mae": 6.705554083,
+                "mean": 30.640433938,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "hold": {
+                "bias": -12.01375,
+                "mae": 12.01375,
+                "mean": 22.294166667,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "personal": {
+                "bias": -3.71125828,
+                "mae": 6.701291989,
+                "mean": 30.596658387,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "shared": {
+                "bias": -5.508942098,
+                "mae": 8.125260092,
+                "mean": 28.798974569,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "world": {
+                "bias": 1.248237516,
+                "mae": 5.827262358,
+                "mean": 35.556154182,
+                "missing": 0,
+                "nonpositive": 0
+              }
+            },
+            "paired": {},
+            "people": 12,
+            "stages": 12
+          },
+          "oxygen": {
+            "mean": 2.781581126,
+            "methods": {
+              "anchored_world": {
+                "bias": -0.038689695,
+                "mae": 0.089153732,
+                "mean": 2.742891431,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "donor": {
+                "bias": -0.174809253,
+                "mae": 0.208597635,
+                "mean": 2.606771873,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "full": {
+                "bias": -0.250045551,
+                "mae": 0.256581756,
+                "mean": 2.531535575,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "hold": {
+                "bias": -1.652446532,
+                "mae": 1.652446532,
+                "mean": 1.129134594,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "personal": {
+                "bias": -0.174476745,
+                "mae": 0.187095201,
+                "mean": 2.607104381,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "shared": {
+                "bias": 0.008581661,
+                "mae": 0.141371899,
+                "mean": 2.790162787,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "world": {
+                "bias": -0.081720434,
+                "mae": 0.132346679,
+                "mean": 2.699860691,
+                "missing": 0,
+                "nonpositive": 0
+              }
+            },
+            "paired": {},
+            "people": 12,
+            "stages": 12
+          },
+          "tidal": {
+            "mean": 2.331708333,
+            "methods": {
+              "anchored_world": {
+                "bias": -0.269511918,
+                "mae": 0.342497658,
+                "mean": 2.062196415,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "donor": {
+                "bias": 0.044644371,
+                "mae": 0.284810294,
+                "mean": 2.376352705,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "full": {
+                "bias": 0.052155442,
+                "mae": 0.206000204,
+                "mean": 2.383863775,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "hold": {
+                "bias": -0.955101685,
+                "mae": 0.955101685,
+                "mean": 1.376606648,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "personal": {
+                "bias": 0.064607017,
+                "mae": 0.20918245,
+                "mean": 2.39631535,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "shared": {
+                "bias": 0.355224523,
+                "mae": 0.404076494,
+                "mean": 2.686932856,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "world": {
+                "bias": -0.195520869,
+                "mae": 0.260728225,
+                "mean": 2.136187464,
+                "missing": 0,
+                "nonpositive": 0
+              }
+            },
+            "paired": {},
+            "people": 12,
+            "stages": 12
+          },
+          "ventilation": {
+            "mean": 76.007430418,
+            "methods": {
+              "anchored_world": {
+                "bias": 2.359093239,
+                "mae": 9.219282889,
+                "mean": 78.366523657,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "donor": {
+                "bias": -3.686819246,
+                "mae": 12.238817386,
+                "mean": 72.320611171,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "full": {
+                "bias": -4.269300241,
+                "mae": 12.106888381,
+                "mean": 71.738130177,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "hold": {
+                "bias": -45.717850161,
+                "mae": 45.717850161,
+                "mean": 30.289580257,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "personal": {
+                "bias": -3.997336253,
+                "mae": 12.06620466,
+                "mean": 72.010094165,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "shared": {
+                "bias": 0.354484094,
+                "mae": 11.86662753,
+                "mean": 76.361914511,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "world": {
+                "bias": -0.607598766,
+                "mae": 9.818651799,
+                "mean": 75.399831651,
+                "missing": 0,
+                "nonpositive": 0
+              }
+            },
+            "paired": {},
+            "people": 12,
+            "stages": 12
+          }
+        },
+        "people": 12,
+        "stages": 12
+      }
+    },
+    "flow": {
+      "missing_anchor": 1,
+      "missing_target": 5,
+      "no_higher_stage": 1,
+      "people": 15,
+      "retained": 13
+    }
+  },
+  "bootstrap": 10000,
+  "breath": {
+    "all": {
+      "metrics": {
+        "frequency": {
+          "mean": 29.756923077,
+          "methods": {
+            "anchored_world": {
+              "bias": 2.443639945,
+              "mae": 4.288643433,
+              "mean": 32.200563022,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "donor": {
+              "bias": -1.534429054,
+              "mae": 5.534410711,
+              "mean": 28.222494022,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "full": {
+              "bias": -1.482237506,
+              "mae": 3.7571744,
+              "mean": 28.274685571,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "hold": {
+              "bias": -7.26,
+              "mae": 7.26,
+              "mean": 22.496923077,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "personal": {
+              "bias": -1.534429054,
+              "mae": 3.756892923,
+              "mean": 28.222494022,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "shared": {
+              "bias": -3.677723674,
+              "mae": 5.413675344,
+              "mean": 26.079199403,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "world": {
+              "bias": -0.80681727,
+              "mae": 4.322849157,
+              "mean": 28.950105807,
+              "missing": 0,
+              "nonpositive": 0
+            }
+          },
+          "paired": {
+            "anchored_world": {
+              "delete_one": [
+                -1.141839381,
+                -0.245111665
+              ],
+              "difference": -0.531750509,
+              "improved": 8,
+              "interval": [
+                -2.216493925,
+                1.374277439
+              ],
+              "ties": 0,
+              "worse": 5
+            },
+            "donor": {
+              "delete_one": [
+                -2.0249452,
+                -1.402635332
+              ],
+              "difference": -1.777517788,
+              "improved": 11,
+              "interval": [
+                -2.933271018,
+                -0.730658018
+              ],
+              "ties": 0,
+              "worse": 2
+            },
+            "full": {
+              "delete_one": [
+                -0.013070227,
+                0.009530534
+              ],
+              "difference": -0.000281477,
+              "improved": 5,
+              "interval": [
+                -0.040125952,
+                0.04035666
+              ],
+              "ties": 0,
+              "worse": 8
+            },
+            "hold": {
+              "delete_one": [
+                -3.857129457,
+                -3.212454039
+              ],
+              "difference": -3.503107077,
+              "improved": 11,
+              "interval": [
+                -4.64229993,
+                -2.263912993
+              ],
+              "ties": 0,
+              "worse": 2
+            },
+            "shared": {
+              "delete_one": [
+                -1.936841182,
+                -1.270628936
+              ],
+              "difference": -1.656782421,
+              "improved": 11,
+              "interval": [
+                -2.903970367,
+                -0.500206991
+              ],
+              "ties": 0,
+              "worse": 2
+            },
+            "world": {
+              "delete_one": [
+                -0.918828091,
+                -0.068218595
+              ],
+              "difference": -0.565956234,
+              "improved": 6,
+              "interval": [
+                -2.306253457,
+                1.026774046
+              ],
+              "ties": 0,
+              "worse": 7
+            }
+          },
+          "people": 13,
+          "stages": 37
+        },
+        "oxygen": {
+          "mean": 2.238217115,
+          "methods": {
+            "anchored_world": {
+              "bias": -0.017730691,
+              "mae": 0.119799273,
+              "mean": 2.220486424,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "donor": {
+              "bias": -0.176045905,
+              "mae": 0.258048992,
+              "mean": 2.06217121,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "full": {
+              "bias": -0.242208026,
+              "mae": 0.251527144,
+              "mean": 1.996009089,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "hold": {
+              "bias": -1.054090107,
+              "mae": 1.054090107,
+              "mean": 1.184127008,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "personal": {
+              "bias": -0.176045905,
+              "mae": 0.187622232,
+              "mean": 2.06217121,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "shared": {
+              "bias": -0.015774317,
+              "mae": 0.164575492,
+              "mean": 2.222442798,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "world": {
+              "bias": -0.09517559,
+              "mae": 0.167645622,
+              "mean": 2.143041525,
+              "missing": 0,
+              "nonpositive": 0
+            }
+          },
+          "paired": {
+            "anchored_world": {
+              "delete_one": [
+                0.050165,
+                0.090639993
+              ],
+              "difference": 0.067822959,
+              "improved": 3,
+              "interval": [
+                2.2651e-05,
+                0.130633616
+              ],
+              "ties": 0,
+              "worse": 10
+            },
+            "donor": {
+              "delete_one": [
+                -0.08459969,
+                -0.055869279
+              ],
+              "difference": -0.07042676,
+              "improved": 9,
+              "interval": [
+                -0.128765769,
+                -0.012796321
+              ],
+              "ties": 0,
+              "worse": 4
+            },
+            "full": {
+              "delete_one": [
+                -0.07150044,
+                -0.052890037
+              ],
+              "difference": -0.063904912,
+              "improved": 11,
+              "interval": [
+                -0.100282417,
+                -0.029216343
+              ],
+              "ties": 0,
+              "worse": 2
+            },
+            "hold": {
+              "delete_one": [
+                -0.898865667,
+                -0.853473609
+              ],
+              "difference": -0.866467875,
+              "improved": 13,
+              "interval": [
+                -0.937393718,
+                -0.781018563
+              ],
+              "ties": 0,
+              "worse": 0
+            },
+            "shared": {
+              "delete_one": [
+                0.008358842,
+                0.041124534
+              ],
+              "difference": 0.02304674,
+              "improved": 5,
+              "interval": [
+                -0.037824704,
+                0.080190759
+              ],
+              "ties": 0,
+              "worse": 8
+            },
+            "world": {
+              "delete_one": [
+                0.007622449,
+                0.032100858
+              ],
+              "difference": 0.01997661,
+              "improved": 6,
+              "interval": [
+                -0.036487926,
+                0.075034836
+              ],
+              "ties": 0,
+              "worse": 7
+            }
+          },
+          "people": 13,
+          "stages": 37
+        },
+        "tidal": {
+          "mean": 2.021166667,
+          "methods": {
+            "anchored_world": {
+              "bias": -0.184570109,
+              "mae": 0.26328079,
+              "mean": 1.836596558,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "donor": {
+              "bias": -0.091259978,
+              "mae": 0.29513381,
+              "mean": 1.929906689,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "full": {
+              "bias": -0.111548928,
+              "mae": 0.241734794,
+              "mean": 1.909617739,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "hold": {
+              "bias": -0.646083709,
+              "mae": 0.666650547,
+              "mean": 1.375082958,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "personal": {
+              "bias": -0.097833971,
+              "mae": 0.23496365,
+              "mean": 1.923332696,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "shared": {
+              "bias": 0.225760499,
+              "mae": 0.292688261,
+              "mean": 2.246927165,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "world": {
+              "bias": -0.089564626,
+              "mae": 0.230050256,
+              "mean": 1.931602041,
+              "missing": 0,
+              "nonpositive": 0
+            }
+          },
+          "paired": {
+            "anchored_world": {
+              "delete_one": [
+                -0.043509098,
+                -0.017784746
+              ],
+              "difference": -0.02831714,
+              "improved": 9,
+              "interval": [
+                -0.0810821,
+                0.029185848
+              ],
+              "ties": 0,
+              "worse": 4
+            },
+            "donor": {
+              "delete_one": [
+                -0.08485362,
+                -0.037015545
+              ],
+              "difference": -0.06017016,
+              "improved": 10,
+              "interval": [
+                -0.150594779,
+                0.032137988
+              ],
+              "ties": 0,
+              "worse": 3
+            },
+            "full": {
+              "delete_one": [
+                -0.007548256,
+                -0.005441062
+              ],
+              "difference": -0.006771144,
+              "improved": 12,
+              "interval": [
+                -0.010738785,
+                -0.003049693
+              ],
+              "ties": 0,
+              "worse": 1
+            },
+            "hold": {
+              "delete_one": [
+                -0.494503254,
+                -0.410890264
+              ],
+              "difference": -0.431686897,
+              "improved": 12,
+              "interval": [
+                -0.549067476,
+                -0.27656089
+              ],
+              "ties": 0,
+              "worse": 1
+            },
+            "shared": {
+              "delete_one": [
+                -0.102995556,
+                -0.014241284
+              ],
+              "difference": -0.057724611,
+              "improved": 8,
+              "interval": [
+                -0.193363896,
+                0.079350217
+              ],
+              "ties": 0,
+              "worse": 5
+            },
+            "world": {
+              "delete_one": [
+                -0.031162,
+                0.030323434
+              ],
+              "difference": 0.004913394,
+              "improved": 6,
+              "interval": [
+                -0.099315733,
+                0.111586141
+              ],
+              "ties": 0,
+              "worse": 7
+            }
+          },
+          "people": 13,
+          "stages": 37
+        },
+        "ventilation": {
+          "mean": 59.458525641,
+          "methods": {
+            "anchored_world": {
+              "bias": -0.187818309,
+              "mae": 5.827698332,
+              "mean": 59.270707332,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "donor": {
+              "bias": -5.202487462,
+              "mae": 9.986957351,
+              "mean": 54.256038179,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "full": {
+              "bias": -5.473190096,
+              "mae": 8.590853663,
+              "mean": 53.985335545,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "hold": {
+              "bias": -28.729141026,
+              "mae": 28.729141026,
+              "mean": 30.729384615,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "personal": {
+              "bias": -5.202487462,
+              "mae": 8.445079433,
+              "mean": 54.256038179,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "shared": {
+              "bias": -0.870850599,
+              "mae": 8.529125189,
+              "mean": 58.587675042,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "world": {
+              "bias": -3.337129632,
+              "mae": 7.319856184,
+              "mean": 56.121396009,
+              "missing": 0,
+              "nonpositive": 0
+            }
+          },
+          "paired": {
+            "anchored_world": {
+              "delete_one": [
+                2.145842189,
+                3.043185293
+              ],
+              "difference": 2.6173811,
+              "improved": 5,
+              "interval": [
+                0.487745047,
+                4.78757908
+              ],
+              "ties": 0,
+              "worse": 8
+            },
+            "donor": {
+              "delete_one": [
+                -1.952031192,
+                -0.939672513
+              ],
+              "difference": -1.541877918,
+              "improved": 9,
+              "interval": [
+                -3.341100046,
+                0.227390009
+              ],
+              "ties": 0,
+              "worse": 4
+            },
+            "full": {
+              "delete_one": [
+                -0.177515183,
+                -0.075812392
+              ],
+              "difference": -0.145774231,
+              "improved": 7,
+              "interval": [
+                -0.333785776,
+                0.017661264
+              ],
+              "ties": 0,
+              "worse": 6
+            },
+            "hold": {
+              "delete_one": [
+                -21.26809439,
+                -19.849365839
+              ],
+              "difference": -20.284061593,
+              "improved": 13,
+              "interval": [
+                -22.631682728,
+                -17.538518732
+              ],
+              "ties": 0,
+              "worse": 0
+            },
+            "shared": {
+              "delete_one": [
+                -0.683373688,
+                0.535155624
+              ],
+              "difference": -0.084045757,
+              "improved": 8,
+              "interval": [
+                -2.291235984,
+                2.131128553
+              ],
+              "ties": 0,
+              "worse": 5
+            },
+            "world": {
+              "delete_one": [
+                0.774978534,
+                1.611119513
+              ],
+              "difference": 1.125223248,
+              "improved": 4,
+              "interval": [
+                -0.427164325,
+                2.583347284
+              ],
+              "ties": 0,
+              "worse": 9
+            }
+          },
+          "people": 13,
+          "stages": 37
+        }
+      },
+      "people": 13,
+      "stages": 37
+    },
+    "anchor": {
+      "age": 29.615384615,
+      "mass": 80.994050913,
+      "means": {
+        "frequency": 22.496923077,
+        "oxygen": 1.184127008,
+        "tidal": 1.375846154,
+        "ventilation": 30.729384615
+      },
+      "watts": 50
+    },
+    "by_load": {
+      "100": {
+        "metrics": {
+          "frequency": {
+            "mean": 25.943461538,
+            "methods": {
+              "anchored_world": {
+                "bias": 1.01925991,
+                "mae": 2.667846476,
+                "mean": 26.962721448,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "donor": {
+                "bias": -0.06145566,
+                "mae": 4.530410488,
+                "mean": 25.882005878,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "full": {
+                "bias": -0.009264112,
+                "mae": 2.18084021,
+                "mean": 25.934197427,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "hold": {
+                "bias": -3.446538462,
+                "mae": 3.446538462,
+                "mean": 22.496923077,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "personal": {
+                "bias": -0.06145566,
+                "mae": 2.163262535,
+                "mean": 25.882005878,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "shared": {
+                "bias": -2.20475028,
+                "mae": 3.664758591,
+                "mean": 23.738711258,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "world": {
+                "bias": -2.231197305,
+                "mae": 3.61296715,
+                "mean": 23.712264234,
+                "missing": 0,
+                "nonpositive": 0
+              }
+            },
+            "paired": {
+              "anchored_world": {
+                "delete_one": [
+                  -0.736319198,
+                  -0.352247656
+                ],
+                "difference": -0.504583941,
+                "improved": 11,
+                "interval": [
+                  -1.066333392,
+                  0.11373386
+                ],
+                "ties": 0,
+                "worse": 2
+              },
+              "donor": {
+                "delete_one": [
+                  -2.591451778,
+                  -2.017526281
+                ],
+                "difference": -2.367147952,
+                "improved": 11,
+                "interval": [
+                  -3.407123377,
+                  -1.3911794
+                ],
+                "ties": 0,
+                "worse": 2
+              },
+              "full": {
+                "delete_one": [
+                  -0.031807774,
+                  -0.008971002
+                ],
+                "difference": -0.017577674,
+                "improved": 7,
+                "interval": [
+                  -0.061668869,
+                  0.028769209
+                ],
+                "ties": 0,
+                "worse": 6
+              },
+              "hold": {
+                "delete_one": [
+                  -1.686851957,
+                  -1.015434418
+                ],
+                "difference": -1.283275926,
+                "improved": 10,
+                "interval": [
+                  -2.475301615,
+                  0.08879786
+                ],
+                "ties": 0,
+                "worse": 3
+              },
+              "shared": {
+                "delete_one": [
+                  -1.871533653,
+                  -1.10240204
+                ],
+                "difference": -1.501496056,
+                "improved": 10,
+                "interval": [
+                  -2.855025136,
+                  -0.17647794
+                ],
+                "ties": 0,
+                "worse": 3
+              },
+              "world": {
+                "delete_one": [
+                  -1.71956518,
+                  -1.025612674
+                ],
+                "difference": -1.449704614,
+                "improved": 10,
+                "interval": [
+                  -2.723623139,
+                  -0.307477253
+                ],
+                "ties": 0,
+                "worse": 3
+              }
+            },
+            "people": 13,
+            "stages": 13
+          },
+          "oxygen": {
+            "mean": 1.709186126,
+            "methods": {
+              "anchored_world": {
+                "bias": 0.014759733,
+                "mae": 0.106112285,
+                "mean": 1.723945859,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "donor": {
+                "bias": -0.11766923,
+                "mae": 0.228269954,
+                "mean": 1.591516896,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "full": {
+                "bias": -0.183831351,
+                "mae": 0.191339072,
+                "mean": 1.525354775,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "hold": {
+                "bias": -0.525059118,
+                "mae": 0.525059118,
+                "mean": 1.184127008,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "personal": {
+                "bias": -0.11766923,
+                "mae": 0.131700503,
+                "mean": 1.591516896,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "shared": {
+                "bias": 0.042602358,
+                "mae": 0.154395707,
+                "mean": 1.751788484,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "world": {
+                "bias": -0.062685166,
+                "mae": 0.148621143,
+                "mean": 1.64650096,
+                "missing": 0,
+                "nonpositive": 0
+              }
+            },
+            "paired": {
+              "anchored_world": {
+                "delete_one": [
+                  0.009936161,
+                  0.041557687
+                ],
+                "difference": 0.025588218,
+                "improved": 5,
+                "interval": [
+                  -0.027427476,
+                  0.077728734
+                ],
+                "ties": 0,
+                "worse": 8
+              },
+              "donor": {
+                "delete_one": [
+                  -0.112948619,
+                  -0.079787558
+                ],
+                "difference": -0.096569451,
+                "improved": 10,
+                "interval": [
+                  -0.160608054,
+                  -0.032264675
+                ],
+                "ties": 0,
+                "worse": 3
+              },
+              "full": {
+                "delete_one": [
+                  -0.068424913,
+                  -0.048268166
+                ],
+                "difference": -0.059638569,
+                "improved": 10,
+                "interval": [
+                  -0.099060103,
+                  -0.020209063
+                ],
+                "ties": 0,
+                "worse": 3
+              },
+              "hold": {
+                "delete_one": [
+                  -0.407036454,
+                  -0.382560169
+                ],
+                "difference": -0.393358615,
+                "improved": 13,
+                "interval": [
+                  -0.439681618,
+                  -0.343150018
+                ],
+                "ties": 0,
+                "worse": 0
+              },
+              "shared": {
+                "delete_one": [
+                  -0.04119493,
+                  0.00618668
+                ],
+                "difference": -0.022695204,
+                "improved": 6,
+                "interval": [
+                  -0.102012615,
+                  0.048610032
+                ],
+                "ties": 0,
+                "worse": 7
+              },
+              "world": {
+                "delete_one": [
+                  -0.037045792,
+                  0.001695655
+                ],
+                "difference": -0.01692064,
+                "improved": 8,
+                "interval": [
+                  -0.086537213,
+                  0.053139211
+                ],
+                "ties": 0,
+                "worse": 5
+              }
+            },
+            "people": 13,
+            "stages": 13
+          },
+          "tidal": {
+            "mean": 1.729769231,
+            "methods": {
+              "anchored_world": {
+                "bias": -0.073431399,
+                "mae": 0.187681621,
+                "mean": 1.656337831,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "donor": {
+                "bias": -0.15890962,
+                "mae": 0.297570774,
+                "mean": 1.570859611,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "full": {
+                "bias": -0.183500319,
+                "mae": 0.264267754,
+                "mean": 1.546268911,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "hold": {
+                "bias": -0.354686273,
+                "mae": 0.398921146,
+                "mean": 1.375082958,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "personal": {
+                "bias": -0.169144601,
+                "mae": 0.250364932,
+                "mean": 1.560624629,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "shared": {
+                "bias": 0.157633343,
+                "mae": 0.243297968,
+                "mean": 1.887402573,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "world": {
+                "bias": 0.016889758,
+                "mae": 0.22190105,
+                "mean": 1.746658989,
+                "missing": 0,
+                "nonpositive": 0
+              }
+            },
+            "paired": {
+              "anchored_world": {
+                "delete_one": [
+                  0.053484441,
+                  0.073010395
+                ],
+                "difference": 0.062683311,
+                "improved": 3,
+                "interval": [
+                  0.023608381,
+                  0.101871197
+                ],
+                "ties": 0,
+                "worse": 10
+              },
+              "donor": {
+                "delete_one": [
+                  -0.070808942,
+                  -0.023223357
+                ],
+                "difference": -0.047205843,
+                "improved": 10,
+                "interval": [
+                  -0.13725858,
+                  0.04526313
+                ],
+                "ties": 0,
+                "worse": 3
+              },
+              "full": {
+                "delete_one": [
+                  -0.015640069,
+                  -0.011057613
+                ],
+                "difference": -0.013902822,
+                "improved": 12,
+                "interval": [
+                  -0.021449595,
+                  -0.007251467
+                ],
+                "ties": 0,
+                "worse": 1
+              },
+              "hold": {
+                "delete_one": [
+                  -0.170793967,
+                  -0.137793064
+                ],
+                "difference": -0.148556214,
+                "improved": 11,
+                "interval": [
+                  -0.203340602,
+                  -0.081726654
+                ],
+                "ties": 0,
+                "worse": 2
+              },
+              "shared": {
+                "delete_one": [
+                  -0.032804684,
+                  0.051569602
+                ],
+                "difference": 0.007066964,
+                "improved": 7,
+                "interval": [
+                  -0.146194524,
+                  0.15482162
+                ],
+                "ties": 0,
+                "worse": 6
+              },
+              "world": {
+                "delete_one": [
+                  -0.005648972,
+                  0.05857115
+                ],
+                "difference": 0.028463882,
+                "improved": 5,
+                "interval": [
+                  -0.087722114,
+                  0.142825231
+                ],
+                "ties": 0,
+                "worse": 8
+              }
+            },
+            "people": 13,
+            "stages": 13
+          },
+          "ventilation": {
+            "mean": 43.756346154,
+            "methods": {
+              "anchored_world": {
+                "bias": 0.468509716,
+                "mae": 3.332377982,
+                "mean": 44.22485587,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "donor": {
+                "bias": -3.699241151,
+                "mae": 7.442366024,
+                "mean": 40.057105003,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "full": {
+                "bias": -3.969943786,
+                "mae": 5.095831963,
+                "mean": 39.786402368,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "hold": {
+                "bias": -13.026961538,
+                "mae": 13.026961538,
+                "mean": 30.729384615,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "personal": {
+                "bias": -3.699241151,
+                "mae": 4.891331154,
+                "mean": 40.057105003,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "shared": {
+                "bias": 0.632395712,
+                "mae": 5.76660169,
+                "mean": 44.388741866,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "world": {
+                "bias": -2.680801607,
+                "mae": 5.259252564,
+                "mean": 41.075544547,
+                "missing": 0,
+                "nonpositive": 0
+              }
+            },
+            "paired": {
+              "anchored_world": {
+                "delete_one": [
+                  1.09054344,
+                  1.926104801
+                ],
+                "difference": 1.558953172,
+                "improved": 4,
+                "interval": [
+                  -0.110643165,
+                  3.241582137
+                ],
+                "ties": 0,
+                "worse": 9
+              },
+              "donor": {
+                "delete_one": [
+                  -3.01425502,
+                  -2.032925877
+                ],
+                "difference": -2.55103487,
+                "improved": 10,
+                "interval": [
+                  -4.195655717,
+                  -0.861790705
+                ],
+                "ties": 0,
+                "worse": 3
+              },
+              "full": {
+                "delete_one": [
+                  -0.241135643,
+                  -0.139432852
+                ],
+                "difference": -0.204500809,
+                "improved": 8,
+                "interval": [
+                  -0.398352905,
+                  -0.026628102
+                ],
+                "ties": 0,
+                "worse": 5
+              },
+              "hold": {
+                "delete_one": [
+                  -8.967233323,
+                  -7.847187446
+                ],
+                "difference": -8.135630384,
+                "improved": 12,
+                "interval": [
+                  -9.573400251,
+                  -6.123138018
+                ],
+                "ties": 0,
+                "worse": 1
+              },
+              "shared": {
+                "delete_one": [
+                  -1.540533865,
+                  -0.274526881
+                ],
+                "difference": -0.875270536,
+                "improved": 8,
+                "interval": [
+                  -3.103198314,
+                  1.35670901
+                ],
+                "ties": 0,
+                "worse": 5
+              },
+              "world": {
+                "delete_one": [
+                  -0.771064496,
+                  0.127342065
+                ],
+                "difference": -0.367921409,
+                "improved": 7,
+                "interval": [
+                  -2.134252092,
+                  1.389974603
+                ],
+                "ties": 0,
+                "worse": 6
+              }
+            },
+            "people": 13,
+            "stages": 13
+          }
+        },
+        "people": 13,
+        "stages": 13
+      },
+      "150": {
+        "metrics": {
+          "frequency": {
+            "mean": 29.731666667,
+            "methods": {
+              "anchored_world": {
+                "bias": 2.607232709,
+                "mae": 4.17001419,
+                "mean": 32.338899375,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "donor": {
+                "bias": -0.803004867,
+                "mae": 4.681930697,
+                "mean": 28.9286618,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "full": {
+                "bias": -1.133641018,
+                "mae": 3.136573797,
+                "mean": 28.598025649,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "hold": {
+                "bias": -7.4375,
+                "mae": 7.4375,
+                "mean": 22.294166667,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "personal": {
+                "bias": -1.177416568,
+                "mae": 3.133432985,
+                "mean": 28.554250098,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "shared": {
+                "bias": -2.975100387,
+                "mae": 4.418949649,
+                "mean": 26.75656628,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "world": {
+                "bias": -0.331819298,
+                "mae": 3.186505726,
+                "mean": 29.399847368,
+                "missing": 0,
+                "nonpositive": 0
+              }
+            },
+            "paired": {},
+            "people": 12,
+            "stages": 12
+          },
+          "oxygen": {
+            "mean": 2.247985764,
+            "methods": {
+              "anchored_world": {
+                "bias": 0.00965535,
+                "mae": 0.094475285,
+                "mean": 2.257641114,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "donor": {
+                "bias": -0.213770675,
+                "mae": 0.275519154,
+                "mean": 2.034215089,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "full": {
+                "bias": -0.262273902,
+                "mae": 0.262273902,
+                "mean": 1.985711862,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "hold": {
+                "bias": -1.06998235,
+                "mae": 1.06998235,
+                "mean": 1.178003414,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "personal": {
+                "bias": -0.200984175,
+                "mae": 0.200984175,
+                "mean": 2.047001589,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "shared": {
+                "bias": -0.05251551,
+                "mae": 0.163089171,
+                "mean": 2.195470254,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "world": {
+                "bias": -0.082244209,
+                "mae": 0.16002841,
+                "mean": 2.165741555,
+                "missing": 0,
+                "nonpositive": 0
+              }
+            },
+            "paired": {},
+            "people": 12,
+            "stages": 12
+          },
+          "tidal": {
+            "mean": 1.987083333,
+            "methods": {
+              "anchored_world": {
+                "bias": -0.172356218,
+                "mae": 0.251012351,
+                "mean": 1.814727115,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "donor": {
+                "bias": -0.110411571,
+                "mae": 0.284048738,
+                "mean": 1.876671763,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "full": {
+                "bias": -0.109916995,
+                "mae": 0.1956909,
+                "mean": 1.877166339,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "hold": {
+                "bias": -0.623608484,
+                "mae": 0.642529597,
+                "mean": 1.363474849,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "personal": {
+                "bias": -0.096545382,
+                "mae": 0.186110083,
+                "mean": 1.890537951,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "shared": {
+                "bias": 0.195830891,
+                "mae": 0.271690803,
+                "mean": 2.182914224,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "world": {
+                "bias": -0.094013214,
+                "mae": 0.226694115,
+                "mean": 1.893070119,
+                "missing": 0,
+                "nonpositive": 0
+              }
+            },
+            "paired": {},
+            "people": 12,
+            "stages": 12
+          },
+          "ventilation": {
+            "mean": 57.676833333,
+            "methods": {
+              "anchored_world": {
+                "bias": 0.280224694,
+                "mae": 3.169186922,
+                "mean": 57.957058027,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "donor": {
+                "bias": -4.147625085,
+                "mae": 7.849852798,
+                "mean": 53.529208248,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "full": {
+                "bias": -4.598407956,
+                "mae": 6.659389811,
+                "mean": 53.078425377,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "hold": {
+                "bias": -27.532791667,
+                "mae": 27.532791667,
+                "mean": 30.144041667,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "personal": {
+                "bias": -4.317883609,
+                "mae": 6.488883008,
+                "mean": 53.358949724,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "shared": {
+                "bias": 0.170914968,
+                "mae": 6.422851737,
+                "mean": 57.847748302,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "world": {
+                "bias": -2.540928721,
+                "mae": 4.585286324,
+                "mean": 55.135904612,
+                "missing": 0,
+                "nonpositive": 0
+              }
+            },
+            "paired": {},
+            "people": 12,
+            "stages": 12
+          }
+        },
+        "people": 12,
+        "stages": 12
+      },
+      "200": {
+        "metrics": {
+          "frequency": {
+            "mean": 34.307916667,
+            "methods": {
+              "anchored_world": {
+                "bias": 4.187289522,
+                "mae": 6.834800596,
+                "mean": 38.495206189,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "donor": {
+                "bias": -3.336846578,
+                "mae": 7.616493403,
+                "mean": 30.971070089,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "full": {
+                "bias": -3.667482729,
+                "mae": 6.705554083,
+                "mean": 30.640433938,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "hold": {
+                "bias": -12.01375,
+                "mae": 12.01375,
+                "mean": 22.294166667,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "personal": {
+                "bias": -3.71125828,
+                "mae": 6.701291989,
+                "mean": 30.596658387,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "shared": {
+                "bias": -5.508942098,
+                "mae": 8.125260092,
+                "mean": 28.798974569,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "world": {
+                "bias": 1.248237516,
+                "mae": 5.827262358,
+                "mean": 35.556154182,
+                "missing": 0,
+                "nonpositive": 0
+              }
+            },
+            "paired": {},
+            "people": 12,
+            "stages": 12
+          },
+          "oxygen": {
+            "mean": 2.843616791,
+            "methods": {
+              "anchored_world": {
+                "bias": -0.05185654,
+                "mae": 0.148504108,
+                "mean": 2.791760251,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "donor": {
+                "bias": -0.214709169,
+                "mae": 0.29068834,
+                "mean": 2.628907622,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "full": {
+                "bias": -0.263212395,
+                "mae": 0.285366164,
+                "mean": 2.580404395,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "hold": {
+                "bias": -1.665613377,
+                "mae": 1.665613377,
+                "mean": 1.178003414,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "personal": {
+                "bias": -0.201922669,
+                "mae": 0.224345186,
+                "mean": 2.641694122,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "shared": {
+                "bias": -0.053454004,
+                "mae": 0.195968732,
+                "mean": 2.790162787,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "world": {
+                "bias": -0.143756099,
+                "mae": 0.208402195,
+                "mean": 2.699860691,
+                "missing": 0,
+                "nonpositive": 0
+              }
+            },
+            "paired": {},
+            "people": 12,
+            "stages": 12
+          },
+          "tidal": {
+            "mean": 2.331708333,
+            "methods": {
+              "anchored_world": {
+                "bias": -0.280792471,
+                "mae": 0.334174978,
+                "mean": 2.050915862,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "donor": {
+                "bias": 0.035028989,
+                "mae": 0.299288491,
+                "mean": 2.366737323,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "full": {
+                "bias": 0.041510486,
+                "mae": 0.20832162,
+                "mean": 2.37321882,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "hold": {
+                "bias": -0.968233484,
+                "mae": 0.968233484,
+                "mean": 1.363474849,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "personal": {
+                "bias": 0.054642837,
+                "mae": 0.213475228,
+                "mean": 2.38635117,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "shared": {
+                "bias": 0.355224523,
+                "mae": 0.404076494,
+                "mean": 2.686932856,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "world": {
+                "bias": -0.195520869,
+                "mae": 0.260728225,
+                "mean": 2.136187464,
+                "missing": 0,
+                "nonpositive": 0
+              }
+            },
+            "paired": {},
+            "people": 12,
+            "stages": 12
+          },
+          "ventilation": {
+            "mean": 77.887416667,
+            "methods": {
+              "anchored_world": {
+                "bias": 0.3335684,
+                "mae": 10.429001721,
+                "mean": 78.220985067,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "donor": {
+                "bias": -5.844042209,
+                "mae": 13.636289689,
+                "mean": 72.043374458,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "full": {
+                "bias": -6.29482508,
+                "mae": 13.146537625,
+                "mean": 71.592591587,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "hold": {
+                "bias": -47.743375,
+                "mae": 47.743375,
+                "mean": 30.144041667,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "personal": {
+                "bias": -6.014300733,
+                "mae": 13.090294403,
+                "mean": 71.873115934,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "shared": {
+                "bias": -1.525502156,
+                "mae": 12.888880685,
+                "mean": 76.361914511,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "world": {
+                "bias": -2.487585016,
+                "mae": 10.593766839,
+                "mean": 75.399831651,
+                "missing": 0,
+                "nonpositive": 0
+              }
+            },
+            "paired": {},
+            "people": 12,
+            "stages": 12
+          }
+        },
+        "people": 12,
+        "stages": 12
+      }
+    },
+    "flow": {
+      "missing_anchor": 1,
+      "missing_target": 5,
+      "no_higher_stage": 1,
+      "people": 15,
+      "retained": 13
+    },
+    "mean_tidal_discrepancy_liters": 0.001117833
+  },
+  "development": "9340cc1b37690aa5bf490f07844c8eec891d64dfc84e72fb8e1aca835689cac4",
+  "fit": "b969cf308a4e1796e93e8f1077f82ece43c8e60143bd2fe03bc671a75ab7e0b0",
+  "mixing": {
+    "all": {
+      "metrics": {
+        "frequency": {
+          "mean": 29.701752137,
+          "methods": {
+            "anchored_world": {
+              "bias": 1.790349347,
+              "mae": 4.057377353,
+              "mean": 31.492101483,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "donor": {
+              "bias": -2.170877959,
+              "mae": 5.390327767,
+              "mean": 27.530874177,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "full": {
+              "bias": -2.135528104,
+              "mae": 3.972599252,
+              "mean": 27.566224033,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "hold": {
+              "bias": -7.913290598,
+              "mae": 8.088418803,
+              "mean": 21.788461538,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "personal": {
+              "bias": -2.170877959,
+              "mae": 3.987051938,
+              "mean": 27.530874177,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "shared": {
+              "bias": -3.622552734,
+              "mae": 5.188903109,
+              "mean": 26.079199403,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "world": {
+              "bias": -0.751646329,
+              "mae": 4.366632333,
+              "mean": 28.950105807,
+              "missing": 0,
+              "nonpositive": 0
+            }
+          },
+          "paired": {
+            "anchored_world": {
+              "delete_one": [
+                -0.641179694,
+                0.281602203
+              ],
+              "difference": -0.070325415,
+              "improved": 7,
+              "interval": [
+                -1.668999596,
+                1.664094538
+              ],
+              "ties": 0,
+              "worse": 6
+            },
+            "donor": {
+              "delete_one": [
+                -1.633829842,
+                -1.099242183
+              ],
+              "difference": -1.403275829,
+              "improved": 10,
+              "interval": [
+                -2.441583697,
+                -0.422062488
+              ],
+              "ties": 0,
+              "worse": 3
+            },
+            "full": {
+              "delete_one": [
+                0.006219892,
+                0.025313462
+              ],
+              "difference": 0.014452686,
+              "improved": 6,
+              "interval": [
+                -0.018514612,
+                0.046326396
+              ],
+              "ties": 0,
+              "worse": 7
+            },
+            "hold": {
+              "delete_one": [
+                -4.392993766,
+                -3.768232195
+              ],
+              "difference": -4.101366866,
+              "improved": 13,
+              "interval": [
+                -5.224450175,
+                -3.027431565
+              ],
+              "ties": 0,
+              "worse": 0
+            },
+            "shared": {
+              "delete_one": [
+                -1.423338045,
+                -0.91445864
+              ],
+              "difference": -1.201851171,
+              "improved": 7,
+              "interval": [
+                -2.323563506,
+                -0.119163797
+              ],
+              "ties": 0,
+              "worse": 6
+            },
+            "world": {
+              "delete_one": [
+                -0.68841034,
+                0.018015156
+              ],
+              "difference": -0.379580395,
+              "improved": 7,
+              "interval": [
+                -1.948171572,
+                1.11261309
+              ],
+              "ties": 0,
+              "worse": 6
+            }
+          },
+          "people": 13,
+          "stages": 37
+        },
+        "oxygen": {
+          "mean": 2.165094181,
+          "methods": {
+            "anchored_world": {
+              "bias": 0.021514048,
+              "mae": 0.109980802,
+              "mean": 2.186608229,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "donor": {
+              "bias": -0.126902228,
+              "mae": 0.257551466,
+              "mean": 2.038191953,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "full": {
+              "bias": -0.202963287,
+              "mae": 0.229943627,
+              "mean": 1.962130894,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "hold": {
+              "bias": -1.014845367,
+              "mae": 1.014845367,
+              "mean": 1.150248813,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "personal": {
+              "bias": -0.126902228,
+              "mae": 0.159122261,
+              "mean": 2.038191953,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "shared": {
+              "bias": 0.057348617,
+              "mae": 0.195905848,
+              "mean": 2.222442798,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "world": {
+              "bias": -0.022052655,
+              "mae": 0.171203073,
+              "mean": 2.143041525,
+              "missing": 0,
+              "nonpositive": 0
+            }
+          },
+          "paired": {
+            "anchored_world": {
+              "delete_one": [
+                0.031836415,
+                0.069000802
+              ],
+              "difference": 0.049141459,
+              "improved": 3,
+              "interval": [
+                -0.018936405,
+                0.115035851
+              ],
+              "ties": 0,
+              "worse": 10
+            },
+            "donor": {
+              "delete_one": [
+                -0.109675286,
+                -0.085958438
+              ],
+              "difference": -0.098429205,
+              "improved": 12,
+              "interval": [
+                -0.138350464,
+                -0.059724283
+              ],
+              "ties": 0,
+              "worse": 1
+            },
+            "full": {
+              "delete_one": [
+                -0.077446152,
+                -0.060152611
+              ],
+              "difference": -0.070821366,
+              "improved": 12,
+              "interval": [
+                -0.103236522,
+                -0.039531768
+              ],
+              "ties": 0,
+              "worse": 1
+            },
+            "hold": {
+              "delete_one": [
+                -0.887256515,
+                -0.841850567
+              ],
+              "difference": -0.855723106,
+              "improved": 13,
+              "interval": [
+                -0.93439499,
+                -0.765427644
+              ],
+              "ties": 0,
+              "worse": 0
+            },
+            "shared": {
+              "delete_one": [
+                -0.051436113,
+                -0.016545763
+              ],
+              "difference": -0.036783587,
+              "improved": 7,
+              "interval": [
+                -0.102682626,
+                0.025529691
+              ],
+              "ties": 0,
+              "worse": 6
+            },
+            "world": {
+              "delete_one": [
+                -0.026190377,
+                0.004291499
+              ],
+              "difference": -0.012080812,
+              "improved": 7,
+              "interval": [
+                -0.068051299,
+                0.041127575
+              ],
+              "ties": 0,
+              "worse": 6
+            }
+          },
+          "people": 13,
+          "stages": 37
+        },
+        "tidal": {
+          "mean": 2.014333333,
+          "methods": {
+            "anchored_world": {
+              "bias": -0.172128733,
+              "mae": 0.233947137,
+              "mean": 1.842204601,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "donor": {
+              "bias": -0.069734572,
+              "mae": 0.288763575,
+              "mean": 1.944598761,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "full": {
+              "bias": -0.099345079,
+              "mae": 0.212593562,
+              "mean": 1.914988254,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "hold": {
+              "bias": -0.643443693,
+              "mae": 0.65495351,
+              "mean": 1.37088964,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "personal": {
+              "bias": -0.084192656,
+              "mae": 0.204130652,
+              "mean": 1.930140677,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "shared": {
+              "bias": 0.232593832,
+              "mae": 0.296627445,
+              "mean": 2.246927165,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "world": {
+              "bias": -0.082731292,
+              "mae": 0.234841228,
+              "mean": 1.931602041,
+              "missing": 0,
+              "nonpositive": 0
+            }
+          },
+          "paired": {
+            "anchored_world": {
+              "delete_one": [
+                -0.04605306,
+                -0.020609931
+              ],
+              "difference": -0.029816485,
+              "improved": 9,
+              "interval": [
+                -0.075941478,
+                0.021585241
+              ],
+              "ties": 0,
+              "worse": 4
+            },
+            "donor": {
+              "delete_one": [
+                -0.11359913,
+                -0.059681384
+              ],
+              "difference": -0.084632923,
+              "improved": 11,
+              "interval": [
+                -0.173439379,
+                0.002731414
+              ],
+              "ties": 0,
+              "worse": 2
+            },
+            "full": {
+              "delete_one": [
+                -0.009494979,
+                -0.007078154
+              ],
+              "difference": -0.00846291,
+              "improved": 11,
+              "interval": [
+                -0.013116843,
+                -0.003963134
+              ],
+              "ties": 0,
+              "worse": 2
+            },
+            "hold": {
+              "delete_one": [
+                -0.506535199,
+                -0.430787355
+              ],
+              "difference": -0.450822858,
+              "improved": 12,
+              "interval": [
+                -0.562542891,
+                -0.308727436
+              ],
+              "ties": 0,
+              "worse": 1
+            },
+            "shared": {
+              "delete_one": [
+                -0.124626558,
+                -0.046691675
+              ],
+              "difference": -0.092496793,
+              "improved": 8,
+              "interval": [
+                -0.213656957,
+                0.016984694
+              ],
+              "ties": 0,
+              "worse": 5
+            },
+            "world": {
+              "delete_one": [
+                -0.051937574,
+                -0.004476762
+              ],
+              "difference": -0.030710575,
+              "improved": 8,
+              "interval": [
+                -0.119931178,
+                0.050976266
+              ],
+              "ties": 0,
+              "worse": 5
+            }
+          },
+          "people": 13,
+          "stages": 37
+        },
+        "ventilation": {
+          "mean": 59.395935897,
+          "methods": {
+            "anchored_world": {
+              "bias": -1.159651642,
+              "mae": 5.579612275,
+              "mean": 58.236284255,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "donor": {
+              "bias": -6.113477597,
+              "mae": 10.150879146,
+              "mean": 53.2824583,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "full": {
+              "bias": -6.44502343,
+              "mae": 8.980166543,
+              "mean": 52.950912468,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "hold": {
+              "bias": -29.700974359,
+              "mae": 29.700974359,
+              "mean": 29.694961538,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "personal": {
+              "bias": -6.113477597,
+              "mae": 8.738856436,
+              "mean": 53.2824583,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "shared": {
+              "bias": -0.808260855,
+              "mae": 8.377250955,
+              "mean": 58.587675042,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "world": {
+              "bias": -3.274539888,
+              "mae": 7.109215396,
+              "mean": 56.121396009,
+              "missing": 0,
+              "nonpositive": 0
+            }
+          },
+          "paired": {
+            "anchored_world": {
+              "delete_one": [
+                2.605619532,
+                3.668920583
+              ],
+              "difference": 3.159244161,
+              "improved": 4,
+              "interval": [
+                0.918515922,
+                5.51426915
+              ],
+              "ties": 0,
+              "worse": 9
+            },
+            "donor": {
+              "delete_one": [
+                -1.952856254,
+                -0.849218529
+              ],
+              "difference": -1.41202271,
+              "improved": 9,
+              "interval": [
+                -3.351522041,
+                0.571997398
+              ],
+              "ties": 0,
+              "worse": 4
+            },
+            "full": {
+              "delete_one": [
+                -0.278790971,
+                -0.168604628
+              ],
+              "difference": -0.241310107,
+              "improved": 10,
+              "interval": [
+                -0.433591174,
+                -0.072780954
+              ],
+              "ties": 0,
+              "worse": 3
+            },
+            "hold": {
+              "delete_one": [
+                -22.003167625,
+                -20.308580673
+              ],
+              "difference": -20.962117923,
+              "improved": 13,
+              "interval": [
+                -23.805583931,
+                -17.611070964
+              ],
+              "ties": 0,
+              "worse": 0
+            },
+            "shared": {
+              "delete_one": [
+                -0.148130948,
+                1.191586557
+              ],
+              "difference": 0.361605481,
+              "improved": 5,
+              "interval": [
+                -1.974482885,
+                2.397286211
+              ],
+              "ties": 0,
+              "worse": 8
+            },
+            "world": {
+              "delete_one": [
+                1.264548284,
+                2.331214214
+              ],
+              "difference": 1.62964104,
+              "improved": 4,
+              "interval": [
+                -0.367844076,
+                3.486280598
+              ],
+              "ties": 0,
+              "worse": 9
+            }
+          },
+          "people": 13,
+          "stages": 37
+        }
+      },
+      "people": 13,
+      "stages": 37
+    },
+    "anchor": {
+      "age": 29.615384615,
+      "mass": 80.994050913,
+      "means": {
+        "frequency": 21.788461538,
+        "oxygen": 1.150248813,
+        "tidal": 1.372076923,
+        "ventilation": 29.694961538
+      },
+      "watts": 50
+    },
+    "by_load": {
+      "100": {
+        "metrics": {
+          "frequency": {
+            "mean": 26.096153846,
+            "methods": {
+              "anchored_world": {
+                "bias": 0.158106064,
+                "mae": 2.645815809,
+                "mean": 26.25425991,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "donor": {
+                "bias": -0.905767813,
+                "mae": 4.430457118,
+                "mean": 25.190386033,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "full": {
+                "bias": -0.870417958,
+                "mae": 2.488946183,
+                "mean": 25.225735888,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "hold": {
+                "bias": -4.307692308,
+                "mae": 4.833076923,
+                "mean": 21.788461538,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "personal": {
+                "bias": -0.905767813,
+                "mae": 2.497065913,
+                "mean": 25.190386033,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "shared": {
+                "bias": -2.357442588,
+                "mae": 3.913262398,
+                "mean": 23.738711258,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "world": {
+                "bias": -2.383889612,
+                "mae": 3.737241754,
+                "mean": 23.712264234,
+                "missing": 0,
+                "nonpositive": 0
+              }
+            },
+            "paired": {
+              "anchored_world": {
+                "delete_one": [
+                  -0.350049815,
+                  -0.023555865
+                ],
+                "difference": -0.148749896,
+                "improved": 7,
+                "interval": [
+                  -0.693294365,
+                  0.435315752
+                ],
+                "ties": 0,
+                "worse": 6
+              },
+              "donor": {
+                "delete_one": [
+                  -2.362830689,
+                  -1.700540158
+                ],
+                "difference": -1.933391205,
+                "improved": 12,
+                "interval": [
+                  -2.982788708,
+                  -0.752233378
+                ],
+                "ties": 0,
+                "worse": 1
+              },
+              "full": {
+                "delete_one": [
+                  -0.000640811,
+                  0.01845276
+                ],
+                "difference": 0.00811973,
+                "improved": 6,
+                "interval": [
+                  -0.032413845,
+                  0.047531161
+                ],
+                "ties": 0,
+                "worse": 7
+              },
+              "hold": {
+                "delete_one": [
+                  -2.811100722,
+                  -2.140099999
+                ],
+                "difference": -2.33601101,
+                "improved": 11,
+                "interval": [
+                  -3.346425421,
+                  -1.101846276
+                ],
+                "ties": 0,
+                "worse": 2
+              },
+              "shared": {
+                "delete_one": [
+                  -1.923306839,
+                  -1.146666063
+                ],
+                "difference": -1.416196484,
+                "improved": 10,
+                "interval": [
+                  -2.649738341,
+                  -0.013084115
+                ],
+                "ties": 0,
+                "worse": 3
+              },
+              "world": {
+                "delete_one": [
+                  -1.803534972,
+                  -0.932587586
+                ],
+                "difference": -1.240175841,
+                "improved": 11,
+                "interval": [
+                  -2.487665522,
+                  0.186554633
+                ],
+                "ties": 0,
+                "worse": 2
+              }
+            },
+            "people": 13,
+            "stages": 13
+          },
+          "oxygen": {
+            "mean": 1.644936901,
+            "methods": {
+              "anchored_world": {
+                "bias": 0.045130763,
+                "mae": 0.093438252,
+                "mean": 1.690067663,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "donor": {
+                "bias": -0.077399262,
+                "mae": 0.250250145,
+                "mean": 1.567537639,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "full": {
+                "bias": -0.153460321,
+                "mae": 0.187535428,
+                "mean": 1.49147658,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "hold": {
+                "bias": -0.494688088,
+                "mae": 0.494688088,
+                "mean": 1.150248813,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "personal": {
+                "bias": -0.077399262,
+                "mae": 0.127465107,
+                "mean": 1.567537639,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "shared": {
+                "bias": 0.106851583,
+                "mae": 0.210084341,
+                "mean": 1.751788484,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "world": {
+                "bias": 0.001564059,
+                "mae": 0.188917624,
+                "mean": 1.64650096,
+                "missing": 0,
+                "nonpositive": 0
+              }
+            },
+            "paired": {
+              "anchored_world": {
+                "delete_one": [
+                  0.021150066,
+                  0.049192186
+                ],
+                "difference": 0.034026855,
+                "improved": 6,
+                "interval": [
+                  -0.016718393,
+                  0.085530377
+                ],
+                "ties": 0,
+                "worse": 7
+              },
+              "donor": {
+                "delete_one": [
+                  -0.139278224,
+                  -0.102075331
+                ],
+                "difference": -0.122785037,
+                "improved": 10,
+                "interval": [
+                  -0.192096801,
+                  -0.0562974
+                ],
+                "ties": 0,
+                "worse": 3
+              },
+              "full": {
+                "delete_one": [
+                  -0.068856802,
+                  -0.051573355
+                ],
+                "difference": -0.060070321,
+                "improved": 11,
+                "interval": [
+                  -0.093579569,
+                  -0.026262718
+                ],
+                "ties": 0,
+                "worse": 2
+              },
+              "hold": {
+                "delete_one": [
+                  -0.406422484,
+                  -0.357008896
+                ],
+                "difference": -0.36722298,
+                "improved": 12,
+                "interval": [
+                  -0.433838902,
+                  -0.274129855
+                ],
+                "ties": 0,
+                "worse": 1
+              },
+              "shared": {
+                "delete_one": [
+                  -0.101091397,
+                  -0.045588279
+                ],
+                "difference": -0.082619234,
+                "improved": 7,
+                "interval": [
+                  -0.18499513,
+                  0.008458745
+                ],
+                "ties": 0,
+                "worse": 6
+              },
+              "world": {
+                "delete_one": [
+                  -0.07967639,
+                  -0.033404472
+                ],
+                "difference": -0.061452516,
+                "improved": 7,
+                "interval": [
+                  -0.140063586,
+                  0.010583959
+                ],
+                "ties": 0,
+                "worse": 6
+              }
+            },
+            "people": 13,
+            "stages": 13
+          },
+          "tidal": {
+            "mean": 1.699230769,
+            "methods": {
+              "anchored_world": {
+                "bias": -0.040300512,
+                "mae": 0.147085258,
+                "mean": 1.658930257,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "donor": {
+                "bias": -0.121658774,
+                "mae": 0.296144679,
+                "mean": 1.577571995,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "full": {
+                "bias": -0.153415954,
+                "mae": 0.226024846,
+                "mean": 1.545814815,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "hold": {
+                "bias": -0.328341129,
+                "mae": 0.356420248,
+                "mean": 1.37088964,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "personal": {
+                "bias": -0.137373712,
+                "mae": 0.210267458,
+                "mean": 1.561857057,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "shared": {
+                "bias": 0.188171804,
+                "mae": 0.267067199,
+                "mean": 1.887402573,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "world": {
+                "bias": 0.04742822,
+                "mae": 0.216802819,
+                "mean": 1.746658989,
+                "missing": 0,
+                "nonpositive": 0
+              }
+            },
+            "paired": {
+              "anchored_world": {
+                "delete_one": [
+                  0.054172631,
+                  0.07373582
+                ],
+                "difference": 0.0631822,
+                "improved": 4,
+                "interval": [
+                  0.021504115,
+                  0.105135459
+                ],
+                "ties": 0,
+                "worse": 9
+              },
+              "donor": {
+                "delete_one": [
+                  -0.114921148,
+                  -0.055497285
+                ],
+                "difference": -0.08587722,
+                "improved": 10,
+                "interval": [
+                  -0.183499267,
+                  0.005794496
+                ],
+                "ties": 0,
+                "worse": 3
+              },
+              "full": {
+                "delete_one": [
+                  -0.017330868,
+                  -0.012544951
+                ],
+                "difference": -0.015757388,
+                "improved": 12,
+                "interval": [
+                  -0.023970924,
+                  -0.008690975
+                ],
+                "ties": 0,
+                "worse": 1
+              },
+              "hold": {
+                "delete_one": [
+                  -0.171865539,
+                  -0.133672237
+                ],
+                "difference": -0.14615279,
+                "improved": 11,
+                "interval": [
+                  -0.209964695,
+                  -0.067040112
+                ],
+                "ties": 0,
+                "worse": 2
+              },
+              "shared": {
+                "delete_one": [
+                  -0.088915865,
+                  -0.00832941
+                ],
+                "difference": -0.05679974,
+                "improved": 9,
+                "interval": [
+                  -0.199645,
+                  0.081389533
+                ],
+                "ties": 0,
+                "worse": 4
+              },
+              "world": {
+                "delete_one": [
+                  -0.032528709,
+                  0.029945222
+                ],
+                "difference": -0.00653536,
+                "improved": 6,
+                "interval": [
+                  -0.121907262,
+                  0.098991395
+                ],
+                "ties": 0,
+                "worse": 7
+              }
+            },
+            "people": 13,
+            "stages": 13
+          },
+          "ventilation": {
+            "mean": 43.464153846,
+            "methods": {
+              "anchored_world": {
+                "bias": -0.273721053,
+                "mae": 2.880011056,
+                "mean": 43.190432793,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "donor": {
+                "bias": -4.380628722,
+                "mae": 8.125684537,
+                "mean": 39.083525124,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "full": {
+                "bias": -4.712174555,
+                "mae": 6.126567683,
+                "mean": 38.751979291,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "hold": {
+                "bias": -13.769192308,
+                "mae": 13.769192308,
+                "mean": 29.694961538,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "personal": {
+                "bias": -4.380628722,
+                "mae": 5.782429363,
+                "mean": 39.083525124,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "shared": {
+                "bias": 0.92458802,
+                "mae": 6.097563228,
+                "mean": 44.388741866,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "world": {
+                "bias": -2.388609299,
+                "mae": 5.958479144,
+                "mean": 41.075544547,
+                "missing": 0,
+                "nonpositive": 0
+              }
+            },
+            "paired": {
+              "anchored_world": {
+                "delete_one": [
+                  2.555514655,
+                  3.39226709
+                ],
+                "difference": 2.902418307,
+                "improved": 3,
+                "interval": [
+                  1.127199486,
+                  4.598182054
+                ],
+                "ties": 0,
+                "worse": 10
+              },
+              "donor": {
+                "delete_one": [
+                  -2.922715089,
+                  -1.858053698
+                ],
+                "difference": -2.343255173,
+                "improved": 11,
+                "interval": [
+                  -4.097380835,
+                  -0.378925705
+                ],
+                "ties": 0,
+                "worse": 2
+              },
+              "full": {
+                "delete_one": [
+                  -0.384442159,
+                  -0.280001857
+                ],
+                "difference": -0.344138319,
+                "improved": 12,
+                "interval": [
+                  -0.516787319,
+                  -0.184873328
+                ],
+                "ties": 0,
+                "worse": 1
+              },
+              "hold": {
+                "delete_one": [
+                  -9.29430187,
+                  -7.690931113
+                ],
+                "difference": -7.986762944,
+                "improved": 12,
+                "interval": [
+                  -9.991459358,
+                  -4.974629151
+                ],
+                "ties": 0,
+                "worse": 1
+              },
+              "shared": {
+                "delete_one": [
+                  -1.115484818,
+                  0.390312813
+                ],
+                "difference": -0.315133865,
+                "improved": 5,
+                "interval": [
+                  -3.078763823,
+                  2.388986398
+                ],
+                "ties": 0,
+                "worse": 8
+              },
+              "world": {
+                "delete_one": [
+                  -0.724943722,
+                  0.207712117
+                ],
+                "difference": -0.176049781,
+                "improved": 7,
+                "interval": [
+                  -2.199343301,
+                  1.899189657
+                ],
+                "ties": 0,
+                "worse": 6
+              }
+            },
+            "people": 13,
+            "stages": 13
+          }
+        },
+        "people": 13,
+        "stages": 13
+      },
+      "150": {
+        "metrics": {
+          "frequency": {
+            "mean": 30.064166667,
+            "methods": {
+              "anchored_world": {
+                "bias": 1.647232709,
+                "mae": 3.547626247,
+                "mean": 31.711399375,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "donor": {
+                "bias": -1.83371112,
+                "mae": 4.983522971,
+                "mean": 28.230455546,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "full": {
+                "bias": -2.093641018,
+                "mae": 3.604582543,
+                "mean": 27.970525649,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "hold": {
+                "bias": -8.3975,
+                "mae": 8.3975,
+                "mean": 21.666666667,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "personal": {
+                "bias": -2.122499509,
+                "mae": 3.623707646,
+                "mean": 27.941667157,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "shared": {
+                "bias": -3.307600387,
+                "mae": 4.995616316,
+                "mean": 26.75656628,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "world": {
+                "bias": -0.664319298,
+                "mae": 3.25111467,
+                "mean": 29.399847368,
+                "missing": 0,
+                "nonpositive": 0
+              }
+            },
+            "paired": {},
+            "people": 12,
+            "stages": 12
+          },
+          "oxygen": {
+            "mean": 2.184075485,
+            "methods": {
+              "anchored_world": {
+                "bias": 0.036758109,
+                "mae": 0.102110857,
+                "mean": 2.220833593,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "donor": {
+                "bias": -0.173666869,
+                "mae": 0.263172588,
+                "mean": 2.010408615,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "full": {
+                "bias": -0.235171143,
+                "mae": 0.243877224,
+                "mean": 1.948904341,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "hold": {
+                "bias": -1.042879592,
+                "mae": 1.042879592,
+                "mean": 1.141195893,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "personal": {
+                "bias": -0.163126553,
+                "mae": 0.164271392,
+                "mean": 2.020948931,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "shared": {
+                "bias": 0.011394769,
+                "mae": 0.168738364,
+                "mean": 2.195470254,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "world": {
+                "bias": -0.01833393,
+                "mae": 0.151216229,
+                "mean": 2.165741555,
+                "missing": 0,
+                "nonpositive": 0
+              }
+            },
+            "paired": {},
+            "people": 12,
+            "stages": 12
+          },
+          "tidal": {
+            "mean": 1.985208333,
+            "methods": {
+              "anchored_world": {
+                "bias": -0.175195659,
+                "mae": 0.233379424,
+                "mean": 1.810012675,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "donor": {
+                "bias": -0.094463843,
+                "mae": 0.276386225,
+                "mean": 1.89074449,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "full": {
+                "bias": -0.112079903,
+                "mae": 0.198322398,
+                "mean": 1.873128431,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "hold": {
+                "bias": -0.635769646,
+                "mae": 0.642757505,
+                "mean": 1.349438687,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "personal": {
+                "bias": -0.097047744,
+                "mae": 0.185683272,
+                "mean": 1.88816059,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "shared": {
+                "bias": 0.197705891,
+                "mae": 0.26673247,
+                "mean": 2.182914224,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "world": {
+                "bias": -0.092138214,
+                "mae": 0.212984233,
+                "mean": 1.893070119,
+                "missing": 0,
+                "nonpositive": 0
+              }
+            },
+            "paired": {},
+            "people": 12,
+            "stages": 12
+          },
+          "ventilation": {
+            "mean": 58.306208333,
+            "methods": {
+              "anchored_world": {
+                "bias": -1.478483639,
+                "mae": 3.750304737,
+                "mean": 56.827724694,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "donor": {
+                "bias": -5.743135982,
+                "mae": 8.527111922,
+                "mean": 52.563072351,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "full": {
+                "bias": -6.357116289,
+                "mae": 7.81574921,
+                "mean": 51.949092044,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "hold": {
+                "bias": -29.2915,
+                "mae": 29.2915,
+                "mean": 29.014708333,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "personal": {
+                "bias": -6.010166267,
+                "mae": 7.5854208,
+                "mean": 52.296042066,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "shared": {
+                "bias": -0.458460032,
+                "mae": 6.44656007,
+                "mean": 57.847748302,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "world": {
+                "bias": -3.170303721,
+                "mae": 4.839457829,
+                "mean": 55.135904612,
+                "missing": 0,
+                "nonpositive": 0
+              }
+            },
+            "paired": {},
+            "people": 12,
+            "stages": 12
+          }
+        },
+        "people": 12,
+        "stages": 12
+      },
+      "200": {
+        "metrics": {
+          "frequency": {
+            "mean": 32.989861111,
+            "methods": {
+              "anchored_world": {
+                "bias": 4.877845078,
+                "mae": 5.89482571,
+                "mean": 37.867706189,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "donor": {
+                "bias": -2.716997276,
+                "mae": 6.211983886,
+                "mean": 30.272863835,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "full": {
+                "bias": -2.976927174,
+                "mae": 5.683061301,
+                "mean": 30.012933938,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "hold": {
+                "bias": -11.323194444,
+                "mae": 11.323194444,
+                "mean": 21.666666667,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "personal": {
+                "bias": -3.005785665,
+                "mae": 5.683236683,
+                "mean": 29.984075446,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "shared": {
+                "bias": -4.190886542,
+                "mae": 5.90803787,
+                "mean": 28.798974569,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "world": {
+                "bias": 2.566293071,
+                "mae": 5.12948458,
+                "mean": 35.556154182,
+                "missing": 0,
+                "nonpositive": 0
+              }
+            },
+            "paired": {},
+            "people": 12,
+            "stages": 12
+          },
+          "oxygen": {
+            "mean": 2.751911843,
+            "methods": {
+              "anchored_world": {
+                "bias": 0.003040887,
+                "mae": 0.135331978,
+                "mean": 2.75495273,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "donor": {
+                "bias": -0.146810695,
+                "mae": 0.279666542,
+                "mean": 2.605101148,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "full": {
+                "bias": -0.208314969,
+                "mae": 0.250380296,
+                "mean": 2.543596874,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "hold": {
+                "bias": -1.61071595,
+                "mae": 1.61071595,
+                "mean": 1.141195893,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "personal": {
+                "bias": -0.136270379,
+                "mae": 0.18560265,
+                "mean": 2.615641465,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "shared": {
+                "bias": 0.038250944,
+                "mae": 0.219382861,
+                "mean": 2.790162787,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "world": {
+                "bias": -0.052051152,
+                "mae": 0.197552554,
+                "mean": 2.699860691,
+                "missing": 0,
+                "nonpositive": 0
+              }
+            },
+            "paired": {},
+            "people": 12,
+            "stages": 12
+          },
+          "tidal": {
+            "mean": 2.385541667,
+            "methods": {
+              "anchored_world": {
+                "bias": -0.33515008,
+                "mae": 0.362192653,
+                "mean": 2.050391587,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "donor": {
+                "bias": 0.005937824,
+                "mae": 0.304160729,
+                "mean": 2.391479491,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "full": {
+                "bias": -0.009388676,
+                "mae": 0.212544116,
+                "mean": 2.376152991,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "hold": {
+                "bias": -1.03610298,
+                "mae": 1.03610298,
+                "mean": 1.349438687,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "personal": {
+                "bias": 0.005160623,
+                "mae": 0.21703411,
+                "mean": 2.390702289,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "shared": {
+                "bias": 0.301391189,
+                "mae": 0.355003842,
+                "mean": 2.686932856,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "world": {
+                "bias": -0.249354203,
+                "mae": 0.294144892,
+                "mean": 2.136187464,
+                "missing": 0,
+                "nonpositive": 0
+              }
+            },
+            "paired": {},
+            "people": 12,
+            "stages": 12
+          },
+          "ventilation": {
+            "mean": 77.379166667,
+            "methods": {
+              "anchored_world": {
+                "bias": -0.287514933,
+                "mae": 9.557085054,
+                "mean": 77.091651733,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "donor": {
+                "bias": -6.301928106,
+                "mae": 12.582363401,
+                "mean": 71.07723856,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "full": {
+                "bias": -6.915908413,
+                "mae": 12.16423139,
+                "mean": 70.463258253,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "hold": {
+                "bias": -48.364458333,
+                "mae": 48.364458333,
+                "mean": 29.014708333,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "personal": {
+                "bias": -6.568958391,
+                "mae": 12.007567723,
+                "mean": 70.810208276,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "shared": {
+                "bias": -1.017252156,
+                "mae": 12.021039424,
+                "mean": 76.361914511,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "world": {
+                "bias": -1.979335016,
+                "mae": 8.905517309,
+                "mean": 75.399831651,
+                "missing": 0,
+                "nonpositive": 0
+              }
+            },
+            "paired": {},
+            "people": 12,
+            "stages": 12
+          }
+        },
+        "people": 12,
+        "stages": 12
+      }
+    },
+    "flow": {
+      "missing_anchor": 1,
+      "missing_target": 5,
+      "no_higher_stage": 1,
+      "people": 15,
+      "retained": 13
+    },
+    "mean_tidal_discrepancy_liters": 0.003166307
+  },
+  "plan": "681fd4e059c1a5dd3a69e0510fbad3e0bcd73d5b",
+  "seed": 74319,
+  "sources": {
+    "knoxville": "ab65814806c557c1ebe8f8c5b11939975a6ebeb2aca686b5a1b4b235e9ab4eed",
+    "toronto": "382cd529583d803442505493f1e9b4b41db320ac5ee260392a09a7a06e7250de"
+  },
+  "toronto": {
+    "all": {
+      "metrics": {
+        "frequency": {
+          "mean": 31.025,
+          "methods": {
+            "anchored_world": {
+              "bias": -0.596598781,
+              "mae": 2.821437956,
+              "mean": 30.428401219,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "donor": {
+              "bias": -1.429596927,
+              "mae": 7.378793983,
+              "mean": 29.595403073,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "full": {
+              "bias": -1.333821483,
+              "mae": 2.732031315,
+              "mean": 29.691178517,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "hold": {
+              "bias": -5.675,
+              "mae": 5.675,
+              "mean": 25.35,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "personal": {
+              "bias": -1.429596927,
+              "mae": 2.770271601,
+              "mean": 29.595403073,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "shared": {
+              "bias": -5.362704842,
+              "mae": 5.974672238,
+              "mean": 25.662295158,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "world": {
+              "bias": -6.261451642,
+              "mae": 6.449586155,
+              "mean": 24.763548358,
+              "missing": 0,
+              "nonpositive": 0
+            }
+          },
+          "paired": {
+            "anchored_world": {
+              "delete_one": [
+                -0.182763605,
+                0.053873188
+              ],
+              "difference": -0.051166355,
+              "improved": 11,
+              "interval": [
+                -0.497667032,
+                0.412088754
+              ],
+              "ties": 0,
+              "worse": 9
+            },
+            "donor": {
+              "delete_one": [
+                -4.839609896,
+                -4.063972251
+              ],
+              "difference": -4.608522382,
+              "improved": 20,
+              "interval": [
+                -6.303569035,
+                -3.180498498
+              ],
+              "ties": 0,
+              "worse": 0
+            },
+            "full": {
+              "delete_one": [
+                0.017003627,
+                0.048137998
+              ],
+              "difference": 0.038240286,
+              "improved": 11,
+              "interval": [
+                -0.025148342,
+                0.110871092
+              ],
+              "ties": 0,
+              "worse": 9
+            },
+            "hold": {
+              "delete_one": [
+                -3.208725674,
+                -2.810394633
+              ],
+              "difference": -2.904728399,
+              "improved": 17,
+              "interval": [
+                -3.780299574,
+                -1.911429493
+              ],
+              "ties": 0,
+              "worse": 3
+            },
+            "shared": {
+              "delete_one": [
+                -3.515538764,
+                -2.418298879
+              ],
+              "difference": -3.204400637,
+              "improved": 15,
+              "interval": [
+                -5.816634088,
+                -0.996233918
+              ],
+              "ties": 0,
+              "worse": 5
+            },
+            "world": {
+              "delete_one": [
+                -3.974776151,
+                -2.897413834
+              ],
+              "difference": -3.679314554,
+              "improved": 15,
+              "interval": [
+                -6.247513365,
+                -1.495774449
+              ],
+              "ties": 0,
+              "worse": 5
+            }
+          },
+          "people": 20,
+          "stages": 20
+        },
+        "oxygen": {
+          "mean": 1.663725,
+          "methods": {
+            "anchored_world": {
+              "bias": 0.077312778,
+              "mae": 0.115725111,
+              "mean": 1.741037778,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "donor": {
+              "bias": -0.058069813,
+              "mae": 0.135686571,
+              "mean": 1.605655187,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "full": {
+              "bias": -0.092681948,
+              "mae": 0.125672651,
+              "mean": 1.571043052,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "hold": {
+              "bias": -0.462,
+              "mae": 0.462,
+              "mean": 1.201725,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "personal": {
+              "bias": -0.058069813,
+              "mae": 0.092210925,
+              "mean": 1.605655187,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "shared": {
+              "bias": 0.025774868,
+              "mae": 0.100457008,
+              "mean": 1.689499868,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "world": {
+              "bias": -0.077817442,
+              "mae": 0.111312157,
+              "mean": 1.585907558,
+              "missing": 0,
+              "nonpositive": 0
+            }
+          },
+          "paired": {
+            "anchored_world": {
+              "delete_one": [
+                -0.032001319,
+                -0.011997682
+              ],
+              "difference": -0.023514186,
+              "improved": 12,
+              "interval": [
+                -0.073721072,
+                0.0272106
+              ],
+              "ties": 0,
+              "worse": 8
+            },
+            "donor": {
+              "delete_one": [
+                -0.053057857,
+                -0.026495616
+              ],
+              "difference": -0.043475646,
+              "improved": 14,
+              "interval": [
+                -0.086056654,
+                -0.007724804
+              ],
+              "ties": 0,
+              "worse": 6
+            },
+            "full": {
+              "delete_one": [
+                -0.037652792,
+                -0.029790458
+              ],
+              "difference": -0.033461726,
+              "improved": 14,
+              "interval": [
+                -0.051474435,
+                -0.014737831
+              ],
+              "ties": 0,
+              "worse": 6
+            },
+            "hold": {
+              "delete_one": [
+                -0.382485785,
+                -0.364465388
+              ],
+              "difference": -0.369789075,
+              "improved": 20,
+              "interval": [
+                -0.403668407,
+                -0.329132682
+              ],
+              "ties": 0,
+              "worse": 0
+            },
+            "shared": {
+              "delete_one": [
+                -0.02123585,
+                0.005211846
+              ],
+              "difference": -0.008246083,
+              "improved": 13,
+              "interval": [
+                -0.053736955,
+                0.038862131
+              ],
+              "ties": 0,
+              "worse": 7
+            },
+            "world": {
+              "delete_one": [
+                -0.028041066,
+                0.000937262
+              ],
+              "difference": -0.019101232,
+              "improved": 7,
+              "interval": [
+                -0.069000098,
+                0.021242465
+              ],
+              "ties": 0,
+              "worse": 13
+            }
+          },
+          "people": 20,
+          "stages": 20
+        },
+        "tidal": {
+          "mean": 1.621525,
+          "methods": {
+            "anchored_world": {
+              "bias": -0.061132194,
+              "mae": 0.110112565,
+              "mean": 1.560392806,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "donor": {
+              "bias": -0.129363076,
+              "mae": 0.311692681,
+              "mean": 1.492161924,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "full": {
+              "bias": -0.125072249,
+              "mae": 0.138503423,
+              "mean": 1.496452751,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "hold": {
+              "bias": -0.299097392,
+              "mae": 0.299097392,
+              "mean": 1.322427608,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "personal": {
+              "bias": -0.117588507,
+              "mae": 0.132962772,
+              "mean": 1.503936493,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "shared": {
+              "bias": 0.129610431,
+              "mae": 0.222809516,
+              "mean": 1.751135431,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "world": {
+              "bias": 0.018490659,
+              "mae": 0.205084982,
+              "mean": 1.640015659,
+              "missing": 0,
+              "nonpositive": 0
+            }
+          },
+          "paired": {
+            "anchored_world": {
+              "delete_one": [
+                0.016572116,
+                0.028577788
+              ],
+              "difference": 0.022850207,
+              "improved": 6,
+              "interval": [
+                -0.001816752,
+                0.047327639
+              ],
+              "ties": 0,
+              "worse": 14
+            },
+            "donor": {
+              "delete_one": [
+                -0.192719018,
+                -0.162479118
+              ],
+              "difference": -0.178729909,
+              "improved": 19,
+              "interval": [
+                -0.236897464,
+                -0.122651858
+              ],
+              "ties": 0,
+              "worse": 1
+            },
+            "full": {
+              "delete_one": [
+                -0.006593508,
+                -0.00470885
+              ],
+              "difference": -0.005540651,
+              "improved": 14,
+              "interval": [
+                -0.009388545,
+                -0.001651755
+              ],
+              "ties": 0,
+              "worse": 6
+            },
+            "hold": {
+              "delete_one": [
+                -0.173288042,
+                -0.161733547
+              ],
+              "difference": -0.16613462,
+              "improved": 20,
+              "interval": [
+                -0.188945095,
+                -0.142391481
+              ],
+              "ties": 0,
+              "worse": 0
+            },
+            "shared": {
+              "delete_one": [
+                -0.114558999,
+                -0.063756018
+              ],
+              "difference": -0.089846744,
+              "improved": 12,
+              "interval": [
+                -0.202748288,
+                0.017727891
+              ],
+              "ties": 0,
+              "worse": 8
+            },
+            "world": {
+              "delete_one": [
+                -0.092902364,
+                -0.053760016
+              ],
+              "difference": -0.072122209,
+              "improved": 14,
+              "interval": [
+                -0.151759743,
+                0.007474463
+              ],
+              "ties": 0,
+              "worse": 6
+            }
+          },
+          "people": 20,
+          "stages": 20
+        },
+        "ventilation": {
+          "mean": 47.0975,
+          "methods": {
+            "anchored_world": {
+              "bias": -1.477180556,
+              "mae": 3.936718056,
+              "mean": 45.620319444,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "donor": {
+              "bias": -4.042095119,
+              "mae": 6.834925337,
+              "mean": 43.055404881,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "full": {
+              "bias": -4.151629782,
+              "mae": 5.006809456,
+              "mean": 42.945870218,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "hold": {
+              "bias": -14.96,
+              "mae": 14.96,
+              "mean": 32.1375,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "personal": {
+              "bias": -4.042095119,
+              "mae": 4.936088765,
+              "mean": 43.055404881,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "shared": {
+              "bias": -2.289380811,
+              "mae": 5.290107516,
+              "mean": 44.808119189,
+              "missing": 0,
+              "nonpositive": 0
+            },
+            "world": {
+              "bias": -6.794873554,
+              "mae": 7.344316834,
+              "mean": 40.302626446,
+              "missing": 0,
+              "nonpositive": 0
+            }
+          },
+          "paired": {
+            "anchored_world": {
+              "delete_one": [
+                0.79177603,
+                1.200884055
+              ],
+              "difference": 0.999370709,
+              "improved": 6,
+              "interval": [
+                0.016785745,
+                1.927163592
+              ],
+              "ties": 0,
+              "worse": 14
+            },
+            "donor": {
+              "delete_one": [
+                -2.210431024,
+                -1.489303473
+              ],
+              "difference": -1.898836572,
+              "improved": 16,
+              "interval": [
+                -3.243544801,
+                -0.645438773
+              ],
+              "ties": 0,
+              "worse": 4
+            },
+            "full": {
+              "delete_one": [
+                -0.098924986,
+                -0.044942356
+              ],
+              "difference": -0.070720691,
+              "improved": 12,
+              "interval": [
+                -0.188033274,
+                0.044106154
+              ],
+              "ties": 0,
+              "worse": 8
+            },
+            "hold": {
+              "delete_one": [
+                -10.396403226,
+                -9.937190407
+              ],
+              "difference": -10.023911235,
+              "improved": 20,
+              "interval": [
+                -10.761405365,
+                -9.061410175
+              ],
+              "ties": 0,
+              "worse": 0
+            },
+            "shared": {
+              "delete_one": [
+                -0.693835233,
+                0.019098834
+              ],
+              "difference": -0.354018751,
+              "improved": 10,
+              "interval": [
+                -1.966827589,
+                1.196905171
+              ],
+              "ties": 0,
+              "worse": 10
+            },
+            "world": {
+              "delete_one": [
+                -2.634583227,
+                -1.917661512
+              ],
+              "difference": -2.408228069,
+              "improved": 15,
+              "interval": [
+                -4.099934141,
+                -0.919066647
+              ],
+              "ties": 0,
+              "worse": 5
+            }
+          },
+          "people": 20,
+          "stages": 20
+        }
+      },
+      "people": 20,
+      "stages": 20
+    },
+    "anchor": {
+      "age": 22.1,
+      "mass": 72.515,
+      "means": {
+        "frequency": 25.35,
+        "oxygen": 1.201725,
+        "tidal": 1.335525,
+        "ventilation": 32.1375
+      },
+      "watts": 50
+    },
+    "by_load": {
+      "100": {
+        "metrics": {
+          "frequency": {
+            "mean": 31.025,
+            "methods": {
+              "anchored_world": {
+                "bias": -0.596598781,
+                "mae": 2.821437956,
+                "mean": 30.428401219,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "donor": {
+                "bias": -1.429596927,
+                "mae": 7.378793983,
+                "mean": 29.595403073,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "full": {
+                "bias": -1.333821483,
+                "mae": 2.732031315,
+                "mean": 29.691178517,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "hold": {
+                "bias": -5.675,
+                "mae": 5.675,
+                "mean": 25.35,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "personal": {
+                "bias": -1.429596927,
+                "mae": 2.770271601,
+                "mean": 29.595403073,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "shared": {
+                "bias": -5.362704842,
+                "mae": 5.974672238,
+                "mean": 25.662295158,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "world": {
+                "bias": -6.261451642,
+                "mae": 6.449586155,
+                "mean": 24.763548358,
+                "missing": 0,
+                "nonpositive": 0
+              }
+            },
+            "paired": {
+              "anchored_world": {
+                "delete_one": [
+                  -0.182763605,
+                  0.053873188
+                ],
+                "difference": -0.051166355,
+                "improved": 11,
+                "interval": [
+                  -0.497667032,
+                  0.412088754
+                ],
+                "ties": 0,
+                "worse": 9
+              },
+              "donor": {
+                "delete_one": [
+                  -4.839609896,
+                  -4.063972251
+                ],
+                "difference": -4.608522382,
+                "improved": 20,
+                "interval": [
+                  -6.303569035,
+                  -3.180498498
+                ],
+                "ties": 0,
+                "worse": 0
+              },
+              "full": {
+                "delete_one": [
+                  0.017003627,
+                  0.048137998
+                ],
+                "difference": 0.038240286,
+                "improved": 11,
+                "interval": [
+                  -0.025148342,
+                  0.110871092
+                ],
+                "ties": 0,
+                "worse": 9
+              },
+              "hold": {
+                "delete_one": [
+                  -3.208725674,
+                  -2.810394633
+                ],
+                "difference": -2.904728399,
+                "improved": 17,
+                "interval": [
+                  -3.780299574,
+                  -1.911429493
+                ],
+                "ties": 0,
+                "worse": 3
+              },
+              "shared": {
+                "delete_one": [
+                  -3.515538764,
+                  -2.418298879
+                ],
+                "difference": -3.204400637,
+                "improved": 15,
+                "interval": [
+                  -5.816634088,
+                  -0.996233918
+                ],
+                "ties": 0,
+                "worse": 5
+              },
+              "world": {
+                "delete_one": [
+                  -3.974776151,
+                  -2.897413834
+                ],
+                "difference": -3.679314554,
+                "improved": 15,
+                "interval": [
+                  -6.247513365,
+                  -1.495774449
+                ],
+                "ties": 0,
+                "worse": 5
+              }
+            },
+            "people": 20,
+            "stages": 20
+          },
+          "oxygen": {
+            "mean": 1.663725,
+            "methods": {
+              "anchored_world": {
+                "bias": 0.077312778,
+                "mae": 0.115725111,
+                "mean": 1.741037778,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "donor": {
+                "bias": -0.058069813,
+                "mae": 0.135686571,
+                "mean": 1.605655187,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "full": {
+                "bias": -0.092681948,
+                "mae": 0.125672651,
+                "mean": 1.571043052,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "hold": {
+                "bias": -0.462,
+                "mae": 0.462,
+                "mean": 1.201725,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "personal": {
+                "bias": -0.058069813,
+                "mae": 0.092210925,
+                "mean": 1.605655187,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "shared": {
+                "bias": 0.025774868,
+                "mae": 0.100457008,
+                "mean": 1.689499868,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "world": {
+                "bias": -0.077817442,
+                "mae": 0.111312157,
+                "mean": 1.585907558,
+                "missing": 0,
+                "nonpositive": 0
+              }
+            },
+            "paired": {
+              "anchored_world": {
+                "delete_one": [
+                  -0.032001319,
+                  -0.011997682
+                ],
+                "difference": -0.023514186,
+                "improved": 12,
+                "interval": [
+                  -0.073721072,
+                  0.0272106
+                ],
+                "ties": 0,
+                "worse": 8
+              },
+              "donor": {
+                "delete_one": [
+                  -0.053057857,
+                  -0.026495616
+                ],
+                "difference": -0.043475646,
+                "improved": 14,
+                "interval": [
+                  -0.086056654,
+                  -0.007724804
+                ],
+                "ties": 0,
+                "worse": 6
+              },
+              "full": {
+                "delete_one": [
+                  -0.037652792,
+                  -0.029790458
+                ],
+                "difference": -0.033461726,
+                "improved": 14,
+                "interval": [
+                  -0.051474435,
+                  -0.014737831
+                ],
+                "ties": 0,
+                "worse": 6
+              },
+              "hold": {
+                "delete_one": [
+                  -0.382485785,
+                  -0.364465388
+                ],
+                "difference": -0.369789075,
+                "improved": 20,
+                "interval": [
+                  -0.403668407,
+                  -0.329132682
+                ],
+                "ties": 0,
+                "worse": 0
+              },
+              "shared": {
+                "delete_one": [
+                  -0.02123585,
+                  0.005211846
+                ],
+                "difference": -0.008246083,
+                "improved": 13,
+                "interval": [
+                  -0.053736955,
+                  0.038862131
+                ],
+                "ties": 0,
+                "worse": 7
+              },
+              "world": {
+                "delete_one": [
+                  -0.028041066,
+                  0.000937262
+                ],
+                "difference": -0.019101232,
+                "improved": 7,
+                "interval": [
+                  -0.069000098,
+                  0.021242465
+                ],
+                "ties": 0,
+                "worse": 13
+              }
+            },
+            "people": 20,
+            "stages": 20
+          },
+          "tidal": {
+            "mean": 1.621525,
+            "methods": {
+              "anchored_world": {
+                "bias": -0.061132194,
+                "mae": 0.110112565,
+                "mean": 1.560392806,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "donor": {
+                "bias": -0.129363076,
+                "mae": 0.311692681,
+                "mean": 1.492161924,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "full": {
+                "bias": -0.125072249,
+                "mae": 0.138503423,
+                "mean": 1.496452751,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "hold": {
+                "bias": -0.299097392,
+                "mae": 0.299097392,
+                "mean": 1.322427608,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "personal": {
+                "bias": -0.117588507,
+                "mae": 0.132962772,
+                "mean": 1.503936493,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "shared": {
+                "bias": 0.129610431,
+                "mae": 0.222809516,
+                "mean": 1.751135431,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "world": {
+                "bias": 0.018490659,
+                "mae": 0.205084982,
+                "mean": 1.640015659,
+                "missing": 0,
+                "nonpositive": 0
+              }
+            },
+            "paired": {
+              "anchored_world": {
+                "delete_one": [
+                  0.016572116,
+                  0.028577788
+                ],
+                "difference": 0.022850207,
+                "improved": 6,
+                "interval": [
+                  -0.001816752,
+                  0.047327639
+                ],
+                "ties": 0,
+                "worse": 14
+              },
+              "donor": {
+                "delete_one": [
+                  -0.192719018,
+                  -0.162479118
+                ],
+                "difference": -0.178729909,
+                "improved": 19,
+                "interval": [
+                  -0.236897464,
+                  -0.122651858
+                ],
+                "ties": 0,
+                "worse": 1
+              },
+              "full": {
+                "delete_one": [
+                  -0.006593508,
+                  -0.00470885
+                ],
+                "difference": -0.005540651,
+                "improved": 14,
+                "interval": [
+                  -0.009388545,
+                  -0.001651755
+                ],
+                "ties": 0,
+                "worse": 6
+              },
+              "hold": {
+                "delete_one": [
+                  -0.173288042,
+                  -0.161733547
+                ],
+                "difference": -0.16613462,
+                "improved": 20,
+                "interval": [
+                  -0.188945095,
+                  -0.142391481
+                ],
+                "ties": 0,
+                "worse": 0
+              },
+              "shared": {
+                "delete_one": [
+                  -0.114558999,
+                  -0.063756018
+                ],
+                "difference": -0.089846744,
+                "improved": 12,
+                "interval": [
+                  -0.202748288,
+                  0.017727891
+                ],
+                "ties": 0,
+                "worse": 8
+              },
+              "world": {
+                "delete_one": [
+                  -0.092902364,
+                  -0.053760016
+                ],
+                "difference": -0.072122209,
+                "improved": 14,
+                "interval": [
+                  -0.151759743,
+                  0.007474463
+                ],
+                "ties": 0,
+                "worse": 6
+              }
+            },
+            "people": 20,
+            "stages": 20
+          },
+          "ventilation": {
+            "mean": 47.0975,
+            "methods": {
+              "anchored_world": {
+                "bias": -1.477180556,
+                "mae": 3.936718056,
+                "mean": 45.620319444,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "donor": {
+                "bias": -4.042095119,
+                "mae": 6.834925337,
+                "mean": 43.055404881,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "full": {
+                "bias": -4.151629782,
+                "mae": 5.006809456,
+                "mean": 42.945870218,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "hold": {
+                "bias": -14.96,
+                "mae": 14.96,
+                "mean": 32.1375,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "personal": {
+                "bias": -4.042095119,
+                "mae": 4.936088765,
+                "mean": 43.055404881,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "shared": {
+                "bias": -2.289380811,
+                "mae": 5.290107516,
+                "mean": 44.808119189,
+                "missing": 0,
+                "nonpositive": 0
+              },
+              "world": {
+                "bias": -6.794873554,
+                "mae": 7.344316834,
+                "mean": 40.302626446,
+                "missing": 0,
+                "nonpositive": 0
+              }
+            },
+            "paired": {
+              "anchored_world": {
+                "delete_one": [
+                  0.79177603,
+                  1.200884055
+                ],
+                "difference": 0.999370709,
+                "improved": 6,
+                "interval": [
+                  0.016785745,
+                  1.927163592
+                ],
+                "ties": 0,
+                "worse": 14
+              },
+              "donor": {
+                "delete_one": [
+                  -2.210431024,
+                  -1.489303473
+                ],
+                "difference": -1.898836572,
+                "improved": 16,
+                "interval": [
+                  -3.243544801,
+                  -0.645438773
+                ],
+                "ties": 0,
+                "worse": 4
+              },
+              "full": {
+                "delete_one": [
+                  -0.098924986,
+                  -0.044942356
+                ],
+                "difference": -0.070720691,
+                "improved": 12,
+                "interval": [
+                  -0.188033274,
+                  0.044106154
+                ],
+                "ties": 0,
+                "worse": 8
+              },
+              "hold": {
+                "delete_one": [
+                  -10.396403226,
+                  -9.937190407
+                ],
+                "difference": -10.023911235,
+                "improved": 20,
+                "interval": [
+                  -10.761405365,
+                  -9.061410175
+                ],
+                "ties": 0,
+                "worse": 0
+              },
+              "shared": {
+                "delete_one": [
+                  -0.693835233,
+                  0.019098834
+                ],
+                "difference": -0.354018751,
+                "improved": 10,
+                "interval": [
+                  -1.966827589,
+                  1.196905171
+                ],
+                "ties": 0,
+                "worse": 10
+              },
+              "world": {
+                "delete_one": [
+                  -2.634583227,
+                  -1.917661512
+                ],
+                "difference": -2.408228069,
+                "improved": 15,
+                "interval": [
+                  -4.099934141,
+                  -0.919066647
+                ],
+                "ties": 0,
+                "worse": 5
+              }
+            },
+            "people": 20,
+            "stages": 20
+          }
+        },
+        "people": 20,
+        "stages": 20
+      }
+    },
+    "flow": {
+      "people": 20,
+      "retained": 20
+    },
+    "mean_tidal_discrepancy_liters": 0.035247788
+  }
+}
