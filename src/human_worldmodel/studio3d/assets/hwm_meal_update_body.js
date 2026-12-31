@@ -43,6 +43,7 @@
        <span id="mu-breaths"></span>
      </div>
      <button id="mq-strip" type="button" hidden></button>
+     ${S.MealPairView.glance(t, 'macro')}
      <div class="mu-mass">
         <div><b>${t('가용 탄수화물', 'Available carbohydrate')}</b><span id="mu-consumed"></span></div>
         <div id="mu-bar" aria-hidden="true">${['stomach', 'intestine', 'absorbed'].map((key) => `<i class="mu-${key}" id="mu-fill-${key}"></i>`).join('')}</div>

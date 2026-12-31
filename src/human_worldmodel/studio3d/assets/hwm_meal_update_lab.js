@@ -39,7 +39,15 @@
     const plot = S.MealUpdatePlot.create(q('plot'), seek);
     const hourPane = root.querySelector('#mh-shell');
     const hour = S.MealHourLab.create(root, l, save, csv, seek, () => play(false));
-    const studyFor = (cmd) => (cmd.mealPath ? 'path' : cmd.mealDay ? 'day' : cmd.mealHour ? 'hour' : 'first');
+    const pair = S.MealPairLab.create(root, t, on, save, csv, seek, play, (level) => {
+      if (!active || mode !== 'pair') return;
+      play(false);
+      optics(true);
+      scene.select(level);
+      small.scrollIntoView({ block: 'nearest' });
+      root.querySelector('#tg-mesh').focus({ preventScroll: true });
+    });
+    const studyFor = (cmd) => (cmd.mealPair ? 'pair' : cmd.mealPath ? 'path' : cmd.mealDay ? 'day' : cmd.mealHour ? 'hour' : 'first');
     let mode = studyFor(args);
     const pathPlay = root.querySelector('#mp-play');
     const foods = [...S.FruitModel.foods];
@@ -55,7 +63,7 @@
       custom = null,
       raw = null;
     let item = 'PRODUCT',
-      age = 60,
+      age = mode === 'pair' ? 15 : 60,
       cutoff = 30,
       source = 'sim',
       site = 'hall',
@@ -109,7 +117,7 @@
         else el.removeAttribute('aria-current');
       }
       const row = lap.sample(age);
-      if (micro) scene.update(row);
+      if (micro) scene.update(mode === 'pair' ? { ...row, paired:true } : row);
       else body.update(lap, row, !!timer, item);
     }
     function evidence() {
@@ -159,6 +167,7 @@
     }
     function forecast() {
       if (!active || !lap) return;
+      if (mode === 'pair') return pair.update(lap, age, item, micro);
       if (mode !== 'first')
         return hour.update(lap, age, mode === 'day' || mode === 'path', micro, mode === 'path');
       const sim = source === 'sim';
@@ -254,6 +263,9 @@
       pathPlay.innerHTML =
         icon(flag ? 'pause' : 'play', 14) + (flag ? t('멈춤', 'Pause') : t('시간 재생', 'Replay'));
       pathPlay.setAttribute('aria-pressed', String(flag));
+      const pairPlay = root.querySelector('#mx-play');
+      pairPlay.innerHTML = pathPlay.innerHTML;
+      pairPlay.setAttribute('aria-pressed', String(flag));
       if (!flag) return;
       function next() {
         if (!active || document.hidden || closed) return play(false);
@@ -340,9 +352,10 @@
       move(age);
     }
     function configure() {
-      const later = mode !== 'first';
+      const paired = mode === 'pair';
+      const later = !paired && mode !== 'first';
       press('study', mode);
-      q('first').hidden = later;
+      q('first').hidden = mode !== 'first';
       hourPane.hidden = !later;
       const outside = later
         ? S.MealHourModel.outside(lap)
@@ -369,6 +382,7 @@
       play(false);
       clearInputs();
       hour.close();
+      pair.close();
       source = 'sim';
       q('reveal').checked = false;
       mode = next;
@@ -380,6 +394,7 @@
       try {
         const text = q('query').value.trim();
         const command =
+          S.MealPairModel.request(text) ||
           S.MealNextModel.request(text) ||
           S.MealPathModel.request(text) ||
           S.MealDayModel.request(text) ||
@@ -456,6 +471,9 @@
     on(q('reveal'), 'change', forecast);
     on(q('band'), 'change', forecast);
     click('play', () => play(!timer));
+    on(root.querySelector('#mx-play'), 'click', () => {
+      if (active && mode === 'pair') play(!timer);
+    });
     on(pathPlay, 'click', () => {
       if (active && mode === 'path') play(!timer);
     });
@@ -495,6 +513,7 @@
         q('query').value = '';
         q('agenda').replaceChildren();
         hour.close();
+        pair.close();
         raw = lap = base = custom = null;
         source = 'sim';
         optics(false);
@@ -503,7 +522,13 @@
       optics(false);
       evidence();
       const key = parameters && typeof parameters !== 'string' ? 'custom' : (parameters ?? 'PRODUCT');
-      choose(key, M.menu(parameters ?? key, original));
+      const current = first && mode === 'pair' && Number.isInteger(args.pairTime)
+        ? S.MealPairModel.schedule(M.anchors(original), args.pairTime)
+        : null;
+      if (current) {
+        age = current.age;
+        choose('world', original, current.index);
+      } else choose(key, M.menu(parameters ?? key, original));
       if (first && args.mealNext) hour.rolling(true);
       if (first && args.updateText) {
         q('query').value = args.updateText;

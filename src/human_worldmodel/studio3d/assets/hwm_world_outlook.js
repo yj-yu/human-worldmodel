@@ -79,6 +79,7 @@
         </div>
       </details>
       ${V.btn('calibration-lab', t('AI 센서 보정', 'AI sensor calibration'), V.icon('ai', 15) + t('AI 보정', 'Calibrate') + '<span>' + t('개인 이력 · 오차', 'History · error') + '</span>' + V.icon('more', 13), 'wo-update wo-personal', 'aria-haspopup="dialog"')}
+      ${V.btn('look-pair', t('식후 손끝 혈당과 센서 비교', 'Compare fingerstick and CGM after a meal'), V.icon('pulse', 15) + t('식후 비교', 'After a meal') + '<span>' + t('손끝 혈당 · 센서', 'Blood · CGM') + '</span>' + V.icon('more', 13), 'wo-update wo-pair', 'aria-haspopup="dialog"')}
       ${V.btn('timeline-lab', t('상태 갱신과 두 시간 예측 (Shift+P)', 'State updates and forecasts (Shift+P)'), V.icon('pulse', 15) + t('상태 갱신', 'State updates') + '<span>' + t('기록 이어가기', 'Continue a log') + '</span>' + V.icon('more', 13), 'wo-update', 'aria-haspopup="dialog" aria-keyshortcuts="Shift+P"')}
     </section>`;
   }
@@ -251,6 +252,7 @@
     }
     function command(k) {
       if (k === 'look-lab') actions.full({ lead, disclosure: mode });
+      else if (k === 'look-pair') actions.pair(st.minute);
       else if (k === 'look-start') actions.setTime(0);
       else if (choices.some((m) => 'look-' + m === k)) seek(+k.slice(5));
     }

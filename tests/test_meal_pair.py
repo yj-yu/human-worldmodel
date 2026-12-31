@@ -201,3 +201,63 @@ def test_no_refitting_with_new_participants_and_no_assumption_of_joint_coverage(
     assert report["primary"]["matched_minus"]["history"]["blood"]["improved"] == 0
     assert report["primary"]["both_covered"] == pytest.approx(50 / 85)
     assert report["absolute"]["interaction"]["interval"][0] > 0
+
+
+def test_shared_fit_matches_browser_for_all_methods_clocks_and_clipping():
+    import subprocess
+    from pathlib import Path
+
+    from tools.evidence import meal_pair_assets as assets
+
+    bundle = assets.bundle()
+    assert set(bundle) == {"mae", "menu", "meter", "model", "people"}
+    assert assets.DEST.read_text(encoding="utf8") == assets.render()
+    assert len(bundle["menu"]) == 7
+    assert "plasma" not in assets.render().lower()
+    assert "lboro" not in assets.render().lower()
+    fit = json.loads(m.FIT.read_bytes())
+    cases = json.loads(
+        subprocess.check_output(
+            ["node", Path(__file__).with_name("world_meal_pair.cjs")], timeout=30
+        )
+    )
+    assert len(cases) == 4 * 5 * 4
+    for case in cases:
+        result = m.issue(
+            fit["params"],
+            case["at"],
+            case["prev"],
+            case["latest"],
+            case["blood"],
+            case["fluid"],
+        )
+        np.testing.assert_allclose(
+            case["values"], result[case["method"]], rtol=0, atol=1e-11
+        )
+
+
+def test_two_language_report_keeps_both_targets_clocks_and_external_limits():
+    from tools.evidence import meal_pair_paper as paper
+
+    html = paper.PAGE.read_text(encoding="utf8")
+    assert html == paper.render()
+    assert "<script" not in html and "default-src 'none'" in html
+    assert html.count('name="clock"') == 4
+    assert html.count("<table") == 8
+    assert html.count("<figure>") == 2
+    for expected in (
+        m.PLAN,
+        paper.LOCK,
+        paper.transfer.LOCK,
+        "10.17632/3m82byt9s3.1",
+        "10.17028/rd.lboro.23814873.v1",
+        "CC BY 4.0",
+        "CC BY-NC 4.0",
+        "−6.65<small>[−8.33, −4.81]",
+        "58.8%",
+        "+5.17 [+4.36, +5.86]",
+        "#world/calibration/meals/pair",
+    ):
+        assert expected in html
+    index = paper.PAGE.with_name("index.html").read_text(encoding="utf8")
+    assert index.count('href="meal-pair.html"') == 1 and paper.TITLE in index

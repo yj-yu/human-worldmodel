@@ -88592,3 +88592,129 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #tg-shell #mq-strip svg{display:none}
  #mq-context{gap:7px}
 }
+
+/* Compare two sites of measurement at the same time in the meal replay. */
+#tg-shell #mu-shell .mu-study{width:100%;display:flex;align-items:stretch}
+#tg-shell #mu-shell .mu-study button{flex:1;min-width:0;font-size:12px;white-space:normal;line-height:1.3;padding:5px 4px;justify-content:center}
+#mu-shell .mu-head:has(.mu-study) {position:relative}
+#mu-shell .mu-head #mu-status{margin-left:auto}
+#tg-shell .mx-glance,#mx-panel{--mx-blood:#ff9c9c;--mx-sensor:#72e8d8;font-variant-numeric:tabular-nums}
+#tg-shell .mx-glance{flex:none;margin:5px var(--pad) 4px;color:#b6cddd}
+#tg-shell .mx-glance>div:first-child{display:flex;justify-content:space-between;gap:7px;font-size:11.5px;line-height:1.4;flex-wrap:wrap;margin-bottom:4px}
+#tg-shell .mx-glance .mx-now{color:#d8edf6;font-weight:600}
+#tg-shell .mx-sites{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#tg-shell .mx-sites button{display:flex;align-items:center;min-width:0;gap:6px;justify-content:space-between;font-size:12.5px;min-height:37px;
+ color:var(--mx-blood);border:1px solid #674149;background:linear-gradient(110deg,#30232d,#152336);padding:6px 9px}
+#tg-shell .mx-sites button+button{color:var(--mx-sensor);border-color:#2e625e;background:linear-gradient(115deg,#123337,#122738)}
+#tg-shell .mx-sites button:hover{border-color:currentColor}
+#tg-shell .mx-sites b{font-size:17px;margin-left:auto;letter-spacing:-.012em}
+#tg-shell .mx-sites span,#mx-panel .mx-legend span{display:flex;gap:6px;align-items:center}
+#tg-shell .mx-sites i,#mx-panel .mx-legend i{display:inline-block;width:8px;height:8px;box-shadow:0 0 7px currentColor;border-radius:50%;background:currentColor}
+#tg-shell .mx-sites button+button i,#mx-panel .mx-legend span:nth-child(2) i{border-radius:1px}
+#mx-micro{padding-block:7px 12px}
+#tg-shell.mx-inspect #tg-visual:has(#tg-mesh[data-mode=capillary]) #tg-pin0{color:#ffacac;border-color:#ff787890}
+#tg-shell.mx-inspect #tg-visual:has(#tg-mesh[data-mode=capillary]) .tg-site0{stroke:#ffa4a4}
+#tg-shell.mx-inspect #tg-visual:has(#tg-mesh[data-mode=capillary]) .tg-site0 circle+circle{fill:#ffa4a4}
+#tg-shell.mx-inspect #tg-visual:has(#tg-mesh[data-mode=skin]) [data-mx-view=skin],
+#tg-shell.mx-inspect #tg-visual:has(#tg-mesh[data-mode=capillary]) [data-mx-view=capillary]{border-color:currentColor}
+#mx-panel{display:flex;flex-direction:column;align-items:stretch;gap:11px;min-width:0}
+#mx-panel .mx-heading,.mx-options,.mx-actions,.mx-legend,.mx-range{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#mx-panel .mx-heading{font-size:14px;flex-wrap:wrap;color:#e7f1fa}
+#mx-panel .mx-heading>span{font-size:12px;color:#adbfcd}
+#tg-shell #mx-panel .mx-switch button{flex:1;justify-content:center;white-space:normal;font-weight:580;font-size:12.5px;line-height:1.35}
+#tg-shell #mx-panel .mx-switch{align-items:stretch}
+#tg-shell #mx-panel .mx-switch [aria-pressed=true]{background:#14433f;color:#a4f9e9}
+#mu-shell #mx-panel p{font-size:12px;color:#b6cada;line-height:1.5;margin:0}
+#mu-shell #mx-panel #mx-origin{color:#bfe3e1}
+#mx-card,#mx-benchmark,#mx-inputs[open]{padding:13px;border-radius:13px;border:1px solid #2d4359;background:linear-gradient(135deg,#152839,#0c1b2a)}
+#mx-benchmark{background:#0f2031}
+#mx-panel .mx-options{flex-wrap:wrap;margin-bottom:10px}
+#tg-shell #mx-method{flex:1 1 160px;width:100%;min-width:0;font-size:13px;padding-inline:8px}
+#mx-show{display:flex;align-items:center;font-size:11.5px;gap:5px;color:#cadce9;white-space:normal}
+#mx-panel .mx-legend{gap:7px 14px;flex-wrap:wrap;justify-content:flex-start;margin-top:9px}
+#mx-panel .mx-legend span:first-child,#mx-panel .mx-grid>:nth-child(3n + 2),#tg-shell .mx-ticks b:first-of-type{color:var(--mx-blood)}
+#mx-panel .mx-legend span:nth-child(2),#mx-panel .mx-grid>:nth-child(3n),#tg-shell .mx-ticks b+b{color:var(--mx-sensor)}
+#mx-panel .mx-legend span:last-child{margin-left:auto;font-size:11.5px}
+.mx-chart{margin-top:6px;background:linear-gradient(#091b2a,#0d1f30);border-radius:7px}
+#mx-plot{display:block;width:100%;max-height:211px;font-size:13.5px}
+#mx-panel .mx-range{color:#c2ece9;font-size:12px;font-weight:600;margin:7px 0}
+#tg-shell #mx-time{width:auto;min-width:0;flex:1;margin:0}
+#tg-shell .mx-ticks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#tg-shell .mx-ticks button{display:flex;flex-direction:column;justify-content:center;gap:1px;padding:7px 2px;background:#0b1928;color:#c7d8e6;min-width:0;line-height:1.35;font-size:11.5px}
+#tg-shell .mx-ticks b{font-weight:630;font-size:13.5px}
+#tg-shell .mx-ticks .mx-selected{background:#213448;border-color:#b7dde0}
+#tg-shell .mx-ticks button:hover{border-color:#7dede2}
+#mu-shell #mx-panel #mx-markers{color:#a8bdcc;font-size:11.5px;margin-top:6px}
+#mx-panel .mx-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr;line-height:1.45;align-items:stretch;margin-block:8px;min-width:0;font-size:13px;color:#c0cfdb}
+#mx-panel .mx-grid>*{border-bottom:1px solid #293d51;padding:5px 3px;display:flex;align-items:center;justify-content:flex-end;text-align:right;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+#mx-panel .mx-grid>:nth-child(3n+1){justify-content:flex-start;text-align:left}
+#mx-panel .mx-grid>b{font-size:12px;color:#d7e4f2}
+#mx-panel .mx-grid>strong{font-weight:620;font-size:14.5px}
+#mx-panel #mx-row .mx-grid>:nth-child(n+10){font-weight:490;color:#c3d1db;font-size:12px}
+#mx-panel .mx-actions{margin-top:9px;justify-content:flex-start;flex-wrap:wrap;gap:6px}
+#tg-shell #mx-panel .mx-actions button{padding-inline:9px;font-size:12px;line-height:1.25;white-space:normal;justify-content:center}
+#tg-shell #mx-panel .mx-actions button:last-child{margin-left:auto}
+#mu-shell #mx-panel #mx-help{color:#f7d9a5}
+#mu-shell #mx-panel .mx-limit{color:#ffdca6;padding-top:2px}
+#mu-shell #mx-benchmark>p:first-of-type{margin-top:5px}
+#tg-shell #mx-panel summary{font-size:12px;display:flex;justify-content:space-between;cursor:pointer;color:#d0e9f6}
+#mx-panel details[open]>summary{margin-bottom:9px}
+#tg-shell #mx-terms{margin-top:10px;border-top:1px solid #2e4253;padding-top:8px}
+#mx-panel #mx-info p{margin:7px 0}
+#mx-panel #mx-info a{color:#83dcd4}
+#mx-inputs>b{display:block;color:#b4d7e8;font-size:12px;margin:8px 0}
+#mx-inputs .mx-fields{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+#mx-inputs .mx-fields label{display:grid;gap:3px;font-size:11.5px;color:#c9dce6}
+#tg-shell #mx-inputs input{min-width:0;width:100%;font-size:13px;color:#76ecdc;background:#081827;border:1px solid #40637a;border-radius:6px;appearance:textfield;padding:5px 6px}
+#tg-shell #mx-inputs input[id^=mx-meter]{color:#ffafaf}
+#tg-shell #mx-inputs input:is(:invalid){border-color:#ee9078}
+#tg-shell #mx-inputs input:disabled,#tg-shell #mx-inputs label:has(:disabled){opacity:.62}
+#mx-inputs input::-webkit-inner-spin-button,#mx-inputs input::-webkit-outer-spin-button{appearance:none;margin:0}
+#mx-inputs .mx-heading{margin-top:10px}
+#tg-shell #mx-panel[hidden],#tg-shell .mx-glance[hidden],#mx-panel [hidden]{display:none}
+@media(min-width:861px){
+ #tg-shell #mu-visual:has(#mx-macro:not([hidden])) #mu-stage{min-height:185px}
+ #tg-shell.mx-inspect #tg-stage{min-height:182px}
+ #tg-shell.mx-inspect .tg-meta{padding-block:8px;font-size:11.5px}
+}
+@media(max-width:520px),(min-width:861px) and (max-width:1130px){
+ #tg-shell #mu-shell .mu-study button{padding:5px 3px;font-size:11.5px}
+ #mx-card,#mx-benchmark,#mx-inputs[open]{padding:10px}
+ #mx-panel .mx-grid{font-size:12px}
+ #mx-panel .mx-grid>strong{font-size:13px}
+ #mx-panel .mx-grid>b{font-size:11.5px}
+ #tg-shell .mx-ticks{gap:4px}
+ #tg-shell .mx-ticks b{font-size:12px}
+ #mx-inputs .mx-fields{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #mx-plot{font-size:15px}
+ #tg-shell .mx-sites i{display:none}
+ #tg-shell .mx-sites button{padding:5px 7px;gap:4px;font-size:11.5px}
+ #tg-shell .mx-sites b{font-size:15px}
+}
+@media(max-width:390px){
+ #tg-shell #mu-shell .mu-study button{font-size:10.5px;padding-inline:2px}
+ #tg-shell #mx-panel .mx-switch button{font-size:11.5px;padding-inline:3px}
+ #tg-shell .mx-glance>div:first-child{font-size:11px}
+ #tg-shell .mx-sites button svg{display:none}
+ #tg-shell .mx-ticks button{font-size:10.5px}
+ #tg-shell #mx-panel .mx-actions button{font-size:11px;padding-inline:6px}
+ #tg-shell #mx-panel .mx-actions button:first-child svg{display:none}
+ #tg-shell #mx-panel .mx-actions button:last-child{margin-left:0}
+ #mx-panel .mx-grid{grid-template-columns:1.36fr 1fr 1fr}
+ #mx-panel .mx-grid>b,#mx-panel #mx-row .mx-grid>:nth-child(n+10){font-size:11px}
+ #mx-plot{font-size:16px}
+}
+
+#tg-shell #mx-micro .mx-scrub{display:flex;align-items:center;gap:12px;color:#cce7f0;font-weight:600;font-size:12px;margin-top:8px}
+#tg-shell #mx-minute{flex:1;min-width:0;width:auto;margin:0}
+#tg-shell #mx-advance{padding-inline:8px;min-height:32px;background:#102b38;font-size:11.5px;color:#89efdc}
+#tg-shell #mx-when{min-width:3.8em}
+#tg-shell.mx-inspect .tg-pin{font-variant-numeric:tabular-nums}
+#tg-shell.mx-inspect .tg-meta strong{color:#f6e2bc}
+#tg-shell .mx-glance .mx-source{color:#cbe7e3}
+#hwm-world #w-outlook button.wo-pair{border-color:#584654;color:#ffd7d9;background:linear-gradient(105deg,#2e2330,#112832)}
+#hwm-world #w-outlook button.wo-pair:hover{border-color:#edabab}
+@media(max-width:370px){
+ #tg-shell .mx-glance>div:first-child{font-size:10.75px;gap:4px}
+ #tg-shell #mx-micro .mx-scrub{gap:8px}
+}

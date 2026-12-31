@@ -32,6 +32,7 @@
            ['hour', t('1시간 재예측', '1-hour update')],
            ['day', t('하루 보정', 'Prior day')],
            ['path', t('경로 예측', 'Trajectory')],
+           ['pair', t('혈액 비교', 'Blood & CGM')],
          ])}
          <span id="mu-status" role="status">${t('연구용', 'Research')}</span>
        </div>
@@ -128,6 +129,7 @@
        </details>
        </div>
        ${S.MealHourView.markup(t)}
+       ${S.MealPairView.markup(t)}
        <p id="mu-scope"></p>
     </section>`;
   }

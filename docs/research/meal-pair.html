@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>손끝 혈당과 센서 · Blood and sensor forecasts · Human World Model</title>
+<style>:root{color:#17363d;background:#f7f7f2;font:17px/1.6 Arial,"Noto Sans CJK KR",sans-serif;--teal:#00655a;--orange:#a43d15;--line:#c9d6d1;--dim:#455e62}
+*{box-sizing:border-box}
+body{max-width:1296px;padding:0 clamp(16px,4vw,60px) 54px;margin:auto;overflow-wrap:anywhere;word-break:keep-all}
+a{color:var(--teal);text-underline-offset:4px}
+nav,.picker,footer,.legend,.links{display:flex;gap:8px;align-items:center}
+nav{height:76px;font-size:.87rem;border-bottom:2px solid var(--teal)}
+nav a{margin-right:auto;text-decoration:none;font-weight:bold}
+input{position:absolute;width:1px;height:1px;clip-path:inset(50%);margin:0}
+label{font-size:.87rem;border-radius:5px;padding:7px 14px;font-weight:bold;color:var(--teal);cursor:pointer}
+label:hover{background:#dfebe6}
+#ko:checked~nav [for=ko],#en:checked~nav [for=en],#h30:checked~.picker [for=h30],#h60:checked~.picker [for=h60],#h120:checked~.picker [for=h120]{color:white;background:var(--teal)}
+#ko:checked~main [lang=en],#en:checked~main [lang=ko],#ko:checked~footer [lang=en],#en:checked~footer [lang=ko],.result{display:none}
+#h30:checked~.t30,#h60:checked~.t60,#h120:checked~.t120{display:block}
+#ko:focus-visible~nav [for=ko],#en:focus-visible~nav [for=en],#h30:focus-visible~.picker [for=h30],#h60:focus-visible~.picker [for=h60],#h120:focus-visible~.picker [for=h120],a:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
+header{padding:44px 0 25px;max-width:980px}
+.kicker,.tag{font-size:.77rem;letter-spacing:.07em;font-weight:bold;color:var(--teal)}
+h1,h2,figcaption{letter-spacing:-.03em;line-height:1.26;text-wrap:balance}
+h1{font-size:clamp(2rem,4.3vw,3.35rem);margin:.36em 0}
+h1 [lang=en],h2 [lang=en]{font-family:Georgia,serif;font-weight:normal}
+h2{margin:1.55em 0 .5em;font-size:clamp(1.36rem,2.7vw,1.95rem)}
+p{margin:.6em 0}
+header p{font-size:1.14rem;max-width:870px}
+.note,.guide,.secondary,small,footer,.legend,.checks b{font-size:.87rem;color:var(--dim)}
+.note{margin-top:1.1em}
+.links{margin-top:22px;gap:12px 26px;flex-wrap:wrap}
+.links a:first-child{padding:11px 20px;border-radius:5px;background:var(--teal);color:white;text-decoration:none;font-weight:bold}
+.picker{gap:4px;border-top:1px solid var(--line);padding:19px 0 10px;flex-wrap:wrap}
+.picker>b{margin-right:10px}
+.result{font-variant-numeric:tabular-nums}
+.forests,.tables,.text{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:14px 0}
+figure,table{border-top:3px solid var(--teal);background:white;margin:0}
+figure{padding:22px 24px;--first:94px;--last:155px}
+figcaption{font-size:1.26rem;font-weight:700}
+.tag{vertical-align:middle;margin-right:14px}
+.secondary{margin:.35em 0 1em}
+.estimate{display:grid;grid-template-columns:var(--first) 1fr var(--last);align-items:center;border-top:1px solid #e2e9e5;font-size:.95rem}
+.estimate b,small{display:block;line-height:1.45}
+small{font-size:.74rem}
+.gain,.legend b{--tone:var(--teal)}
+.loss,.legend strong{--tone:var(--orange)}
+.plot{position:relative;height:65px;background:linear-gradient(to right,transparent calc(50% - .6px),#789090 calc(50% - .6px),#789090 calc(50% + .6px),transparent calc(50% + .6px))}
+.plot i,.plot b{display:block;position:absolute;top:50%;color:var(--tone);transform:translateY(-50%)}
+.plot i{height:11px;border-left:2px solid;border-right:2px solid;background:linear-gradient(currentColor,currentColor) no-repeat center/100% 2px}
+.plot b{margin-left:-5px;width:10px;height:10px;background:currentColor;border-radius:50%}
+.axis{display:flex;justify-content:space-between;margin:0 var(--last) 0 var(--first);font-size:.72rem;color:var(--dim);border-top:1px solid var(--line)}
+.axis span:nth-child(2){position:absolute;left:50%;transform:translateX(-50%)}
+.axis{position:relative}
+.value{text-align:right;white-space:nowrap}
+.value b,.legend strong,.legend b{color:var(--tone)}
+.legend{justify-content:center;text-align:center;gap:24px;font-size:.82rem}
+.legend b,.legend strong{white-space:nowrap}
+.tables{grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 26px}
+table{font-size:.84rem;border-collapse:collapse;line-height:1.32;width:100%}
+caption{text-align:left;font-weight:bold;font-size:1rem;margin-bottom:.55rem}
+caption small{display:inline;margin-left:6px;font-weight:normal}
+th,td{text-align:right;padding:10px 7px;border-bottom:1px solid #dee6e1;white-space:nowrap}
+th:first-child{text-align:left;white-space:normal}
+thead th{color:var(--teal)}
+th small{font-size:.69rem;font-weight:normal}
+tbody tr:nth-child(even){background:#e8f1eb}
+summary{color:var(--teal);cursor:pointer;font-weight:bold;padding:.85em 0}
+details{border-top:1px solid var(--line)}
+.checks b{display:block;margin-bottom:6px}
+.text{gap:10px 36px}
+.text h3{margin:12px 0 .5em}
+.text p{font-size:.96rem}
+article{margin-top:3em;border-top:2px solid var(--teal)}
+.refs{font-size:.83em;color:var(--dim)}
+.refs li{margin:.5em 0}
+footer{justify-content:space-between;border-top:1px solid var(--line);padding-top:18px;flex-wrap:wrap;margin-top:2.5em}
+@media(max-width:1180px){
+ .tables{gap:10px}
+ table{font-size:.79rem}
+ th,td{padding:10px 4px}
+ figure{padding:18px;--first:80px;--last:146px}
+}
+@media(max-width:1030px){
+ body{max-width:800px}
+ .forests,.tables,.text{grid-template-columns:1fr}
+ .tables{gap:26px}
+ table{font-size:.94rem}
+ th,td{padding:10px}
+ .text{gap:0}
+}
+@media(max-width:620px){
+ :root{font-size:16px}
+ nav{height:64px;gap:4px}
+ label{padding:8px 10px}
+ header{padding:28px 0 16px}
+ header p{font-size:1.04rem}
+ .links{font-size:.92rem}
+ .picker{font-size:.88rem}
+ .picker>b{display:block;width:100%}
+ .legend{display:grid;grid-template-columns:1fr 1fr;gap:6px;justify-items:start}
+ .legend strong{grid-column:2;grid-row:1;justify-self:end}
+ .legend>span{grid-column:1/-1;text-align:left}
+ figure{padding:16px 14px;--first:0;--last:0}
+ .estimate{grid-template-columns:1fr auto;padding-top:12px}
+ .site small{display:inline;margin-left:6px}
+ .site b{display:inline}
+ .value small{font-size:.71rem}
+ .plot{grid-column:1/-1;grid-row:2;height:34px}
+ table{font-size:clamp(12px,3.45vw,15px)}
+ th,td{padding:9px 3px}
+}
+@media(max-width:370px){
+ body{padding:0 12px 30px}
+ nav{font-size:.82rem}
+ nav label{font-size:.8rem;padding:7px}
+ .site small{display:block;margin-left:0}
+ .estimate{font-size:.9rem}
+ th,td{padding:8px 2px}
+ th small{font-size:10px}
+}
+@page{size:A4;margin:14mm}
+@media print{
+ :root{font-size:10pt;line-height:1.38;background:white}
+ body{padding:0;max-width:none}
+ nav,input,.picker,.links,details,footer{display:none}
+ header{padding:0 0 10px}
+ h1{font-size:24pt}
+ h2{font-size:17pt}
+ figure{padding:10px;--first:56px;--last:106px}
+ .forests,.text{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .legend{display:flex;gap:10px}
+ .estimate{grid-template-columns:var(--first) 1fr var(--last);font-size:9pt;padding:0}
+ .plot{grid-area:auto;height:43px;background:none}
+ .plot i{background:none}
+ .plot i:after{content:"";display:block;border-top:1px solid;position:relative;top:5px}
+ .plot b{border:4px solid}
+ .plot:before{content:"";position:absolute;left:50%;border-left:1px solid #789090;height:100%}
+ small,.value small,th small{font-size:7pt}
+ .tables{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ caption{font-size:9pt}
+ table{font-size:7.7pt}
+ th,td{padding:6px 2px}
+ article{break-before:page;margin-top:0}
+ .text p{font-size:10.2pt}
+ a{color:inherit}
+}
+
+header{max-width:1150px}
+header p{max-width:1070px}
+main{font-variant-numeric:tabular-nums}
+.guide{max-width:1180px}
+.row,.double,.chart-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:15px 0}
+.row{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.row div{padding:12px 10px;border-top:2px solid var(--teal);background:#e5eeea}
+.row b{display:block;margin-top:2px}
+.cross{border-top:4px solid var(--teal);padding:17px 20px;background:white}
+.cross h3{margin:0;font-size:1.2rem;line-height:1.4}
+.cross .sub{display:block;font-size:.82rem;color:var(--dim);margin:.4em 0 .8em}
+.cross table{border-spacing:4px;border-collapse:separate;table-layout:fixed;border:none}
+.cross th,.cross td{width:32%;border:none;white-space:normal;text-align:center;padding:8px 2px}
+.cross th:first-child{width:36%;text-align:left;font-weight:bold}
+.cross thead th{font-weight:bold}
+.cross tbody td{font-size:1.4rem;color:#304449;background:#f3f0e9}
+.cross tbody td.best{font-weight:bold;color:var(--teal);background:#d8eee7}
+.cross tbody tr,.cross thead tr{background:white}
+.cross tfoot strong{color:var(--teal);font-size:1.05rem}
+.cross tfoot td:last-child strong{color:var(--orange)}
+.cross tfoot small{font-size:.78rem;letter-spacing:-.03em;white-space:nowrap}
+.cross .delta{border-top:1px solid var(--line);padding:11px 0 0;display:flex;justify-content:space-between;gap:9px;align-items:center;flex-wrap:wrap;font-size:.9rem}
+.cross .delta b{color:#164e51}
+.pick{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:18px 0 7px}
+.pick label{border:1px solid #bfcdc8}
+.pick b{font-size:.88rem;padding-right:10px}
+.swap{display:none}
+.context{background:#e5eeea;padding:14px 18px;border-left:3px solid var(--teal);margin:12px 0}
+.warning{background:#f7ecdf;border-left-color:var(--orange)}
+.print{display:none}
+article>h2{margin-top:1em}
+caption{line-height:1.4}
+td,th{padding:8px 8px}
+.data .current th,.data .current td{color:var(--teal);background:#dceee7;font-weight:bold}
+.data th:nth-child(2), .data th:nth-child(4){color:#833820}
+.data td:nth-child(odd){border-right:1px solid var(--line)}
+.data td:last-child{border:none}
+.chart-pair figure{padding:15px 12px}
+.chart-pair svg{width:100%;display:block;margin:8px 0 5px;font:14px Arial,sans-serif}
+.chart-pair figcaption{font-size:1.12rem}
+.chart-pair figcaption small{display:block;margin-top:4px;font-weight:normal;letter-spacing:0}
+.chart-pair figure>small{text-align:center}
+.key{display:flex;flex-wrap:wrap;font-size:.9rem;font-weight:bold;gap:9px 27px}
+.key span:first-child{color:#893919}
+.key span+span{color:var(--teal)}
+.key b{color:var(--orange)}
+.key b+b{color:var(--teal)}
+.clock th,.clock td{white-space:normal}
+.clock td:nth-child(3){font-weight:bold;color:var(--teal)}
+.clock td small{font-weight:normal}
+.cites{display:grid;gap:8px;line-height:1.55;font-size:.84rem;color:#344f56}
+.cites p{margin:0}
+.print a,.cites a{font-weight:bold}
+.text h3{font-size:1.13rem}
+@media screen and (max-width:1030px){
+ .double,.chart-pair{grid-template-columns:1fr}
+ .cross{padding:18px 14px}
+ .cross tfoot small{font-size:clamp(11px,2.7vw,15px)}
+ .row{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .row small{font-size:.73rem}
+ .row b{font-size:clamp(12px,2.2vw,16px)}
+ .row div{padding:9px 6px}
+}
+@media screen and (max-width:595px){
+ .pick b{width:100%}
+ .pick label{font-size:.83rem;padding:6px 9px}
+ .row{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+ .row small{font-size:.68rem}
+ .cross{padding:14px 9px}
+ .cross tbody td{font-size:1.15rem}
+ .cross th:first-child{width:30%}
+ .cross td,.cross th{width:35%}
+ .cross tfoot small{white-space:normal}
+ .clock th,.clock td{padding:7px 3px}
+ .data th{white-space:normal}
+ .chart-pair figure{padding-inline:6px}
+ .chart-pair figcaption{padding-inline:4px}
+ .context{padding:12px}
+}
+@media print{
+ :root{font-size:11pt;line-height:1.46}
+ header p{font-size:1.13rem}
+ header{padding:0}
+ h1{font-size:25pt}
+ h2{font-size:16pt}
+ .row,.double,.chart-pair{gap:10px;margin:12px 0}
+ .row div{padding:8px}
+ .row b{font-size:10pt}
+ .double,.chart-pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cross{border:1px solid #c1d7ce;border-top:3px solid var(--teal);padding:12px 9px}
+ .cross table{font-size:10pt}
+ .cross .sub{font-size:8pt}
+ .cross tfoot small{font-size:8.2pt;white-space:normal}
+ .cross .delta{font-size:8.7pt;padding-top:8px}
+ .cross tbody td{font-size:14pt}
+ .cross td,.cross th{padding:8px 1px}
+ .pick,.screen{display:none}
+ .print{display:block;margin:1.1em 0;font-size:9.2pt}
+ .context{padding:11px 13px;font-size:10.4pt}
+ .guide,.note{font-size:10.25pt}
+ .double .data{font-size:9.2pt}
+ td,th{padding:5px 4px}
+ caption{font-size:10pt}
+ .chart-pair figure{padding:10px 4px}
+ .chart-pair figcaption{font-size:11pt}
+ .chart-pair svg{margin:3px 0}
+ .chart-pair small,small{font-size:8.1pt}
+ .clock{font-size:9.5pt}
+ .clock th,.clock td{padding:5px 7px}
+ .cites{font-size:8.6pt;line-height:1.46}
+ .text h3{font-size:11pt}
+ .text p{font-size:10.3pt}
+ .text{gap:16px}
+ .cites{font-size:9.5pt}
+ #transfer:before, #clock:before{display:block;margin-top:10px;color:var(--teal);letter-spacing:.09em;font-size:8.6pt;font-weight:bold}
+ #transfer:before{content:"HUMAN WORLD MODEL    /    57.2"}
+ #clock:before{content:"HUMAN WORLD MODEL    /    57.3"}
+ article>h2{margin-top:.72em}
+ .key{font-size:9pt}
+}
+@media screen{
+#primary:checked~.pick [for=primary]{color:white;background:var(--teal)}
+#primary:focus-visible~.pick [for=primary]{outline:3px solid var(--orange);outline-offset:4px}
+#primary:checked~.double .s-primary{display:block}
+}@media screen{
+#available:checked~.pick [for=available]{color:white;background:var(--teal)}
+#available:focus-visible~.pick [for=available]{outline:3px solid var(--orange);outline-offset:4px}
+#available:checked~.double .s-available{display:block}
+}@media screen{
+#completion:checked~.pick [for=completion]{color:white;background:var(--teal)}
+#completion:focus-visible~.pick [for=completion]{outline:3px solid var(--orange);outline-offset:4px}
+#completion:checked~.double .s-completion{display:block}
+}@media screen{
+#common_completion:checked~.pick [for=common_completion]{color:white;background:var(--teal)}
+#common_completion:focus-visible~.pick [for=common_completion]{outline:3px solid var(--orange);outline-offset:4px}
+#common_completion:checked~.double .s-common_completion{display:block}
+}@media print{ .swap.s-primary{display:block} }</style></head>
+<body>
+<input type="radio" id="ko" name="language" checked>
+<input type="radio" id="en" name="language">
+<nav><a href="./index.html">Human World Model</a><label for="ko" lang="ko">한국어</label><label for="en" lang="en">English</label></nav>
+<main>
+<header>
+<div class="kicker">57 &nbsp; / &nbsp; <span lang="ko">후향적 연구 초안 · 바스 15명과 러프버러 주 분석 17명</span><span lang="en">RETROSPECTIVE DRAFT · BATH 15 AND LOUGHBOROUGH 17 IN THE PRIMARY ANALYSIS</span></div>
+<h1><span lang="ko">무엇을 학습해야 식후 혈당을 더 잘 맞힐까?</span><span lang="en">Which reading should a post-meal model learn to predict?</span></h1>
+<p><span lang="ko">같은 식사와 센서 기록을 두 모형에 넣고 학습 목표만 바꿨습니다. 손끝 혈당을 학습한 모형은 연속혈당측정기(CGM)를 학습한 모형보다 외부 정맥혈장 변화의 평균 절대오차를 6.65 mg/dL 줄였습니다. 센서 변화로 채점하면 오차가 3.45 mg/dL 늘었습니다.</span><span lang="en">We changed the training target while keeping the meal and sensor inputs identical. Training on fingerstick readings decreased mean absolute error (MAE) for external venous plasma changes by 6.65 mg/dL versus training on continuous glucose monitor (CGM) readings. Scoring against CGM changes instead raised the error by 3.45 mg/dL.</span></p>
+<div class="note"><span lang="ko">외부 자료에서는 전신 입력을 뺀 모델이 두 값 모두 더 잘 맞혔습니다. 이 결과로 장기의 정확성을 입증하거나 개인의 치료를 결정할 수 없습니다.</span><span lang="en">The simpler CGM-history model had lower external errors for both targets. The study cannot validate organ states or guide care.</span></div>
+<div class="links"><a href="../?lang=auto#world/calibration/meals/pair"><span lang="ko">전신과 조직에서 보기</span><span lang="en">Explore in 3D</span> ↗</a><a href="#transfer"><span lang="ko">예측과 실제 곡선</span><span lang="en">Predictions and measurements</span> ↓</a><a href="#clock"><span lang="ko">시각과 한계</span><span lang="en">Timing and limits</span> ↓</a><a href="./meal-next.html"><span lang="ko">앞선 15분 실험</span><span lang="en">Previous 15-minute study</span> →</a></div>
+</header>
+<div class="row"><div><small><span lang="ko">관측 → 목표</span><span lang="en">Input → target</span></small><b>+15 → +30 <span lang="ko">분</span><span lang="en">min</span></b></div><div><small><span lang="ko">관측 → 목표</span><span lang="en">Input → target</span></small><b>+30 → +45 <span lang="ko">분</span><span lang="en">min</span></b></div><div><small><span lang="ko">관측 → 목표</span><span lang="en">Input → target</span></small><b>+45 → +60 <span lang="ko">분</span><span lang="en">min</span></b></div><div><small><span lang="ko">관측 → 목표</span><span lang="en">Input → target</span></small><b>+75 → +90 <span lang="ko">분</span><span lang="en">min</span></b></div><div><small><span lang="ko">관측 → 목표</span><span lang="en">Input → target</span></small><b>+105 → +120 <span lang="ko">분</span><span lang="en">min</span></b></div></div>
+<p class="guide"><span lang="ko">기기별 식전값에서 얼마나 달라질지 15분씩 앞서 예측했습니다. 바스에서는 손끝 혈당과 센서, 러프버러에서는 정맥혈장과 센서로 채점했습니다. 한 열에서 작은 값이 더 정확합니다. Δ는 위 행의 오차에서 아래 행의 오차를 뺀 값입니다. 단위는 mg/dL입니다.</span><span lang="en">Each 15-minute forecast predicts the change from that instrument’s fasting level. Columns define the measurement used to score MAE in mg/dL. Lower is better. Δ subtracts the bottom row’s error from the top row’s.</span></p>
+<input type="radio" name="clock" id="primary" checked><input type="radio" name="clock" id="available"><input type="radio" name="clock" id="completion"><input type="radio" name="clock" id="common_completion">
+<div class="pick"><b><span lang="ko">외부 연구 시각과 대상</span><span lang="en">External clock and sample</span></b><label for="primary"><span lang="ko">식사 시작 추정</span><span lang="en">Est. start</span></label><label for="available"><span lang="ko">일부 시점 포함</span><span lang="en">Partial visits</span></label><label for="completion"><span lang="ko">식사 종료</span><span lang="en">Finish</span></label><label for="common_completion"><span lang="ko">같은 17명 · 종료</span><span lang="en">Same 17 · finish</span></label></div>
+<div class="double"><div class="cross">
+<h3>Bath</h3><span class="sub"><span lang="ko">사람·음식 동시 제외</span><span lang="en">Person and food held out</span> · <span lang="ko">15명 · 525개 시점</span><span lang="en">15 people · 525 pairs</span></span>
+<table><thead><tr><th scope="col"><span lang="ko">학습한 값</span><span lang="en">Trained on</span> ↓</th><th scope="col"><span lang="ko">손끝 혈당</span><span lang="en">Fingerstick</span><small><span lang="ko">채점 기준</span><span lang="en">Score against</span></small></th><th scope="col">CGM<small><span lang="ko">채점 기준</span><span lang="en">Score against</span></small></th></tr></thead>
+<tbody><tr><th scope="row"><span lang="ko">손끝 혈당</span><span lang="en">Fingerstick</span></th><td class="best">12.84</td><td class="other">14.57</td></tr><tr><th scope="row">CGM</th><td class="other">15.52</td><td class="best">11.52</td></tr></tbody>
+<tfoot><tr><th scope="row">Δ MAE<small><span lang="ko">95% 구간</span><span lang="en">95% interval</span></small></th><td><strong>−2.68</strong><small>[−4.74, −0.16]</small></td><td><strong>+3.06</strong><small>[+0.89, +5.49]</small></td></tr></tfoot></table>
+<div class="delta"><span><span lang="ko">두 열의 차이</span><span lang="en">Blood Δ − CGM Δ</span></span><b>−5.74 [−6.89, −4.53]</b></div></div><div class="cross swap s-primary">
+<h3>Loughborough</h3><span class="sub"><span lang="ko">식사 시작 추정</span><span lang="en">Est. start</span> · <span lang="ko">17명 · 85개 시점</span><span lang="en">17 people · 85 pairs</span></span>
+<table><thead><tr><th scope="col"><span lang="ko">학습한 값</span><span lang="en">Trained on</span> ↓</th><th scope="col"><span lang="ko">정맥혈</span><span lang="en">Plasma</span><small><span lang="ko">채점 기준</span><span lang="en">Score against</span></small></th><th scope="col">CGM<small><span lang="ko">채점 기준</span><span lang="en">Score against</span></small></th></tr></thead>
+<tbody><tr><th scope="row"><span lang="ko">손끝 혈당</span><span lang="en">Fingerstick</span></th><td class="best">22.22</td><td class="other">22.51</td></tr><tr><th scope="row">CGM</th><td class="other">28.87</td><td class="best">19.05</td></tr></tbody>
+<tfoot><tr><th scope="row">Δ MAE<small><span lang="ko">95% 구간</span><span lang="en">95% interval</span></small></th><td><strong>−6.65</strong><small>[−8.33, −4.81]</small></td><td><strong>+3.45</strong><small>[+1.35, +5.70]</small></td></tr></tfoot></table>
+<div class="delta"><span><span lang="ko">두 열의 차이</span><span lang="en">Blood Δ − CGM Δ</span></span><b>−10.11 [−13.12, −7.21]</b></div></div><div class="cross swap s-available">
+<h3>Loughborough</h3><span class="sub"><span lang="ko">일부 시점 포함</span><span lang="en">Partial visits</span> · <span lang="ko">28명 · 116개 시점</span><span lang="en">28 people · 116 pairs</span></span>
+<table><thead><tr><th scope="col"><span lang="ko">학습한 값</span><span lang="en">Trained on</span> ↓</th><th scope="col"><span lang="ko">정맥혈</span><span lang="en">Plasma</span><small><span lang="ko">채점 기준</span><span lang="en">Score against</span></small></th><th scope="col">CGM<small><span lang="ko">채점 기준</span><span lang="en">Score against</span></small></th></tr></thead>
+<tbody><tr><th scope="row"><span lang="ko">손끝 혈당</span><span lang="en">Fingerstick</span></th><td class="best">22.41</td><td class="other">23.15</td></tr><tr><th scope="row">CGM</th><td class="other">26.48</td><td class="best">19.46</td></tr></tbody>
+<tfoot><tr><th scope="row">Δ MAE<small><span lang="ko">95% 구간</span><span lang="en">95% interval</span></small></th><td><strong>−4.07</strong><small>[−6.23, −1.68]</small></td><td><strong>+3.68</strong><small>[+1.99, +5.38]</small></td></tr></tfoot></table>
+<div class="delta"><span><span lang="ko">두 열의 차이</span><span lang="en">Blood Δ − CGM Δ</span></span><b>−7.75 [−10.66, −5.00]</b></div></div><div class="cross swap s-completion">
+<h3>Loughborough</h3><span class="sub"><span lang="ko">식사 종료</span><span lang="en">Finish</span> · <span lang="ko">18명 · 90개 시점</span><span lang="en">18 people · 90 pairs</span></span>
+<table><thead><tr><th scope="col"><span lang="ko">학습한 값</span><span lang="en">Trained on</span> ↓</th><th scope="col"><span lang="ko">정맥혈</span><span lang="en">Plasma</span><small><span lang="ko">채점 기준</span><span lang="en">Score against</span></small></th><th scope="col">CGM<small><span lang="ko">채점 기준</span><span lang="en">Score against</span></small></th></tr></thead>
+<tbody><tr><th scope="row"><span lang="ko">손끝 혈당</span><span lang="en">Fingerstick</span></th><td class="best">25.20</td><td class="other">19.52</td></tr><tr><th scope="row">CGM</th><td class="other">34.98</td><td class="best">13.61</td></tr></tbody>
+<tfoot><tr><th scope="row">Δ MAE<small><span lang="ko">95% 구간</span><span lang="en">95% interval</span></small></th><td><strong>−9.78</strong><small>[−11.74, −7.74]</small></td><td><strong>+5.91</strong><small>[+2.95, +8.74]</small></td></tr></tfoot></table>
+<div class="delta"><span><span lang="ko">두 열의 차이</span><span lang="en">Blood Δ − CGM Δ</span></span><b>−15.69 [−19.96, −11.36]</b></div></div><div class="cross swap s-common_completion">
+<h3>Loughborough</h3><span class="sub"><span lang="ko">같은 17명 · 종료</span><span lang="en">Same 17 · finish</span> · <span lang="ko">17명 · 85개 시점</span><span lang="en">17 people · 85 pairs</span></span>
+<table><thead><tr><th scope="col"><span lang="ko">학습한 값</span><span lang="en">Trained on</span> ↓</th><th scope="col"><span lang="ko">정맥혈</span><span lang="en">Plasma</span><small><span lang="ko">채점 기준</span><span lang="en">Score against</span></small></th><th scope="col">CGM<small><span lang="ko">채점 기준</span><span lang="en">Score against</span></small></th></tr></thead>
+<tbody><tr><th scope="row"><span lang="ko">손끝 혈당</span><span lang="en">Fingerstick</span></th><td class="best">24.58</td><td class="other">19.95</td></tr><tr><th scope="row">CGM</th><td class="other">34.85</td><td class="best">13.65</td></tr></tbody>
+<tfoot><tr><th scope="row">Δ MAE<small><span lang="ko">95% 구간</span><span lang="en">95% interval</span></small></th><td><strong>−10.28</strong><small>[−12.18, −8.35]</small></td><td><strong>+6.30</strong><small>[+3.30, +9.12]</small></td></tr></tfoot></table>
+<div class="delta"><span><span lang="ko">두 열의 차이</span><span lang="en">Blood Δ − CGM Δ</span></span><b>−16.58 [−20.69, −12.36]</b></div></div></div>
+<div class="context"><span lang="ko">러프버러 주 분석에서 손끝 혈당을 학습하자 17명 중 16명의 정맥혈 오차가 줄었습니다. 두 측정 기준에 따른 차이는 −10.11 [−13.12, −7.21] mg/dL였습니다. 손끝 모세혈과 정맥혈장은 채혈 위치와 측정 방법이 다릅니다.</span><span lang="en">In the primary Loughborough analysis, training on fingerstick values reduced plasma error in 16 of 17 participants. The difference between the two Δ values was −10.11 [−13.12, −7.21] mg/dL. Fingerstick and venous plasma differ in both collection site and assay.</span></div>
+<p class="guide"><span lang="ko">주 분석에서 한 명씩 빼고 다시 평균했을 때 정맥혈 Δ 범위는 [−7.07, −6.28], 두 열의 차이 범위는 [−10.74, −9.31] mg/dL였습니다. 소수점 반올림 전 값으로 계산했습니다.</span><span lang="en">Dropping one participant at a time gave [−7.07, −6.28] for the primary plasma Δ and [−10.74, −9.31] mg/dL for the contrast. We computed differences before rounding.</span></p>
+<div class="print"><a href="https://yj-yu.github.io/human-worldmodel/research/meal-pair.html"><span lang="ko">웹에서 시각 바꾸기</span><span lang="en">Change clock online</span></a> · <a href="https://yj-yu.github.io/human-worldmodel/?lang=auto#world/calibration/meals/pair"><span lang="ko">3D 실험 열기</span><span lang="en">Open 3D study</span></a> · <a href="https://yj-yu.github.io/human-worldmodel/research/meal-next.html"><span lang="ko">앞선 연구</span><span lang="en">Previous study</span></a></div>
+<article id="transfer">
+<h2><span lang="ko">다른 식사에서는 어떤 예측이 빗나갔나?</span><span lang="en">Where did the models miss on a different meal?</span></h2>
+<p><span lang="ko">러프버러 아침 식사의 가용 탄수화물 추정치는 약 96 g으로 바스 학습량을 넘었습니다. 특히 60분에 전신 정보와 센서를 함께 쓴 모형이 정맥혈 변화를 크게 과대평가했습니다.</span><span lang="en">The Loughborough breakfast contained an estimated 96 g of carbohydrate, more than the Bath training meals. The model with body and CGM inputs substantially overestimated the venous change at 60 minutes.</span></p>
+<div class="key"><b>○ ┄ <span lang="ko">예측 평균</span><span lang="en">Mean forecast</span></b><b>◆ ━ <span lang="ko">측정 평균</span><span lang="en">Mean observation</span></b></div>
+<div class="chart-pair"><figure><figcaption><span lang="ko">정맥혈장 변화</span><span lang="en">Venous plasma change</span><small><span lang="ko">분 단위 · 17명 평균</span><span lang="en">Minutes · mean of 17</span> · mg/dL</small></figcaption>
+<svg viewBox="0 0 450 224" role="img" fill="#34575a" aria-label="+30 min 47.3 / 30.6 · +45 min 32.3 / 20.1 · +60 min 53.3 / 6.6 · +90 min 13.9 / 1.6 · +120 min 6.4 / 4.1"><path d="M38 175H421" stroke="#d2deda"/><text x="29" y="180" text-anchor="end">0</text><path d="M38 135H421" stroke="#d2deda"/><text x="29" y="140" text-anchor="end">20</text><path d="M38 95H421" stroke="#d2deda"/><text x="29" y="100" text-anchor="end">40</text><path d="M38 55H421" stroke="#d2deda"/><text x="29" y="60" text-anchor="end">60</text><path d="M38 15H421" stroke="#d2deda"/><text x="29" y="20" text-anchor="end">80</text><text x="38.0" y="213" text-anchor="middle">+30</text><text x="101.75" y="213" text-anchor="middle">+45</text><text x="165.5" y="213" text-anchor="middle">+60</text><text x="293.0" y="213" text-anchor="middle">+90</text><text x="420.5" y="213" text-anchor="middle">+120</text><polyline points="38.0,80.42 101.75,110.46 165.5,68.44 293.0,147.25 420.5,162.19" stroke="#98360d" fill="none" stroke-width="2.5" stroke-dasharray="6 4"/><circle cx="38.0" cy="80.42" r="5" stroke="#98360d" stroke-width="2.7" fill="white"/><circle cx="101.75" cy="110.46" r="5" stroke="#98360d" stroke-width="2.7" fill="white"/><circle cx="165.5" cy="68.44" r="5" stroke="#98360d" stroke-width="2.7" fill="white"/><circle cx="293.0" cy="147.25" r="5" stroke="#98360d" stroke-width="2.7" fill="white"/><circle cx="420.5" cy="162.19" r="5" stroke="#98360d" stroke-width="2.7" fill="white"/><polyline points="38.0,113.85 101.75,134.85 165.5,161.83 293.0,171.72 420.5,166.87" stroke="#00655a" fill="none" stroke-width="2.5" stroke-dasharray="none"/><path d="M38.0 107.85l6 6-6 6-6-6Z" fill="#00655a"/><path d="M101.75 128.85l6 6-6 6-6-6Z" fill="#00655a"/><path d="M165.5 155.83l6 6-6 6-6-6Z" fill="#00655a"/><path d="M293.0 165.72l6 6-6 6-6-6Z" fill="#00655a"/><path d="M420.5 160.87l6 6-6 6-6-6Z" fill="#00655a"/></svg>
+<small>+60 <span lang="ko">분</span><span lang="en">min</span> &nbsp; ○ 53.3 &nbsp; ◆ 6.6 mg/dL</small></figure><figure><figcaption><span lang="ko">센서 변화</span><span lang="en">CGM change</span><small><span lang="ko">분 단위 · 17명 평균</span><span lang="en">Minutes · mean of 17</span> · mg/dL</small></figcaption>
+<svg viewBox="0 0 450 224" role="img" fill="#34575a" aria-label="+30 min 47.9 / 33.5 · +45 min 39.9 / 69.1 · +60 min 70.0 / 58.0 · +90 min 16.3 / 27.1 · +120 min 18.9 / 30.9"><path d="M38 175H421" stroke="#d2deda"/><text x="29" y="180" text-anchor="end">0</text><path d="M38 135H421" stroke="#d2deda"/><text x="29" y="140" text-anchor="end">20</text><path d="M38 95H421" stroke="#d2deda"/><text x="29" y="100" text-anchor="end">40</text><path d="M38 55H421" stroke="#d2deda"/><text x="29" y="60" text-anchor="end">60</text><path d="M38 15H421" stroke="#d2deda"/><text x="29" y="20" text-anchor="end">80</text><text x="38.0" y="213" text-anchor="middle">+30</text><text x="101.75" y="213" text-anchor="middle">+45</text><text x="165.5" y="213" text-anchor="middle">+60</text><text x="293.0" y="213" text-anchor="middle">+90</text><text x="420.5" y="213" text-anchor="middle">+120</text><polyline points="38.0,79.20 101.75,95.25 165.5,34.96 293.0,142.43 420.5,137.12" stroke="#98360d" fill="none" stroke-width="2.5" stroke-dasharray="6 4"/><circle cx="38.0" cy="79.20" r="5" stroke="#98360d" stroke-width="2.7" fill="white"/><circle cx="101.75" cy="95.25" r="5" stroke="#98360d" stroke-width="2.7" fill="white"/><circle cx="165.5" cy="34.96" r="5" stroke="#98360d" stroke-width="2.7" fill="white"/><circle cx="293.0" cy="142.43" r="5" stroke="#98360d" stroke-width="2.7" fill="white"/><circle cx="420.5" cy="137.12" r="5" stroke="#98360d" stroke-width="2.7" fill="white"/><polyline points="38.0,108.01 101.75,36.79 165.5,59.05 293.0,120.73 420.5,113.10" stroke="#00655a" fill="none" stroke-width="2.5" stroke-dasharray="none"/><path d="M38.0 102.01l6 6-6 6-6-6Z" fill="#00655a"/><path d="M101.75 30.79l6 6-6 6-6-6Z" fill="#00655a"/><path d="M165.5 53.05l6 6-6 6-6-6Z" fill="#00655a"/><path d="M293.0 114.73l6 6-6 6-6-6Z" fill="#00655a"/><path d="M420.5 107.10l6 6-6 6-6-6Z" fill="#00655a"/></svg>
+<small>+60 <span lang="ko">분</span><span lang="en">min</span> &nbsp; ○ 70.0 &nbsp; ◆ 58.0 mg/dL</small></figure></div>
+<p class="guide"><span lang="ko">그래프는 주 분석 17명의 식전 대비 평균입니다. 각 점은 15분 전까지의 센서값을 쓴 새 예측입니다. 선은 관측한 다섯 시점을 연결합니다. 아래 표는 개인별 오차를 먼저 구해 평균했습니다.</span><span lang="en">Curves show changes from fasting levels in the primary 17. Each forecast used CGM through 15 minutes earlier. Lines connect only the five checkpoints. The tables average individual errors.</span></p>
+<div class="double"><table class="data"><caption>Loughborough · mg/dL</caption>
+<thead><tr><th rowspan="2" scope="col"><span lang="ko">방법</span><span lang="en">Method</span></th><th colspan="2" scope="colgroup"><span lang="ko">정맥혈</span><span lang="en">Plasma</span></th><th colspan="2" scope="colgroup">CGM</th></tr>
+<tr><th scope="col">MAE</th><th scope="col"><span lang="ko">편향</span><span lang="en">Bias</span></th><th scope="col">MAE</th><th scope="col"><span lang="ko">편향</span><span lang="en">Bias</span></th></tr></thead>
+<tbody><tr class="current"><th scope="row"><span lang="ko">전신 + 센서 이력</span><span lang="en">Body + CGM</span></th><td>22.22</td><td>+18.04</td><td>19.05</td><td>−5.13</td></tr><tr class=""><th scope="row"><span lang="ko">센서 이력만</span><span lang="en">CGM history</span></th><td>17.05</td><td>+11.39</td><td>16.45</td><td>−9.42</td></tr><tr class=""><th scope="row"><span lang="ko">전신 모의만</span><span lang="en">Body only</span></th><td>22.91</td><td>+20.76</td><td>19.40</td><td>−13.22</td></tr><tr class=""><th scope="row"><span lang="ko">시각별 평균</span><span lang="en">Time mean</span></th><td>15.23</td><td>+4.19</td><td>27.04</td><td>−21.23</td></tr><tr class=""><th scope="row"><span lang="ko">마지막 센서</span><span lang="en">Last CGM</span></th><td>35.77</td><td>+21.54</td><td>22.66</td><td>−9.60</td></tr><tr class=""><th scope="row"><span lang="ko">추세 ½</span><span lang="en">Half-trend</span></th><td>40.38</td><td>+26.52</td><td>22.30</td><td>−4.62</td></tr></tbody></table><table class="data"><caption>Bath · mg/dL</caption>
+<thead><tr><th rowspan="2" scope="col"><span lang="ko">방법</span><span lang="en">Method</span></th><th colspan="2" scope="colgroup"><span lang="ko">손끝 혈당</span><span lang="en">Fingerstick</span></th><th colspan="2" scope="colgroup">CGM</th></tr>
+<tr><th scope="col">MAE</th><th scope="col"><span lang="ko">편향</span><span lang="en">Bias</span></th><th scope="col">MAE</th><th scope="col"><span lang="ko">편향</span><span lang="en">Bias</span></th></tr></thead>
+<tbody><tr class="current"><th scope="row"><span lang="ko">전신 + 센서 이력</span><span lang="en">Body + CGM</span></th><td>12.84</td><td>−1.33</td><td>11.52</td><td>−0.52</td></tr><tr class=""><th scope="row"><span lang="ko">센서 이력만</span><span lang="en">CGM history</span></th><td>13.03</td><td>−0.66</td><td>11.79</td><td>−0.38</td></tr><tr class=""><th scope="row"><span lang="ko">전신 모의만</span><span lang="en">Body only</span></th><td>18.37</td><td>+3.21</td><td>23.63</td><td>−3.76</td></tr><tr class=""><th scope="row"><span lang="ko">시각별 평균</span><span lang="en">Time mean</span></th><td>14.38</td><td>0.00</td><td>17.07</td><td>0.00</td></tr><tr class=""><th scope="row"><span lang="ko">마지막 센서</span><span lang="en">Last CGM</span></th><td>24.06</td><td>+3.33</td><td>20.46</td><td>−2.40</td></tr><tr class=""><th scope="row"><span lang="ko">추세 ½</span><span lang="en">Half-trend</span></th><td>27.42</td><td>+6.09</td><td>20.59</td><td>+0.36</td></tr></tbody></table></div>
+<p class="guide"><span lang="ko">각 열의 목표에 맞춰 학습한 모형을 채점했습니다. 정맥혈은 손끝 혈당으로 학습한 모형으로 예측했습니다. 편향은 예측에서 관측을 뺀 평균입니다. 바스의 시각별 평균과 직전 센서 변화량, 마지막 15분 증감의 절반을 더한 단순 추세도 비교했습니다.</span><span lang="en">Each column uses its corresponding model, with the fingerstick fit used for plasma. Bias is the mean forecast minus measurement. Baselines include the Bath mean by time, the last CGM change, and that change plus half the last 15-minute increment.</span></p>
+<div class="context warning"><span lang="ko">외부에서 전신 정보를 추가했을 때 센서 이력만 쓴 모델보다 평균 절대오차가 정맥혈에서 +5.17 [+4.36, +5.86], 센서에서 +2.60 [+1.23, +3.96] mg/dL 커졌습니다. 정맥혈은 17명 모두에서 오차가 늘었습니다.</span><span lang="en">Adding simulated body features to CGM history increased external MAE by +5.17 [+4.36, +5.86] for plasma and +2.60 [+1.23, +3.96] mg/dL for CGM. Plasma errors rose in all 17 participants.</span></div>
+<p><span lang="ko">전신 모의만 쓴 경우와의 차이는 정맥혈 −0.69 [−2.92, +1.56], 센서 −0.35 [−3.57, +2.89] mg/dL였습니다. 두 구간에 모두 0이 들어갑니다. 장기 모의에는 이 보정을 적용하지 않았습니다.</span><span lang="en">Compared with the raw body model, the differences were −0.69 [−2.92, +1.56] for plasma and −0.35 [−3.57, +2.89] mg/dL for CGM. Both intervals span zero. The organ simulation stays unchanged.</span></p>
+</article>
+<article id="clock">
+<h2><span lang="ko">측정 시각과 표본을 바꾸면</span><span lang="en">Changing the clock and sample</span></h2>
+<p><span lang="ko">식사 종료 시각은 기록돼 있지만 개인별 시작 시각은 알 수 없습니다. 주 분석은 종료 15분 전을 시작으로 가정했습니다. 아래는 손끝 혈당으로 학습한 모형에서 센서로 학습한 모형의 MAE를 뺀 값입니다.</span><span lang="en">Completion was recorded. Individual onset was unknown. The primary clock starts 15 minutes before completion. Each difference is the MAE of the fingerstick-trained model minus that of the CGM-trained model.</span></p>
+<table class="clock">
+<thead><tr><th scope="col"><span lang="ko">외부 연구</span><span lang="en">External analysis</span></th><th scope="col"><span lang="ko">명 / 시점</span><span lang="en">People / pairs</span></th><th scope="col">Δ <span lang="ko">정맥혈</span><span lang="en">Plasma</span></th><th scope="col">Δ CGM</th></tr></thead><tbody><tr><th scope='row'><span lang="ko">식사 시작 추정</span><span lang="en">Est. start</span></th><td>17 / 85</td><td>−6.65<small>[−8.33, −4.81]</small></td><td>+3.45<small>[+1.35, +5.70]</small></td></tr><tr><th scope='row'><span lang="ko">일부 시점 포함</span><span lang="en">Partial visits</span></th><td>28 / 116</td><td>−4.07<small>[−6.23, −1.68]</small></td><td>+3.68<small>[+1.99, +5.38]</small></td></tr><tr><th scope='row'><span lang="ko">식사 종료</span><span lang="en">Finish</span></th><td>18 / 90</td><td>−9.78<small>[−11.74, −7.74]</small></td><td>+5.91<small>[+2.95, +8.74]</small></td></tr><tr><th scope='row'><span lang="ko">같은 17명 · 종료</span><span lang="en">Same 17 · finish</span></th><td>17 / 85</td><td>−10.28<small>[−12.18, −8.35]</small></td><td>+6.30<small>[+3.30, +9.12]</small></td></tr></tbody></table>
+<p class="guide"><span lang="ko">30명 중 2명은 기준값이 부족했고 11명은 필요한 시점을 모두 갖추지 못했습니다. 일부 시점 분석은 가능한 짝을 모두 썼습니다. 마지막 줄은 주 분석의 17명을 유지하고 기준 시각만 옮겼습니다. 이 비교로 실제 식사 시작이나 기기 지연은 알 수 없습니다.</span><span lang="en">Two of 30 lacked sufficient baseline data and 11 had incomplete grids. Partial visits retain every eligible pair. The last row holds the 17 people fixed while shifting the time origin. This cannot identify onset or device lag.</span></p>
+<div class="context"><span lang="ko">별도 점검에서 식전 대비 변화 대신 기기의 절대 수치를 예측했습니다. 추세 ½에서 마지막 센서값 유지를 빼면 정맥혈 +4.72 [+3.19, +6.40], 센서 −0.42 [−2.15, +1.34] mg/dL였습니다.</span><span lang="en">A separate check predicted absolute readings. Half-trend minus last CGM gave +4.72 [+3.19, +6.40] for venous plasma and −0.42 [−2.15, +1.34] mg/dL for CGM.</span></div>
+<div class="text">
+<div><h3><span lang="ko">학습과 외부 평가</span><span lang="en">Training and transfer</span></h3>
+<p><span lang="ko">바스의 15명이 일곱 식사를 모두 경험했습니다. 평가 대상자와 평가 음식을 전부 제외하고 나머지 14명과 여섯 조건의 84회 방문으로 매번 학습했습니다. 외부 평가 전 105회로 다시 학습해 고정했습니다.</span><span lang="en">All 15 Bath participants completed seven conditions. Each prediction withheld one person and one food, leaving 84 visits across 14 people and six conditions. We refitted on all 105 visits and froze the fit before external scoring.</span></p>
+<p><span lang="ko">각 시각에 두 릿지 회귀식의 입력은 식전 대비 최근 센서 변화, 직전 15분 증감, 식사로 모의한 목표 시각의 혈액·조직액 변화입니다. 혈액 측정은 채점과 학습 목표에만 사용했습니다.</span><span lang="en">Two ridge fits per time used the latest CGM change, the last 15-minute increment and simulated blood and tissue changes at the target. Measured blood supplied labels and scores only.</span></p></div>
+<div><h3><span lang="ko">두 값을 함께 덮는 구간</span><span lang="en">Covering both readings</span></h3>
+<p><span lang="ko">시각별로 두 절대오차 중 큰 값의 90백분위수를 반폭으로 정했습니다. 같은 바스 자료에서는 90.5%, 외부에서는 58.8%의 시점에 두 값이 함께 들었습니다. 90분의 외부 포함률은 23.5%였습니다.</span><span lang="en">For each time we used the 90th percentile of the larger of the two absolute errors as the half-width. Both readings fell inside at 90.5% of checkpoints in the same Bath data and 58.8% externally. At 90 minutes external coverage was 23.5%.</span></p>
+<p><span lang="ko">오차는 사람마다 같은 가중치를 줬습니다. 사람 단위 복원추출 1만 회의 95% 구간은 학습 계수와 음식이 고정됐을 때의 값입니다. 두 공개 자료를 이전 연구에서도 검토한 후향적 분석입니다.</span><span lang="en">We weighted people equally. The 95% intervals use 10,000 paired participant resamples with fits and foods fixed. This retrospective study revisits two public datasets used in prior analyses.</span></p></div>
+</div>
+<div class="cites">
+<p>01 · Javier Gonzalez, <a href="https://doi.org/10.17632/3m82byt9s3.1">Mendeley Data v1</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://doi.org/10.1016/j.ajcnut.2025.02.024">Hutchins et al., 2025</a></p>
+<p>02 · Zhuoxiu Jin, Alice Thackray, James King, Kevin Deighton, David Stensel &amp; Melanie Davies, <a href="https://doi.org/10.17028/rd.lboro.23814873.v1">Loughborough v1</a> · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a> · <a href="https://doi.org/10.1038/s41430-026-01727-0">Jin et al., 2026</a></p>
+<p><span lang="ko">단위·시각 정렬, 식전값 차감과 집계. 학습과 3D 재생에는 바스 자료만 사용했습니다. 러프버러 자료는 비상업적 연구 평가에만 썼습니다.</span><span lang="en">Aligned clocks and units, subtracted baselines and aggregated. Bath alone supplied training and 3D replay. Loughborough was used only for noncommercial research evaluation.</span></p>
+<p><a href="https://github.com/yj-yu/human-worldmodel/blob/87f26494707ea4683fb382786e29b426d1a96237/tools/evidence/MEAL_PAIR_PLAN.md"><span lang="ko">분석 계획</span><span lang="en">Plan</span></a> · <a href="https://github.com/yj-yu/human-worldmodel/tree/d9d24a194c6b4e9661a77b346abbe34e2081602c/tools/evidence"><span lang="ko">고정한 계수</span><span lang="en">Frozen fit</span></a> · <a href="https://github.com/yj-yu/human-worldmodel/tree/db438ab441d9fe249c2a109c629cd246c89e291e/tools/evidence"><span lang="ko">외부 평가</span><span lang="en">Scoring</span></a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/MEAL_PAIR.md"><span lang="ko">재현 방법</span><span lang="en">Reproduction</span></a></p>
+</div>
+</article>
+</main><footer><a href="./index.html">← <span lang="ko">연구 노트</span><span lang="en">Research index</span></a><a href="../?lang=auto#world/calibration/meals/pair">Human World Model · 3D ↗</a></footer>
+</body></html>

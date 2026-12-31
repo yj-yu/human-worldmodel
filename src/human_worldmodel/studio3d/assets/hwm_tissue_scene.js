@@ -38,6 +38,7 @@
    </div>
    <div class="tg-meta"><strong id="tg-heading"></strong><span id="tg-caption"></span></div>
    ${S.MealProbe.markup(t)}
+   ${S.MealPairView.glance(t, 'micro')}
    </section>`;
   }
   function create(root, t) {
@@ -98,9 +99,13 @@
         ];
       if (view.mode === 'capillary')
         return [
-          [t('적혈구', 'Red cell'), M.vesselCenter(-8.56 + ((phase * 4.5) % 8.56)), 0, 0.12],
+          sample?.paired
+            ? [t('혈액 ', 'Blood ') + sample.blood.toFixed(1), M.vesselPoint(1.12, -0.51, 3.4), 0, 0.13]
+            : [t('적혈구', 'Red cell'), M.vesselCenter(-8.56 + ((phase * 4.5) % 8.56)), 0, 0.12],
           [t('혈관 벽', 'Vessel wall'), M.vesselPoint(7, Math.PI + 0.22, 5.26), 1, 0.34],
-          [t('조직액', 'Tissue fluid'), [-3.5, -4.82, 1.7], 0, 0.76],
+          sample?.paired
+            ? [t('조직액 ', 'Fluid ') + sample.fluid.toFixed(1), [-2, -4.82, 1.7], 0, 0.76]
+            : [t('조직액', 'Tissue fluid'), [-3.5, -4.82, 1.7], 0, 0.76],
         ];
       const p = S.GlucopyranoseData[view.anomer];
       return [
@@ -205,6 +210,9 @@
     function update(value) {
       const old = sample;
       sample = value;
+      const paired = sample.paired && view.mode !== 'molecule';
+      const title = paired ? t('현재 모의값 · mg/dL', 'Simulated now · mg/dL') : text[view.mode][0];
+      if (q('heading').textContent !== title) q('heading').textContent = title;
       const number = S.Plasma.sample(sample.fluid / 18.0156, 50).mean;
       const label =
         view.mode === 'molecule'
@@ -345,6 +353,7 @@
     select('skin');
     return {
       update,
+      select,
       pause: () => motion(false),
       dispose() {
         closed = true;

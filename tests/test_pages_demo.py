@@ -268,7 +268,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "origins.html", reports / "residence.html", reports / "visits.html",
         reports / "calibration.html", reports / "sensor-gap.html", reports / "fruit.html",
         reports / "meal-update.html", reports / "meal-hour.html", reports / "meal-day.html",
-        reports / "meal-path.html", reports / "meal-next.html", reports / "index.html",
+        reports / "meal-path.html", reports / "meal-next.html", reports / "meal-pair.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -26445,4 +26445,93 @@ def test_next_step_uses_only_elapsed_readings_and_keeps_adaptation_local(staged_
     page.keyboard.press("Escape")
     page.wait_for_selector("#tg-shell", state="detached")
     assert not page.evaluate("['localStorage','sessionStorage'].some(k=>JSON.stringify(window[k]).includes('145.937'))")
+    assert page.inner_text("#w-events") == before and not requests
+
+
+def test_blood_and_cgm_use_earlier_sensor_values_without_changing_the_body(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.set()
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.goto(base + "?lang=ko#world/calibration/meals/pair", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden", timeout=90000)
+    page.wait_for_selector("#mu-mesh[data-layer=state] canvas:visible", timeout=60000)
+    page.wait_for_selector("#mx-panel")
+    assert page.is_visible('a[href="./research/meal-pair.html"]')
+    before = page.inner_text("#w-events")
+    requests = []
+    page.on("request", lambda r: requests.append(r.url) if r.url.startswith("http") else None)
+    page.context.set_offline(True)
+
+    def export(button="csv"):
+        with page.expect_download() as download:
+            page.click("#mx-" + button)
+        return download.value.path().read_text()
+
+    def jump(minute):
+        page.click(f'[data-mx-at="{minute}"]')
+
+    forecasts = page.locator(".mx-dot")
+    checks = page.locator(".mx-real")
+    assert forecasts.count() == 2 and not checks.count()
+    first = export()
+    assert len(first.splitlines()) == 2 and "group,paired,15,30," in first
+    jump(45)
+    assert forecasts.count() == 6 and checks.count() == 4 and export().startswith(first)
+    page.click("#mx-macro [data-mx-view=capillary]")
+    page.wait_for_selector("#tg-mesh[data-mode=capillary]")
+    assert "mg/dL" in page.inner_text("#tg-heading")
+    page.click("#mx-advance")
+    assert page.input_value("#mx-time") == "60" and checks.count() == 6
+    page.click("#mx-micro [data-mx-view=skin]")
+    page.wait_for_selector("#tg-mesh[data-mode=skin]")
+    page.press("#mx-minute", "ArrowLeft")
+    assert page.input_value("#mx-time") == "59" and checks.count() == 4
+    page.click("#mu-whole")
+    page.select_option("#mx-method", "history")
+    assert "group,history,45,60," in export()
+    page.select_option("#mx-method", "paired")
+    jump(60)
+    page.click("[data-mx-source=sim]")
+    page.check("#mx-band")
+    assert page.locator(".mx-band").count() == 6
+    page.click("#mx-terms summary")
+    assert page.locator("#mx-breakdown strong").count() == 10
+    page.click("[data-mx-source=manual]")
+    assert not forecasts.count() and page.is_disabled("#mx-cgm75")
+    for i, value in enumerate((101, 108, 129, 135, 142)):
+        page.fill(f"#mx-cgm{15 * i}", str(value))
+    sensor = export()
+    assert forecasts.count() == 6 and checks.count() == 3
+    page.fill("#mx-meter0", "109.73")
+    page.fill("#mx-meter60", "140.273")
+    assert checks.count() == 4 and export() == sensor
+    jump(90)
+    page.fill("#mx-cgm75", "123.45")
+    assert export().startswith(sensor) and forecasts.count() == 8
+    page.fill("#mx-cgm90", "601")
+    assert "600" in page.inner_text("#mx-help") and checks.count() == 4
+    jump(45)
+    assert not page.input_value("#mx-cgm75") and not page.input_value("#mx-meter60")
+    page.click("#mx-info summary")
+    fit = export("weights")
+    assert "109.73" not in fit and "params" in json.loads(fit)["model"]
+    page.click("[data-mu-study=path]")
+    assert page.is_hidden("#mx-panel") and not page.input_value("#mx-cgm45")
+    page.set_viewport_size({"width": 320, "height": 650})
+    page.fill("#mu-query", "식후 혈액 비교 초코파이 두 개 먹고 30분 뒤 20분 걷기")
+    page.press("#mu-query", "Enter")
+    assert page.is_visible("#mx-panel") and page.input_value("#mu-menu") == "sentence"
+    assert page.is_disabled("[data-mx-source=group]")
+    assert page.locator("#w-dialog .w-dialog-body").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#tg-shell", state="detached")
+    assert not page.evaluate("['localStorage','sessionStorage'].some(k=>JSON.stringify(window[k]).includes('140.273'))")
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.click('[data-w="look-pair"]')
+    page.wait_for_selector("#mx-panel")
+    assert page.input_value("#mu-menu") == "world" and page.is_disabled("[data-mx-source=group]")
+    assert page.input_value("#mx-time") == "45"
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#tg-shell", state="detached")
     assert page.inner_text("#w-events") == before and not requests
