@@ -11,8 +11,10 @@ import numpy as np
 
 if __package__:
     from . import effort_score as score
+    from . import effort_timing as timing
 else:
     import effort_score as score
+    import effort_timing as timing
 m = score.m
 d = m.d
 GROUPS = m.HERE / "effort_replay.json"
@@ -98,8 +100,20 @@ def packed():
         raise ValueError("Unexpected weights")
     if min(g["n"] for g in groups.values()) < 5:
         raise ValueError("Small cell")
+    rhythm = json.loads(timing.RESULT.read_bytes())
+    if rhythm["plan"] != timing.PLAN or rhythm["source"] != d.raw.DOI:
+        raise ValueError("Unexpected playback source")
+    cadence = rhythm["methods"]["lag"]["codes"]
+    if any(
+        (row["contributors"] >= 5) != (row["quartiles"] is not None)
+        for row in cadence.values()
+    ):
+        raise ValueError("Invalid timing coverage")
+    stair = json.loads((m.HERE / "stairs_cadence.json").read_bytes())
     return {
         "sha256": sha,
+        "cadence": cadence,
+        "stairRhythm": stair["exploratory"]["cadenceQuartiles"][1],
         "fit": bundle,
         "replay": groups,
         "scores": {

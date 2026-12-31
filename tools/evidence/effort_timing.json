@@ -1,0 +1,669 @@
+{
+  "methods": {
+    "lag": {
+      "agrees": true,
+      "codes": {
+        "1": {
+          "accepted": 6,
+          "concordantWindows": 13,
+          "contributors": 6,
+          "people": 10,
+          "quartiles": [
+            74.429256,
+            81.53204,
+            85.162471
+          ],
+          "stages": 10
+        },
+        "11": {
+          "accepted": 10,
+          "concordantWindows": 20,
+          "contributors": 10,
+          "people": 10,
+          "quartiles": [
+            105.555194,
+            107.080884,
+            111.178804
+          ],
+          "stages": 10
+        },
+        "12": {
+          "accepted": 10,
+          "concordantWindows": 20,
+          "contributors": 10,
+          "people": 10,
+          "quartiles": [
+            145.61719,
+            150.401654,
+            158.893371
+          ],
+          "stages": 10
+        },
+        "13": {
+          "accepted": 9,
+          "concordantWindows": 18,
+          "contributors": 9,
+          "people": 9,
+          "quartiles": [
+            154.724044,
+            156.492557,
+            166.634391
+          ],
+          "stages": 9
+        },
+        "14": {
+          "accepted": 9,
+          "concordantWindows": 18,
+          "contributors": 9,
+          "people": 9,
+          "quartiles": [
+            158.675338,
+            162.154048,
+            165.960251
+          ],
+          "stages": 9
+        },
+        "15": {
+          "accepted": 10,
+          "concordantWindows": 20,
+          "contributors": 10,
+          "people": 10,
+          "quartiles": [
+            68.327179,
+            69.030793,
+            69.865774
+          ],
+          "stages": 10
+        },
+        "16": {
+          "accepted": 10,
+          "concordantWindows": 20,
+          "contributors": 10,
+          "people": 10,
+          "quartiles": [
+            68.304465,
+            68.842447,
+            69.770152
+          ],
+          "stages": 10
+        },
+        "17": {
+          "accepted": 10,
+          "concordantWindows": 20,
+          "contributors": 10,
+          "people": 10,
+          "quartiles": [
+            68.543127,
+            69.637883,
+            70.708396
+          ],
+          "stages": 10
+        },
+        "18": {
+          "accepted": 10,
+          "concordantWindows": 20,
+          "contributors": 10,
+          "people": 10,
+          "quartiles": [
+            94.95784,
+            96.354862,
+            96.600927
+          ],
+          "stages": 10
+        },
+        "19": {
+          "accepted": 0,
+          "concordantWindows": 0,
+          "contributors": 0,
+          "people": 9,
+          "quartiles": null,
+          "stages": 9
+        },
+        "2": {
+          "accepted": 10,
+          "concordantWindows": 20,
+          "contributors": 10,
+          "people": 10,
+          "quartiles": [
+            89.348432,
+            92.950468,
+            97.47571
+          ],
+          "stages": 10
+        },
+        "20": {
+          "accepted": 1,
+          "concordantWindows": 3,
+          "contributors": 1,
+          "people": 9,
+          "quartiles": null,
+          "stages": 9
+        },
+        "21": {
+          "accepted": 2,
+          "concordantWindows": 4,
+          "contributors": 2,
+          "people": 9,
+          "quartiles": null,
+          "stages": 9
+        },
+        "3": {
+          "accepted": 9,
+          "concordantWindows": 20,
+          "contributors": 9,
+          "people": 10,
+          "quartiles": [
+            104.63807,
+            109.330609,
+            110.665191
+          ],
+          "stages": 10
+        },
+        "4": {
+          "accepted": 4,
+          "concordantWindows": 10,
+          "contributors": 4,
+          "people": 10,
+          "quartiles": null,
+          "stages": 10
+        },
+        "5": {
+          "accepted": 10,
+          "concordantWindows": 20,
+          "contributors": 10,
+          "people": 10,
+          "quartiles": [
+            103.175816,
+            104.481274,
+            107.531777
+          ],
+          "stages": 10
+        },
+        "6": {
+          "accepted": 3,
+          "concordantWindows": 8,
+          "contributors": 3,
+          "people": 10,
+          "quartiles": null,
+          "stages": 10
+        },
+        "7": {
+          "accepted": 10,
+          "concordantWindows": 20,
+          "contributors": 10,
+          "people": 10,
+          "quartiles": [
+            103.503671,
+            105.856738,
+            108.722263
+          ],
+          "stages": 10
+        },
+        "8": {
+          "accepted": 3,
+          "concordantWindows": 7,
+          "contributors": 3,
+          "people": 10,
+          "quartiles": null,
+          "stages": 10
+        },
+        "9": {
+          "accepted": 3,
+          "concordantWindows": 10,
+          "contributors": 3,
+          "people": 10,
+          "quartiles": null,
+          "stages": 10
+        }
+      },
+      "cycling": {
+        "100": {
+          "accepted": 10,
+          "acceptedMAE": 6.374705,
+          "fraction": 0.7,
+          "n": 10,
+          "participantQuartiles": [
+            0.25,
+            1.0,
+            1.0
+          ],
+          "passed": 7,
+          "people": 10
+        },
+        "70": {
+          "accepted": 30,
+          "acceptedMAE": 2.072726,
+          "fraction": 0.966667,
+          "n": 30,
+          "participantQuartiles": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "passed": 29,
+          "people": 10
+        },
+        "all": {
+          "accepted": 40,
+          "acceptedMAE": 3.14822,
+          "fraction": 0.9,
+          "n": 40,
+          "participantQuartiles": [
+            0.8125,
+            1.0,
+            1.0
+          ],
+          "passed": 36,
+          "people": 10
+        }
+      },
+      "ordering": {
+        "1-2-3": {
+          "absoluteQuartiles": [
+            23.825917,
+            25.136445,
+            27.078681
+          ],
+          "differenceQuartiles": [
+            23.825917,
+            25.136445,
+            27.078681
+          ],
+          "increasing": 4,
+          "missing": 5,
+          "paired": 5,
+          "recordedPeople": 10
+        },
+        "11-12-13-14": {
+          "absoluteQuartiles": [
+            51.816516,
+            57.93268,
+            60.503733
+          ],
+          "differenceQuartiles": [
+            51.816516,
+            57.93268,
+            60.503733
+          ],
+          "increasing": 8,
+          "missing": 1,
+          "paired": 9,
+          "recordedPeople": 10
+        },
+        "19-20-21": {
+          "missing": 10,
+          "paired": 0,
+          "recordedPeople": 9
+        },
+        "3-11": {
+          "absoluteQuartiles": [
+            1.211121,
+            1.474603,
+            1.973713
+          ],
+          "differenceQuartiles": [
+            -1.474603,
+            0.97505,
+            1.213151
+          ],
+          "increasing": 5,
+          "missing": 1,
+          "paired": 9,
+          "recordedPeople": 10
+        },
+        "4-5": {
+          "missing": 6,
+          "paired": 4,
+          "recordedPeople": 10
+        },
+        "6-7": {
+          "missing": 7,
+          "paired": 3,
+          "recordedPeople": 10
+        },
+        "8-9": {
+          "missing": 8,
+          "paired": 2,
+          "recordedPeople": 10
+        }
+      }
+    },
+    "spectrum": {
+      "agrees": false,
+      "codes": {
+        "1": {
+          "accepted": 5,
+          "concordantWindows": 16,
+          "contributors": 5,
+          "people": 10,
+          "quartiles": [
+            71.923828,
+            75.234375,
+            76.201172
+          ],
+          "stages": 10
+        },
+        "11": {
+          "accepted": 7,
+          "concordantWindows": 17,
+          "contributors": 7,
+          "people": 10,
+          "quartiles": [
+            212.329102,
+            214.746094,
+            221.396484
+          ],
+          "stages": 10
+        },
+        "12": {
+          "accepted": 10,
+          "concordantWindows": 20,
+          "contributors": 10,
+          "people": 10,
+          "quartiles": [
+            145.041504,
+            150.46875,
+            158.994141
+          ],
+          "stages": 10
+        },
+        "13": {
+          "accepted": 9,
+          "concordantWindows": 18,
+          "contributors": 9,
+          "people": 9,
+          "quartiles": [
+            154.980469,
+            156.621094,
+            166.347656
+          ],
+          "stages": 9
+        },
+        "14": {
+          "accepted": 9,
+          "concordantWindows": 18,
+          "contributors": 9,
+          "people": 9,
+          "quartiles": [
+            158.789062,
+            162.128906,
+            166.582031
+          ],
+          "stages": 9
+        },
+        "15": {
+          "accepted": 9,
+          "concordantWindows": 20,
+          "contributors": 9,
+          "people": 10,
+          "quartiles": [
+            68.203125,
+            68.613281,
+            69.697266
+          ],
+          "stages": 10
+        },
+        "16": {
+          "accepted": 10,
+          "concordantWindows": 20,
+          "contributors": 10,
+          "people": 10,
+          "quartiles": [
+            67.756348,
+            68.701172,
+            69.660645
+          ],
+          "stages": 10
+        },
+        "17": {
+          "accepted": 10,
+          "concordantWindows": 20,
+          "contributors": 10,
+          "people": 10,
+          "quartiles": [
+            68.272705,
+            70.114746,
+            70.50293
+          ],
+          "stages": 10
+        },
+        "18": {
+          "accepted": 10,
+          "concordantWindows": 20,
+          "contributors": 10,
+          "people": 10,
+          "quartiles": [
+            95.350342,
+            95.727539,
+            96.306152
+          ],
+          "stages": 10
+        },
+        "19": {
+          "accepted": 4,
+          "concordantWindows": 11,
+          "contributors": 4,
+          "people": 9,
+          "quartiles": null,
+          "stages": 9
+        },
+        "2": {
+          "accepted": 5,
+          "concordantWindows": 15,
+          "contributors": 5,
+          "people": 10,
+          "quartiles": [
+            179.824219,
+            183.076172,
+            199.599609
+          ],
+          "stages": 10
+        },
+        "20": {
+          "accepted": 9,
+          "concordantWindows": 18,
+          "contributors": 9,
+          "people": 9,
+          "quartiles": [
+            34.042969,
+            34.570312,
+            35.712891
+          ],
+          "stages": 9
+        },
+        "21": {
+          "accepted": 7,
+          "concordantWindows": 18,
+          "contributors": 7,
+          "people": 9,
+          "quartiles": [
+            37.250977,
+            38.730469,
+            40.561523
+          ],
+          "stages": 9
+        },
+        "3": {
+          "accepted": 5,
+          "concordantWindows": 16,
+          "contributors": 5,
+          "people": 10,
+          "quartiles": [
+            208.710938,
+            214.541016,
+            220.869141
+          ],
+          "stages": 10
+        },
+        "4": {
+          "accepted": 4,
+          "concordantWindows": 13,
+          "contributors": 4,
+          "people": 10,
+          "quartiles": null,
+          "stages": 10
+        },
+        "5": {
+          "accepted": 3,
+          "concordantWindows": 12,
+          "contributors": 3,
+          "people": 10,
+          "quartiles": null,
+          "stages": 10
+        },
+        "6": {
+          "accepted": 6,
+          "concordantWindows": 20,
+          "contributors": 6,
+          "people": 10,
+          "quartiles": [
+            66.181641,
+            68.188477,
+            70.063477
+          ],
+          "stages": 10
+        },
+        "7": {
+          "accepted": 9,
+          "concordantWindows": 20,
+          "contributors": 9,
+          "people": 10,
+          "quartiles": [
+            103.535156,
+            104.589844,
+            106.992188
+          ],
+          "stages": 10
+        },
+        "8": {
+          "accepted": 8,
+          "concordantWindows": 19,
+          "contributors": 8,
+          "people": 10,
+          "quartiles": [
+            63.171387,
+            69.082031,
+            71.30127
+          ],
+          "stages": 10
+        },
+        "9": {
+          "accepted": 5,
+          "concordantWindows": 18,
+          "contributors": 5,
+          "people": 10,
+          "quartiles": [
+            185.009766,
+            189.140625,
+            190.224609
+          ],
+          "stages": 10
+        }
+      },
+      "cycling": {
+        "100": {
+          "accepted": 10,
+          "acceptedMAE": 6.532715,
+          "fraction": 0.8,
+          "n": 10,
+          "participantQuartiles": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "passed": 8,
+          "people": 10
+        },
+        "70": {
+          "accepted": 29,
+          "acceptedMAE": 2.283641,
+          "fraction": 0.9,
+          "n": 30,
+          "participantQuartiles": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "passed": 27,
+          "people": 10
+        },
+        "all": {
+          "accepted": 39,
+          "acceptedMAE": 3.373147,
+          "fraction": 0.875,
+          "n": 40,
+          "participantQuartiles": [
+            0.8125,
+            1.0,
+            1.0
+          ],
+          "passed": 35,
+          "people": 10
+        }
+      },
+      "ordering": {
+        "1-2-3": {
+          "missing": 9,
+          "paired": 1,
+          "recordedPeople": 10
+        },
+        "11-12-13-14": {
+          "absoluteQuartiles": [
+            43.308105,
+            45.834961,
+            50.141602
+          ],
+          "differenceQuartiles": [
+            -50.141602,
+            -45.834961,
+            -43.308105
+          ],
+          "increasing": 0,
+          "missing": 4,
+          "paired": 6,
+          "recordedPeople": 10
+        },
+        "19-20-21": {
+          "missing": 8,
+          "paired": 2,
+          "recordedPeople": 9
+        },
+        "3-11": {
+          "missing": 6,
+          "paired": 4,
+          "recordedPeople": 10
+        },
+        "4-5": {
+          "missing": 8,
+          "paired": 2,
+          "recordedPeople": 10
+        },
+        "6-7": {
+          "absoluteQuartiles": [
+            33.398438,
+            38.525391,
+            40.458984
+          ],
+          "differenceQuartiles": [
+            33.398438,
+            38.525391,
+            40.458984
+          ],
+          "increasing": 5,
+          "missing": 5,
+          "paired": 5,
+          "recordedPeople": 10
+        },
+        "8-9": {
+          "missing": 7,
+          "paired": 3,
+          "recordedPeople": 10
+        }
+      }
+    }
+  },
+  "people": 10,
+  "plan": "aff123042529aa790ca10bae527a2802e8c8613d",
+  "source": "10.6084/m9.figshare.7473191.v4",
+  "stages": 195
+}
