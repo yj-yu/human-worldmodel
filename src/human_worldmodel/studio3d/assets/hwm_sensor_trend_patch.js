@@ -47,6 +47,12 @@
       return z;
     };
   }
+  // Cap the number of cached GPU surfaces when scrubbing the cutaway.
+  function fraction(v) {
+    if (typeof v === 'boolean') return Number(v);
+    if (!Number.isFinite(v) || v < 0 || v > 1) throw new RangeError('patch separation');
+    return Math.round(v * 10) / 10;
+  }
   function build(open) {
     const mark = S.CgmResolutionScene.landmark();
     const skin = B.anatomy().layers[0],
@@ -133,7 +139,7 @@
       [6.44, 3.76, teal],
       [0.002, 3.76, teal],
     ]);
-    const z = open ? 21.1 : 4.12;
+    const z = 4.12 + 16.98 * open;
     lathe([
       [0.003, z - 0.15],
       [14.2, z - 0.15, ink],
@@ -181,7 +187,7 @@
         patch(base, 0, 98, 1, (u, v) => turn(0.02 + u * 0.96, r - v * 0.15, z + 0.625), gold, 14);
       }
     }
-    const lid = open ? 42.8 : 4.65;
+    const lid = 4.65 + 38.15 * open;
     lathe([
       [0.003, lid],
       [14.67, lid, deep],
@@ -224,11 +230,13 @@
     mesh.center = base.map((v, i) => v + surface[i]);
     return mesh;
   }
-  function housing(open = false) {
+  function housing(position = false) {
+    const open = fraction(position);
     if (!repos.has(open)) repos.set(open, build(open));
     return repos.get(open);
   }
-  function props(other, open) {
+  function props(other, position) {
+    const open = fraction(position);
     const device = housing(open);
     if (!other) return device;
     const views = combined.get(other) ?? new Map();

@@ -26888,6 +26888,10 @@ def test_sensor_trend_keeps_held_out_labels_and_local_inputs_separate_offline(st
     assert "86.1%" in page.inner_text("#qt-range-note")
     page.click('[data-qt-view="open"]')
     page.wait_for_selector('#qt-stage[data-mode="open"] canvas:visible')
+    for key, position in (("Home", "0"), ("ArrowRight", "0.1"), ("End", "1")):
+        page.press("#qt-gap", key)
+        page.wait_for_selector(f'#qt-stage[data-spacing="{position}"]')
+        assert readings() == ["112.4", "113.7", "111.1"]
     page.click("#qt-micro")
     page.wait_for_selector("#tg-mesh canvas:visible")
     page.click('[data-tg-mode="capillary"]')

@@ -89426,6 +89426,10 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 #qt-unit{position:absolute;bottom:12px;right:16px;font-size:11px;color:#ddfaf4;text-align:center;
  z-index:2;pointer-events:none;text-shadow:0 1px 4px #000}
 #qt-unit i{display:block;box-sizing:border-box;height:5px;border:1.5px solid #ddfaf4;border-top:0;margin:0 auto 3px}
+#qt-parts:not([hidden]){display:flex;gap:12px;align-items:center;padding:7px var(--pad);
+ background:#0e1a27;color:#c9deec;font-size:12.5px}
+#qt-parts output{font-variant-numeric:tabular-nums;min-width:4ch;text-align:right;color:var(--mint)}
+#tg-shell #qt-gap{flex:1;min-width:32px;max-width:100%;height:28px;width:100%;accent-color:var(--mint);cursor:pointer}
 #qt-physical{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);background:#101e2c}
 #qt-physical div{padding:11px var(--pad) 8px}
 #qt-physical div+div{border-left:1px solid var(--line)}

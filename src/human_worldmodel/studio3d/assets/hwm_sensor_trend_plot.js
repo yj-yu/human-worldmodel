@@ -33,12 +33,13 @@
     const w = Math.max(236, svg.clientWidth),
       h = w < 400 ? 173 : 196;
     svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    // The two forecasts, the interval and the later observation all refer
+    // to the very same instant. Keep equal spacing even on small screens.
     const start = 37,
-      end = w - 12,
-      right = end - Math.max(55, (end - start) * 0.18);
-    const left = right + 18,
-      point = right + (end - right) * 0.56;
-    const x = (j) => start + ((right - start) * j) / 5,
+      end = w - 10,
+      point = w - 23,
+      x = (j) => start + ((point - start) * j) / 6,
+      right = x(5),
       y = (a) => 12 + ((top - a) * (h - 46)) / (top - first);
     let ink = `<rect x="${n(right)}" width="${n(end - right)}" y="4" height="${h - 31}" rx="5" fill="#203044"/>`;
     for (let tick = first; tick <= top; tick += step) {
@@ -53,17 +54,16 @@
       ink += `<rect x="${n(point - 8)}" y="${n(a)}" width="16" height="${n(b - a)}" fill="#ffbd6540" rx="3"/>`;
       for (const h of [a, b]) ink += line(point - 6, h, point + 6, h, colors.neural, 1.5);
     }
-    const pred = point + (check ? 0 : 3);
-    ink += line(right, last, pred - 6, y(base), colors.adaptive, 1.9, '4 3');
-    ink += line(right, last, pred + 5, y(next), colors.neural, 1.9, '4 3');
+    ink += line(right, last, point, y(base), colors.adaptive, 1.9, '4 3');
+    ink += line(right, last, point, y(next), colors.neural, 1.9, '3 4');
     if (check) {
-      ink += line(right, last, end, y(check.target), colors.actual, 1.75);
-      ink += dot(end, y(check.target), 4, colors.actual, '#142235');
+      ink += line(right, last, point, y(check.target), colors.actual, 1.75);
+      ink += dot(point, y(check.target), 9.3, colors.actual, 'none');
     }
-    ink += dot(pred - 6, y(base), 3.7, colors.adaptive);
-    const c = pred + 5,
-      d = y(next);
-    ink += `<path d="M${n(c)} ${n(d - 6)}l6 6 -6 6 -6 -6Z" fill="${colors.neural}"/>`;
+    // Concentric marks remain distinguishable even when values tie.
+    const d = y(next);
+    ink += `<path d="M${n(point)} ${n(d - 6.7)}l6.7 6.7 -6.7 6.7 -6.7 -6.7Z" stroke="${colors.neural}" stroke-width="2" fill="none"/>`;
+    ink += dot(point, y(base), 2.4, colors.adaptive);
     for (let j = 0; j < 6; j++) {
       if (j) ink += line(x(j - 1), y(obs[j - 1]), x(j), y(obs[j]), colors.observed, 2.2);
       if (j === 0 || j === 5 || w > 355 || (j % 2 === 0 && j < 4))
@@ -78,7 +78,7 @@
     obs.forEach((a, j) => {
       ink += dot(x(j), y(a), j === 5 ? 4.6 : 3.1, j === 5 ? '#ffffff' : colors.observed, '#0b1d2c');
     });
-    ink += label(Math.max(left, point), h - 9, '+15', 'middle', '#f0d2a4');
+    ink += label(point, h - 9, '+15', 'middle', '#f0d2a4');
     svg.innerHTML = ink;
   }
   function history(svg, t, past) {

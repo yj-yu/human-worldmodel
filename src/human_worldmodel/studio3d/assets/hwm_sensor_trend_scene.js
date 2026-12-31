@@ -30,6 +30,11 @@
        ${tool('home', t('시점 복원', 'Reset camera'), 'reset')}
       </div>
      </div>
+     <label id="qt-parts" hidden>
+       <span>${t('부품 간격', 'Part spacing')}</span>
+       <input type="range" id="qt-gap" min="0" max="100" value="100" step="10">
+       <output for="qt-gap" id="qt-offset">100%</output>
+     </label>
      <div id="qt-physical">
        <div><span>${t('혈액', 'Blood')}</span><b id="qt-blood"></b></div>
        <div><span>${t('조직액', 'Fluid')}</span><b id="qt-fluid"></b></div>
@@ -44,7 +49,7 @@
     const ratio = Math.min(width / across, height / span) / Math.min(width / 0.795, height / 1.825);
     return { ...view, x: 0.795 / 2 - x, y: y - 1.825 / 2, zoom: view.zoom * ratio };
   }
-  function camera(mode, pose, view, w, h) {
+  function camera(mode, pose, view, w, h, spacing = 1) {
     if (mode === 'body') {
       const sit = pose.seated || 0;
       return frame(
@@ -59,7 +64,7 @@
     const open = mode === 'open';
     const mark = S.CgmResolutionScene.landmark();
     const center = R.anchor(mark, pose);
-    const tip = R.anchor(mark, pose, H.housing(open).center);
+    const tip = R.anchor(mark, pose, H.housing(open ? spacing : 0).center);
     const normal = tip.map((x, i) => x - center[i]);
     const side = Math.atan2(normal[0], normal[2]);
     const tilt = Math.asin(bound(-normal[1] / Math.hypot(...normal), -1, 1));
@@ -108,8 +113,8 @@
       const qtext =
         mode === 'open'
           ? t(
-              '분해 모형 · 접착부, 회로 기판, 덮개 사이의 간격을 넓혔습니다.',
-              'Exploded model. Extra space separates the adhesive, board and cover.',
+              '가상 분해도입니다. 접착부부터 기판과 덮개까지 간격을 조절합니다. 0%에서 조립됩니다.',
+              'Illustrative cutaway. Adjust the space between adhesive, board and cover. 0% assembles them.',
             )
           : t(
               '상완 센서는 가상 장치입니다. 혈액과 조직액은 모의값입니다.',
@@ -129,6 +134,7 @@
             ' mg/dL. '
           : '') + qtext,
       );
+      q('parts').hidden = mode !== 'open';
       put(q('implant'), mode === 'open' ? t('분해도', 'Exploded') : t('상완부', 'Upper arm'));
       q('play').innerHTML =
         icon(playing ? 'pause' : 'play', 15) + (playing ? t('멈춤', 'Pause') : t('직전 8초', 'Last 8 s'));
@@ -167,7 +173,11 @@
       });
       const sample = motion.frame(Math.max(0, time)),
         s = sample.state;
-      const active = H.attach(sample.pose, mode === 'open');
+      const spacing = mode === 'open' ? q('gap').valueAsNumber / 100 : 0;
+      // At macro scale only the device is visible. Avoid a second copy of
+      // a chair or bike mesh for every intermediate cutaway position.
+      const pose = mode === 'open' && sample.pose ? { ...sample.pose, props: null } : sample.pose;
+      const active = H.attach(pose, spacing);
       const snapshot = {
         pose: active,
         skinStudy: mode === 'body' ? null : S.CgmResolutionScene.landmark(),
@@ -190,13 +200,14 @@
           reveal: true,
         };
       }
-      const cam = full.draw(camera(mode, active, view, width, h), snapshot, quick);
+      const cam = full.draw(camera(mode, active, view, width, h, spacing), snapshot, quick);
       if (!cam) return;
       const info = full.info();
       Object.assign(stage.dataset, {
         backend: info.backend,
         triangles: info.triangleCount,
         mode,
+        spacing,
         minute,
         time: time.toFixed(3),
         rpm: sample.pedal?.rpm || 0,
@@ -290,6 +301,12 @@
     click('zoom-in', () => zoom(1.23));
     click('zoom-out', () => zoom(1 / 1.23));
     click('home', reset);
+    on(q('gap'), 'input', () => {
+      const value = q('gap').value;
+      put(q('offset'), value + '%');
+      q('gap').setAttribute('aria-valuetext', value + '%');
+      queue(true);
+    });
     click('play', () => {
       if (!minute) return;
       playing = !playing;

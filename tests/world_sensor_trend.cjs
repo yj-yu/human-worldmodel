@@ -2,7 +2,7 @@
 // Only generated toy schedules and example series. No network or real log.
 const assert = require('node:assert/strict');
 const dir = '../src/human_worldmodel/studio3d/assets/hwm_';
-for (const key of 'food_data foods dynamics prompt tissue_signal meal_ride_data meal_ride_model meal_next_data meal_next_model sensor_trend_data sensor_trend_model sensor_trend_series'.split(
+for (const key of 'food_data foods dynamics prompt tissue_signal meal_ride_data meal_ride_model meal_next_data meal_next_model sensor_trend_data sensor_trend_model sensor_trend_series sensor_trend_plot'.split(
   ' ',
 ))
   require(dir + key + '.js');
@@ -113,3 +113,21 @@ const over = R.enter('초코파이 한상자 먹고 한시간뒤에 쉬를 할�
 assert.equal(over.day.events[0].amount, 300);
 assert.equal(over.day.events.at(-1).at, 80);
 assert.equal(over.data[103], 177.3);
+
+// Forecasts, the optional interval and the hidden next value share the +15 tick.
+for (const width of [220, 236, 320, 391, 960]) {
+  const svg = { clientWidth: width, setAttribute() {} };
+  for (const show of [false, true]) {
+    S.SensorTrendPlot.recent(svg, (ko) => ko, raw, p, 'conditional', show ? M.grade(p, w.data[i + 1]) : null);
+    const point = Number(svg.innerHTML.match(/<text x="([.0-9]+)"[^>]*>\+15<\/text>/)[1]);
+    const x = Array.from(svg.innerHTML.matchAll(/<circle cx="([.0-9]+)"/g), (match) => Number(match[1]));
+    assert.equal(x.length, show ? 8 : 7);
+    assert.ok(x.slice(0, -6).every((k) => k === point));
+    const pastX = x.slice(-6);
+    const span = (point - pastX[0]) / 6;
+    pastX.forEach((v, j) => assert.ok(Math.abs(v - pastX[0] - span * j) < 0.02));
+    assert.equal(svg.innerHTML.includes('#e4b4ff'), show);
+    assert.ok(svg.innerHTML.includes('M' + point + ' '));
+    assert.ok(!/NaN|Infinity|undefined/.test(svg.innerHTML));
+  }
+}

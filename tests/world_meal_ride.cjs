@@ -288,6 +288,20 @@ for (const name of ['cgm_resolution_scene', 'sensor_trend_patch', 'sensor_trend_
   for (const binding of [R.riderBind(skin), R.bind(skin, true)])
     assert.deepEqual(binding.slice(j, j + 8), anchor);
   const P = S.SensorTrendPatch;
+  const closed = P.housing(false),
+    lifted = P.housing(true);
+  assert.equal(closed, P.housing(0));
+  assert.equal(lifted, P.housing(1));
+  const steps = new Set();
+  for (let i = 0; i <= 100; i++) {
+    const h = P.housing(i / 100);
+    steps.add(h);
+    const u = Math.round(i / 10) / 10;
+    h.center.forEach((v, j) => near(v, closed.center[j] * (1 - u) + lifted.center[j] * u, 2e-7));
+    assert.deepEqual(h.vertices.slice(0, 12 * 1200), closed.vertices.slice(0, 12 * 1200));
+  }
+  assert.equal(steps.size, 11);
+  for (const invalid of [NaN, -0.1, 1.01, null, Infinity]) assert.throws(() => P.housing(invalid));
   const row = M.make('ergometer', 30);
   const ride = M.compare(M.prepare(initial), [row]).arms[1];
   const phases = [
