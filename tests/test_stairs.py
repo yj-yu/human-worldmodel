@@ -273,3 +273,64 @@ def test_periodic_fit_preserves_a_linear_advance_without_an_endpoint_snap():
     assert np.all(fit.difference(16, False) @ line == 0)
     assert np.all(fit.difference(16, True) @ np.ones(16) == 0)
     assert (fit.difference(16, True) @ line).tolist() == [16] + 14 * [0] + [-16]
+
+
+def test_stair_kneecap_candidate_has_to_improve_in_magnitude_and_count(tmp_path):
+    from tools.evidence import patella as p
+
+    scores = json.loads(p.REPORT.read_text())
+    assert scores["sha256"] == p.SHA
+    assert scores["plan"] == p.PLAN
+    assert json.loads(p.encode(p.score(scores["signedMean"]))) == scores
+    assert scores["improved"] == 0
+    assert scores["difference"] == pytest.approx(12.107367)
+    assert not scores["preferCT"]
+    for method in scores["methods"].values():
+        err = np.abs(np.array(method["prediction"]) - scores["change"])
+        assert method["primary"] == pytest.approx(np.mean(err[1:4]), abs=1e-6)
+        assert method["at120"] == pytest.approx(err[-1])
+    # Sign convention, offset and extrapolation must not choose the candidate.
+    fixed = [18 - 0.65 * a for a in p.ANGLES]
+    fixed[-1] = 1e4
+    assert p.score(fixed)["preferCT"]
+    tied = [0, p.blend(30), p.blend(60), 90 * 0.65, 0]
+    single = p.score(tied)
+    assert single["difference"] < 0 and single["improved"] == 1
+    assert not single["preferCT"]
+    with pytest.raises(ValueError):
+        p.score([0, 22, 66, np.inf, 0])
+    tmp = tmp_path / "wrong.xlsx"
+    tmp.write_bytes(b"")
+    with pytest.raises(ValueError, match="Unexpected workbook"):
+        p.load(tmp)
+
+
+def test_knee_surface_report_is_bilateral_and_uses_all_knots():
+    from tools.evidence import stairs_bones as b
+
+    paths = json.loads((m.HERE / "stairs_paths.json").read_text())
+    count = sum(x["knots"] for x in paths["fits"])
+    data = json.loads(b.REPORT.read_text())
+    assert data["pairs"] == [[b.NAMES[i], b.NAMES[j]] for i, j in b.PAIRS]
+    for side in b.IDS:
+        limb = data[side]
+        assert limb["poses"] == count == 2248
+        assert limb["intersections"] == [0, 0, 0, 0]
+        assert limb["triangles"]["patella"] > 4800
+        gaps = np.asarray(limb["sampleFlexDegAndGapsMm"])
+        assert gaps.shape == (7, 5)
+        assert np.all(gaps[:, 1:] > 0)
+        assert np.allclose(gaps[1:-1, 0], np.arange(15, 90, 15), atol=0.05)
+
+
+def test_relative_matrices_cancel_a_global_quarter_turn_and_translation():
+    from tools.evidence import stairs_bones as b
+
+    frame = [[0, 1, 0], [-1, 0, 0], [0, 0, 1]]
+    still = [*frame, [1, 2, 3]]
+    other = [*frame, [1, 2.003, 3]]
+    _, rot, delta = b.motions([[0, still, other, still]])
+    assert np.allclose(rot, np.eye(3))
+    assert np.allclose(delta[0, 1], [3, 0, 0])
+    with pytest.raises(ValueError):
+        b.motions([[0, still, np.zeros((4, 3)), still]])

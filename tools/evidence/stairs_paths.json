@@ -2,259 +2,259 @@
   "fits": [
     {
       "direction": "up",
-      "kneeMaxDeg": 5.3628,
+      "kneeMaxDeg": 5.4915,
       "knots": 201,
       "loop": false,
-      "maxSupportMissMm": 0.0459,
-      "minMm": 0.1329,
-      "priorMinMm": -7.0404,
+      "maxSupportMissMm": 0.0462,
+      "minMm": 0.1345,
+      "priorMinMm": -10.263,
       "proxyAngleErrorDeg": [
-        2.0988,
-        1.123,
-        1.6233
+        1.8494,
+        1.1028,
+        1.6144
       ],
       "rise": 97,
-      "swingAdjustmentMm": 12.9166
+      "swingAdjustmentMm": 13.3537
     },
     {
       "direction": "up",
-      "kneeMaxDeg": 2.5059,
+      "kneeMaxDeg": 2.664,
       "knots": 80,
       "loop": true,
-      "maxSupportMissMm": 0.0281,
-      "minMm": 0.1473,
-      "priorMinMm": -1.9552,
+      "maxSupportMissMm": 0.0275,
+      "minMm": 0.1481,
+      "priorMinMm": -9.282,
       "proxyAngleErrorDeg": [
-        2.7116,
-        1.1976,
-        2.3803
+        2.4345,
+        1.2791,
+        2.2689
       ],
       "rise": 97,
-      "swingAdjustmentMm": 12.6744
+      "swingAdjustmentMm": 14.4304
     },
     {
       "direction": "up",
-      "kneeMaxDeg": 4.6863,
+      "kneeMaxDeg": 6.2,
       "knots": 201,
       "loop": false,
-      "maxSupportMissMm": 0.0451,
-      "minMm": 0.1265,
-      "priorMinMm": -19.1817,
+      "maxSupportMissMm": 0.0668,
+      "minMm": 0.1164,
+      "priorMinMm": -25.9998,
       "proxyAngleErrorDeg": [
-        2.0977,
-        1.0173,
-        2.0118
+        1.7345,
+        1.2222,
+        2.0757
       ],
       "rise": 120,
-      "swingAdjustmentMm": 13.0228
+      "swingAdjustmentMm": 14.1963
     },
     {
       "direction": "up",
-      "kneeMaxDeg": 2.6674,
+      "kneeMaxDeg": 2.8644,
       "knots": 80,
       "loop": true,
-      "maxSupportMissMm": 0.038,
-      "minMm": 0.1423,
-      "priorMinMm": -1.329,
+      "maxSupportMissMm": 0.0379,
+      "minMm": 0.1435,
+      "priorMinMm": -14.769,
       "proxyAngleErrorDeg": [
-        2.4983,
-        0.9291,
-        1.9739
+        2.163,
+        0.9774,
+        1.7762
       ],
       "rise": 120,
-      "swingAdjustmentMm": 15.828
+      "swingAdjustmentMm": 17.0986
     },
     {
       "direction": "up",
-      "kneeMaxDeg": 6.5564,
+      "kneeMaxDeg": 6.4424,
       "knots": 201,
       "loop": false,
-      "maxSupportMissMm": 0.0817,
-      "minMm": 0.1048,
-      "priorMinMm": -15.9233,
+      "maxSupportMissMm": 0.0786,
+      "minMm": 0.1074,
+      "priorMinMm": -19.5453,
       "proxyAngleErrorDeg": [
-        1.8961,
-        1.2623,
-        2.1864
+        1.6706,
+        1.3752,
+        2.1874
       ],
       "rise": 146,
-      "swingAdjustmentMm": 15.2245
+      "swingAdjustmentMm": 15.9171
     },
     {
       "direction": "up",
-      "kneeMaxDeg": 4.1113,
+      "kneeMaxDeg": 4.663,
       "knots": 80,
       "loop": true,
-      "maxSupportMissMm": 0.022,
-      "minMm": 0.1563,
-      "priorMinMm": -5.9219,
+      "maxSupportMissMm": 0.0217,
+      "minMm": 0.1564,
+      "priorMinMm": -13.1942,
       "proxyAngleErrorDeg": [
-        2.5255,
-        1.0961,
-        2.2763
+        2.0938,
+        1.3603,
+        2.0066
       ],
       "rise": 146,
-      "swingAdjustmentMm": 16.6864
+      "swingAdjustmentMm": 17.3519
     },
     {
       "direction": "up",
-      "kneeMaxDeg": 5.7498,
+      "kneeMaxDeg": 5.8499,
       "knots": 201,
       "loop": false,
-      "maxSupportMissMm": 0.0436,
-      "minMm": 0.131,
-      "priorMinMm": -11.3513,
+      "maxSupportMissMm": 0.049,
+      "minMm": 0.1322,
+      "priorMinMm": -15.0766,
       "proxyAngleErrorDeg": [
-        2.1177,
-        1.3305,
-        2.1724
+        1.8273,
+        1.5278,
+        2.085
       ],
       "rise": 162,
-      "swingAdjustmentMm": 13.6826
+      "swingAdjustmentMm": 13.5319
     },
     {
       "direction": "up",
-      "kneeMaxDeg": 4.4776,
+      "kneeMaxDeg": 5.1508,
       "knots": 80,
       "loop": true,
-      "maxSupportMissMm": 0.0205,
-      "minMm": 0.1499,
-      "priorMinMm": -2.3546,
+      "maxSupportMissMm": 0.0207,
+      "minMm": 0.1497,
+      "priorMinMm": -7.2123,
       "proxyAngleErrorDeg": [
-        2.1434,
-        1.2348,
-        1.9316
+        1.755,
+        1.4014,
+        1.7176
       ],
       "rise": 162,
-      "swingAdjustmentMm": 14.2827
+      "swingAdjustmentMm": 17.0551
     },
     {
       "direction": "down",
-      "kneeMaxDeg": 5.9307,
+      "kneeMaxDeg": 5.7082,
       "knots": 201,
       "loop": false,
-      "maxSupportMissMm": 0.0646,
-      "minMm": 0.1257,
+      "maxSupportMissMm": 0.0735,
+      "minMm": 0.1195,
       "priorMinMm": -29.007,
       "proxyAngleErrorDeg": [
-        1.7889,
-        1.1337,
-        2.1
+        1.6415,
+        1.128,
+        1.9876
       ],
       "rise": 97,
-      "swingAdjustmentMm": 22.0489
+      "swingAdjustmentMm": 21.776
     },
     {
       "direction": "down",
-      "kneeMaxDeg": 4.2683,
+      "kneeMaxDeg": 3.7277,
       "knots": 80,
       "loop": true,
-      "maxSupportMissMm": 0.072,
-      "minMm": 0.1177,
+      "maxSupportMissMm": 0.0611,
+      "minMm": 0.1212,
       "priorMinMm": -27.4497,
       "proxyAngleErrorDeg": [
-        0.8532,
-        1.124,
-        2.6815
+        1.3344,
+        1.0512,
+        2.7492
       ],
       "rise": 97,
-      "swingAdjustmentMm": 23.7957
+      "swingAdjustmentMm": 24.2374
     },
     {
       "direction": "down",
-      "kneeMaxDeg": 5.3071,
+      "kneeMaxDeg": 5.239,
       "knots": 201,
       "loop": false,
-      "maxSupportMissMm": 0.055,
-      "minMm": 0.1314,
+      "maxSupportMissMm": 0.054,
+      "minMm": 0.1312,
       "priorMinMm": -31.4974,
       "proxyAngleErrorDeg": [
-        1.516,
-        1.1661,
-        2.6893
+        1.4607,
+        1.1684,
+        2.6429
       ],
       "rise": 120,
-      "swingAdjustmentMm": 22.5991
+      "swingAdjustmentMm": 21.4931
     },
     {
       "direction": "down",
-      "kneeMaxDeg": 5.5906,
+      "kneeMaxDeg": 5.4847,
       "knots": 80,
       "loop": true,
-      "maxSupportMissMm": 0.0602,
-      "minMm": 0.1257,
+      "maxSupportMissMm": 0.0621,
+      "minMm": 0.1267,
       "priorMinMm": -35.382,
       "proxyAngleErrorDeg": [
-        1.5296,
-        1.6761,
-        3.1902
+        1.6729,
+        1.7121,
+        3.1735
       ],
       "rise": 120,
-      "swingAdjustmentMm": 35.1524
+      "swingAdjustmentMm": 36.4763
     },
     {
       "direction": "down",
-      "kneeMaxDeg": 6.792,
+      "kneeMaxDeg": 6.3705,
       "knots": 201,
       "loop": false,
-      "maxSupportMissMm": 0.068,
-      "minMm": 0.102,
+      "maxSupportMissMm": 0.064,
+      "minMm": 0.0233,
       "priorMinMm": -30.6562,
       "proxyAngleErrorDeg": [
-        1.3138,
-        1.3195,
-        3.692
+        1.2765,
+        1.3062,
+        3.6139
       ],
       "rise": 146,
-      "swingAdjustmentMm": 22.0554
+      "swingAdjustmentMm": 22.1643
     },
     {
       "direction": "down",
-      "kneeMaxDeg": 5.0635,
+      "kneeMaxDeg": 4.8552,
       "knots": 80,
       "loop": true,
-      "maxSupportMissMm": 0.075,
-      "minMm": 0.1021,
+      "maxSupportMissMm": 0.0741,
+      "minMm": 0.1044,
       "priorMinMm": -54.8435,
       "proxyAngleErrorDeg": [
-        1.8066,
-        1.672,
-        3.791
+        2.0842,
+        1.6157,
+        3.8358
       ],
       "rise": 146,
-      "swingAdjustmentMm": 42.5476
+      "swingAdjustmentMm": 41.82
     },
     {
       "direction": "down",
-      "kneeMaxDeg": 6.2716,
+      "kneeMaxDeg": 5.9753,
       "knots": 201,
       "loop": false,
-      "maxSupportMissMm": 0.0649,
-      "minMm": 0.1051,
+      "maxSupportMissMm": 0.0627,
+      "minMm": 0.1108,
       "priorMinMm": -31.3093,
       "proxyAngleErrorDeg": [
-        1.1458,
-        1.3189,
-        3.2675
+        1.0379,
+        1.2841,
+        3.2955
       ],
       "rise": 162,
-      "swingAdjustmentMm": 22.2107
+      "swingAdjustmentMm": 20.3204
     },
     {
       "direction": "down",
-      "kneeMaxDeg": 5.6722,
+      "kneeMaxDeg": 5.7643,
       "knots": 80,
       "loop": true,
-      "maxSupportMissMm": 0.0634,
-      "minMm": 0.1168,
+      "maxSupportMissMm": 0.0702,
+      "minMm": 0.1173,
       "priorMinMm": -39.2157,
       "proxyAngleErrorDeg": [
-        1.011,
-        1.5047,
-        4.2986
+        1.4277,
+        1.5995,
+        4.0681
       ],
       "rise": 162,
-      "swingAdjustmentMm": 32.9978
+      "swingAdjustmentMm": 31.9258
     }
   ],
   "jointOrder": [

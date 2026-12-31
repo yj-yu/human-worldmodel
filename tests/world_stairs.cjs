@@ -29,6 +29,11 @@ function edges(m) {
   }
   return arr;
 }
+const patella = S.StairsData.patella;
+assert.equal(patella.preferCT, false);
+for (const [i, deg] of patella.knee.entries()) {
+  assert.ok(Math.abs(R.patellar(deg) - patella.methods.blend.prediction[i]) < 1e-6);
+}
 let edgeMin = Infinity;
 function onEdge(g, p, v, arcs) {
   const scale = 1e3 / g.depth;
@@ -94,13 +99,28 @@ function support(g, pose, k, wrap, prior) {
   const bone = (j) => pose.bones.subarray(8 * j, 8 * j + 8);
   const start = G.first(side);
   const at = (j, id) => G.point(bone(start + j), G.sidePoint(id, side));
-  for (const [j, key] of ['hip', 'knee', 'ankle', 'ball'].entries()) {
+  const { hinge } = S.StairsData;
+  const axis = [G.sidePoint('knee', side)[0], hinge[0] / 1000, hinge[1] / 1000];
+  const knee = G.point(bone(start), axis);
+  near(length(knee, leg.knee), 0, 1e-6);
+  near(length(knee, G.point(bone(start + 1), axis)), hinge[2] / 1000, 1e-6);
+  near(length(at(0, 'hip'), leg.hip), 0, 1e-6);
+  for (const [key, j] of [
+    ['ankle', 2],
+    ['ball', 3],
+  ]) {
     near(length(at(j, key), leg[key]), 0, 1e-6);
-    if (j > 0) near(length(at(j - 1, key), leg[key]), 0, 1e-6);
+    near(length(at(j - 1, key), leg[key]), 0, 1e-6);
   }
-  const u = G.unit(G.sub(leg.knee, leg.hip)),
-    v = G.unit(G.sub(leg.ankle, leg.knee));
-  near((180 / Math.PI) * Math.acos(G.dot(u, v)), pose.legs[k].flex);
+  // Relative rotation is the angle between the two bone frames.
+  // The displaced knee pivots are distinct from the old common point.
+  const relative = (joint) => {
+    const u = G.unit(G.turn(bone(start), [0, 0, 1]));
+    const v = G.unit(G.turn(bone(joint), [0, 0, 1]));
+    return (180 / Math.PI) * Math.acos(G.dot(u, v));
+  };
+  near(relative(start + 1), pose.legs[k].flex, 2e-5);
+  near(relative(G.kneecap(side)), R.patellar(pose.legs[k].flex), 2e-5);
   if (!leg.stance) return null;
   const pts = soles[k].map(({ p, toe }) => {
     const pt = G.sub(G.point(G.blend(bone(start + 2), bone(start + 3), toe), p), pose.offset);

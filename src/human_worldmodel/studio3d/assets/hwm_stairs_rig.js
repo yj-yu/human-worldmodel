@@ -26,7 +26,6 @@
     mul,
     norm,
     swing,
-    blend,
     point,
     clip,
   } = A;
@@ -35,7 +34,8 @@
   const keys = ['hip', 'knee', 'ankle', 'ball'];
   const limbs = sides.map((s) => {
     const [hip, knee, ankle, ball] = keys.map((k) => sidePoint(k, s));
-    return { s, hip, knee, ankle, ball, upper: norm(sub(knee, hip)), lower: norm(sub(ankle, knee)) };
+    const center = ([y, z]) => [knee[0], y * 0.001, z * 0.001];
+    return { s, hip, ankle, ball, axis: center(D.hinge), cap: center(D.cap) };
   });
   const sizes = D.groups.slice(0, 4).map((g) => g.rise);
   function reference(direction = 'up', rise = 146, mode = 'flight') {
@@ -134,37 +134,44 @@
       phase: G.loop(progress + (g.loop ? 0 : 1), 2) * 50,
     };
   }
+  // Hinge coordinates are fitted to both native atlas knees. The
+  // contact problem uses this same rigid transform (stairs_fit.py).
+  // A common centre at the top of the shin would drive the tibial
+  // plateau through the posterior femoral surface in deeper flexion.
   function solve(bones, side, leg) {
-    const { hip, knee, ankle, ball, upper, lower, s } = limbs[side];
-    const h = point(bones[0], hip);
-    const a = leg.thigh * deg,
-      b = (leg.thigh - leg.flex) * deg;
-    const dz = upper * Math.sin(a) + lower * Math.sin(b);
-    const fall = upper * Math.cos(a) + lower * Math.cos(b);
-    const length = Math.hypot(dz, fall),
-      sx = leg.x - h[0];
-    const u = dz / length,
-      v = fall / length;
-    const lateral = sx / length,
-      w = Math.sqrt(1 - lateral * lateral);
-    const axis = [lateral, -w * v, w * u];
-    // Orthogonal forward and transverse directions. Yaw the bending
-    // plane slightly towards the foot without altering knee flexion.
-    const twist = s * 6 * deg;
-    const pole = add(mul([0, u, v], Math.cos(twist)), mul([w, lateral * v, -lateral * u], Math.sin(twist)));
-    const ahead = (upper * (upper + lower * Math.cos(a - b))) / length;
-    const arch = (upper * lower * Math.sin(a - b)) / length;
-    const p = add(h, mul(axis, length)),
-      k = add(h, add(mul(axis, ahead), mul(pole, arch)));
+    const { hip, ankle, ball, s, axis, cap } = limbs[side];
+    const h = point(bones[0], hip),
+      bend = leg.flex * deg;
+    const rotate = qx(bend);
+    const clear = turn(qx(0.5 * bend), [0, -0.001 * D.hinge[2], 0]);
+    const tibia = add(axis, clear);
+    const reference = sub(add(tibia, turn(rotate, sub(ankle, axis))), hip);
+    const thigh = leg.thigh * deg - Math.atan2(axis[2] - hip[2], hip[1] - axis[1]);
+    const [, dy, dz] = turn(qx(-thigh), reference);
+    const sx = leg.x - h[0];
+    const factor = Math.sqrt((norm(reference) ** 2 - sx * sx) / (dy * dy + dz * dz));
+    const line = [sx, factor * dy, factor * dz],
+      p = add(h, line);
+    const face = qy(s * deg * 6);
+    const femur = qmul(swing(turn(face, reference), line), face);
     const start = first(s);
-    bones[start] = transform(swing(sub(knee, hip), sub(k, h)), hip, h);
-    bones[start + 1] = transform(swing(sub(ankle, knee), sub(p, k)), knee, k);
+    bones[start] = transform(femur, hip, h);
+    const k = point(bones[start], axis);
+    bones[start + 1] = transform(qmul(femur, rotate), axis, point(bones[start], tibia));
     const align = (angle) => qmul(qy(s * deg * D.yaw), qmul(qx(-angle * deg), qy(-s * 0.4363)));
     bones[start + 2] = transform(align(leg.pitch), ankle, p);
     const met = point(bones[start + 2], ball);
     bones[start + 3] = transform(align(leg.toe), ball, met);
-    bones[kneecap(s)] = blend(bones[start], bones[start + 1], 0.45);
+    // Preserve the 45% normalized rotation rule. Translation follows
+    // its own arc, preventing the kneecap from leaving the groove.
+    const local = patellar(leg.flex);
+    const center = point(bones[start], add(cap, [0, 0, D.cap[2] * 0.001]));
+    bones[kneecap(s)] = transform(qmul(femur, qx(local * deg)), cap, center);
     return { hip: h, knee: k, ankle: p, ball: met, stance: leg.stance };
+  }
+  function patellar(flex) {
+    const half = (flex * deg) / 2;
+    return (2 * Math.atan2(0.45 * Math.sin(half), 0.55 + 0.45 * Math.cos(half))) / deg;
   }
   // The source has lower-body angles. Use the level-walk arm rhythm
   // and a small forward lean for the unmeasured upper body.
@@ -213,5 +220,5 @@
     const k = Math.floor((z * 1000) / g.depth) + 1;
     return 0.001 * g.sign * g.rise * (g.loop ? k : clip(k, 0, 4));
   }
-  S.StairsRig = Object.freeze({ sizes, reference, steps, time, sample, pose, frame, surface });
+  S.StairsRig = Object.freeze({ sizes, patellar, reference, steps, time, sample, pose, frame, surface });
 })(globalThis.HWMStudio);

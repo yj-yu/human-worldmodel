@@ -103,6 +103,9 @@ def build(data):
         "yaw": rig.yaw,
         "knotsPerStep": track.N,
         "groups": groups,
+        "hinge": fit.HINGE,
+        "cap": fit.CAP,
+        "patella": json.loads((m.HERE / "patella.json").read_text()),
         "joints": scores["joints"],
     }
     record = {

@@ -12,8 +12,8 @@ import numpy as np
 
 @dataclass(frozen=True)
 class Anatomy:
-    upper: float
-    lower: float
+    hip: np.ndarray
+    ankle: np.ndarray
     side: float
     ball: np.ndarray
     hull: np.ndarray
@@ -50,8 +50,8 @@ def shoe():
             rows.append(band[np.unique(np.argmax(scores, axis=0))])
     hull = np.unique(np.vstack(rows), axis=0)
     return Anatomy(
-        np.linalg.norm(b["hip"] - b["knee"]),
-        np.linalg.norm(b["knee"] - b["ankle"]),
+        b["hip"],
+        b["ankle"],
         b["hip"][0],
         axis(b["ball"])[0],
         np.vstack((rim, hull)),

@@ -43,7 +43,7 @@ def placement(data, d, h, loop):
     q = np.arange(8)
     levels = (q if loop else np.clip(q - 1, 0, 4)) * sign * height
     # Leave room for the heel on descent and the toe box on ascent.
-    origin = 100 if d else depth - 240
+    origin = 100 if d else depth - 225
     at = (q - 1 if loop else q - 2) * depth + origin
     if not loop:
         stride = data.distance[d, h]
