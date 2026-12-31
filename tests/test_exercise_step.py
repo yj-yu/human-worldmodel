@@ -282,3 +282,88 @@ def test_recorded_exercise_and_transfer_results_are_separate():
                 t["metrics"]["oxygen"]["models"]["joint"]["mae"]
                 > t["metrics"]["oxygen"]["models"]["hold"]["mae"]
             )
+
+
+def test_studio_predictions_match_frozen_numpy_and_arrive_in_order():
+    import subprocess
+
+    from tools.evidence import exercise_step_assets as asset
+
+    assert asset.script().encode() == asset.DEST.read_bytes()
+    exported = asset.values()
+    assert exported["raw"].encode() == m.FIT.read_bytes()
+    assert len(exported["cycling"]["long"]["curve"]["history"]) == 4
+    assert exported["cycling"]["minute"]["count"] == 178
+    assert "pulse" not in exported["outside"]["walk"]["signals"]
+    assert exported["later"]["pairs"]["action-mechanical"]["lower"] == 42
+    rng = np.random.default_rng(984)
+    n = 24
+    levels = m.LEVEL + rng.uniform(0, 1, (n, 1, 5)) * m.DELTA * 5
+    h = levels + rng.normal(0, 0.38, (n, 4, 5)) * m.DELTA
+    y = levels + rng.normal(0, 0.33, (n, 4, 5)) * m.DELTA
+    w = rng.uniform(75, 190, (n, 8))
+    w[0] = [75] * 4 + [100] * 4
+    w[1] = [190] * 8
+    modes = m.FULL + m.GAS + m.ANCHORS
+    code = """
+const dir = process.argv[1]+'/hwm_exercise_step_';
+const S = globalThis.HWMStudio = {};
+require(dir+'data.js');
+require(dir+'model.js');
+const {modes,h,w,y} = JSON.parse(require('node:fs').readFileSync(0,'utf8'));
+const digest=require('node:crypto').createHash('sha256').update(S.ExerciseStepData.raw).digest('hex');
+const M=S.ExerciseStepModel;
+const rows=modes.map(k=>h.map((row,i)=>{
+  const steps=[1,2,3,4].map(t=>M.rollout(row,t,k,w[i].slice(0,4+t)));
+  const arrivals=[0,1,2,3,4].map(t=>M.replay(row,w[i],k,y[i].slice(0,t)));
+  return {steps,arrivals};
+}));
+process.stdout.write(JSON.stringify({rows,digest,h,w,y}));
+"""
+    raw = {"modes": modes, "h": h.tolist(), "w": w.tolist(), "y": y.tolist()}
+    out = json.loads(
+        subprocess.check_output(
+            ["node", "-e", code, asset.DEST.parent],
+            input=json.dumps(raw).encode(),
+            timeout=40,
+        )
+    )
+    assert out["digest"] == exported["digest"] == transfer.SHA
+    assert all(out[k] == raw[k] for k in ("h", "w", "y"))
+    state = np.concatenate((h, y), axis=1)
+    models = json.loads(exported["raw"])["models"]
+    for mode, rows in zip(modes, out["rows"], strict=True):
+        path = m.rollout(h, 4, models, mode, w)
+        for i in range(4):
+            actual = [r["steps"][i] for r in rows]
+            np.testing.assert_allclose(actual, path[:, : i + 1], atol=1e-10, rtol=0)
+        current = path.copy()
+        for i in range(5):
+            if 0 < i < 4:
+                current[:, i:] = m.rollout(
+                    state[:, i : i + 4], 4 - i, models, mode, w[:, i:]
+                )
+            reports = [r["arrivals"][i] for r in rows]
+            assert all(r["completed"] == i for r in reports)
+            for key, expect in (("initial", path), ("series", current)):
+                np.testing.assert_allclose(
+                    [r[key] for r in reports], expect, atol=1e-10, rtol=0
+                )
+            if i:
+                expected = current[:, :i] - y[:, :i, : path.shape[-1]]
+                np.testing.assert_allclose(
+                    [r["errors"] for r in reports], expected, atol=1e-10, rtol=0
+                )
+            else:
+                assert all(r["errors"] == [] for r in reports)
+
+
+def test_studio_exercise_history_and_motion_contracts():
+    import subprocess
+    from pathlib import Path
+
+    subprocess.run(
+        ["node", Path(__file__).with_name("world_exercise_step.cjs")],
+        check=True,
+        timeout=120,
+    )
