@@ -50,3 +50,9 @@ python -m tools.evidence.daily_posture_verify "$train" "$test_zip"
 ```
 
 The `--write` option saves aggregate results alongside the models. The change evaluation also estimates 22 internal folds. Its supervised offset adjustment uses a separate subset of external data and is scored only on later blocks. The posture evaluation takes no training file. Its second verifier uses development files to reconstruct temperature fits, optimization and the comparison matrix. Checks use the same archive reader and a second computation of the signals, labels and scores.
+
+## Implementation checks
+
+Recomputed 18,251 change windows and 56,338 posture intervals from the archive reader with separate code for timing, targets and features. An explicit Fourier sum differed from the FFT features by at most 3.11 × 10⁻¹⁵. The change networks were checked with 138 independent PyTorch fits (22 folds and the full fit, two deadlines, three seeds). The largest parameter difference was below 4.17 × 10⁻¹³. The posture networks used 54 independent fits (five folds and full fit for three tasks with three seeds). The largest difference was below 1.59 × 10⁻¹². All three temperature fits met the first-order condition. Additional checks reconstructed the confusion counts, reported scores, calibration bands, bootstrap intervals and the adjustment from earlier labels.
+
+The repeated checks reused private fold parameters and arrays as inputs to the verifiers to avoid duplicate fits and archive reads. The public commands generate these inputs in memory. No subject-level arrays are needed for the synthetic unit tests.

@@ -203,3 +203,95 @@ def test_temperature_and_pair_features():
     y = pose.stats(classes, who, {"raw": p})
     assert sum(r["n"] for r in y["methods"]["raw"]["calibration"]) == 90
     assert pose.stats(classes[:3], who[:3], {"raw": p[:3]}) is None
+
+
+def test_release_counts_and_uncertainty_match_the_committed_fits():
+    for module in (m, pose.m):
+        book = json.loads(module.RESULT.read_bytes())
+        assert book["digest"] == sha256(module.PATH.read_bytes()).hexdigest()
+        assert book["plan"] == data.PLAN
+    a = json.loads(m.RESULT.read_bytes())
+    for k, population in (("development", 22), ("external", 18)):
+        for grid in ("base", "shifted"):
+            trial = a[k][grid]
+            assert trial["people"] == population
+            for v in trial["methods"].values():
+                tally = v["call"]
+                assert tally["tp"] + tally["fn"] == trial["events"]
+                assert tally["tn"] + tally["fp"] == trial["n"] - trial["events"]
+                assert tally["fpPerHour"] == pytest.approx(
+                    tally["fp"] * 240 / trial["n"]
+                )
+                assert all(g is None or g["people"] >= 5 for g in v["groups"].values())
+                assert all(bin_["people"] >= 5 for bin_ in v["calibration"])
+                assert sum(bin_["n"] for bin_ in v["calibration"]) == trial["n"]
+                for base, delta in v["vs"].items():
+                    assert delta["delta"] == pytest.approx(
+                        v["brier"] - trial["methods"][base]["brier"]
+                    )
+                    assert delta["people"] == population
+    e = a["external"]["base"]
+    assert e["n"] == 2325 and e["events"] == 715
+    back = e["methods"]["now_back"]
+    assert back["vs"]["now_frozen"]["high"] < 0
+    assert back["call"]["tp"] < e["methods"]["now_frozen"]["call"]["tp"]
+    assert e["methods"]["now_network"]["groups"]["seatOrLie"] is None
+    personal = a["personal"]["methods"]
+    for k in s.PERSONAL:
+        contrast = personal[k + "_adapted"]["vs"][k]
+        assert contrast["low"] < 0 < contrast["high"]
+    b = json.loads(pose.m.RESULT.read_bytes())
+    assert b["next"]["n"] == b["changed"]["n"] + b["same"]["n"] == 13776
+    assert b["next"]["n"] + b["clock"]["withoutFuture"] == b["now"]["n"] == 14932
+    assert b["next"]["methods"]["future"]["vs"]["carry"]["high"] < 0
+    assert b["next"]["methods"]["transition"]["vs"]["future"]["high"] < 0
+    assert b["same"]["methods"]["future"]["vs"]["carry"]["low"] > 0
+    assert b["changed"]["methods"]["future"]["vs"]["carry"]["high"] < 0
+    for when in ("now", "next", "changed", "same"):
+        for scores in b[when]["methods"].values():
+            assert all(bin_["people"] >= 5 for bin_ in scores["calibration"])
+            assert sum(bin_["n"] for bin_ in scores["calibration"]) == b[when]["n"]
+            assert sum(bin_["mass"] for bin_ in scores["calibration"]) == pytest.approx(
+                1
+            )
+            for i, r in enumerate(scores["classes"]):
+                if r is not None:
+                    assert r["people"] >= 5 and sum(r["predictions"]) == r["n"]
+                    assert r["recall"] == pytest.approx(r["predictions"][i] / r["n"])
+    down = b["now"]["methods"]["pair"]["classes"][4]
+    assert down["recall"] == pytest.approx(3 / 34)
+
+
+def test_alternative_feature_arrangements_and_scoring():
+    from tools.evidence import daily_posture_verify as verify
+
+    run = trace(duration=90)
+    x = run.signals.reshape(-1, 150, 6)
+    close = verify.close
+    close(verify.fourier(x), dp.features(x, 50))
+    v = dp.collect(trace(duration=90, who=j) for j in range(5))[0]
+    fit = json.loads(pose.m.PATH.read_bytes())
+    paths = pose.m.predict(fit, v.features)
+    book = pose.score(v, paths)
+    verify.check(book["now"], v.current, v.person, paths)
+    values = np.random.default_rng(11).normal(size=(45, 4))
+    y = np.arange(45) % 9
+    who = np.arange(45) % 5
+    net = pose.m.initial(4, y, np.ones(45), 6901)
+    z = pose.m.gradient(values, y, np.full(45, 1 / 45), net)
+
+    def loss(a):
+        probs = pose.m.forward(values, a)[1]
+        return -np.log(probs[np.arange(45), y]).mean() + 0.0005 * sum(
+            (v * v).sum() for v in a[::2]
+        )
+
+    for param, gradient in zip(net, z, strict=True):
+        original = param.flat[0]
+        param.flat[0] = original + 1e-5
+        hi = loss(net)
+        param.flat[0] = original - 1e-5
+        lo = loss(net)
+        param.flat[0] = original
+        assert gradient.flat[0] == pytest.approx((hi - lo) / 2e-5, abs=1e-8)
+    assert len(verify.weighted(who)) == 45
