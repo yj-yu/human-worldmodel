@@ -27,6 +27,22 @@
     if (/\d\s*(?:시간|분|시(?!점)|kg|mg|mL|ml|kcal|min(?:utes?)?\b|hours?\b|h\b)/.test(s)) return null;
     const bad = { invalid: true },
       result = {};
+    const linked =
+      /전신 ?(?:연결|순환|혈류|모드|신동맥|신장|콩팥)|전신과 ?연결|심박출량|whole[ -]?body|systemic (?:flow|link|circulation)|cardiac output/.test(
+        s,
+      );
+    const left = /(?:왼쪽|좌측|왼콩팥)|\bleft\b/.test(s);
+    const right = /(?:오른쪽|우측|오른콩팥)|\bright\b/.test(s);
+    if (linked || left || right) {
+      if (
+        (left && right) ||
+        /양쪽|양측|모두|\bboth\b|mri|실측|도플러|스트레스|단백질|protein|stress|doppler|human studies/.test(s)
+      )
+        return bad;
+      result.connected = true;
+      result.side = right ? 1 : 0;
+      if (/최고점|최대 심박출량|심박출량 최대|peak(?: cardiac)? output/.test(s)) result.peak = true;
+    }
     if (/mri|실측|도플러|스트레스|단백질|protein|stress|doppler|human studies/.test(s)) {
       if (/\d/.test(s.replace(/\b3d\b/, ''))) return bad;
       const study = /도플러|doppler/.test(s)
@@ -107,6 +123,10 @@
       result.tab = 'time';
     }
     if (result.tab === 'time' && result.hct != null) return bad;
+    if (result.connected) {
+      if (result.inlet != null) return { invalid: 'linked' };
+      result.tab ??= 'body';
+    }
     if (result.scale != null && !result.mode) result.mode = 'change';
     if (!result.tab && !result.mode && /압력|pressure/.test(s)) result.mode = 'pressure';
     if (/단면|절단|section|slice/.test(s)) result.cut ??= 43;

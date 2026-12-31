@@ -91003,3 +91003,86 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #kb-shell .kb-id #kb-nav{flex:1 1 100%}
  #kb-shell .kb-id #kb-nav button{flex:1}
 }
+
+/* Whole-body renal experiment. The two side rows are a breakdown of the
+   renal region. Bar half-width is the largest absolute transfer in view. */
+#kb-shell #kb-boundary{margin-top:12px;padding:10px 12px;border-radius:12px;border:1px solid #254655;background:#0e2331}
+#kb-shell #kb-source,#kb-shell #kb-relink,#kb-shell #kb-sides{flex:1}
+#kb-shell #kb-circuit{max-width:53%}
+#kb-shell #kb-relink{justify-content:flex-start;color:#8aecd6;text-align:left}
+#kb-shell #kb-sides{border-radius:8px;background:#081926}
+#kb-shell #kb-sides button{flex:1 1 auto}
+#kb-shell :is(#kb-detach,#kb-peak,#kb-here,#kb-adapt){font-size:12px;min-height:30px;padding:4px 8px}
+#kb-shell #kb-detach{color:#b6c9d4;background:#11232f}
+#kb-shell #kb-program{position:relative;flex:1;height:37px}
+#kb-shell #kb-program svg{position:absolute;inset:2px 7px 3px;width:calc(100% - 14px);height:32px;pointer-events:none}
+#kb-shell #kb-minute{position:relative;display:block;width:100%;height:37px;margin:0;--tone:#a6f5e9}
+#kb-shell #kb-minute::-webkit-slider-runnable-track{background:#30525a55}
+#kb-shell #kb-minute::-webkit-slider-thumb{height:34px;width:7px;border-radius:4px;margin-top:-15px;background:#9dffed;border:1px solid #18444d;box-shadow:0 0 5px #50e0c658}
+#kb-shell #kb-minute::-moz-range-thumb{height:34px;width:7px;background:#9dffed}
+#kb-shell #kb-schedule{margin-top:8px}
+#kb-shell #kb-schedule .kb-heading{margin:3px 0}
+#kb-shell #kb-now{font-weight:620;color:#aaeee6}
+#kb-shell #kb-constraint{margin:10px 0 0;justify-content:flex-start;gap:6px}
+#kb-shell #kb-constraint strong{color:#9ce1dd;font-size:16px}
+#kb-shell #kb-origin{margin-left:auto;text-align:right}
+#kb-shell #kb-match-row{color:#b0cad8;font-size:12px;min-height:30px;gap:2px}
+#kb-shell #kb-matched{font-size:13px;text-align:right}
+#kb-shell #kb-matched[data-outside=true]{color:#ffba8b}
+#kb-shell #kb-network{margin-top:16px}
+#kb-shell #kb-network .kb-heading{margin:0 0 9px;line-height:1.45}
+#kb-shell #kb-network .kb-heading b{color:#d7f5f9}
+#kb-shell #kb-network .kb-ribbon{display:flex;gap:2px;height:7px;border-radius:7px;overflow:hidden;margin:9px 0}
+#kb-shell .kb-balance{display:grid;gap:8px;grid-template-columns:1.25fr 1fr 1fr 1.45fr .95fr;align-items:center;text-align:right;min-height:28px;font-size:13px;line-height:1.3;color:#a7becc}
+#kb-shell .kb-balance span:first-child{text-align:left}
+#kb-shell .kb-balance span:first-child i{display:inline-block;background:var(--color);width:7px;height:7px;border-radius:50%;margin-right:3px;vertical-align:middle}
+#kb-shell .kb-balance b{font-weight:590;color:var(--text,#f2f7ff)}
+#kb-shell .kb-balance strong{font-weight:580;color:var(--transfer,#8fa9b8)}
+#kb-shell .kb-balance[data-sense=gain]{--transfer:#ffbf87}
+#kb-shell .kb-balance[data-sense=loss]{--transfer:#93beff}
+#kb-shell .kb-balance-key{font-size:11.5px;color:#88a9b9;min-height:24px}
+#kb-shell .kb-balance-key span:nth-child(4){text-align:center;white-space:nowrap}
+#kb-shell .kb-shift{position:relative;height:6px;border-radius:3px;background:#223646}
+#kb-shell .kb-shift:after{content:"";position:absolute;top:-3px;bottom:-3px;left:50%;width:1px;background:#7d9faf}
+#kb-shell .kb-shift i{display:block;position:absolute;height:100%;left:50%;border-radius:0 3px 3px 0;background:var(--transfer)}
+#kb-shell [data-sense=loss] .kb-shift i{left:auto;right:50%;border-radius:3px 0 0 3px}
+#kb-shell .kb-subset{padding:12px 0 4px;margin-top:8px;border-top:1px solid #304550;color:#bedae2}
+#kb-shell .kb-subset .kb-balance span:first-child{color:#ffb4cc}
+#kb-shell .kb-subset .kb-heading span{text-align:right}
+#kb-shell #kb-outside{position:absolute;inset:0;z-index:2;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at center,#1d3446,#081523);padding:18px;overflow:auto}
+#kb-shell #kb-outside>div{max-width:38ch}
+#kb-shell #kb-outside strong{display:block;font-size:17px;line-height:1.55}
+#kb-shell #kb-needed{display:block;color:#ffb988;font-size:20px;margin-top:13px}
+#kb-shell #kb-outside p{margin:11px auto 22px;color:#b7ccde;line-height:1.6}
+#kb-shell [data-blocked=true] :is(#kb-viewport,#kb-tools,#kb-state,#kb-read,.kb-scale,.kb-head,.kb-section,#kb-legend,#kb-hint){visibility:hidden}
+@media(max-width:910px),(max-height:610px){
+ #kb-shell #kb-tabs{gap:3px}
+ #kb-shell #kb-tabs button{padding-inline:9px}
+ #kb-shell [data-blocked=true] :is(.kb-head,.kb-section,#kb-legend,#kb-hint){display:none}
+ #kb-shell [data-blocked=true] #kb-stage{height:275px}
+}
+@media(max-width:660px){
+ #kb-shell #kb-tabs button{padding:5px}
+ #kb-shell #kb-boundary{padding:8px 9px}
+ #kb-shell #kb-boundary .kb-bar{gap:5px}
+ #kb-shell #kb-sides button,#kb-shell #kb-circuit,#kb-shell #kb-relink{font-size:12px;padding-inline:5px}
+ #kb-shell #kb-constraint strong{font-size:14px}
+ #kb-shell #kb-network .kb-heading span{font-size:11px}
+ #kb-shell #kb-match-row,#kb-shell #kb-matched{font-size:11.5px}
+ #kb-shell .kb-balance{gap:5px;font-size:12px;grid-template-columns:1.2fr .95fr .95fr .95fr 1fr}
+ #kb-shell .kb-balance-key{font-size:11px}
+}
+@media(max-width:455px){
+ #kb-shell #kb-tabs button{padding:4px 3px;font-size:12px}
+ #kb-shell #kb-tabs button:is([data-kb-tab=people],[data-kb-tab=time],[data-kb-tab=supply]){line-height:1.23}
+ #kb-shell .kb-balance span:first-child i{margin:0}
+ #kb-shell #kb-constraint{column-gap:5px;flex-wrap:wrap}
+ #kb-shell #kb-circuit{width:45%}
+}
+@media(max-width:379px){
+ #kb-shell :is(.kb-balance,.kb-balance-key){font-size:11px;gap:3px}
+ #kb-shell #kb-tabs button{font-size:11.5px;padding:3px 1px}
+ #kb-shell #kb-constraint strong{font-size:13px}
+ #kb-shell #kb-boundary{padding:8px 6px}
+ #kb-shell #kb-sides button{padding-inline:3px}
+}

@@ -34,7 +34,7 @@
         .querySelectorAll('[data-kb-' + key + ']')
         .forEach((el) => on(el, 'click', () => fn(el.getAttribute('data-kb-' + key))));
     const state = (id, v) => q(id).setAttribute('aria-pressed', String(!!v));
-    let tree, scene, field, flags, clock, packet, reference, plot, plotFor;
+    let original, tree, system, scene, field, flags, clock, packet, reference, plot, plotFor;
     let requested = 0,
       frame = 0,
       last = 0,
@@ -48,7 +48,9 @@
       limit: 'plasma',
       metric: config.mode || 'artery',
       mode: 'artery',
-      tab: 'flow',
+      tab: config.tab === 'body' ? 'body' : 'flow',
+      connected: config.tab === 'body' || !!config.connected,
+      blocked: false,
       layer: 'all',
       reference: false,
       cut: config.cut ?? 0,
@@ -67,6 +69,7 @@
       food: 0,
       probe: null,
     };
+    const unchanged = () => ui.scale === 1 && (ui.connected || ui.inlet === 115);
     const when = () => ui.tab === 'time';
     const people = () => ui.tab === 'people';
     function label(i, context, small) {
@@ -151,7 +154,7 @@
       press('visit', ui.repeat ? 'repeat' : 'first');
     }
     function compare() {
-      const show = ui.probe != null && !people();
+      const show = ui.probe != null && !people() && !ui.blocked;
       q('probe').hidden = !show;
       q('probe').innerHTML = show ? B.inspect(tree, field, t, ui.probe, ui.proxy) : '';
     }
@@ -173,30 +176,35 @@
       q('lumen').innerHTML = B.cutaway(tree.radius[i] * 0.002 * field.scale, field.scale);
       q('half').disabled = ui.reference || field.scale === 0.5;
       q('hct-row').hidden = ui.limit === 'blood';
-      q('restore').disabled = ui.scale === 1 && ui.inlet === 115 && ui.hct === 45;
-      q('base').disabled = ui.scale === 1 && ui.inlet === 115;
+      q('restore').disabled = unchanged() && ui.hct === 45;
+      q('base').disabled = unchanged();
       q('base').querySelector('span').textContent = ui.reference ? words.edited : words.reference;
       q('base').setAttribute('aria-label', ui.reference ? words.edited : words.reference);
       q('base').title = ui.reference
         ? words.edited
-        : t('원래 지름 · 115 mmHg', 'Original diameter · 115 mmHg');
+        : ui.connected
+          ? t('같은 시각의 원래 지름', 'Original diameter at this instant')
+          : t('원래 지름 · 115 mmHg', 'Original diameter · 115 mmHg');
       state('base', ui.reference);
     }
     function present() {
       q('lab').dataset.tab = ui.tab;
+      q('lab').dataset.blocked = String(ui.blocked);
+      for (const key of ['time', 'flow', 'supply'])
+        shell.querySelector('[data-kb-tab=' + key + ']').disabled = ui.blocked;
       q('map').hidden = when() || ui.tab === 'supply';
       q('map-label').hidden = !q('map').hidden;
       q('map-label').textContent = when()
         ? t('동맥 표식', 'Arterial tracer')
         : t('여과 수요와 공급', 'Filtration demand and supply');
       q('knobs').hidden = people();
-      q('field').hidden = people();
+      q('field').hidden = people() || ui.blocked;
       q('flow').hidden = ui.tab !== 'flow';
       q('supply').hidden = ui.tab !== 'supply';
       q('people').hidden = !people();
       q('player').hidden = q('timeboard').hidden = !when();
       q('actions').hidden = people();
-      q('data').hidden = q('snapshot').hidden = people();
+      q('data').hidden = q('snapshot').hidden = people() || ui.blocked;
       q('layer').value = ui.layer;
       q('speed').value = ui.speed === 1 ? '1.0' : ui.speed;
       q('cut').value = ui.cut;
@@ -212,14 +220,14 @@
       q('state').textContent = people()
         ? t('별도 모형', 'Separate model')
         : ui.reference
-          ? t('기준 · 115 mmHg', 'Reference · 115 mmHg')
-          : field.inlet + ' mmHg · ' + +(field.scale * 100).toFixed(1) + '%';
+          ? t('기준 · ', 'Reference · ') + +field.inlet.toFixed(1) + ' mmHg'
+          : +field.inlet.toFixed(1) + ' mmHg · ' + +(field.scale * 100).toFixed(1) + '%';
       if (when()) q('caption').textContent = t('주입 후', 'Since injection');
       else {
-        q('caption').textContent = words.model;
+        q('caption').textContent = ui.connected && !people() ? system.name() : words.model;
         q('output').innerHTML = field.total.toFixed(1) + ' <small>mL/min</small>';
         q('difference').innerHTML =
-          ui.reference || (ui.scale === 1 && ui.inlet === 115)
+          ui.reference || unchanged()
             ? t('기준 유량', 'Reference flow')
             : B.delta(pct(field.total, tree.baseField.total)) + ' ' + t('기준 대비', 'vs reference');
       }
@@ -227,7 +235,9 @@
     function renderBoard() {
       sliders();
       present();
+      system.render();
       compare();
+      if (ui.blocked) return;
       q('field').innerHTML = B.readouts(tree, field, t, clock);
       if (when()) updateClock();
       if (ui.tab === 'flow') {
@@ -238,19 +248,36 @@
       if (ui.tab === 'supply') q('audit').innerHTML = B.supply(tree, field, t, ui);
     }
     function sync(fast = false) {
-      const i = ui.selected,
-        scale = ui.reference ? 1 : ui.scale,
-        inlet = ui.reference ? 115 : ui.inlet;
-      if (!field || field.selected !== i || field.inlet !== inlet || field.scale !== scale) {
+      const i = ui.selected;
+      const enabled = ui.connected && !people();
+      const scale = ui.reference || people() ? 1 : ui.scale;
+      const inlet = ui.reference || people() ? 115 : ui.inlet;
+      const choice = enabled ? system.solve(original, i, scale) : null;
+      const base = choice?.base || original.baseField;
+      ui.blocked = !!choice?.blocked;
+      if (ui.blocked) {
+        ui.tab = 'body';
+        ui.probe = null;
+      }
+      if (tree.baseField !== base) {
+        tree.baseField = base;
+        reference = clock = plotFor = null;
+      }
+      const prev = field;
+      if (choice) field = choice.field;
+      else if (!field || field.selected !== i || field.inlet !== inlet || field.scale !== scale) {
         field = K.solve(tree, { selected: i, scale, inlet });
+      }
+      if (field !== prev) {
         flags = S.KidneyCamera.territory(tree, i);
         clock = null;
       }
-      ui.mode = when() ? 'artery' : ui.tab === 'supply' ? 'supply' : ui.metric;
+      ui.mode = when() ? 'artery' : ui.tab === 'supply' ? 'supply' : people() ? 'artery' : ui.metric;
       ui.plasma = ui.limit === 'blood' ? 1 : 1 - ui.hct / 100;
       if (when()) {
         reference ??= S.KidneyTime.clock(tree, packet, tree.baseField);
-        clock ??= inlet === 115 && scale === 1 ? reference : S.KidneyTime.clock(tree, packet, field);
+        clock ??=
+          field.inlet === base.inlet && scale === 1 ? reference : S.KidneyTime.clock(tree, packet, field);
       } else clock = null;
       clearTimeout(late);
       renderBoard();
@@ -282,7 +309,7 @@
       }
       stop();
       if (people()) openTab('flow');
-      if (i !== ui.selected && ui.scale !== 1 && !edit) {
+      if (i !== ui.selected && ui.scale !== 1 && !edit && !ui.blocked) {
         ui.probe = i;
         ui.proxy = context;
         q('id').value = tree.id[ui.selected];
@@ -331,6 +358,10 @@
         }
         announce('warning');
       }
+      if (next === 'body' && !ui.connected) {
+        ui.connected = true;
+        ui.reference = false;
+      }
       ui.tab = next;
       ui.probe = null;
       if (people()) study();
@@ -347,7 +378,7 @@
       announce('message');
       if (key === 'size') ui.scale = value / 100;
       else ui[key] = value;
-      if (ui.scale === 1 && ui.inlet === 115) ui.reference = false;
+      if (unchanged()) ui.reference = false;
       sync(fast);
     }
     function bind() {
@@ -426,14 +457,14 @@
         stop();
         ui.reference = false;
         ui.scale = 1;
-        ui.inlet = 115;
+        if (!ui.connected) ui.inlet = 115;
         ui.hct = 45;
         ui.probe = null;
         announce('message');
         sync();
       });
       click('half', () => {
-        if (ui.tab === 'flow') ui.metric = 'change';
+        if (ui.tab === 'flow' || ui.tab === 'body') ui.metric = 'change';
         apply('size', 50);
       });
       for (const id of ['reset', 'in', 'out', 'turn', 'focus'])
@@ -492,12 +523,29 @@
         stop();
         seek(plot.from(u));
       });
+      click('aggregate', () => {
+        if (!ui.blocked || !ui.connected) return;
+        // No supplies, transport times or local pressures for unsupported pairs.
+        const doc = {
+          format: 'hwm.renal-boundary.v1',
+          model: S.KidneyData.revision,
+          source: S.KidneyData.source,
+          credit: S.KidneyData.credit,
+          selected_source_id: tree.id[ui.selected],
+          diameter_ratio: field.scale,
+          systemic: system.record(),
+        };
+        save(
+          new Blob([JSON.stringify(doc, null, 2) + '\n'], { type: 'application/json' }),
+          'hwm-renal-boundary.json',
+        );
+      });
       click('data', () =>
         save(new Blob([F.csv(tree, field, clock)], { type: 'text/csv;charset=utf-8' }), 'hwm-kidney.csv'),
       );
       click('snapshot', () =>
         save(
-          new Blob([F.parameters(tree, field, ui, clock)], { type: 'application/json' }),
+          new Blob([F.parameters(tree, field, ui, clock, system.record())], { type: 'application/json' }),
           'hwm-kidney.json',
         ),
       );
@@ -510,7 +558,9 @@
         'Preparing the arterial network',
       );
       try {
-        tree = await K.prepare();
+        original = await K.prepare();
+        // The cached tree is shared by every dialog. A matched reference is local.
+        tree = { ...original };
         if (signal.aborted) return;
         const first = tree.index.get(config.vessel ?? 3);
         ui.selected = first ?? 2;
@@ -532,10 +582,33 @@
          <span>${t('기준', 'Reference')} <b id="kb-arrived-base"></b></span><b id="kb-arrived"></b></div>`;
         q('loading').hidden = true;
         q('lab').hidden = false;
+        system = S.KidneySystem.create(
+          t,
+          st,
+          config,
+          ui,
+          q,
+          click,
+          on,
+          press,
+          group,
+          (fast) => {
+            stop();
+            sync(fast);
+          },
+          () => {
+            stop();
+            ui.connected = false;
+            ui.reference = false;
+            if (ui.tab === 'body') ui.tab = 'flow';
+            sync();
+            panel.scrollTop = 0;
+          },
+        );
         bind();
         sync();
         if (config.focus) scene.run('focus');
-        if (config.tab) await openTab(config.tab);
+        if (config.tab && config.tab !== ui.tab && !ui.blocked) await openTab(config.tab);
       } catch (error) {
         if (signal.aborted) return;
         if (scene) throw error;

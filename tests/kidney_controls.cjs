@@ -74,6 +74,24 @@ for (const s of [
 ]) {
   assert.equal(read(s), null, s);
 }
+for (const [s, side] of [
+  ['오른쪽 신동맥 3번 지름 50%', 1],
+  ['전신 연결 신동맥 3번 지름 절반', 0],
+  ['left renal artery #3 half diameter', 0],
+  ['right renal artery #3 diameter 50%', 1],
+]) {
+  assert.deepEqual(read(s), { tab: 'body', side, connected: true, vessel: 3, scale: 0.5, mode: 'change' });
+}
+assert.deepEqual(read('신동맥 최대 심박출량'), { tab: 'body', connected: true, side: 0, peak: true });
+assert.deepEqual(read('전신 신장 혈류'), { tab: 'body', connected: true, side: 0 });
+assert.deepEqual(read('right renal artery tracer 0.25 s'), {
+  tab: 'time',
+  connected: true,
+  side: 1,
+  time: 0.25,
+});
+assert.deepEqual(read('오른쪽 신동맥 입구 압력 105 mmHg'), { invalid: 'linked' });
+assert.deepEqual(read('left and right renal arteries'), { invalid: true });
 const d = S.KidneyPeople.observations;
 const source = JSON.parse(
   fs.readFileSync(__dirname + '/../tools/evidence/kidney_stress_results.json', 'utf8'),

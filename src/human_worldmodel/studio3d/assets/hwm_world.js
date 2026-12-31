@@ -2102,6 +2102,8 @@
       // Existing regional flow and pulse commands keep their time and point of view.
       const renalRequest = standalone && S.KidneyLab?.request(text);
       const renalTree = renalRequest && !bodyRequest(text) && renalRequest;
+      if (renalTree?.invalid === 'linked')
+        return message(t('전신 연결에서는 입구 압력을 자동으로 계산합니다. 압력을 빼거나 “신동맥 3번 105 mmHg”처럼 단독 실험을 지정하세요.', 'The body link matches inlet pressure to flow. Omit pressure or use an isolated experiment such as “renal artery #3 105 mmHg”.'));
       if (renalTree?.invalid)
         return message(t('남은 지름 30~130%, 입구 압력 85~135 mmHg를 입력하세요. 예) 신동맥 3번 지름 50% 115 mmHg', 'Enter diameter remaining (30–130%) and inlet pressure (85–135 mmHg). Try “renal artery #3 diameter 50% 115 mmHg”.'));
       if (renalTree) {
@@ -3126,6 +3128,9 @@
       if (k === 'region-achilles' || k === 'detail-achilles') return command('achilles-open');
       if (k === 'detail-heart') return command('heart-four');
       if (k === 'detail-depth') return command('dp-open');
+      if (k === 'kidney' && node?.id === 'wpf-kidney') {
+        return panels.open(k, { tab: 'body', adapt: stage.info().perfusion?.enabled !== false });
+      }
       if (k === 'daily' || k === 'joint-power' || k === 'kidney') return panels.open(k, detail);
       if (k === 'onset-effort') return panels.open('effort', { tab: 'clock', rolling: 'onset', seconds: 15, layer: 'emg', site:6 });
       if (k === 'rolling-effort') return panels.open('effort', { tab: 'clock', seconds: 45 });
@@ -4021,6 +4026,10 @@
       ['#world/kidney/flow', ['kidney', { mode: 'flow' }]],
       ['#world/kidney/change', ['kidney', { mode: 'change', scale: 0.5 }]],
       ['#world/kidney/section', ['kidney', { cut: 44 }]],
+      ['#world/kidney/body', ['kidney', { tab: 'body' }]],
+      ['#world/kidney/right', ['kidney', { tab: 'body', side: 1 }]],
+      ['#world/kidney/peak', ['kidney', { tab: 'body', peak: true }]],
+      ['#world/kidney/split', ['kidney', { tab: 'body', source: 'rest', scale: 0.5, mode: 'change' }]],
       ['#world/kidney/arrival', ['kidney', { tab: 'time' }]],
       ['#world/kidney/supply', ['kidney', { tab: 'supply' }]],
       ['#world/kidney/stress', ['kidney', { tab: 'people' }]],

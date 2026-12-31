@@ -2,7 +2,7 @@
 (function (S) {
   'use strict';
   const D = S.KidneyData;
-  function parameters(t, f, ui, clock) {
+  function parameters(t, f, ui, clock, coupling) {
     return (
       JSON.stringify(
         {
@@ -15,7 +15,8 @@
           outlet_mmHg: S.Kidney.outlet,
           selected_source_id: t.id[f.selected],
           diameter_ratio: f.scale,
-          reference: { inlet_mmHg: 115, diameter_ratio: 1 },
+          reference: { inlet_mmHg: t.baseField.inlet, diameter_ratio: 1 },
+          systemic: coupling,
           flow_mL_min: f.total,
           flow_cv: f.cv,
           filtration: {

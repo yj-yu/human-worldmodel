@@ -27823,6 +27823,43 @@ def test_renal_tree_keeps_exported_flows_and_observed_groups_separate(staged_pag
     assert float(rows[2]["flow_mL_min"]) == pytest.approx(152.197, abs=0.001)
     assert float(rows[2]["distal_arrival_s"]) == pytest.approx(0.03576, abs=1e-5)
     assert sum(float(v["outlet_flow_group_mL_min"]) for v in rows) == pytest.approx(data["flow_mL_min"])
+    # The local and systemic boundaries use different inlet pressures.
+    # The same branch can be explored without changing the daily plan.
+    tab("body")
+    page.select_option("#kb-circuit", "rest")
+    assert page.is_hidden("#kb-inlet") and "5.040" in page.inner_text("#kb-total")
+    assert "515.2" in page.inner_text("#kb-output")
+    assert "+22.3" in page.inner_text(".kb-balance[data-index='7']")
+    page.click("#kb-base")
+    assert "661.6" in page.inner_text("#kb-output")
+    page.click("#kb-base")
+    tab("time")
+    linked = json.loads(download("snapshot"))
+    system = linked["systemic"]
+    assert system["site"] == 36 and system["organ_pair_supported"]
+    assert linked["reference"]["inlet_mmHg"] == pytest.approx(116.695296, abs=1e-5)
+    assert linked["flow_mL_min"] == pytest.approx(system["altered_mL_min"][6])
+    assert sum(system["altered_mL_min"][:6]) == pytest.approx(5040)
+    assert linked["arterial_transport"]["median_s"] == pytest.approx(
+        data["arterial_transport"]["median_s"] * data["flow_mL_min"] / linked["flow_mL_min"]
+    )
+    rows = list(csv.DictReader(io.StringIO(download("data"))))
+    assert float(rows[0]["reference_flow_mL_min"]) == pytest.approx(system["original_mL_min"][6])
+    page.click("#kb-relink")
+    page.click("[data-kb-side='1']")
+    assert "514.8" in page.inner_text("#kb-output")
+    page.select_option("#kb-circuit", "high")
+    assert "141.99" in page.inner_text("#kb-outside")
+    assert page.is_hidden("#kb-output") and page.is_hidden("#kb-data")
+    assert page.is_disabled("[data-kb-tab=time]") and page.is_hidden("#kb-snapshot")
+    assert "18.000" in page.inner_text("#kb-total")
+    extreme = json.loads(download("aggregate"))
+    assert not extreme["systemic"]["organ_pair_supported"]
+    assert "filtration" not in extreme and "arterial_transport" not in extreme
+    page.click("#kb-example")
+    page.click("#kb-detach")
+    assert "484.1" in page.inner_text("#kb-output")
+    assert page.input_value("#kb-inlet") == "115"
     tab("people")
     page.click("[data-kb-study=velocity]")
     assert "6.38" in page.inner_text("#kb-human") and "8.80" in page.inner_text("#kb-human")

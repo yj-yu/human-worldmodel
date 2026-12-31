@@ -28,6 +28,7 @@
       layers: { all: t('전체', 'All layers'), arteries: t('혈관만', 'Vessels'), ends: t('말단', 'Outlets') },
       tabs: {
         flow: t('혈류', 'Flow'),
+        body: t('전신', 'Body'),
         time: t('도착 시간', 'Transit'),
         supply: t('여과 한계', 'Filtration'),
         people: t('사람 실험', 'Studies'),
@@ -78,6 +79,7 @@
        </div>
        <div class="kb-scale"><span id="kb-ruler"></span><span id="kb-zoom"></span></div>
        <span id="kb-state"></span>
+       ${S.KidneySystem.blank(t)}
       </div>
       <div id="kb-legend"></div>
       <div id="kb-player" hidden>
@@ -111,13 +113,16 @@
     <p id="kb-message" role="status" hidden></p>
     <div class="kb-controls">
       <div id="kb-lumen"></div>
-      <div>${adjust('size', c.diameter, 30, 130, '%', 0.1)}${adjust('inlet', c.inlet, 85, 135, 'mmHg', 0.1)}</div>
+      <div>${adjust('size', c.diameter, 30, 130, '%', 0.1)}${adjust('inlet', c.inlet, 85, 135, 'mmHg', 0.1)}
+       <div id="kb-match-row" class="kb-line" hidden><span>${t('입구 압력', 'Inlet')}</span><b id="kb-matched"></b></div></div>
     </div>
    </section>`;
   }
   function body(t, c) {
     return `<aside class="kb-panel" tabindex="0" aria-label="${t('조건과 계산 결과', 'Settings and results')}">
+     ${S.KidneySystem.markup(t)}
      ${knobs(t, c)}
+     ${S.KidneySystem.result(t)}
      <div id="kb-field"></div>
      <section id="kb-flow">
        <div id="kb-share"></div>
