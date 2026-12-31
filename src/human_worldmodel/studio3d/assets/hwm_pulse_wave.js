@@ -24,14 +24,17 @@
     const delta = row.c1 - row.c0;
     return 1e3 * row.length * (delta === 0 ? u / row.c0 : Math.log1p((delta * u) / row.c0) / delta);
   }
-  function tree(speed = 1, dx = 0.015) {
+  function tree(speed = 1, dx = 0.015, renalScale = 1) {
     if (
       !Number.isFinite(speed) ||
       speed < 0.75 ||
       speed > 1.25 ||
       !Number.isFinite(dx) ||
       dx < 0.001 ||
-      dx > 0.1
+      dx > 0.1 ||
+      !Number.isFinite(renalScale) ||
+      renalScale < 0.5 ||
+      renalScale > 1.6
     )
       throw RangeError('Arterial wave scale');
     const rows = [null],
@@ -45,8 +48,11 @@
       // midpoint interval to a 2.5% change even near the narrower end.
       const taper = Math.abs(di - dout) / Math.min(di, dout);
       const n = Math.max(2, Math.ceil(length / dx), Math.ceil(taper / 0.025));
-      const d0 = di / 1000,
-        d1 = dout / 1000,
+      // Optional diameter experiment confined to the two renal arteries.
+      // Rebuild the distributed and terminal parameters before solving.
+      const scale = id === 36 || id === 38 ? renalScale : 1;
+      const d0 = (di * scale) / 1000,
+        d1 = (dout * scale) / 1000,
         c0 = ci * speed,
         c1 = cout * speed;
       const start = rows[parent]?.arrival ?? 0;
@@ -230,7 +236,7 @@
     }
     return spectrum;
   }
-  function response(model, hr, stroke) {
+  function response(model, hr, stroke, inlet = undefined) {
     // Numerical guard only. Simultaneous extremes in the editable
     // profile can exceed 500 mL. Preserve HR × SV and flag high output
     // in the viewer instead of silently changing the inlet volume.
@@ -241,7 +247,16 @@
     const width = 2 * (harmonics + 1);
     const p = new Float64Array(total * width),
       q = new Float64Array(total * width);
-    const frequencies = source();
+    const frequencies = inlet === undefined ? source() : inlet;
+    if (inlet !== undefined) {
+      if (!Array.isArray(inlet) || inlet.length !== harmonics + 1 || inlet[0]?.[0] !== 1 || inlet[0]?.[1] !== 0)
+        throw RangeError('Inlet must preserve stroke volume');
+      for (const pair of inlet) {
+        if (!Array.isArray(pair) || pair.length !== 2 || !pair.every(Number.isFinite) ||
+          !(Math.hypot(pair[0], pair[1]) <= 1 + 1e-10))
+          throw RangeError('Inlet harmonic');
+      }
+    }
     for (let n = 0; n <= harmonics; n++) {
       const w = (n * tau * hr) / 60;
       const sol = mode(model, w, frequencies[n]);
@@ -345,6 +360,7 @@
     return current;
   }
   S.PulseWave = Object.freeze({
+    harmonics,
     tree,
     transit,
     matrix,
