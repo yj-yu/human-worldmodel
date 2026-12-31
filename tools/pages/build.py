@@ -142,7 +142,7 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
     # poses together. A UI-only edit must not invalidate these tables.
     # Decode the details only when a user opens them.
     body = {
-        "hwm_world_data.js", "hwm_digestive_data.js", "hwm_cardiac_data.js", "hwm_urinary_data.js",
+        "hwm_world_data.js", "hwm_digestive_data.js", "hwm_bile_mesh.js", "hwm_cardiac_data.js", "hwm_urinary_data.js",
         "hwm_pulse_mesh.js", "hwm_achilles_mesh.js", "hwm_hand_mesh.js", "hwm_arch_mesh.js",
         "hwm_muscle_oxygen_mesh.js", "hwm_muscle_oxygen_data.js", "hwm_effort_limb.js",
         "hwm_gait_data.js", "hwm_walkway_motion.js", "hwm_gait_rig.js", "hwm_live_motion.js",
@@ -459,6 +459,17 @@ def achilles_records(data: bytes, source: bytes, html: str) -> bytes:
     return base64.b64encode(atlas_records(data, source, labels))
 
 
+def biliary_records(data: bytes, source: bytes, html: str) -> bytes:
+    """Six native surfaces for the meal timeline, independent of lazy atlas downloads."""
+    match = re.search(r"const biliaryIds\s*=\s*'([0-9 ]+)'", html)
+    if not match:
+        raise ValueError("Missing biliary records")
+    ids = match.group(1).split()
+    if ids != ["2817", "3080", "3079", "3096", "3123", "2573"]:
+        raise ValueError("Unexpected order in the biliary study")
+    return base64.b64encode(atlas_records(data, source, ["FJ" + key for key in ids]))
+
+
 def digestive_records(data: bytes, source: bytes, html: str) -> bytes:
     """Include portal vessels, pancreatic duct and parenchyma in the initial body."""
     match = re.search(r"const digestiveIds\s*=\s*'([0-9 ]+)'", html)
@@ -615,6 +626,7 @@ def build(output: Path, revision: str, with_language: bool = False, pack: Path |
                 pancreas = publish_pancreas(assets, decoded, prefix, html)
                 regional = {
                     "hwm_digestive_data.js": (b"digestive", digestive_records(decoded, prefix, html)),
+                    "hwm_bile_mesh.js": (b"biliary", biliary_records(decoded, prefix, html)),
                     "hwm_cardiac_data.js": (b"cardiac", cardiac_records(decoded, prefix)),
                     "hwm_pulse_mesh.js": (b"pulse", pulse_records(decoded, prefix, html)),
                     "hwm_achilles_mesh.js": (b"achilles", achilles_records(decoded, prefix, html)),

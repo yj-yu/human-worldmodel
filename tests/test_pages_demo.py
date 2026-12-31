@@ -386,6 +386,22 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
             assert packed and not keys and len(native) == 234668
             assert base64.b64decode(packed.group(1), validate=True) == native
             resources[module] = digest.replace(packed.group(0), b"const digestiveRecords = '';")
+            module = "hwm_bile_mesh.js"
+            biliary = resources[module]
+            expected = {"FJ2817", "FJ3080", "FJ3079", "FJ3096", "FJ3123", "FJ2573"}
+            ids = re.search(rb"const biliaryIds\s*=\s*'([0-9 ]+)'", biliary)
+            assert ids and {"FJ" + k for k in ids.group(1).decode().split()} == expected
+            offset = 0
+            selected = bytearray()
+            for row in index:
+                if row[0] in expected:
+                    selected.extend(raw[offset:offset + row[8]])
+                    expected.remove(row[0])
+                offset += row[8]
+            packed = re.search(rb"const biliaryRecords = '([A-Za-z0-9+/=]+)';", biliary)
+            assert packed and not expected and len(selected) == 38576
+            assert base64.b64decode(packed.group(1), validate=True) == selected
+            resources[module] = biliary.replace(packed.group(0), b"const biliaryRecords = '';")
             module = "hwm_cardiac_data.js"
             cardiac = resources[module]
             groups = {"heart", "chamber", "valves", "coronary", "cardiac vein"}
