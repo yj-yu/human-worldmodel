@@ -1,0 +1,36 @@
+# Does a response learned from meals predict circulation outside the training laboratory?
+
+We want to change a meal and follow the heart and gut on one clock. At fixed activity, temperature, sleep and caffeine, the current [whole-body calculation](../../src/human_worldmodel/studio3d/assets/hwm_dynamics.js) gives the same heart rate (HR) and cardiac output (Q) with and without food. The associated arterial model has fixed resting outlet loads. We ask whether evidence supports changing these predictions.
+
+## What is fixed now
+
+This is a retrospective repository lock. We have seen the development figures, a [review](https://doi.org/10.2196/52167), and descriptions of the evaluation studies. We know the likely direction of several changes. We have seen the caption of the aortic MRI plot including its qualitative statements about regional differences and significance. We have not read the numeric evaluation outcomes, fit this model or compared it with them. For the abstract-only evaluation we have read the design through the 800 kcal dose. A separate [plan](MEAL_HEART_PLAN.md) covers wearable data.
+
+**Development.** Use approximate group changes from three sources.
+
+- [Sidery & Macdonald](https://doi.org/10.1079/bjn19940190), 8 healthy young women, randomized 1, 2 and 3 MJ meals, approximately 84% carbohydrate. Use Figures 1a, 1b and 3a. At 15, 30, 60, 90 and 120 min after completion read HR (beats/min), Q (L/min) and superior mesenteric arterial flow (SMA, mL/min). For HR average over the preceding 15, 15, 30, 30, 30 minutes in keeping with the cuff protocol. For Q and SMA use the nominal times. Assume 15 min to eat, the stated upper bound. Retain group changes over time. Individual maxima or time integrals are different quantities.
+- [Hlebowicz et al.](https://doi.org/10.1186/1475-2891-10-26), 23 healthy adults, 330 kcal of rice pudding within 5 min. Use the pooled Figure 4, HR and Q at 30 and 110 min from starting, minus the fasting point. Prefer the methods and results over the 120 min axis label. Skip the [closely matching cohort](https://doi.org/10.1186/1476-7120-9-43) to avoid possible double counting.
+- [Nürnberger et al.](https://doi.org/10.1186/1475-2840-2-7), 22 healthy young men, 75 g glucose over 5 min. Pool Figure 2 Q changes by group sizes 10 and 12. Use 300 kcal, 15, 30, 60, 90 and 120 min from finishing. No genotype prediction.
+
+Store only rounded extracted quantities, provenance and code. Retain units throughout. Screen for misread scales against integrated values or other quantities in those papers. Check shorter eating time (5 min for Sidery), HR end points instead of interval means and a 120 min rice follow-up. Include reading sensitivity to ±0.3 bpm, ±0.06 L/min and ±20 mL/min. These represent perturbations, not error bars supplied by the authors.
+
+## Dose and time model
+
+Let x be energy in kcal divided by 500, converting MJ at 4.184 kJ/kcal. For age t minutes of an ingested portion, use three causal rise-and-decay curves
+
+`k(t) = [1 − exp(−t/a)] exp(−t/b)`
+
+for t > 0, zero before. Normalize each to its own maximum. Fix (a,b) in minutes at (3,25), (12,75), (25,155). Average uniformly over intake, at one midpoint per minute, using the **whole meal** x. For each output independently fit coefficients of x times each curve plus x² times the slowest curve. Minimize the sum of squared errors with equal total weight per study, then equal weight per meal and observation. Weights sum to one per output. Require nonnegative coefficients. Add 0.03 times the sum of squared coefficients, in the output's units. This favors smaller and more stable responses for the limited dose range.
+
+For a new meal, use the same coefficients. No tuning on external outcomes. Compare with zero response and a learned model which omits energy (same first three curves with factor 1, refitted, no fourth). Also report held-out meal sizes within Sidery and study removal when possible. These checks cannot isolate participant variation. At fixed baseline HR and Q, derive stroke volume in mL as `1000 Q / HR`. Do not assume the peak velocity changes in proportion to mean flow.
+
+## External comparisons
+
+Report signed and absolute discrepancies in each endpoint's own units. Keep separate study results, including losses. No participant-level significance test on group means.
+
+1. [Balks et al.](https://doi.org/10.1002/jmri.70405), 19 healthy adults. Set 650 kcal, 10 min duration, 30 min after finishing. Compare the predicted HR increase with the Table 2 change. For a group Q proxy multiply the mean HR by the mean net stroke volume at the aortic bulb (Table 3), before and after, then divide by 1000. Compute the predicted stroke volume change from the predicted HR and Q using the fasting values as anchors. Include the other three sites separately as measurement sensitivity. For HR and the proxy, give absolute and relative changes. Report the grid of 600, 650, 700 kcal and 20, 30, 40 and 60 min after eating, plus averaging minutes 30–40. The product of means omits covariance. Regional differences can include actual arterial branches.
+2. [Muller et al.](https://doi.org/10.1159/000200952), 14 young healthy adults. Compare each of HR, Q and SMA where directly quantified in the abstract. Use 800 kcal with 15 min to eat, beyond the training range. Use times if stated, otherwise match peaks with predicted maxima over 0–120 min from finishing and skip unlabelled times. Report renal findings descriptively if present. Do not use this cohort to retune.
+3. [Siebner et al.](https://doi.org/10.1038/s41598-024-58111-w), 17 young and 17 older adults. Primary regional stress test. Compare the young group's Table 1 absolute peak increase in SMA with the largest predicted change through 45 min after drinking 398 kcal over 2 min. Repeat for older adults and 30 and 60 min horizons. A summary of individual maxima can exceed the peak of group means. Treat the peak time similarly with that limitation.
+4. [Gasbjerg et al.](https://doi.org/10.1002/nbm.70348), Group A. Compare mean SMA change after a 75 g oral glucose load with the Table 3 mean post minus baseline, averaged over nine nominal observations 10 to 90 min after drink time. Also report the difference after subtracting the water change. Use a single dose at the protocol drink time and show five minutes of intake as a sensitivity. Water alone has zero modeled energy response. Do not infer a water effect from this model.
+
+An output earns support against the current no-meal-change reference only if its absolute error is lower at every available primary comparison (bulb for Q, young group for SMA, unadjusted glucose for SMA). To call dose useful on an output also require lower average absolute error than the energy-blind fit across the same comparisons in the same units. A miss cannot be rescued by selecting a different anatomical site, age group or scan time. Show experimental comparisons separately from default physiology even if successful. Changes in mesenteric blood flow do not directly determine nutrient uptake, glucose appearance, filtration or urinary glucose. If arterial coupling is implemented, debit flow from other branches through the resistance network and audit conservation. Superposition, extrapolation past 120 min and exercise interactions remain unvalidated.
