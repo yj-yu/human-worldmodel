@@ -17,7 +17,7 @@ from tools.evidence import cycle_breath_transfer as transfer
 def stages(offset=0, duration=120):
     def series(start, n, phase, power):
         return [
-            (i, phase, power, [20 + i / 100 + offset, 18 + i / 200, 1, 1])
+            (i * 100, phase, power, [20 + i / 100 + offset, 18 + i / 200, 1, 1])
             for i in range(start, start + n, 2)
         ]
 
@@ -41,31 +41,34 @@ def test_phase_and_timestamp_guard_with_transient_label():
     }
     assert list(person.power) == [75, 100]
     assert person.readings[0, 0] == pytest.approx(20 + 278 / 100)
-    assert data.seconds("01:03.25") == data.seconds("01:03,25") == 63.25
+    assert data.centiseconds("01:03.25") == data.centiseconds("01:03,25") == 6325
     with pytest.raises(ValueError):
         data.select(rows[:3] + rows[2:], 30, 70, 45, c)
     with pytest.raises(ValueError):
-        data.seconds("00:60.01")
+        data.centiseconds("00:60.01")
     with pytest.raises(ValueError):
         data.select(rows, 30, 70, 90, c)
     c = Counter()
-    assert data.select([r for r in rows if not 269 < r[0] < 287], 30, 70, 45, c) is None
+    assert (
+        data.select([r for r in rows if not 26900 < r[0] < 28700], 30, 70, 45, c)
+        is None
+    )
     assert c["missing_anchor"] == 1
 
 
 def test_stage_gaps_and_work_rate_holes_cannot_create_a_target():
     rows = stages()
     c = Counter()
-    p = data.select([r for r in rows if not 385 <= r[0] <= 411], 36, 89, 45, c)
+    p = data.select([r for r in rows if not 38500 <= r[0] <= 41100], 36, 89, 45, c)
     assert list(p.power) == [75, 130] and c["incomplete_tail"] == 1
     for watts, label in [(0, "step_order_excluded"), (160, "step_order_excluded")]:
-        q = [(at, phase, watts if at == 410 else w, v) for at, phase, w, v in rows]
+        q = [(at, phase, watts if at == 41000 else w, v) for at, phase, w, v in rows]
         assert data.select(q, 38, 60, 45, c) is None
         assert c[label] > 0
     assert data.select(rows[150:], 36, 89, 45, c) is None
     assert (
         data.select(
-            [(at + 29 * (phase == "Test"), phase, w, y) for at, phase, w, y in rows],
+            [(at + 2900 * (phase == "Test"), phase, w, y) for at, phase, w, y in rows],
             36,
             89,
             45,
@@ -192,7 +195,7 @@ def test_locked_fit_and_world_clock_without_health_files():
     assert sum(x["stages"] for x in s["by_load"].values()) == 166
     assert s["all"]["metrics"]["ventilation"]["paired"]["shared"][
         "difference"
-    ] == pytest.approx(-1.798, abs=0.001)
+    ] == pytest.approx(-1.797, abs=0.00051)
     group = riders()
     values = score.simulate(group, 5)
     assert all(
@@ -259,3 +262,21 @@ def test_no_person_keys_in_public_calibration_files():
                     audit(v)
 
         audit(raw)
+
+
+@pytest.mark.parametrize("span", [30, 45])
+def test_exact_window_boundary_and_ties(span):
+    end = data.centiseconds("05:00.03")
+    start = end - 100 * span
+    stage = [
+        (at, "WarmUp", 75, [20, 14, 1.5, 1.6])
+        for at in range(start + 300, end + 1, 300)
+    ]
+    # A boundary breath is unavailable even when end minus span has
+    # a different binary rounding error from the recorded start.
+    row = (start, "WarmUp", 75, [40, 21, 1.8, 2.1])
+    np.testing.assert_allclose(data.tail([row, *stage], span), [20, 14, 1.5, 1.6])
+    assert data.tail([(start + 1, *row[1:]), *stage], span)[0] > 20
+    error = score.paired(np.array([-1e-12, 0, 1e-12, -1.1e-10, 2e-10]))
+    assert (error["improved"], error["ties"], error["worse"]) == (1, 3, 1)
+    assert error["difference"] == pytest.approx(1.8e-11, abs=1e-21)

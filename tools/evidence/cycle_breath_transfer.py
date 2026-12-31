@@ -14,8 +14,8 @@ else:
     import cycle_breath_score as score
 
 m = score.m
-FIT = "b969cf308a4e1796e93e8f1077f82ece43c8e60143bd2fe03bc671a75ab7e0b0"
-DEV = "9340cc1b37690aa5bf490f07844c8eec891d64dfc84e72fb8e1aca835689cac4"
+FIT = "3fbaf3326c846617dc6fb25ad40913891fb7e60bb1167bed5fdbe767777c01f0"
+DEV = "162851633851a2178e3df6f2913c302ec896909f95025e037f1db75736f45426"
 
 
 def frozen():

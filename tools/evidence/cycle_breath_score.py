@@ -115,6 +115,11 @@ def draws(n):
     return np.random.default_rng(m.SEED).integers(n, size=(m.BOOT, n))
 
 
+# Full and partial corrections may coincide. Do not count roundoff at
+# different matrix shapes as a clinical or numerical win.
+TIE = 1e-10
+
+
 def paired(diff):
     n = len(diff)
     if n < 2:
@@ -125,9 +130,9 @@ def paired(diff):
         "difference": float(diff.mean()),
         "interval": np.quantile(bootstrap, [0.025, 0.975]).tolist(),
         "delete_one": [float(dropped.min()), float(dropped.max())],
-        "improved": int(np.sum(diff < 0)),
-        "worse": int(np.sum(diff > 0)),
-        "ties": int(np.sum(diff == 0)),
+        "improved": int(np.sum(diff < -TIE)),
+        "worse": int(np.sum(diff > TIE)),
+        "ties": int(np.sum(np.abs(diff) <= TIE)),
     }
 
 

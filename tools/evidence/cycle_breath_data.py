@@ -32,21 +32,24 @@ def valid(row):
     return all(a is not None and isfinite(a) and a > 0 for a in row)
 
 
-def seconds(text):
-    minutes, v = text.split(":")
-    s = float(v.replace(",", "."))
-    if int(minutes) < 0 or not 0 <= s < 60:
+TICKS = 100  # Source times are mm:ss.cc. Do not subtract fractional seconds.
+
+
+def centiseconds(text):
+    match = re.fullmatch(r"(\d+):([0-5]\d)[.,](\d{2})", text)
+    if not match:
         raise ValueError("Invalid exercise clock")
-    return int(minutes) * 60 + s
+    minutes, seconds, fraction = map(int, match.groups())
+    return (60 * minutes + seconds) * TICKS + fraction
 
 
 def tail(stage, duration):
     end = stage[-1][0]
-    start = end - duration
+    start = end - duration * TICKS
     part = [row for row in stage if row[0] > start]
     if len(part) < (8 if duration == 45 else 5):
         return None
-    if max(np.diff([start] + [r[0] for r in part])) > 10:
+    if max(np.diff([start] + [r[0] for r in part])) > 10 * TICKS:
         return None
     readings = [r[3] for r in part]
     if not all(valid(v) for v in readings):
@@ -64,7 +67,7 @@ def select(records, age, kg, duration, flow):
     if (
         phase != "WarmUp"
         or power != 75
-        or abs(warm[-1][0] - 300) > 10
+        or abs(warm[-1][0] - 300 * TICKS) > 10 * TICKS
         or len(stages) == 1
         or stages[1][0][0] != "Test"
     ):
@@ -73,7 +76,7 @@ def select(records, age, kg, duration, flow):
     first = next((i for i, (tag, _) in enumerate(stages) if tag == ("Test", 100)), None)
     if (
         not first
-        or stages[first][1][0][0] - warm[-1][0] > 20
+        or stages[first][1][0][0] - warm[-1][0] > 20 * TICKS
         or any(tag[0] != "Test" for tag, _ in stages[1:first])
     ):
         flow["transition_excluded"] += 1
@@ -96,7 +99,7 @@ def select(records, age, kg, duration, flow):
     data = [anchor]
     for watts, series in blocks:
         flow["higher_candidates"] += 1
-        if series[-1][0] - series[0][0] < 105:
+        if series[-1][0] - series[0][0] < 105 * TICKS:
             flow["short_stage"] += 1
             continue
         outcome = tail(series, duration)
@@ -159,7 +162,12 @@ def brno(directory, download=False):
                 for k in COLUMNS
             ]
             out.append(
-                (seconds(r["t"]), r["Phase"], float(r["WR"].replace(",", ".")), values)
+                (
+                    centiseconds(r["t"]),
+                    r["Phase"],
+                    float(r["WR"].replace(",", ".")),
+                    values,
+                )
             )
         return out, age, kg
 

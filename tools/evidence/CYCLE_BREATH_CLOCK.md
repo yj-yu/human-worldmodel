@@ -4,8 +4,9 @@
 
 The [original analysis plan](https://github.com/yj-yu/human-worldmodel/blob/681fd4e059c1a5dd3a69e0510fbad3e0bcd73d5b/tools/evidence/CYCLE_BREATH_PLAN.md)
 and [frozen model and scoring functions](https://github.com/yj-yu/human-worldmodel/tree/e8b061fbc6d6adf31b19861de060d285bd1f5e18/tools/evidence)
-preceded the new external comparisons. This commit preserves the first
-[external scores](cycle_breath_transfer.json) and original coefficients.
+preceded the new external comparisons. [Commit 51c4ee1b](https://github.com/yj-yu/human-worldmodel/tree/51c4ee1bf06b09c25e7605fb6bc1b06f633c6729/tools/evidence)
+preserves the first [external scores](https://github.com/yj-yu/human-worldmodel/blob/51c4ee1bf06b09c25e7605fb6bc1b06f633c6729/tools/evidence/cycle_breath_transfer.json)
+and original coefficients.
 No one tuned the exercise models on the external records.
 
 | First release | SHA-256 |
