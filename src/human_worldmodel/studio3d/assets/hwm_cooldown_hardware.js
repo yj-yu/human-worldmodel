@@ -760,6 +760,7 @@
   }
   S.CooldownHardware = Object.freeze({
     builder,
+    registration,
     wear,
     anchors,
     mesh,

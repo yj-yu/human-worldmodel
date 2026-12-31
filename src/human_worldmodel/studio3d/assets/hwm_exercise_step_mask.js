@@ -39,7 +39,7 @@
 
   // Index triangles by height, then intersect horizontal rays with their
   // horizontal edges at the chosen level. The outermost intersection wins.
-  function envelope(minimumHeight = 1.46, maxDepth = 135, maximumHeight = Infinity) {
+  function envelope(minimumHeight = 1.46, maxDepth = 135, maximumHeight = Infinity, minDepth = 25) {
     const { vertices: a, indices: f } = S.Body.anatomy().layers[0],
       map = new Map();
     const vertex = (i) => [a[i * 12] * 1000, a[i * 12 + 1] * 1000, a[i * 12 + 2] * 1000];
@@ -94,7 +94,7 @@
           if (u0 * u <= 0 && u !== u0) depth = Math.max(depth, v0 + ((v - v0) * u0) / (u0 - u));
         }
       }
-      if (!Number.isFinite(depth) || depth < 25 || depth > maxDepth) throw new RangeError('skin surface');
+      if (!Number.isFinite(depth) || depth < minDepth || depth > maxDepth) throw new RangeError('skin surface');
       return depth;
     };
   }

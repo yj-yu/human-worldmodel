@@ -493,6 +493,7 @@
       ${['breaths', 'ventilation', 'tidal', 'oxygen'].includes(k) ? btn('tidal-lab', t('이번 호흡에 들어온 공기 추적','Trace the intake in this breath'), icon('lungs', 16) + '<span>' + t('일상 호흡', 'Tidal breath') + '</span><b>' + t('공기 추적', 'Track air') + '</b>' + icon('more', 14), 'w-lv-open w-lung-open') : ''}
       ${['glucose', 'insulin'].includes(k) ? btn('sensor-trend', t('다음 센서값과 예측 오차', 'Next sensor reading and error'), icon('glucose',16) + '<span>' + t('센서 추세', 'Sensor trend') + '</span><b>' + t('15분 뒤', 'Next 15 min') + '</b>' + icon('more',14), 'w-lv-open w-roll-open','data-day="1"') : ''}
       ${['glucose', 'insulin', 'glucoseLoss'].includes(k) ? btn('meal-ride', t('식후 운동 두 조건으로 비교', 'Compare post-meal exercise'), icon('pair', 16) + '<span>' + t('식후 운동', 'After a meal') + '</span><b>' + t('두 조건 비교', 'Compare exercise') + '</b>' + icon('more', 14), 'w-lv-open w-roll-open', 'data-day="1"') : ''}
+      ${['hr','breaths','ventilation','oxygen'].includes(k) ? btn('effort', t('근전도와 2분간의 반응 예측', 'EMG and two-minute forecasts'), icon('ai', 16) + '<span>' + t('운동 전환', 'Activity switch') + '</span><b>' + t('근전도', 'EMG') + '</b>' + icon('more', 14), 'w-lv-open w-lung-open', `data-day="1" data-metric="${['oxygen', '', 'ventilation', 'breaths', 'hr'].indexOf(k)}"`) : ''}
       ${['hr', 'sbp'].includes(k) ? btn('cooldown', t('회복 보행 중 맥박과 수축기압', 'Pulse and pressure during active recovery'), icon('pulse', 16) + '<span>' + t('회복 보행', 'Active recovery') + '</span><b>' + t('50초 보정', '50 s update') + '</b>' + icon('more', 14), 'w-lv-open w-lung-open', `data-day="1" data-metric="${k}"`) : ''}
       ${['hr', 'breaths', 'ventilation', 'tidal', 'oxygen'].includes(k) ? btn('exercise-step', t('다음 2분 동안 부하에 따른 신체 변화', 'Two-minute cycling response'), icon('pulse', 16) + '<span>' + t('운동 반응', 'Power response') + '</span><b>' + t('2분 예측', 'Next 2 min') + '</b>' + icon('more', 14), 'w-lv-open w-lung-open', 'data-day="1"') : ''}
       ${['breaths', 'ventilation', 'tidal', 'oxygen'].includes(k) ? btn('cycle-breath', t('운동 호흡 보정과 실측 비교', 'Calibrate cycling breaths'), icon('ergometer', 16) + '<span>' + t('운동 호흡', 'Cycling breaths') + '</span><b>' + t('기록 보정', 'Calibrate') + '</b>' + icon('more', 14), 'w-lv-open w-lung-open') : ''}
@@ -2096,6 +2097,15 @@
       // The B clause has its own grammar. Do not let another lab claim
       // its numbers or pass them to an optional local planner.
       const standalone = !useDemo && !compare;
+      const effort = standalone && S.EffortLab?.request(text);
+      if (effort?.invalid)
+        return message(st.l.t('운동 전환과 속도를 확인하세요. 예시로 운동 전환 걷기 1.2 m/s에서 달리기 2.2 m/s를 입력할 수 있습니다.', 'Check both settings. Try “activity switch walk 1.2 m/s to run 2.2 m/s”.'));
+      if (effort) {
+        if (updateTimer) compute(false, true);
+        message('');
+        $('prompt').value = '';
+        return panels.open('effort', effort);
+      }
       const stairs = standalone && S.StairsLab.request(text, { start: st.start, height: st.person.height });
       if (stairs?.invalid) return message(errorText(stairs.invalid, st.l));
       if (stairs) {
@@ -3083,6 +3093,7 @@
       if (k === 'region-achilles' || k === 'detail-achilles') return command('achilles-open');
       if (k === 'detail-heart') return command('heart-four');
       if (k === 'detail-depth') return command('dp-open');
+      if (k === 'effort' && node?.dataset.day) return panels.open(k, { day: true, metric: Number(node.dataset.metric) });
       if (k === 'cooldown' && node?.dataset.day) return panels.open(k, { day: true, metric: node.dataset.metric });
       if (k === 'cooldown' && node?.dataset.protocol)
         return panels.open(k, { step: 0, id: Number(node.dataset.protocol), metric: node.dataset.metric });
@@ -3969,6 +3980,16 @@
       ['#world/paired-meals', ['observer-lab']],
       ['#world/meal-learning', ['meal-learn']],
       ['#world/forecast', ['rollout-lab']],
+      ['#world/effort', ['effort']],
+      ['#world/effort/emg', ['effort', { layer: 'emg', seconds: 15, input: 'emg', tab: 'sensor' }]],
+      ['#world/effort/motion', ['effort', { layer: 'sensors', seconds: 15, input: 'motion', tab: 'sensor' }]],
+      ['#world/effort/pulse', ['effort', { layer: 'chest', seconds: 60, update: 'pulse', metric: 4, tab: 'feedback' }]],
+      ['#world/effort/network', ['effort', { seconds: 120, initial: 'network' }]],
+      ['#world/effort/ride', ['effort', { before: 15, after: 16, seconds: 15, input: 'fusion' }]],
+      ['#world/effort/stairs', ['effort', { before: 19, after: 20, seconds: 15, input: 'emg' }]],
+      ['#world/effort/blind', ['effort', { layer: 'emg', seconds: 120, blind: true, input: 'emg' }]],
+      ['#world/effort/edit', ['effort', { tab: 'edit' }]],
+      ['#world/effort/study', ['effort', { tab: 'study', layer: 'single', seconds: 15, input: 'emg', trial: 'sensor' }]],
       ['#world/stairs', ['stairs']],
       ['#world/stairs/down', ['stairs', { directionOverride: 'down' }]],
       ['#world/stairs/knee', ['stairs', { layer: 'knee' }]],

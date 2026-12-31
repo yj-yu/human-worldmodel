@@ -129,7 +129,7 @@
       active = k;
       if (!dialog.open) priorFocus = document.activeElement;
       dialog.className = wide ? 'w-wide' : '';
-      const labs = S.WorldLabs.lab(k) || k === 'cycle-breath' || k === 'meal-ride' || k === 'sensor-trend' || k === 'exercise-step' || k === 'cooldown' || k === 'stairs'
+      const labs = S.WorldLabs.lab(k) || k === 'cycle-breath' || k === 'meal-ride' || k === 'sensor-trend' || k === 'exercise-step' || k === 'cooldown' || k === 'stairs' || k === 'effort'
         ? tool('lab-list', t('3D 실험실 목록', 'All 3D labs'), 'labs', 'w-lab-home')
         : '';
       dialog.innerHTML = `<div class="w-dialog-head">${labs}<h2 id="w-title">${title}</h2>${tool('dismiss', t('닫기', 'Close'), 'close')}</div>
@@ -1036,6 +1036,10 @@
         show('reach-lab', t('손목 경로 예측', 'Wrist forecast'), S.ReachLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'w-reach-dialog');
         studyViewer = S.ReachLab.create(dialog, l, a.stageInfo().reach);
+      } else if (k === 'effort') {
+        show(k, t('운동 전환과 근전도', 'Activity switch and EMG'), S.EffortLab.markup(l), '', true);
+        dialog.classList.add('ys-dialog', 'ef-dialog');
+        studyViewer = S.EffortLab.create(dialog, l, st, data || {}, save, a.stageInfo()?.backend === 'Canvas 2D');
       } else if (k === 'stairs') {
         show(k, t('계단과 무릎', 'Stair lab'), S.StairsLab.markup(l), '', true);
         dialog.classList.add('ys-dialog', 'stair-dialog');
@@ -1462,7 +1466,7 @@
         a.metric('stroke');
         a.setTime(minute);
         $('surface').focus({ preventScroll: true });
-      } else if ((active === 'cooldown' && k === 'cooldown-apply') || (active === 'stairs' && k === 'stairs-apply')) {
+      } else if ((active === 'cooldown' && k === 'cooldown-apply') || (active === 'stairs' && k === 'stairs-apply') || (active === 'effort' && k === 'effort-apply')) {
         const workload = studyViewer.trial();
         if (!workload) return;
         close();

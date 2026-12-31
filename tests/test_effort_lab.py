@@ -27,3 +27,11 @@ def test_effort_motion_continuity_and_contact():
 
 def test_effort_native_counterparts_and_signal_channels():
     run_js("limb", timeout=120)
+
+
+def test_effort_recorders_follow_breath_and_body():
+    run_js("scene", timeout=120)
+
+
+def test_effort_plots_respect_forecast_and_scoring_horizons():
+    run_js("plot")

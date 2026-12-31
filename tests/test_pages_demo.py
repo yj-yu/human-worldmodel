@@ -27310,3 +27310,120 @@ def test_stair_motion_day_and_frozen_meal_trial_share_only_explicit_choices(stag
     assert "계단" in world()[0] and world() != before
     page.locator('[data-w="undo"]:visible').first.click()
     assert world() == before and not calls
+
+
+def test_effort_replay_local_updates_and_exports_observe_the_same_clock(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.set()
+    page.set_default_timeout(85000)
+    page.set_viewport_size({"width": 1230, "height": 840})
+    page.goto(base + "?lang=ko#world/effort/emg", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden", timeout=110000)
+    page.wait_for_selector('#ys-stage[data-layer="emg"][data-detail="true"] canvas:visible')
+    calls = []
+    page.on("request", lambda r: calls.append(r.url) if r.url.startswith("http") else None)
+    page.context.set_offline(True)
+
+    def stage():
+        return page.eval_on_selector("#ys-stage", "e=>({...e.dataset})")
+
+    def click(key, value):
+        page.click(f'[data-ef-{key}="{value}"]')
+
+    def export(key="csv"):
+        with page.expect_download() as dl:
+            page.click("#ys-" + key)
+        data = dl.value.path().read_text()
+        return list(csv.DictReader(io.StringIO(data))) if key == "csv" else json.loads(data)
+
+    def seek(seconds):
+        page.eval_on_selector(
+            "#ys-time",
+            """(e,s)=>{e.value=s;e.dispatchEvent(new Event('change',{bubbles:true}))}""",
+            seconds,
+        )
+
+    def world():
+        return page.text_content("#w-events"), page.text_content("#w-now")
+
+    before = world()
+    initial = stage()
+    assert initial["available"] == "true" and initial["rule"] == "lag"
+    assert "3.04" in page.inner_text("#ys-trace")
+    for kind in ["single", "sensors", "chest", "meter", "sac", "body"]:
+        click("layer", kind)
+        page.wait_for_selector(f'#ys-stage[data-layer="{kind}"] canvas:visible')
+        now = stage()
+        assert all(initial[k] == now[k] for k in ("phase", "seconds", "beat", "breath"))
+        assert "error" not in now
+    click("site", 4)
+    assert stage()["channel"] == "4"
+    seek(14.99)
+    partial = stage()
+    assert partial["available"] == "false" and partial["samples"] == "14" and partial["heat"] == "true"
+    assert page.inner_text("#ys-seconds") == "+14.9 s"
+    rows = export()
+    assert not any(r["kind"] in {"emg", "observed", "participant_mae"} for r in rows)
+    assert sum(r["kind"] == "emg_trace" for r in rows) == 14 * 8
+    seek(90)
+    page.check("#ys-blind")
+    rows = export()
+    assert all(r["after"] == "hidden" for r in rows)
+    assert sum(r["kind"] == "observed" for r in rows) == 15
+    assert all(
+        r["rule"].startswith("blind") and float(r["start_s"]) >= 60
+        for r in rows if r["kind"] == "forecast"
+    )
+    assert stage()["rule"] == "blindEmg"
+    click("tab", "study")
+    page.select_option("#ys-trial", "blind")
+    assert "176.21" in page.inner_text("#ys-score") and page.is_disabled("#ys-dataset")
+    page.select_option("#ys-trial", "zero")
+    assert "84.70" in page.inner_text("#ys-score")
+    page.select_option("#ys-dataset", "steady")
+    assert "60.02" in page.inner_text("#ys-score")
+    click("tab", "edit")
+    weights = export("model-file")
+    assert len(weights["actions"]) == 20 and "blindEmg" in export("early-file")["weights"]
+    page.fill("#ys-past-0-0", "0")
+    page.click("#ys-issue")
+    assert page.is_visible("#ys-alert")
+    page.click("#ys-personal")
+    assert "0.85" in page.inner_text("#ys-seed")
+    page.click("#ys-issue")
+    assert page.input_value("#ys-case") == "local" and float(stage()["seconds"]) == 0
+    click("go", 15)
+    assert stage()["available"] == "false"
+    page.check("#ys-use-motion")
+    page.click("#ys-neutral")
+    page.fill("#ys-imu-1", "1.9")
+    page.click("#ys-sense")
+    assert page.input_value("#ys-input") == "fusion" and page.is_hidden("#ys-add-sensor")
+    click("go", 60)
+    assert stage()["rule"] == "fusion"
+    page.fill("#ys-minute-0-4", "125")
+    page.fill("#ys-minute-1-4", "134")
+    page.click("#ys-advance")
+    assert stage()["rule"] == "pulse" and page.is_hidden("#ys-add-minute")
+    assert page.is_disabled('#ys-update [value="joint"]')
+    for i in range(2):
+        for j, x in enumerate([1440, 1250, 44, 25, 139 + i]):
+            page.fill(f"#ys-end-{i}-{j}", str(x))
+    page.click("#ys-finish")
+    assert sum(r["kind"] == "observed" for r in export()) == 12
+    seek(29.99)
+    assert not any(r["kind"] == "observed" for r in export())
+    assert export("model-file") == weights
+    page.click("#ys-apply")
+    page.wait_for_selector("#ys-shell", state="detached")
+    assert world() != before
+    page.locator('[data-w="effort"][data-day="1"]:visible').first.click()
+    page.wait_for_selector('#ys-stage[data-layer="body"] canvas:visible')
+    assert page.input_value("#ys-case") == "local"
+    click("tab", "edit")
+    assert "0.85" in page.inner_text("#ys-seed") and page.input_value("#ys-minute-0-4") == ""
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#ys-shell", state="detached")
+    page.locator('[data-w="undo"]:visible').first.click()
+    assert world() == before and not calls

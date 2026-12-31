@@ -249,5 +249,5 @@
       },
     };
   }
-  S.CooldownScene = Object.freeze({ modes, create, camera, start, flex });
+  S.CooldownScene = Object.freeze({ modes, create, camera, start, flex, backdrop });
 })(globalThis.HWMStudio);
