@@ -90504,7 +90504,7 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
   #ys-shell.dy-lab #ys-read strong{font-size:14px}
 }
 #ys-shell.dy-lab #ys-ticks{position:relative;height:15px;margin-inline:8px}
-#ys-shell.dy-lab #ys-ticks i{position:absolute;top:0;transform:translateX(-50%);font-size:10.5px}
+#ys-shell.dy-lab #ys-ticks i{position:absolute;top:0;transform:translateX(-50%);font-size:10.5px;white-space:nowrap}
 #ys-shell.dy-lab #ys-activity{touch-action:pan-y;cursor:ew-resize}
 #ys-shell.dy-lab #ys-activity:hover{background:#15304766}
 #ys-shell.dy-lab #ys-split-line{position:absolute;top:0;bottom:0;width:34px;transform:translateX(-50%);cursor:ew-resize;touch-action:none}

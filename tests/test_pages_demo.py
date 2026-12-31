@@ -27593,6 +27593,9 @@ def test_daily_motion_releases_only_completed_windows_and_respects_local_files(s
     page.select_option("#ys-case", "down")
     page.wait_for_selector('#ys-stage[data-pose=walk][data-read="3"]')
     assert "계단 내려가기" in page.inner_text("#ys-now-summary")
+    assert page.locator("#ys-ticks i").evaluate_all(
+        "xs=>xs.every(x=>x.clientHeight<=parseFloat(getComputedStyle(x).lineHeight)+1)"
+    )
     page.select_option("#ys-layer", "split")
     page.wait_for_selector("#ys-stage[data-layer=split] canvas:visible")
     assert page.is_visible("#ys-split")
