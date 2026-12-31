@@ -27510,3 +27510,91 @@ def test_effort_replay_local_updates_and_exports_observe_the_same_clock(staged_p
     page.wait_for_selector("#ys-shell", state="detached")
     page.locator('[data-w="undo"]:visible').first.click()
     assert world() == before and not calls
+
+
+def test_daily_motion_releases_only_completed_windows_and_respects_local_files(staged_page):
+    page, base, hold, _ = staged_page
+    for gate in hold.values():
+        gate.set()
+    page.set_default_timeout(85000)
+    page.goto(base + "?lang=ko#world/daily/forecast", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden", timeout=110000)
+    page.wait_for_selector('#ys-stage[data-layer="kit"][data-pose=walk] canvas:visible')
+    calls = []
+    page.on("request", lambda r: calls.append(r.url) if r.url.startswith("http") else None)
+    page.context.set_offline(True)
+
+    def tab(key):
+        page.click(f'[data-dy-tab="{key}"]')
+
+    def saved(key="export"):
+        with page.expect_download() as item:
+            page.click("#ys-" + key)
+        text = item.value.path().read_text()
+        return json.loads(text) if key == "fit" else list(csv.DictReader(io.StringIO(text)))
+
+    def upload(text):
+        page.locator("#ys-file").set_input_files({
+            "name": "untrusted-name.csv", "mimeType": "text/csv", "buffer": text.encode()
+        })
+
+    def world():
+        return page.text_content("#w-events"), page.text_content("#w-now")
+
+    before = world()
+    shell = page.locator("#ys-shell")
+    assert shell.get_attribute("data-page") == "forecast"
+    assert shell.get_attribute("data-revealed") == "false"
+    assert "66.2%" in page.inner_text("#ys-forecast-summary")
+    assert "100.0%" not in page.inner_text("#ys-forecast-matrix")
+    page.click("[data-dy-forecast=future]")
+    assert "58.0%" in page.inner_text("#ys-forecast-summary")
+    page.click("#ys-see")
+    page.wait_for_selector('#ys-stage[data-pose=stand][data-read="45"] canvas:visible')
+    assert shell.get_attribute("data-revealed") == "true"
+    assert "100.0%" in page.inner_text("#ys-forecast-summary")
+    tab("change")
+    assert "62.1%" in page.inner_text("#ys-detect")
+    assert "64.9%" not in page.inner_text("#ys-detect")
+    page.click("#ys-later-call")
+    assert "64.9%" in page.inner_text("#ys-detect")
+    tab("file")
+    full = saved()
+    assert any(r["kind"] == "later_network" and r["for_end_s"] == "45" for r in full)
+    page.click("#ys-anchor")
+    past = saved()
+    assert max(float(r["available_s"]) for r in past) == 30
+    assert all("network" not in r["kind"] for r in past)
+    assert shell.get_attribute("data-revealed") == "false"
+    assert "100.0%" not in page.text_content("#ys-forecast-matrix")
+    assert "64.9%" not in page.text_content("#ys-detect")
+    assert {"activity", "change", "exercise"} == set(saved("fit"))
+    upload("name,xyz\n")
+    page.wait_for_selector("#ys-status[data-error=true]")
+    assert shell.get_attribute("data-source") == "group"
+    header = "time_s,back_x,back_y,back_z,thigh_x,thigh_y,thigh_z\n"
+    upload(header + "".join(
+        f"{j / 50:.2f},-1,0,0,-0.98,{0.1 * math.sin(j):.5f},0\n" for j in range(3000)
+    ))
+    page.wait_for_selector("#ys-shell[data-source=file][data-page=now]")
+    assert "untrusted-name" not in shell.text_content()
+    assert not page.input_value("#ys-file")
+    page.click("#ys-outcome")
+    assert shell.get_attribute("data-revealed") == "true"
+    assert "재추정" in page.inner_text("#ys-forecast-summary")
+    tab("file")
+    local = saved()
+    assert local and all(r["source"] == "file" and r["kind"] != "observed" for r in local)
+    page.click("#ys-forget")
+    assert shell.get_attribute("data-source") == "group"
+    tab("now")
+    page.select_option("#ys-case", "down")
+    page.wait_for_selector('#ys-stage[data-pose=walk][data-read="3"]')
+    assert "계단 내려가기" in page.inner_text("#ys-now-summary")
+    page.select_option("#ys-layer", "split")
+    page.wait_for_selector("#ys-stage[data-layer=split] canvas:visible")
+    assert page.is_visible("#ys-split")
+    assert page.locator("#ys-stage").get_attribute("data-error") is None
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#ys-shell", state="detached")
+    assert world() == before and not calls

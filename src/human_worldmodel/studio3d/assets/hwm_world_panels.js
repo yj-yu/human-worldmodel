@@ -129,7 +129,7 @@
       active = k;
       if (!dialog.open) priorFocus = document.activeElement;
       dialog.className = wide ? 'w-wide' : '';
-      const labs = S.WorldLabs.lab(k) || k === 'cycle-breath' || k === 'meal-ride' || k === 'sensor-trend' || k === 'exercise-step' || k === 'cooldown' || k === 'stairs' || k === 'effort'
+      const labs = S.WorldLabs.lab(k) || k === 'cycle-breath' || k === 'meal-ride' || k === 'sensor-trend' || k === 'exercise-step' || k === 'cooldown' || k === 'stairs' || k === 'effort' || k === 'daily'
         ? tool('lab-list', t('3D 실험실 목록', 'All 3D labs'), 'labs', 'w-lab-home')
         : '';
       dialog.innerHTML = `<div class="w-dialog-head">${labs}<h2 id="w-title">${title}</h2>${tool('dismiss', t('닫기', 'Close'), 'close')}</div>
@@ -1036,6 +1036,10 @@
         show('reach-lab', t('손목 경로 예측', 'Wrist forecast'), S.ReachLab.markup(l), '', true);
         dialog.classList.add('w-region-dialog', 'w-reach-dialog');
         studyViewer = S.ReachLab.create(dialog, l, a.stageInfo().reach);
+      } else if (k === 'daily') {
+        show(k, t('일상 동작과 예측', 'Daily activity'), S.DailyLab.markup(l), '', true);
+        dialog.classList.add('ys-dialog', 'dy-dialog');
+        studyViewer = S.DailyLab.create(dialog, l, st, data || {}, save, a.stageInfo()?.backend === 'Canvas 2D');
       } else if (k === 'effort') {
         show(k, t('운동 전환과 근전도', 'Activity switch and EMG'), S.EffortLab.markup(l), '', true);
         dialog.classList.add('ys-dialog', 'ef-dialog');

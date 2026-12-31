@@ -2097,6 +2097,13 @@
       // The B clause has its own grammar. Do not let another lab claim
       // its numbers or pass them to an optional local planner.
       const standalone = !useDemo && !compare;
+      const daily = standalone && S.DailyLab?.request(text);
+      if (daily) {
+        if (updateTimer) compute(false, true);
+        message('');
+        $('prompt').value = '';
+        return panels.open('daily', daily);
+      }
       const effort = standalone && S.EffortLab?.request(text);
       if (effort?.invalid)
         return message(st.l.t('운동 전환과 속도를 확인하세요. 예시로 운동 전환 걷기 1.2 m/s에서 달리기 2.2 m/s를 입력할 수 있습니다.', 'Check both settings. Try “activity switch walk 1.2 m/s to run 2.2 m/s”.'));
@@ -3093,6 +3100,7 @@
       if (k === 'region-achilles' || k === 'detail-achilles') return command('achilles-open');
       if (k === 'detail-heart') return command('heart-four');
       if (k === 'detail-depth') return command('dp-open');
+      if (k === 'daily') return panels.open(k, detail);
       if (k === 'onset-effort') return panels.open('effort', { tab: 'clock', rolling: 'onset', seconds: 15, layer: 'emg', site:6 });
       if (k === 'rolling-effort') return panels.open('effort', { tab: 'clock', seconds: 45 });
       if (k === 'effort' && node?.dataset.day) return panels.open(k, { day: true, metric: Number(node.dataset.metric) });
@@ -3982,6 +3990,22 @@
       ['#world/paired-meals', ['observer-lab']],
       ['#world/meal-learning', ['meal-learn']],
       ['#world/forecast', ['rollout-lab']],
+      ['#world/daily', ['daily']],
+      ['#world/daily/start', ['daily', { key: 'start' }]],
+      ['#world/daily/stop', ['daily', { key: 'stop' }]],
+      ['#world/daily/return', ['daily', { key: 'return' }]],
+      ['#world/daily/walk', ['daily', { key: 'walk' }]],
+      ['#world/daily/stand', ['daily', { key: 'stand' }]],
+      ['#world/daily/sit', ['daily', { key: 'sit' }]],
+      ['#world/daily/lie', ['daily', { key: 'lie' }]],
+      ['#world/daily/shuffle', ['daily', { key: 'shuffle' }]],
+      ['#world/daily/up', ['daily', { key: 'up' }]],
+      ['#world/daily/down', ['daily', { key: 'down' }]],
+      ['#world/daily/split', ['daily', { layer: 'split' }]],
+      ['#world/daily/forecast', ['daily', { tab: 'forecast' }]],
+      ['#world/daily/change', ['daily', { tab: 'change', seconds: 45 }]],
+      ['#world/daily/file', ['daily', { tab: 'file' }]],
+      ['#world/daily/results', ['daily', { tab: 'results' }]],
       ['#world/effort', ['effort']],
       ['#world/effort/emg', ['effort', { layer: 'emg', seconds: 15, input: 'emg', tab: 'sensor' }]],
       ['#world/effort/motion', ['effort', { layer: 'sensors', seconds: 15, input: 'motion', tab: 'sensor' }]],

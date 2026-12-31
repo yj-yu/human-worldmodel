@@ -4,6 +4,8 @@
 
 **[전신 시뮬레이터 열기](https://yj-yu.github.io/human-worldmodel/)** · [평균 곡선이 맞으면 개인도 맞을까?](https://yj-yu.github.io/human-worldmodel/research/visits.html) · [회수된 포도당은 얼마나 머물렀나](https://yj-yu.github.io/human-worldmodel/research/residence.html) · [혈중 유입 지도](https://yj-yu.github.io/human-worldmodel/#world/jets/map) · [검체 비교 방법](docs/128-entry-map.md) · [먼저 소변을 보면 다음 검체에 어떤 포도당이 남을까?](https://yj-yu.github.io/human-worldmodel/research/origins.html) · [그림 목차](https://yj-yu.github.io/human-worldmodel/#atlas) · [모근 확대](https://yj-yu.github.io/human-worldmodel/#skin-root) · [심장 네 방 단면](https://yj-yu.github.io/human-worldmodel/#heart-four-chamber) · [대뇌피질](https://yj-yu.github.io/human-worldmodel/#brain-lobes) · [기관지와 폐혈관](https://yj-yu.github.io/human-worldmodel/#lungs-tree) · [신장 내부](https://yj-yu.github.io/human-worldmodel/#kidney-interior)
 
+**[두 센서로 일상 동작 보기](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/daily)** · `15초 뒤 자세 예측해 줘` · [예측과 실제 기록](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/daily/forecast) · [내 가속도 CSV](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/daily/file) · [구간 선택과 정확도](docs/155-daily-motion.md) · [English](https://yj-yu.github.io/human-worldmodel/?lang=en#world/daily)
+
 **[5초 센서로 운동 변화 찾기](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/effort/clock/onset)** · `5초 센서로 운동 전환 감지` · [내 센서 CSV](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/effort/clock/onset/file) · [신경망과 감지 지연](docs/154-onset.md)
 
 **[운동 중 연속 예측](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/effort/clock)** · `운동 중 산소 섭취량을 15초마다 예측해 줘` · [센서 직접 수정](docs/153-rolling-effort.md) · [3,515개 구간에서의 오차와 전환 감지 결과](https://yj-yu.github.io/human-worldmodel/research/rolling-effort.html)

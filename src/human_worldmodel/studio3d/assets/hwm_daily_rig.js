@@ -190,7 +190,7 @@
               ? [-1.13, -0.24]
               : kind === 'up' || kind === 'down'
                 ? [-0.94, -0.159]
-                : [-0.685, -0.168];
+                : [-0.435, -0.168];
     return { mode, zoom: 1, yaw, pitch };
   }
   function camera(view, w, h, d) {

@@ -204,6 +204,7 @@
      ${V.btn('wrist-forecast', t('손목 센서 예측과 외부 시험', 'Wrist forecasts and external test'), V.icon('pulse',15)+t('손목 예측','Wrist forecasts')+V.icon('more',13),'w-inline')}
      ${V.btn('challenge-lab', t('혈당 곡선과 이자섬 (Shift+O)', 'Glucose curve and islet (Shift+O)'), V.icon('lens',15)+t('혈당 곡선과 이자섬','Glucose and islet')+V.icon('more',13),'w-inline','aria-keyshortcuts="Shift+O"')}
      ${V.btn('prior-lab', t('검사 기억과 두 방문 비교 (Shift+M)', 'Paired visits (Shift+M)'), V.icon('clock',15)+t('검사 기억','Visit memory')+V.icon('more',13),'w-inline','aria-keyshortcuts="Shift+M"')}
+     ${V.btn('daily', t('허리와 허벅지 센서로 동작을 인식하고 15초 뒤 예측', 'Recognize activity from back and thigh sensors and predict 15 seconds ahead'), V.icon('ai',15)+t('일상 동작과 예측','Daily activity')+V.icon('more',13),'w-inline')}
      ${V.btn('effort', t('운동 전환과 근전도로 신체 반응 예측', 'Forecast physiology after an activity switch'), V.icon('ai',15)+t('운동 전환과 근전도','Activity switch and EMG')+V.icon('more',13),'w-inline')}
      ${V.btn('onset-effort', t('근전도와 가속도를 5초씩 비교해 전환 감지', 'Detect changes using five-second EMG and motion bins'), V.icon('pulse',15)+t('5초 센서 비교','5 s sensors')+V.icon('more',13),'w-inline')}
      ${V.btn('rolling-effort', t('운동 중 15초마다 예측과 관측 비교', 'Compare forecasts and measurements every 15 seconds'), V.icon('pulse',15)+t('운동 중 연속 예측','Rolling forecasts')+V.icon('more',13),'w-inline')}
