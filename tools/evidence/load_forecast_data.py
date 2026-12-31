@@ -167,7 +167,7 @@ def pool(surveys, keys="EFG"):
     )
 
 
-def external(root):
+def external(root, *, profiles=False):
     """Match earlier fixed subsets, then require recorded age and BMI."""
     from . import challenge_data as c
 
@@ -201,7 +201,7 @@ def external(root):
             raise ValueError("Earlier challenge sample changed")
         valid = np.isfinite(selected[:, 1:3]).all(1) & (selected[:, 1:3] > 0).all(1)
         x = np.column_stack([reference[:, 0, 0], selected[:, 1:3]])
-        return x[valid], reference[valid, -1, 0]
+        return x[valid], reference[valid, :, 0] if profiles else reference[valid, -1, 0]
 
     return {
         "norway": select(nor, base, c.development(root)[0], c.GLUCOSE),
