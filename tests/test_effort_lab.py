@@ -39,3 +39,7 @@ def test_effort_plots_respect_forecast_and_scoring_horizons():
 
 def test_deadlines_and_single_window_edits_keep_original_forecasts():
     run_js("clock")
+
+
+def test_immediate_and_delayed_signal_probabilities():
+    run_js("onset")
