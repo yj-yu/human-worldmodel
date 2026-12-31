@@ -1,0 +1,261 @@
+"""Synthetic checks for power, held-out adaptation, donor and volume rules."""
+
+import json
+from collections import Counter
+from dataclasses import replace
+
+import pytest
+
+np = pytest.importorskip("numpy")
+
+from tools.evidence import cycle_breath_data as data
+from tools.evidence import cycle_breath_model as m
+from tools.evidence import cycle_breath_score as score
+from tools.evidence import cycle_breath_transfer as transfer
+
+
+def stages(offset=0, duration=120):
+    def series(start, n, phase, power):
+        return [
+            (i, phase, power, [20 + i / 100 + offset, 18 + i / 200, 1, 1])
+            for i in range(start, start + n, 2)
+        ]
+
+    return (
+        series(2, 300, "WarmUp", 75)
+        + series(302, 4, "Test", 250)
+        + series(306, 120, "Test", 100)
+        + series(426, duration, "Test", 130)
+    )
+
+
+def test_phase_and_timestamp_guard_with_transient_label():
+    rows = stages(duration=104)
+    c = Counter()
+    person = data.select(rows, 30, 70, 45, c)
+    assert c == {
+        "initial_transient_dropped": 1,
+        "short_stage": 1,
+        "higher_candidates": 2,
+        "retained": 1,
+    }
+    assert list(person.power) == [75, 100]
+    assert person.readings[0, 0] == pytest.approx(20 + 278 / 100)
+    assert data.seconds("01:03.25") == data.seconds("01:03,25") == 63.25
+    with pytest.raises(ValueError):
+        data.select(rows[:3] + rows[2:], 30, 70, 45, c)
+    with pytest.raises(ValueError):
+        data.seconds("00:60.01")
+    with pytest.raises(ValueError):
+        data.select(rows, 30, 70, 90, c)
+    c = Counter()
+    assert data.select([r for r in rows if not 269 < r[0] < 287], 30, 70, 45, c) is None
+    assert c["missing_anchor"] == 1
+
+
+def test_stage_gaps_and_work_rate_holes_cannot_create_a_target():
+    rows = stages()
+    c = Counter()
+    p = data.select([r for r in rows if not 385 <= r[0] <= 411], 36, 89, 45, c)
+    assert list(p.power) == [75, 130] and c["incomplete_tail"] == 1
+    for watts, label in [(0, "step_order_excluded"), (160, "step_order_excluded")]:
+        q = [(at, phase, watts if at == 410 else w, v) for at, phase, w, v in rows]
+        assert data.select(q, 38, 60, 45, c) is None
+        assert c[label] > 0
+    assert data.select(rows[150:], 36, 89, 45, c) is None
+    assert (
+        data.select(
+            [(at + 29 * (phase == "Test"), phase, w, y) for at, phase, w, y in rows],
+            36,
+            89,
+            45,
+            c,
+        )
+        is None
+    )
+    assert c["transition_excluded"] == 1 and c["warmup_excluded"] == 1
+    with pytest.raises(ValueError):
+        m.Rider(30, 73, np.array([100, 100]), np.ones((2, 4)))
+
+
+def riders():
+    people = []
+    for i in range(7):
+        power = np.array([75, 100, 130, 160][: 2 + i % 3])
+        ve = 13 + 0.2 * power + np.sin(i) * 2
+        fr = 13 + 0.1 * power - i / 3
+        y = np.column_stack([ve, fr, 0.35 + 0.01 * power + i / 50, ve / fr])
+        people.append(m.Rider(23 + 2 * i, 52 + 6 * i, power, y))
+    return people
+
+
+def independent(train):
+    x, y = [], []
+    for p in train:
+        w = 1 / np.sqrt(len(train) * len(p.power))
+        x.extend(w * p.design())
+        y.extend(w * p.readings[:, :3])
+    add = np.eye(7)[1:] * np.sqrt(0.01)
+    return np.linalg.lstsq(
+        np.vstack([x, add]), np.vstack([y, np.zeros((6, 3))]), rcond=None
+    )[0]
+
+
+def test_equal_person_weight_and_nested_residual_calibration_match_direct_solve():
+    people = riders()
+    model = m.fit(people)
+    np.testing.assert_allclose(model.beta, independent(people), atol=2e-11)
+    old, new = [], []
+    for i, p in enumerate(people):
+        e = p.readings[:, :3] - p.design() @ independent(people[:i] + people[i + 1 :])
+        old.append(e[0])
+        new.append(e[1:].mean(axis=0))
+    slope = (
+        np.sum(np.multiply(old, new), axis=0) / np.sum(np.square(old), axis=0)
+    ).clip(0, 1)
+    np.testing.assert_allclose(model.alpha, slope, atol=2e-10)
+    assert m.fit(list(reversed(people))).export(len(people)) == model.export(
+        len(people)
+    )
+
+
+def test_prediction_cannot_see_later_measurements():
+    p, *training = riders()
+    model = m.fit(training)
+    changed = p.readings.copy()
+    changed[1:] += 123
+    other = replace(p, readings=changed)
+    body = p.readings[:, :3] * 1.04
+    before = score.predict(p, body, model)
+    after = score.predict(other, body, model)
+    for key in before:
+        np.testing.assert_array_equal(before[key], after[key])
+    with pytest.raises(ValueError):
+        model.personal(30, 72, 50, 75, [30, 19, 1.2])
+    with pytest.raises(ValueError):
+        model.personal(30, 72, 150, 75, [30, 0, 1.2])
+    with pytest.raises(ValueError):
+        model.personal(30, 72, 150, 75, p.readings[0])
+    x = m.ratio(np.array([[45, 30, 1.4], [45, 0, 1.4]]))
+    assert x[0, 3] == 1.5 and np.isnan(x[1, 3])
+
+
+def test_other_person_control_transfers_the_donor_residual_before_scoring():
+    people = riders()
+    rows = score.estimate(people, [s.readings[:, :3] for s in people])
+    held = people[0]
+    model = m.fit(people[1:])
+    donors = np.asarray(
+        [d.readings[0, :3] - d.design()[0] @ model.beta for d in people[1:]]
+    )
+    forecast = m.ratio(held.design()[1] @ model.beta + donors * model.alpha)
+    assert rows[0].owner == 0 and rows[0].watts == 100
+    np.testing.assert_allclose(
+        rows[0].mae[-1], abs(forecast - held.readings[1]).mean(axis=0)
+    )
+    np.testing.assert_allclose(rows[0].mean[-1], forecast.mean(axis=0))
+    # Place the synthetic target at the mean donor forecast so opposite
+    # signs would cancel if averaged before computing absolute errors.
+    changed = held.readings.copy()
+    changed[1, 0] = forecast[:, 0].mean()
+    people[0] = replace(held, readings=changed)
+    center = score.estimate(people, [s.readings[:, :3] for s in people])[0]
+    assert center.mean[-1, 0] == pytest.approx(changed[1, 0])
+    assert center.mae[-1, 0] > 0.1
+    assert score.summary(rows)["metrics"]["ventilation"]["methods"]["world"]["mae"] == 0
+
+
+def test_participant_means_and_paired_intervals():
+    np.testing.assert_allclose(
+        score.average(np.array([[2], [4], [50]]), np.array([0, 0, 4])), [[3], [50]]
+    )
+    paired = score.paired(np.array([-1, 2, 0, -2, -2], dtype=float))
+    assert paired["difference"] == pytest.approx(-0.6)
+    assert (paired["improved"], paired["ties"], paired["worse"]) == (3, 1, 1)
+    assert paired["delete_one"] == [-1.25, -0.25]
+    assert (
+        paired["interval"]
+        == score.paired(np.array([-1, 2, 0, -2, -2], dtype=float))["interval"]
+    )
+
+
+def test_locked_fit_and_world_clock_without_health_files():
+    model = transfer.frozen()
+    assert model.beta.shape == (7, 3)
+    raw = json.loads(m.INTERNAL.read_text())
+    assert raw["plan"] == m.PLAN
+    s = raw["primary"]
+    assert s["flow"]["retained"] == 44 and s["all"]["stages"] == 166
+    assert (
+        s["flow"]["short_stage"] + s["all"]["stages"] == s["flow"]["higher_candidates"]
+    )
+    assert sum(x["stages"] for x in s["by_load"].values()) == 166
+    assert s["all"]["metrics"]["ventilation"]["paired"]["shared"][
+        "difference"
+    ] == pytest.approx(-1.798, abs=0.001)
+    group = riders()
+    values = score.simulate(group, 5)
+    assert all(
+        len(row) == len(p.power) and row[1, 2] > row[0, 2]
+        for row, p in zip(values, group, strict=True)
+    )
+    assert "plan" in model.export(44)
+    with pytest.raises(ValueError):
+        m.Model.restore({**model.export(44), "ridge": 0})
+    with pytest.raises(ValueError):
+        data.external_path(m.INTERNAL)
+
+
+def test_held_person_is_absent_from_both_coefficient_and_anchor_weight_fitting():
+    group = riders()
+    simulated = [s.readings[:, :3] for s in group]
+    rows = score.estimate(group, simulated)
+    i = 3
+    new = group[i].readings.copy()
+    new[1:, :] = new[1:, :] * 2
+    changed = group.copy()
+    changed[i] = replace(group[i], readings=new)
+    for x, y in zip(rows, score.estimate(changed, simulated), strict=True):
+        if x.owner == i:
+            np.testing.assert_array_equal(x.mean, y.mean)
+            assert not np.allclose(x.mae, y.mae)
+    new[0, 0] += 5
+    updated = score.estimate(changed, simulated)
+    for x, y in zip(rows, updated, strict=True):
+        if x.owner != i:
+            continue
+        for method in ("shared", "world", "donor"):
+            k = m.ARMS.index(method)
+            np.testing.assert_array_equal(x.mean[k], y.mean[k])
+        k = m.ARMS.index("full")
+        assert y.mean[k, 0] == pytest.approx(x.mean[k, 0] + 5)
+        np.testing.assert_allclose(x.mean[k, 1:3], y.mean[k, 1:3])
+
+
+def test_no_person_keys_in_public_calibration_files():
+    for path in (m.FIT, m.INTERNAL):
+        raw = json.loads(path.read_text())
+
+        def audit(x):
+            if isinstance(x, dict):
+                assert (
+                    not {
+                        "id",
+                        "timestamp",
+                        "subject",
+                        "identity",
+                        "owner",
+                        "readings",
+                        "rows",
+                        "raw",
+                    }
+                    & x.keys()
+                )
+                for v in x.values():
+                    audit(v)
+            elif isinstance(x, list):
+                assert len(x) <= 7
+                for v in x:
+                    audit(v)
+
+        audit(raw)
