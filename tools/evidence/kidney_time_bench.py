@@ -21,9 +21,9 @@ AT = (0.1, 0.2, 0.5, 1.0, 10.0, 60.0)
 TOL = {"cdf": 0.008, "mean": 0.001, "identity": 1e-8}
 
 
-def replay(grid, rows):
+def replay(grid, rows, *, late=False):
     cmd = ["node", str(Path(__file__).with_name("kidney_time_replay.cjs"))]
-    task = json.dumps({"grid": list(grid), "conditions": rows})
+    task = json.dumps({"grid": list(grid), "conditions": rows, "late": late})
     proc = subprocess.run(
         cmd, input=task, text=True, check=True, capture_output=True, timeout=180
     )

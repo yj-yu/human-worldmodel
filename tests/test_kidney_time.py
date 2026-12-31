@@ -139,3 +139,58 @@ def test_browser_drawing_and_aggregate_clock():
         assert x["selected"] == pytest.approx(r["selected"], rel=1e-5)
         assert x["at"] == pytest.approx(x["cumulative"], abs=1e-10)
         assert np.all(np.diff(x["at"]) >= 0)
+
+
+def test_adaptive_bound_applies_to_point_masses():
+    from tools.evidence import kidney_late as late
+
+    edges = np.r_[np.arange(56) / 64, late.tail()]
+    assert len(edges) == 258
+    mass = np.diff(edges)
+    assert mass[-1] == 2**-28
+    assert np.min(mass) == 2**-31 and np.max(mass) == 1 / 64
+    assert mass.sum() == 1
+    mid = (edges[1:] + edges[:-1]) / 2
+    # Check both sides of every jump, including dyadic boundaries.
+    p = np.r_[edges, mid, np.nextafter(mid, 0), np.nextafter(mid, 1)]
+    left = np.searchsorted(mid, p, "right")
+    error = np.abs(p - edges[left])
+    assert np.all(error <= np.minimum(1 / 128, (1 - p) / 16 + 2**-29))
+
+
+def test_supplemental_distribution():
+    from tools.evidence import kidney_late as late
+    from tools.evidence import kidney_late_bench as test
+
+    text = late.JS.read_text()
+    meta = json.loads(text.split("studio.KidneyLateData = ")[1].split(";")[0])
+    blob = base64.b64decode(
+        text.split('const KIDNEY_LATE="')[1].split('"')[0], validate=True
+    )
+    assert len(blob) == meta["bytes"]
+    assert hashlib.sha256(blob).hexdigest() == meta["sha256"]
+    assert text == late.asset(meta, blob)
+    out = json.loads(test.RESULT.read_text())
+    assert out["model"] == meta and len(out["rows"]) == 66
+    assert out["max"]["ratioToLimit"] < 1
+    assert out["max"]["worst"] < 1 / 128
+    assert out["max"]["meanError"] < 1e-6
+    assert max(out["maxRelativeError"]) < 1 / 16
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="Node required")
+def test_adaptive_viewer():
+    from tools.evidence import kidney_late_bench as test
+
+    out = json.loads(test.RESULT.read_text())
+    rows = out["rows"][::7]
+    conditions = [{k: r[k] for k in ("inlet", "vessel", "scale")} for r in rows]
+    results = b.replay(out["windows"], conditions, late=True)
+    for x, r in zip(results, rows, strict=True):
+        assert x["median"] == pytest.approx(r["median"], rel=1e-7)
+        np.testing.assert_allclose(
+            1 - np.asarray(x["at"][-3:]), r["estimated"], rtol=1e-7
+        )
+        np.testing.assert_allclose(
+            1 - np.asarray(x["cumulative"]), r["estimated"], rtol=1e-7
+        )

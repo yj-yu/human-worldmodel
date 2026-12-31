@@ -72,3 +72,22 @@ python -m pytest -q tests/test_kidney_time.py
 **Exploratory.** We saw the above errors and compared the byte cost of four or eight subdivisions of each successive half of the late distribution. We have not evaluated a refined curve yet. Try eight, keeping the first 56 of 64 midpoint samples. Subdivide the remaining mass from 1/8 down to 2⁻²⁸ in intervals that halve the survival probability. Split each such interval into eight equal-probability cells. Include one final cell for the remainder. Use a midpoint per cell, combining identical times and storing the ending cell index of each run.
 
 For a true fraction s still traveling, the conditional absolute error is at most both 1/128 and `s / 16 + 2⁻²⁹`. Above 1/8 the original absolute bound suffices. For a remaining fraction in [a, 2a], half a cell is a/16. On the final interval half the residual is 2⁻²⁹. Both bounds carry through the mixture by nonnegativity. Check both on the same time grid with rounded coefficients and evaluate errors at 1, 10 and 60 seconds separately. The extra precision targets the calculation only.
+
+### Exploratory results on the same network
+
+[Design recorded before the refinement](https://github.com/yj-yu/human-worldmodel/blob/d40c4b3b06104b5d9ba59b551d978f57463148c8/tools/evidence/KIDNEY_ARRIVAL.md#proposed-late-time-refinement) · [Comparison by condition](kidney_late_results.json)
+
+The maximum absolute discrepancy over the grid fell from 0.1604 to **0.02731 pp**. The largest discrepancy divided by the smaller theoretical limit at that time was 0.096. This is a numerical check over the finite grid. The derivation itself assumes exact arithmetic. Maximum relative error in the median fell from 0.0257% to 0.0215%. The mean calculation stayed the same.
+
+| Elapsed | Full remaining at 115 mmHg | Refined remaining | Largest relative error across all 66 conditions |
+|---|---:|---:|---:|
+| 1 s | 0.423909% | 0.423190% | 0.321% |
+| 10 s | 0.019072% | 0.019078% | 0.261% |
+| 60 s | 0.002314% | 0.002313% | 0.323% |
+
+The refined code uses an additional 839,201 bytes for 167,363 distinct runs across 2,386 groups. Each group starts with a run count, followed by a one-byte ending index and a binary32 log₂ time per run. Repeated arrivals share a weight step. Conditional mass is exact in binary before reweighting by the current flow. No extra participant or physiological data were used. The limits of the parent model remain.
+
+```sh
+python -m tools.evidence.kidney_late "$folder" --check
+python -m tools.evidence.kidney_late_bench "$folder" --check
+```

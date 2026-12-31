@@ -10,9 +10,13 @@ require(path.join(root, 'hwm_kidney_time_data.js'));
 require(path.join(root, 'hwm_kidney_time.js'));
 const Clock = globalThis.HWMStudio.KidneyTime;
 async function replay() {
-  const { grid, conditions } = JSON.parse(fs.readFileSync(0, 'utf8'));
-  const t = await K.prepare(),
-    packet = await Clock.prepare(t);
+  const { grid, conditions, late } = JSON.parse(fs.readFileSync(0, 'utf8'));
+  if (late) {
+    require(path.join(root, 'hwm_kidney_late_data.js'));
+    require(path.join(root, 'hwm_kidney_late.js'));
+  }
+  const t = await K.prepare();
+  const packet = await (late ? globalThis.HWMStudio.KidneyLate : Clock).prepare(t);
   for (const { vessel, scale, inlet } of conditions) {
     const selected = t.index.get(vessel);
     if (selected === undefined) throw new Error('Vessel absent');

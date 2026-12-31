@@ -49,7 +49,7 @@
     return start;
   }
   function clock(t, packet, f) {
-    const { volume, multiplier, ends, visual } = packet,
+    const { volume, multiplier, ends, visual, portion } = packet,
       n = t.n;
     const arrival = new Float64Array(t.display.size),
       speed = new Float64Array(n);
@@ -69,7 +69,7 @@
       if (!t.hidden[i]) continue;
       const start = ends[i],
         stop = ends[i + 1];
-      weight[i] = f.tail[i] / f.total / (stop - start);
+      weight[i] = f.tail[i] / f.total / (portion ? 1 : stop - start);
       groupMean[i] = arrival[i] + (volume[i] * 60) / f.tail[i];
       for (let j = start; j < stop; j++) times[j] = arrival[i] + multiplier[j] / f.head[i];
     }
@@ -85,7 +85,8 @@
         const a = ends[i],
           b = ends[i + 1];
         if (a === b || x < times[a]) continue;
-        result += weight[i] * ((times[b - 1] <= x ? b : upper(times, a, b, x)) - a);
+        const end = times[b - 1] <= x ? b : upper(times, a, b, x);
+        result += weight[i] * (portion ? portion[end - 1] : end - a);
       }
       return Math.min(1, result);
     }
@@ -118,8 +119,12 @@
       }
       for (let i = 0; i < n; i++)
         if (weight[i] > 0) {
-          if (collapse) add(groupMean[i], weight[i] * (ends[i + 1] - ends[i]));
-          else for (let j = ends[i]; j < ends[i + 1]; j++) add(times[j], weight[i]);
+          if (collapse) add(groupMean[i], f.tail[i] / f.total);
+          else
+            for (let j = ends[i]; j < ends[i + 1]; j++) {
+              const share = portion ? portion[j] - (j === ends[i] ? 0 : portion[j - 1]) : 1;
+              add(times[j], weight[i] * share);
+            }
         }
       for (let i = 1; i < out.length; i++) out[i] = Math.min(1, out[i - 1] + out[i]);
       return out;
