@@ -244,7 +244,7 @@
  </section>
  <div class="ys-foot"><div class="ys-row">
   ${btn('angles-file', t('관절각 CSV', 'Angles CSV'))}${btn('day-file', t('하루 비교 CSV', 'Daily CSV'))}
-  <span id="ys-paper"></span>
+  ${S.WorldView.research(t, 'stairs')}
  </div><p>${t('연구용 시뮬레이션입니다. 개인의 혈당이나 심장 반응을 보장할 수 없습니다. 내보낸 파일에는 현재 설정과 시뮬레이션 수치가 포함됩니다.', 'Research simulation. Personal glucose and cardiac responses are uncertain. Exports include current settings and simulated values.')}</p></div>
  </div></section></div>`;
   }

@@ -234,8 +234,15 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
                  "expiration_scores", "expiration_review", "expiration_lab", "airway_tag", "tidal_cycle",
                  "tidal_input", "tidal_markup", "tidal_plot", "tidal_read", "tidal_controls", "tidal_files"):
         assert sources[f"hwm_{name}.js"] == "hwm_micro_geometry.js"
-    for name in ("hwm_atlas_details.js", "hwm_atlas_artwork.js"):
+    for name in ("hwm_atlas_data.js", "hwm_atlas_details.js", "hwm_atlas_artwork.js"):
         assert sources[name] == "hwm_micro_geometry.js"
+    # The fallback for small synthetic builds must not move a study
+    # into a volatile controller pack in the published Studio.
+    assert not [name for name, group in sources.items()
+                if name.endswith("_data.js") and group.startswith("hwm_pack_")]
+    for name in ("stairs", "meal_stairs", "effort", "cooldown"):
+        assert sources[f"hwm_{name}_data.js"].startswith("hwm_tables_")
+    assert sources["hwm_stairs_lab.js"].startswith("hwm_pack_")
     assert sources["hwm_oral_view.js"] != "hwm_micro_geometry.js"
     for name in ("hwm_studies.js", "hwm_meal_sample.js", "hwm_dynamics_example.js", "hwm_lab_art.js",
                  "hwm_sole_data.js", "hwm_sole_predict_data.js", "hwm_sway_tasks.js"):
@@ -270,7 +277,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "meal-update.html", reports / "meal-hour.html", reports / "meal-day.html",
         reports / "meal-path.html", reports / "meal-next.html", reports / "meal-pair.html",
         reports / "cgm-resolution.html", reports / "cycle-breath.html", reports / "meal-ride.html", reports / "sensor-trend.html", reports / "exercise-step.html",
-        reports / "cooldown.html", reports / "index.html",
+        reports / "cooldown.html", reports / "stairs.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -27212,6 +27219,7 @@ def test_stair_motion_day_and_frozen_meal_trial_share_only_explicit_choices(stag
     before = world()
     flex, instant = at("flex"), at("seconds")
     assert float(flex) > 65 and at("way") == "up"
+    assert page.is_visible('a[href="./research/stairs.html"]')
     page.click("#ys-pin2")
     page.wait_for_selector('#ys-stage[data-layer="knee"]')
     assert float(at("patella")) == pytest.approx(float(flex) * 0.45, abs=0.2)

@@ -164,10 +164,10 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
     # Keep these bytes out of the small code packs and the much larger
     # whole-body asset. A view edit should invalidate neither geometry pack.
     micro = {
-        # These immutable reference plates and anatomy meshes share the
-        # detailed geometry cache. Moving them frees a full code request
-        # without increasing the per-pack retry limit or total bytes.
-        "hwm_atlas_details.js", "hwm_atlas_artwork.js",
+        # Keep the anatomical index, reference plates and meshes in one
+        # geometry cache. The index alone occupies nearly a full table
+        # request, pushing the smallest studies into the UI fallback.
+        "hwm_atlas_data.js", "hwm_atlas_details.js", "hwm_atlas_artwork.js",
         "hwm_islet_data.js", "hwm_glomerulus_data.js", "hwm_sglt2_data.js",
         "hwm_gas_mesh.js", "hwm_tubule_mesh.js", "hwm_sglt2_mesh.js", "hwm_micro_mesh.js",
         "hwm_void_mesh.js", "hwm_liver_mesh.js", "hwm_liver_detail.js", "hwm_glycogen_mesh.js", "hwm_liver_lens.js",
@@ -647,7 +647,7 @@ def build(output: Path, revision: str, with_language: bool = False, pack: Path |
                  "sensor-gap.html", "fruit.html", "meal-update.html",
                  "meal-hour.html", "meal-day.html", "meal-path.html", "meal-next.html", "meal-pair.html",
                  "cgm-resolution.html", "cycle-breath.html", "meal-ride.html", "sensor-trend.html", "exercise-step.html",
-                 "cooldown.html", "index.html"):
+                 "cooldown.html", "stairs.html", "index.html"):
         paper = HERE.parents[1] / "docs" / "research" / name
         (reports / name).write_bytes(paper.read_bytes())
     print(f"Built {revision} with {len(modules)} Studio modules in {len(manifest)} files")

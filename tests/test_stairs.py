@@ -356,3 +356,74 @@ def test_stair_cost_prompt_live_clock_and_ordinary_day_pose():
         check=True,
         timeout=120,
     )
+
+
+def test_descent_report_preserves_means_of_errors_at_all_150_samples():
+    from tools.evidence import stairs_traces as traces
+
+    source = population()
+    folds = [m.fold(source, i) for i in range(10)]
+    rows = traces.aggregate(source)
+    assert len(rows) == 6
+    for i, mm in enumerate((120, 146)):
+        for j, joint in enumerate(m.JOINTS):
+            row = rows[3 * i + j]
+            assert row["joint"] == joint and row["rise"] == mm
+            y = np.stack([target[i, j] for target, _, _ in folds])
+            np.testing.assert_allclose(row["observed"], np.mean(y, axis=0))
+            for key in ("aligned", "nearest", "separate"):
+                pred = np.stack([f[key][i, j] for _, f, _ in folds])
+                np.testing.assert_allclose(row[key], pred.mean(axis=0))
+                np.testing.assert_allclose(
+                    row[key + "MAE"], np.mean(np.abs(y - pred), axis=0)
+                )
+                assert not np.allclose(
+                    row[key + "MAE"], np.abs(y.mean(axis=0) - pred.mean(axis=0))
+                )
+    with pytest.raises(ValueError):
+        traces.aggregate(source[:-1])
+
+
+def test_stair_report_matches_all_scores_and_names_the_original_plans():
+    from tools.evidence import stairs_paper as paper
+
+    doc = paper.render()
+    assert doc == paper.PAGE.read_text(encoding="utf-8")
+    assert "default-src 'none'" in doc and "<script" not in doc
+    assert doc.count('<figure class="panel ') == 12
+    assert doc.count('<figure class="comparison ') == 4
+    assert doc.count('role="img"') == 16
+    assert doc.count("<polyline ") == 60
+    report = paper.get("stairs_motion")
+    curves = paper.get("stairs_traces")
+    assert {(r["rise"], r["joint"]) for r in curves} == {
+        (mm, key) for mm in (120, 146) for key in m.JOINTS
+    }
+    for row in curves:
+        data = report["joints"][row["joint"]]["mae"]
+        for key in ("aligned", "separate", "nearest"):
+            err = np.asarray(row[key + "MAE"])
+            assert err.shape == (150,) and np.all(err >= 0)
+            assert np.all(
+                np.abs(np.subtract(row[key], row["observed"])) <= err + 0.00002
+            )
+            expected = data[key]["byRiser"][int(row["rise"] == 146)]
+            assert err.mean() == pytest.approx(expected, abs=0.000006)
+    for stub in ("stairs_motion", "patella", "meal_stairs"):
+        assert "/commit/" + paper.get(stub)["plan"] in doc
+    for value in (
+        "1,902",
+        "6.01",
+        "8.44",
+        "20.05",
+        "7.94",
+        "8.70",
+        "−18.4",
+        "+42.70",
+        "−10.17",
+        "#world/stairs/meal",
+    ):
+        assert value in doc
+    assert 'href="stairs.html"' in paper.PAGE.with_name("index.html").read_text(
+        encoding="utf-8"
+    )
