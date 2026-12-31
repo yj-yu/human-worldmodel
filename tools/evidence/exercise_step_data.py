@@ -125,6 +125,19 @@ def redata(folder, release):
     return files
 
 
+def excel_clock(t):
+    """Restore an Excel day fraction when the workbook reader decoded its format."""
+    from datetime import time, timedelta
+
+    if isinstance(t, time):
+        t = timedelta(
+            hours=t.hour, minutes=t.minute, seconds=t.second, microseconds=t.microsecond
+        )
+    if isinstance(t, timedelta):
+        return t.total_seconds() / 86400
+    return t
+
+
 def treadmill(folder):
     if __package__:
         from . import treadmill_gas as gas
@@ -157,7 +170,7 @@ def treadmill(folder):
             code = groups.setdefault(key[1].lower(), len(groups))
             data = [
                 [
-                    gas.elapsed(t),
+                    gas.elapsed(excel_clock(t)),
                     number(o) / 1000,
                     number(c) / 1000,
                     number(v),

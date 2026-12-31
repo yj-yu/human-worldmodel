@@ -37,3 +37,34 @@ python tools/evidence/exercise_step_score.py "$work" --check
 ```
 
 Credit and adaptations are in the [data source list](EXERCISE_STEP_PLAN.md#sources).
+
+## A different test without a power plan
+
+After [publishing the internal scores](https://github.com/yj-yu/human-worldmodel/commit/c0d9ef106471e6ce76d2030141b8478daedd4019) we used the fixed Brno weights on three sets of locomotion records. The separate four-signal model uses past O₂, CO₂, ventilation and frequency. The oxygen-only model uses past O₂ alone. Neither gets pulse, power, activity labels or demographics. Each forecasts the next 30-second mean. **Carrying forward the most recent oxygen measurement had lower MAE in all three releases.** We cannot recommend transferring the cycling forecast to everyday locomotion.
+
+| Source | Codes | Forecasts | Hold | O₂ only | Joint | Joint − O₂ only [95% interval] | Codes with lower error |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Lateral walking | 24 | 2,428 | 110.3 | 130.1 | 132.1 | +2.03 [−0.07, +4.60] | 11 |
+| Walking and tango | 17 | 395 | 63.7 | 67.5 | 67.5 | +0.04 [−2.13, +2.27] | 8 |
+| Treadmill | 6 | 193 | 100.1 | 128.8 | 127.9 | −0.85 [−4.52, +2.64] | 4 |
+
+Oxygen error in mL/min. Rounded columns can coincide. Moving the bin origin 15 seconds later preserved the advantage of holding the last reading. So did weighting each breath by the duration ending at that breath. The 3,016 nominal forecasts overlap in time and are grouped by code. Different releases can include the same people. No counts are combined into a unique participant total. The power-blind comparison cannot establish whether a different cycling cohort would reproduce the response at a known change in load.
+
+[Results at all offsets, including all four respiratory signals](exercise_step_transfer.json) · [Data contributors, licenses and processing](EXERCISE_STEP_PLAN.md#sources)
+
+### Reproduction and audit
+
+The first transfer run stopped before writing any results because the spreadsheet reader had converted fractional days to times. We added conversion back to days before applying the existing seconds check. The [second reader](exercise_step_verify.py) agrees with the clock and both gas columns of the original XML reader on all 6,917 rows of the 41 matching treadmill sheets. This change affected no Brno data, fit, threshold, test or planned exclusion.
+
+For each time grid, we reconstructed bins with another grouping algorithm. We recomputed the linear fit via augmented least squares, evaluated each recursive forecast, and integrated the mechanical oxygen response with an independent first-order recurrence. The code checks five Brno comparisons and all nine locomotion comparisons, including absolute oxygen errors, paired intervals and the number of people improved. It checks the linear comparisons and the mechanical reference. Neural networks are separately checked against PyTorch at fitting time. The Brno intervals use fixed out-of-fold predictions and do not account for correlated training sets.
+
+```sh
+# Continue from the private directory used above.
+curl -fsSL https://redata.anii.org.uy/api/access/datafile/2307 -o "$work/lateral.json"
+curl -fsSL https://redata.anii.org.uy/api/access/datafile/2273 -o "$work/walk.json"
+curl -fsSL https://data.mendeley.com/public-api/zip/vmwrtj29kr/download/1 -o "$work/locomotion.zip"
+python tools/evidence/exercise_step_transfer.py "$work" --check
+python tools/evidence/exercise_step_verify.py "$work" "$work"
+```
+
+The digest of the transfer summary is `3bad8bc20712342df05cee5f9083c2dc68e4e4a51e0f9fafbd9098bfd6c983a3`. Do not commit raw files or individual estimates.

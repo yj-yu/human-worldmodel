@@ -216,3 +216,69 @@ def test_scores_respect_code_level_pairing_and_gate():
     assert h["paired"]["joint-own"]["lower"] == 2 and transfer.meets(r)
     estimates["hold"] = w.truth
     assert not transfer.meets(s.score(w, estimates))
+
+
+def test_treadmill_clock_keeps_the_same_seconds_in_all_excel_representations():
+    from datetime import time, timedelta
+
+    from tools.evidence import treadmill_gas as g
+
+    for at in (time(0, 2, 34), timedelta(seconds=154), 154 / 86400, "02:34"):
+        assert g.elapsed(d.excel_clock(at)) == 154
+    for bad in (time(0, 2, 34, 230000), timedelta(days=1), timedelta(seconds=-1)):
+        with pytest.raises(ValueError):
+            g.elapsed(d.excel_clock(bad))
+
+
+def test_independent_binning_solver_and_physics_on_artificial_rides():
+    from tools.evidence import exercise_step_verify as other
+
+    rows = [(i, series(780 - 30 * i)) for i in range(5)]
+    grouped = other.bin_agreement(rows, True)
+    training = d.windows(grouped)[0]
+    targets = d.windows(grouped, 4, m.ONSET)[0]
+    coefficients = other.solve(training)
+    np.testing.assert_allclose(
+        other.propagate(targets, coefficients),
+        m.rollout(
+            targets.history, 4, fit.fit(training, neural=False), "action", targets.power
+        ),
+        atol=1e-10,
+    )
+    np.testing.assert_allclose(
+        other.physics(targets), m.mechanical(targets.history, targets.power), atol=1e-11
+    )
+    gas = [(i, x[:, :5]) for i, x in rows]
+    for offset, weighted in [(0, False), (15, False), (0, True)]:
+        other.bin_agreement(gas, False, offset, weighted)
+
+
+def test_recorded_exercise_and_transfer_results_are_separate():
+    from hashlib import sha256
+
+    a, b = [json.loads(p.read_bytes()) for p in (m.CV, m.TRANSFER)]
+    assert (
+        a["sha256"]
+        == b["sha256"]
+        == sha256(m.FIT.read_bytes()).hexdigest()
+        == transfer.SHA
+    )
+    assert a["primary"] and a["primary_shift"] and a["power"]
+    assert not a["neural"] and not b["transfer"]
+    r = a["nominal"]["tasks"]["minute"]
+    assert (r["people"], r["issues"]) == (46, 178)
+    assert r["metrics"]["oxygen"]["paired"]["action-mechanical"]["lower"] == 41
+    assert (
+        a["nominal"]["tasks"]["steady"]["metrics"]["oxygen"]["paired"][
+            "action-mechanical"
+        ]["interval"][0]
+        > 0
+    )
+    assert sum(x["nominal"]["issues"] for x in b["studies"].values()) == 3016
+    for x in b["studies"].values():
+        for t in x.values():
+            assert not transfer.meets(t) and "pulse" not in t["metrics"]
+            assert (
+                t["metrics"]["oxygen"]["models"]["joint"]["mae"]
+                > t["metrics"]["oxygen"]["models"]["hold"]["mae"]
+            )
