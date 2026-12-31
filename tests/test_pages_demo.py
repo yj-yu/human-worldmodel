@@ -27994,3 +27994,104 @@ def test_renal_tree_keeps_exported_flows_and_observed_groups_separate(staged_pag
     page.keyboard.press("Escape")
     page.wait_for_selector("#kb-shell", state="detached")
     assert world() == before and not calls
+
+
+def test_breakfast_pulse_forecasts_only_see_released_readings(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1360, "height": 890})
+    page.goto(base + "?lang=ko#world/meal-heart", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#hbp-stage canvas:visible")
+    page.context.set_offline(True)
+    schedule = page.inner_text("#w-events")
+    seen = []
+    page.on("request", lambda request: seen.append(request.url))
+
+    def point(i):
+        return page.locator(f'[data-hbp-point="{i}"] b').inner_text()
+
+    def group(name, n):
+        page.locator(f'[data-hbp-{name}="{n}"]:visible').first.click()
+
+    def download(key):
+        with page.expect_download() as info:
+            page.click("#hbp-" + key)
+        return info.value.path().read_text(encoding="utf-8")
+
+    def forecast():
+        return list(csv.DictReader(io.StringIO(download("export"))))
+
+    assert point(2) == "86.7" and "71.2%" in page.inner_text("#hbp-uncertainty")
+    assert page.input_value("#hbp-select") == "updated"
+    first = forecast()
+    assert len(first) == 3
+    assert first[0]["target_min"] == "60" and first[0]["bpm_60"] == ""
+    assert float(first[0]["neural_bpm"]) == pytest.approx(87.752238)
+    assert float(first[0]["updated_bpm"]) == pytest.approx(86.729086)
+    group("model", 1)
+    assert point(2) == "87.8"
+    group("end", 2)
+    assert page.locator('[data-hbp-model="1"]').is_disabled()
+    assert "neural_bpm" not in forecast()[0]
+    group("end", 0)
+    assert len(forecast()) == 4 and point(1) == "77.7"
+    page.fill("#hbp-value-0", "29")
+    assert page.locator("#hbp-issue").is_visible()
+    assert page.locator("#hbp-export").is_disabled()
+    page.click("#hbp-reset")
+    page.click('[data-hbp-layer="short"]')
+    page.locator("#hbp-depth").focus()
+    page.keyboard.press("ArrowRight")
+    assert page.input_value("#hbp-depth") == "1"
+    page.click('[data-hbp-layer="surface"]')
+    assert page.locator("#hbp-depth").is_hidden()
+    group("tab", 1)
+    for i, x in enumerate([74, 86, 117, 81, 96]):
+        page.fill("#hbp-summary-" + str(i), str(x))
+    page.click("#hbp-use")
+    assert page.input_value("#hbp-summary-2") == ""
+    assert forecast() == first
+    page.click("#hbp-reveal")
+    assert "117.0" in page.inner_text("#hbp-grade")
+    assert forecast() == first
+    group("end", 2)
+    assert page.inner_text("#hbp-grade") == ""
+    row = forecast()[0]
+    assert row["bpm_60"] == "117" and not row["bpm_90"]
+    assert row["target_min"] == "90"
+    page.click("#hbp-csv summary")
+    page.fill("#hbp-data", "minute,bpm\n-1,70")
+    page.click("#hbp-load")
+    assert "10" in page.inner_text("#hbp-feedback") and row == forecast()[0]
+    page.click("#hbp-dummy")
+    page.click("#hbp-load")
+    assert "15 · 10 · 10 · 10 · 10" in page.inner_text("#hbp-scan")
+    assert page.input_value("#hbp-data") == ""
+    group("tab", 2)
+    assert "14.88" in page.inner_text("#hbp-evidence")
+    model = json.loads(download("weights"))
+    assert len(model["fit"]["neural"]["networks"]) == 5
+    assert model["fit"]["license"] == "CC BY-NC-SA 4.0"
+    assert set(model) == {"attribution", "central", "documentation", "features", "fit", "licenseURL",
+                          "observation", "recipes", "title", "warning"}
+    for w, h in [(390, 844), (320, 586), (844, 390)]:
+        page.set_viewport_size({"width": w, "height": h})
+        page.click("#hbp-controls")
+        assert "bpm" in page.inner_text("#hbp-next")
+        assert page.eval_on_selector(".hbp-dialog .w-dialog-body", "el=>el.scrollWidth===el.clientWidth")
+        page.click("#hbp-back")
+    page.set_viewport_size({"width": 1360, "height": 890})
+    page.click('#w-dialog [data-w="dismiss"]')
+    page.fill("#w-prompt", "식후 맥박 보정 07:30 712 84 96 101")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#hbp-stage canvas:visible")
+    assert page.input_value("#hbp-start") == "07:30"
+    assert page.input_value("#hbp-value-2") == "101"
+    assert page.input_value("#w-prompt") == ""
+    page.click('#w-dialog [data-w="dismiss"]')
+    assert page.inner_text("#w-events") == schedule
+    assert not page.locator("#hbp-shell").count()
+    assert not [url for url in seen if url.startswith(("http:", "https:"))]
+    assert not any(event.is_set() for event in started.values())

@@ -133,6 +133,7 @@
     <div class="mfx-row" id="mfx-est"><span class="mfx-time"></span><span class="mfx-energy"></span></div>
     <h4>${t('두 신장 혈류를 유지한다면', 'Holding both kidneys at baseline')}</h4>
     <table id="mfx-hold"></table><p id="mfx-foot"></p>
+    ${btn("meal-heart",t("식후 맥박을 직접 보정하기","Update breakfast pulse from a reading"),icon("pulse",14)+t("식후 맥박 예측","Breakfast pulse forecast")+icon("more",12))}
    </section>
    <section class="mfx-panel">
     <div class="mfx-row"><h3>${t('다른 연구에서의 오차', 'Errors in other studies')}</h3>

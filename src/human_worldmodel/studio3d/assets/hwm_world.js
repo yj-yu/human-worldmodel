@@ -468,6 +468,7 @@
       ${big ? '' : S.WorldOutlook.markup(l)}
       ${!big && ['hr', 'oxygen', 'breaths', 'stepRate', 'steps', 'o2Pulse', 'ventilation', 'tidal'].includes(k) ? S.LiveMotionView.trigger(t) + S.WalkReturnView.trigger(t) : ''}
       ${['hr', 'flow', 'stroke', 'ventilation', 'breaths', 'tidal', 'oxygen', 'o2Pulse'].includes(k) ? btn('body-chest', st.preset === 'chest' ? t('전신 복원', 'Reset view') : t('전신 심장과 호흡', 'Heart & breathing'), icon('lungs', 16) + '<span>' + t('호흡·심장', 'Chest') + '</span><b>' + (st.preset === 'chest' ? t('전신 복원', 'Reset view') : t('한 호흡 보기', 'One breath')) + '</b>' + icon('more', 14), 'w-lv-open') : ''}
+      ${k === 'hr' ? btn('meal-heart', t('아침 식사 후 맥박 보정', 'Breakfast pulse forecast'), icon('pulse',16) + '<span>' + t('식후 맥박', 'Meal pulse') + '</span><b>' + t('측정 보정', 'Update') + '</b>' + icon('more',14), 'w-lv-open') : ''}
       ${['glucose', 'gut', 'hr', 'stroke', 'flow'].includes(k) ? btn('pulse-open-food', t('지금 식사로 혈류 실험 열기', 'Explore blood flow after this meal'), icon('vessels',16) + '<span>' + t('식후 혈류', 'Meal flow') + '</span><b>' + t('장 · 신장', 'Gut · kidneys') + '</b>' + icon('more',14), 'w-lv-open') : ''}
       ${['glucose', 'insulin', 'gut'].includes(k) ? btn('body-digest', st.preset === 'digest' ? t('전신 복원', 'Reset view') : t('전신에서 소화와 흡수 보기', 'Digestion in the body'), icon('meal', 16) + '<span>' + (st.preset === 'digest' ? t('전신', 'Body') : t('소화·흡수', 'Digestion')) + '</span>', 'w-text-button') : ''}
       ${['bladder', 'voided', 'glucoseLoss', 'diuresis', 'retained', 'water'].includes(k) ? btn('body-tract', st.preset === 'tract' ? t('전신 복원', 'Reset view') : t('전신 비뇨기 보기', 'Urinary tract in body'), icon('group', 16) + '<span>' + t('전신 비뇨기', 'Urinary tract') + '</span><b>' + (st.preset === 'tract' ? t('전신 복원', 'Reset view') : t('용량과 배뇨', 'Filling & voiding')) + '</b>' + icon('more', 14), 'w-lv-open') : ''}
@@ -2188,6 +2189,15 @@
         message('');
         return panels.open('cycle-breath', stageBreath);
       }
+      const breakfastPulse = standalone && S.MealHeart.request(text);
+      if (breakfastPulse?.invalid)
+        return message(t('예시 입력은 “식후 맥박 보정 08:00 448 74 86”입니다. 05:00~10:59, 268·448·608·712 kcal와 30~220 bpm을 사용하세요.', 'Try “meal pulse 08:00 448 74 86”. Use 05:00–10:59, 268, 448, 608 or 712 kcal and 30–220 bpm.'));
+      if (breakfastPulse) {
+        if (updateTimer) compute(false, true);
+        message('');
+        $('prompt').value = '';
+        return panels.open('meal-heart', breakfastPulse);
+      }
       const calibration = standalone &&
         (S.CgmResolutionModel.request(text) || S.MealPairModel.request(text) || S.MealNextModel.request(text) || S.MealPathModel.request(text) || S.MealDayModel.request(text) ||
           S.MealHourModel.request(text) || S.MealUpdateModel.request(text) ||
@@ -3131,7 +3141,7 @@
       if (k === 'detail-heart') return command('heart-four');
       if (k === 'detail-depth') return command('dp-open');
       if (k === 'pulse-open-food' && node?.closest('#w-dialog')) panels.close();
-      if (k === 'meal-flow-study') return panels.open(k);
+      if (k === 'meal-flow-study' || k === 'meal-heart') return panels.open(k);
       if (k === 'kidney' && node?.id === 'wpf-kidney') {
         return panels.open(k, { tab: 'body', adapt: stage.info().perfusion?.enabled !== false });
       }
@@ -4027,6 +4037,10 @@
       ['#world/meal-learning', ['meal-learn']],
       ['#world/forecast', ['rollout-lab']],
       ['#world/meal-flow/study', ['meal-flow-study']],
+      ['#world/meal-heart', ['meal-heart']],
+      ['#world/meal-heart/compare', ['meal-heart', { tab: 2 }]],
+      ['#world/meal-heart/record', ['meal-heart', { tab: 1 }]],
+      ['#world/meal-heart/neural', ['meal-heart', { model: 'neural' }]],
       ['#world/kidney', ['kidney']],
       ['#world/kidney/pressure', ['kidney', { mode: 'pressure' }]],
       ['#world/kidney/flow', ['kidney', { mode: 'flow' }]],

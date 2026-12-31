@@ -4,6 +4,8 @@ Thirty minutes after the start of breakfast, a single pulse summary improved the
 
 [Plan fixed before evaluation](MEAL_INNOVATION_PLAN.md) · [Before any readings](MEAL_HEART.md) · [Data and code](#reproducible-artifacts)
 
+[Interactive forecast](https://yj-yu.github.io/human-worldmodel/?lang=en#world/meal-heart) · [Local comparison](https://yj-yu.github.io/human-worldmodel/?lang=en#world/meal-heart/record) · [Korean guide](../../docs/158-breakfast-pulse.md)
+
 ## What was known at minute 30
 
 We supplied the median heart rate during the 15 minutes before the recorded meal, local start time, planned energy and three macronutrients. At minute 30 we additionally supplied the median in minutes 20–29. The targets were medians in minutes 50–59, 80–89 and 110–119. All windows required at least two thirds of minutes. The model receives only the available observations. It cannot look up a target for the same person in another episode.
@@ -79,7 +81,8 @@ Use the versions and archive layout specified in the [start forecast](MEAL_HEART
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 python -m tools.evidence.meal_innovation "$CGM" "$BRNO" "$DUKE" --check
 python -m tools.evidence.meal_innovation_verify "$CGM" "$BRNO" "$DUKE"
-python -m pytest -q tests/test_meal_heart.py tests/test_meal_innovation.py
+python -m tools.evidence.meal_innovation_assets --archive "$CGM" --check
+python -m pytest -q tests/test_meal_heart.py tests/test_meal_innovation.py tests/test_meal_heart_browser.py
 ```
 
 The second command rebuilds the development panel using a separate pandas implementation, fits the base regressions by augmented least squares and uses pseudo-observations to recover update coefficients. It also uses weighted order statistics for error widths, checks donor substitutions directly and independently calculates the external predictions from the common sensor and food extracts. The primary update errors, paired comparisons and band coverage agreed across the development panel and ten external analysis windows within numerical tolerance. Neural fits can vary across software versions.
