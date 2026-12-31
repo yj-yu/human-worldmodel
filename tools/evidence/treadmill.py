@@ -38,7 +38,9 @@ RECOVERY_TIME = ["CVDR1TIM", "CVDR2TIM"]
 COOL_SPEED = 2 * 1.609344  # 2 mph, 0%, NHANES CV manual Appendix J
 
 
-def cohort(directory: Path, suffix: str, *, recovery: bool = False) -> pd.DataFrame:
+def cohort(
+    directory: Path, suffix: str, *, recovery: bool = False, with_cuff: bool = False
+) -> pd.DataFrame:
     def read(stem, columns):
         key = stem + suffix
         path = directory / (key + ".xpt")
@@ -65,6 +67,16 @@ def cohort(directory: Path, suffix: str, *, recovery: bool = False) -> pd.DataFr
         x[GRADE].ge(0) & x[GRADE].le(15)
     ).all().all():
         raise ValueError("Outside walking model bounds")
+    if with_cuff:
+        # Extra columns must never change the pulse cohort or row order. Bind
+        # measurements here, before removing the within-cycle examination key.
+        if not recovery:
+            raise ValueError("Cuff update requires the recovery protocol")
+        cuff = read("CVX", [HR[-1], *RECOVERY_HR, "CVDS2SY", "CVDR1SY", "CVDR2SY"])
+        pulse = [HR[-1], *RECOVERY_HR]
+        if not x[pulse].equals(cuff.loc[x.index, pulse]):
+            raise ValueError("Inconsistent cuff and pulse records")
+        x = x.join(cuff.drop(columns=pulse)).join(read("DEMO", ["RIAGENDR"]))
     return x.reset_index(drop=True)
 
 
@@ -127,12 +139,8 @@ def score(x: pd.DataFrame, stage_centers: np.ndarray, changes: np.ndarray) -> di
     return report
 
 
-def recovery_score(x: pd.DataFrame) -> dict:
-    """Score 50 s and 110 s into the level cooldown for complete tests.
-
-    Both scheduled predictions are independent of recovery readings. The
-    last exercise heart rate enters the descriptive no-change baseline only.
-    """
+def recovery_traces(x: pd.DataFrame) -> np.ndarray:
+    """Scheduled pulses at the switch, +60 and +120, before any recovery readings."""
     script = """
     require(process.argv[1]);
     const D=globalThis.HWMStudio.Dynamics;
@@ -155,7 +163,16 @@ def recovery_score(x: pd.DataFrame) -> dict:
         input=json.dumps({"samples": features, "speed": COOL_SPEED}, allow_nan=False),
         check=True, capture_output=True, text=True, timeout=40,
     )
-    traces = np.array(json.loads(proc.stdout))
+    return np.array(json.loads(proc.stdout))
+
+
+def recovery_score(x: pd.DataFrame) -> dict:
+    """Score 50 s and 110 s into the level cooldown for complete tests.
+
+    Both scheduled predictions are independent of recovery readings. The
+    last exercise heart rate enters the descriptive no-change baseline only.
+    """
+    traces = recovery_traces(x)
     seen = x[RECOVERY_HR].to_numpy()
     result = {"n": len(x), "speed": COOL_SPEED, "seconds": [50, 110]}
 
