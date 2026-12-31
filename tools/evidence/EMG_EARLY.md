@@ -61,3 +61,17 @@ python tools/evidence/early_effort.py "$work/effort" --check
 python tools/evidence/early_verify.py "$work/effort"
 python -m pytest -q tests/test_effort.py tests/test_early_effort.py
 ```
+
+## Browser and group replays
+
+The ten transitions with five or more distinct contributors match [the earlier replays](EFFORT.md). For each switch, the group file stores participant-balanced means of held-person predictions and participant-balanced absolute errors. A difference between two group means can hide individual errors. Rerunning the population model on an averaged history is a separate experiment.
+
+The visual trace pools each of the 15 completed one-second windows against the previous minute. The model pools the full 15 seconds before the log transform. Averaging plotted points cannot reconstruct its input. Each plotted value has contributions from every member of its group. Missing data on one leg use the other side. The two sides share one display value for each muscle. Signal changes are relative to the same person's earlier activity.
+
+```sh
+python tools/evidence/early_assets.py --replay "$work/effort" --check
+python tools/evidence/early_browser.py "$work/effort"
+node tests/world_early.cjs
+```
+
+The full population fits agreed across JavaScript and Python on 75,400 outputs across 754 windows (largest absolute difference 4.55 × 10⁻¹³). This tests numerical implementation. Generalization is assessed separately using the held-person results above.

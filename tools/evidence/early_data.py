@@ -158,7 +158,7 @@ class Readings:
         return details
 
 
-def collect(folder):
+def collect(folder, *, record=None):
     rows = {True: [], False: []}
     skew = []
 
@@ -174,6 +174,8 @@ def collect(folder):
                 if k >= len(boundaries) or boundaries[k] != j or offsets[k] > 0.025:
                     raise ValueError("Unexpected activity clock discrepancy")
                 skew.append(offsets[k])
+                if record is not None:
+                    record(emg, t, before, after)
             rows[before != after].append(
                 (before, after, features(emg, acc, t, before, after))
             )

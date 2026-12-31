@@ -184,3 +184,50 @@ def test_published_scores_preserve_the_primary_failure_and_information_control()
     assert hidden["improved"][0] == 10 and hidden["high"][0] < -120
     assert stats["audit"]["switch"]["sides"] == [0, 6, 970]
     assert stats["audit"]["maxClockMs"] < 17
+
+
+def test_activation_timeline_never_uses_future_seconds():
+    from tools.evidence import early_assets as release
+
+    emg = recording(50, 1.5)
+    trace = release.timeline(emg, 60, 1, 3)
+    assert trace.shape == (15, 8)
+    np.testing.assert_allclose(trace, np.log2(1.5))
+    emg[2:, emg[0] >= 62] *= 2
+    changed = release.timeline(emg, 60, 1, 3)
+    np.testing.assert_array_equal(trace[:2], changed[:2])
+    np.testing.assert_allclose(trace[2:] + 1, changed[2:])
+    emg[2:, emg[0] >= 75] *= 0.1
+    np.testing.assert_array_equal(changed, release.timeline(emg, 60, 1, 3))
+
+
+def test_early_artifact_has_group_traces_and_population_weights_only():
+    from tools.evidence import early_assets as release
+
+    packed = release.packed()
+    assert release.ASSET.read_text() == release.script()
+    assert packed["fit"] == json.loads(model.FIT.read_text())
+    assert len(packed["replay"]) == 10
+    assert sum(g["count"] for g in packed["replay"].values()) == 54
+    for group in packed["replay"].values():
+        assert set(group) == {"n", "count", "trace", "emg", "motion", "forecasts"}
+        assert group["count"] >= group["n"] >= 5
+        assert np.array(group["trace"]).shape == (15, 8)
+        assert np.max(np.abs(group["trace"])) <= 3
+        assert np.max(np.abs(group["emg"])) <= 3
+        assert len(group["motion"]) == 4 and len(group["emg"]) == 8
+        for name in group["forecasts"].values():
+            assert np.array(name["mean"]).shape == (2, 5)
+            assert np.min(name["mae"]) >= 0
+
+
+def test_early_response_in_javascript():
+    import shutil
+    import subprocess
+    from pathlib import Path
+
+    if not shutil.which("node"):
+        pytest.skip("Node is required for browser model parity")
+    subprocess.run(
+        ["node", Path(__file__).with_name("world_early.cjs")], check=True, timeout=30
+    )
