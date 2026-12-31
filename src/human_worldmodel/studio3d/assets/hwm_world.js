@@ -2203,6 +2203,15 @@
         message('');
         return panels.open('cycle-breath', stageBreath);
       }
+      const glucoseTest = standalone && S.LoadForecast.request(text);
+      if (glucoseTest?.invalid)
+        return message(t('부하 예측 뒤에 공복 혈당(50~175), 나이(20~79), BMI(14~55)를 입력하세요. 예시 “부하 예측 90 35 25 60분 210”', 'Enter fasting glucose (50–175), age (20–79) and BMI (14–55). Try “OGTT forecast 90 35 25 60m 210”.'));
+      if (glucoseTest) {
+        if (updateTimer) compute(false, true);
+        message('');
+        $('prompt').value = '';
+        return panels.open('urine-signal', glucoseTest);
+      }
       const signalStudy = standalone && (S.SparseCollection.request(text) || S.UrineSignal.request(text));
       if (signalStudy?.invalid)
         return message(t('혈당 복원 뒤에 0·120분, 0·60·120분 또는 30분 간격 혈당 5개를 입력하세요. 범위는 40~400 mg/dL입니다.', 'Use 2, 3 or 5 glucose values from 40 to 400 mg/dL at 0/120, 0/60/120 or 30 min intervals.'));
@@ -3175,6 +3184,7 @@
       if (k === 'detail-heart') return command('heart-four');
       if (k === 'detail-depth') return command('dp-open');
       if (k === 'pulse-open-food' && node?.closest('#w-dialog')) panels.close();
+      if (k === 'load-forecast') return panels.open('urine-signal', { tab: 4 });
       if (k === 'urine-signal') return panels.open(k, node?.dataset.sample ? { tab: 2, end: Number(node.dataset.sample) } : {});
       if (k === 'meal-flow-study' || k === 'meal-heart' || k === 'tilt' || k === 'renal-mri') return panels.open(k);
       if (k === 'kidney' && node?.id === 'wpf-kidney') {
@@ -4078,6 +4088,9 @@
       ['#world/urine-signal/spot', ['urine-signal', { model: 'both' }]],
       ['#world/urine-signal/errors', ['urine-signal', { tab: 1 }]],
       ['#world/urine-signal/day', ['urine-signal', { tab: 2 }]],
+      ['#world/urine-signal/forecast', ['urine-signal', { tab: 4 }]],
+      ['#world/urine-signal/hour', ['urine-signal', { tab: 4, example: true }]],
+      ['#world/urine-signal/accuracy', ['urine-signal', { tab: 4, page: 'accuracy' }]],
       ['#world/urine-signal/load', ['urine-signal', { tab: 3 }]],
       ['#world/urine-signal/study', ['urine-signal', { tab: 3, page: 'study' }]],
       ['#world/tilt', ['tilt']],

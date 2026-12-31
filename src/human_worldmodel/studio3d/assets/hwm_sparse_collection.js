@@ -104,23 +104,32 @@
     const noTrace = C.collect(knots(curves[selected]), { ...settings, trace: 0 });
     const bounds = limits(points, speed, settings);
     const volume = active.waterTotal;
-    const formedPrefix = new Float64Array(121);
-    for (let k = 1; k <= 120; k++) formedPrefix[k] = formedPrefix[k - 1] + active.formed[k];
     return {
       mask,
       method: selected,
-      settings,
       curves,
       paths,
-      active,
       chord,
       bounds,
       speed,
       volume,
       spill: noTrace.collected,
       trace: Math.max(0, active.collected - noTrace.collected),
+      ...timeline(active),
+    };
+  }
+  // The forecast and retrospective reconstruction both use the same
+  // delayed transport and mass balance. A forecast has no end assay.
+  function timeline(active) {
+    if (active.n !== 120 || active.settings.initial !== 0 || active.samples.length !== 1)
+      throw new RangeError('One final collection required');
+    const formedPrefix = new Float64Array(121);
+    for (let k = 1; k <= 120; k++) formedPrefix[k] = formedPrefix[k - 1] + active.formed[k];
+    return {
+      active,
+      settings: active.settings,
       formedPrefix,
-      initial: D.filtrationAt(empty[1], settings).excreted,
+      initial: D.filtrationAt(active.g[0], active.settings).excreted,
     };
   }
   // For a sample at t, the delay line stores the last d minutes of
@@ -243,6 +252,7 @@
   S.SparseCollection = Object.freeze({
     reconstruct,
     solve,
+    timeline,
     at,
     csv,
     request,

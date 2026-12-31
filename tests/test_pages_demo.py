@@ -28486,3 +28486,122 @@ def test_renal_mri_opposite_side_and_network_stay_independent_offline(staged_pag
     page.click('#w-dialog [data-w="dismiss"]')
     assert page.inner_text("#w-events") == schedule
     assert not any(event.is_set() for event in started.values())
+
+
+def test_glucose_forecast_keeps_the_endpoint_blind_and_preserves_body(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1410, "height": 910})
+    page.goto(base + "?lang=ko#world/urine-signal/forecast", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#lf-stage #rv-mesh:visible")
+    page.context.set_offline(True)
+    before = page.inner_text("#w-events")
+
+    def slide(name, v):
+        page.eval_on_selector("#lf-" + name, """(el,v)=>{
+          el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));
+        }""", str(v))
+
+    def readout():
+        return [page.inner_text("#lf-" + s) for s in ("point", "range", "sample")]
+
+    initial = readout()
+    assert page.input_value("#lf-120") == page.input_value("#lf-a1c") == ""
+    assert page.eval_on_selector("#u4h-shell", """el=>{
+        const ids=[...el.querySelectorAll('[id]')].map(n=>n.id);
+        return ids.length===new Set(ids).size;
+    }""")
+    page.click("#lf-example")
+    observed = readout()
+    assert observed[0] == "167.3" and "128.0" in observed[1]
+    assert "53.71" in observed[2]
+    assert page.input_value("#lf-30") == "" and page.get_attribute("#lf-30", "placeholder") == "172.8"
+    assert page.input_value("#lf-60") == "210"
+    assert page.input_value("#lf-knot") == "90"
+    assert page.locator("#lf-offset").bounding_box()["width"] > 140
+    assert "150.0" in page.inner_text("#lf-compare")
+    page.fill("#lf-120", "100")
+    assert readout() == observed and "+67.3" in page.inner_text("#lf-score")
+    page.fill("#lf-a1c", "6.2")
+    page.click("#lf-nets summary")
+    assert "HbA1c" in page.inner_text("#lf-baselines") and readout() == observed
+    page.fill("#lf-120", "12")
+    assert readout() == observed and page.locator("#lf-csv").is_disabled()
+    page.fill("#lf-120", "100")
+    slide("offset", 2)
+    assert readout()[:2] == observed[:2] and "288.08" in readout()[2]
+    slide("seek", 120)
+    assert page.inner_text("#lf-v3") == "288.08"
+    page.click("#lf-play")
+    page.wait_for_function("Number(document.querySelector('#lf-seek').value)<60")
+    page.click("#lf-play")
+    with page.expect_download() as result:
+        page.click("#lf-csv")
+    rows = list(csv.DictReader(result.value.path().read_text().splitlines()))
+    assert len(rows) == 121 and rows[60]["used_mg_dl"] == "210" and rows[120]["used_mg_dl"] == ""
+    assert rows[120]["scored_only_mg_dl"] == "100"
+    assert float(rows[120]["simulated_mg_dl"]) == pytest.approx(167.324274, abs=1e-5)
+    assert float(rows[120]["bladder_mg"]) == pytest.approx(288.08418, abs=1e-4)
+    assert rows[120]["hba1c_pct_comparison_only"] == "6.2"
+    page.click("#lf-zero")
+    assert readout() == observed
+    page.click("#lf-renal summary")
+    slide("r-background", 1.6)
+    assert "192.0 mL" in readout()[2] and "53.71" in readout()[2]
+    page.click("#lf-renal-reset")
+    assert readout() == observed
+    page.fill("#lf-30", "166")
+    page.fill("#lf-90", "143")
+    assert not page.locator("#lf-shape").is_visible()
+    page.fill("#lf-90", "")
+    assert page.input_value("#lf-knot") == "90"
+    page.fill("#lf-30", "")
+    page.fill("#lf-60", "401")
+    assert not page.locator("#lf-out").is_visible()
+    assert not page.locator("#lf-stage #rv-mesh").is_visible()
+    page.fill("#lf-60", "210")
+    assert readout() == observed
+    page.click("#lf-G")
+    assert readout() != observed
+    page.click("#lf-GP")
+    assert readout() == observed
+    page.click("#lf-study")
+    assert "23.68" in page.inner_text("#lf-results")
+    with page.expect_download() as result:
+        page.click("#lf-model")
+    artifact = json.loads(result.value.path().read_text())
+    assert artifact["joint"]["GP"]["n"] == 53
+    assert artifact["surveyTest"] == 1585
+    assert not {"input","endpoint","readings"}.intersection(artifact)
+    page.set_viewport_size({"width": 320, "height": 708})
+    assert page.eval_on_selector(".u4h-dialog .w-dialog-body", "e=>e.scrollWidth<=e.clientWidth")
+    page.click("#lf-resume")
+    assert page.locator("#lf-offset").bounding_box()["width"] > 75
+    page.click("#lf-go")
+    page.click("[data-rv=tuft]")
+    page.click('[data-u4h-tab="3"]')
+    assert page.locator("#us-stage #rv-mesh").is_visible()
+    page.click('[data-u4h-tab="2"]')
+    assert page.locator("#u4h-day-stage #rv-mesh").is_visible()
+    page.click('[data-u4h-tab="4"]')
+    assert page.locator("#lf-stage #rv-mesh").is_visible()
+    assert page.locator("#rv-mesh").count() == 1
+    assert readout() == observed
+    page.click("#lf-profile")
+    assert readout() == initial
+    assert page.input_value("#lf-a1c") == page.input_value("#lf-60") == ""
+    assert not page.inner_text("#lf-score").strip()
+    page.click('#w-dialog [data-w="dismiss"]')
+    page.fill("#w-prompt", "부하 예측 90 35 25 60분 210 120분 100")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#lf-point:visible")
+    assert page.input_value("#lf-120") == "100" and readout() == observed
+    assert page.input_value("#w-prompt") == ""
+    assert "210" not in page.url
+    page.click("#lf-erase")
+    assert readout()[0] == "120.8"
+    page.click('#w-dialog [data-w="dismiss"]')
+    assert before == page.inner_text("#w-events")
+    assert not any(event.is_set() for event in started.values())

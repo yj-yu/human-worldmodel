@@ -192,6 +192,7 @@
      ${V.btn('pulse-open-food',t('식후 혈류 실험','Post-meal circulation experiment'),V.icon('vessels',15)+t('식후 혈류','Meal flow')+V.icon('more',13),'w-inline')}
      ${V.btn('renal-mri',t('신동맥 MRI 파형 예측과 혈관망 비교','Predict renal MRI waves and compare the network'),V.icon('lens',15)+t('신동맥 MRI','Renal MRI')+V.icon('more',13),'w-inline')}
      ${V.btn('kidney',t('신장 동맥과 압력, 유량, 도착 시간','Renal arteries, pressure, flow and transit time'),V.icon('vessels',15)+t('신장 혈류','Kidney flow')+V.icon('more',13),'w-inline')}
+     ${V.btn('load-forecast',t('공복과 중간 채혈로 120분 혈당 예측','Forecast glucose from fasting and intermediate draws'),V.icon('pulse',15)+t('부하 예측','75 g forecast')+V.icon('more',13),'w-inline')}
      ${V.btn('urine-signal',t('혈당과 4시간 뒤 소변 검사','Measured plasma glucose and a four-hour urine signal'),V.icon('void',15)+t('요당 실측','Urine study')+V.icon('more',13),'w-inline')}
      ${V.btn('jets-lab',t('양쪽 요관과 방광 속 분출','Trace both ureters and jets into the bladder'),V.icon('water',15)+t('요관과 방광','Ureter jets')+V.icon('more',13),'w-inline')}
      ${V.btn('beats-lab',t('호흡에 따라 달라지는 심박 간격','Compare beat timing through a breath'),V.icon('pulse',15)+t('호흡과 박동','Breath & beat')+V.icon('more',13),'w-inline')}
