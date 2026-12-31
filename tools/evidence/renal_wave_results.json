@@ -1,0 +1,613 @@
+{
+  "bootstrap": 10000,
+  "cross": {
+    "bounds": {
+      "advancedDelay": [
+        -60,
+        -45
+      ],
+      "advancedGain": [
+        0.42621224,
+        0.454131403
+      ],
+      "delayedDelay": [
+        0,
+        0
+      ],
+      "delayedGain": [
+        0.416607058,
+        0.446416606
+      ],
+      "level": [
+        0.535428313,
+        0.720427516
+      ],
+      "partial": [
+        0.582786491,
+        0.731979872
+      ],
+      "pulseDelay": [
+        0,
+        0
+      ],
+      "pulseGain": [
+        1.0,
+        1.0
+      ],
+      "scaledDelay": [
+        0,
+        0
+      ],
+      "scaledGain": [
+        0.416607058,
+        0.446416606
+      ],
+      "shape": [
+        0.736793511,
+        0.829619176
+      ],
+      "weight": [
+        0.620654357,
+        0.775447586
+      ]
+    },
+    "comparison": {
+      "better": 8,
+      "difference": -19.441483764,
+      "interval": [
+        -37.159023166,
+        -4.336258676
+      ],
+      "mean": 61.7392007,
+      "medianDifference": -15.360302808,
+      "positive": true,
+      "shrink": 42.297716936
+    },
+    "metrics": {
+      "advanced": {
+        "bias": -14.000338045,
+        "levelMAE": 48.335290604,
+        "mae": 71.031111797,
+        "maximumMAE": 89.498959979,
+        "peakTimeBias": 45.0,
+        "peakTimeMAE": 46.0,
+        "shapeMAE": 52.503976047
+      },
+      "copy": {
+        "bias": 6.26881228,
+        "levelMAE": 54.526759161,
+        "mae": 59.110641653,
+        "maximumMAE": 107.46559288,
+        "peakTimeBias": -3.0,
+        "peakTimeMAE": 10.0,
+        "shapeMAE": 29.651413727
+      },
+      "delayed": {
+        "bias": -20.509036781,
+        "levelMAE": 49.602005746,
+        "mae": 77.640678682,
+        "maximumMAE": 88.978074183,
+        "peakTimeBias": 98.0,
+        "peakTimeMAE": 98.0,
+        "shapeMAE": 60.511182115
+      },
+      "full": {
+        "bias": 1.6754908,
+        "levelMAE": 38.092060203,
+        "mae": 47.455134668,
+        "maximumMAE": 74.253758968,
+        "peakTimeBias": 19.0,
+        "peakTimeMAE": 29.0,
+        "shapeMAE": 26.089212071
+      },
+      "gaussian": {
+        "bias": -2.427178151,
+        "levelMAE": 44.29992373,
+        "mae": 56.325621329,
+        "maximumMAE": 83.443484953,
+        "peakTimeBias": 17.5,
+        "peakTimeMAE": 27.5,
+        "shapeMAE": 31.16532202
+      },
+      "level": {
+        "bias": 2.744420818,
+        "levelMAE": 31.83656723,
+        "mae": 53.048886254,
+        "maximumMAE": 67.372925286,
+        "peakTimeBias": 26.0,
+        "peakTimeMAE": 33.0,
+        "shapeMAE": 37.641148285
+      },
+      "linear": {
+        "bias": -0.59392626,
+        "levelMAE": 34.614970841,
+        "mae": 46.176273069,
+        "maximumMAE": 69.341781536,
+        "peakTimeBias": 13.5,
+        "peakTimeMAE": 23.5,
+        "shapeMAE": 27.3048651
+      },
+      "mask": {
+        "bias": -0.068224847,
+        "levelMAE": 44.539760209,
+        "mae": 61.177688207,
+        "maximumMAE": 91.853690223,
+        "peakTimeBias": 26.0,
+        "peakTimeMAE": 32.0,
+        "shapeMAE": 37.506019834
+      },
+      "mean": {
+        "bias": 1.27475898,
+        "levelMAE": 45.224637265,
+        "mae": 61.7392007,
+        "maximumMAE": 89.87486733,
+        "peakTimeBias": 26.0,
+        "peakTimeMAE": 33.0,
+        "shapeMAE": 37.641148285
+      },
+      "pulse": {
+        "bias": 316.876389347,
+        "levelMAE": 316.876389347,
+        "mae": 323.144642987,
+        "maximumMAE": 699.489944048,
+        "peakTimeBias": 98.0,
+        "peakTimeMAE": 98.0,
+        "shapeMAE": 150.69869684
+      },
+      "scaled": {
+        "bias": -20.509036781,
+        "levelMAE": 49.602005746,
+        "mae": 77.640678682,
+        "maximumMAE": 88.978074183,
+        "peakTimeBias": 98.0,
+        "peakTimeMAE": 98.0,
+        "shapeMAE": 60.511182115
+      },
+      "shape": {
+        "bias": 1.27475898,
+        "levelMAE": 45.224637265,
+        "mae": 54.52004994,
+        "maximumMAE": 75.65926607,
+        "peakTimeBias": 13.5,
+        "peakTimeMAE": 20.5,
+        "shapeMAE": 24.92785924
+      },
+      "shrink": {
+        "bias": 2.106848401,
+        "levelMAE": 31.37042084,
+        "mae": 42.297716936,
+        "maximumMAE": 68.237955674,
+        "peakTimeBias": 14.0,
+        "peakTimeMAE": 21.0,
+        "shapeMAE": 25.091494163
+      },
+      "split": {
+        "bias": 2.744420818,
+        "levelMAE": 31.83656723,
+        "mae": 41.577758251,
+        "maximumMAE": 67.258107259,
+        "peakTimeBias": 13.5,
+        "peakTimeMAE": 20.5,
+        "shapeMAE": 24.92785924
+      },
+      "visible": {
+        "bias": 1.901087906,
+        "levelMAE": 33.463607772,
+        "mae": 46.460347164,
+        "maximumMAE": 71.051174818,
+        "peakTimeBias": 17.0,
+        "peakTimeMAE": 26.0,
+        "shapeMAE": 29.218617763
+      }
+    },
+    "n": 10,
+    "pairs": 19
+  },
+  "digitization": {
+    "35": {
+      "first": {
+        "fullyCovered": 20,
+        "largestGap": 87.732979802,
+        "least": 0.754098361,
+        "meanMaximum": 521.592231114,
+        "meanPeakMS": 128.0,
+        "meanSpeed": 285.163440613,
+        "medianMaxGap": 18.52212907,
+        "n": 20,
+        "visible": 0.92704918
+      },
+      "second": {
+        "fullyCovered": 19,
+        "largestGap": 1.968620194,
+        "least": 1.0,
+        "meanMaximum": 492.129867677,
+        "meanPeakMS": 134.736842105,
+        "meanSpeed": 278.138181095,
+        "medianMaxGap": 1.949697797,
+        "n": 19,
+        "visible": 1.0
+      }
+    },
+    "55": {
+      "first": {
+        "fullyCovered": 20,
+        "largestGap": 95.531466895,
+        "least": 0.704918033,
+        "meanMaximum": 521.798847068,
+        "meanPeakMS": 128.0,
+        "meanSpeed": 285.346249323,
+        "medianMaxGap": 24.371697635,
+        "n": 20,
+        "visible": 0.896721311
+      },
+      "second": {
+        "fullyCovered": 19,
+        "largestGap": 1.968620194,
+        "least": 1.0,
+        "meanMaximum": 492.505353997,
+        "meanPeakMS": 134.736842105,
+        "meanSpeed": 278.236376497,
+        "medianMaxGap": 1.949697797,
+        "n": 19,
+        "visible": 1.0
+      }
+    },
+    "85": {
+      "first": {
+        "fullyCovered": 18,
+        "largestGap": 110.526108839,
+        "least": 0.606557377,
+        "meanMaximum": 520.76226976,
+        "meanPeakMS": 128.5,
+        "meanSpeed": 286.249664402,
+        "medianMaxGap": 34.120281665,
+        "n": 20,
+        "visible": 0.856557377
+      },
+      "second": {
+        "fullyCovered": 19,
+        "largestGap": 1.968620194,
+        "least": 1.0,
+        "meanMaximum": 493.149774829,
+        "meanPeakMS": 134.736842105,
+        "meanSpeed": 278.234197093,
+        "medianMaxGap": 1.949697797,
+        "n": 19,
+        "visible": 1.0
+      }
+    }
+  },
+  "doi": "10.1186/s12968-014-0105-x",
+  "format": "hwm.renal-wave.results.v1",
+  "plan": "e26f79f0b2d7400ba4b930b2383cf0a904b21dc7",
+  "red": {
+    "bounds": {
+      "level": [
+        0.787095963,
+        0.891524231
+      ],
+      "partial": [
+        0.802633613,
+        0.853917109
+      ],
+      "shape": [
+        0.763078156,
+        0.85668866
+      ],
+      "weight": [
+        0.802633613,
+        0.853917109
+      ]
+    },
+    "comparison": {
+      "better": 8,
+      "difference": -26.934538105,
+      "interval": [
+        -45.603978664,
+        -9.151728275
+      ],
+      "mean": 61.627765421,
+      "medianDifference": -20.376382389,
+      "shrink": 34.693227317
+    },
+    "metrics": {
+      "copy": {
+        "bias": 0.0,
+        "levelMAE": 48.521087974,
+        "mae": 56.42648737,
+        "maximumMAE": 86.432365183,
+        "peakTimeBias": 0.0,
+        "peakTimeMAE": 11.111111111,
+        "shapeMAE": 26.426581465
+      },
+      "full": {
+        "bias": -0.0,
+        "levelMAE": 28.949355713,
+        "mae": 35.943341368,
+        "maximumMAE": 60.395446064,
+        "peakTimeBias": -0.555555556,
+        "peakTimeMAE": 11.666666667,
+        "shapeMAE": 23.598282532
+      },
+      "gaussian": {
+        "bias": -6.475181021,
+        "levelMAE": 39.696518774,
+        "mae": 49.581081742,
+        "maximumMAE": 88.986552397,
+        "peakTimeBias": 13.888888889,
+        "peakTimeMAE": 21.666666667,
+        "shapeMAE": 29.217326744
+      },
+      "level": {
+        "bias": 0.530630804,
+        "levelMAE": 28.557377166,
+        "mae": 44.826244697,
+        "maximumMAE": 80.800021437,
+        "peakTimeBias": 20.0,
+        "peakTimeMAE": 27.777777778,
+        "shapeMAE": 36.161623433
+      },
+      "linear": {
+        "bias": -2.642719513,
+        "levelMAE": 29.84207197,
+        "mae": 41.268170597,
+        "maximumMAE": 76.018175625,
+        "peakTimeBias": 9.444444444,
+        "peakTimeMAE": 17.222222222,
+        "shapeMAE": 26.796985437
+      },
+      "mask": {
+        "bias": -0.0,
+        "levelMAE": 48.167125202,
+        "mae": 61.627765421,
+        "maximumMAE": 98.739775397,
+        "peakTimeBias": 20.0,
+        "peakTimeMAE": 27.777777778,
+        "shapeMAE": 36.161623433
+      },
+      "mean": {
+        "bias": -0.0,
+        "levelMAE": 48.167125202,
+        "mae": 61.627765421,
+        "maximumMAE": 98.739775397,
+        "peakTimeBias": 20.0,
+        "peakTimeMAE": 27.777777778,
+        "shapeMAE": 36.161623433
+      },
+      "shape": {
+        "bias": -0.0,
+        "levelMAE": 48.167125202,
+        "mae": 54.328266999,
+        "maximumMAE": 69.779117624,
+        "peakTimeBias": 4.444444444,
+        "peakTimeMAE": 15.555555556,
+        "shapeMAE": 22.505939493
+      },
+      "shrink": {
+        "bias": 0.005494546,
+        "levelMAE": 28.132386495,
+        "mae": 34.693227317,
+        "maximumMAE": 58.391861925,
+        "peakTimeBias": 3.333333333,
+        "peakTimeMAE": 15.555555556,
+        "shapeMAE": 22.429351584
+      },
+      "split": {
+        "bias": 0.530630804,
+        "levelMAE": 28.557377166,
+        "mae": 35.152594736,
+        "maximumMAE": 58.961720715,
+        "peakTimeBias": 4.444444444,
+        "peakTimeMAE": 15.555555556,
+        "shapeMAE": 22.505939493
+      },
+      "visible": {
+        "bias": 0.005494546,
+        "levelMAE": 28.132386495,
+        "mae": 34.693227317,
+        "maximumMAE": 58.391861925,
+        "peakTimeBias": 3.333333333,
+        "peakTimeMAE": 15.555555556,
+        "shapeMAE": 22.429351584
+      }
+    },
+    "n": 9,
+    "pairs": 18
+  },
+  "refit": {
+    "favorable": 10,
+    "span": [
+      -23.17187919,
+      -14.144406706
+    ]
+  },
+  "robust": {
+    "color35": {
+      "better": 7,
+      "difference": -19.229298612,
+      "interval": [
+        -37.00535684,
+        -4.017756474
+      ],
+      "mean": 61.695934705,
+      "medianDifference": -15.681709827,
+      "shrink": 42.466636093
+    },
+    "color85": {
+      "better": 8,
+      "difference": -19.255200747,
+      "interval": [
+        -37.172958252,
+        -4.102674097
+      ],
+      "mean": 61.696493412,
+      "medianDifference": -15.326127506,
+      "shrink": 42.441292665
+    },
+    "grid0": {
+      "better": 7,
+      "difference": -19.132634609,
+      "interval": [
+        -36.613811395,
+        -4.211091606
+      ],
+      "mean": 61.361332912,
+      "medianDifference": -15.231674602,
+      "shrink": 42.228698303
+    },
+    "grid1": {
+      "better": 8,
+      "difference": -19.76050696,
+      "interval": [
+        -37.754033137,
+        -4.488193773
+      ],
+      "mean": 62.129664081,
+      "medianDifference": -15.477633762,
+      "shrink": 42.369157121
+    }
+  },
+  "same": {
+    "bounds": {
+      "level": [
+        0.571114878,
+        0.730786949
+      ],
+      "partial": [
+        0.626357557,
+        0.743240994
+      ],
+      "shape": [
+        0.738588236,
+        0.801671198
+      ],
+      "weight": [
+        0.643456627,
+        0.768578851
+      ]
+    },
+    "comparison": {
+      "better": 7,
+      "difference": -23.329388133,
+      "interval": [
+        -42.484765407,
+        -5.630018852
+      ],
+      "mean": 61.7392007,
+      "medianDifference": -14.308908375,
+      "shrink": 38.409812567
+    },
+    "metrics": {
+      "copy": {
+        "bias": 8.067898852,
+        "levelMAE": 30.054692564,
+        "mae": 43.616074581,
+        "maximumMAE": 58.165966375,
+        "peakTimeBias": -5.0,
+        "peakTimeMAE": 9.0,
+        "shapeMAE": 25.41086864
+      },
+      "full": {
+        "bias": -0.820064382,
+        "levelMAE": 33.389351357,
+        "mae": 45.059614787,
+        "maximumMAE": 52.59184227,
+        "peakTimeBias": -0.5,
+        "peakTimeMAE": 11.5,
+        "shapeMAE": 26.173287905
+      },
+      "gaussian": {
+        "bias": -6.074492877,
+        "levelMAE": 43.788698715,
+        "mae": 55.89433989,
+        "maximumMAE": 84.659971908,
+        "peakTimeBias": 17.0,
+        "peakTimeMAE": 23.0,
+        "shapeMAE": 31.857987598
+      },
+      "level": {
+        "bias": 0.045924091,
+        "levelMAE": 26.194296741,
+        "mae": 50.553807223,
+        "maximumMAE": 71.542993946,
+        "peakTimeBias": 26.0,
+        "peakTimeMAE": 33.0,
+        "shapeMAE": 37.641148285
+      },
+      "linear": {
+        "bias": -3.13560246,
+        "levelMAE": 30.367829386,
+        "mae": 41.998706539,
+        "maximumMAE": 62.598019232,
+        "peakTimeBias": 15.5,
+        "peakTimeMAE": 20.5,
+        "shapeMAE": 25.768809486
+      },
+      "mask": {
+        "bias": 0.449333406,
+        "levelMAE": 44.805412961,
+        "mae": 61.211078037,
+        "maximumMAE": 90.16907943,
+        "peakTimeBias": 25.0,
+        "peakTimeMAE": 31.0,
+        "shapeMAE": 37.224771222
+      },
+      "mean": {
+        "bias": 1.27475898,
+        "levelMAE": 45.224637265,
+        "mae": 61.7392007,
+        "maximumMAE": 89.87486733,
+        "peakTimeBias": 26.0,
+        "peakTimeMAE": 33.0,
+        "shapeMAE": 37.641148285
+      },
+      "shape": {
+        "bias": 1.27475898,
+        "levelMAE": 45.224637265,
+        "mae": 53.711239091,
+        "maximumMAE": 61.68867897,
+        "peakTimeBias": 1.0,
+        "peakTimeMAE": 9.0,
+        "shapeMAE": 23.846355873
+      },
+      "shrink": {
+        "bias": -0.191170751,
+        "levelMAE": 26.498236481,
+        "mae": 38.409812567,
+        "maximumMAE": 57.478645177,
+        "peakTimeBias": 2.5,
+        "peakTimeMAE": 10.5,
+        "shapeMAE": 23.823009205
+      },
+      "split": {
+        "bias": 0.045924091,
+        "levelMAE": 26.194296741,
+        "mae": 37.980292582,
+        "maximumMAE": 53.595970349,
+        "peakTimeBias": 1.0,
+        "peakTimeMAE": 9.0,
+        "shapeMAE": 23.846355873
+      },
+      "visible": {
+        "bias": -0.186685958,
+        "levelMAE": 27.364348883,
+        "mae": 41.623643032,
+        "maximumMAE": 56.829821275,
+        "peakTimeBias": 15.0,
+        "peakTimeMAE": 25.0,
+        "shapeMAE": 28.04425755
+      }
+    },
+    "n": 10,
+    "pairs": 19
+  },
+  "seed": 4316806,
+  "sha256": "b336653d29933e2cac338577368c99e49663b2b459119f33e7edf1c8fc5b5209",
+  "swap": {
+    "better": 41,
+    "difference": -32.630912416,
+    "matched": 42.145529473,
+    "pairs": 45,
+    "swapped": 74.776441889
+  }
+}
