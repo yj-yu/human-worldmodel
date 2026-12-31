@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 623건 · 논문 470건 · 책의 장 1건 · 데이터셋 101건 · 소프트웨어 4건 · 해부 모델 12건 · 보충자료 8건 · 정정문 12건 · 표준 1건 · 사전 공개 14건
+전체 624건 · 논문 471건 · 책의 장 1건 · 데이터셋 101건 · 소프트웨어 4건 · 해부 모델 12건 · 보충자료 8건 · 정정문 12건 · 표준 1건 · 사전 공개 14건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -458,6 +458,7 @@
 | 2016 · 결과 비교 | Jainandunsing · [Post-glucose-load urinary C-peptide and glucose concentration obtained during OGTT do not affect oral minimal model-based plasma indices.](https://doi.org/10.1007/s12020-015-0765-9) · Endocrine · [PMID 26526605](https://pubmed.ncbi.nlm.nih.gov/26526605/) · [PMC4824812](https://pmc.ncbi.nlm.nih.gov/articles/PMC4824812/) · `10.1007/s12020-015-0765-9` | 포도당 75 g을 먹은 뒤 210분까지 모은 요당 농도를 참고했습니다. |
 | 2016 · 원자료 | Thakur · [Uroflow nomogram for healthy, 15-40 year old Indian men.](https://doi.org/10.4103/0970-1591.191253) · Indian J Urol · [PMID 27843212](https://pubmed.ncbi.nlm.nih.gov/27843212/) · [PMC5054660](https://pmc.ncbi.nlm.nih.gov/articles/PMC5054660/) · `10.4103/0970-1591.191253` | 15–40세 남성 1천 명의 요속과 배뇨량 집계 자료다. 다른 연구에서 얻은 식의 오차를 검토하는 데 사용한다. |
 | 2015 · 계산 근거 | Marron · [Functional Data Analysis of Amplitude and Phase Variation](https://doi.org/10.1214/15-sts524) · Statistical Science · `10.1214/15-sts524` | 시간 정렬에 따라 곡선의 높이 차이가 달라질 수 있습니다. 신장 분석에서는 사람마다 고정된 시차 하나만 추가합니다. |
+| 2015 · 원자료 | Keegan J · [Inter-study reproducibility of interleaved spiral phase velocity mapping of renal artery haemodynamics.](https://doi.org/10.1186/s12968-014-0105-x) · J Cardiovasc Magn Reson · [PMID 25648103](https://pubmed.ncbi.nlm.nih.gov/25648103/) · [PMC4316806](https://pmc.ncbi.nlm.nih.gov/articles/PMC4316806/) · `10.1186/s12968-014-0105-x` | 두 촬영 사이의 신동맥 혈류 속도를 비교합니다. 10명의 좌우 동맥을 사람별로 묶어 평가합니다. |
 | 2014 · 결과 비교 | De Gaetano · [Mathematical modeling of renal tubular glucose absorption after glucose load.](https://doi.org/10.1371/journal.pone.0086963) · PLoS One · [PMID 24489817](https://pubmed.ncbi.nlm.nih.gov/24489817/) · [PMC3906102](https://pmc.ncbi.nlm.nih.gov/articles/PMC3906102/) · `10.1371/journal.pone.0086963` | 입원환자 5명의 정맥 포도당 부하 뒤 혈장 포도당과 요당 배설 속도 그래프입니다. 식후 배뇨량이나 농도 자료로 환산하지 않습니다. |
 | 2013 · 결과 비교 | Polidori · [Validation of a novel method for determining the renal threshold for glucose excretion in untreated and canagliflozin-treated subjects with type 2 diabetes mellitus.](https://doi.org/10.1210/jc.2012-4205) · J Clin Endocrinol Metab · [PMID 23585665](https://pubmed.ncbi.nlm.nih.gov/23585665/) · [PMC3706739](https://pmc.ncbi.nlm.nih.gov/articles/PMC3706739/) · `10.1210/jc.2012-4205` | 연구 약 투여 전 단계별 혈당 클램프에서 마지막 두 구간의 평균 요당 배설 속도를 비교합니다. 체표면적으로 보정된 청소율은 절대 여과량으로 쓰지 않습니다. |
 | 2013 · 배경 | Hwang · [A preliminary study of the variability in location of the ureteral orifices with bladder filling by fluoroscopic guidance: the gender difference.](https://doi.org/10.1007/s11255-013-0463-6) · Int Urol Nephrol · [PMID 23657614](https://pubmed.ncbi.nlm.nih.gov/23657614/) · `10.1007/s11255-013-0463-6` | 방광목과 요관구 사이의 투시 측정 거리를 다룬 24명 연구의 초록입니다. 화면 속 25 mm는 모형에서 정한 고정값입니다. |
