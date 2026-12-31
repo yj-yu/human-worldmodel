@@ -1,0 +1,28 @@
+# Can a modeled response to a one-hour glucose reading explain the shape of a measured urinary ratio?
+
+## Fixed before reading the scatter
+
+This secondary analysis follows the [masked plasma study](SPARSE_COLLECTION.md). We saw the study and supplement text, including the authors' qualitative finding and **approximate 160–190 mg/dL threshold**, caption, source dimensions, axis positions and OCR of tick labels. We have yet to view the scatter, extract coordinates, compute any comparisons here or fit this one-input model. This is a dated project plan.
+
+Use [Takakado et al., BMJ Open Diabetes Research & Care 2020, Figure 1B](https://doi.org/10.1136/bmjdrc-2019-000984), [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). This is a noncommercial research analysis. The authors describe 46 participants at Ehime University Hospital with oral 75 g glucose, plasma glucose at 1 hour and a urinary glucose/creatinine ratio at 2 hours. Samples were shipped at ambient temperature and measured within 24 hours. The paper raises glucose stability concerns. The separate home food study and the myoinositol panel have different outcomes. Do not link participants or use the other analyte to fill in readings.
+
+- Use page 4 of the public [PDF](https://pmc-oa-opendata.s3.amazonaws.com/PMC7039586.1/PMC7039586.1.pdf), SHA-256 `2316932da5f1380f38c092676a8f13c16eab42cba745c718d2909cb9e003ea95`. Extract the embedded image at its original resolution. Check visually and with [the separate JPEG](https://pmc-oa-opendata.s3.amazonaws.com/PMC7039586.1/bmjdrc-2019-000984f01.jpg), SHA-256 `590ce5daad48be3bfbc76fc61a3b829fcbc04fb0e819528eae65a5e6e46132de`. Read axes from ticks. Estimate visible marker centers from the geometry and report how many can be resolved. Keep separable centers in overlapping clusters. Never invent a multiplicity to reach 46. Repeat on isolated centers. Stop quantitative analysis for fewer than 15 distinct markers or ambiguous units. Store no original image or participant points in the project. Publish aggregate diagnostics with attribution, changes and a reproducible extraction procedure.
+- The ratio is an observation on a different scale from delivered mass. Even with a collection at baseline, we do not know each person's corresponding creatinine mass, completeness, hydration, absolute filtration, renal transport, collection timing or other plasma values. A **single shared gain** will test the shape of a response under a simplifying assumption. It cannot give absolute urinary glucose mass, concentration, real-time state or the fate of one food.
+
+## A test of shape
+
+Convert the horizontal glucose coordinate to mg/dL with 18.0156 per mmol/L. Use the same [57 Norwegian training visits](CHALLENGE_PROTOCOL.md). Learn the four missing time points (0, 30, 90, 120) from measured +60 alone by direct multivariate ridge with intercept, population-standardized predictor and slope penalty 0.10 times n. Floor predictions at zero. Keep the measured +60 value. Use the [same two-hour renal integral](SPARSE_COLLECTION.md) at default settings to obtain the positive response shape. Also report a version averaging over possible paths by the same uncentered covariance of leave-one-person-out Norwegian residuals and 9-node product Gaussian integration. Check sensitivity to 15 nodes. Never train blood reconstructions on the plotted pairs.
+
+Within the Japanese panel, predict each readable ratio by fitting a single nonnegative multiplier to all **other** readable markers. Minimize sum of absolute errors on the plotted scale using the first weighted median of ratios (weights proportional to the positive response), or zero with no positive inputs. Compare the following fixed shapes.
+
+1. Constant one, giving a training median.
+2. Plasma glucose alone, and separately positive excess above 160 or 190 mg/dL.
+3. The default integral through the one-input ridge reconstruction. As sensitivity checks change the renal threshold to 171 alone or the trace to 0.12% alone, and separately average over possible paths at the default setting.
+
+The primary contrast is the **default ridge integral minus constant** in mean absolute error on the original ratio scale. Report signed mean error, median absolute error, counts better, tied and worse, and the range after fully deleting and rerunning for each point in turn. Repeat on log(1 + y / δ) losses using the same predictions, with δ set at 2% of the major vertical tick spacing. Also assess a training median within the nearest five measured glucose coordinates (include ties). Compare a monotone isotonic fit on training values by linear interpolation and constant tails. Other comparisons are descriptive. No inference of a patient threshold or predictive utility.
+
+## Digitization sensitivity
+
+- Vary coordinates independently and uniformly up to half a marker diameter on each axis (2,000 repetitions, NumPy PCG64 seed 75046). Clip at the axis minima. Refit gains and recompute the primary contrast each time. Also check coherent shifts by ±2 pixels in each direction. These are perturbations of plotted readings, without a sampling interpretation.
+- Report whether changing the unresolved multiplicity could alter the conclusion, by placing **all** missing markers in turn at each visible location and rerunning the primary contrast. This is a stress test for hidden duplicates. Do not report such locations as observations.
+- Only describe the shape as supported versus a constant if the primary contrast, all single deletions, both limits of the central 95% of perturbations and all concentrated duplicate checks favor it. Report the stronger alternatives even when the primary criterion passes. No transfer of this multiplier to the virtual body.

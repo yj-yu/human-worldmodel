@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 633건 · 논문 480건 · 책의 장 1건 · 데이터셋 101건 · 소프트웨어 4건 · 해부 모델 12건 · 보충자료 8건 · 정정문 12건 · 표준 1건 · 사전 공개 14건
+전체 634건 · 논문 481건 · 책의 장 1건 · 데이터셋 101건 · 소프트웨어 4건 · 해부 모델 12건 · 보충자료 8건 · 정정문 12건 · 표준 1건 · 사전 공개 14건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -453,6 +453,7 @@
 | 2021 · 배경 | Rangan · [Clinical characteristics and outcomes of hyponatraemia associated with oral water intake in adults: a systematic review.](https://doi.org/10.1136/bmjopen-2020-046539) · BMJ Open · [PMID 34887267](https://pubmed.ncbi.nlm.nih.gov/34887267/) · [PMC8663108](https://pmc.ncbi.nlm.nih.gov/articles/PMC8663108/) · `10.1136/bmjopen-2020-046539` | 과도한 물 섭취 사례를 검토했습니다. 수치 상한은 안전 섭취량이 아닙니다. |
 | 2020 · 결과 비교 | van der Bel R · [Sympathetic activation by lower body negative pressure decreases kidney perfusion without inducing hypoxia in healthy humans.](https://doi.org/10.1007/s10286-018-0570-7) · Clin Auton Res · [PMID 30390156](https://pubmed.ncbi.nlm.nih.gov/30390156/) · [PMC7113195](https://pmc.ncbi.nlm.nih.gov/articles/PMC7113195/) · `10.1007/s10286-018-0570-7` | 건강한 성인 8명의 하체 음압 실험에서 동맥압 변화와 콩팥 혈류 변화가 일치하는지 확인합니다. |
 | 2020 · 배경 | Villa G · [Phase-contrast magnetic resonance imaging to assess renal perfusion: a systematic review and statement paper.](https://doi.org/10.1007/s10334-019-00772-0) · MAGMA · [PMID 31422518](https://pubmed.ncbi.nlm.nih.gov/31422518/) · [PMC7210220](https://pmc.ncbi.nlm.nih.gov/articles/PMC7210220/) · `10.1007/s10334-019-00772-0` | 건강한 성인의 위상차 MRI 연구에서 동맥 한 곳의 혈류와 양쪽 합계의 차이, 측정 방법에 따른 범위를 확인합니다. |
+| 2020 · 결과 비교 | Takakado M · [Simple and non-invasive screening method for diabetes based on myoinositol levels in urine samples collected at home.](https://doi.org/10.1136/bmjdrc-2019-000984) · BMJ Open Diabetes Res Care · [PMID 32049641](https://pubmed.ncbi.nlm.nih.gov/32049641/) · [PMC7039586](https://pmc.ncbi.nlm.nih.gov/articles/PMC7039586/) · `10.1136/bmjdrc-2019-000984` | 에히메대 75 g 부하 검사 그림 1B에서 1시간 혈당과 2시간 소변 포도당·크레아티닌 비율을 비교합니다. 이 비율로 총량을 알 수 없습니다. |
 | 2020 · 배경 | Vallon · [Glucose transporters in the kidney in health and disease.](https://doi.org/10.1007/s00424-020-02361-w) · Pflugers Arch · [PMID 32144488](https://pubmed.ncbi.nlm.nih.gov/32144488/) · [PMC7483786](https://pmc.ncbi.nlm.nih.gov/articles/PMC7483786/) · `10.1007/s00424-020-02361-w` | 초기와 후기 근위세뇨관의 꼭대기막 SGLT2·SGLT1과 바닥가쪽막 GLUT2의 위치를 확인했습니다. |
 | 2020 · 계산 근거 | Ferrannini · [Insulin enhances renal glucose excretion: relation to insulin sensitivity and sodium-glucose cotransport.](https://doi.org/10.1136/bmjdrc-2020-001178) · BMJ Open Diabetes Res Care · [PMID 32423964](https://pubmed.ncbi.nlm.nih.gov/32423964/) · [PMC7245398](https://pmc.ncbi.nlm.nih.gov/articles/PMC7245398/) · `10.1136/bmjdrc-2020-001178` | 투약 전 7명의 미량 배설과 별도 12명의 고혈당 클램프 결과로 재흡수 가정을 점검합니다. |
 | 2020 · 계수 설정 | Berry · [Hydration Efficacy of a Milk Permeate-Based Oral Hydration Solution.](https://doi.org/10.3390/nu12051502) · Nutrients · [PMID 32455677](https://pubmed.ncbi.nlm.nih.gov/32455677/) · [PMC7284605](https://pmc.ncbi.nlm.nih.gov/articles/PMC7284605/) · `10.3390/nu12051502` | 물 섭취 후 4시간 누적 소변량으로 추가 배출 시정수를 추정했습니다. |
