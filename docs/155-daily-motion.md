@@ -40,7 +40,7 @@ time_s,back_x,back_y,back_z,thigh_x,thigh_y,thigh_z
 
 [HARTH](https://doi.org/10.24432/C5NC90) 22명으로 모델을 학습하고 고정한 뒤 [HAR70+](https://doi.org/10.24432/C5CW3D) 18명으로 평가했습니다. 현재 정확도는 허리만 사용하면 74.90%, 두 센서를 사용하면 90.93%였습니다. 계단 하강을 맞힌 것은 34구간 중 3개입니다. 15초 뒤 정확도는 전이표가 80.89%, 직접 예측이 79.23%였습니다. 분류가 달라진 2,409개 구간에서는 각각 13.03%, 18.84%입니다. 달리기와 자전거에는 이 외부 검증 자료로 성능을 말할 수 없습니다. 개인의 낙상, 질병이나 건강 상태를 판단하는 도구로 쓰면 안 됩니다.
 
-[전환 감지 연구 노트](https://yj-yu.github.io/human-worldmodel/research/activity-change.html) · [동작 예측 실험](../tools/evidence/DAILY_POSTURE.md) · [운동에서 일상으로 옮긴 전환 모델](../tools/evidence/EVERYDAY.md) · [재현 절차와 출처](../tools/evidence/DAILY_MOTION_REPRODUCE.md) · [운동 중 센서 비교](154-onset.md)
+[15초 예측 연구](https://yj-yu.github.io/human-worldmodel/research/motion-forecast.html) · [전환 감지 연구 노트](https://yj-yu.github.io/human-worldmodel/research/activity-change.html) · [동작 예측 실험](../tools/evidence/DAILY_POSTURE.md) · [운동에서 일상으로 옮긴 전환 모델](../tools/evidence/EVERYDAY.md) · [재현 절차와 출처](../tools/evidence/DAILY_MOTION_REPRODUCE.md) · [운동 중 센서 비교](154-onset.md)
 
 ## 학습한 비율과 직접 정한 비율 비교하기
 

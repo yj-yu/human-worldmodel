@@ -283,7 +283,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "cgm-resolution.html", reports / "cycle-breath.html", reports / "meal-ride.html", reports / "sensor-trend.html", reports / "exercise-step.html",
         reports / "cooldown.html", reports / "stairs.html", reports / "effort.html",
         reports / "rolling-effort.html", reports / "activity-change.html",
-        reports / "index.html",
+        reports / "motion-forecast.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -27545,6 +27545,7 @@ def test_daily_motion_releases_only_completed_windows_and_respects_local_files(s
     before = world()
     shell = page.locator("#ys-shell")
     assert page.is_visible('a[href="./research/activity-change.html"]')
+    assert page.is_visible('a[href="./research/motion-forecast.html"]')
     assert shell.get_attribute("data-page") == "forecast"
     assert shell.get_attribute("data-revealed") == "false"
     assert "66.2%" in page.inner_text("#ys-forecast-summary")
