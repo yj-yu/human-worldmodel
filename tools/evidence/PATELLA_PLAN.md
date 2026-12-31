@@ -1,0 +1,11 @@
+# Does a 65% rotation rule transfer to patellar motion on stairs?
+
+## Before reading the angle values
+
+The current atlas at `c5c4660b` places each kneecap with a normalized blend, 55% femur and 45% shank. Its pure sagittal prediction for knee flexion θ is `2 atan2(0.45 sin(θ/2), 0.55 + 0.45 cos(θ/2))`. Angles inside the trigonometric functions are in radians.
+
+- Fix a candidate of **0.65 × knee flexion**, based on the median in a [dynamic CT study reporting 97 healthy individuals](https://doi.org/10.1016/j.knee.2022.12.011). A separate [weight-bearing study of nine knees](https://doi.org/10.1007/s00264-013-1958-6) describes approximately two thirds. Report that alternative as a sensitivity check.
+- Test only on the intact group, using the `FE` sheet, `ACLI` column, of [Cai's deposited results](https://doi.org/10.6084/m9.figshare.5302204.v1) and the coordinate definition in the Methods of [Lin et al.](https://doi.org/10.1186/s12891-019-2456-9). At this stage we checked the study design, group and axis labels, worksheet dimensions, file digest and row angles. We have not read the angles in the result columns. SHA-256 of `Results.xlsx` is `737ece1bb0f86e463524c7afb285ce7d68131c2b4d49dd9f93f8d48c944a3a7d`.
+- Compare **magnitudes of changes from the 0° group mean**, so the extension offset and sign convention cannot decide the comparison. Tabulate the actual signed source means as well. Primary result is the difference in mean absolute errors over 30°, 60° and 90°, in that order with equal weight, candidate minus existing. Report 120° separately, outside the main atlas range. No refit or sign selection. If the axis labels or group disagree with the paper, show the discrepancy and withhold a transfer claim.
+- Prefer the candidate for the stairs if it lowers the primary error and improves at least two of the three angles. Keep any remaining differences visible. Any learned alternative considered after seeing the table must be clearly labeled as exploratory and separately checked.
+- The angles come from a single group mean trajectory. They do not provide three independent trials, participant errors or a basis for standard errors of change. The report does not validate cartilage contact, the path of the centre, the stair geometry or results for a person after injury or surgery. Use no individual observations.
