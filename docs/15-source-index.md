@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 613건 · 논문 464건 · 책의 장 1건 · 데이터셋 100건 · 소프트웨어 2건 · 해부 모델 12건 · 보충자료 8건 · 정정문 12건 · 표준 1건 · 사전 공개 13건
+전체 616건 · 논문 465건 · 책의 장 1건 · 데이터셋 101건 · 소프트웨어 3건 · 해부 모델 12건 · 보충자료 8건 · 정정문 12건 · 표준 1건 · 사전 공개 13건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -533,8 +533,11 @@
 
 | 연도 · 활용 | 출처 | 이 프로젝트에서의 쓰임 |
 | --- | --- | --- |
+| 2026 · 계산 근거 | Baetens · [Lower limb kinematic, kinetic, EMG and pressure data for an extensive set of locomotion activities](https://doi.org/10.1038/s41597-026-08739-2) · Scientific Data · `10.1038/s41597-026-08739-2` | 평지와 10도 경사로를 포함한 운동 측정 절차와 관절 파워의 단위를 확인합니다. |
 | 2026 · 원자료 | Katmah · [A multimodal gait dataset of brain activity, muscle activity, kinematics and ground forces in young adults](https://doi.org/10.13026/r0ea-7161) · PhysioNet · `10.13026/r0ea-7161` | 트레드밀의 힘, 각도와 근전도를 보행 주기에 맞춰 요약했습니다. |
+| 2026 · 결과 비교 | Robben Baetens · [Kinematic, kinetic, EMG and pressure data for daily life locomotion activities](https://doi.org/10.25452/figshare.plus.30294658.v2) · Figshare+ · `10.25452/figshare.plus.30294658.v2` · [원 논문](https://doi.org/10.1038/s41597-026-08739-2) | 다른 실험실에서 측정한 20명의 평균 보행 파형으로 평지 보정의 전이 가능성을 평가합니다. |
 | 2026 · 원자료 | Fukuchi · [A public data set of overground and treadmill walking kinematics and kinetics of healthy individuals](https://doi.org/10.6084/m9.figshare.5722711.v6) · figshare · `10.6084/m9.figshare.5722711.v6` | 후쿠치 보행 자료의 버전 6으로 보행 시점 식을 점검했습니다. |
+| 2025 · 계산 근거 | RBaetens · [RBaetens/Gait-Data-Processing-Tools: original code](https://doi.org/10.5281/zenodo.17122075) · Zenodo · `10.5281/zenodo.17122075` · [원 논문](https://doi.org/10.1038/s41597-026-08739-2) | 오르막과 다른 동작의 보행 주기 시작점 차이와 파워 열 선택을 확인합니다. |
 | 2025 · 계산 근거 | Vancanneyt · [Automatic detection of human gait events: a simple but versatile 3D algorithm.](https://doi.org/10.1186/s12984-025-01544-9) · J Neuroeng Rehabil · [PMID 40361153](https://pubmed.ncbi.nlm.nih.gov/40361153/) · [PMC12077026](https://pmc.ncbi.nlm.nih.gov/articles/PMC12077026/) · `10.1186/s12984-025-01544-9` | 발 표지가 제한된 상황에서 쓰는 보행 접촉 판정법의 근거입니다. |
 | 2025 · 배경 | Zampier · [Accuracy and Inter-Subject Variability of Gait Event Detection Methods Based on Optical and Inertial Motion Capture.](https://doi.org/10.3390/s25247652) · Sensors (Basel) · [PMID 41471647](https://pubmed.ncbi.nlm.nih.gov/41471647/) · [PMC12736683](https://pmc.ncbi.nlm.nih.gov/articles/PMC12736683/) · `10.3390/s25247652` | 접지 사건을 추정할 때 사람에 따른 오차를 살핍니다. |
 | 2024 · 배경 | Ferber · [A Biomechanical Dataset of 1,798 Healthy and Injured Subjects During Treadmill Walking and Running.](https://doi.org/10.1038/s41597-024-04011-7) · Sci Data · [PMID 39543120](https://pubmed.ncbi.nlm.nih.gov/39543120/) · [PMC11564798](https://pmc.ncbi.nlm.nih.gov/articles/PMC11564798/) · `10.1038/s41597-024-04011-7` | 건강하거나 부상이 있는 1,798명의 걷기와 달리기 자료입니다. 별도 기관에서 관절각을 평가할 후보입니다. |
