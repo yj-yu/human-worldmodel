@@ -27532,7 +27532,7 @@ def test_daily_motion_releases_only_completed_windows_and_respects_local_files(s
         with page.expect_download() as item:
             page.click("#ys-" + key)
         text = item.value.path().read_text()
-        return json.loads(text) if key == "fit" else list(csv.DictReader(io.StringIO(text)))
+        return json.loads(text) if key in ("fit", "blend-fit") else list(csv.DictReader(io.StringIO(text)))
 
     def upload(text):
         page.locator("#ys-file").set_input_files({
@@ -27549,12 +27549,41 @@ def test_daily_motion_releases_only_completed_windows_and_respects_local_files(s
     assert shell.get_attribute("data-revealed") == "false"
     assert "66.2%" in page.inner_text("#ys-forecast-summary")
     assert "100.0%" not in page.inner_text("#ys-forecast-matrix")
+    page.click("[data-dy-forecast=blend]")
+    assert page.is_visible("#ys-blends")
+    assert "63.9%" in page.inner_text("#ys-forecast-summary")
+    assert page.locator("#ys-traces > span").count() == 10
+    prior = page.inner_html("#ys-traces")
+    page.select_option("#ys-blend", "online")
+    assert "64.0%" in page.inner_text("#ys-forecast-summary")
+    page.click("#ys-edit")
+    assert page.input_value("#ys-blend") == "manual"
+    page.focus("#ys-fader-0")
+    page.keyboard.press("End")
+    assert [page.input_value(f"#ys-fader-{j}") for j in range(3)] == ["100", "0", "0"]
+    assert "71.4%" in page.inner_text("#ys-forecast-summary")
+    page.click("#ys-edit")
+    page.click("#ys-prev")
+    assert not page.is_visible("#ys-weights")
+    assert page.inner_html("#ys-traces") == page.inner_html("#ys-forecast-matrix") == ""
+    page.click("#ys-anchor")
+    page.click("#ys-blend-study")
+    assert page.is_visible("#ys-selectivity")
+    assert "233" in page.inner_text("#ys-selectivity")
+    page.select_option("#ys-assess", "transition")
+    assert "241" in page.inner_text("#ys-selectivity")
+    page.select_option("#ys-cutoff", "0.6")
+    assert "1.7%" in page.inner_text("#ys-selectivity")
+    page.click("#ys-compare")
+    assert not page.is_visible("#ys-blends")
+    assert "66.2%" in page.inner_text("#ys-forecast-summary")
     page.click("[data-dy-forecast=future]")
     assert "58.0%" in page.inner_text("#ys-forecast-summary")
     page.click("#ys-see")
     page.wait_for_selector('#ys-stage[data-pose=stand][data-read="45"] canvas:visible')
     assert shell.get_attribute("data-revealed") == "true"
     assert "100.0%" in page.inner_text("#ys-forecast-summary")
+    assert page.inner_html("#ys-traces") == prior
     tab("change")
     assert "62.1%" in page.inner_text("#ys-detect")
     assert "64.9%" not in page.inner_text("#ys-detect")
@@ -27571,6 +27600,11 @@ def test_daily_motion_releases_only_completed_windows_and_respects_local_files(s
     assert "100.0%" not in page.text_content("#ys-forecast-matrix")
     assert "64.9%" not in page.text_content("#ys-detect")
     assert {"activity", "change", "exercise"} == set(saved("fit"))
+    gates = saved("blend-fit")
+    assert gates["n"] == 38848 and len(gates["context"]["weight"]) == 46
+    assert not {"stats", "clips", "replay"}.intersection(gates)
+    blended = [r for r in past if r["kind"] == "context"]
+    assert len(blended) == 90 and all(int(r["available_s"]) + 15 == int(r["for_end_s"]) for r in blended)
     upload("name,xyz\n")
     page.wait_for_selector("#ys-status[data-error=true]")
     assert shell.get_attribute("data-source") == "group"

@@ -54,7 +54,7 @@
         ),
     };
   }
-  function forecast(t, c, s, method, grouped, end) {
+  function forecast(t, c, s, method, grouped, end, blend) {
     const at = s.anchor,
       until = at + 15,
       time = at + ' → ' + until + ' s';
@@ -66,7 +66,10 @@
         hint: t('기준 시각에 도달하면 예측을 표시합니다.', 'The forecast appears at the issue time.'),
       };
     const f = s.issue,
-      m = { carry: f.pair, transition: f.transition, future: f.future };
+      m =
+        method === 'blend'
+          ? { transition: f.transition, future: f.future, blend: blend.p }
+          : { carry: f.pair, transition: f.transition, future: f.future };
     const ref = s.outcome?.observed ?? s.outcome?.pair;
     const what = grouped ? t('영상', 'Video') : t('재추정', 'Reread');
     const note =
@@ -93,7 +96,7 @@
       time,
       summary: summary(
         m[method],
-        c.models[method] + ' · ' + until + ' s',
+        (method === 'blend' ? blend.label : c.models[method]) + ' · ' + until + ' s',
         c,
         ref,
         what + ' · ' + until + ' s',

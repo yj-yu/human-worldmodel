@@ -68,6 +68,7 @@
         carry: t('현재 유지', 'Carry'),
         transition: t('전이표', 'Table'),
         future: t('신경망', 'Neural'),
+        blend: t('조합', 'Blend'),
         observed: t('관찰', 'Video'),
       },
       detectors: {
@@ -125,7 +126,7 @@
   }
   function activity(t, c, forecast) {
     const k = forecast ? 'forecast' : 'now';
-    const choices = forecast ? ['carry', 'transition', 'future'] : ['back', 'pair'];
+    const choices = forecast ? ['carry', 'transition', 'future', 'blend'] : ['back', 'pair'];
     const head = forecast
       ? t('15초 뒤에는 무엇을 할까?', 'What happens 15 seconds later?')
       : t('지금 무슨 동작일까?', 'What is happening now?');
@@ -134,9 +135,11 @@
       <div class="ys-between"><h3>${head}</h3><span class="dy-note" id="ys-${k}-time"></span></div>
       ${forecast ? `<div class="ys-row dy-anchor"><label for="ys-pick">${t('기준 시각', 'Issued at')}</label>${menu('pick', t('예측 시작 시각', 'Choose issue time'))}${button('here', t('지금 예측', 'Use now'))}${button('see', t('결과 보기', 'Reveal'))}</div>` : ''}
       <div role="group" aria-label="${label}" class="dy-method">${bar(k, Object.fromEntries(choices.map((o) => [o, c.models[o]])))}</div>
+      ${forecast ? S.DailyBlend.controls(t, c) : ''}
       <div id="ys-${k}-summary" class="dy-summary"></div>
       <div id="ys-${k}-matrix"></div>
       <p id="ys-${k}-hint" class="ys-small"></p>
+      ${forecast ? `<p class="ys-small dy-risk">${t('동작이 바뀐 구간 중 전이표가 80% 이상 확신한 241개에서 맞힌 수는 0개였습니다. 변경 여부는 나중에 알 수 있습니다.', 'In 241 changed windows where Table assigned at least 80% to a single activity, every call was wrong. Changes are known only in hindsight.')}</p>` : ''}
       <p class="ys-small">${forecast ? t('전이표는 현재 아홉 동작의 확률에 학습한 전이율을 적용합니다. 신경망은 같은 3초 신호에서 15초 뒤 동작을 직접 예측합니다.', 'The table applies learned transition rates to the nine current probabilities. The neural forecast reads the same three seconds directly.') : t('3초마다 가장 높은 확률의 동작을 표시합니다. 집단에서는 각 참여자의 평균을 다시 평균냅니다. 영상 열은 해당 동작으로 분류된 구간의 비율입니다.', 'The leading activity updates every three seconds. Group means weight each person equally. Video gives the share of intervals assigned each label.')}</p>
       ${
         forecast
@@ -172,7 +175,8 @@
       <p class="ys-small">${t('HARTH와 같은 축 방향과 장착 위치를 사용하세요. 방향을 바꾸거나 휴대폰을 주머니에 넣으면 결과가 달라집니다. 예시 파일은 정지 상태의 형식 확인용입니다.', 'Match the HARTH axis convention and placement. Rotated sensors and phones in pockets can give different results. The template is static synthetic data for format checks.')}</p>
       <h3>${t('내보내기', 'Export')}</h3>
       <div class="ys-row dy-grow">${button('export', t('현재 시각까지 CSV', 'CSV up to now'))}${button('fit', t('모델 가중치 JSON', 'Model weights JSON'))}</div>
-      <p class="ys-small">${t('입력한 파일은 서버에 전송하거나 저장하지 않습니다. 내보내기에는 현재까지 계산한 확률만 담깁니다. 창을 닫거나 공개 집단을 선택하면 입력 기록을 해제합니다.', 'The file is never uploaded or saved. CSV export includes only probabilities available so far. Closing this dialog or selecting a public group releases the file data.')}</p>
+      ${button('blend-fit', t('조합 모델 가중치 JSON', 'Blend weights JSON'))}
+      <p class="ys-small">${t('입력한 파일은 서버에 전송하거나 저장하지 않습니다. CSV는 현재까지 계산한 확률과 조합별 비율을 담습니다. 조합 모델을 쓰려면 두 JSON 파일이 모두 필요합니다. 창을 닫거나 공개 집단을 선택하면 입력 기록을 해제합니다.', 'The file is never uploaded or saved. CSV includes probabilities and blend weights available so far. Both JSON files are needed for the blends. Closing the dialog or selecting a public group releases the input data.')}</p>
     </section>`;
   }
   const table = (head, rows, cls = '') =>
@@ -245,6 +249,7 @@
         ${metrics('same', fore)}${metrics('changed', fore)}
         <p class="ys-small">${t('두 끝의 영상 판정이 같은지로 나눴습니다. 중간에 다른 동작을 했는지는 구분하지 않습니다.', 'This split compares the two endpoint labels. An intervening activity can be missed.')}</p>
       </details>
+      ${S.DailyBlend.report(t, c)}
       <details class="dy-info" id="ys-change-report"><summary>${t('15초 안의 전환 감지', 'Changes within 15 seconds')} · ${num(ch.n)}</summary>
         <p>${t('715구간에 전환이 있었습니다. 판정 기준은 50%입니다. 감지와 누락은 구간 수, 오경보는 시간당 횟수, 지연은 첫 변화부터 감지까지의 중앙값입니다.', '715 windows contained a change. At a 50% threshold we show counts, false alarms per hour and median time from first change to detection.')}</p>
         ${['now', 'later']

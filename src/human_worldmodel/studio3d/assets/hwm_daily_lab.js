@@ -36,6 +36,16 @@
       )
     )
       return { tab: 'file' };
+    if (
+      /^(?:최근\s*)?30\s*초\s*(?:이력|기록|동작)(?:으로|을\s*보고)?\s*(?:15\s*초\s*(?:뒤|후)\s*)?(?:동작|자세|활동)?\s*예측$|^(?:일상\s*)?동작\s*(?:모델|예측)\s*조합$|^(?:daily )?(?:activity|motion) (?:history|blend)(?: forecast)?$/.test(
+        x,
+      )
+    )
+      return { tab: 'forecast', blend: 'context' };
+    if (/^(?:동작\s*예측\s*비율\s*조절|manual activity blend)$/.test(x))
+      return { tab: 'forecast', blend: 'manual' };
+    if (/^(?:동작\s*예측\s*(?:보정|온라인\s*학습)|activity forecast feedback)$/.test(x))
+      return { tab: 'forecast', blend: 'online' };
     if (/^(?:일상\s*(?:동작|활동)\s*전환(?:\s*(?:감지|검사))?|daily (?:activity|motion) change)$/.test(x))
       return { tab: 'change', seconds: 45 };
     if (
@@ -83,7 +93,7 @@
       seconds = options.seconds ?? anchor;
     let tab = Object.hasOwn(c.tabs, options.tab) ? options.tab : 'now';
     let method = 'pair',
-      forecast = 'transition',
+      forecast = options.blend ? 'blend' : 'transition',
       layer = R.layers.includes(options.layer) ? options.layer : 'kit',
       split = 0.5;
     let viewer = null,
@@ -148,7 +158,10 @@
       set('activity', plot.svg);
       txt('ceiling', plot.top.toFixed(3) + ' g');
       panel('now', P.current(t, c, reading, method));
-      panel('forecast', P.forecast(t, c, reading, forecast, row, track.end));
+      panel(
+        'forecast',
+        P.forecast(t, c, reading, forecast, row, track.end, blend.show(reading, forecast === 'blend', row)),
+      );
       set('detect', P.change(t, c, reading, track));
       txt('anchor', anchor + ' s · ' + t('기준', 'Issue'));
       txt('outcome', t('15초 뒤', '+15 s'));
@@ -217,7 +230,7 @@
       choice('tab', key);
       for (const el of all('[data-dy-page]')) el.hidden = el.dataset.dyPage !== key;
       if (tab === 'results') {
-        for (const name of ['current', 'next', 'change']) q(name + '-report').open = name === study;
+        for (const name of ['current', 'next', 'blend', 'change']) q(name + '-report').open = name === study;
       }
       side.scrollTop = 0;
       if (study) q(study + '-report').scrollIntoView({ block: 'nearest' });
@@ -371,6 +384,9 @@
       csv(T.results(track, reading), 'hwm-daily-' + track.source + '-' + reading.current.end + 's.csv'),
     );
     click('fit', () => save(new Blob([M.save()], { type: 'application/json' }), 'hwm-daily-models.json'));
+    click('blend-fit', () =>
+      save(new Blob([S.DailyContext.save()], { type: 'application/json' }), 'hwm-daily-blends.json'),
+    );
     click('play', () => {
       if (playing) return stop();
       if (seconds >= track.end) seek(3);
@@ -450,7 +466,9 @@
     click('show-forecast', () => select('forecast'));
     click('show-change', () => select('change'));
     click('now-study', () => select('results', 'current'));
-    click('forecast-study', () => select('results', 'next'));
+    click('forecast-study', () =>
+      forecast === 'blend' ? q('blend-study').click() : select('results', 'next'),
+    );
     click('change-study', () => select('results', 'change'));
     bind('tab', (key) => select(key));
     bind('now', (key) => {
@@ -460,10 +478,25 @@
       sync(true);
       redraw();
     });
-    bind('forecast', (key) => {
+    function choose(key) {
       forecast = key;
       choice('forecast', key);
       sync(true);
+    }
+    bind('forecast', choose);
+    const blend = S.DailyBlend.setup({
+      t,
+      c,
+      q,
+      on,
+      click,
+      txt,
+      val,
+      set,
+      select,
+      choose,
+      initial: options.blend,
+      refresh: () => sync(true),
     });
     viewer = S.DailyScene.create(root, l, signal, software, redraw, c);
     val('speed', '1.0');
