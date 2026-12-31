@@ -662,6 +662,7 @@
         grain=.092*(textureValue-.5)+.076*(fleck-.5);
         spec=.22;power=41.;scatter=.2;
       }
+      ${skinStudy?.material ?? ''}
       ${digestion && S.SwallowMesh?.material ? S.SwallowMesh.material + ' else ' : ''}
       ${digestion?.wallMaterial ?? ''}
       ${digestion || cardiac ? (S.BodyHeart?.material ?? '') : ''}
@@ -1368,13 +1369,25 @@
     const vaos = layers.map(upload);
     const props = new Map();
     function propBuffer(layer) {
+      // Dimension changes can create many new stair assemblies. Limit
+      // the vertex arrays as well as the CPU geometry cached by that rig.
       if (!props.has(layer)) {
+        if (rig.maxProps > 0 && props.size >= rig.maxProps) {
+          const [old, entry] = props.entries().next().value;
+          gl.deleteVertexArray(entry.vao);
+          for (const b of entry.owned) {
+            gl.deleteBuffer(b);
+            buffers.splice(buffers.indexOf(b), 1);
+          }
+          props.delete(old);
+        }
+        const start = buffers.length;
         const vao = upload(layer);
         gl.bindVertexArray(vao);
         rig.attributes(gl, layer, buffers);
-        props.set(layer, vao);
+        props.set(layer, { vao, owned: buffers.slice(start) });
       }
-      return props.get(layer);
+      return props.get(layer).vao;
     }
     gl.disable(gl.DITHER);
     gl.clearColor(0, 0, 0, 0);
@@ -1738,7 +1751,7 @@
       if (heartVao) gl.deleteVertexArray(heartVao);
       if (armVao) gl.deleteVertexArray(armVao);
       for (const v of vaos) gl.deleteVertexArray(v);
-      for (const vao of props.values()) gl.deleteVertexArray(vao);
+      for (const { vao } of props.values()) gl.deleteVertexArray(vao);
       for (const b of buffers) gl.deleteBuffer(b);
       for (const t of [...textures, single, shaded]) if (t) gl.deleteTexture(t);
       for (const fb of [target, cursor, compositeTarget]) gl.deleteFramebuffer(fb);
@@ -2624,7 +2637,9 @@
         const item = rig.deform(props.vent ? props.vent.project(props, s.chest, false) : props, s.pose);
         if (scratch.length < item.count * 8) scratch = new Float32Array(item.count * 8);
         projectVertices(item, scratch, f, 0, 0, s.plane);
-        rasterize(item, scratch, w, h, buffers[0], false);
+        const hit = finish && rig.finishProps ? finish.begin() : null;
+        rasterize(item, scratch, w, h, buffers[0], false, null, false, null, hit);
+        if (hit) rig.finishProps(buffers[0], props, hit, f);
       }
       stamp = key;
       circulation = s.arteries?.revision ?? -1;

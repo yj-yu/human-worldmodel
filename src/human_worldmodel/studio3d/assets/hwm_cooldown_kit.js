@@ -97,7 +97,7 @@
     const [mid, w] = profile(t);
     return shoe(s, t, mid + v * max(0.05, w - 3), rocker(t) + z);
   }
-  function buildShoe(s, { bind, wire, surface, detail, grip }) {
+  function buildShoe(s, { bind, wire, surface, detail, grip, soleOnly = false }) {
     const leg = first(s),
       n = detail || grip ? 56 : 28;
     bind(
@@ -145,6 +145,7 @@
               15,
             );
           }
+          if (soleOnly) continue;
           surface(leg, n, detail ? 14 : 7, (u, v) => upper(s, d, station(u), v), 0x1f5061, 15);
           const panel = (a, b, f, g, r, c, m = 6) => {
             surface(
@@ -204,6 +205,23 @@
               surface(leg, 2, 1, (u, v) => upper(s, d, t + u * 2.4, f + v * 0.047, 1.78), carbon, 15);
             }
           }
+        }
+        // The dissection retains the support height of the fitted
+        // outsole, with an open upper so the foot bones remain visible.
+        if (soleOnly) {
+          surface(
+            leg,
+            n,
+            5,
+            (u, v) => {
+              const t = station(u),
+                [mid, w] = profile(t);
+              return shoe(s, t, mid + (2 * v - 1) * max(0.04, w - 1.3), wallHeight(t));
+            },
+            0x346675,
+            15,
+          );
+          return;
         }
         // Soft opening with a dark inward return around the sock.
         const collar = (u, r, drop) => {

@@ -238,5 +238,5 @@
     if (fast) return (preview ??= build(lean([...model.ranges.keys()], measured)));
     return model;
   }
-  S.OxygenMesh = Object.freeze({ mesh });
+  S.OxygenMesh = Object.freeze({ mesh, native, detail, bind });
 })(globalThis.HWMStudio);

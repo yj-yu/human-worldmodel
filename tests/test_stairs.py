@@ -334,3 +334,14 @@ def test_relative_matrices_cancel_a_global_quarter_turn_and_translation():
     assert np.allclose(delta[0, 1], [3, 0, 0])
     with pytest.raises(ValueError):
         b.motions([[0, still, np.zeros((4, 3)), still]])
+
+
+def test_rendered_stairs_and_native_knee_use_the_same_joints():
+    import subprocess
+    from pathlib import Path
+
+    subprocess.run(
+        ["node", Path(__file__).with_name("world_stairs_stage.cjs")],
+        check=True,
+        timeout=140,
+    )

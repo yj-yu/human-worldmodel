@@ -193,8 +193,16 @@
     for (const s of sides) {
       const side = s < 0 ? 'R' : 'L',
         swing = cycle(side + 'arm') * 1.08 - 3;
-      const elbow = cycle(side + 'elbow') * 0.86 + 15;
-      arm(bones, bones[1], { [side + 'arm']: swing, [side + 'elbow']: Math.max(swing + 12, elbow) }, s);
+      const elbow = cycle(side + 'elbow') * 0.85 + 19;
+      arm(bones, bones[1], { [side + 'arm']: swing, [side + 'elbow']: Math.max(swing + 15, elbow) }, s);
+      // Turn the scan's anterior-facing palm inwards about the
+      // forearm axis. Preserve both the wrist and elbow positions.
+      const j = first(s) + 5,
+        proximal = sidePoint('elbow', s);
+      const axis = sub(sidePoint('wrist', s), proximal);
+      const a = s * (0.514 + 0.042 * Math.sin(phase * 0.02 * Math.PI));
+      const roll = [...mul(axis, Math.sin(a) / norm(axis)), Math.cos(a)];
+      bones[j] = transform(qmul(bones[j], roll), proximal, point(bones[j], proximal));
     }
   }
   function pose(g, index) {
@@ -210,7 +218,7 @@
       coordinates: coordinates(packed),
       signal: new Float32Array(16).fill(-1),
       activity: false,
-      curl: 0.58,
+      curl: 0.51,
     });
   }
   function frame(g, seconds) {

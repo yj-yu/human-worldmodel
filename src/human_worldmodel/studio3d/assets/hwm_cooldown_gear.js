@@ -7,7 +7,7 @@
     Y = S.ExerciseStepMask;
   const exterior = [1, 0, 0, 1, 0, 0, 0, 0];
   const study = { bounds: { center: [0, 1.565, 0.222] }, normal: [0, 0, 1] };
-  const finish =
+  const jersey = (monitored) =>
     Y.rig.skinStudy.finish +
     `
  if(uSkinCentre.w>.5&&mm.y<1410.){
@@ -16,8 +16,9 @@
     float side=x-(166.-.075*(y-1140.));
     float low=length(vec2(x-91.,y-1055.));
     float high=length(vec2(x-92.,y-1363.));
-    float port=z>30.?min(low,high):500.;
+    float port=${monitored ? 'z>30.?min(low,high):500.' : '500.'};
     float hole=min(port-25.5,max(-side,y-1305.-.14*(x-165.)));
+    ${monitored ? '' : 'hole=max(-side+14.,y-1294.-.07*(x-165.));'}
     bool arm=side>0.&&y>675.;
     float end=611.;
     vec3 skin=vec3(.804,.56,.439)+.06*(micro-.5)+.09*grain3*closeUp;
@@ -49,9 +50,11 @@
     fabric*=mix(.41,1.,ao);
     lit=mix(fabric,lit,smoothstep(1398.,1410.,y));
  }`;
-  const skinStudy = { ...Y.rig.skinStudy, finish };
-  const coats = new WeakMap();
-  function uniform(layer) {
+  const skinStudy = { ...Y.rig.skinStudy, finish: jersey(true) };
+  const plain = { ...Y.rig.skinStudy, finish: jersey(false) };
+  const shirts = new WeakMap(),
+    vests = new WeakMap();
+  function uniform(layer, monitored) {
     const v = layer.vertices,
       tones = Y.fabric(v);
     const ankle = [0xc9dbe2, 0x114553, 0xdce9e1, 0x15434c, 0xce8e6a];
@@ -71,8 +74,16 @@
         } else {
           const side = x - (166 - 0.075 * (y - 1140));
           const hole =
-            z > 30 ? 25.5 - Math.min(Math.hypot(x - 91, y - 1055), Math.hypot(x - 92, y - 1363)) : -500;
-          field = Math.max(collar, Math.min(side, 1305 + 0.14 * (x - 165) - y), hole);
+            monitored && z > 30
+              ? 25.5 - Math.min(Math.hypot(x - 91, y - 1055), Math.hypot(x - 92, y - 1363))
+              : -500;
+          field = Math.max(
+            collar,
+            monitored
+              ? Math.min(side, 1305 + 0.14 * (x - 165) - y)
+              : Math.min(side - 14, 1294 + 0.07 * (x - 165) - y),
+            hole,
+          );
           const panel = x + 0.6 * Math.max(0, 1080 - y) + 0.23 * Math.max(0, y - 1250) - 0.19 * z;
           color = y < 950 ? 0x142338 : panel > 120 ? 0x1b364d : 0x152a41;
         }
@@ -97,7 +108,8 @@
       return item;
     }
     const src = layer.bindSource ?? layer;
-    if (!coats.has(src.indices)) coats.set(src.indices, uniform(src));
+    const coats = pose.plainKit ? shirts : vests;
+    if (!coats.has(src.indices)) coats.set(src.indices, uniform(src, !pose.plainKit));
     return coats.get(src.indices)(S.ReachRig.deform(layer, pose, pump, air));
   }
 
@@ -170,5 +182,5 @@
     skinStudy,
     deform,
   };
-  S.CooldownGear = Object.freeze({ ...H, rig, study, exterior });
+  S.CooldownGear = Object.freeze({ ...H, rig, study, exterior, plain });
 })(globalThis.HWMStudio);
