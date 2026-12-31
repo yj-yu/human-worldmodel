@@ -39,4 +39,4 @@
 
 표본이 작고 측정 장비, 같은 날의 보행 습관, 속도 차이가 결과에 영향을 줄 수 있습니다. 통증, 부상 위험, 특정 개인의 관절 하중에 대한 임상적 판단에는 사용할 수 없습니다.
 
-[학습과 대조군](../tools/evidence/JOINT_POWER.md) · [두 번째 연구에서의 검증](../tools/evidence/RAMP_TRANSFER.md) · [3D 접촉 및 계산 재현](../tools/evidence/JOINT_POWER_VIEW.md)
+[평지에서 경사로까지 연구 초안](https://yj-yu.github.io/human-worldmodel/research/joint-power.html) · [학습과 대조군](../tools/evidence/JOINT_POWER.md) · [두 번째 연구에서의 검증](../tools/evidence/RAMP_TRANSFER.md) · [3D 접촉 및 계산 재현](../tools/evidence/JOINT_POWER_VIEW.md)

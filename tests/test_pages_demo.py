@@ -284,7 +284,8 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "cgm-resolution.html", reports / "cycle-breath.html", reports / "meal-ride.html", reports / "sensor-trend.html", reports / "exercise-step.html",
         reports / "cooldown.html", reports / "stairs.html", reports / "effort.html",
         reports / "rolling-effort.html", reports / "activity-change.html",
-        reports / "motion-forecast.html", reports / "index.html",
+        reports / "motion-forecast.html", reports / "joint-power.html",
+        reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -27680,6 +27681,7 @@ def test_joint_power_local_calibration_keeps_pose_units_and_files_separate(stage
             }""", arg=suffix
         )
 
+    assert page.is_visible('a[href="./research/joint-power.html"]')
     before = world()
     match_units(" W/kg")
     page.click("[data-jp-scale=absolute]")

@@ -196,7 +196,7 @@
        ${tune(t, c)}${power(t, c)}${work(t, c)}${file(t)}${study(t, c)}
        <div role="note" class="ys-foot jp-foot">
         <p>${t('다리 움직임은 10명의 보행 자료를 전신에 맞춘 예시입니다. 상체와 호흡은 시각화용입니다.', 'Leg motion adapts ten people’s gait data to the body. Trunk, arms and breathing are illustrative.')}</p>
-        <p>Reznick et al. 2021 · Baetens et al. 2026 · CC0</p>
+        <p>Reznick et al. 2021 · Baetens et al. 2026 · CC0</p>${S.WorldView.research(t, 'jointPower')}
        </div>
       </div>
      </section>

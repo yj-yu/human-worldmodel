@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>평지 걸음과 경사 보행 · Joint power on slopes · Human World Model</title>
+<style>:root{color:#17363d;background:#f7f7f2;font:17px/1.6 Arial,"Noto Sans CJK KR",sans-serif;--teal:#00655a;--orange:#a43d15;--line:#c9d6d1;--dim:#455e62}
+*{box-sizing:border-box}
+body{max-width:1296px;padding:0 clamp(16px,4vw,60px) 54px;margin:auto;overflow-wrap:anywhere;word-break:keep-all}
+a{color:var(--teal);text-underline-offset:4px}
+nav,.picker,footer,.legend,.links{display:flex;gap:8px;align-items:center}
+nav{height:76px;font-size:.87rem;border-bottom:2px solid var(--teal)}
+nav a{margin-right:auto;text-decoration:none;font-weight:bold}
+input{position:absolute;width:1px;height:1px;clip-path:inset(50%);margin:0}
+label{font-size:.87rem;border-radius:5px;padding:7px 14px;font-weight:bold;color:var(--teal);cursor:pointer}
+label:hover{background:#dfebe6}
+#ko:checked~nav [for=ko],#en:checked~nav [for=en],#h30:checked~.picker [for=h30],#h60:checked~.picker [for=h60],#h120:checked~.picker [for=h120]{color:white;background:var(--teal)}
+#ko:checked~main [lang=en],#en:checked~main [lang=ko],#ko:checked~footer [lang=en],#en:checked~footer [lang=ko],.result{display:none}
+#h30:checked~.t30,#h60:checked~.t60,#h120:checked~.t120{display:block}
+#ko:focus-visible~nav [for=ko],#en:focus-visible~nav [for=en],#h30:focus-visible~.picker [for=h30],#h60:focus-visible~.picker [for=h60],#h120:focus-visible~.picker [for=h120],a:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
+header{padding:44px 0 25px;max-width:980px}
+.kicker,.tag{font-size:.77rem;letter-spacing:.07em;font-weight:bold;color:var(--teal)}
+h1,h2,figcaption{letter-spacing:-.03em;line-height:1.26;text-wrap:balance}
+h1{font-size:clamp(2rem,4.3vw,3.35rem);margin:.36em 0}
+h1 [lang=en],h2 [lang=en]{font-family:Georgia,serif;font-weight:normal}
+h2{margin:1.55em 0 .5em;font-size:clamp(1.36rem,2.7vw,1.95rem)}
+p{margin:.6em 0}
+header p{font-size:1.14rem;max-width:870px}
+.note,.guide,.secondary,small,footer,.legend,.checks b{font-size:.87rem;color:var(--dim)}
+.note{margin-top:1.1em}
+.links{margin-top:22px;gap:12px 26px;flex-wrap:wrap}
+.links a:first-child{padding:11px 20px;border-radius:5px;background:var(--teal);color:white;text-decoration:none;font-weight:bold}
+.picker{gap:4px;border-top:1px solid var(--line);padding:19px 0 10px;flex-wrap:wrap}
+.picker>b{margin-right:10px}
+.result{font-variant-numeric:tabular-nums}
+.forests,.tables,.text{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:14px 0}
+figure,table{border-top:3px solid var(--teal);background:white;margin:0}
+figure{padding:22px 24px;--first:94px;--last:155px}
+figcaption{font-size:1.26rem;font-weight:700}
+.tag{vertical-align:middle;margin-right:14px}
+.secondary{margin:.35em 0 1em}
+.estimate{display:grid;grid-template-columns:var(--first) 1fr var(--last);align-items:center;border-top:1px solid #e2e9e5;font-size:.95rem}
+.estimate b,small{display:block;line-height:1.45}
+small{font-size:.74rem}
+.gain,.legend b{--tone:var(--teal)}
+.loss,.legend strong{--tone:var(--orange)}
+.plot{position:relative;height:65px;background:linear-gradient(to right,transparent calc(50% - .6px),#789090 calc(50% - .6px),#789090 calc(50% + .6px),transparent calc(50% + .6px))}
+.plot i,.plot b{display:block;position:absolute;top:50%;color:var(--tone);transform:translateY(-50%)}
+.plot i{height:11px;border-left:2px solid;border-right:2px solid;background:linear-gradient(currentColor,currentColor) no-repeat center/100% 2px}
+.plot b{margin-left:-5px;width:10px;height:10px;background:currentColor;border-radius:50%}
+.axis{display:flex;justify-content:space-between;margin:0 var(--last) 0 var(--first);font-size:.72rem;color:var(--dim);border-top:1px solid var(--line)}
+.axis span:nth-child(2){position:absolute;left:50%;transform:translateX(-50%)}
+.axis{position:relative}
+.value{text-align:right;white-space:nowrap}
+.value b,.legend strong,.legend b{color:var(--tone)}
+.legend{justify-content:center;text-align:center;gap:24px;font-size:.82rem}
+.legend b,.legend strong{white-space:nowrap}
+.tables{grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 26px}
+table{font-size:.84rem;border-collapse:collapse;line-height:1.32;width:100%}
+caption{text-align:left;font-weight:bold;font-size:1rem;margin-bottom:.55rem}
+caption small{display:inline;margin-left:6px;font-weight:normal}
+th,td{text-align:right;padding:10px 7px;border-bottom:1px solid #dee6e1;white-space:nowrap}
+th:first-child{text-align:left;white-space:normal}
+thead th{color:var(--teal)}
+th small{font-size:.69rem;font-weight:normal}
+tbody tr:nth-child(even){background:#e8f1eb}
+summary{color:var(--teal);cursor:pointer;font-weight:bold;padding:.85em 0}
+details{border-top:1px solid var(--line)}
+.checks b{display:block;margin-bottom:6px}
+.text{gap:10px 36px}
+.text h3{margin:12px 0 .5em}
+.text p{font-size:.96rem}
+article{margin-top:3em;border-top:2px solid var(--teal)}
+.refs{font-size:.83em;color:var(--dim)}
+.refs li{margin:.5em 0}
+footer{justify-content:space-between;border-top:1px solid var(--line);padding-top:18px;flex-wrap:wrap;margin-top:2.5em}
+@media(max-width:1180px){
+ .tables{gap:10px}
+ table{font-size:.79rem}
+ th,td{padding:10px 4px}
+ figure{padding:18px;--first:80px;--last:146px}
+}
+@media(max-width:1030px){
+ body{max-width:800px}
+ .forests,.tables,.text{grid-template-columns:1fr}
+ .tables{gap:26px}
+ table{font-size:.94rem}
+ th,td{padding:10px}
+ .text{gap:0}
+}
+@media(max-width:620px){
+ :root{font-size:16px}
+ nav{height:64px;gap:4px}
+ label{padding:8px 10px}
+ header{padding:28px 0 16px}
+ header p{font-size:1.04rem}
+ .links{font-size:.92rem}
+ .picker{font-size:.88rem}
+ .picker>b{display:block;width:100%}
+ .legend{display:grid;grid-template-columns:1fr 1fr;gap:6px;justify-items:start}
+ .legend strong{grid-column:2;grid-row:1;justify-self:end}
+ .legend>span{grid-column:1/-1;text-align:left}
+ figure{padding:16px 14px;--first:0;--last:0}
+ .estimate{grid-template-columns:1fr auto;padding-top:12px}
+ .site small{display:inline;margin-left:6px}
+ .site b{display:inline}
+ .value small{font-size:.71rem}
+ .plot{grid-column:1/-1;grid-row:2;height:34px}
+ table{font-size:clamp(12px,3.45vw,15px)}
+ th,td{padding:9px 3px}
+}
+@media(max-width:370px){
+ body{padding:0 12px 30px}
+ nav{font-size:.82rem}
+ nav label{font-size:.8rem;padding:7px}
+ .site small{display:block;margin-left:0}
+ .estimate{font-size:.9rem}
+ th,td{padding:8px 2px}
+ th small{font-size:10px}
+}
+@page{size:A4;margin:14mm}
+@media print{
+ :root{font-size:10pt;line-height:1.38;background:white}
+ body{padding:0;max-width:none}
+ nav,input,.picker,.links,details,footer{display:none}
+ header{padding:0 0 10px}
+ h1{font-size:24pt}
+ h2{font-size:17pt}
+ figure{padding:10px;--first:56px;--last:106px}
+ .forests,.text{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .legend{display:flex;gap:10px}
+ .estimate{grid-template-columns:var(--first) 1fr var(--last);font-size:9pt;padding:0}
+ .plot{grid-area:auto;height:43px;background:none}
+ .plot i{background:none}
+ .plot i:after{content:"";display:block;border-top:1px solid;position:relative;top:5px}
+ .plot b{border:4px solid}
+ .plot:before{content:"";position:absolute;left:50%;border-left:1px solid #789090;height:100%}
+ small,.value small,th small{font-size:7pt}
+ .tables{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ caption{font-size:9pt}
+ table{font-size:7.7pt}
+ th,td{padding:6px 2px}
+ article{break-before:page;margin-top:0}
+ .text p{font-size:10.2pt}
+ a{color:inherit}
+}
+
+body{max-width:1210px;font-variant-numeric:tabular-nums}
+header{max-width:1020px;padding:34px 0 12px}
+header p{max-width:955px}
+.part{padding:35px 0;border-top:2px solid var(--teal)}
+.part h2{margin:.35em 0 .62em}
+h3{font-size:1.13rem;margin:1.22em 0 .38em;line-height:1.3;letter-spacing:-.02em}
+table,figure,.summary{margin:14px 0 18px}
+th,td{padding:9px 7px}
+thead small{color:#43636c}
+.summary,.duo,.trio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px}
+.summary,.trio{grid-template-columns:repeat(3,minmax(0,1fr))}
+.summary div{padding:12px 14px;background:#e2ede7;border-top:3px solid var(--teal)}
+.summary b{display:block;font:normal 2.2rem Georgia,serif;color:var(--teal)}
+.summary small{font-size:.82rem;color:#264c46}
+.duo figure,.trio figure{padding:14px 15px;margin:0}
+figcaption{font-size:1rem;display:flex;align-items:baseline;justify-content:space-between;gap:5px}
+figcaption small{font-size:.76rem;letter-spacing:0;font-weight:normal}
+svg{display:block;width:100%;height:auto}
+figcaption+svg{margin-top:6px}
+svg text{font-family:Arial,sans-serif;fill:#36505d}
+.trio{gap:12px;margin-top:12px}
+.k{font-weight:bold;display:flex;gap:7px;align-items:center}
+.keys{display:flex;flex-wrap:wrap;gap:5px 18px;font-size:.82rem;margin:.75rem 0}
+.k i{width:11px;height:11px;border-radius:3px;background:var(--ink)}
+p.hint{font-size:.86rem;color:#475e65;line-height:1.5;margin:.62em 0 .8em}
+.side{border-left:3px solid var(--teal);padding-left:15px;font-size:.9rem}
+.linkset{margin:14px 0;display:flex;gap:10px 24px;flex-wrap:wrap;font-size:.94rem}
+.heat{background:white;padding:16px}
+.heat>div{display:grid;grid-template-columns:189px 1fr 67px;gap:10px;align-items:center;font-size:.89rem}
+.heat .bands{display:grid;grid-template-columns:repeat(15,1fr);gap:2px}
+.bands i{height:1.42rem;border-radius:1.5px}
+.heat b{text-align:right}
+.heat small{display:flex;justify-content:space-between}
+.heat .row{padding-block:3px}
+.heat figcaption{margin-bottom:8px}
+.fit{background:#e9f0ed;padding:12px 16px;font-size:.96rem}
+.fit b{font-weight:600;color:var(--teal)}
+.footnotes{font-size:.89rem;line-height:1.6}
+.refs{padding-left:1.4em}
+.refs li{padding:3px 0}
+@media(max-width:830px){
+ .trio{grid-template-columns:1fr 1fr}.summary{gap:5px}
+ .summary b{font-size:1.76rem}.summary div{padding:9px 8px}
+}
+@media(max-width:690px){
+ .duo,.trio{grid-template-columns:100%}
+ .summary{grid-template-columns:100%}
+ .summary div{display:grid;grid-template-columns:103px 1fr;align-items:center;padding:6px 10px}
+ .summary b{font-size:1.65rem}
+ .part{padding:23px 0}
+ .heat{padding:10px 7px}.heat>div{grid-template-columns:97px 1fr 45px;gap:5px;font-size:.78rem}
+ .heat .bands{gap:1px}
+ td,th{padding:7px 3px}
+ th{white-space:normal}
+ .linkset{gap:7px 16px}
+ th small{font-size:10.5px}
+}
+@media(max-width:420px){
+ table{font-size:clamp(10.4px,3.12vw,12px)}
+ td,th{padding:7px 1.5px}
+ .heat>div{grid-template-columns:86px 1fr 39px;gap:4px;font-size:.73rem}
+ th small{font-size:9px}
+ .bands i{height:1.3rem}
+}
+@media print{
+ :root{font-size:10pt;line-height:1.42}
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ body{max-width:none;padding:0}
+ header{padding:3px 0 5px}
+ nav,input,footer,.linkset{display:none}
+ .part{break-before:page;padding:10px 0 0}
+ figure,table,.fit,.summary{break-inside:avoid}
+ td,th{padding:5px 4px}
+ table{font-size:8.9pt}
+ .duo,.trio{gap:10px}
+ .duo figure,.trio figure{padding:9px}
+ .heat>div{grid-template-columns:155px 1fr 50px}
+ .summary b{font-size:1.95rem}
+ .summary div{padding:9px}
+ .summary,table{margin:9px 0 11px}
+ .part{padding-top:9px}
+ .part h2{margin:.25em 0 .48em}
+ header p{font-size:1.05rem}
+ h1{font-size:22pt}
+ .side{line-height:1.35}
+ .fit{padding:9px 12px}
+ #updates td,#updates th{padding:3.2px 4px}
+ #updates p{line-height:1.36}
+ #updates table{font-size:8.6pt;margin:8px 0}
+ #updates caption{margin-bottom:5px}
+ .footnotes{font-size:9.4pt}
+ h2{margin:.9em 0 .42em}
+}
+
+.pow .keys{margin-top:4px}
+.pow svg{max-width:780px;margin:0 auto}
+.pow .traces{display:grid;grid-template-columns:minmax(0,2.35fr) minmax(0,1fr);gap:24px;align-items:center}
+.readout{display:grid;gap:4px;font-variant-numeric:tabular-nums}
+.readout > div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;padding:7px 10px;background:#f0f2ef}
+.readout strong{font-size:1.13em}
+.multipliers{display:grid;grid-template-columns:6rem 1fr 1fr;gap:5px 16px;font-size:.89rem}
+.multipliers .row{display:grid;grid-template-columns:minmax(0,1fr) 3.6rem;align-items:center;text-align:right;font-variant-numeric:tabular-nums}
+.multipliers i,.multipliers u{display:block;height:10px;background:#dce4e2}
+.multipliers u{background:#00655a}
+.multipliers .row.up u{background:#aa4521}
+.peak-warn{border-left:3px solid #a33b13;background:#f4e7df;padding:13px 15px}
+.peak-warn b{color:#90300c}
+.pow figcaption{margin:0 0 6px}
+@media(max-width:760px){
+ .pow .traces{grid-template-columns:1fr;gap:7px}
+ .pow .readout{grid-template-columns:repeat(3,minmax(0,1fr));font-size:.9rem}
+ .pow .readout>div{padding:6px}
+ table{font-size:.84rem}
+ th{white-space:normal}
+}
+@media(max-width:575px){
+ .pow{padding:12px}
+ .pow svg text{font-size:19px}
+ .pow .readout>div{display:grid;font-size:.9em}
+ .multipliers{gap:4px 10px;grid-template-columns:4rem 1fr 1fr;font-size:.79rem}
+ .multipliers .row{display:flex;flex-direction:column-reverse;align-items:end}
+ .multipliers i{width:100%}
+ table{font-size:11.7px}
+ td,th{padding:7px 2px}
+}
+@media(max-width:370px){
+ .summary div{grid-template-columns:91px 1fr}
+ table{font-size:10.4px}
+ td,th{padding-inline:1px}
+ .pow .readout strong{font-size:1em}
+}
+@media print{
+ :root{font-size:10.65pt;line-height:1.46}
+ table{font-size:9.3pt}
+ p.hint{font-size:9.7pt}
+ .pow .traces{grid-template-columns:minmax(0,2.6fr) minmax(0,1fr);gap:14px}
+ .pow .readout{grid-template-columns:1fr}
+ .pow{padding:14px 15px}
+ .pow .keys{font-size:9pt}
+ .pow svg{max-height:207px}
+ .multipliers{gap:3px 19px;font-size:9.3pt}
+ .refs{font-size:9.35pt}
+ .refs li{padding:1px 0}
+ .peak-warn{padding:9px 14px}
+}
+</style></head>
+<body><input type="radio" id="ko" name="language" checked>
+<input type="radio" id="en" name="language">
+<nav><a href="./index.html">Human World Model</a><label for="ko" lang="ko">한국어</label><label for="en" lang="en">English</label></nav>
+<main>
+    <header><div class="kicker">69 &nbsp; / &nbsp; <span lang="ko">보행 역학 · 연구 초안</span><span lang="en">Walking mechanics · Research draft</span></div>
+    <h1><span lang="ko">평지 걸음으로 내리막의 무릎을 예측할 수 있을까?</span><span lang="en">Can a level walk predict knee power downhill?</span></h1>
+    <p><span lang="ko">평지를 걸을 때 세 관절에서 측정한 파워가 경사 보행의 예측을 얼마나 바꾸는지 시험했습니다. 두 번째 실험실에서 평균 오차는 줄었지만 가장 큰 오차는 여전히 내리막의 무릎에 남았습니다.</span><span lang="en">We tested whether a level walking trial could improve estimates of hip, knee and ankle power on slopes. Average error fell in a second laboratory. The largest remaining error was at the knee on the way down.</span></p>
+    <div class="byline">Human World Model · <span lang="ko">공개 자료 재분석 · 심사 전</span><span lang="en">Reanalysis of public data · Before peer review</span></div></header>
+    <figure class="pow"><figcaption><span lang="ko">한 보행 주기에서 세 관절의 파워</span><span lang="en">Power at three joints over a stride</span> · W/kg</figcaption>
+    <div class="keys"><span class="k"><i style="background:#00665c"></i><span lang="ko">고관절</span><span lang="en">Hip</span></span><span class="k"><i style="background:#a24119"></i><span lang="ko">무릎</span><span lang="en">Knee</span></span><span class="k"><i style="background:#535484"></i><span lang="ko">발목</span><span lang="en">Ankle</span></span></div><div class="traces"><svg aria-hidden="true" viewBox="0 0 520 219" font-size="15"><text x="38" y="188.0" text-anchor="end">−3</text><path d="M44 183.0 h440" stroke="#dfe7e3"/><text x="38" y="160.3" text-anchor="end">−2</text><path d="M44 155.3 h440" stroke="#dfe7e3"/><text x="38" y="132.7" text-anchor="end">−1</text><path d="M44 127.7 h440" stroke="#dfe7e3"/><text x="38" y="105.0" text-anchor="end">0</text><path d="M44 100.0 h440" stroke="#829993"/><text x="38" y="77.3" text-anchor="end">1</text><path d="M44 72.3 h440" stroke="#dfe7e3"/><text x="38" y="49.7" text-anchor="end">2</text><path d="M44 44.7 h440" stroke="#dfe7e3"/><text x="38" y="22.0" text-anchor="end">3</text><path d="M44 17.0 h440" stroke="#dfe7e3"/><text x="44.0" y="207" text-anchor="middle">0%</text><text x="154.0" y="207" text-anchor="middle">25%</text><text x="264.0" y="207" text-anchor="middle">50%</text><text x="374.0" y="207" text-anchor="middle">75%</text><text x="484.0" y="207" text-anchor="middle">100%</text><path d="M289.10 17 v166" stroke="#294946" stroke-dasharray="3 3"/><polyline points="44.00,101.34 46.95,101.46 49.91,101.48 52.86,101.13 55.81,100.92 58.77,100.82 61.72,100.92 64.67,101.02 67.62,101.05 70.58,101.18 73.53,101.42 76.48,101.43 79.44,101.34 82.39,100.82 85.34,99.92 88.30,98.78 91.25,97.30 94.20,95.97 97.15,94.77 100.11,93.94 103.06,93.80 106.01,94.03 108.97,94.54 111.92,95.49 114.87,96.72 117.83,97.87 120.78,99.11 123.73,100.47 126.68,101.54 129.64,102.27 132.59,102.86 135.54,103.45 138.50,103.82 141.45,104.19 144.40,104.36 147.36,104.58 150.31,104.75 153.26,104.94 156.21,105.22 159.17,105.28 162.12,105.32 165.07,105.53 168.03,105.35 170.98,105.33 173.93,105.44 176.89,105.41 179.84,105.16 182.79,104.85 185.74,104.56 188.70,104.38 191.65,104.20 194.60,104.16 197.56,104.13 200.51,104.09 203.46,104.09 206.42,104.14 209.37,104.32 212.32,104.58 215.28,104.78 218.23,105.12 221.18,105.43 224.13,105.79 227.09,106.11 230.04,106.37 232.99,106.72 235.95,106.79 238.90,107.16 241.85,107.52 244.81,107.76 247.76,107.73 250.71,107.50 253.66,107.42 256.62,107.04 259.57,106.14 262.52,105.04 265.48,103.57 268.43,101.17 271.38,98.49 274.34,95.48 277.29,91.59 280.24,88.51 283.19,85.91 286.15,83.71 289.10,82.39 292.05,82.07 295.01,82.19 297.96,82.59 300.91,83.18 303.87,83.40 306.82,83.86 309.77,83.87 312.72,83.60 315.68,83.49 318.63,83.88 321.58,84.25 324.54,84.46 327.49,84.63 330.44,84.75 333.40,84.89 336.35,85.63 339.30,86.66 342.26,88.05 345.21,89.56 348.16,91.30 351.11,92.69 354.07,94.04 357.02,95.28 359.97,96.67 362.93,98.02 365.88,99.13 368.83,99.93 371.79,100.56 374.74,100.84 377.69,101.10 380.64,101.42 383.60,101.50 386.55,101.51 389.50,101.41 392.46,101.30 395.41,101.24 398.36,101.12 401.32,101.00 404.27,100.82 407.22,100.59 410.17,100.30 413.13,99.84 416.08,99.19 419.03,98.36 421.99,97.29 424.94,96.01 427.89,94.61 430.85,93.31 433.80,92.10 436.75,91.31 439.70,90.67 442.66,90.58 445.61,91.14 448.56,92.17 451.52,93.39 454.47,94.78 457.42,96.12 460.38,97.20 463.33,98.18 466.28,99.06 469.23,99.68 472.19,100.08 475.14,100.57 478.09,101.05 481.05,101.31 484.00,101.65" fill="none" stroke="#00665c" stroke-linejoin="round" stroke-width="2.7" /><circle cx="289.10" cy="82.39" r="4.5" fill="#00665c" stroke="white" stroke-width="1.6"/><polyline points="44.00,86.81 46.95,86.98 49.91,86.91 52.86,87.31 55.81,88.33 58.77,90.69 61.72,94.01 64.67,98.70 67.62,104.71 70.58,111.23 73.53,118.51 76.48,125.03 79.44,130.83 82.39,135.04 85.34,137.64 88.30,138.58 91.25,138.20 94.20,135.42 97.15,131.34 100.11,126.83 103.06,121.12 106.01,115.48 108.97,109.69 111.92,105.25 114.87,101.66 117.83,98.27 120.78,96.12 123.73,94.69 126.68,93.71 129.64,93.11 132.59,92.50 135.54,92.48 138.50,92.64 141.45,92.98 144.40,93.17 147.36,93.79 150.31,94.30 153.26,94.88 156.21,95.45 159.17,96.14 162.12,96.76 165.07,97.49 168.03,98.11 170.98,98.62 173.93,99.18 176.89,99.69 179.84,100.15 182.79,100.49 185.74,100.77 188.70,101.00 191.65,101.27 194.60,101.43 197.56,101.68 200.51,101.89 203.46,102.10 206.42,102.40 209.37,102.71 212.32,102.97 215.28,103.26 218.23,103.49 221.18,103.76 224.13,104.23 227.09,104.66 230.04,105.26 232.99,105.95 235.95,106.82 238.90,107.64 241.85,108.85 244.81,110.12 247.76,111.82 250.71,113.45 253.66,115.32 256.62,117.95 259.57,120.99 262.52,124.37 265.48,128.28 268.43,132.65 271.38,137.57 274.34,142.01 277.29,145.62 280.24,149.72 283.19,152.44 286.15,154.81 289.10,156.13 292.05,155.45 295.01,154.71 297.96,152.76 300.91,150.48 303.87,147.82 306.82,144.09 309.77,140.64 312.72,137.01 315.68,133.40 318.63,129.22 321.58,124.86 324.54,120.67 327.49,116.82 330.44,113.65 333.40,110.62 336.35,107.61 339.30,105.03 342.26,102.69 345.21,100.82 348.16,99.47 351.11,98.46 354.07,97.65 357.02,97.03 359.97,96.83 362.93,96.58 365.88,96.53 368.83,96.95 371.79,97.32 374.74,97.88 377.69,98.51 380.64,98.95 383.60,99.56 386.55,100.13 389.50,100.81 392.46,101.47 395.41,102.29 398.36,103.16 401.32,103.88 404.27,104.95 407.22,106.11 410.17,107.68 413.13,109.58 416.08,112.44 419.03,115.58 421.99,119.37 424.94,123.27 427.89,127.41 430.85,131.70 433.80,135.16 436.75,138.55 439.70,141.00 442.66,142.24 445.61,142.31 448.56,140.23 451.52,137.03 454.47,131.61 457.42,125.23 460.38,118.41 463.33,111.22 466.28,104.34 469.23,98.87 472.19,94.84 475.14,91.53 478.09,89.20 481.05,88.34 484.00,88.42" fill="none" stroke="#a24119" stroke-linejoin="round" stroke-width="2.7" /><circle cx="289.10" cy="156.13" r="4.5" fill="#a24119" stroke="white" stroke-width="1.6"/><polyline points="44.00,101.55 46.95,102.54 49.91,103.86 52.86,105.40 55.81,106.87 58.77,108.10 61.72,109.24 64.67,109.90 67.62,110.54 70.58,111.53 73.53,112.96 76.48,114.76 79.44,117.01 82.39,119.96 85.34,122.81 88.30,125.75 91.25,127.95 94.20,129.51 97.15,130.81 100.11,131.32 103.06,130.92 106.01,130.38 108.97,129.18 111.92,127.80 114.87,126.05 117.83,123.92 120.78,121.81 123.73,119.87 126.68,117.58 129.64,115.52 132.59,113.26 135.54,111.31 138.50,109.64 141.45,108.14 144.40,107.16 147.36,106.20 150.31,105.58 153.26,105.37 156.21,105.34 159.17,105.63 162.12,106.16 165.07,106.70 168.03,107.35 170.98,108.20 173.93,109.44 176.89,110.29 179.84,111.44 182.79,112.46 185.74,113.79 188.70,115.10 191.65,116.31 194.60,117.73 197.56,119.24 200.51,120.81 203.46,122.19 206.42,123.72 209.37,125.17 212.32,126.66 215.28,128.21 218.23,129.67 221.18,131.28 224.13,132.69 227.09,133.82 230.04,134.82 232.99,135.63 235.95,136.32 238.90,136.58 241.85,136.01 244.81,134.89 247.76,133.71 250.71,131.06 253.66,127.01 256.62,122.57 259.57,117.04 262.52,109.87 265.48,100.32 268.43,90.60 271.38,79.18 274.34,68.84 277.29,58.12 280.24,49.87 283.19,43.26 286.15,40.14 289.10,38.03 292.05,39.78 295.01,45.44 297.96,52.94 300.91,62.64 303.87,73.39 306.82,82.42 309.77,90.27 312.72,95.13 315.68,98.12 318.63,99.80 321.58,100.21 324.54,99.95 327.49,99.60 330.44,99.00 333.40,98.44 336.35,98.10 339.30,98.00 342.26,97.97 345.21,98.18 348.16,98.45 351.11,98.81 354.07,99.15 357.02,99.38 359.97,99.50 362.93,99.59 365.88,99.64 368.83,99.69 371.79,99.72 374.74,99.76 377.69,99.80 380.64,99.83 383.60,99.85 386.55,99.87 389.50,99.91 392.46,99.94 395.41,99.97 398.36,100.01 401.32,100.05 404.27,100.11 407.22,100.17 410.17,100.22 413.13,100.29 416.08,100.39 419.03,100.45 421.99,100.49 424.94,100.51 427.89,100.51 430.85,100.46 433.80,100.39 436.75,100.32 439.70,100.22 442.66,100.19 445.61,100.10 448.56,100.05 451.52,100.06 454.47,100.12 457.42,100.14 460.38,100.16 463.33,100.10 466.28,99.98 469.23,99.90 472.19,99.81 475.14,99.85 478.09,100.05 481.05,100.53 484.00,101.14" fill="none" stroke="#535484" stroke-linejoin="round" stroke-width="2.7" stroke-dasharray="6 4"/><circle cx="289.10" cy="38.03" r="4.5" fill="#535484" stroke="white" stroke-width="1.6"/></svg><div class="readout"><div><span><span lang="ko">고관절</span><span lang="en">Hip</span></span><strong style="color:#00665c">+0.64</strong></div><div><span><span lang="ko">무릎</span><span lang="en">Knee</span></span><strong style="color:#a24119">−2.03</strong></div><div><span><span lang="ko">발목</span><span lang="en">Ankle</span></span><strong style="color:#535484">+2.24</strong></div></div></div>
+    <p class="hint"><span lang="ko">−10° 트레드밀, 1.0 m/s. 10명의 평균입니다. 발이 닿고 한 주기의 55.7%가 지났을 때 무릎은 기계적 에너지를 흡수하고 발목은 에너지를 냅니다. 그림은 화면과 같은 집단 평균이며 예측 오차는 아래에서 따로 평가했습니다.</span><span lang="en">−10° treadmill, 1.0 m/s. At 55.7% of a stride from foot strike, the knee absorbs mechanical energy as the ankle generates it. The curves show the same ten-person means as the viewer. We evaluated predictions separately.</span></p></figure>
+    <h3><span lang="ko">개인의 평지 파형을 더했을 때 평균 절대오차의 감소율</span><span lang="en">Reduction in mean absolute error after personal calibration</span></h3>
+    <div class="summary"><div><b>20.0%</b><small><span lang="ko">트레드밀 · 10명</span><span lang="en">Treadmill · 10 people</span></small></div><div><b>7.6%</b><small><span lang="ko">경사로 · 현지 기준 · 19명</span><span lang="en">Ramp · Local reference · 19 people</span></small></div><div><b>14.5%</b><small><span lang="ko">같은 19명 · 현지 경사 자료 없이</span><span lang="en">Same 19 · No local ramp records</span></small></div></div>
+    <p class="hint"><span lang="ko">세 관절과 양방향을 모두 평균했습니다. 각 비교에서 집단 기준과 개인 보정을 같은 사람에게 적용했습니다. 두 경사로 수치는 같은 참가자를 두 방식으로 예측한 결과입니다.</span><span lang="en">Each comparison covers three joints and both directions. We evaluated a group reference and a personal correction on the same people. The two ramp analyses reuse one cohort.</span></p>
+    <table><caption><span lang="ko">내리막 무릎만 따로 본 평균 절대오차</span><span lang="en">Descriptive result for the downhill knee alone</span> · W/kg</caption><thead><tr><th scope="col"><span lang="ko">기준 자료</span><span lang="en">Reference</span></th><th scope="col"><span lang="ko">집단 기준</span><span lang="en">Group</span></th><th scope="col"><span lang="ko">전체 차이</span><span lang="en">Full</span></th><th scope="col"><span lang="ko">학습 비율</span><span lang="en">Weighted</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">트레드밀</span><span lang="en">Treadmill</span> −5°</th><td>0.20098</td><td>0.17423</td><td>0.17208</td></tr><tr><th scope="row"><span lang="ko">현지</span><span lang="en">Local</span> −10°</th><td>0.39542</td><td>0.36973</td><td>0.36623</td></tr><tr><th scope="row"><span lang="ko">이전 연구</span><span lang="en">Transferred</span> −10°</th><td>0.51790</td><td>0.46366</td><td>0.45393</td></tr></tbody></table>
+    <p class="side"><span lang="ko">새 실험실에서 가장 중요한 차이 중 하나는 한 걸음을 어디서부터 세는가였습니다. 오르막의 시작을 맞추지 않으면 보정한 쪽의 오차가 더 컸습니다.</span><span lang="en">One of the most consequential choices was where a stride began. Leaving the uphill trials misaligned made the corrected estimate worse than the group reference.</span></p>
+    <div class="linkset"><a href="../?lang=auto#world/power"><span lang="ko">내리막 무릎</span><span lang="en">Downhill knee</span> ↗</a><a href="../?lang=auto#world/power/up"><span lang="ko">오르막 발목</span><span lang="en">Uphill ankle</span> ↗</a><a href="../?lang=auto#world/power/work"><span lang="ko">한 주기의 일</span><span lang="en">Work over one stride</span> ↗</a></div><section class="part" id="learn"><div class="kicker">01 &nbsp; / &nbsp; <span lang="ko">트레드밀</span><span lang="en">Treadmill</span></div><h2><span lang="ko">평지에서 보인 개인차가 얼마나 남을까?</span><span lang="en">How much of a level-walking difference persists?</span></h2>
+    <p><span lang="ko">한 사람씩 평가 대상으로 남겨 두고 나머지 9명의 평지와 ±10°만 사용했습니다. 경사마다 속도는 0.8, 1.0, 1.2 m/s였습니다. 기준 파형은 평지와 같은 방향 10° 집단 평균의 산술평균입니다. 각속도와 모멘트의 곱을 구하기 전에 각도, 모멘트, 주기 길이부터 보간하는 방법도 비교했습니다.</span><span lang="en">We held out one person at a time and trained on the other nine at 0° and ±10°, at 0.8, 1.0 and 1.2 m/s. The midpoint reference averaged level and same-direction 10° group waveforms. We also interpolated angles, moments and durations before computing power.</span></p>
+    <div class="fit"><b><span lang="ko">예측 = 기준 파형 + 반영 비율 × (본인 평지 − 집단 평지)</span><span lang="en">Forecast = reference + weight × (own level − group level)</span></b>
+    <p><span lang="ko">관절과 방향마다 평지의 개인차로 ±10°의 개인차를 설명하는 최소제곱 기울기 b를 0~1로 제한했습니다. 속도와 시점에 걸쳐 하나씩 학습했습니다. ±5°에서는 평지 비율 1과 b를 평균합니다.</span><span lang="en">For each joint and direction we regressed deviations at ±10° on the corresponding level deviations, pooling speeds and phases. We constrained the least-squares slope b to [0, 1]. At ±5° the weight is (1 + b) / 2.</span></p></div>
+    <table><caption><span lang="ko">제외한 사람의 ±5° 파워 예측 오차</span><span lang="en">Power error at ±5° in held-out people</span> · W/kg</caption><thead><tr><th scope="col"><span lang="ko">방법</span><span lang="en">Method</span></th><th scope="col"><span lang="ko">전체</span><span lang="en">Overall</span></th><th scope="col"><span lang="ko">고관절</span><span lang="en">Hip</span></th><th scope="col"><span lang="ko">무릎</span><span lang="en">Knee</span></th><th scope="col"><span lang="ko">발목</span><span lang="en">Ankle</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">평지 평균</span><span lang="en">Level mean</span></th><td>0.26162</td><td>0.2619</td><td>0.2686</td><td>0.2543</td></tr><tr><th scope="row"><span lang="ko">중간 경사 기준</span><span lang="en">Midpoint</span></th><td>0.20450</td><td>0.2019</td><td>0.2019</td><td>0.2098</td></tr><tr><th scope="row"><span lang="ko">역학량 보간</span><span lang="en">Interpolate inputs</span></th><td>0.20345</td><td>0.2036</td><td>0.1982</td><td>0.2086</td></tr><tr><th scope="row"><span lang="ko">본인 평지</span><span lang="en">Own level</span></th><td>0.22974</td><td>0.2315</td><td>0.2476</td><td>0.2102</td></tr><tr><th scope="row"><span lang="ko">전체 차이</span><span lang="en">Full</span></th><td>0.16630</td><td>0.1601</td><td>0.1774</td><td>0.1614</td></tr><tr><th scope="row"><span lang="ko">학습 비율</span><span lang="en">Weighted</span></th><td>0.16366</td><td>0.1585</td><td>0.1727</td><td>0.1597</td></tr></tbody></table>
+    <p><span lang="ko">평가한 60조건에서 집단 기준과의 오차 차이는 −0.04084 [−0.06746, −0.02184] W/kg이었습니다. 10명 모두에서 줄었습니다. 전체 차이를 더하는 방법과 비교하면 −0.00264 [−0.00677, +0.00247]로, 계수 학습의 추가 이득은 불확실했습니다.</span><span lang="en">Over 60 test conditions, the difference in error versus midpoint was −0.04084 [−0.06746, −0.02184] W/kg. Error fell in all ten people. The difference versus adding the full deviation was −0.00264 [−0.00677, +0.00247], leaving the extra benefit of learning uncertain.</span></p>
+    <figure><figcaption><span lang="ko">두 번째 연구로 옮긴 여섯 계수 b</span><span lang="en">Six coefficients b taken to the second study</span></figcaption>
+    <div class="multipliers"><span></span><b><span lang="ko">내리막</span><span lang="en">Downhill</span> −10°</b><b><span lang="ko">오르막</span><span lang="en">Uphill</span> +10°</b><b><span lang="ko">고관절</span><span lang="en">Hip</span></b><div class="row down"><i aria-hidden="true"><u style="width:59.1%"></u></i>59.1%</div><div class="row up"><i aria-hidden="true"><u style="width:71.9%"></u></i>71.9%</div><b><span lang="ko">무릎</span><span lang="en">Knee</span></b><div class="row down"><i aria-hidden="true"><u style="width:69.9%"></u></i>69.9%</div><div class="row up"><i aria-hidden="true"><u style="width:52.3%"></u></i>52.3%</div><b><span lang="ko">발목</span><span lang="en">Ankle</span></b><div class="row down"><i aria-hidden="true"><u style="width:64.7%"></u></i>64.7%</div><div class="row up"><i aria-hidden="true"><u style="width:100.0%"></u></i>100.0%</div></div>
+    <p class="hint"><span lang="ko">처음 10명 전원으로 다시 학습해 고정했습니다. 오르막에서 무릎은 평지 차이의 약 절반을, 발목은 그 차이 전체를 반영했습니다.</span><span lang="en">Refitting on all ten treadmill participants fixed these weights. Uphill, the model retained about half of the level difference for the knee and the full difference for the ankle.</span></p></figure>
+    <p><span lang="ko">속도가 0.8에서 1.2 m/s로 높아지면서 오차는 0.1397에서 0.1914 W/kg으로 커졌습니다. 두 명을 함께 제외한 뒤 본인의 평지 기록을 쓰면 0.16452, 상대의 기록으로 바꾸면 0.23756 W/kg이었습니다.</span><span lang="en">Error rose from 0.1397 to 0.1914 W/kg as speed increased from 0.8 to 1.2 m/s. When we held out two people together, the correct level record gave 0.16452 W/kg and exchanging the records gave 0.23756 W/kg.</span></p>
+    <div class="linkset"><a href="../?lang=auto#world/power/file"><span lang="ko">평지 기록으로 보정</span><span lang="en">Use a level record</span> ↗</a></div></section><section class="part" id="local"><div class="kicker">02 &nbsp; / &nbsp; <span lang="ko">외부 평가 · 현지 기준</span><span lang="en">External test · Local reference</span></div><h2><span lang="ko">먼저 한 주기의 시작을 맞췄습니다</span><span lang="en">Aligning the beginning of each stride</span></h2>
+    <p><span lang="ko">두 번째 실험실은 평지와 내리막을 발이 닿을 때부터, 오르막을 발끝이 떨어질 때부터 기록했습니다. 각 사람은 평가할 때 자신의 평지 기록만 제공했습니다. 새 실험실의 다른 18명이 평지와 경사로의 집단 기준을 제공했습니다. 계수 b는 고정했습니다.</span><span lang="en">The second laboratory began level and downhill trials at foot strike and uphill trials at toe-off. Each person supplied only their own level data for calibration. The other 18 provided local level and ramp references. We kept the six coefficients fixed.</span></p>
+    <p><span lang="ko">다른 18명의 평지와 오르막 수직 지면반력 곡선이 가장 잘 맞도록 시작점을 찾았습니다. 19번 모두 100점 중 35점만큼 옮겨야 했습니다. 평가 대상자의 오르막 파형은 채점할 때만 썼습니다.</span><span lang="en">We matched the other 18 participants’ vertical ground reaction force curves on level and uphill trials. The offset was 35 of 100 samples in every fold. The held-out uphill trial entered only the score.</span></p>
+    <table><caption><span lang="ko">현지 기준으로 예측한 ±10°의 오차</span><span lang="en">Errors at ±10° using local references</span> · W/kg</caption><thead><tr><th scope="col"><span lang="ko">방법</span><span lang="en">Method</span></th><th scope="col"><span lang="ko">전체</span><span lang="en">Overall</span></th><th scope="col"><span lang="ko">내리막</span><span lang="en">Downhill</span></th><th scope="col"><span lang="ko">오르막</span><span lang="en">Uphill</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">평지 재사용</span><span lang="en">Own level</span></th><td>0.40008</td><td>0.39650</td><td>0.40366</td></tr><tr><th scope="row"><span lang="ko">집단 기준</span><span lang="en">Group</span></th><td>0.23332</td><td>0.24380</td><td>0.22284</td></tr><tr><th scope="row"><span lang="ko">전체 차이</span><span lang="en">Full</span></th><td>0.22521</td><td>0.24149</td><td>0.20892</td></tr><tr><th scope="row"><span lang="ko">시차 무시</span><span lang="en">No shift</span></th><td>0.25318</td><td>0.22827</td><td>0.27810</td></tr><tr><th scope="row"><span lang="ko">학습 비율</span><span lang="en">Weighted</span></th><td>0.21569</td><td>0.22827</td><td>0.20310</td></tr></tbody></table>
+    <p><span lang="ko">집단 기준과 비교한 차이는 −0.01763 [−0.02878, −0.00675] W/kg으로 19명 중 17명의 오차가 줄었습니다. 전체 차이를 더하는 방법과 비교하면 −0.00952 [−0.01504, −0.00408]였습니다. 시작을 맞추지 않으면 오르막에서만 오차가 커져 전체 이득이 사라졌습니다.</span><span lang="en">The difference versus the group reference was −0.01763 [−0.02878, −0.00675] W/kg. Error fell in 17 of 19 people. The difference versus full transfer was −0.00952 [−0.01504, −0.00408]. Skipping alignment affected only ascent and erased the overall gain.</span></p>
+    <figure class="pow"><figcaption><span lang="ko">내리막 무릎에서 오차가 커지는 순간</span><span lang="en">When errors increase at the downhill knee</span> · W/kg</figcaption>
+    <div class="keys"><span class="k"><i style="background:#00665c"></i><span lang="ko">집단 기준</span><span lang="en">Group</span></span><span class="k"><i style="background:#a24119"></i><span lang="ko">학습 비율</span><span lang="en">Weighted</span></span></div><svg aria-hidden="true" viewBox="0 0 520 219" font-size="15"><text x="38" y="188.0" text-anchor="end">0</text><path d="M44 183.0 h440" stroke="#829993"/><text x="38" y="132.7" text-anchor="end">0.5</text><path d="M44 127.7 h440" stroke="#dfe7e3"/><text x="38" y="77.3" text-anchor="end">1</text><path d="M44 72.3 h440" stroke="#dfe7e3"/><text x="38" y="22.0" text-anchor="end">1.5</text><path d="M44 17.0 h440" stroke="#dfe7e3"/><text x="44.0" y="207" text-anchor="middle">0%</text><text x="154.0" y="207" text-anchor="middle">25%</text><text x="264.0" y="207" text-anchor="middle">50%</text><text x="374.0" y="207" text-anchor="middle">75%</text><text x="484.0" y="207" text-anchor="middle">100%</text><polyline points="44.00,163.83 48.44,144.89 52.89,150.63 57.33,134.96 61.78,102.07 66.22,82.16 70.67,62.77 75.11,45.53 79.56,35.54 84.00,36.54 88.44,47.00 92.89,59.32 97.33,74.27 101.78,83.94 106.22,91.83 110.67,94.29 115.11,95.58 119.56,100.61 124.00,108.38 128.44,114.00 132.89,120.20 137.33,126.11 141.78,129.05 146.22,131.71 150.67,135.29 155.11,138.77 159.56,142.31 164.00,145.99 168.44,149.57 172.89,152.01 177.33,153.36 181.78,154.51 186.22,155.57 190.67,156.48 195.11,157.62 199.56,156.72 204.00,156.32 208.44,155.46 212.89,154.92 217.33,154.43 221.78,154.19 226.22,153.80 230.67,153.67 235.11,153.05 239.56,150.92 244.00,148.20 248.44,143.91 252.89,138.71 257.33,131.97 261.78,126.00 266.22,120.86 270.67,117.25 275.11,116.97 279.56,118.89 284.00,121.29 288.44,127.58 292.89,132.98 297.33,139.31 301.78,144.96 306.22,145.77 310.67,143.43 315.11,140.61 319.56,143.82 324.00,151.90 328.44,159.85 332.89,167.54 337.33,171.04 341.78,172.80 346.22,174.06 350.67,174.61 355.11,174.26 359.56,174.67 364.00,174.77 368.44,174.92 372.89,175.13 377.33,173.93 381.78,172.15 386.22,170.37 390.67,168.87 395.11,166.95 399.56,165.15 404.00,162.68 408.44,160.76 412.89,159.88 417.33,160.05 421.78,158.32 426.22,155.50 430.67,152.56 435.11,150.73 439.56,148.74 444.00,144.93 448.44,142.42 452.89,142.26 457.33,144.63 461.78,148.88 466.22,154.53 470.67,158.78 475.11,163.07 479.56,165.49 484.00,164.22" fill="none" stroke="#00665c" stroke-linejoin="round" stroke-width="2.7" /><polyline points="44.00,165.94 48.44,148.51 52.89,152.40 57.33,134.11 61.78,107.56 66.22,89.39 70.67,70.12 75.11,55.27 79.56,47.09 84.00,51.11 88.44,57.79 92.89,67.52 97.33,78.31 101.78,86.90 106.22,96.41 110.67,99.39 115.11,99.39 119.56,103.34 124.00,110.24 128.44,118.89 132.89,125.69 137.33,130.98 141.78,137.14 146.22,140.36 150.67,143.48 155.11,146.35 159.56,149.56 164.00,152.91 168.44,155.51 172.89,156.55 177.33,157.31 181.78,158.07 186.22,158.74 190.67,159.28 195.11,159.77 199.56,158.42 204.00,157.54 208.44,156.19 212.89,155.17 217.33,154.63 221.78,154.71 226.22,154.66 230.67,154.90 235.11,154.66 239.56,153.04 244.00,150.93 248.44,147.94 252.89,143.72 257.33,138.20 261.78,133.47 266.22,128.37 270.67,125.20 275.11,124.22 279.56,125.71 284.00,129.32 288.44,136.66 292.89,144.10 297.33,147.29 301.78,152.82 306.22,151.71 310.67,149.87 315.11,152.61 319.56,151.04 324.00,155.84 328.44,160.03 332.89,164.19 337.33,167.69 341.78,169.12 346.22,170.55 350.67,172.21 355.11,173.50 359.56,174.01 364.00,174.26 368.44,175.11 372.89,175.02 377.33,173.46 381.78,171.82 386.22,170.26 390.67,168.50 395.11,166.99 399.56,165.43 404.00,164.02 408.44,162.86 412.89,162.67 417.33,161.19 421.78,158.72 426.22,155.29 430.67,152.68 435.11,149.05 439.56,144.09 444.00,141.11 448.44,140.43 452.89,142.11 457.33,145.73 461.78,150.86 466.22,154.57 470.67,159.21 475.11,163.50 479.56,165.55 484.00,167.01" fill="none" stroke="#a24119" stroke-linejoin="round" stroke-width="2.7" /></svg>
+    <p class="hint"><span lang="ko">발이 닿은 뒤 시점별로 19명의 절대오차를 평균했습니다. 학습한 비율을 써도 8.1%에서 오차가 1.228 W/kg까지 커졌습니다.</span><span lang="en">Mean absolute error across 19 people by phase after initial contact. The weighted model still reached 1.228 W/kg at 8.1% of the stride.</span></p></figure>
+    <p class="hint"><span lang="ko">본인과 비교 대상자를 둘 다 제외하고 다시 계산한 오차는 본인의 평지 기록으로 0.21612, 바꿔 넣은 기록으로 0.25860 W/kg이었습니다. 18명의 필터 처리된 파형에서도 집단 기준 대비 차이는 −0.02058 [−0.03160, −0.00974] W/kg이었습니다.</span><span lang="en">With both recipient and donor held out, error was 0.21612 W/kg with the recipient’s level record and 0.25860 with the donor’s. Using filtered signals in 18 people gave a difference of −0.02058 [−0.03160, −0.00974] W/kg versus the local mean.</span></p>
+    <div class="linkset"><a href="../?lang=auto#world/power/test"><span lang="ko">평가 조건별 오차</span><span lang="en">Inspect test errors</span> ↗</a></div></section><section class="part" id="direct"><div class="kicker">03 &nbsp; / &nbsp; <span lang="ko">추가 분석 · 기준까지 옮기기</span><span lang="en">Secondary analysis · Transferring the reference</span></div><h2><span lang="ko">새 실험실에서 경사로 기록을 쓸 수 없다면</span><span lang="en">What if the new lab has no ramp records?</span></h2>
+    <p><span lang="ko">현지 기준을 트레드밀의 집단 평균으로 바꿨습니다. 각 사람의 평지 파형만 추가했습니다. 평지와 경사 기준을 모두 150점에서 100점으로 선형 보간하고 오르막에서는 미리 정한 36점만큼 예측을 옮겼습니다. 이 분석에서 새 경사로의 기록은 점수 계산에만 사용했습니다.</span><span lang="en">We took both reference curves from the treadmill and added each new person’s level profile. We linearly resampled the source curves from 150 to 100 points and used a fixed 36-point shift for uphill predictions. Local ramp recordings entered only the score.</span></p>
+    <p class="hint"><span lang="ko">속도는 알 수 없어서 1.0 m/s로 가정했습니다. 비교할 때 각 방법에 같은 속도를 적용했습니다.</span><span lang="en">With speed unknown, we assumed 1.0 m/s throughout this comparison.</span></p>
+    <table><caption><span lang="ko">트레드밀 기준으로 예측한 ±10°의 오차</span><span lang="en">Errors at ±10° using treadmill references</span> · W/kg</caption><thead><tr><th scope="col"><span lang="ko">방법</span><span lang="en">Method</span></th><th scope="col"><span lang="ko">전체</span><span lang="en">Overall</span></th><th scope="col"><span lang="ko">내리막</span><span lang="en">Downhill</span></th><th scope="col"><span lang="ko">오르막</span><span lang="en">Uphill</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">집단 기준</span><span lang="en">Group</span></th><td>0.31709</td><td>0.33022</td><td>0.30396</td></tr><tr><th scope="row"><span lang="ko">전체 차이</span><span lang="en">Full</span></th><td>0.28588</td><td>0.29643</td><td>0.27533</td></tr><tr><th scope="row"><span lang="ko">학습 비율</span><span lang="en">Weighted</span></th><td>0.27104</td><td>0.28035</td><td>0.26173</td></tr></tbody></table>
+    <p><span lang="ko">집단 기준과 비교한 차이는 −0.04605 [−0.05954, −0.03187] W/kg으로 17/19명에서 오차가 줄었습니다. 평지 차이를 모두 더하는 방법과 비교한 차이는 −0.01484 [−0.02069, −0.00897] W/kg이었습니다.</span><span lang="en">The difference versus the treadmill group reference was −0.04605 [−0.05954, −0.03187] W/kg. Error fell in 17 of 19 people. The difference versus full transfer was −0.01484 [−0.02069, −0.00897] W/kg.</span></p>
+    <p><span lang="ko">속도를 0.8 또는 1.2 m/s로 가정하면 학습 보정의 오차는 각각 0.28806, 0.27336 W/kg이었습니다. 두 기준에서 모두 내리막 무릎이 가장 어려웠습니다. 현지 기준을 쓰면 0.36623, 트레드밀 기준을 쓰면 0.45393 W/kg이었습니다.</span><span lang="en">Assuming 0.8 or 1.2 m/s yielded weighted errors of 0.28806 and 0.27336 W/kg. Downhill knee power remained the hardest of six direction–joint pairs, at 0.36623 with local references and 0.45393 W/kg with treadmill references.</span></p>
+    <table><caption><span lang="ko">각 파형의 최대 생성·흡수 파워의 오차</span><span lang="en">Errors in peak generation and absorption</span> · W/kg</caption><thead><tr><th scope="col"><span lang="ko">방법</span><span lang="en">Method</span></th><th scope="col"><span lang="ko">현지</span><span lang="en">Local</span><small><span lang="ko">생성</span><span lang="en">Generation</span></small></th><th scope="col"><span lang="ko">현지</span><span lang="en">Local</span><small><span lang="ko">흡수</span><span lang="en">Absorption</span></small></th><th scope="col"><span lang="ko">트레드밀</span><span lang="en">Treadmill</span><small><span lang="ko">생성</span><span lang="en">Generation</span></small></th><th scope="col"><span lang="ko">트레드밀</span><span lang="en">Treadmill</span><small><span lang="ko">흡수</span><span lang="en">Absorption</span></small></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">집단 기준</span><span lang="en">Group</span></th><td>0.5546</td><td>0.3942</td><td>0.6796</td><td>0.4947</td></tr><tr><th scope="row"><span lang="ko">전체 차이</span><span lang="en">Full</span></th><td>0.4546</td><td>0.3635</td><td>0.5418</td><td>0.3567</td></tr><tr><th scope="row"><span lang="ko">학습 비율</span><span lang="en">Weighted</span></th><td>0.4469</td><td>0.3589</td><td>0.5603</td><td>0.3937</td></tr></tbody></table>
+    <p class="hint"><span lang="ko">각 사람의 각 관절에서 최대 양의 파워와 가장 큰 음의 파워의 크기를 따로 구했습니다. 해당 부호의 값이 없으면 0입니다. 두 최대값이 나오는 시점은 달라도 됩니다.</span><span lang="en">We scored the largest positive value and the magnitude of the most negative value of each person’s joint waveform. Missing peaks count as zero. Peaks need not occur at the same time.</span></p>
+    <p class="peak-warn"><b><span lang="ko">파형과 최대값의 차이</span><span lang="en">Waveforms and peaks</span></b> · <span lang="ko">트레드밀 기준으로는 평지 차이를 모두 더하는 방법이 두 최대값을 더 잘 맞췄습니다. 시점별 오차를 줄인 모델을 순간 최대값 추정에도 쓸 수 있는지는 별도로 확인해야 합니다.</span><span lang="en">With treadmill references, full transfer estimated both peaks more accurately. A model selected on average waveform error needs separate testing for peak values.</span></p>
+    <p><span lang="ko">다음 실험에서는 같은 사람의 평지 기록을 다른 날, 다른 속도에서 다시 얻어 보정 효과가 남는지 볼 수 있습니다. 내리막의 초기 지지기와 두 최대값을 미리 평가 항목으로 정하면 평균 오차가 가린 차이도 확인할 수 있습니다.</span><span lang="en">A useful next step would repeat the level measurement on another day and at another speed. Specifying early stance on descent and both peaks as separate outcomes would test what the mean error hides.</span></p>
+    <div class="linkset"><a href="../?lang=auto#world/power/direct"><span lang="ko">현지 기록 없이</span><span lang="en">No local ramp data</span> ↗</a><a href="../?lang=auto#world/power/overlay"><span lang="ko">집단 평균 파형 비교</span><span lang="en">Compare mean waveforms</span> ↗</a></div></section><section class="part" id="methods"><div class="kicker">04 &nbsp; / &nbsp; <span lang="ko">방법과 자료</span><span lang="en">Methods and data</span></div><h2><span lang="ko">어떻게 계산했고 어디까지 해석할 수 있을까?</span><span lang="en">Measurement, inference and limits</span></h2>
+    <h3><span lang="ko">파워의 방향과 크기</span><span lang="en">Sign and magnitude</span></h3>
+    <p><span lang="ko">트레드밀의 7,450주기 중 입력이 불완전한 1주기를 제외했습니다. 나머지 7,449주기 중 1,190주기에서 제공된 세 관절 파워의 첫 성분이 모두 0이었습니다. 나머지에서도 대응하는 모멘트와 각속도를 곱한 신호와 원 신호의 내적은 음수였습니다. 원인은 확인하지 못했습니다.</span><span lang="en">We excluded one incomplete input among 7,450 treadmill strides. In 1,190 of the remaining 7,449, the first power component was zero throughout all three joints. Otherwise the inner product with moment times angular velocity was negative at each joint. The cause is unknown.</span></p>
+    <p><span lang="ko">평면상의 순파워를 모두 같은 식 P = M × dθ/dt로 다시 계산했습니다. 체중당 내부 모멘트와 라디안 각도를 쓰고 150점의 양 끝에서는 한쪽 차분을 썼습니다. 조건별로 양쪽 다리의 주기를 모아 시점별 중앙값을 냈습니다. 0이 아닌 원 파워의 부호를 바꿔 비교한 7명에서도 오차가 줄었습니다(0.19340 → 0.15026 W/kg).</span><span lang="en">We reconstructed sagittal net power P = M × dθ/dt using internal moment per kg and angle in radians. We used centered differences with one-sided endpoints over 150 samples and took pointwise stride medians across both legs per condition. Negating nonzero recorded power also reduced error with calibration in seven complete people (0.19340 → 0.15026 W/kg).</span></p>
+    <p><span lang="ko">새 연구에서는 연구진이 굽힘과 폄에 사용한 PowerZ의 시행 평균을 썼습니다. 젊은 성인 20명 중 한 명은 오르막 25점이 빠져 보충 없이 제외했습니다. 실험실 간 정의와 측정이 일치한다고 가정할 수 없습니다.</span><span lang="en">The new study used trial means of the authors’ flexion–extension PowerZ signal. One of 20 young adults lacked 25 uphill samples. We excluded that person without imputation. Measurement conventions can differ across laboratories.</span></p>
+    <p><span lang="ko">한 주기 동안 생성하거나 흡수한 일의 크기는 양·음의 파워를 나눠 사다리꼴로 적분했습니다. ±5°에서 주기 길이의 예측 오차는 0.063초였습니다. 예측한 시간으로 계산한 일의 오차는 생성 0.0541, 흡수 0.0461 J/kg이었습니다.</span><span lang="en">We integrated positive power and the magnitude of negative power separately using trapezoids. At ±5° the stride duration error was 0.063 s. With predicted duration, errors in positive and absorbed work were 0.0541 and 0.0461 J/kg, respectively.</span></p>
+    <h3><span lang="ko">오차와 불확실성</span><span lang="en">Errors and uncertainty</span></h3>
+    <p><span lang="ko">시점, 관절, 방향과 해당 속도에 같은 가중치를 줘 개인별 평균 절대오차를 구했습니다. 대괄호는 사람을 짝지어 10,000회 재표집한 차이의 95% 백분위 구간입니다. 각 연구의 주 비교는 중간 경사 기준과 현지 기준이었습니다. 두 구간의 상한 모두 계획대로 0보다 작았습니다. 다른 비교는 탐색적입니다.</span><span lang="en">We weighted phases, joints, directions and available speeds equally for each person’s mean absolute error. Brackets give 95% percentile intervals for paired differences from 10,000 participant bootstrap draws. Both primary comparisons, against midpoint and local reference respectively, met the planned upper bound below zero. Other comparisons are exploratory.</span></p>
+    <p class="side"><span lang="ko">모델을 고정해 재표집했고 학습 집단이 서로 겹칩니다. 첫 연구의 기존 평균 그림과 일부 조건은 분석 계획 전에 살펴봤습니다. 같은 날의 속도나 센서 위치도 보정 효과를 만들 수 있습니다. 개별 근육의 힘, 대사 소비량, 통증이나 손상 위험은 평가하지 않았습니다.</span><span lang="en">Resampling kept fits fixed and training sets overlap. We saw published average curves and some source conditions before planning. Same-session speed and marker placement may contribute to the benefit. We did not evaluate individual muscle forces, energy expenditure, pain or injury risk.</span></p>
+    <h3><span lang="ko">출처와 재현</span><span lang="en">Sources and reproduction</span></h3>
+    <ol class="refs"><li>Reznick et al. · Scientific Data (2021) · <a href="https://doi.org/10.1038/s41597-021-01057-9">10.1038/s41597-021-01057-9</a> · <span lang="ko">트레드밀 자료</span><span lang="en">Treadmill data</span> (CC0) <a href="https://doi.org/10.6084/m9.figshare.14558184.v1">10.6084/m9.figshare.14558184.v1</a></li><li>Baetens et al. · Scientific Data (2026) · <a href="https://doi.org/10.1038/s41597-026-08739-2">10.1038/s41597-026-08739-2</a> · <span lang="ko">경사로 자료</span><span lang="en">Ramp data</span> (CC0) <a href="https://doi.org/10.25452/figshare.plus.30294658.v2">10.25452/figshare.plus.30294658.v2</a> · <span lang="ko">처리 코드</span><span lang="en">Processing</span> <a href="https://doi.org/10.5281/zenodo.17122075">10.5281/zenodo.17122075</a></li><li><span lang="ko">트레드밀</span><span lang="en">Treadmill</span> · <a href="https://github.com/yj-yu/human-worldmodel/commit/977423c8dec16eaa0278de5bb9505a7d21326934"><span lang="ko">분석 계획</span><span lang="en">Analysis plan</span> 977423c8</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/JOINT_POWER.md"><span lang="ko">계산과 검산</span><span lang="en">Scoring and verification</span></a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/joint_power_results.json"><span lang="ko">요약값</span><span lang="en">Results</span></a></li><li><span lang="ko">경사로</span><span lang="en">Ramp</span> · <a href="https://github.com/yj-yu/human-worldmodel/commit/097918a81c3af716ee964a19a404bbf0ab33f189"><span lang="ko">계획과 계수</span><span lang="en">Plan and weights</span> 097918a8</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/RAMP_TRANSFER.md"><span lang="ko">계산과 검산</span><span lang="en">Scoring and verification</span></a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/ramp_transfer_results.json"><span lang="ko">요약값</span><span lang="en">Results</span></a></li><li><a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/JOINT_POWER_VIEW.md"><span lang="ko">파형 파일, 보행 시간, 3D 표시</span><span lang="en">Input files, timing and 3D visualization</span></a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/joint_power_paper.py"><span lang="ko">이 초안 재생성</span><span lang="en">Rebuild this draft</span></a></li></ol></section></main>
+<footer><a href="./index.html">← <span lang="ko">연구 노트</span><span lang="en">Research index</span></a><a href="../?lang=auto#world/power">Human World Model · 3D ↗</a></footer>
+</body></html>

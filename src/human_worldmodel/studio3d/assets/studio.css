@@ -90676,7 +90676,7 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 #ys-shell.jp-lab #ys-test-filters select{font-size:12px;padding:5px;min-height:31px}
 #ys-shell.jp-lab #ys-delta{font-size:13.5px;color:#cceee8}
 #ys-shell.jp-lab .jp-foot.ys-foot{flex:none;gap:6px;padding-block:12px;background:#0a1621}
-#ys-shell.jp-lab .jp-foot p:last-child{font-size:11.5px;color:var(--faint)}
+#ys-shell.jp-lab .jp-foot p:last-of-type{font-size:11.5px;color:var(--faint)}
 @media(max-height:815px) and (min-width:911px){
  #ys-shell.jp-lab .jp-tune{padding-block:10px;gap:6px}
  #ys-shell.jp-lab .jp-section{padding-block:12px;gap:10px}
