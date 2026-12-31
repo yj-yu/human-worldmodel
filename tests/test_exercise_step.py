@@ -1,0 +1,218 @@
+"""All simulated inputs. No reference to an exercise record is needed by CI."""
+
+import json
+from collections import Counter
+from dataclasses import replace
+
+import pytest
+
+np = pytest.importorskip("numpy")
+from tools.evidence import exercise_step_data as d
+from tools.evidence import exercise_step_fit as fit
+from tools.evidence import exercise_step_model as m
+from tools.evidence import exercise_step_score as s
+from tools.evidence import exercise_step_transfer as transfer
+
+
+def ride(t):
+    span = (t - 1) // 30 * 30
+    return [
+        t,
+        1 + t / 1500,
+        0.8 + t / 1200,
+        20 + t / 180,
+        19 + t / 90,
+        99 + t / 6,
+        d.nominal(span),
+        int(span >= 300),
+    ]
+
+
+def series(seconds=780):
+    return np.array([ride(t) for t in range(3, seconds + 1, 3)])
+
+
+def exercise(n=10):
+    files = []
+    for i in range(n):
+        q = series(780 - i * 30)
+        q[:, 1:6] *= 1 + 0.01 * i
+        files.append((i, q))
+    return d.summarize(files, True)[0]
+
+
+def test_nominal_steps_and_clock_boundaries_are_left_open_right_closed():
+    assert [d.nominal(k) for k in (0, 270, 300, 420, 540, 660, 750)] == [
+        75,
+        75,
+        100,
+        130,
+        160,
+        190,
+        190,
+    ]
+    for k in (-30, 12, 780):
+        with pytest.raises(ValueError):
+            d.nominal(k)
+    a = series()
+    bins = d.compress(a, Counter(), True)
+    assert len(bins) == 26
+    np.testing.assert_allclose(bins[300], a[90:100, 1:6].mean(0))
+    np.testing.assert_allclose(bins[330], a[100:110, 1:6].mean(0))
+    full, _ = d.windows([(9, bins)], 4, (300,))
+    np.testing.assert_allclose(full.power, [[75] * 4 + [100] * 4])
+    np.testing.assert_allclose(
+        full.history[0], np.array([bins[i] for i in (210, 240, 270, 300)])
+    )
+    assert full.truth[0, 0, 0] == bins[330][0]
+    # Five of ten matching rows suffice. A single CoolDown row stops the ride.
+    a[100:105, -2] = 190
+    assert len(d.compress(a, Counter(), True)) == 26
+    a[105, -2] = 160
+    assert len(d.compress(a, Counter(), True)) == 10
+    a[105, -2:] = [100, 2]
+    assert len(d.compress(a, Counter(), True)) == 10
+    with pytest.raises(ValueError):
+        d.compress(a[::-1], Counter(), True)
+
+
+def test_gaps_exclude_windows_without_joining_or_peeking_ahead():
+    a = series()
+    bins = d.compress(a, Counter(), True)
+    # Replace one bin by a short burst, then corrupt everything after 6 min.
+    a[(a[:, 0] > 120) & (a[:, 0] <= 138), 1] = np.nan
+    a[(a[:, 0] > 360), 1:6] = 0.01
+    c = Counter()
+    other = d.compress(a, c, True)
+    assert 150 not in other and c["incomplete"] == 1
+    np.testing.assert_array_equal(bins[360], other[360])
+    w, excluded = d.windows([(0, other)], 2, (150, 180, 270, 360))
+    assert excluded["history"] == 2 and list(w.end) == [270, 360]
+    np.testing.assert_array_equal(w.history[1, -1], bins[360])
+    with pytest.raises(ValueError):
+        d.windows([(0, other)], 2, (90,))
+
+
+def test_clock_reset_duplicate_and_weighted_mean():
+    a = series(120)[:, :5]
+    a[1, 0] = 4
+    raw = np.concatenate((a[:10], a[9:], a))
+    counts = Counter()
+    files = list(d.blocks(raw, counts, False))
+    assert counts["ties"] == 1 and counts["restarts"] == 1
+    for segment in files:
+        np.testing.assert_array_equal(segment, a)
+    with pytest.raises(ValueError):
+        list(d.blocks(raw, counts, True))
+    means = d.compress(a, counts, False, duration=True)
+    expected = np.average(a[1:10, 1:], axis=0, weights=np.diff(a[:10, 0]))
+    np.testing.assert_allclose(means[30], expected)
+    # Moving the first breath of the next bin cannot change the previous mean.
+    a[10, 1:] = 999
+    np.testing.assert_allclose(
+        d.compress(a, counts, False, duration=True)[30], expected
+    )
+
+
+def test_mechanical_rule_matches_fine_time_integration_and_has_no_further_input():
+    g = exercise(1)
+    w, _ = d.windows(g, 4, (300, 420))
+    pred = m.mechanical(w.history, w.power)
+    for k, power in enumerate(w.power):
+        u = np.arange(0.005, 240, 0.01)
+        extra = sum(
+            0.0108 * v * (1 - np.exp(-np.maximum(0, u - 30 * j) / 45))
+            for j, v in enumerate(np.diff(power), 1)
+        )
+        steps = extra.reshape(8, -1).mean(1)
+        np.testing.assert_allclose(
+            pred[k],
+            np.mean(w.history[k, :, 0] - steps[:4]) + steps[4:],
+            atol=1e-9,
+            rtol=0,
+        )
+    late = w.power.copy()
+    late[:, -1] += 20
+    alt = m.mechanical(w.history, late)
+    np.testing.assert_array_equal(pred[:, :3], alt[:, :3])
+    assert (alt[:, -1] > pred[:, -1]).all()
+
+
+def test_ridge_is_weighted_per_rider_and_has_unpenalized_intercept():
+    train, _ = d.windows(exercise())
+    model = fit.fit(train, neural=False)
+    weight = m.masses(train.group)
+    np.testing.assert_allclose(np.bincount(train.group, weights=weight), [0.1] * 10)
+    x = m.inputs(train.history, train.power, "action")
+    y = (train.truth[:, 0] - train.history[:, -1]) / m.DELTA
+    A = np.column_stack([np.ones(len(x)), x])
+    fake = np.eye(A.shape[1])[1:] * np.sqrt(m.PENALTY)
+    coeff = np.linalg.lstsq(
+        np.vstack((A * np.sqrt(weight[:, None]), fake)),
+        np.vstack((y * np.sqrt(weight[:, None]), np.zeros((len(fake), 5)))),
+        rcond=None,
+    )[0]
+    np.testing.assert_allclose(m.evaluate(x, model["action"]), A @ coeff, atol=1e-10)
+
+
+def test_each_prediction_uses_only_past_state_and_current_instruction():
+    g = exercise(1)
+    w, _ = d.windows(g, 4, (300,))
+    models = transfer.frozen()
+    alt = w.power.copy()
+    alt[:, 6:] = 130
+    for name in s.BIKE:
+        pred = m.rollout(w.history, 4, models, name, w.power)
+        different = m.rollout(w.history, 4, models, name, alt)
+        assert np.isfinite(pred).all()
+        np.testing.assert_array_equal(pred[:, :2], different[:, :2])
+        if name in ("action", "neural", "mechanical"):
+            assert not np.array_equal(pred, different)
+        else:
+            np.testing.assert_array_equal(pred, different)
+        # There is no truth argument in the rollout API.
+        tampered = replace(w, truth=np.full_like(w.truth, 13.0))
+        np.testing.assert_array_equal(pred, s.ahead(tampered, models, [name])[name])
+    with pytest.raises(ValueError):
+        m.rollout(w.history, 4, models, "neural")
+    with pytest.raises(ValueError):
+        replace(w, history=w.history[:, 1:])
+
+
+def test_complete_people_are_excluded_even_with_many_episodes():
+    g = exercise()
+    w, _ = d.windows(g)
+    visits, _ = d.windows(g, 2, m.ONSET)
+    calls = []
+
+    def calculate(train):
+        calls.append(set(train.group))
+        return fit.fit(train, neural=False)
+
+    outputs, counts = s.evaluate_cv(
+        w, {"visits": visits}, fit=calculate, methods=["action", "hold", "mechanical"]
+    )
+    for j, v in enumerate(calls):
+        assert v == set(range(10)) - {j, j + 5}
+        assert counts[j]["held_out"] == 2
+    result = s.score(visits, outputs["visits"])
+    assert result["people"] == 10 and result["steps"] == 2
+    assert len(result["metrics"]["oxygen"]["models"]["action"]["by_step"]) == 2
+    assert s.paired(np.array([-1.0]), s.bootstrap(1))["interval"] is None
+    assert json.dumps(result, allow_nan=False)
+
+
+def test_scores_respect_code_level_pairing_and_gate():
+    g = exercise(2)
+    w, _ = d.windows(g)
+    estimates = {
+        "joint": w.truth[:, :, :4] + np.where(w.group[:, None, None] == 0, 0.01, 0.05),
+        "own": w.truth[:, :, :4] + 0.06,
+        "hold": w.truth + 0.07,
+    }
+    r = s.score(w, estimates)
+    h = r["metrics"]["oxygen"]
+    assert h["models"]["joint"]["mae"] == pytest.approx(0.03)
+    assert h["paired"]["joint-own"]["lower"] == 2 and transfer.meets(r)
+    estimates["hold"] = w.truth
+    assert not transfer.meets(s.score(w, estimates))
