@@ -250,14 +250,15 @@
     for (const key of keys) header.push(key + '_A', key + '_B');
     for (const k of D.glucoseTerms) header.push('cumulative_' + k + '_difference_mg_dL');
     for (const code of ['A', 'B'])
-      header.push('sample_mL_' + code, 'sample_mg_dL_' + code, 'sample_pct_w_v_' + code);
+      header.push('sample_mL_' + code, 'sample_mg_' + code, 'sample_mg_dL_' + code, 'sample_pct_w_v_' + code);
     const data = [header.join(',')],
       { parts } = pair.balance();
     for (let i = 0; i <= span; i++) {
       const row = [i, pair.work[i]];
       for (const key of keys) for (const run of pair.arms) row.push(run.data[key][pair.start + i]);
       for (const k of D.glucoseTerms) row.push(parts[k][i]);
-      for (const sample of pair.sample(i)) row.push(sample?.ml, sample?.mgDl, sample?.weightVolumePct);
+      for (const sample of pair.sample(i))
+        row.push(sample?.ml, sample?.mg, sample?.mgDl, sample?.weightVolumePct);
       data.push(row.map((v) => (v == null ? '' : Number(v.toFixed(9)))).join(','));
     }
     return data.join('\n') + '\n';

@@ -7,7 +7,7 @@ for (const name of [
   'breath_data lung_model lv_data lv thorax chest_view gastric_data gastric gastric_cycle_data home_gastric digestive_data body_digestive body_finish body_playback cardio_clock',
   'gait_data gait_timing walkway walkway_motion reach_weights reach reach_props motion_jaw reach_bind reach_rig run_data run_model run_rig world_stride footing stride_transition walk_return_data walk_return live_motion',
   'motion_playback muscle_follow motion_compare motion_layers home_map chair_motion home_chair incline_data incline meal_breaks walk_day motion_sip sit_motion',
-  'pedal_data pedal_model pedal_transfer_data pedal_transfer pedal_rig pedal_props meal_ride_data meal_ride_model',
+  'pedal_data pedal_model pedal_transfer_data pedal_transfer pedal_rig pedal_props meal_ride_data meal_ride_model meal_ride_common meal_ride_plot meal_ride_view',
 ]
   .join(' ')
   .split(' '))
@@ -88,6 +88,11 @@ for (const text of ['meal ride: ' + english, '식후 운동 비교 ' + korean]) 
     csv.slice(1).every((r) => r.length === csv[0].length && r.every((v) => Number.isFinite(Number(v)))),
   );
   assert.equal(csv[60].at(-1), '');
+  for (const [j, id] of ['A', 'B'].entries()) {
+    const col = csv[0].indexOf('sample_mg_' + id);
+    assert.equal(csv[60][col], '');
+    near(Number(csv[61][col]), p.sample(60)[j].mg);
+  }
   near(Number(csv[61].at(-1)), p.sample(60)[1].weightVolumePct);
   near(Number(csv[121][1]), 144);
   const trial = p.trial(60, 'glucose');
@@ -201,3 +206,71 @@ assert.throws(
     ),
   /readout/,
 );
+
+const C = S.MealRideCommon;
+const recipe = M.input(korean, initial);
+const setup = M.prepare(recipe.run, 0, recipe.assumptions);
+const initialValues = C.defaults(setup);
+assert.deepEqual(initialValues, { portion: 78, water: 0, gi: 65, at: 60, void: true, percent: 100 });
+assert.equal(C.configure(setup, initialValues), setup);
+const edited = C.configure(setup, { portion: 468, gi: 72, water: 350, at: 45, percent: 55 });
+assert.equal(edited.start, setup.start);
+assert.deepEqual(edited.history, [['duration'], [], []]);
+assert.equal(edited.meal.amount, 300);
+assert.equal(edited.meal.sugars, 168);
+assert.equal(edited.meal.gi, 0.72);
+assert.equal(edited.meal.fat, 84);
+assert.deepEqual(edited.meal.items, [S.Foods.entry('pie', 1, 'box')]);
+assert.equal(edited.before.samples[0].at, 50);
+assert.equal(edited.before.samples[0].percent, 55);
+assert.equal(edited.before.events[1].amount, 350);
+assert.deepEqual(C.defaults(setup), initialValues);
+assert.equal(C.configure(setup, { void: false }).before.samples.length, 0);
+assert.throws(() => C.configure(setup, { portion: 700 }), /mealAmount/);
+assert.throws(() => C.configure(setup, { gi: 33 }), /gi/);
+assert.throws(() => C.configure(setup, { at: 121 }), /sample/);
+assert.throws(() => C.configure(setup, { water: 4 }), /water/);
+const prior = M.prepare(D.plan({}, [meal, D.makeEvent('void', 76), D.makeEvent('void', 46)]));
+const later = C.configure(prior, { at: 37, percent: 25 });
+assert.deepEqual(
+  later.before.samples.map((v) => v.at),
+  [62, 76],
+);
+assert.throws(() => C.configure(prior, { at: 51 }), /sample/);
+const partial = M.prepare(D.plan({}, [D.serve(meal, 6)]));
+assert.throws(() => C.configure(partial, { portion: 47 }), /portion/);
+assert.deepEqual(C.configure(partial, { void: true }).meal, partial.meal);
+const ordinary = D.makeEvent('meal', 0, {
+  amount: 60,
+  protein: 16,
+  fat: 12,
+  fiber: 2,
+  sugars: 13,
+  moisture: 200,
+});
+const scaled = C.configure(M.prepare(D.plan({}, [ordinary])), { portion: 30, void: true });
+for (const k of S.Foods.fields) near(scaled.meal[k], ordinary[k] / 2);
+assert.equal(scaled.before.samples[0].at, 60);
+const absorption = M.compare(edited, setup.rows);
+assert.deepEqual(absorption.arms[1].events.slice(0, -1), absorption.arms[0].events);
+for (const v of absorption.sample(45)) near(v.ml / (v.ml + v.remaining), 0.55);
+const layout = S.MealRidePlot.layout(absorption, 'bladder', 420);
+for (let i = 0; i <= 120; i++) assert.equal(layout.minute(layout.x(i) / layout.w), i);
+assert.ok(layout.b > absorption.sample(45)[0].ml + absorption.sample(45)[0].remaining);
+assert.equal(layout.minute(-0.04), 0);
+assert.equal(layout.minute(1.4), 120);
+for (const language of [true, false]) {
+  const l = S.WorldView.strings(language),
+    V = S.MealRideView;
+  const labels = V.labels(l.t);
+  for (const [k, trial] of Object.entries(S.MealRideData.trials)) {
+    for (const [id, arm] of Object.entries(trial.schedules)) {
+      for (const method of Object.keys(arm.methods)) {
+        const result = V.comparison(labels, l.t, id, method);
+        assert.ok(!JSON.stringify(result).match(/NaN|undefined/));
+        assert.ok(result.trial.includes(V.signed(arm.observed[0])));
+        assert.ok(result.errors.includes(trial.summary[method].mae.toFixed(2)));
+      }
+    }
+  }
+}

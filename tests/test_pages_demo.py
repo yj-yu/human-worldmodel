@@ -269,7 +269,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "calibration.html", reports / "sensor-gap.html", reports / "fruit.html",
         reports / "meal-update.html", reports / "meal-hour.html", reports / "meal-day.html",
         reports / "meal-path.html", reports / "meal-next.html", reports / "meal-pair.html",
-        reports / "cgm-resolution.html", reports / "cycle-breath.html", reports / "index.html",
+        reports / "cgm-resolution.html", reports / "cycle-breath.html", reports / "meal-ride.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -26736,3 +26736,110 @@ def test_cycle_breath_separates_training_calibration_and_world_actions_offline(s
     page.wait_for_selector("#cb-shell", state="detached")
     assert "135" in page.locator("#w-events").text_content() and page.locator("#w-now").text_content() != clock
     assert not requests
+
+
+def test_meal_ride_keeps_effects_mechanisms_and_world_separate_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.set()
+    page.set_viewport_size({"width": 1280, "height": 870})
+    page.goto(base + "?lang=ko#world/meal-ride", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden", timeout=90000)
+
+    def layer(key):
+        page.wait_for_selector(f"#mr-surface[data-layer={key}] canvas:visible", timeout=60000)
+
+    def world():
+        return page.locator("#w-events").text_content(), page.locator("#w-now").text_content()
+
+    layer("pair")
+    before = world()
+    requests = []
+    page.on("request", lambda r: requests.append(r.url) if r.url.startswith("http") else None)
+    page.context.set_offline(True)
+    assert page.is_visible('a[href="./research/meal-ride.html"]')
+    stage = page.locator("#mr-surface")
+    assert stage.get_attribute("data-minute") == "40" and stage.get_attribute("data-b") == "ergometer"
+    assert [page.inner_text(f"#mr-val{i}") for i in range(3)] == ["118.8", "110.0", "−8.8"]
+    page.click("#mr-mode-leg")
+    layer("leg")
+    assert 0 < int(page.inner_text("#mr-pin1 b").rstrip("°")) < 180
+    page.click("#mr-pin0")
+    layer("fiber")
+    page.click("#mr-mode-unit")
+    layer("unit")
+    assert "0.685 µm" in page.inner_text("#mr-caption")
+    page.select_option("#mr-posture", "1")
+    page.select_option("#mr-length", "0")
+    assert "0.430 µm" in page.inner_text("#mr-caption")
+    page.click("#mr-mode-glut")
+    layer("glut")
+    page.select_option("#mr-structure", "1")
+    page.wait_for_selector('#mr-surface[data-structure="1"]')
+    assert "7WSN" in page.inner_text("#mr-caption") and stage.get_attribute("data-minute") == "40"
+    page.click("#mr-tab-effect")
+    assert page.is_visible("#mr-learned") and page.locator(".mr-parts i").count() == 8
+    page.click("#mr-tab-study")
+    assert "5.97" in page.inner_text("#mr-errors") and "−23.00" in page.inner_text("#mr-trial")
+    page.select_option("#mr-study-name", "late")
+    assert "−9.01" in page.inner_text("#mr-trial")
+    with page.expect_download() as weights:
+        page.click("#mr-weights")
+    source = weights.value.path().read_text()
+    assert len(json.loads(source)["weights"]["sensor"]) == 5 and "초코파이" not in source
+    page.click("#mr-tab-plan")
+    page.click("#mr-shared summary")
+    page.fill("#mr-portion", "468")
+    assert "300 g" in page.inner_text("#mr-food") and page.is_visible("#mr-risk")
+    page.fill("#mr-gi", "72")
+    page.fill("#mr-water", "350")
+    page.fill("#mr-percent", "55")
+    page.fill("#mr-at", "45")
+    page.click('#mr-visits [data-visit="45"]')
+    layer("tract")
+    assert "109.2" in page.inner_text("#mr-sample")
+    with page.expect_download() as data:
+        page.click("#mr-csv")
+    csv = data.value.path().read_text().splitlines()
+    assert len(csv) == 122 and "sensor" not in csv[0]
+    mg = csv[0].split(",").index("sample_mg_B")
+    assert csv[45].split(",")[mg] == "" and float(csv[46].split(",")[mg]) == pytest.approx(10.555, abs=0.0005)
+    page.fill("#mr-water", "4")
+    assert page.is_visible("#mr-error") and page.is_disabled("#mr-apply") and page.is_disabled("#mr-csv")
+    page.click("#mr-revert")
+    page.click("#mr-breaks")
+    assert page.locator("#mr-bout option").count() == 3
+    page.select_option("#mr-bout", "1")
+    page.fill("#mr-offset", "32")
+    assert page.is_disabled("#mr-play")
+    page.fill("#mr-offset", "60")
+    page.select_option("#mr-kind", "walk")
+    page.click("#mr-tab-effect")
+    assert not page.is_visible("#mr-learned")
+    page.set_viewport_size({"width": 320, "height": 660})
+    for key in ("effect", "study", "plan"):
+        page.click("#mr-tab-" + key)
+        assert page.locator("#w-dialog .w-dialog-body").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#mr-shell", state="detached")
+    assert world() == before
+    page.set_viewport_size({"width": 1280, "height": 870})
+    if not page.is_visible("#w-prompt"):
+        page.locator('[data-w="tab-entry"]:visible').first.click()
+    page.fill("#w-prompt", "식후 운동 비교 초코파이 두 개 먹고 25분 뒤 실내 자전거 135W 73rpm 15분")
+    page.press("#w-prompt", "Enter")
+    layer("pair")
+    assert page.input_value("#mr-offset") == "25" and page.input_value("#mr-duration") == "15"
+    page.click(".mr-apply-box summary")
+    assert world() == before
+    page.click("#mr-apply")
+    page.wait_for_selector("#mr-shell", state="detached")
+    assert "135" in world()[0] and world()[1] != before[1]
+    page.locator('[data-w="meal-ride"][data-day]:visible').first.click()
+    layer("pair")
+    assert not page.input_value("#mr-prompt") and page.input_value("#mr-amount") == "135"
+    assert page.input_value("#mr-rpm") == "73" and "내 하루" in page.inner_text("#mr-common")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#mr-shell", state="detached")
+    page.locator('[data-w="undo"]:visible').first.click()
+    assert world() == before and not requests

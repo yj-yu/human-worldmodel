@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>식후 운동과 혈당 · Post-meal exercise and glucose · Human World Model</title>
+<style>:root{color:#17363d;background:#f7f7f2;font:17px/1.6 Arial,"Noto Sans CJK KR",sans-serif;--teal:#00655a;--orange:#a43d15;--line:#c9d6d1;--dim:#455e62}
+*{box-sizing:border-box}
+body{max-width:1296px;padding:0 clamp(16px,4vw,60px) 54px;margin:auto;overflow-wrap:anywhere;word-break:keep-all}
+a{color:var(--teal);text-underline-offset:4px}
+nav,.picker,footer,.legend,.links{display:flex;gap:8px;align-items:center}
+nav{height:76px;font-size:.87rem;border-bottom:2px solid var(--teal)}
+nav a{margin-right:auto;text-decoration:none;font-weight:bold}
+input{position:absolute;width:1px;height:1px;clip-path:inset(50%);margin:0}
+label{font-size:.87rem;border-radius:5px;padding:7px 14px;font-weight:bold;color:var(--teal);cursor:pointer}
+label:hover{background:#dfebe6}
+#ko:checked~nav [for=ko],#en:checked~nav [for=en],#h30:checked~.picker [for=h30],#h60:checked~.picker [for=h60],#h120:checked~.picker [for=h120]{color:white;background:var(--teal)}
+#ko:checked~main [lang=en],#en:checked~main [lang=ko],#ko:checked~footer [lang=en],#en:checked~footer [lang=ko],.result{display:none}
+#h30:checked~.t30,#h60:checked~.t60,#h120:checked~.t120{display:block}
+#ko:focus-visible~nav [for=ko],#en:focus-visible~nav [for=en],#h30:focus-visible~.picker [for=h30],#h60:focus-visible~.picker [for=h60],#h120:focus-visible~.picker [for=h120],a:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
+header{padding:44px 0 25px;max-width:980px}
+.kicker,.tag{font-size:.77rem;letter-spacing:.07em;font-weight:bold;color:var(--teal)}
+h1,h2,figcaption{letter-spacing:-.03em;line-height:1.26;text-wrap:balance}
+h1{font-size:clamp(2rem,4.3vw,3.35rem);margin:.36em 0}
+h1 [lang=en],h2 [lang=en]{font-family:Georgia,serif;font-weight:normal}
+h2{margin:1.55em 0 .5em;font-size:clamp(1.36rem,2.7vw,1.95rem)}
+p{margin:.6em 0}
+header p{font-size:1.14rem;max-width:870px}
+.note,.guide,.secondary,small,footer,.legend,.checks b{font-size:.87rem;color:var(--dim)}
+.note{margin-top:1.1em}
+.links{margin-top:22px;gap:12px 26px;flex-wrap:wrap}
+.links a:first-child{padding:11px 20px;border-radius:5px;background:var(--teal);color:white;text-decoration:none;font-weight:bold}
+.picker{gap:4px;border-top:1px solid var(--line);padding:19px 0 10px;flex-wrap:wrap}
+.picker>b{margin-right:10px}
+.result{font-variant-numeric:tabular-nums}
+.forests,.tables,.text{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:14px 0}
+figure,table{border-top:3px solid var(--teal);background:white;margin:0}
+figure{padding:22px 24px;--first:94px;--last:155px}
+figcaption{font-size:1.26rem;font-weight:700}
+.tag{vertical-align:middle;margin-right:14px}
+.secondary{margin:.35em 0 1em}
+.estimate{display:grid;grid-template-columns:var(--first) 1fr var(--last);align-items:center;border-top:1px solid #e2e9e5;font-size:.95rem}
+.estimate b,small{display:block;line-height:1.45}
+small{font-size:.74rem}
+.gain,.legend b{--tone:var(--teal)}
+.loss,.legend strong{--tone:var(--orange)}
+.plot{position:relative;height:65px;background:linear-gradient(to right,transparent calc(50% - .6px),#789090 calc(50% - .6px),#789090 calc(50% + .6px),transparent calc(50% + .6px))}
+.plot i,.plot b{display:block;position:absolute;top:50%;color:var(--tone);transform:translateY(-50%)}
+.plot i{height:11px;border-left:2px solid;border-right:2px solid;background:linear-gradient(currentColor,currentColor) no-repeat center/100% 2px}
+.plot b{margin-left:-5px;width:10px;height:10px;background:currentColor;border-radius:50%}
+.axis{display:flex;justify-content:space-between;margin:0 var(--last) 0 var(--first);font-size:.72rem;color:var(--dim);border-top:1px solid var(--line)}
+.axis span:nth-child(2){position:absolute;left:50%;transform:translateX(-50%)}
+.axis{position:relative}
+.value{text-align:right;white-space:nowrap}
+.value b,.legend strong,.legend b{color:var(--tone)}
+.legend{justify-content:center;text-align:center;gap:24px;font-size:.82rem}
+.legend b,.legend strong{white-space:nowrap}
+.tables{grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 26px}
+table{font-size:.84rem;border-collapse:collapse;line-height:1.32;width:100%}
+caption{text-align:left;font-weight:bold;font-size:1rem;margin-bottom:.55rem}
+caption small{display:inline;margin-left:6px;font-weight:normal}
+th,td{text-align:right;padding:10px 7px;border-bottom:1px solid #dee6e1;white-space:nowrap}
+th:first-child{text-align:left;white-space:normal}
+thead th{color:var(--teal)}
+th small{font-size:.69rem;font-weight:normal}
+tbody tr:nth-child(even){background:#e8f1eb}
+summary{color:var(--teal);cursor:pointer;font-weight:bold;padding:.85em 0}
+details{border-top:1px solid var(--line)}
+.checks b{display:block;margin-bottom:6px}
+.text{gap:10px 36px}
+.text h3{margin:12px 0 .5em}
+.text p{font-size:.96rem}
+article{margin-top:3em;border-top:2px solid var(--teal)}
+.refs{font-size:.83em;color:var(--dim)}
+.refs li{margin:.5em 0}
+footer{justify-content:space-between;border-top:1px solid var(--line);padding-top:18px;flex-wrap:wrap;margin-top:2.5em}
+@media(max-width:1180px){
+ .tables{gap:10px}
+ table{font-size:.79rem}
+ th,td{padding:10px 4px}
+ figure{padding:18px;--first:80px;--last:146px}
+}
+@media(max-width:1030px){
+ body{max-width:800px}
+ .forests,.tables,.text{grid-template-columns:1fr}
+ .tables{gap:26px}
+ table{font-size:.94rem}
+ th,td{padding:10px}
+ .text{gap:0}
+}
+@media(max-width:620px){
+ :root{font-size:16px}
+ nav{height:64px;gap:4px}
+ label{padding:8px 10px}
+ header{padding:28px 0 16px}
+ header p{font-size:1.04rem}
+ .links{font-size:.92rem}
+ .picker{font-size:.88rem}
+ .picker>b{display:block;width:100%}
+ .legend{display:grid;grid-template-columns:1fr 1fr;gap:6px;justify-items:start}
+ .legend strong{grid-column:2;grid-row:1;justify-self:end}
+ .legend>span{grid-column:1/-1;text-align:left}
+ figure{padding:16px 14px;--first:0;--last:0}
+ .estimate{grid-template-columns:1fr auto;padding-top:12px}
+ .site small{display:inline;margin-left:6px}
+ .site b{display:inline}
+ .value small{font-size:.71rem}
+ .plot{grid-column:1/-1;grid-row:2;height:34px}
+ table{font-size:clamp(12px,3.45vw,15px)}
+ th,td{padding:9px 3px}
+}
+@media(max-width:370px){
+ body{padding:0 12px 30px}
+ nav{font-size:.82rem}
+ nav label{font-size:.8rem;padding:7px}
+ .site small{display:block;margin-left:0}
+ .estimate{font-size:.9rem}
+ th,td{padding:8px 2px}
+ th small{font-size:10px}
+}
+@page{size:A4;margin:14mm}
+@media print{
+ :root{font-size:10pt;line-height:1.38;background:white}
+ body{padding:0;max-width:none}
+ nav,input,.picker,.links,details,footer{display:none}
+ header{padding:0 0 10px}
+ h1{font-size:24pt}
+ h2{font-size:17pt}
+ figure{padding:10px;--first:56px;--last:106px}
+ .forests,.text{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .legend{display:flex;gap:10px}
+ .estimate{grid-template-columns:var(--first) 1fr var(--last);font-size:9pt;padding:0}
+ .plot{grid-area:auto;height:43px;background:none}
+ .plot i{background:none}
+ .plot i:after{content:"";display:block;border-top:1px solid;position:relative;top:5px}
+ .plot b{border:4px solid}
+ .plot:before{content:"";position:absolute;left:50%;border-left:1px solid #789090;height:100%}
+ small,.value small,th small{font-size:7pt}
+ .tables{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ caption{font-size:9pt}
+ table{font-size:7.7pt}
+ th,td{padding:6px 2px}
+ article{break-before:page;margin-top:0}
+ .text p{font-size:10.2pt}
+ a{color:inherit}
+}
+
+:root{--ink:#17363d;--blue:#405ca4;--rust:#b04514;--soft:#779188}
+header{max-width:1100px}
+header p{max-width:950px}
+.lede{line-height:1.57}
+.note{border-left:3px solid var(--teal);padding-left:16px}
+.print{display:none}
+nav a{white-space:normal}
+h3{font-size:1.12rem;margin:1.4em 0 .5em}
+.picker{column-gap:5px;row-gap:8px;margin-top:8px}
+.picker div{display:flex;gap:3px;align-items:center;flex-wrap:wrap}
+.picker b{margin-right:6px;font-size:.87rem}
+.picker div+div{margin-left:16px}
+.picker label{border:1px solid var(--line);font-size:.82rem;padding:7px 12px}
+#timing .result{padding:15px 0 0}
+.trial{display:grid;grid-template-columns:1.25fr 1fr;gap:32px;align-items:center;background:white;border:1px solid var(--line);border-radius:12px;padding:24px}
+.trial h2{margin:0 0 16px;font-size:1.46rem}
+.trial table{font-size:.87rem}
+.trial .desc{font-size:.92rem}
+.trial td:nth-child(2){color:var(--teal);font-weight:bold}
+.trial td:nth-child(3){color:var(--rust)}
+.trial svg{display:block;width:100%;max-width:580px;height:auto}
+.trial .key{font-size:.82rem;display:flex;gap:12px;flex-wrap:wrap;margin:4px 0 0;align-items:center}
+.key span{white-space:normal}
+.key b::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--teal);margin-right:6px}
+.key b:nth-child(2)::before{background:var(--rust);border-radius:1px}
+.key b:nth-child(3)::before{background:var(--blue);transform:rotate(45deg);border-radius:0}
+.trial small{margin-top:14px;font-size:.82rem}
+.guide{margin:15px 0}
+.context{padding:18px 0;display:grid;grid-template-columns:1fr 1fr;gap:34px}
+.context section{border-top:2px solid var(--teal);padding:10px 2px}
+.context h3{margin:0}
+.context p{font-size:.97rem}
+article h2{margin-top:1em}
+.panel{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:42px}
+.panel h3{margin-top:.6em}
+.panel :is(td,th){white-space:normal;overflow-wrap:normal}
+.panel .guide{margin-top:10px}
+.panel table{margin-top:15px}
+.compact{margin-top:1.8em}
+.compact table{font-size:.88rem;table-layout:fixed}
+.compact table th:first-child{width:23%}
+.compact :is(td,th){white-space:normal;overflow-wrap:normal}
+.truth{font-weight:bold;color:var(--teal)}
+.refs{padding-left:18px}
+.sources a{display:inline-block;margin-right:1.2em}
+@media(max-width:1030px){
+ .trial,.panel,.context{grid-template-columns:1fr;gap:16px}
+ .trial svg{margin:auto}
+ .picker div+div{margin-left:0}
+ .trial{padding:16px}
+ .panel table{font-size:.85rem}
+}
+@media(max-width:590px){
+ .trial h2{font-size:1.27rem}
+ .picker div{gap:5px}
+ .picker b{width:100%}
+ .picker label{padding:7px 10px}
+ .trial{padding:14px}
+ .trial .key{font-size:.75rem;gap:10px}
+ .trial table,.panel table,.compact table{font-size:clamp(11px,3.37vw,14px)}
+ .trial .desc{font-size:.9rem}
+ .compact :is(th,td),.panel :is(th,td){padding:8px 3px}
+ .compact table{table-layout:auto}
+ .compact table th:first-child{width:auto}
+ .compact th{hyphens:auto;overflow-wrap:anywhere}
+ .panel table:first-of-type th:first-child{width:31%}
+}
+@media(max-width:357px){
+ .trial{padding:10px}
+ .picker label{font-size:.76rem;padding:6px 8px}
+ .trial table,.panel table,.compact table{font-size:10.6px}
+ .compact :is(th,td),.panel :is(th,td){padding:7px 2px}
+}
+@media print{
+ .print{display:block}
+ .print .trial{margin:8px 0}
+ #timing{display:none}
+ .context{gap:14px;padding:10px 0}
+ .context,.panel{grid-template-columns:1fr 1fr;gap:14px}
+ .trial{grid-template-columns:minmax(0,1fr) minmax(0,.96fr);padding:9px 12px;gap:15px}
+ .trial h2{font-size:12pt;margin:0 0 8px}
+ .trial .desc,.trial small,.trial .key{font-size:8pt}
+ .trial table,.panel table,.compact table{font-size:8.5pt}
+ .trial .key{gap:6px}
+ .trial svg{height:135px}
+ .trial small{margin-top:5px}
+ .trial th,.trial td{padding:4px 3px}
+ .guide,.refs{font-size:8.7pt;margin-block:8px}
+ .compact{margin-top:1em}
+ article{break-before:page;border-top:2px solid #00655a}
+ article h2{font-size:15pt;margin-top:10px}
+ article h3{margin-top:12px}
+ .panel p,.context p{font-size:9.4pt}
+ .method p{font-size:9.6pt}
+}
+#show-immediate:checked~.picker [for=show-immediate]{background:var(--teal);color:white}
+#show-immediate:focus-visible~.picker [for=show-immediate]{outline:3px solid var(--orange);outline-offset:4px}
+#show-immediate:checked~.view-immediate{display:block}
+#show-delayed:checked~.picker [for=show-delayed]{background:var(--teal);color:white}
+#show-delayed:focus-visible~.picker [for=show-delayed]{outline:3px solid var(--orange);outline-offset:4px}
+#show-delayed:checked~.view-delayed{display:block}
+#show-breaks:checked~.picker [for=show-breaks]{background:var(--teal);color:white}
+#show-breaks:focus-visible~.picker [for=show-breaks]{outline:3px solid var(--orange);outline-offset:4px}
+#show-breaks:checked~.view-breaks{display:block}
+#show-early:checked~.picker [for=show-early]{background:var(--teal);color:white}
+#show-early:focus-visible~.picker [for=show-early]{outline:3px solid var(--orange);outline-offset:4px}
+#show-early:checked~.view-early{display:block}
+#show-late:checked~.picker [for=show-late]{background:var(--teal);color:white}
+#show-late:focus-visible~.picker [for=show-late]{outline:3px solid var(--orange);outline-offset:4px}
+#show-late:checked~.view-late{display:block}</style></head>
+<body>
+<input type="radio" id="ko" name="language" checked>
+<input type="radio" id="en" name="language">
+<nav><a href="./index.html">Human World Model</a><label for="ko" lang="ko">한국어</label><label for="en" lang="en">English</label></nav>
+<main><header>
+<div class="kicker">60 &nbsp; / &nbsp; <span lang="ko">후향적 연구 초안 · 교차시험 세 편의 집단 평균</span><span lang="en">RETROSPECTIVE DRAFT · GROUP MEANS FROM THREE CROSSOVER TRIALS</span></div>
+<h1><span lang="ko">식후 자전거 운동이 혈당을 얼마나 바꾸는지 예측할 수 있을까?</span><span lang="en">Can a model predict how cycling after a meal changes glucose?</span></h1>
+<p class="lede"><span lang="ko">식사 직후 운동한 사람들의 첫 30분 센서값은 계속 앉아 있던 날보다 평균 23 mg/dL 낮았습니다. 더블린 자료로 학습한 센서 모형은 2.90 mg/dL의 감소만 예측했습니다.</span><span lang="en">During the first half hour, participants’ sensor glucose averaged 23 mg/dL lower with immediate cycling than with continued sitting. A sensor model trained in Dublin predicted a drop of only 2.90 mg/dL.</span></p>
+<div class="note"><span lang="ko">표와 그림에서 읽은 집단 평균을 비교했습니다. 개인의 식후 혈당이나 소변 속 포도당 농도를 평가한 연구는 아닙니다.</span><span lang="en">These comparisons use group means extracted from published tables and figures. They cannot establish accuracy for an individual’s post-meal blood or urine glucose.</span></div>
+<div class="links"><a href="../?lang=auto#world/meal-ride"><span lang="ko">같은 식사로 두 전신 비교하기</span><span lang="en">Compare two bodies in 3D</span> ↗</a>
+<a href="#errors"><span lang="ko">오차와 반올림</span><span lang="en">Errors and rounding</span> ↓</a>
+<a href="#method"><span lang="ko">학습과 검증</span><span lang="en">Methods and sources</span> ↓</a>
+<a href="./cgm-resolution.html"><span lang="ko">개인 기록 보정</span><span lang="en">Sensor history</span> →</a></div>
+</header>
+<section id="timing"><input id="show-immediate" type="radio" name="arm" checked><input id="show-delayed" type="radio" name="arm"><input id="show-breaks" type="radio" name="arm"><input id="show-early" type="radio" name="arm"><input id="show-late" type="radio" name="arm"><div class="picker"><div><b>Frankfurt · CGM</b><label for="show-immediate"><span lang="ko">즉시</span><span lang="en">Immediate</span></label><label for="show-delayed"><span lang="ko">20분 후</span><span lang="en">After 20 min</span></label><label for="show-breaks"><span lang="ko">3회 분할</span><span lang="en">Three bouts</span></label></div><div><b>Dunedin · <span lang="ko">손끝혈</span><span lang="en">Fingerstick</span></b><label for="show-early"><span lang="ko">15분 후</span><span lang="en">After 15 min</span></label><label for="show-late"><span lang="ko">45분 후</span><span lang="en">After 45 min</span></label></div></div><div class="result view-immediate"><div class="trial"><div><svg aria-hidden="true" viewBox="0 0 486 207" font-size="14.5" font-family="Arial,sans-serif" fill="#213e43">
+<text x="43" y="12" font-size="12.5">mg/dL</text>
+<path d="M43 170.00H476" stroke="#8da5a2" opacity="0.31"/><text text-anchor="end" x="33" y="174.00">-24</text><path d="M43 140.80H476" stroke="#8da5a2" opacity="0.31"/><text text-anchor="end" x="33" y="144.80">-16</text><path d="M43 111.60H476" stroke="#8da5a2" opacity="0.31"/><text text-anchor="end" x="33" y="115.60">-8</text><path d="M43 82.40H476" stroke="#0b252e" opacity="0.9"/><text text-anchor="end" x="33" y="86.40">+0</text><path d="M43 53.20H476" stroke="#8da5a2" opacity="0.31"/><text text-anchor="end" x="33" y="57.20">+8</text><path d="M43 24.00H476" stroke="#8da5a2" opacity="0.31"/><text text-anchor="end" x="33" y="28.00">+16</text><text x="97.75" y="194" text-anchor="middle">0–30</text><path d="M78.75 82.40V166.35" stroke="#00655a" stroke-width="2.4"/><circle cx="78.75" cy="166.35" r="5.4" fill="#00655a"/><path d="M97.75 82.40V92.99" stroke="#b04514" stroke-width="2.4"/><rect x="93.15" y="88.39" width="9.2" height="9.2" fill="#b04514" transform="rotate(0 97.75 92.99)"/><path d="M116.75 82.40V114.90" stroke="#405ca4" stroke-width="2.4"/><rect x="112.15" y="110.30" width="9.2" height="9.2" fill="#405ca4" transform="rotate(45 116.75 114.90)"/><text x="205.25" y="194" text-anchor="middle">30–60</text><path d="M186.25 82.40V129.85" stroke="#00655a" stroke-width="2.4"/><circle cx="186.25" cy="129.85" r="5.4" fill="#00655a"/><path d="M205.25 82.40V84.64" stroke="#b04514" stroke-width="2.4"/><rect x="200.65" y="80.04" width="9.2" height="9.2" fill="#b04514" transform="rotate(0 205.25 84.64)"/><path d="M224.25 82.40V94.08" stroke="#405ca4" stroke-width="2.4"/><rect x="219.65" y="89.48" width="9.2" height="9.2" fill="#405ca4" transform="rotate(45 224.25 94.08)"/><text x="312.75" y="194" text-anchor="middle">60–90</text><path d="M293.75 82.40V75.10" stroke="#00655a" stroke-width="2.4"/><circle cx="293.75" cy="75.10" r="5.4" fill="#00655a"/><path d="M312.75 82.40V70.41" stroke="#b04514" stroke-width="2.4"/><rect x="308.15" y="65.81" width="9.2" height="9.2" fill="#b04514" transform="rotate(0 312.75 70.41)"/><path d="M331.75 82.40V78.37" stroke="#405ca4" stroke-width="2.4"/><rect x="327.15" y="73.77" width="9.2" height="9.2" fill="#405ca4" transform="rotate(45 331.75 78.37)"/><text x="420.25" y="194" text-anchor="middle">90–120</text><path d="M401.25 82.40V89.70" stroke="#00655a" stroke-width="2.4"/><circle cx="401.25" cy="89.70" r="5.4" fill="#00655a"/><path d="M420.25 82.40V79.20" stroke="#b04514" stroke-width="2.4"/><rect x="415.65" y="74.60" width="9.2" height="9.2" fill="#b04514" transform="rotate(0 420.25 79.20)"/><path d="M439.25 82.40V81.81" stroke="#405ca4" stroke-width="2.4"/><rect x="434.65" y="77.21" width="9.2" height="9.2" fill="#405ca4" transform="rotate(45 439.25 81.81)"/></svg><div class="key"><b><span lang="ko">실측</span><span lang="en">Observed</span></b><b><span lang="ko">센서 학습</span><span lang="en">Sensor fit</span></b><b><span lang="ko">손끝혈 + 필터</span><span lang="en">Fingerstick + filter</span></b></div></div>
+<section><h2>Frankfurt · <span lang="ko">즉시</span><span lang="en">Immediate</span></h2><div class="desc"><span lang="ko">20명 · 식사 종료 후 각 30분간의 센서 평균</span><span lang="en">20 participants · Half-hour sensor means after meal completion</span></div><table><caption></caption><thead><tr><th scope="col"><span lang="ko">분</span><span lang="en">Min</span></th><th scope="col"><span lang="ko">실측</span><span lang="en">Observed</span></th><th scope="col"><span lang="ko">센서 학습</span><span lang="en">Sensor fit</span></th><th scope="col"><span lang="ko">손끝혈 + 필터</span><span lang="en">Fingerstick + filter</span></th></tr></thead><tbody><tr><th scope="row">0–30</th><td>−23.00</td><td>−2.90</td><td>−8.90</td></tr><tr><th scope="row">30–60</th><td>−13.00</td><td>−0.61</td><td>−3.20</td></tr><tr><th scope="row">60–90</th><td>+2.00</td><td>+3.29</td><td>+1.10</td></tr><tr><th scope="row">90–120</th><td>−2.00</td><td>+0.88</td><td>+0.16</td></tr></tbody></table><small><span lang="ko">운동한 시간은 모두 15분입니다. 3회 분할은 30분, 60분, 90분에 각각 5분씩으로 두었습니다.</span><span lang="en">Each schedule has 15 minutes of cycling. We placed the three five-minute bouts at 30, 60 and 90 minutes.</span></small></section></div></div><div class="result view-delayed"><div class="trial"><div><svg aria-hidden="true" viewBox="0 0 486 207" font-size="14.5" font-family="Arial,sans-serif" fill="#213e43">
+<text x="43" y="12" font-size="12.5">mg/dL</text>
+<path d="M43 170.00H476" stroke="#8da5a2" opacity="0.31"/><text text-anchor="end" x="33" y="174.00">-24</text><path d="M43 140.80H476" stroke="#8da5a2" opacity="0.31"/><text text-anchor="end" x="33" y="144.80">-16</text><path d="M43 111.60H476" stroke="#8da5a2" opacity="0.31"/><text text-anchor="end" x="33" y="115.60">-8</text><path d="M43 82.40H476" stroke="#0b252e" opacity="0.9"/><text text-anchor="end" x="33" y="86.40">+0</text><path d="M43 53.20H476" stroke="#8da5a2" opacity="0.31"/><text text-anchor="end" x="33" y="57.20">+8</text><path d="M43 24.00H476" stroke="#8da5a2" opacity="0.31"/><text text-anchor="end" x="33" y="28.00">+16</text><text x="97.75" y="194" text-anchor="middle">0–30</text><path d="M78.75 82.40V122.55" stroke="#00655a" stroke-width="2.4"/><circle cx="78.75" cy="122.55" r="5.4" fill="#00655a"/><path d="M97.75 82.40V72.71" stroke="#b04514" stroke-width="2.4"/><rect x="93.15" y="68.11" width="9.2" height="9.2" fill="#b04514" transform="rotate(0 97.75 72.71)"/><path d="M116.75 82.40V86.05" stroke="#405ca4" stroke-width="2.4"/><rect x="112.15" y="81.45" width="9.2" height="9.2" fill="#405ca4" transform="rotate(45 116.75 86.05)"/><text x="205.25" y="194" text-anchor="middle">30–60</text><path d="M186.25 82.40V170.00" stroke="#00655a" stroke-width="2.4"/><circle cx="186.25" cy="170.00" r="5.4" fill="#00655a"/><path d="M205.25 82.40V114.59" stroke="#b04514" stroke-width="2.4"/><rect x="200.65" y="109.99" width="9.2" height="9.2" fill="#b04514" transform="rotate(0 205.25 114.59)"/><path d="M224.25 82.40V131.43" stroke="#405ca4" stroke-width="2.4"/><rect x="219.65" y="126.83" width="9.2" height="9.2" fill="#405ca4" transform="rotate(45 224.25 131.43)"/><text x="312.75" y="194" text-anchor="middle">60–90</text><path d="M293.75 82.40V45.90" stroke="#00655a" stroke-width="2.4"/><circle cx="293.75" cy="45.90" r="5.4" fill="#00655a"/><path d="M312.75 82.40V69.40" stroke="#b04514" stroke-width="2.4"/><rect x="308.15" y="64.80" width="9.2" height="9.2" fill="#b04514" transform="rotate(0 312.75 69.40)"/><path d="M331.75 82.40V82.76" stroke="#405ca4" stroke-width="2.4"/><rect x="327.15" y="78.16" width="9.2" height="9.2" fill="#405ca4" transform="rotate(45 331.75 82.76)"/><text x="420.25" y="194" text-anchor="middle">90–120</text><path d="M401.25 82.40V75.10" stroke="#00655a" stroke-width="2.4"/><circle cx="401.25" cy="75.10" r="5.4" fill="#00655a"/><path d="M420.25 82.40V71.74" stroke="#b04514" stroke-width="2.4"/><rect x="415.65" y="67.14" width="9.2" height="9.2" fill="#b04514" transform="rotate(0 420.25 71.74)"/><path d="M439.25 82.40V78.99" stroke="#405ca4" stroke-width="2.4"/><rect x="434.65" y="74.39" width="9.2" height="9.2" fill="#405ca4" transform="rotate(45 439.25 78.99)"/></svg><div class="key"><b><span lang="ko">실측</span><span lang="en">Observed</span></b><b><span lang="ko">센서 학습</span><span lang="en">Sensor fit</span></b><b><span lang="ko">손끝혈 + 필터</span><span lang="en">Fingerstick + filter</span></b></div></div>
+<section><h2>Frankfurt · <span lang="ko">20분 후</span><span lang="en">After 20 min</span></h2><div class="desc"><span lang="ko">20명 · 식사 종료 후 각 30분간의 센서 평균</span><span lang="en">20 participants · Half-hour sensor means after meal completion</span></div><table><caption></caption><thead><tr><th scope="col"><span lang="ko">분</span><span lang="en">Min</span></th><th scope="col"><span lang="ko">실측</span><span lang="en">Observed</span></th><th scope="col"><span lang="ko">센서 학습</span><span lang="en">Sensor fit</span></th><th scope="col"><span lang="ko">손끝혈 + 필터</span><span lang="en">Fingerstick + filter</span></th></tr></thead><tbody><tr><th scope="row">0–30</th><td>−11.00</td><td>+2.65</td><td>−1.00</td></tr><tr><th scope="row">30–60</th><td>−24.00</td><td>−8.82</td><td>−13.43</td></tr><tr><th scope="row">60–90</th><td>+10.00</td><td>+3.56</td><td>−0.10</td></tr><tr><th scope="row">90–120</th><td>+2.00</td><td>+2.92</td><td>+0.93</td></tr></tbody></table><small><span lang="ko">운동한 시간은 모두 15분입니다. 3회 분할은 30분, 60분, 90분에 각각 5분씩으로 두었습니다.</span><span lang="en">Each schedule has 15 minutes of cycling. We placed the three five-minute bouts at 30, 60 and 90 minutes.</span></small></section></div></div><div class="result view-breaks"><div class="trial"><div><svg aria-hidden="true" viewBox="0 0 486 207" font-size="14.5" font-family="Arial,sans-serif" fill="#213e43">
+<text x="43" y="12" font-size="12.5">mg/dL</text>
+<path d="M43 170.00H476" stroke="#8da5a2" opacity="0.31"/><text text-anchor="end" x="33" y="174.00">-24</text><path d="M43 140.80H476" stroke="#8da5a2" opacity="0.31"/><text text-anchor="end" x="33" y="144.80">-16</text><path d="M43 111.60H476" stroke="#8da5a2" opacity="0.31"/><text text-anchor="end" x="33" y="115.60">-8</text><path d="M43 82.40H476" stroke="#0b252e" opacity="0.9"/><text text-anchor="end" x="33" y="86.40">+0</text><path d="M43 53.20H476" stroke="#8da5a2" opacity="0.31"/><text text-anchor="end" x="33" y="57.20">+8</text><path d="M43 24.00H476" stroke="#8da5a2" opacity="0.31"/><text text-anchor="end" x="33" y="28.00">+16</text><text x="97.75" y="194" text-anchor="middle">0–30</text><path d="M78.75 82.40V93.35" stroke="#00655a" stroke-width="2.4"/><circle cx="78.75" cy="93.35" r="5.4" fill="#00655a"/><path d="M97.75 82.40V82.40" stroke="#b04514" stroke-width="2.4"/><rect x="93.15" y="77.80" width="9.2" height="9.2" fill="#b04514" transform="rotate(0 97.75 82.40)"/><path d="M116.75 82.40V82.40" stroke="#405ca4" stroke-width="2.4"/><rect x="112.15" y="77.80" width="9.2" height="9.2" fill="#405ca4" transform="rotate(45 116.75 82.40)"/><text x="205.25" y="194" text-anchor="middle">30–60</text><path d="M186.25 82.40V118.90" stroke="#00655a" stroke-width="2.4"/><circle cx="186.25" cy="118.90" r="5.4" fill="#00655a"/><path d="M205.25 82.40V89.30" stroke="#b04514" stroke-width="2.4"/><rect x="200.65" y="84.70" width="9.2" height="9.2" fill="#b04514" transform="rotate(0 205.25 89.30)"/><path d="M224.25 82.40V98.76" stroke="#405ca4" stroke-width="2.4"/><rect x="219.65" y="94.16" width="9.2" height="9.2" fill="#405ca4" transform="rotate(45 224.25 98.76)"/><text x="312.75" y="194" text-anchor="middle">60–90</text><path d="M293.75 82.40V104.30" stroke="#00655a" stroke-width="2.4"/><circle cx="293.75" cy="104.30" r="5.4" fill="#00655a"/><path d="M312.75 82.40V84.90" stroke="#b04514" stroke-width="2.4"/><rect x="308.15" y="80.30" width="9.2" height="9.2" fill="#b04514" transform="rotate(0 312.75 84.90)"/><path d="M331.75 82.40V96.52" stroke="#405ca4" stroke-width="2.4"/><rect x="327.15" y="91.92" width="9.2" height="9.2" fill="#405ca4" transform="rotate(45 331.75 96.52)"/><text x="420.25" y="194" text-anchor="middle">90–120</text><path d="M401.25 82.40V86.05" stroke="#00655a" stroke-width="2.4"/><circle cx="401.25" cy="86.05" r="5.4" fill="#00655a"/><path d="M420.25 82.40V81.12" stroke="#b04514" stroke-width="2.4"/><rect x="415.65" y="76.52" width="9.2" height="9.2" fill="#b04514" transform="rotate(0 420.25 81.12)"/><path d="M439.25 82.40V94.28" stroke="#405ca4" stroke-width="2.4"/><rect x="434.65" y="89.68" width="9.2" height="9.2" fill="#405ca4" transform="rotate(45 439.25 94.28)"/></svg><div class="key"><b><span lang="ko">실측</span><span lang="en">Observed</span></b><b><span lang="ko">센서 학습</span><span lang="en">Sensor fit</span></b><b><span lang="ko">손끝혈 + 필터</span><span lang="en">Fingerstick + filter</span></b></div></div>
+<section><h2>Frankfurt · <span lang="ko">3회 분할</span><span lang="en">Three bouts</span></h2><div class="desc"><span lang="ko">20명 · 식사 종료 후 각 30분간의 센서 평균</span><span lang="en">20 participants · Half-hour sensor means after meal completion</span></div><table><caption></caption><thead><tr><th scope="col"><span lang="ko">분</span><span lang="en">Min</span></th><th scope="col"><span lang="ko">실측</span><span lang="en">Observed</span></th><th scope="col"><span lang="ko">센서 학습</span><span lang="en">Sensor fit</span></th><th scope="col"><span lang="ko">손끝혈 + 필터</span><span lang="en">Fingerstick + filter</span></th></tr></thead><tbody><tr><th scope="row">0–30</th><td>−3.00</td><td>0.00</td><td>0.00</td></tr><tr><th scope="row">30–60</th><td>−10.00</td><td>−1.89</td><td>−4.48</td></tr><tr><th scope="row">60–90</th><td>−6.00</td><td>−0.69</td><td>−3.87</td></tr><tr><th scope="row">90–120</th><td>−1.00</td><td>+0.35</td><td>−3.26</td></tr></tbody></table><small><span lang="ko">운동한 시간은 모두 15분입니다. 3회 분할은 30분, 60분, 90분에 각각 5분씩으로 두었습니다.</span><span lang="en">Each schedule has 15 minutes of cycling. We placed the three five-minute bouts at 30, 60 and 90 minutes.</span></small></section></div></div><div class="result view-early"><div class="trial"><div><svg aria-hidden="true" viewBox="0 0 486 207" font-size="14.5" font-family="Arial,sans-serif" fill="#213e43">
+<text x="43" y="12" font-size="12.5">mg/dL</text>
+<path d="M43 170.00H476" stroke="#8da5a2" opacity="0.31"/><text text-anchor="end" x="33" y="174.00">-10</text><path d="M43 133.50H476" stroke="#8da5a2" opacity="0.31"/><text text-anchor="end" x="33" y="137.50">-5</text><path d="M43 97.00H476" stroke="#0b252e" opacity="0.9"/><text text-anchor="end" x="33" y="101.00">+0</text><path d="M43 60.50H476" stroke="#8da5a2" opacity="0.31"/><text text-anchor="end" x="33" y="64.50">+5</text><path d="M43 24.00H476" stroke="#8da5a2" opacity="0.31"/><text text-anchor="end" x="33" y="28.00">+10</text><text x="87.00" y="194" text-anchor="middle">30</text><path d="M77.50 97.00V110.15" stroke="#00655a" stroke-width="2.4"/><circle cx="77.50" cy="110.15" r="5.4" fill="#00655a"/><path d="M96.50 97.00V112.55" stroke="#b04514" stroke-width="2.4"/><rect x="91.90" y="107.95" width="9.2" height="9.2" fill="#b04514" transform="rotate(0 96.50 112.55)"/><text x="173.00" y="194" text-anchor="middle">45</text><path d="M163.50 97.00V110.15" stroke="#00655a" stroke-width="2.4"/><circle cx="163.50" cy="110.15" r="5.4" fill="#00655a"/><path d="M182.50 97.00V98.79" stroke="#b04514" stroke-width="2.4"/><rect x="177.90" y="94.19" width="9.2" height="9.2" fill="#b04514" transform="rotate(0 182.50 98.79)"/><text x="259.00" y="194" text-anchor="middle">60</text><path d="M249.50 97.00V110.15" stroke="#00655a" stroke-width="2.4"/><circle cx="249.50" cy="110.15" r="5.4" fill="#00655a"/><path d="M268.50 97.00V94.91" stroke="#b04514" stroke-width="2.4"/><rect x="263.90" y="90.31" width="9.2" height="9.2" fill="#b04514" transform="rotate(0 268.50 94.91)"/><text x="345.00" y="194" text-anchor="middle">90</text><path d="M335.50 97.00V123.30" stroke="#00655a" stroke-width="2.4"/><circle cx="335.50" cy="123.30" r="5.4" fill="#00655a"/><path d="M354.50 97.00V96.52" stroke="#b04514" stroke-width="2.4"/><rect x="349.90" y="91.92" width="9.2" height="9.2" fill="#b04514" transform="rotate(0 354.50 96.52)"/><text x="431.00" y="194" text-anchor="middle">120</text><path d="M421.50 97.00V123.30" stroke="#00655a" stroke-width="2.4"/><circle cx="421.50" cy="123.30" r="5.4" fill="#00655a"/><path d="M440.50 97.00V97.05" stroke="#b04514" stroke-width="2.4"/><rect x="435.90" y="92.45" width="9.2" height="9.2" fill="#b04514" transform="rotate(0 440.50 97.05)"/></svg><div class="key"><b><span lang="ko">실측</span><span lang="en">Observed</span></b><b><span lang="ko">손끝혈 학습</span><span lang="en">Fingerstick fit</span></b></div></div>
+<section><h2>Dunedin · <span lang="ko">15분 후</span><span lang="en">After 15 min</span></h2><div class="desc"><span lang="ko">38명 · 첫 입 기준, 운동 시작 뒤 손끝혈 채혈</span><span lang="en">38 participants · Fingersticks after cycling starts, timed from first bite</span></div><table><caption></caption><thead><tr><th scope="col"><span lang="ko">분</span><span lang="en">Min</span></th><th scope="col"><span lang="ko">실측</span><span lang="en">Observed</span></th><th scope="col"><span lang="ko">손끝혈 학습</span><span lang="en">Fingerstick fit</span></th></tr></thead><tbody><tr><th scope="row">30</th><td>−1.80</td><td>−2.13</td></tr><tr><th scope="row">45</th><td>−1.80</td><td>−0.25</td></tr><tr><th scope="row">60</th><td>−1.80</td><td>+0.29</td></tr><tr><th scope="row">90</th><td>−3.60</td><td>+0.07</td></tr><tr><th scope="row">120</th><td>−3.60</td><td>−0.01</td></tr></tbody></table><small><span lang="ko">무부하로 10분간 40 rpm을 유지했습니다. 실제로 잰 시점만 표시합니다.</span><span lang="en">Ten minutes at 40 rpm without external resistance. Only measured times are shown.</span></small></section></div></div><div class="result view-late"><div class="trial"><div><svg aria-hidden="true" viewBox="0 0 486 207" font-size="14.5" font-family="Arial,sans-serif" fill="#213e43">
+<text x="43" y="12" font-size="12.5">mg/dL</text>
+<path d="M43 170.00H476" stroke="#8da5a2" opacity="0.31"/><text text-anchor="end" x="33" y="174.00">-10</text><path d="M43 133.50H476" stroke="#8da5a2" opacity="0.31"/><text text-anchor="end" x="33" y="137.50">-5</text><path d="M43 97.00H476" stroke="#0b252e" opacity="0.9"/><text text-anchor="end" x="33" y="101.00">+0</text><path d="M43 60.50H476" stroke="#8da5a2" opacity="0.31"/><text text-anchor="end" x="33" y="64.50">+5</text><path d="M43 24.00H476" stroke="#8da5a2" opacity="0.31"/><text text-anchor="end" x="33" y="28.00">+10</text><text x="115.67" y="194" text-anchor="middle">60</text><path d="M106.17 97.00V162.76" stroke="#00655a" stroke-width="2.4"/><circle cx="106.17" cy="162.76" r="5.4" fill="#00655a"/><path d="M125.17 97.00V114.61" stroke="#b04514" stroke-width="2.4"/><rect x="120.57" y="110.01" width="9.2" height="9.2" fill="#b04514" transform="rotate(0 125.17 114.61)"/><text x="259.00" y="194" text-anchor="middle">90</text><path d="M249.50 97.00V57.55" stroke="#00655a" stroke-width="2.4"/><circle cx="249.50" cy="57.55" r="5.4" fill="#00655a"/><path d="M268.50 97.00V94.59" stroke="#b04514" stroke-width="2.4"/><rect x="263.90" y="89.99" width="9.2" height="9.2" fill="#b04514" transform="rotate(0 268.50 94.59)"/><text x="402.33" y="194" text-anchor="middle">120</text><path d="M392.83 97.00V83.85" stroke="#00655a" stroke-width="2.4"/><circle cx="392.83" cy="83.85" r="5.4" fill="#00655a"/><path d="M411.83 97.00V96.45" stroke="#b04514" stroke-width="2.4"/><rect x="407.23" y="91.85" width="9.2" height="9.2" fill="#b04514" transform="rotate(0 411.83 96.45)"/></svg><div class="key"><b><span lang="ko">실측</span><span lang="en">Observed</span></b><b><span lang="ko">손끝혈 학습</span><span lang="en">Fingerstick fit</span></b></div></div>
+<section><h2>Dunedin · <span lang="ko">45분 후</span><span lang="en">After 45 min</span></h2><div class="desc"><span lang="ko">40명 · 첫 입 기준, 운동 시작 뒤 손끝혈 채혈</span><span lang="en">40 participants · Fingersticks after cycling starts, timed from first bite</span></div><table><caption></caption><thead><tr><th scope="col"><span lang="ko">분</span><span lang="en">Min</span></th><th scope="col"><span lang="ko">실측</span><span lang="en">Observed</span></th><th scope="col"><span lang="ko">손끝혈 학습</span><span lang="en">Fingerstick fit</span></th></tr></thead><tbody><tr><th scope="row">60</th><td>−9.01</td><td>−2.41</td></tr><tr><th scope="row">90</th><td>+5.40</td><td>+0.33</td></tr><tr><th scope="row">120</th><td>+1.80</td><td>+0.07</td></tr></tbody></table><small><span lang="ko">무부하로 10분간 40 rpm을 유지했습니다. 실제로 잰 시점만 표시합니다.</span><span lang="en">Ten minutes at 40 rpm without external resistance. Only measured times are shown.</span></small></section></div></div></section>
+<div class="print"><div class="trial"><div><svg aria-hidden="true" viewBox="0 0 486 207" font-size="14.5" font-family="Arial,sans-serif" fill="#213e43">
+<text x="43" y="12" font-size="12.5">mg/dL</text>
+<path d="M43 170.00H476" stroke="#8da5a2" opacity="0.31"/><text text-anchor="end" x="33" y="174.00">-24</text><path d="M43 140.80H476" stroke="#8da5a2" opacity="0.31"/><text text-anchor="end" x="33" y="144.80">-16</text><path d="M43 111.60H476" stroke="#8da5a2" opacity="0.31"/><text text-anchor="end" x="33" y="115.60">-8</text><path d="M43 82.40H476" stroke="#0b252e" opacity="0.9"/><text text-anchor="end" x="33" y="86.40">+0</text><path d="M43 53.20H476" stroke="#8da5a2" opacity="0.31"/><text text-anchor="end" x="33" y="57.20">+8</text><path d="M43 24.00H476" stroke="#8da5a2" opacity="0.31"/><text text-anchor="end" x="33" y="28.00">+16</text><text x="97.75" y="194" text-anchor="middle">0–30</text><path d="M78.75 82.40V166.35" stroke="#00655a" stroke-width="2.4"/><circle cx="78.75" cy="166.35" r="5.4" fill="#00655a"/><path d="M97.75 82.40V92.99" stroke="#b04514" stroke-width="2.4"/><rect x="93.15" y="88.39" width="9.2" height="9.2" fill="#b04514" transform="rotate(0 97.75 92.99)"/><path d="M116.75 82.40V114.90" stroke="#405ca4" stroke-width="2.4"/><rect x="112.15" y="110.30" width="9.2" height="9.2" fill="#405ca4" transform="rotate(45 116.75 114.90)"/><text x="205.25" y="194" text-anchor="middle">30–60</text><path d="M186.25 82.40V129.85" stroke="#00655a" stroke-width="2.4"/><circle cx="186.25" cy="129.85" r="5.4" fill="#00655a"/><path d="M205.25 82.40V84.64" stroke="#b04514" stroke-width="2.4"/><rect x="200.65" y="80.04" width="9.2" height="9.2" fill="#b04514" transform="rotate(0 205.25 84.64)"/><path d="M224.25 82.40V94.08" stroke="#405ca4" stroke-width="2.4"/><rect x="219.65" y="89.48" width="9.2" height="9.2" fill="#405ca4" transform="rotate(45 224.25 94.08)"/><text x="312.75" y="194" text-anchor="middle">60–90</text><path d="M293.75 82.40V75.10" stroke="#00655a" stroke-width="2.4"/><circle cx="293.75" cy="75.10" r="5.4" fill="#00655a"/><path d="M312.75 82.40V70.41" stroke="#b04514" stroke-width="2.4"/><rect x="308.15" y="65.81" width="9.2" height="9.2" fill="#b04514" transform="rotate(0 312.75 70.41)"/><path d="M331.75 82.40V78.37" stroke="#405ca4" stroke-width="2.4"/><rect x="327.15" y="73.77" width="9.2" height="9.2" fill="#405ca4" transform="rotate(45 331.75 78.37)"/><text x="420.25" y="194" text-anchor="middle">90–120</text><path d="M401.25 82.40V89.70" stroke="#00655a" stroke-width="2.4"/><circle cx="401.25" cy="89.70" r="5.4" fill="#00655a"/><path d="M420.25 82.40V79.20" stroke="#b04514" stroke-width="2.4"/><rect x="415.65" y="74.60" width="9.2" height="9.2" fill="#b04514" transform="rotate(0 420.25 79.20)"/><path d="M439.25 82.40V81.81" stroke="#405ca4" stroke-width="2.4"/><rect x="434.65" y="77.21" width="9.2" height="9.2" fill="#405ca4" transform="rotate(45 439.25 81.81)"/></svg><div class="key"><b><span lang="ko">실측</span><span lang="en">Observed</span></b><b><span lang="ko">센서 학습</span><span lang="en">Sensor fit</span></b><b><span lang="ko">손끝혈 + 필터</span><span lang="en">Fingerstick + filter</span></b></div></div>
+<section><h2>Frankfurt · <span lang="ko">즉시</span><span lang="en">Immediate</span></h2><div class="desc"><span lang="ko">20명 · 식사 종료 후 각 30분간의 센서 평균</span><span lang="en">20 participants · Half-hour sensor means after meal completion</span></div><table><caption></caption><thead><tr><th scope="col"><span lang="ko">분</span><span lang="en">Min</span></th><th scope="col"><span lang="ko">실측</span><span lang="en">Observed</span></th><th scope="col"><span lang="ko">센서 학습</span><span lang="en">Sensor fit</span></th><th scope="col"><span lang="ko">손끝혈 + 필터</span><span lang="en">Fingerstick + filter</span></th></tr></thead><tbody><tr><th scope="row">0–30</th><td>−23.00</td><td>−2.90</td><td>−8.90</td></tr><tr><th scope="row">30–60</th><td>−13.00</td><td>−0.61</td><td>−3.20</td></tr><tr><th scope="row">60–90</th><td>+2.00</td><td>+3.29</td><td>+1.10</td></tr><tr><th scope="row">90–120</th><td>−2.00</td><td>+0.88</td><td>+0.16</td></tr></tbody></table><small><span lang="ko">운동한 시간은 모두 15분입니다. 3회 분할은 30분, 60분, 90분에 각각 5분씩으로 두었습니다.</span><span lang="en">Each schedule has 15 minutes of cycling. We placed the three five-minute bouts at 30, 60 and 90 minutes.</span></small></section></div><div class="trial"><div><svg aria-hidden="true" viewBox="0 0 486 207" font-size="14.5" font-family="Arial,sans-serif" fill="#213e43">
+<text x="43" y="12" font-size="12.5">mg/dL</text>
+<path d="M43 170.00H476" stroke="#8da5a2" opacity="0.31"/><text text-anchor="end" x="33" y="174.00">-10</text><path d="M43 133.50H476" stroke="#8da5a2" opacity="0.31"/><text text-anchor="end" x="33" y="137.50">-5</text><path d="M43 97.00H476" stroke="#0b252e" opacity="0.9"/><text text-anchor="end" x="33" y="101.00">+0</text><path d="M43 60.50H476" stroke="#8da5a2" opacity="0.31"/><text text-anchor="end" x="33" y="64.50">+5</text><path d="M43 24.00H476" stroke="#8da5a2" opacity="0.31"/><text text-anchor="end" x="33" y="28.00">+10</text><text x="115.67" y="194" text-anchor="middle">60</text><path d="M106.17 97.00V162.76" stroke="#00655a" stroke-width="2.4"/><circle cx="106.17" cy="162.76" r="5.4" fill="#00655a"/><path d="M125.17 97.00V114.61" stroke="#b04514" stroke-width="2.4"/><rect x="120.57" y="110.01" width="9.2" height="9.2" fill="#b04514" transform="rotate(0 125.17 114.61)"/><text x="259.00" y="194" text-anchor="middle">90</text><path d="M249.50 97.00V57.55" stroke="#00655a" stroke-width="2.4"/><circle cx="249.50" cy="57.55" r="5.4" fill="#00655a"/><path d="M268.50 97.00V94.59" stroke="#b04514" stroke-width="2.4"/><rect x="263.90" y="89.99" width="9.2" height="9.2" fill="#b04514" transform="rotate(0 268.50 94.59)"/><text x="402.33" y="194" text-anchor="middle">120</text><path d="M392.83 97.00V83.85" stroke="#00655a" stroke-width="2.4"/><circle cx="392.83" cy="83.85" r="5.4" fill="#00655a"/><path d="M411.83 97.00V96.45" stroke="#b04514" stroke-width="2.4"/><rect x="407.23" y="91.85" width="9.2" height="9.2" fill="#b04514" transform="rotate(0 411.83 96.45)"/></svg><div class="key"><b><span lang="ko">실측</span><span lang="en">Observed</span></b><b><span lang="ko">손끝혈 학습</span><span lang="en">Fingerstick fit</span></b></div></div>
+<section><h2>Dunedin · <span lang="ko">45분 후</span><span lang="en">After 45 min</span></h2><div class="desc"><span lang="ko">40명 · 첫 입 기준, 운동 시작 뒤 손끝혈 채혈</span><span lang="en">40 participants · Fingersticks after cycling starts, timed from first bite</span></div><table><caption></caption><thead><tr><th scope="col"><span lang="ko">분</span><span lang="en">Min</span></th><th scope="col"><span lang="ko">실측</span><span lang="en">Observed</span></th><th scope="col"><span lang="ko">손끝혈 학습</span><span lang="en">Fingerstick fit</span></th></tr></thead><tbody><tr><th scope="row">60</th><td>−9.01</td><td>−2.41</td></tr><tr><th scope="row">90</th><td>+5.40</td><td>+0.33</td></tr><tr><th scope="row">120</th><td>+1.80</td><td>+0.07</td></tr></tbody></table><small><span lang="ko">무부하로 10분간 40 rpm을 유지했습니다. 실제로 잰 시점만 표시합니다.</span><span lang="en">Ten minutes at 40 rpm without external resistance. Only measured times are shown.</span></small></section></div></div>
+<p class="guide"><span lang="ko">단위는 mg/dL입니다. 음수는 운동한 날의 값이 더 낮았음을 뜻합니다. 실측은 논문의 집단 평균에서 계산한 차이입니다.</span><span lang="en">All differences are in mg/dL. Negative values mean lower glucose on the cycling day. Observed differences use the reported group means.</span></p>
+<div class="context">
+<section><h3><span lang="ko">센서 · 프랑크푸르트</span><span lang="en">Sensor · Frankfurt</span></h3>
+<p><span lang="ko">센서 학습의 평균 절대 오차는 7.55, 손끝혈을 학습한 뒤 필터를 적용하면 5.97 mg/dL였습니다. 세 일정 모두 후자가 앞섰습니다. 두 모형 모두 초기 감소량을 크게 과소평가했습니다.</span><span lang="en">Mean absolute error was 7.55 for the sensor fit and 5.97 mg/dL for a filtered fingerstick fit. The latter did better on all three schedules. Both underestimated the early decline.</span></p></section>
+<section><h3><span lang="ko">손끝혈 · 더니든</span><span lang="en">Fingerstick · Dunedin</span></h3>
+<p><span lang="ko">손끝혈 학습 오차는 3.36, 차이가 없다고 가정하면 3.96 mg/dL였습니다. 45분군의 감소와 반등 폭을 작게 예측했습니다. 15분군의 작은 이득은 반올림에 민감합니다.</span><span lang="en">Error was 3.36 for the fit and 3.96 mg/dL for zero effect. The fit missed the size of the fall and rebound in the late group. The smaller early gain is sensitive to rounding.</span></p></section>
+</div>
+<p class="print guide"><a href="https://yj-yu.github.io/human-worldmodel/research/meal-ride.html"><span lang="ko">다섯 일정의 모든 시점 보기</span><span lang="en">Explore all five schedules</span></a> · <a href="https://yj-yu.github.io/human-worldmodel/?lang=auto#world/meal-ride">3D</a></p>
+<article id="errors">
+<h2><span lang="ko">측정 방식과 시계가 바뀌면</span><span lang="en">A different measure and a different clock</span></h2>
+<p><span lang="ko">모든 표의 차이는 같은 연구에서 자전거를 탄 날의 혈당에서 계속 앉아 있던 날의 혈당을 뺀 값입니다. 일정별 평균 절대 오차를 먼저 계산한 뒤 일정마다 같은 가중치를 줬습니다. 단위는 mg/dL이고 오차는 작을수록 좋습니다.</span><span lang="en">The target is the difference between cycling and continued sitting within a study. We computed mean absolute error for each schedule and then averaged the schedules equally. Errors are in mg/dL. Smaller is better.</span></p>
+<div class="panel"><section>
+<table><caption>Frankfurt · <span lang="ko">센서 구간 평균</span><span lang="en">CGM block means</span></caption><thead><tr><th scope="col"><span lang="ko">모형</span><span lang="en">Model</span></th><th scope="col"><span lang="ko">즉시</span><span lang="en">Immediate</span></th><th scope="col"><span lang="ko">20분 후</span><span lang="en">After 20 min</span></th><th scope="col"><span lang="ko">3회 분할</span><span lang="en">Three bouts</span></th><th scope="col"><span lang="ko">평균</span><span lang="en">Mean</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">센서 학습</span><span lang="en">Sensor fit</span></th><td>9.16</td><td>9.05</td><td>4.44</td><td><span class="truth">7.55</span></td></tr><tr><th scope="row"><span lang="ko">손끝혈 + 필터</span><span lang="en">Fingerstick + filter</span></th><td>6.74</td><td>7.93</td><td>3.23</td><td><span class="truth">5.97</span></td></tr><tr><th scope="row"><span lang="ko">전신 + 필터</span><span lang="en">Body + filter</span></th><td>7.91</td><td>10.09</td><td>3.63</td><td><span class="truth">7.21</span></td></tr><tr><th scope="row"><span lang="ko">차이 0</span><span lang="en">Zero effect</span></th><td>10.00</td><td>11.75</td><td>5.00</td><td><span class="truth">8.92</span></td></tr></tbody></table>
+<p class="guide"><span lang="ko">일정마다 센서 구간 평균 네 개를 사용했습니다. 필터는 10분 시정수의 1차 지연입니다. 기기의 실제 반응 시간은 이 비교로 알 수 없습니다.</span><span lang="en">Four block means per arm. The filter is a first-order lag with a 10-minute time constant. The data do not identify a physical device delay.</span></p>
+</section><section>
+<table><caption>Dunedin · <span lang="ko">손끝혈 채혈</span><span lang="en">Fingersticks</span></caption><thead><tr><th scope="col"><span lang="ko">모형</span><span lang="en">Model</span></th><th scope="col"><span lang="ko">15분 후</span><span lang="en">After 15 min</span></th><th scope="col"><span lang="ko">45분 후</span><span lang="en">After 45 min</span></th><th scope="col"><span lang="ko">평균</span><span lang="en">Mean</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">손끝혈 학습</span><span lang="en">Fingerstick fit</span></th><td>2.25</td><td>4.47</td><td><span class="truth">3.36</span></td></tr><tr><th scope="row"><span lang="ko">차이 0</span><span lang="en">Zero effect</span></th><td>2.52</td><td>5.40</td><td><span class="truth">3.96</span></td></tr></tbody></table>
+<p class="guide"><span lang="ko">15분군은 다섯 번, 45분군은 세 번 채혈했습니다. 같은 시간에 여러 명이 잰 값의 평균이며 각 참가자의 오차는 알 수 없습니다.</span><span lang="en">Five post-start draws in the early group and three in the late group. Group means cannot recover individual errors.</span></p>
+</section></div>
+<div class="compact"><table><caption><span lang="ko">별도 보고된 두 시간 평균 · mg/dL</span><span lang="en">Separately reported two-hour means · mg/dL</span></caption><thead><tr><th scope="col"><span lang="ko">일정</span><span lang="en">Schedule</span></th><th scope="col"><span lang="ko">실측</span><span lang="en">Observed</span></th><th scope="col"><span lang="ko">센서 학습</span><span lang="en">Sensor fit</span></th><th scope="col"><span lang="ko">손끝혈 + 필터</span><span lang="en">Fingerstick + filter</span></th><th scope="col"><span lang="ko">전신 + 필터</span><span lang="en">Body + filter</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">즉시</span><span lang="en">Immediate</span></th><td>−8.00</td><td>+0.16</td><td>−2.71</td><td>−1.66</td></tr><tr><th scope="row"><span lang="ko">20분 후</span><span lang="en">After 20 min</span></th><td>−5.00</td><td>+0.08</td><td>−3.40</td><td>−1.85</td></tr><tr><th scope="row"><span lang="ko">3회 분할</span><span lang="en">Three bouts</span></th><td>−4.00</td><td>−0.56</td><td>−2.90</td><td>−1.51</td></tr></tbody></table></div>
+<p class="guide"><span lang="ko">즉시 운동의 네 구간 차이를 평균하면 −9입니다. 두 시간 평균으로 직접 보고된 수치에서는 −8입니다. 두 시간 평가는 후자를 사용했습니다. 원 연구의 이 비교에서 95% 구간은 −14.03~−3.43 mg/dL이었고 다른 두 일정의 구간은 0을 포함했습니다.</span><span lang="en">For immediate cycling, averaging the four block contrasts gives −9. The separately reported two-hour means give −8, which we used here. The study reports a 95% interval from −14.03 to −3.43 mg/dL for this comparison. Intervals for the other two schedules include zero.</span></p>
+<div class="compact"><table><caption><span lang="ko">논문 반올림만 허용한 오차 차이 · mg/dL</span><span lang="en">Error gaps allowed by rounding alone · mg/dL</span></caption><thead><tr><th scope="col"><span lang="ko">손끝혈 학습 − 차이 0</span><span lang="en">Fingerstick fit minus zero</span></th><th scope="col"><span lang="ko">하한</span><span lang="en">Lower</span></th><th scope="col"><span lang="ko">상한</span><span lang="en">Upper</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">15분 후</span><span lang="en">After 15 min</span></th><td>−0.41</td><td>+0.54</td></tr><tr><th scope="row"><span lang="ko">45분 후</span><span lang="en">After 45 min</span></th><td>−0.94</td><td>−0.89</td></tr><tr><th scope="row"><span lang="ko">두 일정 평균</span><span lang="en">Mean across schedules</span></th><td>−0.67</td><td>−0.17</td></tr></tbody></table></div>
+<p class="guide"><span lang="ko">사후 점검에서 더니든 평균을 각 ±0.05 mmol/L만큼 바꾸되 같은 대조값은 공유했습니다. 음수면 학습의 오차가 작습니다. 15분군에서 허용 범위가 0을 가로지릅니다. 식전 차이까지 빼면 이 군은 1.26 대 0.72로 순위가 뒤집힙니다.</span><span lang="en">In a post hoc check, Dunedin means could each move by ±0.05 mmol/L, sharing the same control where applicable. Negative favours the fit. The early range crosses zero. Subtracting pre-meal differences reverses this comparison to 1.26 versus 0.72.</span></p>
+<p class="guide"><span lang="ko">프랑크푸르트에서 ±0.5 mg/dL의 반올림을 허용하면 센서 학습 오차에서 손끝혈 학습 후 필터를 적용한 오차를 뺀 값은 +1.10~+2.07입니다. 이 범위는 반올림의 영향만 나타냅니다. 참가자 간 변이에 대한 신뢰구간은 계산할 수 없습니다.</span><span lang="en">Allowing ±0.5 mg/dL rounding in Frankfurt puts the sensor fit’s excess error over the filtered fingerstick fit between +1.10 and +2.07. These are rounding bounds only. They cannot quantify uncertainty across participants.</span></p>
+</article>
+<article class="method" id="method">
+<h2><span lang="ko">무엇을 학습했나</span><span lang="en">What the model learned</span></h2>
+<div class="text"><section><h3><span lang="ko">더블린의 반복 방문</span><span lang="en">Repeated visits in Dublin</span></h3>
+<p><span lang="ko">건강한 성인 12명이 운동과 좌식 조건을 두 번씩 경험했습니다. 탄수화물 62 g을 포함한 식사를 마치고 30분 뒤 자전거를 30분간 탔습니다. 공개된 두 집단 평균 곡선을 그림에서 읽었습니다. 손끝혈과 센서를 섞지 않았습니다.</span><span lang="en">Twelve healthy adults completed cycling and seated visits twice each. A 30-minute ride began 30 minutes after a meal containing 62 g of carbohydrate. We digitized group curves and fitted fingerstick and sensor data separately.</span></p>
+<p><span lang="ko">첫 방문으로 학습하고 두 번째 방문에서 검사했을 때 손끝혈 오차는 전신 모형 9.40에서 5.08로, 센서 오차는 필터 적용 전신 모형 10.07에서 5.28 mg/dL로 줄었습니다. 같은 사람들이 재방문한 결과입니다.</span><span lang="en">Training on the first visits and checking the second reduced fingerstick error from 9.40 for the body model to 5.08, and sensor error from 10.07 for the filtered body model to 5.28 mg/dL. The same people returned.</span></p>
+</section><section><h3><span lang="ko">운동이 끝난 뒤에도 남는 변화</span><span lang="en">A response that outlasts the ride</span></h3>
+<p><span lang="ko">운동으로 늘어난 산소 요구량과 좌식 조건의 모의 혈당으로 매분 입력을 만듭니다. 4분 시정수의 반응 하나와 8분 시정수의 필터를 2·4·6·8번 연쇄한 네 반응을 더합니다. 각 신호의 다섯 계수는 릿지 회귀로 정하고 외부 평가 전에 고정했습니다.</span><span lang="en">The minute input combines incremental oxygen demand with simulated seated glucose. A four-minute filter and four cascades of two, four, six or eight eight-minute filters capture persistence. We froze five ridge coefficients per signal before external scoring.</span></p>
+<p><span lang="ko">운동 강도가 빠진 부분은 산소 비용을 가정했습니다. 더니든의 무부하 운동은 전신 자전거 모형의 범위 밖입니다. 회전수에 따른 대안 비용을 쓰면 손끝혈의 평균 이득이 0.09 mg/dL로 줄어듭니다.</span><span lang="en">When workload was missing we assumed an oxygen cost. Unloaded cycling in Dunedin lies outside the body simulator’s cycling range. A cadence-based alternative reduced the average fingerstick gain to 0.09 mg/dL.</span></p>
+</section></div>
+<h3><span lang="ko">어디까지 해석할 수 있나</span><span lang="en">Limits to interpretation</span></h3>
+<p><span lang="ko">프랑크푸르트의 결과를 알고 설계를 정했습니다. 더니든은 연구 방법을 읽고 예측을 고정한 뒤 결과표를 옮겼습니다. 두 연구의 결과를 계수 학습에 넣지 않았습니다. 식사와 기기, 참가자와 운동 조건이 동시에 바뀌어 원인을 분리할 수 없습니다.</span><span lang="en">Frankfurt outcomes were known during design. We used the Dunedin methods and froze predictions before extracting its outcome table. Neither site&#x27;s outcomes entered the fit. Meals, devices, people and exercise all changed, preventing attribution to any one factor.</span></p>
+<p><span lang="ko">더니든 45분군의 60분 차이는 표에서 −0.50 mmol/L, 본문에서 −0.44 mmol/L입니다. 연구에서는 어느 군에서도 증분 곡선하면적의 유의한 차이를 찾지 못했습니다. 한 시점의 변화로 장기 효과나 권장 운동 시각을 정할 수 없습니다.</span><span lang="en">In the late group the 60-minute contrast was −0.50 mmol/L in the table and −0.44 in the text. Neither timing group had a detectable difference in incremental area under the curve. These short-term contrasts cannot establish long-term effects or recommend exercise timing.</span></p>
+<h3><span lang="ko">자료와 재현</span><span lang="en">Data and reproduction</span></h3>
+<div class="sources refs"><a href="https://github.com/yj-yu/human-worldmodel/blob/79e39cab1bc59836f2d4a331601a8f8a0d53a3bd/tools/evidence/MEAL_RIDE_PLAN.md"><span lang="ko">사전 계획</span><span lang="en">Plan</span></a> <a href="https://github.com/yj-yu/human-worldmodel/blob/9dc871518eb5022ca00cfcf3cc67a105a41fabf1/tools/evidence/MEAL_RIDE_LOCK.md"><span lang="ko">더블린 학습</span><span lang="en">Dublin fit</span></a> <a href="https://github.com/yj-yu/human-worldmodel/blob/9dc871518eb5022ca00cfcf3cc67a105a41fabf1/tools/evidence/meal_ride_predictions.json"><span lang="ko">고정한 예측</span><span lang="en">Frozen predictions</span></a> <a href="https://github.com/yj-yu/human-worldmodel/blob/ce38da4e63b861516f1c0c7d5b018565fead5ed7/tools/evidence/MEAL_RIDE.md"><span lang="ko">재현 및 전체 결과</span><span lang="en">Results and reproduction</span></a> <a href="https://github.com/yj-yu/human-worldmodel/blob/ce38da4e63b861516f1c0c7d5b018565fead5ed7/tools/evidence/meal_ride_precision.py"><span lang="ko">반올림 검사</span><span lang="en">Rounding audit</span></a>
+<a href="https://github.com/yj-yu/human-worldmodel/blob/b202bffb30c06522bbe2218b97b4e0586bca5d29/tools/atlas/GLUT4.md"><span lang="ko">근육 및 GLUT4 출처</span><span lang="en">Muscle and GLUT4 sources</span></a></div>
+<ul class="refs">
+<li>Merlo, Nolan, Branigan, Holton, Fitzgibbon &amp; Horner (2026). Experimental Physiology, Figs. 2, A2 and Tables 1, A3, A5. <a href="https://doi.org/10.1113/EP093894">10.1113/EP093894</a></li>
+<li>Euring, Niederer, Groneberg &amp; Engeroff (2026). Frontiers in Sports and Active Living, Tables 1–2. <a href="https://doi.org/10.3389/fspor.2026.1979309">10.3389/fspor.2026.1979309</a></li>
+<li>Reynolds &amp; Venn (2018). Nutrients, Tables 1–2. <a href="https://doi.org/10.3390/nu10111743">10.3390/nu10111743</a></li>
+</ul>
+<p class="refs"><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <span lang="ko">세 연구의 표와 그림에서 평균을 추출하고 단위를 바꿔 차이와 예측 오차를 계산했습니다. 원 저자들은 이 모형을 평가하지 않았습니다.</span><span lang="en">We extracted means from these tables and figures, converted units, fitted models and calculated contrasts and errors. The original authors did not evaluate this model.</span></p>
+</article>
+</main><footer><a href="./index.html">← <span lang="ko">연구 노트</span><span lang="en">Research index</span></a><a href="../?lang=auto#world/meal-ride">Human World Model · 3D ↗</a></footer>
+</body></html>

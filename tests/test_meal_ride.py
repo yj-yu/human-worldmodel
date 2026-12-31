@@ -261,3 +261,30 @@ def test_browser_activities_urine_and_mass_balance():
 
     test = Path(__file__).with_name("world_meal_ride.cjs")
     subprocess.run(["node", test], timeout=95, check=True)
+
+
+def test_report_matches_every_published_comparison_without_script():
+    from tools.evidence import meal_ride_paper as report
+
+    page = report.PAGE.read_text(encoding="utf-8")
+    assert page == report.render()
+    assert "default-src 'none'" in page and "<script" not in page
+    assert report.SITE in page and report.RESULT in page and report.STRUCTURE in page
+    data = report.assets.values()
+    count = 0
+    for signal, arms in report.STUDIES.items():
+        study = data["trials"][signal]
+        assert set(arms) == set(study["schedules"])
+        for key in report.MODEL[signal]:
+            assert f"{study['summary'][key]['mae']:.2f}" in page
+        for arm in arms:
+            panel = report.trial_panel(data, signal, arm)
+            assert panel in page and report.SCHEDULE[arm] in panel
+            trial = study["schedules"][arm]
+            for obs, fit_value in zip(
+                trial["observed"], trial["methods"][signal]["prediction"], strict=True
+            ):
+                assert report.signed(obs) in panel and report.signed(fit_value) in panel
+                count += 1
+    assert count == 12 + 5 + 3
+    assert "−23.00" in page and "−2.90" in page

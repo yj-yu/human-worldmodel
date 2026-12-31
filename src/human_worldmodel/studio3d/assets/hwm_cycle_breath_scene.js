@@ -34,7 +34,7 @@
       zoom: (zoom * Math.min(h / height, w / width)) / Math.min(h / 1.825, w / 0.795),
     };
   }
-  function backdrop(svg, cam) {
+  function backdrop(svg, cam, shadowId = 'cb-shadow') {
     const { project, width: w, height: h, scale } = cam;
     const f = (x, z) =>
       project([x, 0, z])
@@ -51,10 +51,10 @@
     }
     const shadow = (x) => {
       const [cx, cy] = project([x, 0, 0]);
-      return `<ellipse cx="${cx}" cy="${cy}" rx="${scale * 0.69}" ry="${scale * 0.084}" fill="url(#cb-shadow)"/>`;
+      return `<ellipse cx="${cx}" cy="${cy}" rx="${scale * 0.69}" ry="${scale * 0.084}" fill="url(#${shadowId})"/>`;
     };
     svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
-    svg.innerHTML = `<defs><radialGradient id="cb-shadow"><stop stop-color="#01060f" stop-opacity=".89"/><stop offset="1" stop-color="#01060f" stop-opacity="0"/></radialGradient></defs>
+    svg.innerHTML = `<defs><radialGradient id="${shadowId}"><stop stop-color="#01060f" stop-opacity=".89"/><stop offset="1" stop-color="#01060f" stop-opacity="0"/></radialGradient></defs>
     <path d="${ring(0.85)}" fill="#24516d" fill-opacity=".17" stroke="#6799bc" stroke-opacity=".43"/>
     <g fill="none" stroke="#6196bc"><path d="${ring(0.745) + ring(0.713)}" stroke-opacity=".21"/><path d="${lines.join(' ')}" stroke-opacity=".57"/></g>${shadow(0)}`;
   }
@@ -306,5 +306,5 @@
     );
     return { paint, reset };
   }
-  S.CycleBreathScene = Object.freeze({ create, modes });
+  S.CycleBreathScene = Object.freeze({ create, modes, backdrop });
 })(globalThis.HWMStudio);

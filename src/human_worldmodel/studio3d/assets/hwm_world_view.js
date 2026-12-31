@@ -1199,6 +1199,7 @@
       tracer: ['tracer.html', t('혈장 표식 연구', 'Plasma tracer study')],
       visits: ['visits.html', t('실측 자료로 개인별 예측 비교', 'Compare predictions on measured visits')],
       clamp: ['clamp.html', t('요당 보정 연구', 'Excretion study')],
+      'meal-ride': ['meal-ride.html', t('식후 운동 연구', 'Exercise after meals')],
       'cycle-breath': ['cycle-breath.html', t('운동 호흡 연구', 'Exercise study')],
       gas: ['gas.html', t('호흡교환율 연구', 'Exchange ratio study')],
       void: ['void.html', t('배출량과 시간 연구', 'Volume and duration study')],
