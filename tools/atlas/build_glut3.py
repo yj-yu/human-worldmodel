@@ -64,14 +64,14 @@ def fit(x, y):
     return rot, b - a @ rot
 
 
-def frame(target, spans):
+def frame(target, spans, first=3):
     """Estimate an extracellular-up frame from the twelve membrane intervals."""
     import numpy as np
 
     def unit(v):
         return v / np.linalg.norm(v)
 
-    segments = [target[a - 3 : b - 2][:: 1 if i % 2 == 0 else -1] for i, (a, b) in enumerate(spans)]
+    segments = [target[a - first : b + 1 - first][:: 1 if i % 2 == 0 else -1] for i, (a, b) in enumerate(spans)]
     midpoints = np.array([a.mean(axis=0) for a in segments])
     up = unit(np.sum([unit(s[-4:].mean(axis=0) - s[:4].mean(axis=0)) for s in segments], axis=0))
     across = midpoints[6:].mean(axis=0) - midpoints[:6].mean(axis=0)
