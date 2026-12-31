@@ -1,0 +1,221 @@
+{
+  "engine": "cfbf4152260dceaaefcb3f9e7016a1ba7efc5461",
+  "profile": {
+    "age": 23.7,
+    "mass": 69.6,
+    "height": 170.7,
+    "glucose": 91
+  },
+  "variants": [
+    {
+      "spm": 100,
+      "eating": 15,
+      "gi": 0.65,
+      "cells": [
+        {
+          "duration": 0,
+          "glucose": 47.043959,
+          "insulin": 47.325469,
+          "contrastG": 0,
+          "contrastI": 0
+        },
+        {
+          "duration": 1,
+          "glucose": 44.928641,
+          "insulin": 46.817547,
+          "contrastG": -2.115318,
+          "contrastI": -0.507921
+        },
+        {
+          "duration": 3,
+          "glucose": 42.701683,
+          "insulin": 45.733441,
+          "contrastG": -4.342276,
+          "contrastI": -1.592028
+        },
+        {
+          "duration": 10,
+          "glucose": 36.873111,
+          "insulin": 40.496613,
+          "contrastG": -10.170848,
+          "contrastI": -6.828855
+        }
+      ]
+    },
+    {
+      "spm": 90,
+      "eating": 15,
+      "gi": 0.65,
+      "cells": [
+        {
+          "duration": 0,
+          "glucose": 47.043959,
+          "insulin": 47.325469,
+          "contrastG": 0,
+          "contrastI": 0
+        },
+        {
+          "duration": 1,
+          "glucose": 45.108537,
+          "insulin": 46.860819,
+          "contrastG": -1.935421,
+          "contrastI": -0.46465
+        },
+        {
+          "duration": 3,
+          "glucose": 43.067762,
+          "insulin": 45.868112,
+          "contrastG": -3.976197,
+          "contrastI": -1.457357
+        },
+        {
+          "duration": 10,
+          "glucose": 37.707743,
+          "insulin": 41.061628,
+          "contrastG": -9.336216,
+          "contrastI": -6.263841
+        }
+      ]
+    },
+    {
+      "spm": 110,
+      "eating": 15,
+      "gi": 0.65,
+      "cells": [
+        {
+          "duration": 0,
+          "glucose": 47.043959,
+          "insulin": 47.325469,
+          "contrastG": 0,
+          "contrastI": 0
+        },
+        {
+          "duration": 1,
+          "glucose": 44.748998,
+          "insulin": 46.774322,
+          "contrastG": -2.294961,
+          "contrastI": -0.551146
+        },
+        {
+          "duration": 3,
+          "glucose": 42.336714,
+          "insulin": 45.599094,
+          "contrastG": -4.707245,
+          "contrastI": -1.726375
+        },
+        {
+          "duration": 10,
+          "glucose": 36.045154,
+          "insulin": 39.93526,
+          "contrastG": -10.998804,
+          "contrastI": -7.390208
+        }
+      ]
+    },
+    {
+      "spm": 100,
+      "eating": 5,
+      "gi": 0.65,
+      "cells": [
+        {
+          "duration": 0,
+          "glucose": 46.498822,
+          "insulin": 41.748557,
+          "contrastG": 0,
+          "contrastI": 0
+        },
+        {
+          "duration": 1,
+          "glucose": 44.392709,
+          "insulin": 41.245489,
+          "contrastG": -2.106113,
+          "contrastI": -0.503068
+        },
+        {
+          "duration": 3,
+          "glucose": 42.177357,
+          "insulin": 40.176833,
+          "contrastG": -4.321465,
+          "contrastI": -1.571724
+        },
+        {
+          "duration": 10,
+          "glucose": 36.390946,
+          "insulin": 35.07699,
+          "contrastG": -10.107876,
+          "contrastI": -6.671567
+        }
+      ]
+    },
+    {
+      "spm": 100,
+      "eating": 15,
+      "gi": 0.5,
+      "cells": [
+        {
+          "duration": 0,
+          "glucose": 41.848194,
+          "insulin": 40.448811,
+          "contrastG": 0,
+          "contrastI": 0
+        },
+        {
+          "duration": 1,
+          "glucose": 39.809867,
+          "insulin": 39.960756,
+          "contrastG": -2.038327,
+          "contrastI": -0.488055
+        },
+        {
+          "duration": 3,
+          "glucose": 37.660252,
+          "insulin": 38.919962,
+          "contrastG": -4.187942,
+          "contrastI": -1.528849
+        },
+        {
+          "duration": 10,
+          "glucose": 31.999181,
+          "insulin": 33.890982,
+          "contrastG": -9.849013,
+          "contrastI": -6.557829
+        }
+      ]
+    },
+    {
+      "spm": 100,
+      "eating": 15,
+      "gi": 0.8,
+      "cells": [
+        {
+          "duration": 0,
+          "glucose": 51.862108,
+          "insulin": 54.181585,
+          "contrastG": 0,
+          "contrastI": 0
+        },
+        {
+          "duration": 1,
+          "glucose": 49.675399,
+          "insulin": 53.654937,
+          "contrastG": -2.186709,
+          "contrastI": -0.526647
+        },
+        {
+          "duration": 3,
+          "glucose": 47.376702,
+          "insulin": 52.529507,
+          "contrastG": -4.485406,
+          "contrastI": -1.652078
+        },
+        {
+          "duration": 10,
+          "glucose": 41.39372,
+          "insulin": 47.089143,
+          "contrastG": -10.468388,
+          "contrastI": -7.092441
+        }
+      ]
+    }
+  ]
+}
