@@ -443,7 +443,9 @@
       // exterior. Give intact hand skin a small depth preference only
       // during the peel, leaving all physical coordinates unchanged.
       float bias=kind==30.&&uPlane.w<.4?.003:0.;
-      gl_Position=vec4((q.xy+uFrame.xy)*uFrame.zw,-q.z-bias,1.);
+      // A long deck can extend past the one-metre clip planes on orbit.
+      // Only the hardware depth test changes. Stored depths stay metric.
+      gl_Position=vec4((q.xy+uFrame.xy)*uFrame.zw,${rig?.wideStage ? '(-q.z-bias)*.5' : '-q.z-bias'},1.);
     }
 `;
   const fs = (registerHeight, digestion, lumen = false, part = false, cardiac = false, skinStudy = null) =>
@@ -2616,7 +2618,10 @@
         }
       }
       if (freshPose && s.pose.props) {
-        const item = rig.deform(s.pose.props, s.pose);
+        // WebGL handles these optional offsets through aRegistration and
+        // aExcursion. Apply the same chest field before CPU skinning.
+        const props = s.pose.props;
+        const item = rig.deform(props.vent ? props.vent.project(props, s.chest, false) : props, s.pose);
         if (scratch.length < item.count * 8) scratch = new Float32Array(item.count * 8);
         projectVertices(item, scratch, f, 0, 0, s.plane);
         rasterize(item, scratch, w, h, buffers[0], false);

@@ -39,12 +39,13 @@
 
   // Index triangles by height, then intersect horizontal rays with their
   // horizontal edges at the chosen level. The outermost intersection wins.
-  function envelope() {
+  function envelope(minimumHeight = 1.46, maxDepth = 135, maximumHeight = Infinity) {
     const { vertices: a, indices: f } = S.Body.anatomy().layers[0],
       map = new Map();
     const vertex = (i) => [a[i * 12] * 1000, a[i * 12 + 1] * 1000, a[i * 12 + 2] * 1000];
     for (let i = 0; i < f.length; i += 3) {
-      if (a[f[i] * 12 + 1] < 1.46) continue;
+      const y = a[f[i] * 12 + 1];
+      if (y < minimumHeight || y > maximumHeight) continue;
       const p = [vertex(f[i]), vertex(f[i + 1]), vertex(f[i + 2])];
       const bins = p.map((v) => Math.floor(v[1] / 4));
       for (let j = Math.min(...bins); j <= Math.max(...bins); j++) {
@@ -56,7 +57,25 @@
       const dx = sin(t),
         dz = cos(t);
       let depth = -Infinity;
-      for (const tri of map.get(Math.floor(y / 4)) ?? []) {
+      const row = map.get(Math.floor(y / 4));
+      let candidates = row ?? [];
+      if (row && t === 0) {
+        // Index the many frontal samples of a contact pad once per
+        // 8 mm column. Oblique headset rays still use the full row.
+        const key = Math.floor(x / 8);
+        const grid = (row.columns ??= new Map());
+        if (!grid.has(key)) {
+          grid.set(
+            key,
+            row.filter(
+              ([a, b, c]) =>
+                Math.min(a[0], b[0], c[0]) <= key * 8 + 8 && Math.max(a[0], b[0], c[0]) >= key * 8,
+            ),
+          );
+        }
+        candidates = grid.get(key);
+      }
+      for (const tri of candidates) {
         let u0, v0;
         for (let j = 0; j < 3; j++) {
           const a = tri[j],
@@ -75,7 +94,7 @@
           if (u0 * u <= 0 && u !== u0) depth = Math.max(depth, v0 + ((v - v0) * u0) / (u0 - u));
         }
       }
-      if (!Number.isFinite(depth) || depth < 25 || depth > 135) throw new RangeError('mask surface');
+      if (!Number.isFinite(depth) || depth < 25 || depth > maxDepth) throw new RangeError('skin surface');
       return depth;
     };
   }
@@ -567,14 +586,15 @@
   // Split the few faces crossed by a seam. A vertex-only colour on
   // the coarse shoulder puts a 3 mm stripe on an entire triangle. Cache
   // barycentric positions, then follow the actual posed skin each frame.
-  function neckline(layer, tones) {
+  function neckline(layer, tones, pattern = null) {
     const { vertices: v, indices: f } = layer;
     const limits = [-14, -11, -2, 0],
       extra = [],
       triangles = [];
     const field = Float64Array.from({ length: v.length / 12 }, (_, i) => {
       const j = i * 12;
-      return 1000 * (v[j + 1] - 0.16 * Math.abs(v[j]) + 0.5 * Math.max(v[j + 2], 0)) - 1459;
+      const collar = 1000 * (v[j + 1] - 0.16 * Math.abs(v[j]) + 0.5 * Math.max(v[j + 2], 0)) - 1459;
+      return pattern ? pattern.distance(j, collar) : collar;
     });
     for (let i = 0; i < f.length; i += 3) {
       const a = f[i],
@@ -595,7 +615,8 @@
       const emit = (points, band) => {
         if (points.length < 3) return;
         const j = v.length / 12 + extra.length;
-        const color = [navy, 0x22bcb4, 0x182f46, 0x57788c, 0xcc8c6a][band];
+        const dyes = pattern?.dyes(a * 12) ?? [navy, 0x22bcb4, 0x182f46, 0x57788c, 0xcc8c6a];
+        const color = dyes[band];
         for (const p of points) extra.push({ a: a * 12, b: b * 12, c: c * 12, u: p.u, v: p.v, color });
         for (let k = 2; k < points.length; k++) triangles.push(j, j + k - 1, j + k);
       };
@@ -688,5 +709,5 @@
     return coats.get(layer.indices)(item);
   }
   const rig = { ...H, deform, joints: count, vertex: G.shader(count), uniforms: G.uniforms, skinStudy };
-  S.ExerciseStepMask = Object.freeze({ rig, study, mesh, wear, anchors });
+  S.ExerciseStepMask = Object.freeze({ rig, study, mesh, wear, anchors, envelope, fabric, neckline });
 })(globalThis.HWMStudio);

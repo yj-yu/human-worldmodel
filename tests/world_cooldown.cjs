@@ -8,7 +8,9 @@ for (const name of [
   'gait_data gait_timing walkway walkway_motion reach_weights reach reach_props motion_jaw reach_bind reach_rig run_data run_model run_rig world_stride footing stride_transition walk_return_data walk_return live_motion',
   'motion_playback muscle_follow motion_compare motion_layers home_map chair_motion home_chair incline_data incline meal_breaks walk_day motion_sip sit_motion',
   'pedal_data pedal_model pedal_transfer_data pedal_transfer pedal_rig pedal_props meal_ride_data meal_ride_model meal_ride_common meal_ride_plot meal_ride_view',
-  'cooldown_data cooldown_model cooldown_run',
+  'exercise_step_data exercise_step_model exercise_step_run exercise_step_mask',
+  'cooldown_kit',
+  'micro_mesh micro_spheres micro_render cooldown_data cooldown_model cooldown_run cooldown_arm cooldown_cut cooldown_hardware cooldown_gear',
 ]
   .join(' ')
   .split(' '))
@@ -242,3 +244,184 @@ near(R.cuffFill(17), 1);
 near(R.cuffFill(77), 1);
 for (const t of [-1, 0, 10, 50, 60, 70, 110]) near(R.cuffFill(t), 0);
 console.log('Paired clocks, time-locked forecasts, missing channels, protocol replay, exports and gait OK');
+
+// Check both actual atlases in their own upper-arm frame. A test of
+// mirror symmetry alone would pass if one side was simply copied.
+{
+  const A = S.CooldownArm,
+    C = S.CooldownCut;
+  assert.throws(() => A.forSide(0));
+  const areas = [
+    [17.2307939, 17.0135195, 18.3627877, 18.9054709, 20.0639782],
+    [16.5345146, 17.7497124, 19.1964582, 20.3295558, 21.4250054],
+  ];
+  for (const [index, side] of [-1, 1].entries()) {
+    const arm = A.forSide(side);
+    assert.throws(() => arm.section(90));
+    assert.equal(arm.pivot, side === -1 ? 7 : 13);
+    assert.equal(arm.ids.artery, side === -1 ? 213 : 178);
+    for (const [i, h] of arm.levels.entries()) {
+      const { byId, metrics: m } = arm.section(h);
+      assert.equal(byId[1781].rings.length, 2);
+      near(m.area, areas[index][i], 1e-5);
+      near((Math.PI * m.diameter ** 2) / 4, m.area);
+      near(arm.local(m.center)[1], h);
+      assert.ok(m.center[0] * side > 0.18 && m.perimeter > 294 && m.perimeter < 320);
+      const pt = arm.sleeve(arm.pickup(h), h, 3);
+      const local = arm.local(pt);
+      arm.world(...local).forEach((x, j) => near(x, pt[j]));
+      // The two pickups use the radial line through the measured centroid.
+      const [x, z] = byId[arm.ids.artery].center;
+      near((x + 6) * (local[2] + 9), (z + 9) * (local[0] + 6), 1e-6);
+      near(Math.hypot(...arm.wrap(0, h).map((q, j) => q - arm.wrap(1, h)[j])), 0);
+      const list = C.compile(h, side);
+      assert.equal(list.length, 27);
+      for (const { mesh: v } of list) {
+        for (const buf of [v.positions, v.normals, v.values]) assert.ok(buf.every(Number.isFinite));
+        assert.equal(v.positions.length, v.normals.length);
+        assert.equal(v.positions.length, v.values.length);
+        assert.ok(v.indices.length > 0 && v.indices.every((j) => 3 * j < v.positions.length));
+      }
+      for (const [j, id] of arm.parts.entries()) {
+        const item = byId[id];
+        for (const ring of item.rings) {
+          const q = C.triangles(ring);
+          // Sum positive triangle areas and compare with the line integral.
+          let total = 0;
+          for (let k = 0; k < q.length; k += 3) {
+            const [a, b, c] = q.slice(k, k + 3).map((n) => ring[n]);
+            const ds = ((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) / 2;
+            assert.ok(ds > 0);
+            total += ds;
+          }
+          near(total, arm.area(ring));
+        }
+        // The clipped skin side walls cannot include an adjacent torso.
+        const v = list[1 + 2 * j].mesh.positions;
+        for (let k = 0; k < v.length; k += 3) {
+          assert.ok(Math.hypot(v[k], v[k + 1]) < 79);
+          assert.ok(v[k + 2] >= -22.00005 && v[k + 2] < 1);
+        }
+      }
+      const focus = arm.ids.artery;
+      const cam = C.camera(512, 448, { ...C.initial('arm'), gap: 0.8, h, focus, side });
+      const p = cam.project(C.anchor(h, focus, 0.8, side));
+      near(p[0], 256, 1e-4);
+      near(p[1], 224, 1e-4);
+    }
+  }
+}
+
+// Contact is solved in belt coordinates at the instantaneous incline.
+// Exercise observation updates never move the feet or the equipment.
+{
+  const H = S.CooldownGear,
+    K = S.CooldownKit,
+    G = S.GaitRig.skeleton;
+  const dist = (a, b) => G.norm(G.sub(a, b));
+  const on = (p, j, v) => G.point(p.bones.subarray(8 * j, 8 * j + 8), v);
+  assert.equal(H.pads.length, 4);
+  assert.equal(H.rig.joints, H.count);
+  const scene = motion.pose(-30.2);
+  const small = H.mesh(),
+    full = H.mesh(-1, true);
+  assert.ok(full.indices.length > 3 * small.indices.length);
+  for (const m of [
+    small,
+    full,
+    H.mesh(1, false, 'pads'),
+    H.mesh(-1, true, 'cuff'),
+    H.mesh(-1, false, 'deck'),
+  ]) {
+    assert.ok(m.vertices.every(Number.isFinite));
+    assert.ok(m.indices.every((j) => j < m.count));
+    assert.equal(m.vertices.length, m.count * 12);
+    assert.equal(m.weights.length, m.count * 8);
+    let invalid = 0;
+    for (let j = 0; j < m.count; j++) {
+      const k = j * 8;
+      if (
+        m.weights[k + 4] + m.weights[k + 5] + m.weights[k + 6] !== 255 ||
+        m.weights[k] >= H.count ||
+        m.weights[k + 1] >= H.count ||
+        m.weights[k + 2] >= H.count
+      )
+        invalid++;
+      if (Math.abs(Math.hypot(...m.vertices.subarray(j * 12 + 3, j * 12 + 6)) - 1) > 1e-5) invalid++;
+    }
+    assert.equal(invalid, 0);
+  }
+  const stages = [R.motion(R.generated({}, 2)), motion, R.motion(R.generated({}, 8))];
+  for (const kin of stages) {
+    for (const t of [
+      -417, -360, -359.32, -181, -179.46, -49.1, -0.6, -0.02, 0, 0.2, 0.41, 0.63, 1.15, 17, 40.13, 50, 77.113,
+      110,
+    ]) {
+      const p = kin.pose(t),
+        saved = p.pose.bones.slice();
+      const up = G.turn(G.qx((-p.angle * Math.PI) / 180), [0, 1, 0]);
+      const a = H.wear(p, R.cuffFill(t));
+      assert.ok(a.contacts.every(Number.isFinite));
+      assert.equal(a.bones.length, H.count * 8);
+      near(K.clearance(a.bones, up), -0.0016, 1e-6);
+      near(G.dot(on(a, H.deck, [0, 0, 0.71]), up), 0, 1e-6);
+      near(dist(on(a, H.belt, [0, 0, 0]), [0, 0, 0]), p.travel % H.pitch, 1e-6);
+      for (const [j, sign] of [-1, 1].entries()) {
+        const center = [0, -0.048, sign * H.depth];
+        near(dist(on(a, H.roller + j, center), on(a, H.deck, center)), 0, 1e-6);
+        near(on(a, H.feet + j, [0, -0.223, sign * 0.707])[1], a.ground, 1e-6);
+      }
+      assert.deepEqual(p.pose.bones, saved);
+    }
+  }
+  for (const side of [-1, 1]) {
+    const a = H.wear(scene, 0, side, false, 'cuff'),
+      b = H.wear(scene, 1, side, false, 'pads');
+    const n = 8 * H.cells;
+    assert.equal(a.props, b.props);
+    assert.deepEqual(a.bones.slice(0, n), b.bones.slice(0, n));
+    const p = H.anchors(a),
+      q = H.anchors(b);
+    near(dist(p.artery, q.artery), 0);
+    near(dist(p.dial, q.dial), 0.0048, 1e-6);
+    assert.ok(a.side * p.dial[0] > 0.155);
+    for (let i = 0; i < H.sectors; i++)
+      near(dist(on(a, H.cells + i, [0, 0, 0]), on(b, H.cells + i, [0, 0, 0])), 0.0048, 1e-6);
+  }
+  assert.throws(() => H.wear(scene, 1.01));
+  assert.throws(() => H.mesh(1, false, 'unknown'));
+  const base = small.vertices.slice();
+  const { vent } = small;
+  const skin = S.Body.anatomy().byId[1781];
+  const shot = H.wear(scene, 1);
+  for (const ml of [0, 550, 2500]) {
+    const c = S.Thorax.expansion(ml);
+    const moved = vent.project(small, c);
+    let motion = 0;
+    // Every lead and pad tracks the skin excursion; the belt stays still.
+    for (let j = vent.first; j < vent.end; j += 7) {
+      const k = 12 * j;
+      const offsets = [];
+      S.Thorax.field(skin, ...base.subarray(k, k + 3), offsets);
+      for (let d = 0; d < 3; d++) {
+        const delta = moved.vertices[k + d] - base[k + d];
+        near(delta, offsets[d] + offsets[d + 3] * c.t, 1e-6);
+        motion = Math.max(motion, Math.abs(delta));
+      }
+    }
+    if (ml === 2500) assert.ok(motion > 0.025);
+    assert.deepEqual(moved.vertices.subarray(0, 12 * vent.first), base.subarray(0, 12 * vent.first));
+    const output = H.rig.deform(moved, shot);
+    assert.ok(output.vertices.every(Number.isFinite));
+    const [first, last] = small.trackShadow;
+    const shadow = Array.from({ length: last - first }, (_, i) => output.vertices[12 * (first + i) + 9]);
+    assert.ok(Math.max(...shadow) > Math.min(...shadow));
+  }
+  assert.deepEqual(base, small.vertices);
+  const skinLayer = S.Body.anatomy().layers[0];
+  const untouched = S.ReachRig.deform(skinLayer, shot, 0, 0).vertices.slice();
+  const kit = H.rig.deform(skinLayer, shot, 0, 0);
+  assert.ok(kit.count > skinLayer.count && kit.vertices.every(Number.isFinite));
+  assert.deepEqual(S.ReachRig.deform(skinLayer, shot, 0, 0).vertices, untouched);
+}
+console.log('Independent arm sections, breathing contacts, sleeve, walking kit and angled deck OK');
