@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>운동 호흡 보정 · Breathing under load · Human World Model</title>
+<style>:root{color:#17363d;background:#f7f7f2;font:17px/1.6 Arial,"Noto Sans CJK KR",sans-serif;--teal:#00655a;--orange:#a43d15;--line:#c9d6d1;--dim:#455e62}
+*{box-sizing:border-box}
+body{max-width:1296px;padding:0 clamp(16px,4vw,60px) 54px;margin:auto;overflow-wrap:anywhere;word-break:keep-all}
+a{color:var(--teal);text-underline-offset:4px}
+nav,.picker,footer,.legend,.links{display:flex;gap:8px;align-items:center}
+nav{height:76px;font-size:.87rem;border-bottom:2px solid var(--teal)}
+nav a{margin-right:auto;text-decoration:none;font-weight:bold}
+input{position:absolute;width:1px;height:1px;clip-path:inset(50%);margin:0}
+label{font-size:.87rem;border-radius:5px;padding:7px 14px;font-weight:bold;color:var(--teal);cursor:pointer}
+label:hover{background:#dfebe6}
+#ko:checked~nav [for=ko],#en:checked~nav [for=en],#h30:checked~.picker [for=h30],#h60:checked~.picker [for=h60],#h120:checked~.picker [for=h120]{color:white;background:var(--teal)}
+#ko:checked~main [lang=en],#en:checked~main [lang=ko],#ko:checked~footer [lang=en],#en:checked~footer [lang=ko],.result{display:none}
+#h30:checked~.t30,#h60:checked~.t60,#h120:checked~.t120{display:block}
+#ko:focus-visible~nav [for=ko],#en:focus-visible~nav [for=en],#h30:focus-visible~.picker [for=h30],#h60:focus-visible~.picker [for=h60],#h120:focus-visible~.picker [for=h120],a:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
+header{padding:44px 0 25px;max-width:980px}
+.kicker,.tag{font-size:.77rem;letter-spacing:.07em;font-weight:bold;color:var(--teal)}
+h1,h2,figcaption{letter-spacing:-.03em;line-height:1.26;text-wrap:balance}
+h1{font-size:clamp(2rem,4.3vw,3.35rem);margin:.36em 0}
+h1 [lang=en],h2 [lang=en]{font-family:Georgia,serif;font-weight:normal}
+h2{margin:1.55em 0 .5em;font-size:clamp(1.36rem,2.7vw,1.95rem)}
+p{margin:.6em 0}
+header p{font-size:1.14rem;max-width:870px}
+.note,.guide,.secondary,small,footer,.legend,.checks b{font-size:.87rem;color:var(--dim)}
+.note{margin-top:1.1em}
+.links{margin-top:22px;gap:12px 26px;flex-wrap:wrap}
+.links a:first-child{padding:11px 20px;border-radius:5px;background:var(--teal);color:white;text-decoration:none;font-weight:bold}
+.picker{gap:4px;border-top:1px solid var(--line);padding:19px 0 10px;flex-wrap:wrap}
+.picker>b{margin-right:10px}
+.result{font-variant-numeric:tabular-nums}
+.forests,.tables,.text{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:14px 0}
+figure,table{border-top:3px solid var(--teal);background:white;margin:0}
+figure{padding:22px 24px;--first:94px;--last:155px}
+figcaption{font-size:1.26rem;font-weight:700}
+.tag{vertical-align:middle;margin-right:14px}
+.secondary{margin:.35em 0 1em}
+.estimate{display:grid;grid-template-columns:var(--first) 1fr var(--last);align-items:center;border-top:1px solid #e2e9e5;font-size:.95rem}
+.estimate b,small{display:block;line-height:1.45}
+small{font-size:.74rem}
+.gain,.legend b{--tone:var(--teal)}
+.loss,.legend strong{--tone:var(--orange)}
+.plot{position:relative;height:65px;background:linear-gradient(to right,transparent calc(50% - .6px),#789090 calc(50% - .6px),#789090 calc(50% + .6px),transparent calc(50% + .6px))}
+.plot i,.plot b{display:block;position:absolute;top:50%;color:var(--tone);transform:translateY(-50%)}
+.plot i{height:11px;border-left:2px solid;border-right:2px solid;background:linear-gradient(currentColor,currentColor) no-repeat center/100% 2px}
+.plot b{margin-left:-5px;width:10px;height:10px;background:currentColor;border-radius:50%}
+.axis{display:flex;justify-content:space-between;margin:0 var(--last) 0 var(--first);font-size:.72rem;color:var(--dim);border-top:1px solid var(--line)}
+.axis span:nth-child(2){position:absolute;left:50%;transform:translateX(-50%)}
+.axis{position:relative}
+.value{text-align:right;white-space:nowrap}
+.value b,.legend strong,.legend b{color:var(--tone)}
+.legend{justify-content:center;text-align:center;gap:24px;font-size:.82rem}
+.legend b,.legend strong{white-space:nowrap}
+.tables{grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 26px}
+table{font-size:.84rem;border-collapse:collapse;line-height:1.32;width:100%}
+caption{text-align:left;font-weight:bold;font-size:1rem;margin-bottom:.55rem}
+caption small{display:inline;margin-left:6px;font-weight:normal}
+th,td{text-align:right;padding:10px 7px;border-bottom:1px solid #dee6e1;white-space:nowrap}
+th:first-child{text-align:left;white-space:normal}
+thead th{color:var(--teal)}
+th small{font-size:.69rem;font-weight:normal}
+tbody tr:nth-child(even){background:#e8f1eb}
+summary{color:var(--teal);cursor:pointer;font-weight:bold;padding:.85em 0}
+details{border-top:1px solid var(--line)}
+.checks b{display:block;margin-bottom:6px}
+.text{gap:10px 36px}
+.text h3{margin:12px 0 .5em}
+.text p{font-size:.96rem}
+article{margin-top:3em;border-top:2px solid var(--teal)}
+.refs{font-size:.83em;color:var(--dim)}
+.refs li{margin:.5em 0}
+footer{justify-content:space-between;border-top:1px solid var(--line);padding-top:18px;flex-wrap:wrap;margin-top:2.5em}
+@media(max-width:1180px){
+ .tables{gap:10px}
+ table{font-size:.79rem}
+ th,td{padding:10px 4px}
+ figure{padding:18px;--first:80px;--last:146px}
+}
+@media(max-width:1030px){
+ body{max-width:800px}
+ .forests,.tables,.text{grid-template-columns:1fr}
+ .tables{gap:26px}
+ table{font-size:.94rem}
+ th,td{padding:10px}
+ .text{gap:0}
+}
+@media(max-width:620px){
+ :root{font-size:16px}
+ nav{height:64px;gap:4px}
+ label{padding:8px 10px}
+ header{padding:28px 0 16px}
+ header p{font-size:1.04rem}
+ .links{font-size:.92rem}
+ .picker{font-size:.88rem}
+ .picker>b{display:block;width:100%}
+ .legend{display:grid;grid-template-columns:1fr 1fr;gap:6px;justify-items:start}
+ .legend strong{grid-column:2;grid-row:1;justify-self:end}
+ .legend>span{grid-column:1/-1;text-align:left}
+ figure{padding:16px 14px;--first:0;--last:0}
+ .estimate{grid-template-columns:1fr auto;padding-top:12px}
+ .site small{display:inline;margin-left:6px}
+ .site b{display:inline}
+ .value small{font-size:.71rem}
+ .plot{grid-column:1/-1;grid-row:2;height:34px}
+ table{font-size:clamp(12px,3.45vw,15px)}
+ th,td{padding:9px 3px}
+}
+@media(max-width:370px){
+ body{padding:0 12px 30px}
+ nav{font-size:.82rem}
+ nav label{font-size:.8rem;padding:7px}
+ .site small{display:block;margin-left:0}
+ .estimate{font-size:.9rem}
+ th,td{padding:8px 2px}
+ th small{font-size:10px}
+}
+@page{size:A4;margin:14mm}
+@media print{
+ :root{font-size:10pt;line-height:1.38;background:white}
+ body{padding:0;max-width:none}
+ nav,input,.picker,.links,details,footer{display:none}
+ header{padding:0 0 10px}
+ h1{font-size:24pt}
+ h2{font-size:17pt}
+ figure{padding:10px;--first:56px;--last:106px}
+ .forests,.text{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .legend{display:flex;gap:10px}
+ .estimate{grid-template-columns:var(--first) 1fr var(--last);font-size:9pt;padding:0}
+ .plot{grid-area:auto;height:43px;background:none}
+ .plot i{background:none}
+ .plot i:after{content:"";display:block;border-top:1px solid;position:relative;top:5px}
+ .plot b{border:4px solid}
+ .plot:before{content:"";position:absolute;left:50%;border-left:1px solid #789090;height:100%}
+ small,.value small,th small{font-size:7pt}
+ .tables{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ caption{font-size:9pt}
+ table{font-size:7.7pt}
+ th,td{padding:6px 2px}
+ article{break-before:page;margin-top:0}
+ .text p{font-size:10.2pt}
+ a{color:inherit}
+}
+
+.meter{display:grid;gap:9px;grid-template-columns:9em 1fr 3.5em;font-size:.93rem;align-items:center;margin-bottom:5px}
+.meter div{height:10px;background:#e6ecea;border-radius:4px}
+.meter i{display:block;height:100%;background:#739198;border-radius:4px}
+.meter b{text-align:right}
+.meter.personal i{background:var(--teal)}
+.meter.anchored_world i{background:#be663d}
+.score{margin-top:1em;border-top:1px solid var(--line);padding-top:.8em}
+.score strong{font-size:1.72rem;letter-spacing:-.03em;color:var(--tone)}
+.score small{font-size:.85rem}
+.score p{font-size:.9rem;margin:0}
+.guide{margin:.8em 0}
+.context{padding:14px 18px;border-left:3px solid var(--teal);background:#e8f1eb}
+.print{display:none}
+.pairs{margin:1.3em 0 .8em}
+.pairs td{white-space:normal}
+.pairs table{width:100%}
+@media screen and (max-width:780px){
+ .pairs table{font-size:clamp(12px,2.2vw,15px);table-layout:fixed}
+ .pairs th,.pairs td{padding:8px 4px}
+ .pairs th:first-child{width:30%}
+ .pairs td{overflow-wrap:normal;word-break:normal}
+}
+@media screen and (max-width:380px){
+ .pairs th,.pairs td{padding:7px 2px}
+ .pairs th:first-child{width:29%}
+}
+tbody tr.chosen{color:var(--teal);font-weight:bold}
+.method table{font-size:.88rem;table-layout:fixed}
+.method th,.method td{white-space:normal}
+.method td{overflow-wrap:normal;word-break:normal}
+.method table th:first-child{width:28%}
+.method .tables{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.record svg{display:block;width:100%;height:auto;font:14px Arial,sans-serif}
+.record figure{border:1px solid var(--line);padding:16px}
+.legend-note{font-size:.85rem;text-align:center}
+.legend-note b{padding:0 8px}
+.legend-note b:nth-child(2){color:var(--teal)}
+.legend-note b:nth-child(3){color:var(--orange)}
+.stats{color:var(--teal);font-variant-numeric:tabular-nums}
+table{font-variant-numeric:tabular-nums}
+#protocol .refs{padding-left:1.14rem}
+#protocol a{overflow-wrap:anywhere}
+@media screen and (max-width:1030px){
+ .method .tables{grid-template-columns:1fr}
+}
+@media screen and (max-width:620px){
+ .method table{font-size:clamp(12px,3.12vw,14px)}
+ .method td,.method th{padding:8px 2px}
+ .meter{grid-template-columns:8.3em 1fr 3em;font-size:.85rem;gap:5px}
+ .score{font-size:.92rem}
+ .legend-note b{display:inline-block}
+ .meter b{text-align:right}
+}
+@media screen and (max-width:360px){
+ .method table{font-size:10.5px}
+ .method td,.method th{padding:7px 1px}
+ .picker label{padding:5px}
+ .method table th:first-child{width:24%}
+ .meter{font-size:.8rem}
+}
+@page{size:A4;margin:15mm 15mm 13mm}
+@media print{
+ :root{font-size:10.7pt;line-height:1.45;print-color-adjust:exact}
+ body{background:white}
+ header{padding:0 0 6px}
+ header p{font-size:1.08rem}
+ h1{font-size:23pt}
+ h2{margin:.8em 0 .35em}
+ h3{font-size:1.08rem}
+ .score strong{font-size:1.4rem}
+ figure{padding:12px}
+ .forests,.method .tables{grid-template-columns:1fr 1fr;gap:14px;margin:1em 0}
+ .meter{font-size:.84rem;grid-template-columns:7.6em 1fr 3.1em;gap:6px}
+ .record figure{padding:10px}
+ table,.method table{font-size:.84rem}
+ th,td{padding:5px 3px}
+ figcaption{font-size:1.03rem}
+ .text p{font-size:.97rem}
+ .text{margin:1em 0;gap:22px}
+ #protocol p{font-size:1rem}
+ #protocol .refs{font-size:.88rem}
+ .print{display:block;font-size:.87rem;margin-top:1.15em}
+ .pairs{margin:.95em 0 .45em}
+ .pairs table{font-size:.82rem}
+ .pairs td,.pairs th{padding:4px}
+ .result{display:none!important}
+ .r-ventilation{display:block!important}
+}
+
+#ventilation:checked~.r-ventilation{display:block}
+#ventilation:checked~.picker [for=ventilation]{color:white;background:var(--teal)}
+#ventilation:focus-visible~.picker [for=ventilation]{outline:3px solid var(--orange);outline-offset:4px}
+
+#frequency:checked~.r-frequency{display:block}
+#frequency:checked~.picker [for=frequency]{color:white;background:var(--teal)}
+#frequency:focus-visible~.picker [for=frequency]{outline:3px solid var(--orange);outline-offset:4px}
+
+#oxygen:checked~.r-oxygen{display:block}
+#oxygen:checked~.picker [for=oxygen]{color:white;background:var(--teal)}
+#oxygen:focus-visible~.picker [for=oxygen]{outline:3px solid var(--orange);outline-offset:4px}
+
+#tidal:checked~.r-tidal{display:block}
+#tidal:checked~.picker [for=tidal]{color:white;background:var(--teal)}
+#tidal:focus-visible~.picker [for=tidal]{outline:3px solid var(--orange);outline-offset:4px}
+</style></head>
+<body>
+<input type="radio" id="ko" name="language" checked>
+<input type="radio" id="en" name="language">
+<nav><a href="./index.html">Human World Model</a><label for="ko" lang="ko">한국어</label><label for="en" lang="en">English</label></nav>
+<main><header>
+<div class="kicker">59 &nbsp; / &nbsp; <span lang="ko">후향적 연구 초안 · 녹스빌 13명과 토론토 20명</span><span lang="en">RETROSPECTIVE DRAFT · KNOXVILLE 13 AND TORONTO 20</span></div>
+<h1><span lang="ko">가벼운 운동 때의 호흡으로 더 높은 부하의 호흡을 예측할 수 있을까?</span><span lang="en">Can breathing at light effort predict breathing at higher power?</span></h1>
+<p><span lang="ko">50 W에서 잰 기록을 학습 모델에 반영했습니다. 주 지표인 분당 환기량에서 예측이 개선됐다는 근거는 두 외부 연구 모두 불확실했습니다.</span><span lang="en">We adjusted a learned model using one reading at 50 W. Both external studies were inconclusive for the primary outcome, minute ventilation.</span></p>
+<div class="note"><span lang="ko">호흡수의 평균 절대오차는 녹스빌에서 5.414에서 3.757회/분, 토론토에서 5.975에서 2.770회/분으로 줄었습니다. 이차 지표의 결과입니다.</span><span lang="en">Mean absolute error in breathing frequency fell from 5.414 to 3.757 breaths/min in Knoxville and from 5.975 to 2.770 in Toronto. This was a secondary outcome.</span></div>
+<div class="links"><a href="../?lang=auto#world/cycle-breath"><span lang="ko">자전거에서 폐포까지 3D로 보기</span><span lang="en">Explore the rider and lungs in 3D</span> ↗</a>
+<a href="#accuracy"><span lang="ko">모든 오차와 단계별 평균</span><span lang="en">All errors and stage means</span> ↓</a>
+<a href="#protocol"><span lang="ko">검증과 한계</span><span lang="en">Methods and limits</span> ↓</a>
+<a href="./gas.html"><span lang="ko">호흡교환율</span><span lang="en">Gas exchange</span> →</a></div>
+</header>
+<section id="compare"><input name="outcome" type="radio" id="ventilation" checked><input name="outcome" type="radio" id="frequency" ><input name="outcome" type="radio" id="oxygen" ><input name="outcome" type="radio" id="tidal" ><div class="picker"><b><span lang="ko">비교 지표</span><span lang="en">Outcome</span></b><label for="ventilation"><span lang="ko">분당 환기량</span><span lang="en">Ventilation</span></label><label for="frequency"><span lang="ko">호흡수</span><span lang="en">Frequency</span></label><label for="oxygen"><span lang="ko">산소 섭취량</span><span lang="en">Oxygen uptake</span></label><label for="tidal"><span lang="ko">일회 호흡량</span><span lang="en">Tidal volume</span></label></div>
+<div class="result r-ventilation">
+<p><span lang="ko">주 지표는 1분에 내보낸 공기의 양입니다. 두 지역 모두 전신 모델에 기록을 더한 방식의 오차가 가장 작았습니다.</span><span lang="en">Primary outcome. At both sites, adding the reading to the world model gave the lowest error for air expired per minute.</span></p><div class="forests"><figure>
+<figcaption><span lang="ko">녹스빌</span><span lang="en">Knoxville</span> · <span lang="ko">분당 환기량</span><span lang="en">Ventilation</span></figcaption>
+<div class="secondary"><span lang="ko">13명, 37단계</span><span lang="en">13 people, 37 stages</span> · 0–10 L/min</div>
+<div class="meter shared"><span><span lang="ko">학습</span><span lang="en">Fit</span></span><div aria-hidden="true"><i style="width:74.445%"></i></div><b>7.445</b></div><div class="meter personal"><span><span lang="ko">학습 + 기록</span><span lang="en">Fit + reading</span></span><div aria-hidden="true"><i style="width:80.598%"></i></div><b>8.060</b></div><div class="meter anchored_world"><span><span lang="ko">전신 + 기록</span><span lang="en">World + reading</span></span><div aria-hidden="true"><i style="width:48.380%"></i></div><b>4.838</b></div>
+<div class="score loss"><strong>+0.615</strong> L/min
+<small><span lang="ko">95% 구간</span><span lang="en">95% interval</span> [−2.013, +3.107]</small>
+<p><b>6 / 13</b> <span lang="ko">명에서 학습 보정 후 오차 감소</span><span lang="en">people improved with the reading</span></p></div></figure><figure>
+<figcaption><span lang="ko">토론토</span><span lang="en">Toronto</span> · <span lang="ko">분당 환기량</span><span lang="en">Ventilation</span></figcaption>
+<div class="secondary"><span lang="ko">20명, 20단계</span><span lang="en">20 people, 20 stages</span> · 0–10 L/min</div>
+<div class="meter shared"><span><span lang="ko">학습</span><span lang="en">Fit</span></span><div aria-hidden="true"><i style="width:52.902%"></i></div><b>5.290</b></div><div class="meter personal"><span><span lang="ko">학습 + 기록</span><span lang="en">Fit + reading</span></span><div aria-hidden="true"><i style="width:49.344%"></i></div><b>4.934</b></div><div class="meter anchored_world"><span><span lang="ko">전신 + 기록</span><span lang="en">World + reading</span></span><div aria-hidden="true"><i style="width:39.367%"></i></div><b>3.937</b></div>
+<div class="score gain"><strong>−0.356</strong> L/min
+<small><span lang="ko">95% 구간</span><span lang="en">95% interval</span> [−1.967, +1.195]</small>
+<p><b>10 / 20</b> <span lang="ko">명에서 학습 보정 후 오차 감소</span><span lang="en">people improved with the reading</span></p></div></figure></div></div><div class="result r-frequency">
+<p><span lang="ko">호흡수는 두 외부 연구에서 학습 모델과 직전값 유지보다 오차가 작았습니다. 기록을 반영한 전신 모델과의 차이는 불확실했습니다.</span><span lang="en">The adjusted fit improved on the shared fit and holding the last rate at both sites. Its advantage over the adjusted world was uncertain.</span></p><div class="forests"><figure>
+<figcaption><span lang="ko">녹스빌</span><span lang="en">Knoxville</span> · <span lang="ko">호흡수</span><span lang="en">Frequency</span></figcaption>
+<div class="secondary"><span lang="ko">13명, 37단계</span><span lang="en">13 people, 37 stages</span> · 0–7 <span lang="ko">회/분</span><span lang="en">breaths/min</span></div>
+<div class="meter shared"><span><span lang="ko">학습</span><span lang="en">Fit</span></span><div aria-hidden="true"><i style="width:77.340%"></i></div><b>5.414</b></div><div class="meter personal"><span><span lang="ko">학습 + 기록</span><span lang="en">Fit + reading</span></span><div aria-hidden="true"><i style="width:53.671%"></i></div><b>3.757</b></div><div class="meter anchored_world"><span><span lang="ko">전신 + 기록</span><span lang="en">World + reading</span></span><div aria-hidden="true"><i style="width:61.266%"></i></div><b>4.289</b></div>
+<div class="score gain"><strong>−1.657</strong> <span lang="ko">회/분</span><span lang="en">breaths/min</span>
+<small><span lang="ko">95% 구간</span><span lang="en">95% interval</span> [−2.904, −0.500]</small>
+<p><b>11 / 13</b> <span lang="ko">명에서 학습 보정 후 오차 감소</span><span lang="en">people improved with the reading</span></p></div></figure><figure>
+<figcaption><span lang="ko">토론토</span><span lang="en">Toronto</span> · <span lang="ko">호흡수</span><span lang="en">Frequency</span></figcaption>
+<div class="secondary"><span lang="ko">20명, 20단계</span><span lang="en">20 people, 20 stages</span> · 0–7 <span lang="ko">회/분</span><span lang="en">breaths/min</span></div>
+<div class="meter shared"><span><span lang="ko">학습</span><span lang="en">Fit</span></span><div aria-hidden="true"><i style="width:85.357%"></i></div><b>5.975</b></div><div class="meter personal"><span><span lang="ko">학습 + 기록</span><span lang="en">Fit + reading</span></span><div aria-hidden="true"><i style="width:39.573%"></i></div><b>2.770</b></div><div class="meter anchored_world"><span><span lang="ko">전신 + 기록</span><span lang="en">World + reading</span></span><div aria-hidden="true"><i style="width:40.306%"></i></div><b>2.821</b></div>
+<div class="score gain"><strong>−3.205</strong> <span lang="ko">회/분</span><span lang="en">breaths/min</span>
+<small><span lang="ko">95% 구간</span><span lang="en">95% interval</span> [−5.817, −0.997]</small>
+<p><b>15 / 20</b> <span lang="ko">명에서 학습 보정 후 오차 감소</span><span lang="en">people improved with the reading</span></p></div></figure></div></div><div class="result r-oxygen">
+<p><span lang="ko">분당 산소 섭취량에서는 두 연구의 오차 변화 방향이 달랐습니다.</span><span lang="en">For oxygen consumed per minute, the change in error went in opposite directions at the two sites.</span></p><div class="forests"><figure>
+<figcaption><span lang="ko">녹스빌</span><span lang="en">Knoxville</span> · <span lang="ko">산소 섭취량</span><span lang="en">Oxygen uptake</span></figcaption>
+<div class="secondary"><span lang="ko">13명, 37단계</span><span lang="en">13 people, 37 stages</span> · 0–0.2 L/min</div>
+<div class="meter shared"><span><span lang="ko">학습</span><span lang="en">Fit</span></span><div aria-hidden="true"><i style="width:60.899%"></i></div><b>0.122</b></div><div class="meter personal"><span><span lang="ko">학습 + 기록</span><span lang="en">Fit + reading</span></span><div aria-hidden="true"><i style="width:76.887%"></i></div><b>0.154</b></div><div class="meter anchored_world"><span><span lang="ko">전신 + 기록</span><span lang="en">World + reading</span></span><div aria-hidden="true"><i style="width:36.413%"></i></div><b>0.073</b></div>
+<div class="score loss"><strong>+0.032</strong> L/min
+<small><span lang="ko">95% 구간</span><span lang="en">95% interval</span> [−0.032, +0.092]</small>
+<p><b>4 / 13</b> <span lang="ko">명에서 학습 보정 후 오차 감소</span><span lang="en">people improved with the reading</span></p></div></figure><figure>
+<figcaption><span lang="ko">토론토</span><span lang="en">Toronto</span> · <span lang="ko">산소 섭취량</span><span lang="en">Oxygen uptake</span></figcaption>
+<div class="secondary"><span lang="ko">20명, 20단계</span><span lang="en">20 people, 20 stages</span> · 0–0.2 L/min</div>
+<div class="meter shared"><span><span lang="ko">학습</span><span lang="en">Fit</span></span><div aria-hidden="true"><i style="width:50.224%"></i></div><b>0.100</b></div><div class="meter personal"><span><span lang="ko">학습 + 기록</span><span lang="en">Fit + reading</span></span><div aria-hidden="true"><i style="width:46.041%"></i></div><b>0.092</b></div><div class="meter anchored_world"><span><span lang="ko">전신 + 기록</span><span lang="en">World + reading</span></span><div aria-hidden="true"><i style="width:57.863%"></i></div><b>0.116</b></div>
+<div class="score gain"><strong>−0.008</strong> L/min
+<small><span lang="ko">95% 구간</span><span lang="en">95% interval</span> [−0.054, +0.039]</small>
+<p><b>13 / 20</b> <span lang="ko">명에서 학습 보정 후 오차 감소</span><span lang="en">people improved with the reading</span></p></div></figure></div></div><div class="result r-tidal">
+<p><span lang="ko">환기량을 호흡수로 나눈 예측을 기기가 보고한 한 번의 호흡량과 비교했습니다.</span><span lang="en">We divided predicted ventilation by predicted frequency and compared that ratio with the reported volume per breath.</span></p><div class="forests"><figure>
+<figcaption><span lang="ko">녹스빌</span><span lang="en">Knoxville</span> · <span lang="ko">일회 호흡량</span><span lang="en">Tidal volume</span></figcaption>
+<div class="secondary"><span lang="ko">13명, 37단계</span><span lang="en">13 people, 37 stages</span> · 0–0.4 L</div>
+<div class="meter shared"><span><span lang="ko">학습</span><span lang="en">Fit</span></span><div aria-hidden="true"><i style="width:73.172%"></i></div><b>0.293</b></div><div class="meter personal"><span><span lang="ko">학습 + 기록</span><span lang="en">Fit + reading</span></span><div aria-hidden="true"><i style="width:65.716%"></i></div><b>0.263</b></div><div class="meter anchored_world"><span><span lang="ko">전신 + 기록</span><span lang="en">World + reading</span></span><div aria-hidden="true"><i style="width:74.683%"></i></div><b>0.299</b></div>
+<div class="score gain"><strong>−0.030</strong> L
+<small><span lang="ko">95% 구간</span><span lang="en">95% interval</span> [−0.131, +0.079]</small>
+<p><b>8 / 13</b> <span lang="ko">명에서 학습 보정 후 오차 감소</span><span lang="en">people improved with the reading</span></p></div></figure><figure>
+<figcaption><span lang="ko">토론토</span><span lang="en">Toronto</span> · <span lang="ko">일회 호흡량</span><span lang="en">Tidal volume</span></figcaption>
+<div class="secondary"><span lang="ko">20명, 20단계</span><span lang="en">20 people, 20 stages</span> · 0–0.4 L</div>
+<div class="meter shared"><span><span lang="ko">학습</span><span lang="en">Fit</span></span><div aria-hidden="true"><i style="width:55.702%"></i></div><b>0.223</b></div><div class="meter personal"><span><span lang="ko">학습 + 기록</span><span lang="en">Fit + reading</span></span><div aria-hidden="true"><i style="width:33.228%"></i></div><b>0.133</b></div><div class="meter anchored_world"><span><span lang="ko">전신 + 기록</span><span lang="en">World + reading</span></span><div aria-hidden="true"><i style="width:27.528%"></i></div><b>0.110</b></div>
+<div class="score gain"><strong>−0.090</strong> L
+<small><span lang="ko">95% 구간</span><span lang="en">95% interval</span> [−0.203, +0.018]</small>
+<p><b>12 / 20</b> <span lang="ko">명에서 학습 보정 후 오차 감소</span><span lang="en">people improved with the reading</span></p></div></figure></div></div>
+<p class="guide"><span lang="ko">막대는 참여자별 평균 절대오차입니다. 굵은 숫자는 기록을 반영한 학습 모델의 오차에서 기존 학습 모델의 오차를 뺀 값입니다. 음수는 오차 감소를 뜻합니다.</span><span lang="en">Bars show participant-balanced mean absolute error. The large number subtracts the unadjusted fit’s error from the adjusted fit’s error. Negative values favor adjustment.</span></p>
+</section>
+<div class="context"><span lang="ko">두 곳에서 기존 학습 모델과 직전값 유지 각각에 대한 오차 차이의 95% 구간 전체가 0 아래인 경우만 개선으로 정했습니다. 호흡수만 이 기준을 충족했습니다.</span><span lang="en">We required the entire 95% interval for the change in error to lie below zero against both the unadjusted fit and holding the last reading at both sites. Only frequency met this rule.</span></div>
+<div class="pairs"><table><caption><span lang="ko">보정한 학습 모델과 각 방법의 오차 차이 [95% 구간]</span><span lang="en">Adjusted fit minus comparator, change in error [95% interval]</span></caption><thead><tr><th scope="col"><span lang="ko">지표와 비교 대상</span><span lang="en">Outcome and comparator</span></th><th scope="col"><span lang="ko">녹스빌</span><span lang="en">Knoxville</span></th><th scope="col"><span lang="ko">토론토</span><span lang="en">Toronto</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">분당 환기량</span><span lang="en">Ventilation</span> · <span lang="ko">학습</span><span lang="en">Fit</span></th><td>+0.615 [−2.013, +3.107]</td><td>−0.356 [−1.967, +1.195]</td></tr><tr><th scope="row"><span lang="ko">분당 환기량</span><span lang="en">Ventilation</span> · <span lang="ko">기록 유지</span><span lang="en">Hold</span></th><td>−20.229 [−22.629, −17.483]</td><td>−10.026 [−10.764, −9.063]</td></tr><tr><th scope="row"><span lang="ko">분당 환기량</span><span lang="en">Ventilation</span> · <span lang="ko">전신 + 기록</span><span lang="en">World + reading</span></th><td>+3.222 [+0.970, +5.513]</td><td>+0.998 [+0.017, +1.924]</td></tr><tr><th scope="row"><span lang="ko">분당 환기량</span><span lang="en">Ventilation</span> · <span lang="ko">다른 사람</span><span lang="en">Other rider</span></th><td>−0.961 [−2.757, +0.728]</td><td>−1.898 [−3.242, −0.645]</td></tr><tr><th scope="row"><span lang="ko">호흡수</span><span lang="en">Frequency</span> · <span lang="ko">학습</span><span lang="en">Fit</span></th><td>−1.657 [−2.904, −0.500]</td><td>−3.205 [−5.817, −0.997]</td></tr><tr><th scope="row"><span lang="ko">호흡수</span><span lang="en">Frequency</span> · <span lang="ko">기록 유지</span><span lang="en">Hold</span></th><td>−3.503 [−4.642, −2.263]</td><td>−2.905 [−3.781, −1.911]</td></tr><tr><th scope="row"><span lang="ko">호흡수</span><span lang="en">Frequency</span> · <span lang="ko">전신 + 기록</span><span lang="en">World + reading</span></th><td>−0.532 [−2.216, +1.374]</td><td>−0.051 [−0.498, +0.412]</td></tr><tr><th scope="row"><span lang="ko">호흡수</span><span lang="en">Frequency</span> · <span lang="ko">다른 사람</span><span lang="en">Other rider</span></th><td>−1.777 [−2.933, −0.731]</td><td>−4.608 [−6.303, −3.180]</td></tr></tbody></table></div>
+<p class="guide"><span lang="ko">환기량은 L/min, 호흡수는 회/분입니다. 각 사람의 오차 차이를 반올림하기 전에 평균했습니다. 전신 모델도 앞선 기록을 알 때에는 호흡수에서 두 방식의 차이가 확실하지 않았습니다.</span><span lang="en">Ventilation is in L/min and frequency in breaths/min. Differences use paired errors before rounding. The adjusted fit had no clear rate advantage over the adjusted world.</span></p>
+<div class="print"><a href="https://yj-yu.github.io/human-worldmodel/research/cycle-breath.html"><span lang="ko">웹에서 지표 바꾸기</span><span lang="en">Change outcome online</span></a> · <a href="https://yj-yu.github.io/human-worldmodel/?lang=auto#world/cycle-breath">Human World Model 3D</a></div>
+<article class="method" id="accuracy">
+<h2><span lang="ko">어떤 계산이 실제 기록에 가까웠나?</span><span lang="en">Which estimates were closest to the measurements?</span></h2>
+<p><span lang="ko">참여자마다 높은 부하에서의 절대오차를 평균한 뒤 사람에게 같은 가중치를 주었습니다. 값이 작을수록 관측에 가깝습니다.</span><span lang="en">We averaged absolute errors over higher stages within each person and then gave people equal weight. Smaller is closer.</span></p>
+<div class="tables"><table><caption><span lang="ko">녹스빌</span><span lang="en">Knoxville</span> · n = 13</caption><thead><tr><th scope="col"><span lang="ko">계산법</span><span lang="en">Method</span></th><th scope="col"><span lang="ko">환기량</span><span lang="en">V̇E</span></th><th scope="col"><span lang="ko">호흡수</span><span lang="en">Rate</span></th><th scope="col">V̇O₂</th><th scope="col"><span lang="ko">한 호흡</span><span lang="en">VT</span></th></tr></thead><tbody><tr class="chosen"><th scope="row"><span lang="ko">학습 + 기록</span><span lang="en">Fit + reading</span></th><td>8.060</td><td>3.757</td><td>0.154</td><td>0.263</td></tr><tr><th scope="row"><span lang="ko">학습</span><span lang="en">Fit</span></th><td>7.445</td><td>5.414</td><td>0.122</td><td>0.293</td></tr><tr><th scope="row"><span lang="ko">차이 전부</span><span lang="en">Full offset</span></th><td>8.171</td><td>3.757</td><td>0.226</td><td>0.268</td></tr><tr><th scope="row"><span lang="ko">기록 유지</span><span lang="en">Hold</span></th><td>28.289</td><td>7.260</td><td>1.036</td><td>0.649</td></tr><tr><th scope="row"><span lang="ko">전신</span><span lang="en">World</span></th><td>6.911</td><td>4.323</td><td>0.097</td><td>0.230</td></tr><tr><th scope="row"><span lang="ko">전신 + 기록</span><span lang="en">World + reading</span></th><td>4.838</td><td>4.289</td><td>0.073</td><td>0.299</td></tr><tr><th scope="row"><span lang="ko">다른 사람</span><span lang="en">Other rider</span></th><td>9.021</td><td>5.534</td><td>0.182</td><td>0.272</td></tr></tbody></table><table><caption><span lang="ko">토론토</span><span lang="en">Toronto</span> · n = 20</caption><thead><tr><th scope="col"><span lang="ko">계산법</span><span lang="en">Method</span></th><th scope="col"><span lang="ko">환기량</span><span lang="en">V̇E</span></th><th scope="col"><span lang="ko">호흡수</span><span lang="en">Rate</span></th><th scope="col">V̇O₂</th><th scope="col"><span lang="ko">한 호흡</span><span lang="en">VT</span></th></tr></thead><tbody><tr class="chosen"><th scope="row"><span lang="ko">학습 + 기록</span><span lang="en">Fit + reading</span></th><td>4.934</td><td>2.770</td><td>0.092</td><td>0.133</td></tr><tr><th scope="row"><span lang="ko">학습</span><span lang="en">Fit</span></th><td>5.290</td><td>5.975</td><td>0.100</td><td>0.223</td></tr><tr><th scope="row"><span lang="ko">차이 전부</span><span lang="en">Full offset</span></th><td>5.006</td><td>2.732</td><td>0.126</td><td>0.138</td></tr><tr><th scope="row"><span lang="ko">기록 유지</span><span lang="en">Hold</span></th><td>14.960</td><td>5.675</td><td>0.462</td><td>0.299</td></tr><tr><th scope="row"><span lang="ko">전신</span><span lang="en">World</span></th><td>7.344</td><td>6.450</td><td>0.111</td><td>0.205</td></tr><tr><th scope="row"><span lang="ko">전신 + 기록</span><span lang="en">World + reading</span></th><td>3.937</td><td>2.821</td><td>0.116</td><td>0.110</td></tr><tr><th scope="row"><span lang="ko">다른 사람</span><span lang="en">Other rider</span></th><td>6.833</td><td>7.378</td><td>0.136</td><td>0.312</td></tr></tbody></table></div>
+<p class="guide"><span lang="ko">왼쪽부터 분당 환기량(L/min), 호흡수(회/분), 산소 섭취량(L/min), 일회 호흡량(L)입니다. 앞의 세 값을 학습했습니다. 환기량을 호흡수로 나눠 일회 호흡량을 구하고 기기 기록과 비교했습니다.</span><span lang="en">V̇E and oxygen uptake (V̇O₂) are in L/min. Rate is breaths/min. We derived tidal volume (VT, L) by dividing predicted ventilation by predicted rate, then compared it with the instrument’s reported VT.</span></p>
+<h2><span lang="ko">부하에 따라 달라진 녹스빌 평균</span><span lang="en">Knoxville group means across workloads</span></h2>
+<div class="forests record"><figure><figcaption><span lang="ko">분당 환기량</span><span lang="en">Ventilation</span> · L/min</figcaption>
+<svg viewBox="0 0 400 186" aria-hidden="true"><g fill="#37555a"><path d="M38 153.00H378" stroke="#cfdbd6"/><text x="28" y="157.00" text-anchor="end">30</text><path d="M38 120.25H378" stroke="#cfdbd6"/><text x="28" y="124.25" text-anchor="end">45</text><path d="M38 87.50H378" stroke="#cfdbd6"/><text x="28" y="91.50" text-anchor="end">60</text><path d="M38 54.75H378" stroke="#cfdbd6"/><text x="28" y="58.75" text-anchor="end">75</text><path d="M38 22.00H378" stroke="#cfdbd6"/><text x="28" y="26.00" text-anchor="end">90</text><text x="49.00" y="178" text-anchor="middle">100 W</text><text x="204.00" y="178" text-anchor="middle">150 W</text><text x="359.00" y="178" text-anchor="middle">200 W</text></g>
+<polyline fill="none" points="49.00,121.32 204.00,91.64 359.00,47.40" stroke="#b24e20" stroke-width="2.4" stroke-dasharray="6 3"/><path d="M49.00,116.32 l5,10 h-10Z" fill="#b24e20"/><path d="M204.00,86.64 l5,10 h-10Z" fill="#b24e20"/><path d="M359.00,42.40 l5,10 h-10Z" fill="#b24e20"/><polyline fill="none" points="49.00,130.45 204.00,101.69 359.00,61.27" stroke="#00877b" stroke-width="2.4" stroke-dasharray="none"/><rect x="45.00" y="126.45" width="8" height="8" fill="#00877b"/><rect x="200.00" y="97.69" width="8" height="8" fill="#00877b"/><rect x="355.00" y="57.27" width="8" height="8" fill="#00877b"/><polyline fill="none" points="49.00,119.42 204.00,91.67 359.00,52.55" stroke="#182d3d" stroke-width="2.4" stroke-dasharray="2 3"/><circle cx="49.00" cy="119.42" r="4.4" fill="white" stroke="#182d3d" stroke-width="2.2"/><circle cx="204.00" cy="91.67" r="4.4" fill="white" stroke="#182d3d" stroke-width="2.2"/><circle cx="359.00" cy="52.55" r="4.4" fill="white" stroke="#182d3d" stroke-width="2.2"/></svg>
+</figure><figure><figcaption><span lang="ko">호흡수</span><span lang="en">Frequency</span> · <span lang="ko">회/분</span><span lang="en">breaths/min</span></figcaption>
+<svg viewBox="0 0 400 186" aria-hidden="true"><g fill="#37555a"><path d="M38 153.00H378" stroke="#cfdbd6"/><text x="28" y="157.00" text-anchor="end">20</text><path d="M38 120.25H378" stroke="#cfdbd6"/><text x="28" y="124.25" text-anchor="end">25</text><path d="M38 87.50H378" stroke="#cfdbd6"/><text x="28" y="91.50" text-anchor="end">30</text><path d="M38 54.75H378" stroke="#cfdbd6"/><text x="28" y="58.75" text-anchor="end">35</text><path d="M38 22.00H378" stroke="#cfdbd6"/><text x="28" y="26.00" text-anchor="end">40</text><text x="49.00" y="178" text-anchor="middle">100 W</text><text x="204.00" y="178" text-anchor="middle">150 W</text><text x="359.00" y="178" text-anchor="middle">200 W</text></g>
+<polyline fill="none" points="49.00,107.39 204.00,72.18 359.00,31.86" stroke="#b24e20" stroke-width="2.4" stroke-dasharray="6 3"/><path d="M49.00,102.39 l5,10 h-10Z" fill="#b24e20"/><path d="M204.00,67.18 l5,10 h-10Z" fill="#b24e20"/><path d="M359.00,26.86 l5,10 h-10Z" fill="#b24e20"/><polyline fill="none" points="49.00,114.47 204.00,96.96 359.00,83.58" stroke="#00877b" stroke-width="2.4" stroke-dasharray="none"/><rect x="45.00" y="110.47" width="8" height="8" fill="#00877b"/><rect x="200.00" y="92.96" width="8" height="8" fill="#00877b"/><rect x="355.00" y="79.58" width="8" height="8" fill="#00877b"/><polyline fill="none" points="49.00,114.07 204.00,89.26 359.00,59.28" stroke="#182d3d" stroke-width="2.4" stroke-dasharray="2 3"/><circle cx="49.00" cy="114.07" r="4.4" fill="white" stroke="#182d3d" stroke-width="2.2"/><circle cx="204.00" cy="89.26" r="4.4" fill="white" stroke="#182d3d" stroke-width="2.2"/><circle cx="359.00" cy="59.28" r="4.4" fill="white" stroke="#182d3d" stroke-width="2.2"/></svg>
+</figure></div>
+<div class="legend-note"><b>○ <span lang="ko">실측</span><span lang="en">Observed</span></b> <b>■ <span lang="ko">학습 + 기록</span><span lang="en">Fit + reading</span></b> <b>▲ <span lang="ko">전신 + 기록</span><span lang="en">World + reading</span></b></div>
+<p class="guide"><span lang="ko">100, 150, 200 W에서 각각 13, 12, 12명의 평균을 이었습니다. 평균값이 같아도 개인 오차가 클 수 있습니다.</span><span lang="en">Lines join means of 13, 12 and 12 participants at 100, 150 and 200 W. Close means can mask large errors within people.</span></p>
+<details><summary><span lang="ko">그림의 수치 보기</span><span lang="en">View chart values</span></summary><table><caption><span lang="ko">평균 환기량(L/min)과 호흡수(회/분)</span><span lang="en">Mean ventilation (L/min) and rate (breaths/min)</span></caption><thead><tr><th scope="col"><span lang="ko">부하</span><span lang="en">Load</span></th><th scope="col">n</th><th scope="col"><span lang="ko">실측</span><span lang="en">Observed</span></th><th scope="col"><span lang="ko">학습 + 기록</span><span lang="en">Fit + reading</span></th><th scope="col"><span lang="ko">전신 + 기록</span><span lang="en">World + reading</span></th></tr></thead><tbody><tr><th scope="row">100 W · <span lang="ko">분당 환기량</span><span lang="en">Ventilation</span></th><td>13</td><td>45.38</td><td>40.33</td><td>44.51</td></tr><tr><th scope="row">100 W · <span lang="ko">호흡수</span><span lang="en">Frequency</span></th><td>13</td><td>25.94</td><td>25.88</td><td>26.96</td></tr><tr><th scope="row">150 W · <span lang="ko">분당 환기량</span><span lang="en">Ventilation</span></th><td>12</td><td>58.09</td><td>53.50</td><td>58.10</td></tr><tr><th scope="row">150 W · <span lang="ko">호흡수</span><span lang="en">Frequency</span></th><td>12</td><td>29.73</td><td>28.56</td><td>32.34</td></tr><tr><th scope="row">200 W · <span lang="ko">분당 환기량</span><span lang="en">Ventilation</span></th><td>12</td><td>76.01</td><td>72.01</td><td>78.37</td></tr><tr><th scope="row">200 W · <span lang="ko">호흡수</span><span lang="en">Frequency</span></th><td>12</td><td>34.31</td><td>30.60</td><td>38.50</td></tr></tbody></table></details>
+<p><span lang="ko">토론토는 100 W만 관측했습니다. 녹스빌에서도 100 W로 제한하면 환기량 오차는 학습 보정이 5.132, 전신 보정이 2.489 L/min이었습니다.</span><span lang="en">Toronto tested only 100 W. Restricting Knoxville to 100 W gave ventilation errors of 5.132 L/min for the adjusted fit and 2.489 L/min for the adjusted world.</span></p>
+</article>
+<article id="protocol">
+<h2><span lang="ko">학습 시점과 검증 범위</span><span lang="en">How we fitted and tested the models</span></h2>
+<div class="text"><div>
+<h3><span lang="ko">브르노에서만 학습</span><span lang="en">Training in Brno alone</span></h3>
+<p><span lang="ko">운동 검사 54명 중 같은 출력 순서를 따른 44명, 높은 부하 166단계를 썼습니다. 75 W와 이후 100~190 W에서 끝 45초를 요약했습니다. 파일만으로 자전거와 트레드밀을 구분할 수 없습니다.</span><span lang="en">Of 54 people with exercise tests, 44 followed the selected progression and contributed 166 higher stages. We used the last 45 seconds at 75 W and later 100–190 W stages. The files do not identify treadmill versus cycle.</span></p>
+<p><span lang="ko">나이·체중·출력의 7개 항으로 릿지 회귀를 학습했습니다. 앞선 기록에서 모델 예측을 빼고, 이 차이의 일부를 다음 단계 예측에 더했습니다. 환기량 0.941, 호흡수 0.976, 산소 섭취량 0.707의 비율을 각 사람을 뺀 예측으로 정했습니다.</span><span lang="en">A ridge fit used seven terms based on age, mass and power. We added a fraction of the light-stage residual to each later forecast. Out-of-person fits gave weights of 0.941 for ventilation, 0.976 for rate and 0.707 for oxygen uptake.</span></p>
+<p><span lang="ko">평가할 사람을 모든 학습에서 빼면 환기량 오차가 6.909에서 5.111 L/min으로 줄었습니다. 차이 전부를 더한 방법과 다른 사람의 차이를 빌린 방법도 확인했습니다.</span><span lang="en">Excluding each test participant from both fitting steps reduced ventilation error from 6.909 to 5.111 L/min. Controls used the full residual or each other person’s residual, averaging errors over donors.</span></p>
+</div><div>
+<h3><span lang="ko">두 외부 연구</span><span lang="en">Two external studies</span></h3>
+<p><span lang="ko">녹스빌은 15명 중 앞선 50 W와 이후 기록이 있는 13명을 썼습니다. 더글러스백으로 잰 환기량·산소 섭취량과 K5로 잰 호흡수·일회 호흡량을 맞췄습니다. 기기별 기록 시점이 다릅니다.</span><span lang="en">In Knoxville, 13 of 15 riders had a 50 W reading and at least one higher stage. We paired Douglas bag ventilation and uptake with K5 rate and tidal volume from separate collections.</span></p>
+<p><span lang="ko">K5만 썼을 때 환기량 오차 차이는 호흡별 −0.086, 혼합실 +0.359 L/min이었습니다. 같은 13명을 쓴 추가 분석입니다. 토론토에서는 20명이 앉아 있을 때의 기준값에 변화량을 더해 50 W와 100 W 값을 복원했습니다.</span><span lang="en">K5 alone gave ventilation error changes of −0.086 L/min in breath mode and +0.359 in mixing mode for the same riders. In Toronto we added changes to seated levels to recover 50 and 100 W values in 20 adults.</span></p>
+<p><span lang="ko">전신 모델은 각 출력에서 독립적으로 6분, 토론토는 5분을 계산했습니다. 보정 시 50 W의 차이 전부를 더했습니다. 50 W와 200 W는 학습 범위 밖입니다.</span><span lang="en">The world simulated six minutes at each power independently, five in Toronto. Adjustment used the full 50 W residual. Both 50 and 200 W fall outside the training range.</span></p></div></div>
+<h3><span lang="ko">어떤 관측을 제외했나</span><span lang="en">Which observations were excluded?</span></h3>
+<p><span lang="ko">브르노에서는 준비 운동 출력이 달랐던 8명과 단계 진행이 중단된 2명을 제외했습니다. 173개 후보 단계 중 7개가 너무 일찍 끝났습니다. 녹스빌에서는 한 명의 50 W 기록이 없었고 다른 한 명은 이후 기록이 없었습니다. 토론토의 심박수는 표와의 불일치로 쓰지 않았습니다.</span><span lang="en">In Brno we excluded eight different warm-ups and two interrupted progressions. Seven of 173 candidate stages ended too early. Knoxville lacked one anchor and all targets for another rider. We excluded Toronto heart rate due to inconsistent baseline labels.</span></p>
+<h3><span lang="ko">불확실성과 기록 정정</span><span lang="en">Uncertainty and correction history</span></h3>
+<p><span lang="ko">사람 단위로 1만 번 복원 추출한 백분위 구간입니다. 다중 비교와 학습 표본 변경은 반영하지 않았습니다. 공개된 두 외부 자료를 과거에도 사용했습니다. 새 분석 계획을 코드로 먼저 남겼으며 별도 등록은 하지 않았습니다.</span><span lang="en">Intervals are percentiles from 10,000 participant resamples. They omit multiplicity and fitting uncertainty. The external cohorts had appeared in earlier work. We committed the plan before fitting without external registration.</span></p>
+<p><span lang="ko">독립 검산에서 경계의 한 호흡이 잘못 포함된 것을 발견했습니다. 처음 결과를 보존하고 0.01초 단위 정수 시계로 다시 계산했습니다. 결과의 방향은 그대로였습니다. 이 연구는 개인의 운동 안전성, 초 단위 변화나 식사의 영향을 검증하지 않습니다.</span><span lang="en">An independent check found one extra boundary breath. We retained the original results and repeated the analysis using integer centiseconds. Conclusions held. No individual safety, second-by-second response or meal effect was tested.</span></p>
+<div class="refs"><a href="https://github.com/yj-yu/human-worldmodel/blob/681fd4e059c1a5dd3a69e0510fbad3e0bcd73d5b/tools/evidence/CYCLE_BREATH_PLAN.md"><span lang="ko">사전 계획</span><span lang="en">Plan</span></a> · <a href="https://github.com/yj-yu/human-worldmodel/tree/e8b061fbc6d6adf31b19861de060d285bd1f5e18/tools/evidence/"><span lang="ko">첫 모델</span><span lang="en">First fit</span></a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/51c4ee1bf06b09c25e7605fb6bc1b06f633c6729/tools/evidence/cycle_breath_transfer.json"><span lang="ko">최초 결과</span><span lang="en">First results</span></a> · <a href="https://github.com/yj-yu/human-worldmodel/tree/fbb3d60ef497274ab4d6c50e74542f32f761b924/tools/evidence/"><span lang="ko">시각 수정</span><span lang="en">Clock fix</span></a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/3f73907f50e6c36e66ad0a1391f1deca6d2ae09e/tools/evidence/CYCLE_BREATH.md"><span lang="ko">결과와 재현 코드</span><span lang="en">Report and replication</span></a></div>
+<h3><span lang="ko">자료와 이용 조건</span><span lang="en">Data and reuse</span></h3>
+<ol class="refs">
+<li>Šaclová et al. BUT CGM 1.0.0, PhysioNet. <a href="https://doi.org/10.13026/hv8f-3w60">10.13026/hv8f-3w60</a></li>
+<li>Crouter et al. Cosmed K5, PLOS ONE (2019), S1. <a href="https://doi.org/10.1371/journal.pone.0226290">10.1371/journal.pone.0226290</a></li>
+<li>Bentley et al. Upright cycling, Experimental Physiology (2025), supplement. <a href="https://doi.org/10.1113/EP092256">10.1113/EP092256</a></li>
+</ol>
+<p class="refs"><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <span lang="ko">원자료에서 운동 단계를 골라 회귀식을 학습하고 오차를 집계했습니다.</span><span lang="en">We selected exercise stages, fitted regressions and summarized errors.</span></p>
+</article>
+</main><footer><a href="./index.html">← <span lang="ko">연구 노트</span><span lang="en">Research index</span></a><a href="../?lang=auto#world/cycle-breath">Human World Model · 3D ↗</a></footer>
+</body></html>

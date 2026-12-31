@@ -269,7 +269,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "calibration.html", reports / "sensor-gap.html", reports / "fruit.html",
         reports / "meal-update.html", reports / "meal-hour.html", reports / "meal-day.html",
         reports / "meal-path.html", reports / "meal-next.html", reports / "meal-pair.html",
-        reports / "cgm-resolution.html", reports / "index.html",
+        reports / "cgm-resolution.html", reports / "cycle-breath.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -26640,4 +26640,99 @@ def test_five_minute_cgm_readout_and_sensor_tip_are_local_and_causal(staged_page
     page.wait_for_selector("#tg-shell", state="detached")
     assert not page.evaluate("['localStorage','sessionStorage'].some(k=>JSON.stringify(window[k]).includes('211.435'))")
     assert page.locator("#w-events").text_content() == before and page.locator("#w-now").text_content() == clock
+    assert not requests
+
+
+def test_cycle_breath_separates_training_calibration_and_world_actions_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.set()
+    page.set_viewport_size({"width": 1280, "height": 870})
+    page.goto(base + "?lang=ko#world/cycle-breath", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden", timeout=90000)
+    surface = page.locator("#cb-surface")
+    page.wait_for_selector("#cb-surface[data-layer=body] canvas:visible", timeout=60000)
+    assert page.is_visible('a[href="./research/cycle-breath.html"]')
+    assert int(surface.get_attribute("data-triangles")) > 100000
+    before = page.locator("#w-events").text_content()
+    clock = page.locator("#w-now").text_content()
+    requests = []
+    page.on("request", lambda r: requests.append(r.url) if r.url.startswith("http") else None)
+    page.context.set_offline(True)
+    assert page.inner_text("#cb-val-frequency") == "28.6"
+    assert "50 W" in page.inner_text("#cb-lines") and "150 W" in page.inner_text("#cb-lines")
+    page.click("#cb-pin0")
+    page.wait_for_selector("#cb-surface[data-layer=chest]")
+    page.click("#cb-peak")
+    page.wait_for_function("Math.abs(+document.querySelector('#cb-surface').dataset.volume-1892)<2")
+    phase = surface.get_attribute("data-phase")
+    page.click("#cb-pin0")
+    page.wait_for_selector("#cb-surface[data-layer=sac] #cb-micro canvas:visible")
+    assert "µm" in page.inner_text("#cb-scale")
+    page.click("#cb-mode-vessel")
+    page.wait_for_selector("#cb-surface[data-layer=vessel]")
+    assert int(surface.get_attribute("data-triangles")) >= 20000
+    assert surface.get_attribute("data-phase") == phase
+    page.click("#cb-mode-leg")
+    page.wait_for_selector("#cb-surface[data-layer=leg]")
+    assert 0 < int(page.inner_text("#cb-pin0 b").rstrip("°")) < 180
+    page.click("#cb-mode-body")
+    page.click("#cb-empty")
+    page.wait_for_function("Number(document.querySelector('#cb-surface').dataset.volume)<.01")
+    page.click("#cb-low")
+    assert page.inner_text("#cb-val-frequency") == "22.5"
+    page.click("#cb-high")
+    page.fill("#cb-watts", "240")
+    assert page.is_visible("#cb-invalid") and page.is_disabled("#cb-play")
+    page.fill("#cb-watts", "150")
+    page.fill("#cb-rpm", "92")
+    assert page.inner_text("#cb-val-frequency") == "28.6"
+    page.click("#cb-tab-test")
+    result = page.inner_text("#cb-benchmark")
+    assert "5.414" in result and "3.757" in result
+    page.click("#cb-tab-record")
+    page.fill("#cb-frequency", "24.7982")
+    changed = page.inner_text("#cb-val-frequency")
+    assert changed == "30.8"
+    page.click("#cb-check summary")
+    page.fill("#cb-observed", "29.5921")
+    assert page.locator("#cb-check-table tbody tr").count() == 6
+    assert page.inner_text("#cb-val-frequency") == changed
+    with page.expect_download() as data:
+        page.click("#cb-model")
+    saved = data.value.path().read_text()
+    assert len(json.loads(saved)["model"]["alpha"]) == 3
+    assert "24.7982" not in saved and "29.5921" not in saved
+    page.fill("#cb-ventilation", "33")
+    assert not page.input_value("#cb-observed")
+    page.click("#cb-tab-test")
+    assert page.inner_text("#cb-benchmark") == result
+    page.select_option("#cb-site", "toronto")
+    assert "2.770" in page.inner_text("#cb-benchmark")
+    page.select_option("#cb-arm", "anchored_world")
+    page.select_option("#cb-metric", "ventilation")
+    assert "3.937" in page.inner_text("#cb-benchmark")
+    page.set_viewport_size({"width": 320, "height": 650})
+    for part in ("test", "ride", "record"):
+        page.click("#cb-tab-" + part)
+        assert page.locator("#w-dialog .w-dialog-body").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    page.fill("#cb-frequency", "24.7982")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#cb-shell", state="detached")
+    assert page.locator("#w-events").text_content() == before and page.locator("#w-now").text_content() == clock
+    assert not page.evaluate("['localStorage','sessionStorage'].some(k=>JSON.stringify(window[k]).includes('24.7982'))")
+    page.set_viewport_size({"width": 1280, "height": 870})
+    if not page.is_visible("#w-prompt"):
+        page.locator('[data-w="tab-entry"]:visible').first.click()
+    page.fill("#w-prompt", "운동 호흡 보정 135W 73rpm")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#cb-surface[data-layer=body]")
+    assert page.input_value("#cb-rpm") == "73" and page.input_value("#cb-frequency") == "22.5"
+    page.click("#cb-timeline summary")
+    page.fill("#cb-duration", "5")
+    page.wait_for_selector("#cb-apply:enabled")
+    assert page.locator("#w-events").text_content() == before and page.locator("#w-now").text_content() == clock
+    page.click("#cb-apply")
+    page.wait_for_selector("#cb-shell", state="detached")
+    assert "135" in page.locator("#w-events").text_content() and page.locator("#w-now").text_content() != clock
     assert not requests

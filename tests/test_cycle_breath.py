@@ -346,3 +346,126 @@ def test_exercise_tables_use_unrounded_errors_in_endpoint_units():
             metrics = s[k]["all"]["metrics"][key]["methods"]
             row = " | ".join(f"{metrics[q]['mae']:.3f}" for q in m.ARMS)
             assert f"| {site} {word} | {row} |" in text
+
+
+def test_stage_bundle_matches_locked_groups_and_contains_no_records():
+    from tools.evidence import cycle_breath_assets as assets
+
+    assert assets.DEST.read_text() == assets.render()
+    released = assets.bundle()
+    assert released["model"] == json.loads(m.FIT.read_bytes())
+    assert released["sha256"] == transfer.FIT
+    for k, site in assets.study()[1].items():
+        slim = released["sites"][k]
+        assert slim["anchor"] == site["anchor"]
+        assert slim["minutes"] == (5 if k == "toronto" else 6)
+        for name in m.METRICS:
+            groups = [
+                (slim["all"], site["all"]),
+                *((slim["loads"][key], row) for key, row in site["by_load"].items()),
+            ]
+            for reduced, full in groups:
+                assert reduced["people"] == full["people"]
+                assert reduced["stages"] == full["stages"]
+                metric = reduced["metrics"][name]
+                original = full["metrics"][name]
+                assert metric["measured"] == round(original["mean"], 6)
+                assert set(metric) == {*m.ARMS[:-1], "measured"}
+                for arm in m.ARMS[:-1]:
+                    for stat in ("mae", "mean"):
+                        assert metric[arm][stat] == round(
+                            original["methods"][arm][stat], 6
+                        )
+                    if reduced is slim["all"] and arm != "personal":
+                        paired = original["paired"][arm]
+                        assert metric[arm]["delta"] == round(paired["difference"], 6)
+                        assert metric[arm]["interval"] == [
+                            round(x, 6) for x in paired["interval"]
+                        ]
+                        assert metric[arm]["improved"] == paired["improved"]
+
+
+def test_stage_browser_and_scorer_agree_on_all_six_methods():
+    import shutil
+    import subprocess
+    from pathlib import Path
+
+    if not shutil.which("node"):
+        pytest.skip("requires Node")
+    test = Path(__file__).with_name("world_cycle_breath.cjs")
+    records = json.loads(subprocess.check_output(["node", str(test)], timeout=75))
+    fit = transfer.frozen()
+    for duration in (5, 6):
+        selection = [r for r in records if r["y"]["minutes"] == duration]
+        assert selection
+        cases = []
+        for row in selection:
+            p, y = row["p"], row["y"]
+            low = [p[k] for k in m.METRICS[:3]]
+            cases.append(
+                m.Rider(
+                    p["age"],
+                    p["mass"],
+                    np.array([y["earlier"], p["watts"]]),
+                    np.array([[*low, low[0] / low[1]], [99, 99, 9, 1]]),
+                )
+            )
+        sim = score.simulate(cases, duration)
+        for case, world, item in zip(cases, sim, selection, strict=True):
+            predictions = score.predict(case, world, fit)
+            actual = item["y"]["stages"]
+            assert set(actual) == set(m.ARMS[:-1])
+            for key, estimated in predictions.items():
+                expected = m.ratio(estimated)[0]
+                assert [actual[key][k] for k in m.METRICS] == pytest.approx(
+                    expected, abs=1e-10
+                )
+
+
+def test_cycle_paper_uses_reviewed_data_and_shows_negative_results():
+    from tools.evidence import cycle_breath_paper as report
+
+    page = report.render()
+    assert page == report.PAGE.read_text()
+    assert "<script" not in page and "default-src 'none'" in page
+    assert "?lang=auto#world/cycle-breath" in page
+    assert 'href="cycle-breath.html"' in report.PAGE.with_name("index.html").read_text()
+    for rev in [
+        m.PLAN,
+        report.INITIAL,
+        report.FIRST,
+        report.assets.LOCK,
+        report.RESULT,
+    ]:
+        assert rev in page
+    assert all(
+        value in page
+        for value in [
+            "10.13026/hv8f-3w60",
+            "10.1371/journal.pone.0226290",
+            "10.1113/EP092256",
+            "+0.615",
+            "−0.356",
+            "−1.657",
+            "−3.205",
+            "3.757",
+            "2.770",
+            "5.975",
+            "4.838",
+            "3.937",
+            "11 / 13",
+            "15 / 20",
+            "불확실",
+            "inconclusive",
+            "integer centiseconds",
+            "개인의 운동 안전성",
+            "CC BY 4.0",
+        ]
+    )
+    assert list(report.LABELS) == list(m.METRICS)
+    assert list(report.NAMES) == list(m.ARMS)
+    for key in report.LABELS:
+        assert f'for="{key}"' in page and f'id="{key}"' in page
+        assert page.count(f'class="result r-{key}"') == 1
+    assert page.count("<polyline ") == 6
+    assert page.count("<article ") == 2

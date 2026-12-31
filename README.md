@@ -4,6 +4,8 @@
 
 **[전신 시뮬레이터 열기](https://yj-yu.github.io/human-worldmodel/)** · [평균 곡선이 맞으면 개인도 맞을까?](https://yj-yu.github.io/human-worldmodel/research/visits.html) · [회수된 포도당은 얼마나 머물렀나](https://yj-yu.github.io/human-worldmodel/research/residence.html) · [혈중 유입 지도](https://yj-yu.github.io/human-worldmodel/#world/jets/map) · [검체 비교 방법](docs/128-entry-map.md) · [먼저 소변을 보면 다음 검체에 어떤 포도당이 남을까?](https://yj-yu.github.io/human-worldmodel/research/origins.html) · [그림 목차](https://yj-yu.github.io/human-worldmodel/#atlas) · [모근 확대](https://yj-yu.github.io/human-worldmodel/#skin-root) · [심장 네 방 단면](https://yj-yu.github.io/human-worldmodel/#heart-four-chamber) · [대뇌피질](https://yj-yu.github.io/human-worldmodel/#brain-lobes) · [기관지와 폐혈관](https://yj-yu.github.io/human-worldmodel/#lungs-tree) · [신장 내부](https://yj-yu.github.io/human-worldmodel/#kidney-interior)
 
+**[실내 자전거에서 폐포까지](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/cycle-breath)** · `운동 호흡 보정 150W 80rpm` · [이전 기록으로 호흡 예측하기](docs/146-cycle-breath.md) · [두 외부 연구의 오차](https://yj-yu.github.io/human-worldmodel/research/cycle-breath.html)
+
 **[5분 기록으로 15분 뒤 센서 예측](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/calibration/meals/five)** · `식후 5분 보정 초코파이 두 개 먹고 30분 뒤 20분 걷기` · [전신에서 피하 센서까지](docs/145-cgm-resolution.md) · [스탠퍼드·듀크에서 검증한 오차](https://yj-yu.github.io/human-worldmodel/research/cgm-resolution.html) · [Methods and audit](tools/evidence/CGM_RESOLUTION.md)
 
 **[식후 혈액과 센서 비교](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/calibration/meals/pair)** · `식후 혈액 비교 초코파이 두 개 먹고 30분 뒤 20분 걷기` · [전신·혈관·피부 탐색](docs/144-meal-pair.md) · [측정 기준과 오차](https://yj-yu.github.io/human-worldmodel/research/meal-pair.html) · [Methods and limitations](tools/evidence/MEAL_PAIR.md)

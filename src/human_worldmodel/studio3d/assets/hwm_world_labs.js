@@ -204,6 +204,7 @@
      ${V.btn('wrist-forecast', t('손목 센서 예측과 외부 시험', 'Wrist forecasts and external test'), V.icon('pulse',15)+t('손목 예측','Wrist forecasts')+V.icon('more',13),'w-inline')}
      ${V.btn('challenge-lab', t('혈당 곡선과 이자섬 (Shift+O)', 'Glucose curve and islet (Shift+O)'), V.icon('lens',15)+t('혈당 곡선과 이자섬','Glucose and islet')+V.icon('more',13),'w-inline','aria-keyshortcuts="Shift+O"')}
      ${V.btn('prior-lab', t('검사 기억과 두 방문 비교 (Shift+M)', 'Paired visits (Shift+M)'), V.icon('clock',15)+t('검사 기억','Visit memory')+V.icon('more',13),'w-inline','aria-keyshortcuts="Shift+M"')}
+     ${V.btn('cycle-breath', t('운동 호흡 보정과 실측 비교', 'Calibrate cycling breaths'), V.icon('ergometer',15)+t('운동 호흡 보정','Cycling breaths')+V.icon('more',13),'w-inline')}
      ${V.btn('calibration-lab', t('AI 센서 보정', 'AI sensor calibration'), V.icon('ai',15)+t('AI 센서 보정', 'AI sensor calibration'))}
      ${V.btn('observer-lab', t('두 끼 비교 · 검사값 보정', 'Two meals · Lab updates'), V.icon('data',15)+t('두 끼 비교','Two meals')+V.icon('more',13),'w-inline')}
      ${V.btn('humet-lab', t('대사 학습 (Shift+I)', 'Metabolic lab (Shift+I)'), V.icon('ai',15)+t('대사 학습','Metabolic lab')+V.icon('more',13),'w-inline','aria-keyshortcuts="Shift+I"')}
