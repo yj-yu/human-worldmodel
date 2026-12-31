@@ -481,6 +481,7 @@
       ${['glucose', 'insulin', 'gut'].includes(k) ? btn('hv-open', t('간소엽의 단백질 분포와 글리코겐 변화', 'Liver proteins and glycogen changes'), icon('lens', 16) + '<span>' + t('간소엽', 'Liver') + '</span><b>' + t('간세포 · 당 저장', 'Cells · Glycogen') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['glucose', 'bladder', 'voided', 'glucoseLoss'].includes(k) ? btn('tu-open', t('근위세뇨관과 포도당 재흡수', 'Proximal tubule and glucose return'), icon('lens', 16) + '<span>' + t('세뇨관', 'Renal tubule') + '</span><b>' + t('재흡수 · SGLT2', 'SGLT2') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['glucose', 'insulin', 'gut', 'bladder', 'voided', 'glucoseLoss'].includes(k) ? btn('pathway-lab', t('포도당의 이동 (F)', 'Glucose pathways (F)'), icon('pulse', 16) + '<span>' + t('포도당 경로', 'Glucose pathways') + '</span><b>' + t('식사 → 요당', 'Meal → urine') + '</b>' + icon('more', 14), 'w-lv-open w-path-open') : ''}
+      ${['flow', 'diuresis', 'glucoseLoss'].includes(k) ? btn('renal-mri', t('신동맥 MRI 재촬영 예측', 'Predict a repeat renal MRI'), icon('vessels',16) + '<span>' + t('신동맥 MRI', 'Renal MRI') + '</span>', 'w-inline') : ''}
       ${['water', 'diuresis', 'bladder', 'voided', 'glucoseLoss'].includes(k) ? btn('kidney', t('신동맥의 혈류와 여과 한계', 'Renal flow and filtration limits'), icon('vessels',16) + '<span>' + t('신장 혈류', 'Renal flow') + '</span>', 'w-inline') : ''}
       ${['glucose', 'glucoseLoss', 'bladder', 'voided'].includes(k) ? btn('urine-signal',t('혈당과 4시간 뒤 소변 검사','Plasma glucose and a urine sample four hours later'),icon('void',16)+'<span>'+t('요당 실측','Urine study')+'</span><b>HuMet</b>'+icon('more',14),'w-lv-open') : ''}
       ${['water', 'retained', 'diuresis', 'sweat', 'bladder', 'voided', 'glucoseLoss'].includes(k) ? btn('jets-lab', t('양쪽 요관의 흐름을 추적', 'Trace both ureters'), icon('water', 16) + '<span>' + t('요관과 방광','Ureter jets') + '</span><b>' + t('두 경로', 'Both sides') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
@@ -2107,6 +2108,15 @@
       // its numbers or pass them to an optional local planner.
       const standalone = !useDemo && !compare;
       // Existing regional flow and pulse commands keep their time and point of view.
+      const renalScan = standalone && S.RenalMRI.request(text);
+      if (renalScan?.invalid)
+        return message(t('“신동맥 MRI 왼쪽 110%”처럼 입력하세요. 예시 첫 측정은 65~135% 범위입니다.', 'Try “renal MRI left 110%”. Use 65–135% for the example first scan.'));
+      if (renalScan) {
+        if (updateTimer) compute(false, true);
+        message('');
+        $('prompt').value = '';
+        return panels.open('renal-mri', renalScan);
+      }
       const renalRequest = standalone && S.KidneyLab?.request(text);
       const renalTree = renalRequest && !bodyRequest(text) && renalRequest;
       if (renalTree?.invalid === 'linked')
@@ -3166,7 +3176,7 @@
       if (k === 'detail-depth') return command('dp-open');
       if (k === 'pulse-open-food' && node?.closest('#w-dialog')) panels.close();
       if (k === 'urine-signal') return panels.open(k, node?.dataset.sample ? { tab: 2, end: Number(node.dataset.sample) } : {});
-      if (k === 'meal-flow-study' || k === 'meal-heart' || k === 'tilt') return panels.open(k);
+      if (k === 'meal-flow-study' || k === 'meal-heart' || k === 'tilt' || k === 'renal-mri') return panels.open(k);
       if (k === 'kidney' && node?.id === 'wpf-kidney') {
         return panels.open(k, { tab: 'body', adapt: stage.info().perfusion?.enabled !== false });
       }
@@ -4080,6 +4090,12 @@
       ['#world/meal-heart/record', ['meal-heart', { tab: 1 }]],
       ['#world/meal-heart/neural', ['meal-heart', { model: 'neural' }]],
       ['#world/kidney', ['kidney']],
+      ['#world/kidney/mri', ['renal-mri']],
+      ['#world/kidney/mri/left', ['renal-mri', { side: 1 }]],
+      ['#world/kidney/mri/input', ['renal-mri', { view: 'input' }]],
+      ['#world/kidney/mri/physics', ['renal-mri', { view: 'physics' }]],
+      ['#world/kidney/mri/body', ['renal-mri', { layer: 'trunk' }]],
+      ['#world/kidney/mri/study', ['renal-mri', { view: 'study' }]],
       ['#world/kidney/pressure', ['kidney', { mode: 'pressure' }]],
       ['#world/kidney/flow', ['kidney', { mode: 'flow' }]],
       ['#world/kidney/change', ['kidney', { mode: 'change', scale: 0.5 }]],

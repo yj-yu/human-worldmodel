@@ -148,6 +148,7 @@
        <div class="kb-foot">
        ${btn('data', t('전체 계산표 저장', 'Save all junctions as CSV'), icon('data', 15) + ' CSV')}
        ${btn('snapshot', t('실험 조건 저장', 'Save experiment settings'), icon('copy', 15) + ' JSON')}
+       <button type="button" data-w="renal-mri">${t('신동맥 MRI', 'Renal MRI')} ${icon('arrow', 13)}</button>
        <button type="button" data-w="jets-lab">${t('요관과 방광', 'Ureter jets')} ${icon('arrow', 13)}</button>
        </div>
        <details id="kb-notes"><summary>${t('근거와 한계', 'Model and limits')}</summary><div id="kb-method"></div></details>

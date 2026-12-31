@@ -28372,3 +28372,117 @@ def test_tilt_three_clocks_update_only_the_measured_channel_offline(staged_page)
     page.click('#w-dialog [data-w="dismiss"]')
     assert page.inner_text("#w-events") == schedule
     assert not any(event.is_set() for event in started.values())
+
+
+def test_renal_mri_opposite_side_and_network_stay_independent_offline(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1340, "height": 908})
+    page.goto(base + "?lang=ko#world/kidney/mri", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#rm-solid:visible")
+    page.context.set_offline(True)
+    schedule = page.inner_text("#w-events")
+
+    def choose(group, key):
+        page.click(f'[data-rm-{group}="{key}"]')
+
+    def upload(column, value):
+        csv = f"ms,source_{column}_mm_s,repeat_right_mm_s\n" + "".join(
+            f"{ms},{ms+210},{value}\n" for ms in range(50, 651, 50)
+        )
+        page.set_input_files(
+            "#rm-file",
+            {"name": "synthetic.csv", "mimeType": "text/csv", "buffer": csv.encode()},
+        )
+
+    assert page.eval_on_selector(
+        "#rm-shell", """el=>{
+        const ids=[...el.querySelectorAll('[id]')].map(n=>n.id);
+        return ids.length===new Set(ids).size;
+    }""",
+    )
+    assert page.eval_on_selector("#rm-solid", """e=>{
+        const g=e.getContext('2d'), {data}=g.getImageData(0,0,e.width,e.height);
+        return data.filter((x,i)=>i%4===3 && x>240).length > e.width*e.height*.2;
+    }""")
+    assert page.input_value("#rm-playback") == ".05"
+    assert page.input_value("#rm-speed") == "1"
+    assert page.get_attribute("#rm-play", "aria-pressed") == "false"
+    assert page.inner_text("#rm-v") == "510"
+    page.click("#rm-net-peak")
+    assert page.inner_text("#rm-clock") == "R + 210 ms"
+    assert page.inner_text("#rm-v") == "883"
+    choose("layer", "renal")
+    page.wait_for_selector("#rm-body canvas:visible")
+    assert "오른" in page.inner_text("#rm-pin")
+    choose("side", 1)
+    assert "왼" in page.inner_text("#rm-pin")
+    choose("layer", "trunk")
+    choose("side", 0)
+    page.click("#rm-forecast-peak")
+    assert page.get_attribute("#rm-stage", "data-layer") == "section"
+    page.press("#rm-graph", "ArrowLeft")
+    assert page.inner_text("#rm-clock") == "R + 150 ms"
+    page.click("#rm-end")
+    page.click("#rm-play")
+    page.wait_for_function("Number(document.querySelector('#rm-time').value) < 600")
+    page.click("#rm-play")
+    page.click("#rm-start")
+    before = page.inner_text("#rm-calc")
+    original = page.inner_text("#rm-estimate")
+    choose("tab", "input")
+    upload("left", 19)
+    page.wait_for_selector("#rm-results table:visible")
+    first_error = page.inner_text("#rm-results")
+    page.click("#rm-compare-in")
+    estimate = page.inner_text("#rm-estimate")
+    assert estimate != original and page.inner_text("#rm-calc") == before
+    choose("tab", "input")
+    upload("left", 501)
+    page.wait_for_function("t=>document.querySelector('#rm-results').innerText!==t", arg=first_error)
+    page.wait_for_selector("#rm-results table:visible")
+    page.click("#rm-compare-in")
+    assert page.inner_text("#rm-estimate") == estimate
+    with page.expect_download() as result:
+        page.click("#rm-csv")
+    rows = result.value.path().read_text().splitlines()
+    assert len(rows) == 62 and rows[1].split(",")[1:3] == ["260", "501"]
+    choose("tab", "input")
+    upload("right", 99)
+    page.wait_for_selector("#rm-message.rm-bad")
+    assert not page.locator("#rm-results").is_visible()
+    page.click("#rm-compare-in")
+    assert page.inner_text("#rm-estimate") == original
+    choose("tab", "physics")
+    page.fill("#rm-open", "120")
+    page.click("#rm-apply")
+    assert "35 ms" in page.inner_text("#rm-err")
+    page.click("#rm-revert")
+    page.fill("#rm-rate", "120")
+    page.click("#rm-apply")
+    assert "500 ms" in page.inner_text("#rm-description")
+    assert page.inner_text("#rm-output") == "8.64"
+    page.click("#rm-compare-net")
+    assert page.inner_text("#rm-estimate") == original
+    assert page.inner_text("#rm-calc") != before
+    assert page.locator("#rm-graph").get_by_text("R₂").count() == 1
+    page.set_viewport_size({"width": 320, "height": 700})
+    assert page.eval_on_selector(".rm-dialog .w-dialog-body", "e=>e.scrollWidth<=e.clientWidth")
+    choose("tab", "study")
+    assert "42.30" in page.inner_text("#rm-study")
+    with page.expect_download() as released:
+        page.click("#rm-download")
+    data = json.loads(released.value.path().read_text())
+    assert data["pairs"] == 19 and "repeat" not in data
+    page.click('#w-dialog [data-w="dismiss"]')
+    page.fill("#w-prompt", "신동맥 MRI 왼쪽 110%")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#rm-solid:visible")
+    assert page.input_value("#rm-gain") == "110"
+    assert page.get_attribute('[data-rm-side="1"]', "aria-pressed") == "true"
+    assert page.inner_text("#rm-origin").startswith("합성")
+    page.click('#w-dialog [data-w="dismiss"]')
+    assert page.inner_text("#w-events") == schedule
+    assert not any(event.is_set() for event in started.values())

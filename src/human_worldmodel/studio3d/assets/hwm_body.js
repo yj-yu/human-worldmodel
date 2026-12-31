@@ -2731,9 +2731,9 @@
         return;
       }
       if (s.arteries) {
-        const { run, emphasis, branches, hot } = s.arteries;
+        const { run, emphasis, branches, hot, phase = s.beat, onset = 0 } = s.arteries;
         s.tissues ??= s.arteries.tissues;
-        s.arteries = S.PulseMesh.mesh().frame({ run, phase: s.beat, emphasis, branches, hot }, projection.scale);
+        s.arteries = S.PulseMesh.mesh().frame({ run, phase, emphasis, branches, hot, onset }, projection.scale);
         s.reveal = false;
         s.pose = null;
         s.levels = s.tissues?.levels ?? S.PulseMesh.levels;

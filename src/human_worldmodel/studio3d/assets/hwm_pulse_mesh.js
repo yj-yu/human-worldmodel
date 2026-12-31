@@ -310,6 +310,25 @@
     }
     const full = layer(head),
       isolated = layer(arterialIndices);
+    // The anterior/posterior divisions align with the kidney surfaces.
+    // Other segmental parts can extend beyond them (FJ2045 by 24 mm).
+    // These landmarks carry no fabricated branch flows.
+    let renal;
+    function renalLayer() {
+      if (renal) return renal;
+      const group = new Int8Array(4096).fill(-1);
+      for (const part of parts) group[part.id] = 0;
+      const divisions = [
+        3458, 3459, 3460, 3461, 3462, 3463, 3473, 3474, 3475,
+        3558, 3559, 3560, 3561, 3562, 3563, 3573, 3574, 3575,
+      ];
+      for (const id of divisions) {
+        const part = ranges.get('FJ' + id);
+        if (part) group[part.id] = 0;
+      }
+      const { indices } = S.Body.groupFaces(full, group, 1);
+      return (renal = { vertices, count, indices, triangles: indices.length / 3 });
+    }
     let amplitude;
     function parameterize(next) {
       const { model } = next;
@@ -331,12 +350,12 @@
       for (let i = 0; i < 128; i++) amplitude = Math.max(amplitude, next.sample(0, i / 128).delta);
       stamp = '';
     }
-    function frame({ run, phase, emphasis, branches, hot = 0 }, scale) {
+    function frame({ run, phase, emphasis, branches, hot = 0, onset = 0 }, scale) {
       if (run !== solution) parameterize(run);
       const radius = emphasis ? Math.min(0.005, 1.41 / scale) : 0;
-      const key = phase + '/' + radius + '/' + hot;
+      const key = phase + '/' + radius + '/' + hot + '/' + onset;
       if (stamp !== key) {
-        const ms = (phase * 60000) / run.hr;
+        const ms = (phase * 60000) / run.hr - onset;
         solution.field(phase, values);
         for (let j = 0, i = 0; j < arterial; j++, i += 12) {
           const k = index[j];
@@ -358,7 +377,7 @@
         revision++;
         stamp = key;
       }
-      return { layer: branches ? full : isolated, revision };
+      return { layer: branches === 'renal' ? renalLayer() : branches ? full : isolated, revision };
     }
     return { frame, byKey, locations, arterial, original, index, weight, arrival, row, frac, full, isolated };
   }

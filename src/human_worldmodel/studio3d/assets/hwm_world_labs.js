@@ -190,6 +190,7 @@
      ${V.btn('tilt',t('전신 기립 경사와 심장 보정','Body tilt and cardiac calibration'),V.icon('pulse',15)+t('기립 경사','Body tilt')+V.icon('more',13),'w-inline')}
      ${V.btn('meal-heart',t('측정값을 반영한 식후 맥박 예측','Predict post-meal pulse with readings'),V.icon('pulse',15)+t('식후 맥박','Meal pulse')+V.icon('more',13),'w-inline')}
      ${V.btn('pulse-open-food',t('식후 혈류 실험','Post-meal circulation experiment'),V.icon('vessels',15)+t('식후 혈류','Meal flow')+V.icon('more',13),'w-inline')}
+     ${V.btn('renal-mri',t('신동맥 MRI 파형 예측과 혈관망 비교','Predict renal MRI waves and compare the network'),V.icon('lens',15)+t('신동맥 MRI','Renal MRI')+V.icon('more',13),'w-inline')}
      ${V.btn('kidney',t('신장 동맥과 압력, 유량, 도착 시간','Renal arteries, pressure, flow and transit time'),V.icon('vessels',15)+t('신장 혈류','Kidney flow')+V.icon('more',13),'w-inline')}
      ${V.btn('urine-signal',t('혈당과 4시간 뒤 소변 검사','Measured plasma glucose and a four-hour urine signal'),V.icon('void',15)+t('요당 실측','Urine study')+V.icon('more',13),'w-inline')}
      ${V.btn('jets-lab',t('양쪽 요관과 방광 속 분출','Trace both ureters and jets into the bladder'),V.icon('water',15)+t('요관과 방광','Ureter jets')+V.icon('more',13),'w-inline')}
