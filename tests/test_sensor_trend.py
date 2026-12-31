@@ -236,3 +236,61 @@ def test_calibration_has_no_test_label_or_person_level_output():
             site["all"]["metrics"][method]["coverage"] for site in dev["sites"].values()
         ]
         assert np.mean(coverage) >= 0.8999
+
+
+def test_alternate_clock_and_solver_on_irregular_times():
+    from tools.evidence import sensor_trend_verify as verify
+
+    rng = np.random.default_rng(43)
+    minutes = np.unique(np.r_[np.arange(330) * 5, rng.integers(-50, 1750, size=200)])
+    record = data.Log(
+        "x",
+        minutes * data.US,
+        rng.uniform(35, 570, len(minutes)),
+        rng.random(len(minutes)) < 0.01,
+    )
+    flow = Counter()
+    alt = verify.clock(record, flow)
+    f = Counter()
+    chunks = list(data.examples(record, f, block=13))
+    for x, y in zip(alt, zip(*chunks, strict=True), strict=True):
+        np.testing.assert_equal(x, np.concatenate(y))
+    assert {k: v for k, v in flow.items() if k != "targets"} == f
+    inputs = m.features(alt[0], m.reference())
+    for actual, expected in zip(
+        verify.normalized(alt[0], m.reference()),
+        [inputs.x, inputs.previous, inputs.scale],
+        strict=True,
+    ):
+        np.testing.assert_allclose(actual, expected, rtol=0, atol=1e-11)
+
+
+def test_external_evaluation_is_frozen_and_includes_negative_results():
+    from tools.evidence import sensor_trend_verify as verify
+
+    report = verify.read_frozen(m.EXT, verify.RESULT)
+    assert report["decisions"] == score.decisions(report["sites"])
+    assert report["decisions"] == {
+        "band": False,
+        "primary": False,
+        "point": False,
+        "comparisons": {"adaptive": False, "hold": True, "trend": True},
+    }
+    assert set(report["sources"]) == set(transfer.EXTERNAL)
+    for name, site in report["sites"].items():
+        f = report["observations"][name]
+        assert f["times"] + f.get("duplicates", 0) + f.get("invalid", 0) == f["rows"]
+        assert (
+            f["issued"] - f["missing_target"] == f["targets"] == site["all"]["targets"]
+        )
+        for group in ("recent", "future"):
+            assert sum(v["targets"] for v in site[group].values()) == f["targets"]
+        assert set(site["all"]["metrics"]) == set(m.METHODS)
+        assert site["all"]["conditional_minus_fixed"]["score"]["interval"][1] < 0
+    h = report["sites"]["hupa"]
+    s = report["sites"]["stanford"]
+    assert h["all"]["point"]["adaptive"]["lower"] == h["all"]["people"] == 23
+    assert h["all"]["metrics"]["conditional"]["coverage"] < 0.88
+    assert s["all"]["point"]["adaptive"]["interval"][1] > 0
+    assert s["recent"]["rapid"]["metrics"]["conditional"]["coverage"] > 0.89
+    assert s["future"]["rapid"]["metrics"]["conditional"]["coverage"] < 0.45
