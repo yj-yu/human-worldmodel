@@ -1,6 +1,6 @@
 # How much does one extra plasma sample tell us about a two-hour collection?
 
-[Plan before fitting](https://github.com/yj-yu/human-worldmodel/blob/12bf81f8d23ffa2a5d838c9e520c40f217870657/tools/evidence/SPARSE_COLLECTION_PLAN.md) · [Fits frozen before transfer](https://github.com/yj-yu/human-worldmodel/blob/2ff29ef18f851a4776b5130a15044fadbb99e2f9/tools/evidence/sparse_collection_fit.json) · [Aggregate results](sparse_collection_results.json) · [Verification](sparse_collection_verify.py) · [Earlier mass comparison](COLLECTION.md)
+[Plan before fitting](https://github.com/yj-yu/human-worldmodel/blob/12bf81f8d23ffa2a5d838c9e520c40f217870657/tools/evidence/SPARSE_COLLECTION_PLAN.md) · [Fits frozen before transfer](https://github.com/yj-yu/human-worldmodel/blob/2ff29ef18f851a4776b5130a15044fadbb99e2f9/tools/evidence/sparse_collection_fit.json) · [Aggregate results](sparse_collection_results.json) · [Verification](sparse_collection_verify.py) · [Earlier mass comparison](COLLECTION.md) · [A paired glucose and urine ratio comparison](GLUCOSE_RATIO.md)
 
 **With a measured value at one hour, 93 of 95 reconstructions came closer to the mass calculated using all five draws.** A regression trained on 57 different people also helped estimate the missing blood levels from the endpoints. Neither result tells us the error in an actual urine test.
 

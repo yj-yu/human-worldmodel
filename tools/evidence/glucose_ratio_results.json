@@ -1,0 +1,305 @@
+{
+  "plan": "3d4ba59a7af3a365b4defcf12010d4adb742004c",
+  "source": "https://doi.org/10.1136/bmjdrc-2019-000984",
+  "training": "https://doi.org/10.18710/KRYLXN",
+  "figure": "1B",
+  "units": "urinary glucose in mg/g creatinine",
+  "seed": 75046,
+  "resolution": {
+    "components": 34,
+    "byCount": [
+      27,
+      6,
+      1
+    ],
+    "visible": 42,
+    "isolated": 27,
+    "separation": 2.76931,
+    "radius": 3.05091,
+    "minDark": 6,
+    "medianDark": 10.0,
+    "touching": 21
+  },
+  "visible": {
+    "n": 42,
+    "scores": {
+      "constant": {
+        "mae": 138.93909,
+        "bias": -132.04874,
+        "medae": 8.54471,
+        "change": 0.0,
+        "better": 0,
+        "tied": 42,
+        "worse": 0,
+        "log_mae": 0.98442
+      },
+      "plasma": {
+        "mae": 135.54046,
+        "bias": -121.63281,
+        "medae": 12.21693,
+        "change": -3.39863,
+        "better": 20,
+        "tied": 0,
+        "worse": 22,
+        "log_mae": 0.89505
+      },
+      "over160": {
+        "mae": 100.4577,
+        "bias": -25.05468,
+        "medae": 14.84118,
+        "change": -38.48139,
+        "better": 20,
+        "tied": 0,
+        "worse": 22,
+        "log_mae": 0.78365
+      },
+      "over190": {
+        "mae": 96.91954,
+        "bias": -41.18284,
+        "medae": 14.12975,
+        "change": -42.01955,
+        "better": 19,
+        "tied": 0,
+        "worse": 23,
+        "log_mae": 0.83012
+      },
+      "renal": {
+        "mae": 97.82549,
+        "bias": -39.25099,
+        "medae": 10.76103,
+        "change": -41.1136,
+        "better": 22,
+        "tied": 0,
+        "worse": 20,
+        "log_mae": 0.61398
+      },
+      "h171": {
+        "mae": 101.80631,
+        "bias": -33.0895,
+        "medae": 11.83463,
+        "change": -37.13278,
+        "better": 22,
+        "tied": 0,
+        "worse": 20,
+        "log_mae": 0.65514
+      },
+      "r012": {
+        "mae": 89.50462,
+        "bias": -37.46653,
+        "medae": 9.4658,
+        "change": -49.43447,
+        "better": 23,
+        "tied": 0,
+        "worse": 19,
+        "log_mae": 0.52173
+      },
+      "expected": {
+        "mae": 98.02227,
+        "bias": -36.68949,
+        "medae": 9.17248,
+        "change": -40.91682,
+        "better": 22,
+        "tied": 0,
+        "worse": 20,
+        "log_mae": 0.61712
+      },
+      "expected15": {
+        "mae": 98.0226,
+        "bias": -36.68443,
+        "medae": 9.13828,
+        "change": -40.91649,
+        "better": 22,
+        "tied": 0,
+        "worse": 20,
+        "log_mae": 0.61704
+      },
+      "neighbors": {
+        "mae": 108.56539,
+        "bias": -47.58071,
+        "medae": 7.75724,
+        "change": -30.37371,
+        "better": 22,
+        "tied": 2,
+        "worse": 18,
+        "log_mae": 0.58438
+      },
+      "isotonic": {
+        "mae": 124.03421,
+        "bias": -7.39822,
+        "medae": 8.6624,
+        "change": -14.90488,
+        "better": 25,
+        "tied": 0,
+        "worse": 17,
+        "log_mae": 0.65827
+      }
+    },
+    "omitSpan": [
+      -50.32357,
+      -10.15101
+    ],
+    "omitBetter": 42,
+    "expectedDiff": 0.01105
+  },
+  "isolated": {
+    "n": 27,
+    "scores": {
+      "constant": {
+        "mae": 212.66094,
+        "bias": -199.26668,
+        "medae": 18.26328,
+        "change": 0.0,
+        "better": 0,
+        "tied": 27,
+        "worse": 0,
+        "log_mae": 1.35642
+      },
+      "plasma": {
+        "mae": 207.42323,
+        "bias": -77.33746,
+        "medae": 111.05482,
+        "change": -5.23771,
+        "better": 11,
+        "tied": 0,
+        "worse": 16,
+        "log_mae": 1.36573
+      },
+      "over160": {
+        "mae": 150.78867,
+        "bias": -33.49508,
+        "medae": 51.46826,
+        "change": -61.87227,
+        "better": 16,
+        "tied": 0,
+        "worse": 11,
+        "log_mae": 0.85762
+      },
+      "over190": {
+        "mae": 145.28486,
+        "bias": -58.58333,
+        "medae": 24.30224,
+        "change": -67.37608,
+        "better": 16,
+        "tied": 0,
+        "worse": 11,
+        "log_mae": 0.92991
+      },
+      "renal": {
+        "mae": 148.66998,
+        "bias": -57.60417,
+        "medae": 12.90786,
+        "change": -63.99096,
+        "better": 16,
+        "tied": 0,
+        "worse": 11,
+        "log_mae": 0.76247
+      },
+      "h171": {
+        "mae": 155.18531,
+        "bias": -48.29251,
+        "medae": 26.15271,
+        "change": -57.47563,
+        "better": 17,
+        "tied": 0,
+        "worse": 10,
+        "log_mae": 0.77379
+      },
+      "r012": {
+        "mae": 146.69969,
+        "bias": -49.47592,
+        "medae": 11.75442,
+        "change": -65.96125,
+        "better": 19,
+        "tied": 0,
+        "worse": 8,
+        "log_mae": 0.65215
+      },
+      "expected": {
+        "mae": 148.72667,
+        "bias": -53.32569,
+        "medae": 11.6833,
+        "change": -63.93427,
+        "better": 16,
+        "tied": 0,
+        "worse": 11,
+        "log_mae": 0.74865
+      },
+      "expected15": {
+        "mae": 148.72687,
+        "bias": -53.31718,
+        "medae": 11.68331,
+        "change": -63.93408,
+        "better": 16,
+        "tied": 0,
+        "worse": 11,
+        "log_mae": 0.74851
+      },
+      "neighbors": {
+        "mae": 167.3023,
+        "bias": -72.94019,
+        "medae": 27.59894,
+        "change": -45.35864,
+        "better": 18,
+        "tied": 0,
+        "worse": 9,
+        "log_mae": 0.82163
+      },
+      "isotonic": {
+        "mae": 191.20545,
+        "bias": -10.72114,
+        "medae": 85.38691,
+        "change": -21.4555,
+        "better": 17,
+        "tied": 0,
+        "worse": 10,
+        "log_mae": 0.89743
+      }
+    },
+    "omitSpan": [
+      -78.38785,
+      -16.25893
+    ],
+    "omitBetter": 27,
+    "expectedDiff": 0.01643
+  },
+  "checks": {
+    "jitter": {
+      "n": 2000,
+      "span": [
+        -47.13746,
+        -32.53306
+      ],
+      "better": 2000,
+      "percentiles": [
+        -44.4353,
+        -40.47995,
+        -35.67327
+      ]
+    },
+    "shifts": {
+      "n": 8,
+      "span": [
+        -42.6306,
+        -36.56964
+      ],
+      "better": 8
+    },
+    "duplicates": {
+      "n": 42,
+      "span": [
+        -151.2276,
+        -6.82052
+      ],
+      "better": 42
+    },
+    "duplicatesHeldTogether": {
+      "n": 42,
+      "span": [
+        -112.30973,
+        59.21179
+      ],
+      "better": 41
+    }
+  },
+  "criterion": true
+}
