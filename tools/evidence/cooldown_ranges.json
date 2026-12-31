@@ -1,0 +1,695 @@
+{
+  "criteria": {
+    "coverage": true,
+    "score": true
+  },
+  "digest": "4c612fba72b63078ead93fd4bfcc269a45980f5fc233e6c07bcbcd6b5d3c4624",
+  "joint": {
+    "bonferroni": {
+      "area": 1261.885986,
+      "coverage": 0.891964,
+      "covered": 999,
+      "missBoth": 7,
+      "missPressureOnly": 58,
+      "missPulseOnly": 56,
+      "n": 1120,
+      "widths": [
+        28.6539,
+        44.038891
+      ]
+    },
+    "constant": {
+      "area": 1224.750753,
+      "coverage": 0.885714,
+      "covered": 992,
+      "missBoth": 9,
+      "missPressureOnly": 47,
+      "missPulseOnly": 72,
+      "n": 1120,
+      "widths": [
+        26.728972,
+        45.821095
+      ]
+    },
+    "marginal": {
+      "area": 825.577712,
+      "coverage": 0.800893,
+      "covered": 897,
+      "missBoth": 18,
+      "missPressureOnly": 106,
+      "missPulseOnly": 99,
+      "n": 1120,
+      "widths": [
+        23.207088,
+        35.574377
+      ]
+    },
+    "scaled": {
+      "area": 1367.994742,
+      "coverage": 0.882143,
+      "covered": 988,
+      "missBoth": 3,
+      "missPressureOnly": 24,
+      "missPulseOnly": 105,
+      "n": 1120,
+      "widths": [
+        24.130827,
+        56.690753
+      ]
+    }
+  },
+  "params": {
+    "joint": {
+      "bonferroni": [
+        14.32694992757078,
+        22.019445738523643
+      ],
+      "constant": 1.909212278872791,
+      "marginal": [
+        11.603544164827554,
+        17.78718856755046
+      ],
+      "scaled": 2.362114700665162
+    },
+    "methods": {
+      "context": {
+        "fixed": 9.884319549850034,
+        "group": {
+          "large": {
+            "fallback": false,
+            "n": 355,
+            "radius": 10.93651374275288
+          },
+          "rise": {
+            "fallback": false,
+            "n": 32,
+            "radius": 16.956377532499914
+          },
+          "small": {
+            "fallback": false,
+            "n": 806,
+            "radius": 9.230314345044704
+          }
+        },
+        "scaled": 1.9207214452002435
+      },
+      "netUpdate": {
+        "fixed": 11.395446164137994,
+        "group": {
+          "large": {
+            "fallback": false,
+            "n": 355,
+            "radius": 12.32141938063424
+          },
+          "rise": {
+            "fallback": false,
+            "n": 32,
+            "radius": 15.170802031090318
+          },
+          "small": {
+            "fallback": false,
+            "n": 806,
+            "radius": 10.947671223147523
+          }
+        },
+        "scaled": 2.18199460171727
+      },
+      "update": {
+        "fixed": 11.603544164827554,
+        "group": {
+          "large": {
+            "fallback": false,
+            "n": 355,
+            "radius": 12.799083280884503
+          },
+          "rise": {
+            "fallback": false,
+            "n": 32,
+            "radius": 15.162911932009123
+          },
+          "small": {
+            "fallback": false,
+            "n": 806,
+            "radius": 10.858038133820187
+          }
+        },
+        "scaled": 2.262956738022089
+      }
+    },
+    "scale": {
+      "mean": [
+        70.66731328806983,
+        143.91173617846752,
+        133.2298739088264,
+        5.6382153249272555,
+        0.19495635305528614,
+        15.696411251212416
+      ],
+      "offset": 1.6301347183789077,
+      "sd": [
+        10.51002424171344,
+        16.57575174959642,
+        17.282794208078894,
+        4.899776743879472,
+        1.490940561049278,
+        10.971171849768718
+      ],
+      "slope": [
+        -0.04274741483308396,
+        -0.007142895189412608,
+        0.0559358479378654,
+        0.06381014531109369,
+        -0.030558447217942052,
+        0.029658590709706213
+      ]
+    }
+  },
+  "plan": "87ba1ead0118029b8c9a3b91f1a18c4f6abb5cd1",
+  "pulse": {
+    "context": {
+      "fixed": {
+        "coverage": 0.86661,
+        "covered": 1020,
+        "groups": {
+          "endHigh": {
+            "coverage": 0.825279,
+            "covered": 222,
+            "n": 269,
+            "score": 36.049888,
+            "width": 19.768639
+          },
+          "endLow": {
+            "coverage": 0.932468,
+            "covered": 359,
+            "n": 385,
+            "score": 23.489748,
+            "width": 19.768639
+          },
+          "endMid": {
+            "coverage": 0.839388,
+            "covered": 439,
+            "n": 523,
+            "score": 32.386865,
+            "width": 19.768639
+          },
+          "large": {
+            "coverage": 0.829132,
+            "covered": 296,
+            "n": 357,
+            "score": 34.12742,
+            "width": 19.768639
+          },
+          "rise": {
+            "coverage": 0.48,
+            "covered": 12,
+            "n": 25,
+            "score": 114.425299,
+            "width": 19.768639
+          },
+          "small": {
+            "coverage": 0.895597,
+            "covered": 712,
+            "n": 795,
+            "score": 25.956204,
+            "width": 19.768639
+          }
+        },
+        "n": 1177,
+        "score": 30.313766,
+        "width": 19.768639
+      },
+      "group": {
+        "change": {
+          "difference": -0.81309,
+          "interval": [
+            -1.471379,
+            -0.233954
+          ],
+          "loss": 409,
+          "tie": 0,
+          "win": 768
+        },
+        "coverage": 0.873407,
+        "covered": 1028,
+        "groups": {
+          "endHigh": {
+            "coverage": 0.843866,
+            "covered": 227,
+            "n": 269,
+            "score": 34.821515,
+            "width": 19.80744
+          },
+          "endLow": {
+            "coverage": 0.937662,
+            "covered": 361,
+            "n": 385,
+            "score": 22.87384,
+            "width": 19.552325
+          },
+          "endMid": {
+            "coverage": 0.8413,
+            "covered": 440,
+            "n": 523,
+            "score": 31.642218,
+            "width": 20.032205
+          },
+          "large": {
+            "coverage": 0.882353,
+            "covered": 315,
+            "n": 357,
+            "score": 33.138724,
+            "width": 21.873027
+          },
+          "rise": {
+            "coverage": 0.76,
+            "covered": 19,
+            "n": 25,
+            "score": 83.807909,
+            "width": 33.912755
+          },
+          "small": {
+            "coverage": 0.872956,
+            "covered": 694,
+            "n": 795,
+            "score": 26.159212,
+            "width": 18.460629
+          }
+        },
+        "n": 1177,
+        "score": 29.500676,
+        "width": 19.823865
+      },
+      "scaled": {
+        "change": {
+          "difference": -1.048376,
+          "interval": [
+            -1.81743,
+            -0.437922
+          ],
+          "loss": 448,
+          "tie": 0,
+          "win": 729
+        },
+        "coverage": 0.868309,
+        "covered": 1022,
+        "groups": {
+          "endHigh": {
+            "coverage": 0.862454,
+            "covered": 232,
+            "n": 269,
+            "score": 33.983866,
+            "width": 21.413368
+          },
+          "endLow": {
+            "coverage": 0.922078,
+            "covered": 355,
+            "n": 385,
+            "score": 22.956682,
+            "width": 18.601234
+          },
+          "endMid": {
+            "coverage": 0.83174,
+            "covered": 435,
+            "n": 523,
+            "score": 31.482566,
+            "width": 19.514273
+          },
+          "large": {
+            "coverage": 0.845938,
+            "covered": 302,
+            "n": 357,
+            "score": 32.021641,
+            "width": 20.333531
+          },
+          "rise": {
+            "coverage": 0.52,
+            "covered": 13,
+            "n": 25,
+            "score": 108.342026,
+            "width": 21.01722
+          },
+          "small": {
+            "coverage": 0.889308,
+            "covered": 707,
+            "n": 795,
+            "score": 25.540991,
+            "width": 19.299541
+          }
+        },
+        "n": 1177,
+        "score": 29.26539,
+        "width": 19.649648
+      }
+    },
+    "netUpdate": {
+      "fixed": {
+        "coverage": 0.898046,
+        "covered": 1057,
+        "groups": {
+          "endHigh": {
+            "coverage": 0.877323,
+            "covered": 236,
+            "n": 269,
+            "score": 36.229825,
+            "width": 22.790892
+          },
+          "endLow": {
+            "coverage": 0.935065,
+            "covered": 360,
+            "n": 385,
+            "score": 28.02108,
+            "width": 22.790892
+          },
+          "endMid": {
+            "coverage": 0.881453,
+            "covered": 461,
+            "n": 523,
+            "score": 34.140508,
+            "width": 22.790892
+          },
+          "large": {
+            "coverage": 0.862745,
+            "covered": 308,
+            "n": 357,
+            "score": 36.059309,
+            "width": 22.790892
+          },
+          "rise": {
+            "coverage": 0.64,
+            "covered": 16,
+            "n": 25,
+            "score": 101.648556,
+            "width": 22.790892
+          },
+          "small": {
+            "coverage": 0.922013,
+            "covered": 733,
+            "n": 795,
+            "score": 28.899418,
+            "width": 22.790892
+          }
+        },
+        "n": 1177,
+        "score": 32.616333,
+        "width": 22.790892
+      },
+      "group": {
+        "change": {
+          "difference": -0.499052,
+          "interval": [
+            -0.870932,
+            -0.152861
+          ],
+          "loss": 400,
+          "tie": 0,
+          "win": 777
+        },
+        "coverage": 0.899745,
+        "covered": 1059,
+        "groups": {
+          "endHigh": {
+            "coverage": 0.888476,
+            "covered": 239,
+            "n": 269,
+            "score": 35.336771,
+            "width": 22.89062
+          },
+          "endLow": {
+            "coverage": 0.937662,
+            "covered": 361,
+            "n": 385,
+            "score": 28.023984,
+            "width": 22.712062
+          },
+          "endMid": {
+            "coverage": 0.877629,
+            "covered": 459,
+            "n": 523,
+            "score": 33.474599,
+            "width": 23.061395
+          },
+          "large": {
+            "coverage": 0.890756,
+            "covered": 318,
+            "n": 357,
+            "score": 35.671584,
+            "width": 24.642839
+          },
+          "rise": {
+            "coverage": 0.8,
+            "covered": 20,
+            "n": 25,
+            "score": 88.365133,
+            "width": 30.341604
+          },
+          "small": {
+            "coverage": 0.906918,
+            "covered": 721,
+            "n": 795,
+            "score": 28.752398,
+            "width": 21.895342
+          }
+        },
+        "n": 1177,
+        "score": 32.117282,
+        "width": 22.908098
+      },
+      "scaled": {
+        "change": {
+          "difference": -0.515931,
+          "interval": [
+            -1.095589,
+            -0.019553
+          ],
+          "loss": 412,
+          "tie": 0,
+          "win": 765
+        },
+        "coverage": 0.88955,
+        "covered": 1047,
+        "groups": {
+          "endHigh": {
+            "coverage": 0.888476,
+            "covered": 239,
+            "n": 269,
+            "score": 35.816217,
+            "width": 24.3262
+          },
+          "endLow": {
+            "coverage": 0.927273,
+            "covered": 357,
+            "n": 385,
+            "score": 27.257734,
+            "width": 21.131535
+          },
+          "endMid": {
+            "coverage": 0.862333,
+            "covered": 451,
+            "n": 523,
+            "score": 33.754079,
+            "width": 22.168773
+          },
+          "large": {
+            "coverage": 0.87395,
+            "covered": 312,
+            "n": 357,
+            "score": 34.995387,
+            "width": 23.099474
+          },
+          "rise": {
+            "coverage": 0.64,
+            "covered": 16,
+            "n": 25,
+            "score": 98.316205,
+            "width": 23.876164
+          },
+          "small": {
+            "coverage": 0.904403,
+            "covered": 719,
+            "n": 795,
+            "score": 28.718132,
+            "width": 21.924831
+          }
+        },
+        "n": 1177,
+        "score": 32.100402,
+        "width": 22.322563
+      }
+    },
+    "update": {
+      "fixed": {
+        "coverage": 0.895497,
+        "covered": 1054,
+        "groups": {
+          "endHigh": {
+            "coverage": 0.862454,
+            "covered": 232,
+            "n": 269,
+            "score": 38.028933,
+            "width": 23.207088
+          },
+          "endLow": {
+            "coverage": 0.950649,
+            "covered": 366,
+            "n": 385,
+            "score": 28.130906,
+            "width": 23.207088
+          },
+          "endMid": {
+            "coverage": 0.871893,
+            "covered": 456,
+            "n": 523,
+            "score": 36.442415,
+            "width": 23.207088
+          },
+          "large": {
+            "coverage": 0.862745,
+            "covered": 308,
+            "n": 357,
+            "score": 38.867461,
+            "width": 23.207088
+          },
+          "rise": {
+            "coverage": 0.6,
+            "covered": 15,
+            "n": 25,
+            "score": 106.932385,
+            "width": 23.207088
+          },
+          "small": {
+            "coverage": 0.919497,
+            "covered": 731,
+            "n": 795,
+            "score": 29.648518,
+            "width": 23.207088
+          }
+        },
+        "n": 1177,
+        "score": 34.086291,
+        "width": 23.207088
+      },
+      "group": {
+        "change": {
+          "difference": -0.676814,
+          "interval": [
+            -1.115118,
+            -0.253965
+          ],
+          "loss": 400,
+          "tie": 0,
+          "win": 777
+        },
+        "coverage": 0.896347,
+        "covered": 1055,
+        "groups": {
+          "endHigh": {
+            "coverage": 0.851301,
+            "covered": 229,
+            "n": 269,
+            "score": 37.573857,
+            "width": 23.048209
+          },
+          "endLow": {
+            "coverage": 0.948052,
+            "covered": 365,
+            "n": 385,
+            "score": 27.752552,
+            "width": 22.818256
+          },
+          "endMid": {
+            "coverage": 0.881453,
+            "covered": 461,
+            "n": 523,
+            "score": 35.431844,
+            "width": 23.281023
+          },
+          "large": {
+            "coverage": 0.896359,
+            "covered": 320,
+            "n": 357,
+            "score": 38.27377,
+            "width": 25.598167
+          },
+          "rise": {
+            "coverage": 0.72,
+            "covered": 18,
+            "n": 25,
+            "score": 89.364974,
+            "width": 30.325824
+          },
+          "small": {
+            "coverage": 0.901887,
+            "covered": 717,
+            "n": 795,
+            "score": 29.465527,
+            "width": 21.716076
+          }
+        },
+        "n": 1177,
+        "score": 33.409477,
+        "width": 23.076442
+      },
+      "scaled": {
+        "change": {
+          "difference": -0.8421,
+          "interval": [
+            -1.728786,
+            -0.162095
+          ],
+          "loss": 477,
+          "tie": 0,
+          "win": 700
+        },
+        "coverage": 0.890399,
+        "covered": 1048,
+        "groups": {
+          "endHigh": {
+            "coverage": 0.895911,
+            "covered": 241,
+            "n": 269,
+            "score": 36.723473,
+            "width": 25.228815
+          },
+          "endLow": {
+            "coverage": 0.92987,
+            "covered": 358,
+            "n": 385,
+            "score": 27.521312,
+            "width": 21.915613
+          },
+          "endMid": {
+            "coverage": 0.858509,
+            "covered": 449,
+            "n": 523,
+            "score": 35.667484,
+            "width": 22.991338
+          },
+          "large": {
+            "coverage": 0.865546,
+            "covered": 309,
+            "n": 357,
+            "score": 37.054059,
+            "width": 23.956572
+          },
+          "rise": {
+            "coverage": 0.6,
+            "covered": 15,
+            "n": 25,
+            "score": 101.445582,
+            "width": 24.762081
+          },
+          "small": {
+            "coverage": 0.910692,
+            "covered": 724,
+            "n": 795,
+            "score": 29.388648,
+            "width": 22.738344
+          }
+        },
+        "n": 1177,
+        "score": 33.244192,
+        "width": 23.150834
+      }
+    }
+  }
+}

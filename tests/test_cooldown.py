@@ -6,8 +6,10 @@ import json
 import pytest
 
 np = pytest.importorskip("numpy")
+from tools.evidence import cooldown_assets as asset
 from tools.evidence import cooldown_fit as train
 from tools.evidence import cooldown_model as m
+from tools.evidence import cooldown_ranges as bounds
 from tools.evidence import cooldown_score as s
 
 
@@ -217,3 +219,120 @@ def test_complete_evaluation_preserves_failed_controls_and_eligibility():
     assert d["cuff"]["pairs"]["pulseBoth-pulseSubset"]["interval"][1] > 0
     assert d["cuff"]["pairs"]["pressureBoth-pressureUpdate"]["interval"][1] < 0
     assert d["shape"]["2003"]["sensitivity"][3]["meanGap"] < 0
+
+
+def test_range_estimation_has_no_self_fit_and_inputs_exclude_followups():
+    rng = np.random.default_rng(7701)
+    x = rng.normal(size=(100, 3))
+    y = rng.normal(size=100)
+    a = bounds.crossfit(x, y)
+    held = bounds.partitions(100)[1]
+    change = held[0]
+    y[change] += 20
+    b = bounds.crossfit(x, y)
+    assert sorted(np.concatenate(bounds.partitions(100))) == list(range(100))
+    np.testing.assert_allclose(a[held[1:]], b[held[1:]])
+    assert a[change] != b[change]
+    assert not np.allclose(a, b)
+    params = asset.packed()["params"]
+    empty = sample()
+    local = bounds.scale(empty, params["scale"])
+    np.testing.assert_array_equal(
+        local, bounds.scale({**empty, "Y": [999.0], "Z": [999.0]}, params["scale"])
+    )
+
+
+def test_group_assignment_handles_rare_rises_and_explicit_drop_boundaries():
+    x = {
+        "E": np.full(60, 150.0),
+        "F": np.array([155, 150, 136, 135, 125, 120] * 10, float),
+    }
+    g = bounds.groups(x)
+    assert [g[key].sum() for key in bounds.STRATA] == [10, 20, 30]
+    rules = bounds.group_radii(x, np.arange(60))
+    assert rules["rise"] == {"fallback": True, "radius": 54}
+    assert not rules["large"]["fallback"] and not rules["small"]["fallback"]
+    assert bounds.q95(np.arange(19)) == 18
+    with pytest.raises(ValueError):
+        bounds.q95(np.arange(18))
+
+
+def test_simultaneous_inclusion_and_interval_penalty():
+    a = np.array([1, 1, 3, 3])
+    b = np.array([1, 4, 2, 4])
+    q = bounds.rectangle((a, b), 1, 3)
+    assert [
+        q[k] for k in ("covered", "missPulseOnly", "missPressureOnly", "missBoth")
+    ] == [1, 1, 1, 1]
+    assert q["area"] == 12 and q["coverage"] == 0.25
+    np.testing.assert_array_equal(bounds.score(a, np.full(4, 1)), [2, 2, 42, 42])
+    with pytest.raises(ValueError):
+        bounds.score(a, -a)
+
+
+def test_joint_evaluation_reports_coverage_and_actual_area():
+    r = json.loads(bounds.PATH.read_text())
+    assert r["plan"] == bounds.PLAN and r["criteria"] == {
+        "score": True,
+        "coverage": True,
+    }
+    for method, group in r["pulse"].items():
+        assert method in bounds.METHODS and set(group) == set(bounds.RULES)
+        for rule, x in group.items():
+            assert x["n"] == 1177
+            for category in (bounds.STRATA, ("endLow", "endMid", "endHigh")):
+                assert sum(x["groups"][k]["n"] for k in category) == 1177
+                assert sum(x["groups"][k]["covered"] for k in category) == x["covered"]
+            assert x["score"] >= x["width"]
+    assert r["pulse"]["update"]["scaled"]["groups"]["rise"]["covered"] == 15
+    for rule, count in {
+        "constant": 992,
+        "scaled": 988,
+        "marginal": 897,
+        "bonferroni": 999,
+    }.items():
+        result = r["joint"][rule]
+        assert result["covered"] == count
+        assert (
+            count
+            + result["missPulseOnly"]
+            + result["missPressureOnly"]
+            + result["missBoth"]
+            == 1120
+        )
+        assert result["area"] == pytest.approx(np.prod(result["widths"]), abs=0.0001)
+
+
+def test_group_replay_uses_individual_network_predictions_and_actual_workloads():
+    obj = asset.packed()
+    assert asset.PATH.read_text(encoding="utf-8") == asset.bundle()
+    assert len(obj["protocols"]) == 8 and set(obj["groups"]) == set("234567")
+    assert sum(g["n"] for g in obj["groups"].values()) == 818
+    changed = 0
+    for key, group in obj["groups"].items():
+        assert group["n"] >= 50
+        u, v, a, b, c = obj["protocols"][int(key) - 1]
+        examples = {k: [n] for k, n in group["means"].items()}
+        values = [u * 1.609344, v * 1.609344, v * 1.609344, a, b, c]
+        examples.update({k: [n] for k, n in zip(m.CONTEXT[2:8], values, strict=True)})
+        for name, fit in obj["models"].items():
+            p = group["predictions"][name]
+            expected = m.predict(fit, examples)[0]
+            if name.startswith("net"):
+                if abs(p["mean"] - expected) > 1e-4:
+                    changed += 1
+            else:
+                assert p["mean"] == pytest.approx(expected, abs=3e-6)
+            assert abs(p["mean"] - examples[fit["target"]][0]) <= p["mae"] + 2e-6
+    assert changed >= 10
+
+
+def test_temporal_clock_browser_inference_and_cuff_complete_replay():
+    import subprocess
+    from pathlib import Path
+
+    subprocess.run(
+        ["node", Path(__file__).with_name("world_cooldown.cjs")],
+        check=True,
+        timeout=120,
+    )
