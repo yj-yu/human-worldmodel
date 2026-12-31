@@ -292,6 +292,7 @@
     request,
     gas,
     valid,
+    integrate,
     generated,
     ride,
     custom,
