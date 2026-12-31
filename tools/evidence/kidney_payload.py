@@ -68,7 +68,7 @@ def display_flows(coefficients):
     return np.clip(np.rint((np.log2(coefficients) + 32) * 2048), 0, 65535).astype("<u2")
 
 
-def display_packet(t: Tree, f: Field, c: Cut):
+def display_indices(t: Tree, c: Cut):
     # Additional child paths are visual only and move with their supply group.
     # Keep connectors up to the nearest simulated junction.
     take = t.radius > 50
@@ -76,6 +76,14 @@ def display_packet(t: Tree, f: Field, c: Cut):
         take[t.parent[s][take[s]]] = True
     take[c.retained] = False
     extra = np.flatnonzero(take)
+    # One in eight actual terminal positions, systematically by source ID.
+    leaf = np.flatnonzero(t.tip)
+    sample = leaf[np.argsort(t.vessel[leaf])[::8]]
+    return extra, sample
+
+
+def display_packet(t: Tree, f: Field, c: Cut):
+    extra, sample = display_indices(t, c)
     require(len(extra) + c.tree.size < 65536, "Display index overflow")
     index = np.full(t.size, -1, dtype=np.int32)
     index[c.retained] = np.arange(c.tree.size)
@@ -90,9 +98,6 @@ def display_packet(t: Tree, f: Field, c: Cut):
     h = f.head[c.retained[c.owner[extra]]]
     rows[:, 5] = np.rint(np.clip(f.head[extra] / h, 0, 1) * 65535)
     rows[:, 6] = display_flows(f.flow[extra] / h)
-    # One in eight actual terminal positions, systematically by source ID.
-    leaf = np.flatnonzero(t.tip)
-    sample = leaf[np.argsort(t.vessel[leaf])[::8]]
     points = np.empty((len(sample), 5), dtype="<u2")
     points[:, 0] = c.owner[sample]
     points[:, 1:4] = display_positions(t.xyz[sample])
