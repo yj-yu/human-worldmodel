@@ -149,9 +149,90 @@ def check_fit(rows, starts, model, obtain=None):
                 raise ValueError("Autograd fit differs")
 
 
+def check_scores(rows, starts, result):
+    """Re-evaluate the participant-weighted scores and paired intervals."""
+    model = json.loads(c.FIT.read_bytes())
+    obs = c.component(c.base(), rows.features)
+    motion = c.movement(rows.features)
+    paths, _ = c.mix(model, obs, motion, starts)
+    check_input(model, obs, motion, starts)
+    valid = rows.future != -1
+    change = rows.current != rows.future
+
+    def equal(actual, expected):
+        np.testing.assert_allclose(actual, expected, atol=1e-12, rtol=0)
+
+    for name, want in (
+        ("next", valid),
+        ("same", valid & ~change),
+        ("changed", valid & change),
+    ):
+        row = result[name]
+        who = rows.person[want]
+        y = rows.future[want]
+        ids, inverse, count = np.unique(who, return_counts=True, return_inverse=True)
+        n = len(ids)
+        assert n == row["people"] and len(y) == row["n"]
+        mass = 1 / (n * count[inverse])
+        losses = {}
+        for key, prob in paths.items():
+            metrics = row["methods"][key]
+            p = prob[want]
+            conf = np.amax(p, axis=1)
+            label = p.argmax(axis=1)
+            hits = label == y
+            true = np.take_along_axis(p, y[:, None], axis=1).ravel()
+            raw = 1 - 2 * true + (p * p).sum(axis=1)
+            losses[key] = np.bincount(inverse, weights=raw) / count
+            equal(mass @ raw, metrics["brier"])
+            equal(mass @ conf, metrics["confidence"])
+            equal(mass @ hits, metrics["accuracy"])
+            equal(-mass @ np.log(true.clip(min=1e-15)), metrics["logloss"])
+            for cutoff in [0.6, 0.8]:
+                select = metrics["select"][str(cutoff)]
+                chosen = conf >= cutoff
+                assert chosen.sum() == select["n"]
+                assert len(set(who[chosen])) == select["people"]
+                equal(mass @ chosen, select["coverage"])
+                if select["people"] >= 5:
+                    equal(mass @ (chosen & hits) / (mass @ chosen), select["accuracy"])
+                else:
+                    assert select["accuracy"] is None
+            if name == "changed" and key in result["postHocChangedAt80"]:
+                # Last cutoff above was 0.8
+                diag = result["postHocChangedAt80"][key]
+                assert (
+                    diag["n"] == chosen.sum() and diag["correct"] == hits[chosen].sum()
+                )
+                assert (
+                    diag["matchesVideoNow"]
+                    == (label[chosen] == rows.current[want][chosen]).sum()
+                )
+                assert (
+                    diag["matchesCarry"]
+                    == (
+                        label[chosen] == paths["carry"][want][chosen].argmax(axis=1)
+                    ).sum()
+                )
+        ix = np.random.default_rng(70101).choice(n, (10000, n), replace=True)
+        for pair, val in row["comparisons"].items():
+            a, b = pair.split("-")
+            delta = losses[a] - losses[b]
+            trial = delta[ix].sum(axis=1) / n
+            equal(delta.mean(), val["delta"])
+            equal(np.percentile(trial, [2.5, 97.5]), [val["low"], val["high"]])
+            assert val["improved"] == (delta < 0).sum()
+    print("Verified activity estimates, scores, coverage and intervals.")
+
+
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("source", type=Path)
+    cli.add_argument("--evaluation", action="store_true")
     args = cli.parse_args()
+    if args.evaluation:
+        rows, starts, _ = c.read(args.source, c.data.EXTERNAL)
+        check_scores(rows, starts, json.loads(c.RESULT.read_bytes()))
+        raise SystemExit
     rows, starts, _ = c.read(args.source, c.data.TRAIN)
     check_fit(rows, starts, json.loads(c.FIT.read_bytes()))

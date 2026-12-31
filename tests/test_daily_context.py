@@ -168,3 +168,76 @@ def test_rms_rotation_and_validation(model):
         c.mix({**model, "plan": "different"}, p, x, s)
     with pytest.raises(ValueError, match="mixing"):
         c.mix({**model, "fixed": [-1.0, 0.5, 1.5]}, p, x, s)
+
+
+def test_conditional_accuracy_on_original_balanced_population():
+    from tools.evidence import daily_context_score as s
+
+    who = np.repeat(np.arange(5), [1, 1, 1, 1, 100])
+    top = np.full(len(who), 0.4)
+    top[:5] = 0.95
+    hit = who == 4
+    r = s.selection(top, hit, who)["0.8"]
+    assert r["people"] == r["n"] == 5
+    assert r["coverage"] == pytest.approx((4 + 0.01) / 5)
+    assert r["accuracy"] == pytest.approx(0.01 / (4 + 0.01))
+    top[4] = 0.79
+    assert s.selection(top, hit, who)["0.8"]["accuracy"] is None
+
+
+def test_scores_follow_targets_only_after_prediction(model):
+    from tools.evidence import daily_context_score as s
+
+    p, x, starts = sample(180)
+    starts[::30] = True
+    paths, gates = c.mix(model, p, x, starts)
+    rng = np.random.default_rng(702)
+    rows = c.d.Rows(
+        np.repeat(np.arange(6), 30),
+        rng.normal(size=(180, 102)),
+        np.arange(180) % 9,
+        np.tile([0, 0, 2, 1, -1], 36),
+    )
+    result = s.evaluate(rows, paths, gates)
+    assert result["next"]["n"] == 144 == result["same"]["n"] + result["changed"]["n"]
+    for key in result:
+        group = result[key]
+        assert group["people"] == 6 and set(group["methods"]) == set(s.METHODS)
+        for pair, stats in group["comparisons"].items():
+            a, b = (group["methods"][v]["brier"] for v in pair.split("-"))
+            assert stats["delta"] == pytest.approx(a - b)
+        for key in c.VARIANTS:
+            assert sum(group["methods"][key]["weights"]) == pytest.approx(1.0)
+    swapped = c.d.Rows(rows.person, rows.features, (rows.current + 1) % 9, rows.future)
+    alt = s.evaluate(swapped, paths, gates)
+    assert result["next"] == alt["next"] and result["same"] != alt["same"]
+
+
+def test_frozen_context_release(model):
+    from tools.evidence import daily_context_score as s
+
+    assert s.model() == model
+    ref = json.loads(c.m.RESULT.read_bytes())
+    r = json.loads(c.RESULT.read_bytes())
+    assert r["digest"] == s.SHA and r["plan"] == model["plan"] and r["base"] == c.BASE
+    assert r["clock"] == ref["clock"] and r["archive"] == c.data.SHA[780]
+    assert r["next"]["n"] == 13776 and r["next"]["people"] == 18
+    assert r["same"]["n"] == 11367 and r["changed"]["n"] == 2409
+    contrast = r["next"]["comparisons"]["context-transition"]
+    assert contrast["low"] < 0 < contrast["high"] and contrast["improved"] == 6
+    assert contrast["delta"] == pytest.approx(0.004290, abs=1e-6)
+    for name in ("next", "same", "changed"):
+        section = r[name]
+        for k, d in section["methods"].items():
+            assert d["select"]["0.6"]["coverage"] >= d["select"]["0.8"]["coverage"]
+            if k in c.EXPERTS:
+                for metric in ("brier", "accuracy", "confidence", "logloss"):
+                    assert d[metric] == pytest.approx(
+                        ref[name]["methods"][k][metric], abs=1e-13
+                    )
+    for k, n in (("context", 233), ("transition", 241)):
+        check = r["postHocChangedAt80"][k]
+        assert (
+            check["correct"] == 0
+            and check["matchesVideoNow"] == check["matchesCarry"] == check["n"] == n
+        )
