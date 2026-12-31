@@ -1,0 +1,18 @@
+"""The published curve geometry is separate from hydraulic lengths and volumes."""
+
+import json
+from pathlib import Path
+import shutil
+import subprocess
+
+import pytest
+
+
+def test_arterial_scene_has_closed_surfaces_and_repeatable_pixel_selection():
+    if not (node := shutil.which("node")):
+        pytest.skip("Install Node for the vascular rendering checks")
+    path = Path(__file__).with_name("kidney_render.cjs")
+    report = json.loads(subprocess.check_output([node, path], timeout=100))
+    assert report["paths"] == 59_520
+    assert report["triangles"] == 37_184
+    assert 0 < report["section"] < report["hits"]

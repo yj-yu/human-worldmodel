@@ -25,6 +25,9 @@ GEOMETRY = (
     ("hwm_atlas_data.js", "REF_DATA", "body"),
     ("hwm_atlas_details.js", "LUNG_DATA", "lung"),
     ("hwm_atlas_details.js", "RENAL_DATA", "renal"),
+    ("hwm_kidney_data.js", "KIDNEY_DATA", "kidney"),
+    ("hwm_kidney_time_data.js", "KIDNEY_CLOCK", "kidneyTime"),
+    ("hwm_kidney_late_data.js", "KIDNEY_LATE", "kidneyLate"),
 )
 
 
@@ -168,6 +171,8 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
         # geometry cache. The index alone occupies nearly a full table
         # request, pushing the smallest studies into the UI fallback.
         "hwm_atlas_data.js", "hwm_atlas_details.js", "hwm_atlas_artwork.js",
+        # Only small descriptors go into the shared geometry pack.
+        "hwm_kidney_data.js", "hwm_kidney_time_data.js", "hwm_kidney_late_data.js",
         # The smaller geometry pack also holds the static atlas renderer
         # and the room's baked light, floor surfaces and mesh materials.
         # This leaves room for the fitted motion tables without growing

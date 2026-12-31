@@ -289,6 +289,9 @@
     let bytes;
     for (const page of mesh.pages) {
       page.received = 0;
+      // The arterial model and travel-time tables have no role in the
+      // ordinary atlas. Fetch only from their lab or for an offline copy.
+      page.onDemand = mesh.key.startsWith('kidney');
       page.region = page.file[0].slice(4, -5);
       for (const [group, start, end] of page.ranges || []) {
         byGroup.set(group, page);
@@ -368,7 +371,7 @@
       for (const page of requested.filter(idle)) load(page);
     } else if (!root.hasAttribute('data-world') && !navigator.connection?.saveData) {
       const slots = Math.max(0, 3 - pages.filter(p => p.loading).length);
-      for (const page of pages.filter(idle).slice(0, slots)) load(page);
+      for (const page of pages.filter(p => !p.onDemand && idle(p)).slice(0, slots)) load(page);
     }
     root.inert = waiting;
     opening.hidden = !waiting;

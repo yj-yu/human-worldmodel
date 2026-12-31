@@ -256,6 +256,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     assert sources["hwm_stance_pair_view.js"] != "hwm_body_geometry.js"
     assert [(m["key"], m["field"]) for m in meshes] == [
         ("body", "REF_DATA"), ("lung", "LUNG_DATA"), ("renal", "RENAL_DATA"),
+        ("kidney", "KIDNEY_DATA"), ("kidneyTime", "KIDNEY_CLOCK"), ("kidneyLate", "KIDNEY_LATE"),
     ]
     pages = [page["file"] for mesh in meshes for page in mesh["pages"]]
     assert len({p[0] for p in pages}) == len(pages)
@@ -2725,6 +2726,11 @@ def test_skin_is_interactive_before_any_geometry_and_export_waits_for_all(staged
     assert "const REF_DATA=studio.bodyStream;" not in snapshot
     assert read_studio_asset("hwm_atlas_data.js") in snapshot
     assert read_studio_asset("hwm_atlas_details.js") in snapshot
+    for key in ("kidney", "kidneyTime", "kidneyLate"):
+        assert started[key].is_set()
+    for name in ("kidney", "kidney_time", "kidney_late"):
+        assert read_studio_asset(f"hwm_{name}_data.js") in snapshot
+    page.wait_for_selector("[data-demo]", state="detached")
     assert not verify_zero_cdn_html(snapshot)
 
 
@@ -2751,7 +2757,9 @@ def test_renal_view_switches_to_lungs_while_body_download_is_stalled(staged_page
     assert not page.evaluate("document.getElementById('hwm-studio-root').inert")
     for release in hold.values():
         release.set()
-    page.wait_for_selector("[data-demo]", state="detached")
+    page.wait_for_selector("#body-track", state="hidden", timeout=60_000)
+    assert all(flag.is_set() for key, flag in started.items() if not key.startswith("kidney"))
+    assert all(not flag.is_set() for key, flag in started.items() if key.startswith("kidney"))
     assert page.evaluate("view.getViewCode()") == renal
 
 
