@@ -68,9 +68,35 @@
     const deg = (x) => x.toFixed(1) + '°',
       flex = p.legs[0].flex;
     const joint = [knee, t('오른쪽 무릎', 'Right knee'), deg(flex), 'knee', gold, 0.633];
-    const chest = point(p.bones.subarray(8, 16), [0.044, 1.186, 0.033]);
-    const heart = [chest, t('심박수', 'Heart rate'), Math.round(air.hr) + ' bpm', 'chest', red, 0.313];
-    if (mode === 'body') return [heart, joint];
+    if (mode === 'body' || mode === 'chest') {
+      // The ventricular wall moves with both the diaphragm and the torso.
+      const frame = S.Thorax.frame(air.breath, air.tidal);
+      const target = (key) => {
+        const part = anatomy.find(key);
+        return S.ReachRig.anchor(part, p, S.Thorax.center(part, frame));
+      };
+      const focus = mode === 'chest';
+      const heart = [
+        target('FJ2428'),
+        t('심박수', 'Heart rate'),
+        Math.round(air.hr) + ' bpm',
+        focus ? 'body' : 'chest',
+        red,
+        focus ? 0.63 : 0.313,
+      ];
+      if (!focus) return [heart, joint];
+      return [
+        heart,
+        [
+          target('lung-right-upper'),
+          t('호흡', 'Breathing'),
+          air.breaths.toFixed(1) + t('회/분', '/min'),
+          'body',
+          blue,
+          0.345,
+        ],
+      ];
+    }
     if (mode === 'feet')
       return [
         [
@@ -90,15 +116,6 @@
           0.695,
         ],
       ];
-    if (mode === 'chest') {
-      const lung = anatomy.find('lung-right-upper');
-      const frame = S.Thorax.frame(air.breath, air.tidal);
-      const at = S.ReachRig.anchor(lung, p, S.Thorax.center(lung, frame));
-      return [
-        [chest, t('심박수', 'Heart rate'), Math.round(air.hr) + ' bpm', 'body', red, 0.63],
-        [at, t('호흡', 'Breathing'), air.breaths.toFixed(1) + t('회/분', '/min'), 'body', blue, 0.345],
-      ];
-    }
     const at = (code) => D.mesh().anchor(code, p);
     if (mode === 'muscle')
       return [
@@ -227,5 +244,5 @@
     );
     return { paint, reset: ctl.reset, pick: (x, y) => active?.pick(x, y) ?? null };
   }
-  S.StairsScene = Object.freeze({ modes, detail, start, center, create });
+  S.StairsScene = Object.freeze({ modes, detail, start, center, anchors, create });
 })(globalThis.HWMStudio);

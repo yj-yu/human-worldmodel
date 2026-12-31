@@ -4,7 +4,7 @@
 const assert = require('node:assert/strict');
 const root = '../src/human_worldmodel/studio3d/assets/hwm_';
 const S = (globalThis.HWMStudio = {});
-for (const f of 'math world_data atlas_data atlas_details skin_model atlas_renderer gait_data gait_rig reach_weights reach reach_props motion_jaw reach_bind reach_rig body body_finish achilles_mesh muscle_oxygen muscle_oxygen_mesh exercise_step_mask cooldown_kit cooldown_hardware cooldown_gear stairs_data stairs_rig stairs_stage stairs_knee effort_viewport stairs_scene'.split(
+for (const f of 'math world_data atlas_data atlas_details skin_model atlas_renderer gait_data gait_rig reach_weights reach reach_props motion_jaw reach_bind reach_rig body body_finish breath_data lung_model thorax achilles_mesh muscle_oxygen muscle_oxygen_mesh exercise_step_mask cooldown_kit cooldown_hardware cooldown_gear stairs_data stairs_rig stairs_stage stairs_knee effort_viewport stairs_scene'.split(
   ' ',
 ))
   require(root + f + '.js');
@@ -45,6 +45,24 @@ for (const dir of ['up', 'down'])
     const q = T.wear(g, pose, dir === 'up', mode === 'flight', dir === 'down');
     assert.deepEqual(q.bones.slice(0, pose.bones.length), pose.bones);
     assert.equal(T.rig.joints * 8, q.bones.length);
+    const anatomy = { find: (key) => S.Body.anatomy().ranges.get(key) };
+    const ventricle = anatomy.find('FJ2428');
+    assert.match(ventricle.name, /ventricle/);
+    const at = (mode, breath) =>
+      S.StairsScene.anchors(
+        q,
+        (_, en) => en,
+        mode,
+        { hr: 120, breath, tidal: 1400, breaths: 20 },
+        anatomy,
+      )[0][0];
+    for (const breath of [0, 0.25, 0.65]) {
+      const center = S.Thorax.center(ventricle, S.Thorax.frame(breath, 1400));
+      const target = S.ReachRig.anchor(ventricle, q, center);
+      assert.ok(dist(target, at('body', breath)) < 1e-8);
+      assert.ok(dist(target, at('chest', breath)) < 1e-8);
+    }
+    assert.ok(dist(at('chest', 0), at('chest', 0.25)) > 0.002);
     assert.deepEqual(p.bones.slice(0, 17 * 8), pose.bones.slice(0, 17 * 8));
     assert.equal(q.props, T.mesh(g, dir === 'up', mode === 'flight', dir === 'down'));
     const { pivot, from, to } = N.arc(p);

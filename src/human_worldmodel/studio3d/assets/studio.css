@@ -90004,3 +90004,122 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 #ys-shell.cd-lab .cd-distance>div::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:2px solid white}
 #ys-shell.cd-lab .cd-distance>div>span{display:block;border-radius:4px;height:100%;background:var(--mint)}
 #ys-shell.cd-lab [data-unusual=true] .cd-distance>div>span{background:var(--hold)}
+
+/* A measured flight, local knee anatomy and a separate day clock. */
+#hwm-world #w-dialog.stair-dialog .w-dialog-head h2::after{content:"04  /  STAIRS"}
+#ys-shell.stairs-lab{--gold:#ffd896;--blue:#8ecbfa;--main:var(--mint)}
+#ys-shell.stairs-lab #ys-scale{white-space:nowrap}
+#ys-shell.stairs-lab #ys-headline{font-size:20px}
+#ys-shell.stairs-lab #ys-tools select{max-width:112px}
+#ys-shell.stairs-lab #ys-pick{
+ position:absolute;bottom:15px;left:50%;transform:translateX(-50%);width:max-content;max-width:65%;
+ background:#0e1b29ea;border:1px solid #436078;border-radius:8px;padding:5px 12px;
+ font-size:12px;line-height:1.4;pointer-events:none;text-align:center
+}
+#ys-shell.stairs-lab .ys-caption{gap:7px}
+#ys-shell.stairs-lab #ys-effort{font-weight:520;color:var(--mint)}
+#ys-shell.stairs-lab #ys-live{grid-template-columns:repeat(4,minmax(0,1fr));padding-block:10px}
+#ys-shell.stairs-lab #ys-live>div{padding:0 4px 0 11px}
+#ys-shell.stairs-lab #ys-live>div:first-child{padding-left:0;gap:2px}
+#ys-shell.stairs-lab #ys-pulse{color:#ffa697}
+#ys-shell.stairs-lab #ys-air{color:var(--blue)}
+#ys-shell.stairs-lab #ys-seconds{width:4.8em}
+#ys-shell.stairs-lab .ys-player{gap:8px}
+#ys-shell.stairs-lab .st-options .ys-row{gap:5px}
+#ys-shell.stairs-lab .st-options button{min-height:29px;padding:5px 11px;font-size:12px}
+#ys-shell.stairs-lab #ys-alpha{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub)}
+#ys-shell.stairs-lab #ys-opacity{width:92px;flex:none}
+#ys-shell.stairs-lab .st-ways{flex-wrap:nowrap;gap:5px}
+#ys-shell.stairs-lab .st-ways button,#ys-shell.stairs-lab .st-dose button{flex:1}
+#ys-shell.stairs-lab .st-settings{display:grid;grid-template-columns:1fr 1.27fr 1fr;gap:16px}
+#ys-shell.stairs-lab .st-setting{display:flex;flex-direction:column;gap:5px}
+#ys-shell.stairs-lab .st-setting>span{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--sub)}
+#ys-shell.stairs-lab input[type=number]{width:62px;font-size:15px;color:#f1fbff;font-weight:610}
+#ys-shell.stairs-lab .st-settings input[type=range]{width:100%;display:block}
+#ys-shell.stairs-lab :is(.st-heights,#ys-event,.st-walk){font-size:12px;color:var(--sub)}
+#ys-shell.stairs-lab .st-heights .ys-row{gap:5px}
+#ys-shell.stairs-lab .st-heights button{font-size:12px;min-height:28px;padding:3px 10px}
+#ys-shell.stairs-lab #ys-event{justify-content:start;gap:10px}
+#ys-shell.stairs-lab #ys-event label:last-child{margin-left:auto}
+#ys-shell.stairs-lab #ys-halves button{padding:5px 10px;min-height:29px}
+#ys-shell.stairs-lab[data-matched=false] #ys-proxy{color:var(--gold)}
+#ys-shell.stairs-lab #ys-angles{background:#0d1d2a}
+#ys-shell.stairs-lab #ys-target{font-size:12px;padding:4px 10px;min-height:29px}
+#ys-shell.stairs-lab #ys-target i{width:18px;border-top:1.5px dashed #effaff}
+#ys-shell.stairs-lab .st-legs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#ys-shell.stairs-lab .st-leg{
+ display:flex;flex-direction:column;gap:3px;padding:9px 13px;border-radius:9px;
+ border:1px solid #2b4053;background:#0f202e;--ink:var(--gold)
+}
+#ys-shell.stairs-lab .st-leg:nth-child(2){--ink:var(--mint)}
+#ys-shell.stairs-lab .st-legs.st-signals .st-leg{--ink:var(--mint)}
+#ys-shell.stairs-lab .st-legs.st-signals .st-leg:nth-child(2){--ink:var(--blue)}
+#ys-shell.stairs-lab .st-leg>div{display:flex;gap:3px 6px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+#ys-shell.stairs-lab .st-leg span{font-size:11.7px;color:var(--sub)}
+#ys-shell.stairs-lab .st-leg span:first-child{color:var(--ink);font-size:12.4px;font-weight:580}
+#ys-shell.stairs-lab .st-leg strong{font-size:23px;line-height:1.19;font-weight:570;letter-spacing:-.025em;color:#f5fbff}
+#ys-shell.stairs-lab .st-leg span[data-on=true]{color:var(--ink)}
+#ys-shell.stairs-lab .st-leg span[data-on=true]::before{content:"";width:7px;height:7px;display:inline-block;border-radius:50%;margin-right:4px;background:var(--ink)}
+#ys-shell.stairs-lab .st-chart{
+ display:block;overflow:visible;width:100%;height:160px;cursor:crosshair;touch-action:pan-y;
+ font:11.4px system-ui,sans-serif;font-variant-numeric:tabular-nums;user-select:none
+}
+#ys-shell.stairs-lab #ys-published{cursor:default;touch-action:auto}
+#ys-shell.stairs-lab .st-walk button{min-height:30px;padding:4px 10px}
+#ys-shell.stairs-lab .st-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px}
+#ys-shell.stairs-lab .st-grid>div{display:flex;flex-direction:column;gap:4px}
+#ys-shell.stairs-lab .st-grid span,#ys-shell.stairs-lab :is(#ys-mass,#ys-at,#ys-study-basis){color:var(--sub);font-size:12px}
+#ys-shell.stairs-lab .st-grid b{font-size:14px;font-weight:600}
+#ys-shell.stairs-lab #ys-change{color:var(--mint)}
+#ys-shell.stairs-lab #ys-study-error{color:var(--gold)}
+#ys-shell.stairs-lab .st-warn{padding:11px 13px;background:#302626;color:#ffdbb4;border-left:3px solid #f0af6d}
+#ys-shell.stairs-lab :is(#ys-trial,#ys-evidence) a{color:#86dfef;text-decoration:underline;text-underline-offset:3px}
+#ys-shell.stairs-lab details{border-top:1px solid var(--line);padding-block:8px}
+#ys-shell.stairs-lab summary{cursor:pointer;color:var(--mint)}
+#ys-shell.stairs-lab details p{padding-block:7px}
+#ys-shell.stairs-lab table{width:100%;border-collapse:collapse;font-size:12.6px}
+#ys-shell.stairs-lab :is(th,td){text-align:right;padding:8px 5px;border-bottom:1px solid var(--line);font-weight:450}
+#ys-shell.stairs-lab th:first-child{text-align:left;padding-left:0}
+#ys-shell.stairs-lab thead th{color:var(--sub);font-size:12px;background:#112535}
+#ys-shell.stairs-lab #ys-validation tr:last-child td,#ys-shell.stairs-lab #ys-validation tr:last-child th{color:var(--mint);font-weight:600}
+#ys-shell.stairs-lab #ys-evidence h3:not(:first-child){margin-top:12px}
+#ys-shell.stairs-lab #ys-apply{color:#09222c;background:var(--mint);border-color:transparent}
+#ys-shell.stairs-lab #ys-apply:hover{background:#a6fff3}
+@media(max-width:1120px){
+ #ys-shell.stairs-lab .st-settings{gap:9px}
+ #ys-shell.stairs-lab :is(.st-options button,.st-compare button){padding:5px 7px}
+ #ys-shell.stairs-lab .st-setting>span{gap:5px}
+ #ys-shell.stairs-lab #ys-live>div{padding-left:7px}
+ #ys-shell.stairs-lab #ys-live small{font-size:9px}
+ #ys-shell.stairs-lab .ys-views button{padding-inline:2px}
+}
+@media(max-width:510px){
+ #ys-shell.stairs-lab #ys-headline{font-size:16px}
+ #ys-shell.stairs-lab .ys-bottom{gap:8px}
+ #ys-shell.stairs-lab .st-options button{font-size:11.5px;padding:4px 8px}
+ #ys-shell.stairs-lab #ys-tools select{max-width:84px}
+ #ys-shell.stairs-lab #ys-live span{font-size:11px}
+ #ys-shell.stairs-lab #ys-live b{font-size:13px}
+ #ys-shell.stairs-lab #ys-live small{display:block;font-size:9px}
+ #ys-shell.stairs-lab #ys-live>div{justify-content:space-between}
+ #ys-shell.stairs-lab .st-settings{grid-template-columns:1fr 1.35fr 1fr}
+ #ys-shell.stairs-lab input[type=number]{width:51px;font-size:14px}
+ #ys-shell.stairs-lab .st-setting>span{font-size:11px}
+ #ys-shell.stairs-lab .st-legs{gap:6px}
+ #ys-shell.stairs-lab .st-leg{padding:8px 9px}
+ #ys-shell.stairs-lab .st-leg strong{font-size:21px}
+ #ys-shell.stairs-lab .st-grid{grid-template-columns:1fr 1fr}
+ #ys-shell.stairs-lab .st-heights button{padding:4px 7px}
+ #ys-shell.stairs-lab table{font-size:11.6px}
+ #ys-shell.stairs-lab #ys-opacity{width:66px}
+ #ys-shell.stairs-lab .st-compare .ys-row{flex:1 1 100%}
+ #ys-shell.stairs-lab .st-compare button{flex:1}
+}
+@media(max-width:365px){
+ #ys-shell.stairs-lab #ys-tools select{max-width:72px}
+ #ys-shell.stairs-lab .st-setting>span{gap:3px}
+ #ys-shell.stairs-lab #ys-opacity{width:48px}
+ #ys-shell.stairs-lab .st-leg span{font-size:10.8px}
+ #ys-shell.stairs-lab #ys-live b{font-size:11.7px}
+ #ys-shell.stairs-lab .st-options{gap:4px}
+}

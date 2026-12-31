@@ -1824,6 +1824,7 @@
       events,
       pinned,
       cooldown = false,
+      stairsStart = null,
       signal,
       chamber = false,
       trialMinute = null,
@@ -1841,7 +1842,7 @@
         events,
         pinned,
         referencePerson: sweatChoice === 'compare' ? D.personOf({ ...st.person, thermalSweat: false }) : null,
-        start: gastricStart ?? (mealTrial ? 540 : st.start),
+        start: stairsStart ?? gastricStart ?? (mealTrial ? 540 : st.start),
         person: mealTrial
           ? D.personOf({ ...st.person, walkGlucose: mealTrial.early })
           : sweatChoice
@@ -1896,6 +1897,8 @@
             'Comparing meal and drink with your profile. Undo restores your scenario.',
           ),
         );
+      if (stairsStart != null)
+        toast(t('계단 구간만 유무를 달리해 비교합니다. 실행 취소로 복원하세요.', 'Comparing the same day with and without this bout. Undo restores your schedule.'));
       if (waterSpan != null)
         toast(
           t(
@@ -2093,6 +2096,14 @@
       // The B clause has its own grammar. Do not let another lab claim
       // its numbers or pass them to an optional local planner.
       const standalone = !useDemo && !compare;
+      const stairs = standalone && S.StairsLab.request(text, { start: st.start, height: st.person.height });
+      if (stairs?.invalid) return message(errorText(stairs.invalid, st.l));
+      if (stairs) {
+        if (updateTimer) compute(false, true);
+        message('');
+        $('prompt').value = '';
+        return panels.open('stairs', stairs);
+      }
       const recovery = standalone && S.CooldownModel.request(text);
       if (recovery?.invalid)
         return message(t('회복 보행 예시를 참고하세요. 회복 보행 AI 맥박 68 151 132 혈압 162 158', 'Try “Cooldown AI pulse 68 151 132 SBP 162 158”.'));
@@ -3958,6 +3969,16 @@
       ['#world/paired-meals', ['observer-lab']],
       ['#world/meal-learning', ['meal-learn']],
       ['#world/forecast', ['rollout-lab']],
+      ['#world/stairs', ['stairs']],
+      ['#world/stairs/down', ['stairs', { directionOverride: 'down' }]],
+      ['#world/stairs/knee', ['stairs', { layer: 'knee' }]],
+      ['#world/stairs/feet', ['stairs', { layer: 'feet' }]],
+      ['#world/stairs/muscle', ['stairs', { layer: 'muscle' }]],
+      ['#world/stairs/vessels', ['stairs', { layer: 'vessels' }]],
+      ['#world/stairs/chest', ['stairs', { layer: 'chest', tab: 'body' }]],
+      ['#world/stairs/response', ['stairs', { tab: 'body' }]],
+      ['#world/stairs/meal', ['stairs', { tab: 'meal' }]],
+      ['#world/stairs/study', ['stairs', { layer: 'knee', tab: 'study' }]],
       ['#world/cooldown', ['cooldown']],
       ['#world/cooldown/cuff', ['cooldown', { layer: 'cuff', metric: 'sbp' }]],
       ['#world/cooldown/section', ['cooldown', { layer: 'section' }]],

@@ -27173,3 +27173,112 @@ def test_cooldown_keeps_recovery_updates_and_only_transfers_workload(staged_page
     page.wait_for_selector("#ys-shell", state="detached")
     page.locator('[data-w="undo"]:visible').first.click()
     assert world() == before and not calls
+
+
+def test_stair_motion_day_and_frozen_meal_trial_share_only_explicit_choices(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.set()
+    page.set_default_timeout(85000)
+    page.set_viewport_size({"width": 1340, "height": 870})
+    page.goto(base + "?lang=ko#world/stairs", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden", timeout=110000)
+    page.wait_for_selector('#ys-stage[data-layer="body"][data-detail="true"] canvas:visible')
+    calls = []
+    page.on("request", lambda r: calls.append(r.url) if r.url.startswith("http") else None)
+    page.context.set_offline(True)
+
+    def world():
+        return page.text_content("#w-events"), page.text_content("#w-now")
+
+    def click(key, value):
+        page.click(f'[data-st-{key}="{value}"]')
+
+    def at(key):
+        return page.get_attribute("#ys-stage", "data-" + key)
+
+    def export(key):
+        with page.expect_download() as dl:
+            page.click("#ys-" + key + "-file")
+        return list(csv.DictReader(io.StringIO(dl.value.path().read_text())))
+
+    def move(key, value):
+        page.locator("#ys-" + key).evaluate(
+            """(e,n)=>{e.value=n;for(const type of ['input','change'])
+                e.dispatchEvent(new Event(type,{bubbles:true}))}""",
+            value,
+        )
+
+    before = world()
+    flex, instant = at("flex"), at("seconds")
+    assert float(flex) > 65 and at("way") == "up"
+    page.click("#ys-pin2")
+    page.wait_for_selector('#ys-stage[data-layer="knee"]')
+    assert float(at("patella")) == pytest.approx(float(flex) * 0.45, abs=0.2)
+    for view in ("muscle", "vessels", "feet", "chest", "body"):
+        click("layer", view)
+        page.wait_for_selector(f'#ys-stage[data-layer="{view}"] canvas:visible')
+        assert (at("flex"), at("seconds")) == (flex, instant) and not at("error")
+        assert int(at("triangles")) > 20_000
+    page.fill("#ys-height", "203")
+    assert page.is_disabled("#ys-apply") and page.is_visible("#ys-alert")
+    assert page.is_disabled('[data-st-tab="meal"]')
+    page.fill("#ys-height", "155")
+    page.wait_for_selector('#ys-shell[data-matched="false"][data-height="155"][data-reference="162"]')
+    click("way", "both")
+    click("half", "down")
+    assert at("way") == "down"
+    click("mode", "loop")
+    move("time", 59)
+    assert at("way") == "up"
+    move("time", 91)
+    assert at("way") == "down"
+    page.click("#ys-play")
+    page.wait_for_function("Number(document.getElementById('ys-stage').dataset.seconds)>91.01")
+    page.click("#ys-play")
+    assert at("state") == "still"
+    click("tab", "body")
+    page.select_option("#ys-metric", "steps")
+    page.click("#ys-end")
+    assert page.inner_text("#ys-with") == "300" and page.inner_text("#ys-without") == "0"
+    move("sample", 6)
+    assert page.is_visible("#ys-outside") and float(at("seconds")) == 180
+    move("time", 60)
+    assert page.input_value("#ys-sample") == "1" and page.is_hidden("#ys-outside")
+    assert page.inner_text("#ys-with") == "100"
+    click("tab", "meal")
+    assert "18.4" in page.inner_text("#ys-observed")
+    click("base", "fast")
+    assert "13.5" in page.inner_text("#ys-observed")
+    assert float(page.inner_text("#ys-forecast")) > 42
+    click("chem", "insulin")
+    click("dose", 10)
+    page.wait_for_selector('#ys-shell[data-source="study"][data-duration="10"]')
+    comparison = export("trial")
+    assert len(comparison) == 16 and {r["signal"] for r in comparison} == {"glucose", "insulin"}
+    assert all(r["forecast_commit"].startswith("4cd238") for r in comparison)
+    click("tab", "study")
+    assert at("seconds") == "60.0000" and at("way") == "up"
+    poses, day = export("angles"), export("day")
+    assert len(poses) == 402 and {x["side"] for x in poses} == {"L", "R"}
+    assert {x["input_rise_mm"] for x in poses} == {"155"} and poses[0]["pose_rise_mm"] == "162"
+    assert day[3]["steps_with"] == "300" and day[3]["steps_without"] == "0"
+    page.set_viewport_size({"width": 320, "height": 668})
+    for key in ("study", "meal", "motion", "body"):
+        click("tab", key)
+        assert page.locator("#w-dialog .w-dialog-body").evaluate("e=>e.scrollWidth<=e.clientWidth+2")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#ys-shell", state="detached")
+    assert world() == before and not calls
+    page.set_viewport_size({"width": 1280, "height": 870})
+    if not page.is_visible("#w-prompt"):
+        page.locator('[data-w="tab-entry"]:visible').first.click()
+    page.fill("#w-prompt", "초코파이 두 개 먹고 30분 뒤 계단 3분 3D")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector('#ys-shell[data-source="day"][data-begin="35"][data-duration="3"]')
+    assert page.input_value("#w-prompt") == "" and world() == before
+    page.click("#ys-apply")
+    page.wait_for_selector("#ys-shell", state="detached")
+    assert "계단" in world()[0] and world() != before
+    page.locator('[data-w="undo"]:visible').first.click()
+    assert world() == before and not calls
