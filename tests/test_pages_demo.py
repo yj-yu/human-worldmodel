@@ -406,7 +406,8 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
             ids = re.search(rb"const pulseIds\s*=\s*'([0-9 ]+)'", arterial)
             assert ids
             keys = {"FJ" + v for v in ids.group(1).decode().split()}
-            assert len(keys) == 33
+            assert len(keys) == 39
+            assert {'FJ3078', 'FJ3081', 'FJ3499', 'FJ3640', 'FJ3644', 'FJ3442'} <= keys
             native = bytearray()
             offset = 0
             for row in index:
@@ -415,7 +416,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
                     keys.remove(row[0])
                 offset += row[8]
             packed = re.search(rb"const pulseRecords = '([A-Za-z0-9+/=]+)';", arterial)
-            assert packed and not keys and len(native) == 694400
+            assert packed and not keys and len(native) == 718109
             assert base64.b64decode(packed.group(1), validate=True) == native
             resources[module] = arterial.replace(packed.group(0), b"const pulseRecords = '';")
             module = "hwm_achilles_mesh.js"

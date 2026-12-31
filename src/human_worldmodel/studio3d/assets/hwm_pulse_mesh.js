@@ -5,7 +5,7 @@
 (function (S) {
   'use strict';
   const pulseIds =
-    '3413 3411 3417 3479 3483 3564 3579 3427 3464 3466 3468 3565 3567 3569 2065 2074 2086 2087 2130 2143 2170 2172 2216 2219 2242 2258 2268 2271 2294 2310 2038 2046 1846';
+    '3413 3411 3417 3479 3483 3564 3579 3427 3464 3466 3468 3565 3567 3569 2065 2074 2086 2087 2130 2143 2170 2172 2216 2219 2242 2258 2268 2271 2294 2310 2038 2046 1846 3078 3081 3499 3640 3644 3442';
   const pulseRecords = '';
   const keys = pulseIds.split(' ').map((k) => 'FJ' + k);
   const clamp = (x) => Math.max(0, Math.min(1, x));
@@ -106,6 +106,63 @@
   ])
     bind(k, id, down);
 
+  // BodyParts3D millimetres, near each takeoff from its parent. The
+  // two hepatic surfaces span one terminal path (roughly 26 + 33 mm
+  // along their edges). The secondary celiac segment has no own surface.
+  const takeoffs = new Map([
+    ['FJ3078', [31, [2.9, 1161.5, 39.7], 0, 0.44]],
+    ['FJ3081', [31, [-14.8, 1160.4, 51.4], 0.44, 1]],
+    ['FJ3499', [32, [8.9, 1160.5, 40.4], 0, 1]],
+    ['FJ3640', [33, [10.6, 1160.2, 39.7], 0, 1]],
+    ['FJ3644', [34, [7.5, 1131, 33.9], 0, 1]],
+    ['FJ3442', [40, [6.9, 1058.8, 40.6], 0, 1]],
+  ]);
+  for (const [key, [id, origin, from, to]] of takeoffs) map.set(key, { id, origin, from, to });
+
+  // A relative coordinate along a curved surface, not a measurement of
+  // vessel length. Half the difference of distances to opposite ends
+  // reduces circumferential offsets at a given axial station.
+  function surfacePath(part) {
+    const { positions: v, indices: f } = part.geometry;
+    const { id, origin, from, to } = map.get(part.key);
+    const graph = Array.from({ length: part.n }, () => new Map());
+    const point = (i) => [v[i * 3], v[i * 3 + 1], v[i * 3 + 2]];
+    const distance = (i, [x, y, z]) => Math.hypot(v[3 * i] - x, v[3 * i + 1] - y, v[3 * i + 2] - z);
+    for (let i = 0; i < f.length; i += 3) {
+      for (let k = 0; k < 3; k++) {
+        const a = f[i + k],
+          b = f[i + ((k + 1) % 3)];
+        const length = distance(a, point(b));
+        graph[a].set(b, length);
+        graph[b].set(a, length);
+      }
+    }
+    function path(start) {
+      const d = new Float64Array(part.n).fill(Infinity);
+      const queue = [start];
+      d[start] = 0;
+      for (let k = 0; k < queue.length; k++) {
+        const i = queue[k];
+        for (const [j, length] of graph[i]) {
+          const next = d[i] + length;
+          if (next < d[j]) {
+            d[j] = next;
+            queue.push(j);
+          }
+        }
+      }
+      return d;
+    }
+    const root = origin.map((x) => x / 1000);
+    const near = graph.map((_, i) => distance(i, root));
+    const head = near.indexOf(Math.min(...near));
+    const start = path(head),
+      length = Math.max(...start);
+    if (!Number.isFinite(length) || length <= 0) throw Error('Disconnected arterial surface');
+    const end = path(start.indexOf(length));
+    return Array.from(start, (a, j) => [id, from + (to - from) * clamp(0.5 + (a - end[j]) / (2 * length))]);
+  }
+
   function location(id, value, progress) {
     if (id === 1 || id === 2 || id === 27) return aortic(value);
     // Segment A carries the first 7.7 cm of the ulnar route.
@@ -116,6 +173,7 @@
     return [id, progress];
   }
   function stations(part) {
+    if (takeoffs.has(part.key)) return surfacePath(part);
     const { id, axis, from, to } = map.get(part.key);
     const v = part.geometry.positions;
     const raw = new Float64Array(part.n);
@@ -157,6 +215,11 @@
     [2046, 36, 1, '왼쪽 신장', 'L renal'],
     [2038, 38, 1, '오른쪽 신장', 'R renal'],
     [1846, 29, 1, '복강동맥', 'Celiac'],
+    [3081, 31, 0.8, '간동맥', 'Hepatic'],
+    [3499, 32, 0.56, '왼위동맥', 'L gastric'],
+    [3640, 33, 0.64, '비장동맥', 'Splenic'],
+    [3644, 34, 0.26, '상장간막동맥', 'Superior mesenteric'],
+    [3442, 40, 0.5, '하장간막동맥', 'Inferior mesenteric'],
     [3468, 45, 1, '왼쪽 골반', 'L pelvis'],
     [3569, 51, 1, '오른쪽 골반', 'R pelvis'],
     [3466, 44, 1, '왼쪽 다리', 'L leg'],
@@ -172,6 +235,12 @@
     const { layers, ranges } = S.Body.anatomy(),
       ordinary = layers[7];
     const used = new Set(parts.map((p) => p.id));
+    // Suppress coincident lower-resolution SMA and celiac/splenic
+    // representations in this view. They remain in the source atlas.
+    for (const id of ['FJ1928', 'FJ2011', 'FJ2013', 'FJ2562']) {
+      const overlap = ranges.get(id);
+      if (overlap) used.add(overlap.id);
+    }
     const count = arterial + ordinary.count,
       vertices = new Float32Array(count * 12);
     const indices = new Uint32Array(

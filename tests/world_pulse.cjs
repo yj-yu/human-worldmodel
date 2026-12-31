@@ -164,11 +164,11 @@ for (const id of [1, 5, 8, 15, 22, 29, 36, 38, 44, 45, 48, 50, 51, 54]) {
 // Surface stations and pulse strength come from the same model. With
 // the visibility aid off there must be no displacement of the atlas.
 const mesh = S.PulseMesh.mesh();
-assert.equal(mesh.byKey.size, 33);
-assert.equal(mesh.locations.size, 14);
-assert.equal(mesh.arterial, 76370);
-assert.equal(mesh.isolated.triangles, 152608);
-assert.equal(new Set(mesh.row).size, 38);
+assert.equal(mesh.byKey.size, 39);
+assert.equal(mesh.locations.size, 19);
+assert.equal(mesh.arterial, 79182);
+assert.equal(mesh.isolated.triangles, 158208);
+assert.equal(new Set(mesh.row).size, 43);
 const { vertices: v } = mesh.isolated,
   frame = (phase, emphasis = false, branches = false, run = reference) =>
     mesh.frame({ run, phase, emphasis, branches }, 300);
@@ -211,11 +211,31 @@ for (let j = 0; j < mesh.arterial; j++) {
   main.add(v[12 * j + 10] & 4095);
   if (j % 19 === 0) near(mesh.arrival[j], reference.at(id, u, 0).ms, 0.00002);
 }
-assert.equal(main.size, 33);
+assert.equal(main.size, 39);
+for (const [id, key, at] of [
+  [31, 'FJ3081', 61.594],
+  [32, 'FJ3499', 62.07],
+  [33, 'FJ3640', 62.413],
+  [34, 'FJ3644', 63.676],
+  [40, 'FJ3442', 88.724],
+]) {
+  const site = mesh.locations.get(id);
+  assert.equal(site.key, key);
+  near(reference.at(id, site.u, 0).ms, at, 0.001);
+  const stations = Array.from(mesh.frac.filter((_, j) => mesh.row[j] === id));
+  assert.ok(stations.length > 240);
+  near(Math.min(...stations), 0);
+  near(Math.max(...stations), 1);
+  assert.ok(site.point[1] > 0.97 && site.point[1] < 1.21);
+}
+const duplicates = new Set(
+  ['FJ1928', 'FJ2011', 'FJ2562', 'FJ2013'].map((key) => S.Body.anatomy().ranges.get(key)?.id),
+);
 for (const i of mesh.full.indices.subarray(mesh.isolated.indices.length)) {
   const kind = v[12 * i + 10];
   assert.equal(kind >> 12, 27);
   assert.ok(!main.has(kind & 4095));
+  assert.ok(!duplicates.has(kind & 4095));
 }
 const wrist = (reference.at(22, 1, 0).ms * reference.hr) / 60000;
 const lit = frame(wrist, true, true);

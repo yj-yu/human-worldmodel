@@ -396,7 +396,9 @@ def pulse_records(data: bytes, source: bytes, html: str) -> bytes:
     if not match:
         raise ValueError("Missing arterial records")
     labels = ["FJ" + v for v in match.group(1).split()]
-    if len(labels) != 33 or not {"FJ1846", "FJ3413", "FJ3411", "FJ3427", "FJ2242", "FJ2087"} <= set(labels):
+    required = {"FJ1846", "FJ3413", "FJ3411", "FJ3427", "FJ2242", "FJ2087",
+                "FJ3078", "FJ3081", "FJ3499", "FJ3640", "FJ3644", "FJ3442"}
+    if len(labels) != 39 or not required <= set(labels):
         raise ValueError("Incomplete arterial selection")
     return base64.b64encode(atlas_records(data, source, labels))
 
