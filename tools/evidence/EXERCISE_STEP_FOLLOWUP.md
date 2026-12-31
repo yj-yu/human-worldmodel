@@ -1,0 +1,21 @@
+# Does a joint state add more than a known protocol?
+
+This is an exploratory follow-up. The initial [cycling results and unsuccessful locomotion transfer](EXERCISE_STEP.md) are already known. We are reusing the Brno data, folds and eligibility. This cannot turn an internal comparison into external evidence. The plan precedes scoring these particular controls. There will be no selection of a winning variant for the default body or new claim of clinical or causal validity.
+
+## More demanding controls
+
+Compare the frozen **joint linear model with power** (action) to three additional controls. Refit all parameters inside each original training fold. Keep the original [source, licence, binning, input scaling, loss weights, penalty, recursive update, population and resampling](EXERCISE_STEP_PLAN.md). Never give an algorithm a signal from the test subject beyond the specified origin. The 75 W warm-up is a separate negative control.
+
+1. **Same stage, same average change.** For each of the four scheduled rises and each target time separately, compute the mean of the four preceding means in a training episode. Subtract that baseline from each subsequent bin of this episode. Average these increments across training people at that same rise and horizon. Add them to the test person's four-bin mean. This intentionally uses the schedule and a personal level without any within-history trend or cross-channel coupling. In a one-minute comparison use all complete one-minute episodes for training. For a two-minute comparison use complete two-minute episodes, including for the first bin. Apply the same rule to minutes 3–5 at constant 75 W.
+2. **One channel and power.** Fit a separate linear model for each signal with its own four history values and the same watt inputs, recursively forecasting itself. Use the one-step training set. Comparison with action asks whether the other four channels help.
+3. **Previous power only.** Use all five signals and all past power features, removing only the final watt change from the design. At each step, the already elapsed nominal settings are available, just as in action. The next instruction is hidden. At the first bin this asks what the immediate power instruction adds beyond the earlier settings. The protocol allows anticipation from elapsed load and prior physiology.
+
+For the primary one-minute comparison in this follow-up, require the upper endpoint of the paired 95% interval for action minus **each of the first two controls** to be below zero for oxygen before describing an incremental advantage of the joint history. Compare the third control to action for the first 30 seconds separately as an information check. Repeat at a five-second later clock offset. Report absolute and signed errors and the proportion with lower error, including unfavourable and tied comparisons. Estimates conditional on fixed predictions share training folds. These comparisons are exploratory and have no multiplicity correction.
+
+## Can we update during the ride?
+
+On two-minute episodes only, issue four bins at the start. Then admit the observed first minute and reissue the last two bins with action. Mimic the browser exactly, keep all earlier predictions intact and compare against the original last two predictions on these same episodes. Repeat the stage control at this new origin (prior four bins now include the first minute of the step) and compare it to the reissued action model. Score only the second minute in these comparisons. Apply the same design to the constant load and repeat with the clock offset.
+
+Accept a benefit of updating the oxygen forecast in this sample if the upper endpoint of action after update minus its original counterpart is below zero. Whether the update outperforms the updated stage control is a separate question. Keep each of the other four channels secondary. Summarize by load as well as by person. Do not pool breaths as independent people. Report only aggregate results, without participant keys, measurements or downloaded files.
+
+A schedule benchmark can perform well because the protocol repeats. It should not be used for untested watt settings, power reductions, spontaneous activity or food effects. The browser can accept newly typed readings but cannot provide an observed physiological response for the alternative power that was never chosen.
