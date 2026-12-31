@@ -26895,6 +26895,8 @@ def test_sensor_trend_keeps_held_out_labels_and_local_inputs_separate_offline(st
     page.click("#qt-micro")
     page.wait_for_selector("#tg-mesh canvas:visible")
     page.click('[data-tg-mode="capillary"]')
+    # The overlay changes on the scene's next animation frame.
+    page.wait_for_selector("#tg-mesh[data-mode=capillary] canvas:visible")
     assert "110.0" in page.inner_text("#tg-visual")
     page.click("#mu-whole")
     page.click("#qt-inputs summary")
