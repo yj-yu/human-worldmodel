@@ -1,4 +1,4 @@
-/* Three separate coordinate frames. The skin block is in mm, the cut
+/* Separate coordinate frames. The skin block is in mm, the sensor tip in 10 µm, the cut
  * capillary in µm and ideal CCD glucose in Å. Drawn particles are symbols.
  * Construction, scales and physical limits are in docs/136-sensor-gap.md. */
 (function (S) {
@@ -41,6 +41,13 @@
     pad: 33,
     body: 34,
     stroma: 35,
+    lipid: 36,
+    fibril: 37,
+    mem: 38,
+    electrode: 39,
+    microVein: 40,
+    microArtery: 41,
+    gold: 42,
   });
   const draw = (mesh, fixed = true, pose = {}) => ({ mesh, fixed, pose: { ...M.identity, ...pose } });
   function generator(seed) {
@@ -464,6 +471,7 @@
     return b.finish();
   }
   function layers(store, view, c, low) {
+    if (view.mode === 'tip') return S.TissueTip.layers((store.tip ??= {}), view, c, low);
     if (view.mode === 'skin') return skin(store, view, c, low);
     if (view.mode === 'capillary') return cells(store, view, c, low);
     const key = view.anomer;

@@ -172,6 +172,8 @@ retrieve missing files from their public sources after reviewing terms.
 python tools/evidence/cgm_resolution_fit.py "$BRNO" --check
 python tools/evidence/cgm_resolution_transfer.py "$HALL" "$DUKE" --check
 python tools/evidence/cgm_resolution_verify.py "$BRNO" "$HALL" "$DUKE"
+python tools/evidence/cgm_resolution_assets.py --check
+python tools/evidence/cgm_resolution_paper.py --check
 python -m pytest -q tests/test_cgm_resolution.py
 ```
 

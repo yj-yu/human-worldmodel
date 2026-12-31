@@ -268,7 +268,8 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "origins.html", reports / "residence.html", reports / "visits.html",
         reports / "calibration.html", reports / "sensor-gap.html", reports / "fruit.html",
         reports / "meal-update.html", reports / "meal-hour.html", reports / "meal-day.html",
-        reports / "meal-path.html", reports / "meal-next.html", reports / "meal-pair.html", reports / "index.html",
+        reports / "meal-path.html", reports / "meal-next.html", reports / "meal-pair.html",
+        reports / "cgm-resolution.html", reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
     for report in reports.iterdir():
@@ -26535,3 +26536,108 @@ def test_blood_and_cgm_use_earlier_sensor_values_without_changing_the_body(stage
     page.keyboard.press("Escape")
     page.wait_for_selector("#tg-shell", state="detached")
     assert page.inner_text("#w-events") == before and not requests
+
+
+def test_five_minute_cgm_readout_and_sensor_tip_are_local_and_causal(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.set()
+    page.set_viewport_size({"width": 1280, "height": 870})
+    page.goto(base + "?lang=ko#world/calibration/meals/five", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden", timeout=90000)
+    page.wait_for_selector("#mu-mesh[data-layer=state] canvas:visible", timeout=60000)
+    page.wait_for_selector("#h5-panel")
+    assert page.is_visible('a[href="./research/cgm-resolution.html"]')
+    before = page.locator("#w-events").text_content()
+    clock = page.locator("#w-now").text_content()
+    requests = []
+    page.on("request", lambda r: requests.append(r.url) if r.url.startswith("http") else None)
+    page.context.set_offline(True)
+
+    def download(key="csv"):
+        with page.expect_download() as data:
+            page.click("#h5-" + key)
+        return data.value.path().read_text()
+
+    def set_file(text):
+        page.set_input_files("#h5-file", {"name": "synthetic.csv", "mimeType": "text/csv", "buffer": text.encode()})
+
+    def jump(n):
+        page.locator("#h5-time").evaluate("(el,n)=>{el.value=n;el.dispatchEvent(new Event('input'))}", n)
+
+    assert page.input_value("#h5-time") == "60" and page.is_visible("#h5-macro")
+    assert "258" in page.inner_text("#h5-count") and "53/57" in page.inner_text("#h5-result")
+    first = download()
+    assert len(first.splitlines()) == 7 and "sim,local,60,75," in first
+    weights = download("weights")
+    assert len(json.loads(weights)["model"]["shared"]) == 7
+    page.click("#mu-sensor")
+    page.wait_for_selector("#tg-mesh[data-mode=tip] canvas")
+    high = int(page.get_attribute("#tg-mesh", "data-triangles"))
+    assert high > 60000 and "µm" in page.inner_text("#tg-size")
+    page.click("#tg-peel")
+    page.wait_for_function("n=>Number(document.querySelector('#tg-mesh').dataset.triangles)<n", arg=high)
+    page.press("#h5-fine", "ArrowRight")
+    assert page.input_value("#h5-time") == "61" and download() == first
+    page.click("#h5-micro [data-h5-detail]")
+    page.wait_for_selector("#tg-mesh[data-mode=capillary]")
+    page.click("#mu-whole")
+    page.click("#h5-step")
+    assert page.input_value("#h5-time") == "65" and download().startswith(first)
+    page.click("#h5-check")
+    assert page.input_value("#h5-time") == "80" and "2/10" in page.inner_text("#h5-error-row")
+    page.check("#h5-band")
+    assert page.locator(".h5-interval").count() == 5
+    assert page.locator(".h5-actual circle").count() == 11
+    page.click("#h5-training summary")
+    assert page.locator("#h5-terms .h5-coef").count() == 8
+    original = download()
+    page.fill("#h5-n6", "118.762")
+    page.click("#h5-apply")
+    changed = download()
+    assert changed != original and changed.startswith(first) and "edited,local,80,95," in changed
+    page.click("#h5-restore")
+    assert download() == original
+    page.click('[data-h5-site="duke"]')
+    assert "14/14" in page.inner_text("#h5-result")
+    page.select_option("#h5-compare", "hold")
+    assert "12/14" in page.inner_text("#h5-result") and download() == original
+    page.click('[data-h5-source="file"]')
+    assert page.is_disabled("#h5-csv")
+    page.click("#h5-format summary")
+    sample = download("template")
+    set_file(sample + "125,98\n")
+    page.wait_for_selector("#h5-error:visible")
+    assert page.is_disabled("#h5-csv")
+    set_file(sample)
+    page.wait_for_selector("#h5-csv:enabled")
+    file_prefix = download()
+    assert "file,local,60,75," in file_prefix
+    jump(120)
+    file = download()
+    assert file.startswith(file_prefix) and len(file.splitlines()) == 61
+    set_file(sample + "75,211.435\n")
+    page.wait_for_function("document.querySelector('#h5-time').value==='60'")
+    assert download() == file_prefix
+    jump(75)
+    assert not file.startswith(download()) and download("weights") == weights
+    jump(40)
+    assert page.is_disabled("#h5-csv") and "0/10" in page.inner_text("#h5-error-row")
+    page.click("#h5-erase")
+    assert not page.input_value("#h5-file") and not page.text_content("#h5-terms")
+    page.click("#h5-demo")
+    page.select_option("#mu-menu", "SLOW")
+    assert page.is_hidden("#h5-load") and "sim,local,60,75," in download()
+    page.click('[data-mu-study="pair"]')
+    assert page.is_hidden("#h5-panel") and not page.text_content("#h5-terms")
+    page.set_viewport_size({"width": 320, "height": 660})
+    page.fill("#mu-query", "식후 5분 보정 초코파이 두 개 먹고 30분 뒤 20분 걷기")
+    page.press("#mu-query", "Enter")
+    assert page.is_visible("#h5-panel") and page.input_value("#mu-menu") == "sentence"
+    assert page.locator("#mu-agenda button").count() >= 2
+    assert page.locator("#w-dialog .w-dialog-body").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+    page.keyboard.press("Escape")
+    page.wait_for_selector("#tg-shell", state="detached")
+    assert not page.evaluate("['localStorage','sessionStorage'].some(k=>JSON.stringify(window[k]).includes('211.435'))")
+    assert page.locator("#w-events").text_content() == before and page.locator("#w-now").text_content() == clock
+    assert not requests

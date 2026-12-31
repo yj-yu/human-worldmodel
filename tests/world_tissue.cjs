@@ -25,6 +25,7 @@ for (const file of [
   'sensor_gap_data',
   'tissue_gap',
   'tissue_mesh',
+  'tissue_tip',
 ])
   require(base + file + '.js');
 const {
@@ -137,7 +138,7 @@ assert.throws(() => G.compare('x'.repeat(G.maximum + 1)), /size/);
 assert.throws(() => G.compare(blank, 0), /delay/);
 
 const seen = new Set();
-for (const mode of ['skin', 'capillary', 'molecule']) {
+for (const mode of ['skin', 'tip', 'capillary', 'molecule']) {
   const store = {};
   for (const [step, phase, rate] of [
     [0, 0.08, 0],
@@ -162,3 +163,24 @@ for (const mode of ['skin', 'capillary', 'molecule']) {
   }
 }
 assert.throws(() => M.sugar('unknown', false, true), /structure/);
+// The new detail uses the same filament axis rescaled from mm to 10 µm.
+const tip = HWMStudio.TissueTip;
+for (const h of [0, 9.5, 18, 27, 34.25, 45]) {
+  const center = M.probePoint(1);
+  tip.axis(h).forEach((v, i) => approx(v, 100 * (M.probePoint(1 - h / 500)[i] - center[i])));
+}
+for (const low of [true, false]) {
+  const cache = {};
+  const inspect = (phase, peel = false) =>
+    tip.layers(cache, { peel }, { fluid: 104, phase }, low);
+  const still = inspect(0);
+  const motion = inspect(1);
+  const bare = inspect(0, true);
+  assert.equal(bare.length + 1, still.length);
+  assert.equal(still.filter((d) => d.fixed).length, 3);
+  for (const [i, d] of still.entries()) {
+    assert.equal(motion[i].mesh, d.mesh);
+    if (d.fixed) assert.deepEqual(motion[i].pose, d.pose);
+    else assert.notDeepEqual(motion[i].pose.center, d.pose.center);
+  }
+}

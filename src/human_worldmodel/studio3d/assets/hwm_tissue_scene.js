@@ -4,14 +4,14 @@
   'use strict';
   const { icon } = S.WorldView;
   const { clamp } = S.Math;
-  const modes = ['skin', 'capillary', 'molecule'];
+  const modes = ['skin', 'tip', 'capillary', 'molecule'];
   function markup(t) {
     const tool = (id, label, symbol) =>
       `<button id="tg-${id}" type="button" aria-label="${label}" title="${label}">${icon(symbol, 16)}</button>`;
     return `<section id="tg-visual" class="tg-visual">
    <div class="tg-level tg-tabs" role="group" aria-label="${t('확대 단계', 'Detail level')}">
    <button id="mu-whole" type="button" hidden>${icon('human', 14)}${t('전신', 'Body')}</button>
-   ${modes.map((m, i) => `<button type="button" data-tg-mode="${m}" aria-pressed="${i === 0}"><small>0${i + 1}</small>${[t('피부 단면', 'Skin'), t('모세혈관', 'Capillary'), t('포도당', 'Glucose')][i]}</button>`).join('')}
+   ${modes.map((m, i) => `<button type="button" data-tg-mode="${m}" aria-pressed="${i === 0}"><small>0${i + 1}</small>${[t('피부 단면', 'Skin'), t('감지부', 'Sensor tip'), t('모세혈관', 'Capillary'), t('포도당', 'Glucose')][i]}</button>`).join('')}
    </div>
    <div id="fg-scene-tag" hidden></div>
    <div id="tg-stage">
@@ -39,6 +39,7 @@
    <div class="tg-meta"><strong id="tg-heading"></strong><span id="tg-caption"></span></div>
    ${S.MealProbe.markup(t)}
    ${S.MealPairView.glance(t, 'micro')}
+   ${S.CgmResolutionView.strip(t,'micro')}
    </section>`;
   }
   function create(root, t) {
@@ -53,7 +54,7 @@
     const tab = Array.from(root.querySelectorAll('[data-tg-mode]'));
     const variants = Array.from(root.querySelectorAll('[data-tg-anomer]'));
     const pins = [0, 1, 2].map((i) => q('pin' + i));
-    const axes = { skin: [1, '1 mm'], capillary: [5, '5 µm'], molecule: [2, '0.2 nm'] };
+    const axes = { skin: [1, '1 mm'], tip: [10, '100 µm'], capillary: [5, '5 µm'], molecule: [2, '0.2 nm'] };
     const fingers = new Map();
     const initial = (mode) => ({ ...R.initial(mode), peel: false, anomer: 'BGC', solid: false });
     let view = initial('skin'),
@@ -73,6 +74,13 @@
         t(
           '청록색 끝이 조직액을 감지하는 위치입니다. 기기와 조직의 모양은 설명을 위해 단순화했습니다.',
           'The teal tip marks the tissue fluid sensing site. Device and tissue shapes are schematic.',
+        ),
+      ],
+      tip: [
+        t('센서 끝과 주변 조직', 'Tissue around the sensor tip'),
+        t(
+          '기기와 지방세포를 단순화한 단면입니다. 청록색 점은 조직액 속 포도당을 나타내며 크기와 개수는 예시입니다.',
+          'Schematic section through a filament and fat cells. Teal dots stand for glucose in tissue fluid. Size and count are illustrative.',
         ),
       ],
       capillary: [
@@ -96,6 +104,12 @@
           [t('진피', 'Dermis'), [-2.01, 0.65, 0.41], 0, 0.25],
           [view.peel ? t('혈관', 'Vessel') : t('피하조직', 'Subcutis'), [-1.57, -2.1, 0.56], 0, 0.64],
           [t('센서 끝', 'Sensor tip'), tip, 1, 0.77],
+        ];
+      if (view.mode === 'tip')
+        return [
+          [t('혈관', 'Vessel'), S.TissueTip.branch(0.78, -1), 0, 0.13],
+          [t('접점', 'Contact'), S.TissueTip.surface(13, 9, 1.05), 1, 0.32],
+          [t('조직액', 'Tissue fluid'), S.TissueTip.surface(-4, 11.9, 2.79), 0, 0.73],
         ];
       if (view.mode === 'capillary')
         return [
@@ -204,7 +218,9 @@
             ? t('회전', 'Rotate')
             : view.mode === 'skin'
               ? t('감지 위치', 'Sensing site')
-              : t('교환 재생', 'Play flow'));
+              : view.mode === 'tip'
+                ? t('입자 재생', 'Play tracers')
+                : t('교환 재생', 'Play flow'));
       request();
     }
     function update(value) {
@@ -217,7 +233,7 @@
       const label =
         view.mode === 'molecule'
           ? t('50 nm 정육면체에 평균 ', 'Mean per 50 nm cube ') + number.toFixed(1) + t('개', '')
-          : view.mode === 'skin'
+          : view.mode === 'skin' || view.mode === 'tip'
             ? t('조직액 ', 'Fluid ') + sample.fluid.toFixed(1) + ' mg/dL'
             : Math.abs(sample.rate) < 0.005
               ? t('평형에 가까움', 'Near equilibrium')
@@ -233,8 +249,8 @@
       motion(false);
       for (const el of tab) el.setAttribute('aria-pressed', String(mode === el.dataset.tgMode));
       for (const el of variants) el.setAttribute('aria-pressed', String(el.dataset.tgAnomer === view.anomer));
-      q('peel').hidden = mode !== 'skin';
-      q('peel').textContent = t('피부층 숨기기', 'Hide skin');
+      q('peel').hidden = mode !== 'skin' && mode !== 'tip';
+      q('peel').textContent = mode === 'tip' ? t('지방층 숨기기', 'Hide fat') : t('피부층 숨기기', 'Hide skin');
       q('peel').setAttribute('aria-pressed', 'false');
       q('solid').setAttribute('aria-pressed', 'false');
       q('solid').hidden = q('anomers').hidden = mode !== 'molecule';
@@ -265,7 +281,9 @@
     on(q('peel'), 'click', () => {
       view.peel = !view.peel;
       q('peel').setAttribute('aria-pressed', String(view.peel));
-      q('peel').textContent = view.peel ? t('피부층 복원', 'Restore skin') : t('피부층 숨기기', 'Hide skin');
+      q('peel').textContent = view.mode === 'tip'
+        ? view.peel ? t('지방층 복원', 'Restore fat') : t('지방층 숨기기', 'Hide fat')
+        : view.peel ? t('피부층 복원', 'Restore skin') : t('피부층 숨기기', 'Hide skin');
       request();
     });
     on(q('solid'), 'click', () => {

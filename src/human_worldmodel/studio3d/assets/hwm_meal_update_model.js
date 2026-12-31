@@ -115,12 +115,16 @@
       require(Number.isInteger(at) && at >= 60 && at <= 120, 'reading');
       return Number(delayed.fluid[start + 45].toFixed(1));
     };
-    const sensorAt = (at, through) => {
+    const fiveAt = (at, through) => {
       require(Number.isInteger(through) && through >= 0 && through <= 120 && at <= through, 'reading');
-      require(Number.isInteger(at) && at >= 0 && at % 15 === 0, 'clock');
+      require(Number.isInteger(at) && at >= 0 && at % 5 === 0, 'clock');
       return Number(delayed.fluid[start + at].toFixed(1));
     };
-    return { body, index, start, ref, sample, mock, reading, middleReading, sensorAt, answer, outside: label };
+    const sensorAt = (at, through) => {
+      require(at % 15 === 0, 'clock');
+      return fiveAt(at, through);
+    };
+    return { body, index, start, ref, sample, mock, reading, middleReading, sensorAt, fiveAt, answer, outside: label };
   }
   function menu(value, original) {
     if (value === 'world') return original;

@@ -1173,6 +1173,7 @@
   function research(t, topic = '') {
     if (!root.__HWM_STUDIO_CONFIG__?.publicDemo || !/^https?:$/.test(root.location?.protocol)) return '';
     const pages = {
+      resolution: ['cgm-resolution.html', t('5분 보정 검증', '5-min study')],
       mealPair: ['meal-pair.html', t('혈액과 센서 검증', 'Paired study')],
       mealNext: ['meal-next.html', t('15분 보정 검증', '15-min study')],
       mealPath: ['meal-path.html', t('식후 네 시점 예측 연구', 'Second-hour study')],

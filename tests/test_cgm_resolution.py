@@ -271,3 +271,83 @@ def test_release_checks_same_observations_and_paired_success_rule():
         )
         == flow["candidates"]
     )
+
+
+def test_browser_history_slopes_predictions_bands_and_file_clock_match_python():
+    import subprocess
+    from pathlib import Path
+
+    from tools.evidence import cgm_resolution_assets as assets
+
+    assert assets.render() == assets.DEST.read_text()
+    samples = json.loads(
+        subprocess.check_output(
+            ["node", Path(__file__).with_name("world_cgm_resolution.cjs")], timeout=30
+        )
+    )
+    params = transfer.frozen()
+    days = np.asarray([s["legacy"] + s["seq"] for s in samples], dtype=float)
+    old, profiles = m.profiles(days, params["previous"], params["shared"])
+    for key, values in profiles.items():
+        np.testing.assert_allclose(
+            values, [s["profile"]["slopes"][key] for s in samples], atol=2e-11, rtol=0
+        )
+    np.testing.assert_allclose(
+        old.spread, [s["profile"]["spread"] for s in samples], atol=2e-11, rtol=0
+    )
+    seq = np.array([s["inputs"] for s in samples])
+    x = np.lib.stride_tricks.sliding_window_view(seq, 7, axis=1)[:, :10].reshape(-1, 7)
+    ix = np.repeat(np.arange(len(days)), 10)
+    predictions, spread = m.predict(
+        m.Inputs(days, ix, x), params["previous"], params["shared"]
+    )
+    rows = [r for sample in samples for r in sample["rows"]]
+    for i, key in enumerate(m.METHODS):
+        np.testing.assert_allclose(
+            [r["values"][key]["center"] for r in rows],
+            predictions[key],
+            rtol=0,
+            atol=2e-9,
+        )
+        np.testing.assert_allclose(
+            [r["values"][key]["half"] for r in rows],
+            spread * params["factor"][i],
+            rtol=0,
+            atol=2e-9,
+        )
+
+
+def test_bilingual_five_minute_report_uses_the_frozen_study_only():
+    from tools.evidence import cgm_resolution_paper as report
+
+    html = report.render()
+    assert html == report.PAGE.read_text()
+    assert "<script" not in html and "default-src 'none'" in html
+    assert "?lang=auto#world/calibration/meals/five" in html
+    assert all(s in html for s in (m.PLAN, report.assets.LOCK, report.RESULT))
+    assert all(
+        s in html
+        for s in (
+            "10.13026/hv8f-3w60",
+            "10.1371/journal.pbio.2005143.s010",
+            "10.13026/aw6y-fc44",
+            "−0.122",
+            "−0.807",
+            "53 / 57",
+            "14 / 14",
+            "23,480",
+            "1,310",
+            "95.5%",
+            "91.2%",
+            "5분 간격 기록",
+            "Five-minute fit",
+            "임상 검증",
+            "no guarantee",
+        )
+    )
+    assert set(report.LABELS) == set(m.METHODS) - {"local"}
+    for key in report.LABELS:
+        assert f'for="{key}"' in html and f'id="{key}"' in html
+        assert html.count(f'class="result r-{key}"') == 1
+    assert html.count("<polyline ") == 4
+    assert html.count("<article ") == 2

@@ -64,7 +64,7 @@
   }
   const compare = (a, b) => a - b;
   const middle = (values) => quantile(values.sort(compare));
-  function read(text) {
+  function group(text, through) {
     require(typeof text === 'string' && text.length <= limit, 'size');
     const lines = text
       .replace(/^\uFEFF/u, '')
@@ -82,19 +82,22 @@
       const parts = line.split(',').map((v) => v.trim());
       require(parts.length === 2 && parts.every((v) => /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/u.test(v)), 'columns');
       const [t, y] = parts.map(Number);
-      require(valid(t, A.window[0], A.issue), 'time');
+      require(valid(t, A.window[0], through), 'time');
       require(level(y), 'level');
       if (!byTime.has(t)) byTime.set(t, []);
       byTime.get(t).push(y);
     }
+    return Array.from(byTime.keys()).sort(compare).map((t) => [t, middle(byTime.get(t))]);
+  }
+  function read(text) {
+    const records = group(text, A.issue);
     const [left, right] = A.window;
     const bins = Array.from({ length: (right - left) / A.minutes_per_bin }, () => []);
     let middleReading = null;
     const base = [],
       latest = [],
       moments = [0];
-    for (const time of Array.from(byTime.keys()).sort(compare)) {
-      const val = middle(byTime.get(time));
+    for (const [time, val] of records) {
       if (time > 40 && time <= 45) middleReading = { at: time, value: val };
       if (time < right) bins[Math.floor(time / A.minutes_per_bin) - left / A.minutes_per_bin].push(val);
       else if (time < 0) base.push(val);
@@ -136,5 +139,5 @@
     out.push('60,125');
     return out.join('\n') + '\n';
   }
-  S.MealDayModel = Object.freeze({ limit, request, forecast, read, template, comparisons, clip });
+  S.MealDayModel = Object.freeze({ limit, request, forecast, read, template, comparisons, clip, group });
 })(globalThis.HWMStudio);

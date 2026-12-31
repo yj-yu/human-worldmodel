@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>5분 기록과 15분 예측 · Five-minute CGM history · Human World Model</title>
+<style>:root{color:#17363d;background:#f7f7f2;font:17px/1.6 Arial,"Noto Sans CJK KR",sans-serif;--teal:#00655a;--orange:#a43d15;--line:#c9d6d1;--dim:#455e62}
+*{box-sizing:border-box}
+body{max-width:1296px;padding:0 clamp(16px,4vw,60px) 54px;margin:auto;overflow-wrap:anywhere;word-break:keep-all}
+a{color:var(--teal);text-underline-offset:4px}
+nav,.picker,footer,.legend,.links{display:flex;gap:8px;align-items:center}
+nav{height:76px;font-size:.87rem;border-bottom:2px solid var(--teal)}
+nav a{margin-right:auto;text-decoration:none;font-weight:bold}
+input{position:absolute;width:1px;height:1px;clip-path:inset(50%);margin:0}
+label{font-size:.87rem;border-radius:5px;padding:7px 14px;font-weight:bold;color:var(--teal);cursor:pointer}
+label:hover{background:#dfebe6}
+#ko:checked~nav [for=ko],#en:checked~nav [for=en],#h30:checked~.picker [for=h30],#h60:checked~.picker [for=h60],#h120:checked~.picker [for=h120]{color:white;background:var(--teal)}
+#ko:checked~main [lang=en],#en:checked~main [lang=ko],#ko:checked~footer [lang=en],#en:checked~footer [lang=ko],.result{display:none}
+#h30:checked~.t30,#h60:checked~.t60,#h120:checked~.t120{display:block}
+#ko:focus-visible~nav [for=ko],#en:focus-visible~nav [for=en],#h30:focus-visible~.picker [for=h30],#h60:focus-visible~.picker [for=h60],#h120:focus-visible~.picker [for=h120],a:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
+header{padding:44px 0 25px;max-width:980px}
+.kicker,.tag{font-size:.77rem;letter-spacing:.07em;font-weight:bold;color:var(--teal)}
+h1,h2,figcaption{letter-spacing:-.03em;line-height:1.26;text-wrap:balance}
+h1{font-size:clamp(2rem,4.3vw,3.35rem);margin:.36em 0}
+h1 [lang=en],h2 [lang=en]{font-family:Georgia,serif;font-weight:normal}
+h2{margin:1.55em 0 .5em;font-size:clamp(1.36rem,2.7vw,1.95rem)}
+p{margin:.6em 0}
+header p{font-size:1.14rem;max-width:870px}
+.note,.guide,.secondary,small,footer,.legend,.checks b{font-size:.87rem;color:var(--dim)}
+.note{margin-top:1.1em}
+.links{margin-top:22px;gap:12px 26px;flex-wrap:wrap}
+.links a:first-child{padding:11px 20px;border-radius:5px;background:var(--teal);color:white;text-decoration:none;font-weight:bold}
+.picker{gap:4px;border-top:1px solid var(--line);padding:19px 0 10px;flex-wrap:wrap}
+.picker>b{margin-right:10px}
+.result{font-variant-numeric:tabular-nums}
+.forests,.tables,.text{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:14px 0}
+figure,table{border-top:3px solid var(--teal);background:white;margin:0}
+figure{padding:22px 24px;--first:94px;--last:155px}
+figcaption{font-size:1.26rem;font-weight:700}
+.tag{vertical-align:middle;margin-right:14px}
+.secondary{margin:.35em 0 1em}
+.estimate{display:grid;grid-template-columns:var(--first) 1fr var(--last);align-items:center;border-top:1px solid #e2e9e5;font-size:.95rem}
+.estimate b,small{display:block;line-height:1.45}
+small{font-size:.74rem}
+.gain,.legend b{--tone:var(--teal)}
+.loss,.legend strong{--tone:var(--orange)}
+.plot{position:relative;height:65px;background:linear-gradient(to right,transparent calc(50% - .6px),#789090 calc(50% - .6px),#789090 calc(50% + .6px),transparent calc(50% + .6px))}
+.plot i,.plot b{display:block;position:absolute;top:50%;color:var(--tone);transform:translateY(-50%)}
+.plot i{height:11px;border-left:2px solid;border-right:2px solid;background:linear-gradient(currentColor,currentColor) no-repeat center/100% 2px}
+.plot b{margin-left:-5px;width:10px;height:10px;background:currentColor;border-radius:50%}
+.axis{display:flex;justify-content:space-between;margin:0 var(--last) 0 var(--first);font-size:.72rem;color:var(--dim);border-top:1px solid var(--line)}
+.axis span:nth-child(2){position:absolute;left:50%;transform:translateX(-50%)}
+.axis{position:relative}
+.value{text-align:right;white-space:nowrap}
+.value b,.legend strong,.legend b{color:var(--tone)}
+.legend{justify-content:center;text-align:center;gap:24px;font-size:.82rem}
+.legend b,.legend strong{white-space:nowrap}
+.tables{grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 26px}
+table{font-size:.84rem;border-collapse:collapse;line-height:1.32;width:100%}
+caption{text-align:left;font-weight:bold;font-size:1rem;margin-bottom:.55rem}
+caption small{display:inline;margin-left:6px;font-weight:normal}
+th,td{text-align:right;padding:10px 7px;border-bottom:1px solid #dee6e1;white-space:nowrap}
+th:first-child{text-align:left;white-space:normal}
+thead th{color:var(--teal)}
+th small{font-size:.69rem;font-weight:normal}
+tbody tr:nth-child(even){background:#e8f1eb}
+summary{color:var(--teal);cursor:pointer;font-weight:bold;padding:.85em 0}
+details{border-top:1px solid var(--line)}
+.checks b{display:block;margin-bottom:6px}
+.text{gap:10px 36px}
+.text h3{margin:12px 0 .5em}
+.text p{font-size:.96rem}
+article{margin-top:3em;border-top:2px solid var(--teal)}
+.refs{font-size:.83em;color:var(--dim)}
+.refs li{margin:.5em 0}
+footer{justify-content:space-between;border-top:1px solid var(--line);padding-top:18px;flex-wrap:wrap;margin-top:2.5em}
+@media(max-width:1180px){
+ .tables{gap:10px}
+ table{font-size:.79rem}
+ th,td{padding:10px 4px}
+ figure{padding:18px;--first:80px;--last:146px}
+}
+@media(max-width:1030px){
+ body{max-width:800px}
+ .forests,.tables,.text{grid-template-columns:1fr}
+ .tables{gap:26px}
+ table{font-size:.94rem}
+ th,td{padding:10px}
+ .text{gap:0}
+}
+@media(max-width:620px){
+ :root{font-size:16px}
+ nav{height:64px;gap:4px}
+ label{padding:8px 10px}
+ header{padding:28px 0 16px}
+ header p{font-size:1.04rem}
+ .links{font-size:.92rem}
+ .picker{font-size:.88rem}
+ .picker>b{display:block;width:100%}
+ .legend{display:grid;grid-template-columns:1fr 1fr;gap:6px;justify-items:start}
+ .legend strong{grid-column:2;grid-row:1;justify-self:end}
+ .legend>span{grid-column:1/-1;text-align:left}
+ figure{padding:16px 14px;--first:0;--last:0}
+ .estimate{grid-template-columns:1fr auto;padding-top:12px}
+ .site small{display:inline;margin-left:6px}
+ .site b{display:inline}
+ .value small{font-size:.71rem}
+ .plot{grid-column:1/-1;grid-row:2;height:34px}
+ table{font-size:clamp(12px,3.45vw,15px)}
+ th,td{padding:9px 3px}
+}
+@media(max-width:370px){
+ body{padding:0 12px 30px}
+ nav{font-size:.82rem}
+ nav label{font-size:.8rem;padding:7px}
+ .site small{display:block;margin-left:0}
+ .estimate{font-size:.9rem}
+ th,td{padding:8px 2px}
+ th small{font-size:10px}
+}
+@page{size:A4;margin:14mm}
+@media print{
+ :root{font-size:10pt;line-height:1.38;background:white}
+ body{padding:0;max-width:none}
+ nav,input,.picker,.links,details,footer{display:none}
+ header{padding:0 0 10px}
+ h1{font-size:24pt}
+ h2{font-size:17pt}
+ figure{padding:10px;--first:56px;--last:106px}
+ .forests,.text{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .legend{display:flex;gap:10px}
+ .estimate{grid-template-columns:var(--first) 1fr var(--last);font-size:9pt;padding:0}
+ .plot{grid-area:auto;height:43px;background:none}
+ .plot i{background:none}
+ .plot i:after{content:"";display:block;border-top:1px solid;position:relative;top:5px}
+ .plot b{border:4px solid}
+ .plot:before{content:"";position:absolute;left:50%;border-left:1px solid #789090;height:100%}
+ small,.value small,th small{font-size:7pt}
+ .tables{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ caption{font-size:9pt}
+ table{font-size:7.7pt}
+ th,td{padding:6px 2px}
+ article{break-before:page;margin-top:0}
+ .text p{font-size:10.2pt}
+ a{color:inherit}
+}
+
+.score {border-top:1px solid var(--line);padding-top:.8rem;margin-top:.8rem}
+.score strong{font-size:1.7rem;letter-spacing:-.04em;color:var(--teal);margin-right:.5rem}
+.score b{color:var(--teal)}
+.gauge{display:grid;grid-template-columns:9em 1fr 3em;align-items:center;margin:.45rem 0;gap:.5rem;font-size:.9rem}
+.gauge b{text-align:right}
+.gauge i{display:block;border-top:.93rem solid var(--orange)}
+.gauge div{background:#f2f1ec}
+.gauge.fit i{border-color:var(--teal)}
+.gauge.fit{color:var(--teal);font-weight:700}
+.context{border-left:3px solid var(--teal);padding:.65em 1em;margin:1em 0;background:#e3f0e8}
+.print{display:none}
+.grids{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:1.3em 0}
+.chart{padding-bottom:12px}
+.chart svg{display:block;width:100%;margin:.6em 0}
+.mark{color:var(--teal)}
+.ref{color:var(--orange)}
+th,td{font-variant-numeric:tabular-nums}
+tr.chosen{color:var(--teal);font-weight:bold}
+h3{line-height:1.3}
+.refs{padding-left:1.25em}
+.picker label{padding-inline:10px}
+label:active{background:#e3f0e8}
+@media screen and (max-width:1000px){
+ .grids{grid-template-columns:1fr}
+}
+@media screen and (max-width:400px){
+ .gauge{grid-template-columns:7.2em 1fr 2.6em;font-size:.82rem;gap:.35rem}
+ .score strong{font-size:1.4rem}
+ .picker label{padding:6px}
+ .score{font-size:.94rem}
+}
+@page{size:A4;margin:15mm 15mm 13mm}
+@media print {
+ :root{font-size:10.8pt;line-height:1.48;print-color-adjust:exact}
+ body{background:white}
+ header{padding-bottom:5px}
+ header p{font-size:1.08rem}
+ h1{font-size:24pt}
+ h2{margin:.8em 0 .35em}
+ h3{font-size:1.08rem}
+ figure{padding:12px 10px}
+ .forests,.grids{grid-template-columns:1fr 1fr;gap:14px;margin:1em 0}
+ .gauge{grid-template-columns:7.8em 1fr 2.8em;font-size:.83rem}
+ .score strong{font-size:1.45rem}
+ table{font-size:.85rem}
+ th,td{padding:6px 5px}
+ figcaption{font-size:1.09rem}
+ .text p{font-size:.94rem}
+ .text{margin:.6em 0;gap:24px}
+ .refs{font-size:.84rem}
+ .print{display:block;font-size:.86rem;margin-top:1.3em}
+ .print table{font-size:.82rem}
+ .print th,.print td{padding:4px 5px}
+ #timing{font-size:1.05rem}
+ #timing .text p{font-size:1rem}
+ #timing .refs{font-size:.86rem}
+ .result{display:none!important}
+ .r-previous{display:block!important}
+}
+
+#previous:checked~.r-previous{display:block}
+#previous:checked~.picker [for=previous]{color:white;background:var(--teal)}
+#previous:focus-visible~.picker [for=previous]{outline:3px solid var(--orange);outline-offset:4px}
+
+#hold:checked~.r-hold{display:block}
+#hold:checked~.picker [for=hold]{color:white;background:var(--teal)}
+#hold:focus-visible~.picker [for=hold]{outline:3px solid var(--orange);outline-offset:4px}
+
+#aligned:checked~.r-aligned{display:block}
+#aligned:checked~.picker [for=aligned]{color:white;background:var(--teal)}
+#aligned:focus-visible~.picker [for=aligned]{outline:3px solid var(--orange);outline-offset:4px}
+
+#shared:checked~.r-shared{display:block}
+#shared:checked~.picker [for=shared]{color:white;background:var(--teal)}
+#shared:focus-visible~.picker [for=shared]{outline:3px solid var(--orange);outline-offset:4px}
+
+#trend:checked~.r-trend{display:block}
+#trend:checked~.picker [for=trend]{color:white;background:var(--teal)}
+#trend:focus-visible~.picker [for=trend]{outline:3px solid var(--orange);outline-offset:4px}
+</style></head>
+<body>
+<input type="radio" id="ko" name="language" checked>
+<input type="radio" id="en" name="language">
+<nav><a href="./index.html">Human World Model</a><label for="ko" lang="ko">한국어</label><label for="en" lang="en">English</label></nav>
+<main><header>
+<div class="kicker">58 &nbsp; / &nbsp; <span lang="ko">후향적 연구 초안 · 스탠퍼드 57명과 듀크 14명</span><span lang="en">RETROSPECTIVE DRAFT · STANFORD 57 AND DUKE 14</span></div>
+<h1><span lang="ko">5분 간격 기록으로 15분 뒤 센서값을 더 잘 예측할까?</span><span lang="en">Can five-minute readings improve a 15-minute sensor forecast?</span></h1>
+<p><span lang="ko">직전 하루의 5분 간격 기록으로 예측 모델을 보정했습니다. 기존 15분 간격 보정과 비교하면 15분 뒤 연속혈당측정기(CGM) 값의 평균 절대오차가 스탠퍼드에서 0.12 mg/dL, 듀크의 식후 기록에서 0.81 mg/dL 줄었습니다.</span><span lang="en">We adapted a model with five-minute readings from the preceding day. Compared with the earlier quarter-hour fit, mean absolute error for continuous glucose monitor (CGM) readings 15 minutes ahead fell by 0.12 mg/dL at Stanford and 0.81 mg/dL after Duke meals.</span></p>
+<div class="note"><span lang="ko">스탠퍼드의 차이는 작았습니다. 이 연구로는 개인의 실제 혈당, 소변 당분, 장기 상태나 진료상 이득을 판단할 수 없습니다.</span><span lang="en">The Stanford difference was small. The results cannot establish a person’s blood glucose, urinary glucose, organ function or benefit in care.</span></div>
+<div class="links"><a href="../?lang=auto#world/calibration/meals/five"><span lang="ko">전신에서 센서 끝까지</span><span lang="en">Explore the sensor in 3D</span> ↗</a>
+<a href="#accuracy"><span lang="ko">오차와 시각</span><span lang="en">Errors over time</span> ↓</a>
+<a href="#timing"><span lang="ko">검증과 한계</span><span lang="en">Checks and limits</span> ↓</a>
+<a href="./meal-pair.html"><span lang="ko">혈액과 센서 비교</span><span lang="en">Blood and CGM</span> →</a></div>
+</header>
+<section id="compare"><input name="ref" type="radio" id="previous" checked><input name="ref" type="radio" id="hold" ><input name="ref" type="radio" id="aligned" ><input name="ref" type="radio" id="shared" ><input name="ref" type="radio" id="trend" ><div class="picker"><b><span lang="ko">비교 기준</span><span lang="en">Compare with</span></b><label for="previous"><span lang="ko">기존 15분 보정</span><span lang="en">Prior 15-min fit</span></label><label for="hold"><span lang="ko">직전값 유지</span><span lang="en">Hold last</span></label><label for="aligned"><span lang="ko">같은 구간에 보정</span><span lang="en">Matched refit</span></label><label for="shared"><span lang="ko">공통 모델</span><span lang="en">Shared fit</span></label><label for="trend"><span lang="ko">추세 연장</span><span lang="en">Half trend</span></label></div>
+<div class="result r-previous">
+<p><span lang="ko">이전 모델은 직전 하루의 15분 단위 중앙값으로 계수 3개를 보정했습니다.</span><span lang="en">The earlier model adapts three coefficients using quarter-hour medians from the prior day.</span></p><div class="forests"><figure>
+<figcaption><span lang="ko">스탠퍼드</span><span lang="en">Stanford</span></figcaption>
+<p class="secondary"><span lang="ko">하루 전체 · 57명 · 23,480회</span><span lang="en">All day · 57 people · 23,480 forecasts</span></p>
+<div class="gauge "><span><span lang="ko">기존 15분 보정</span><span lang="en">Prior 15-min fit</span></span><div aria-hidden="true"><i style="width:44.285%"></i></div><b>5.31</b></div>
+<div class="gauge fit"><span><span lang="ko">5분 보정</span><span lang="en">5-min fit</span></span><div aria-hidden="true"><i style="width:43.271%"></i></div><b>5.19</b></div>
+<div class="score"><strong>−0.122</strong> [−0.146, −0.097]
+<p><b>53 / 57</b> <span lang="ko">명에서 오차 감소</span><span lang="en">people had lower error</span></p></div>
+</figure><figure>
+<figcaption><span lang="ko">듀크</span><span lang="en">Duke</span></figcaption>
+<p class="secondary"><span lang="ko">식후 · 14명 · 131끼 · 1,310회</span><span lang="en">After meals · 14 people · 131 meals · 1,310 forecasts</span></p>
+<div class="gauge "><span><span lang="ko">기존 15분 보정</span><span lang="en">Prior 15-min fit</span></span><div aria-hidden="true"><i style="width:67.593%"></i></div><b>8.11</b></div>
+<div class="gauge fit"><span><span lang="ko">5분 보정</span><span lang="en">5-min fit</span></span><div aria-hidden="true"><i style="width:60.871%"></i></div><b>7.30</b></div>
+<div class="score"><strong>−0.807</strong> [−1.194, −0.514]
+<p><b>14 / 14</b> <span lang="ko">명에서 오차 감소</span><span lang="en">people had lower error</span></p></div>
+</figure></div></div><div class="result r-hold">
+<p><span lang="ko">가장 최근 센서값이 15분 뒤에도 유지된다고 가정했습니다.</span><span lang="en">The last sensor value becomes the forecast for 15 minutes later.</span></p><div class="forests"><figure>
+<figcaption><span lang="ko">스탠퍼드</span><span lang="en">Stanford</span></figcaption>
+<p class="secondary"><span lang="ko">하루 전체 · 57명 · 23,480회</span><span lang="en">All day · 57 people · 23,480 forecasts</span></p>
+<div class="gauge "><span><span lang="ko">직전값 유지</span><span lang="en">Hold last</span></span><div aria-hidden="true"><i style="width:47.078%"></i></div><b>5.65</b></div>
+<div class="gauge fit"><span><span lang="ko">5분 보정</span><span lang="en">5-min fit</span></span><div aria-hidden="true"><i style="width:43.271%"></i></div><b>5.19</b></div>
+<div class="score"><strong>−0.457</strong> [−0.595, −0.332]
+<p><b>46 / 57</b> <span lang="ko">명에서 오차 감소</span><span lang="en">people had lower error</span></p></div>
+</figure><figure>
+<figcaption><span lang="ko">듀크</span><span lang="en">Duke</span></figcaption>
+<p class="secondary"><span lang="ko">식후 · 14명 · 131끼 · 1,310회</span><span lang="en">After meals · 14 people · 131 meals · 1,310 forecasts</span></p>
+<div class="gauge "><span><span lang="ko">직전값 유지</span><span lang="en">Hold last</span></span><div aria-hidden="true"><i style="width:76.947%"></i></div><b>9.23</b></div>
+<div class="gauge fit"><span><span lang="ko">5분 보정</span><span lang="en">5-min fit</span></span><div aria-hidden="true"><i style="width:60.871%"></i></div><b>7.30</b></div>
+<div class="score"><strong>−1.929</strong> [−3.165, −0.452]
+<p><b>12 / 14</b> <span lang="ko">명에서 오차 감소</span><span lang="en">people had lower error</span></p></div>
+</figure></div></div><div class="result r-aligned">
+<p><span lang="ko">이전 모델의 계수 3개를 새 모델과 같은 5분 기록 구간으로 보정했습니다.</span><span lang="en">We adapted the prior model’s three coefficients on the same windows of five-minute data as the new model.</span></p><div class="forests"><figure>
+<figcaption><span lang="ko">스탠퍼드</span><span lang="en">Stanford</span></figcaption>
+<p class="secondary"><span lang="ko">하루 전체 · 57명 · 23,480회</span><span lang="en">All day · 57 people · 23,480 forecasts</span></p>
+<div class="gauge "><span><span lang="ko">같은 구간에 보정</span><span lang="en">Matched refit</span></span><div aria-hidden="true"><i style="width:44.578%"></i></div><b>5.35</b></div>
+<div class="gauge fit"><span><span lang="ko">5분 보정</span><span lang="en">5-min fit</span></span><div aria-hidden="true"><i style="width:43.271%"></i></div><b>5.19</b></div>
+<div class="score"><strong>−0.157</strong> [−0.181, −0.132]
+<p><b>55 / 57</b> <span lang="ko">명에서 오차 감소</span><span lang="en">people had lower error</span></p></div>
+</figure><figure>
+<figcaption><span lang="ko">듀크</span><span lang="en">Duke</span></figcaption>
+<p class="secondary"><span lang="ko">식후 · 14명 · 131끼 · 1,310회</span><span lang="en">After meals · 14 people · 131 meals · 1,310 forecasts</span></p>
+<div class="gauge "><span><span lang="ko">같은 구간에 보정</span><span lang="en">Matched refit</span></span><div aria-hidden="true"><i style="width:68.482%"></i></div><b>8.22</b></div>
+<div class="gauge fit"><span><span lang="ko">5분 보정</span><span lang="en">5-min fit</span></span><div aria-hidden="true"><i style="width:60.871%"></i></div><b>7.30</b></div>
+<div class="score"><strong>−0.913</strong> [−1.466, −0.537]
+<p><b>14 / 14</b> <span lang="ko">명에서 오차 감소</span><span lang="en">people had lower error</span></p></div>
+</figure></div></div><div class="result r-shared">
+<p><span lang="ko">브르노에서 학습한 계수 7개를 그대로 쓰고, 직전 하루의 중앙값만 바꿨습니다.</span><span lang="en">The seven Brno coefficients stay fixed. Only the median comes from the preceding day.</span></p><div class="forests"><figure>
+<figcaption><span lang="ko">스탠퍼드</span><span lang="en">Stanford</span></figcaption>
+<p class="secondary"><span lang="ko">하루 전체 · 57명 · 23,480회</span><span lang="en">All day · 57 people · 23,480 forecasts</span></p>
+<div class="gauge "><span><span lang="ko">공통 모델</span><span lang="en">Shared fit</span></span><div aria-hidden="true"><i style="width:49.587%"></i></div><b>5.95</b></div>
+<div class="gauge fit"><span><span lang="ko">5분 보정</span><span lang="en">5-min fit</span></span><div aria-hidden="true"><i style="width:43.271%"></i></div><b>5.19</b></div>
+<div class="score"><strong>−0.758</strong> [−0.955, −0.576]
+<p><b>56 / 57</b> <span lang="ko">명에서 오차 감소</span><span lang="en">people had lower error</span></p></div>
+</figure><figure>
+<figcaption><span lang="ko">듀크</span><span lang="en">Duke</span></figcaption>
+<p class="secondary"><span lang="ko">식후 · 14명 · 131끼 · 1,310회</span><span lang="en">After meals · 14 people · 131 meals · 1,310 forecasts</span></p>
+<div class="gauge "><span><span lang="ko">공통 모델</span><span lang="en">Shared fit</span></span><div aria-hidden="true"><i style="width:83.865%"></i></div><b>10.06</b></div>
+<div class="gauge fit"><span><span lang="ko">5분 보정</span><span lang="en">5-min fit</span></span><div aria-hidden="true"><i style="width:60.871%"></i></div><b>7.30</b></div>
+<div class="score"><strong>−2.759</strong> [−5.435, −1.099]
+<p><b>13 / 14</b> <span lang="ko">명에서 오차 감소</span><span lang="en">people had lower error</span></p></div>
+</figure></div></div><div class="result r-trend">
+<p><span lang="ko">최근 15분 변화량의 절반을 직전값에 더했습니다. 더하는 값은 ±60 mg/dL로 제한했습니다.</span><span lang="en">We added half the last 15-minute change to the latest reading, limiting the increment to ±60 mg/dL.</span></p><div class="forests"><figure>
+<figcaption><span lang="ko">스탠퍼드</span><span lang="en">Stanford</span></figcaption>
+<p class="secondary"><span lang="ko">하루 전체 · 57명 · 23,480회</span><span lang="en">All day · 57 people · 23,480 forecasts</span></p>
+<div class="gauge "><span><span lang="ko">추세 연장</span><span lang="en">Half trend</span></span><div aria-hidden="true"><i style="width:46.301%"></i></div><b>5.56</b></div>
+<div class="gauge fit"><span><span lang="ko">5분 보정</span><span lang="en">5-min fit</span></span><div aria-hidden="true"><i style="width:43.271%"></i></div><b>5.19</b></div>
+<div class="score"><strong>−0.364</strong> [−0.451, −0.277]
+<p><b>50 / 57</b> <span lang="ko">명에서 오차 감소</span><span lang="en">people had lower error</span></p></div>
+</figure><figure>
+<figcaption><span lang="ko">듀크</span><span lang="en">Duke</span></figcaption>
+<p class="secondary"><span lang="ko">식후 · 14명 · 131끼 · 1,310회</span><span lang="en">After meals · 14 people · 131 meals · 1,310 forecasts</span></p>
+<div class="gauge "><span><span lang="ko">추세 연장</span><span lang="en">Half trend</span></span><div aria-hidden="true"><i style="width:72.560%"></i></div><b>8.71</b></div>
+<div class="gauge fit"><span><span lang="ko">5분 보정</span><span lang="en">5-min fit</span></span><div aria-hidden="true"><i style="width:60.871%"></i></div><b>7.30</b></div>
+<div class="score"><strong>−1.403</strong> [−2.306, −0.298]
+<p><b>12 / 14</b> <span lang="ko">명에서 오차 감소</span><span lang="en">people had lower error</span></p></div>
+</figure></div></div>
+<p class="guide"><span lang="ko">막대는 0~12 mg/dL 눈금에서 본 평균 절대오차(MAE)입니다. 굵은 수치는 5분 보정 오차에서 비교 기준의 오차를 뺀 값입니다. 음수일수록 5분 보정의 오차가 작습니다. 대괄호는 사람 단위 95% 부트스트랩 구간입니다.</span><span lang="en">Bars show mean absolute error (MAE) on a 0–12 mg/dL scale. Bold differences subtract the reference MAE from the five-minute fit’s MAE before rounding. Negative values favor the five-minute fit. Brackets give 95% participant bootstrap intervals.</span></p>
+</section>
+<div class="context"><span lang="ko">직전값을 그대로 예측한 경우와 비교해도 오차가 스탠퍼드에서 0.46 mg/dL, 듀크에서 1.93 mg/dL 줄었습니다. 반면 공통 모델을 이전 기록으로 보정하지 않고 적용했을 때는 두 곳 모두 직전값 유지보다 오차가 컸습니다.</span><span lang="en">The adapted fit also reduced MAE versus holding the last value by 0.46 mg/dL at Stanford and 1.93 mg/dL at Duke. Without local refitting the shared model had higher error than holding the last value at both sites.</span></div>
+<p class="guide"><span lang="ko">두 곳 모두 기존 보정과 직전값 유지에 대한 오차 차이의 95% 구간 상한이 0보다 작았습니다. 미리 정한 재현 기준을 충족했지만, 기기 처리나 입력 간격 중 무엇이 차이를 만들었는지는 구분하기 어렵습니다.</span><span lang="en">At both sites the upper 95% limits were below zero against both prespecified comparators. This met the replication rule. The study cannot separate effects of sampling, model design and sensor processing.</span></p>
+<div class="print"><table><caption><span lang="ko">5분 보정과 다른 네 방법의 오차 차이 · mg/dL</span><span lang="en">Five-minute fit versus the other four references · Δ MAE in mg/dL</span></caption><thead><tr><th scope="col"><span lang="ko">비교 기준</span><span lang="en">Reference</span></th><th scope="col"><span lang="ko">스탠퍼드</span><span lang="en">Stanford</span></th><th scope="col"><span lang="ko">듀크</span><span lang="en">Duke</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">직전값 유지</span><span lang="en">Hold last</span></th><td>−0.457 &nbsp; [−0.595, −0.332]</td><td>−1.929 &nbsp; [−3.165, −0.452]</td></tr><tr><th scope="row"><span lang="ko">같은 구간에 보정</span><span lang="en">Matched refit</span></th><td>−0.157 &nbsp; [−0.181, −0.132]</td><td>−0.913 &nbsp; [−1.466, −0.537]</td></tr><tr><th scope="row"><span lang="ko">공통 모델</span><span lang="en">Shared fit</span></th><td>−0.758 &nbsp; [−0.955, −0.576]</td><td>−2.759 &nbsp; [−5.435, −1.099]</td></tr><tr><th scope="row"><span lang="ko">추세 연장</span><span lang="en">Half trend</span></th><td>−0.364 &nbsp; [−0.451, −0.277]</td><td>−1.403 &nbsp; [−2.306, −0.298]</td></tr></tbody></table></div>
+<div class="print"><a href="https://yj-yu.github.io/human-worldmodel/research/cgm-resolution.html"><span lang="ko">웹에서 비교 기준 바꾸기</span><span lang="en">Change the comparator online</span></a> · <a href="https://yj-yu.github.io/human-worldmodel/?lang=auto#world/calibration/meals/five"><span lang="ko">3D 실험 열기</span><span lang="en">Open the 3D study</span></a> · <a href="https://yj-yu.github.io/human-worldmodel/research/meal-pair.html"><span lang="ko">혈액과 센서</span><span lang="en">Blood and sensor readings</span></a></div>
+<article id="accuracy">
+<h2><span lang="ko">같은 시점에서 여섯 방법을 비교했습니다</span><span lang="en">Six methods, the same forecast times</span></h2>
+<p><span lang="ko">브르노 58명의 식사 575건으로 모델을 개발했습니다. 여섯 차례에 걸쳐 학습, 구간 보정, 평가에 참여하는 사람을 분리했습니다. 스탠퍼드와 듀크에서는 브르노 학습 결과를 고정하고 이전 기록으로만 개인별 계수를 보정했습니다.</span><span lang="en">We used 575 meals from 58 people in Brno. Six rotations kept fitting, interval calibration and testing on separate people. For external testing at Stanford and Duke, we froze the Brno fit and adapted coefficients only on earlier records.</span></p>
+<div class="grids">
+<table><caption><span lang="ko">평균 절대오차 · mg/dL</span><span lang="en">Mean absolute error · mg/dL</span></caption><thead><tr><th scope="col"><span lang="ko">기준</span><span lang="en">Method</span></th><th scope="col"><span lang="ko">브르노</span><span lang="en">Brno</span></th><th scope="col"><span lang="ko">스탠퍼드</span><span lang="en">Stanford</span></th><th scope="col"><span lang="ko">듀크</span><span lang="en">Duke</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">기존 15분 보정</span><span lang="en">Prior 15-min fit</span></th><td>8.73</td><td>5.31</td><td>8.11</td></tr><tr><th scope="row"><span lang="ko">직전값 유지</span><span lang="en">Hold last</span></th><td>9.86</td><td>5.65</td><td>9.23</td></tr><tr><th scope="row"><span lang="ko">같은 구간에 보정</span><span lang="en">Matched refit</span></th><td>8.71</td><td>5.35</td><td>8.22</td></tr><tr><th scope="row"><span lang="ko">공통 모델</span><span lang="en">Shared fit</span></th><td>8.66</td><td>5.95</td><td>10.06</td></tr><tr><th scope="row"><span lang="ko">추세 연장</span><span lang="en">Half trend</span></th><td>11.36</td><td>5.56</td><td>8.71</td></tr><tr class="chosen"><th scope="row"><span lang="ko">5분 보정</span><span lang="en">5-min fit</span></th><td>8.60</td><td>5.19</td><td>7.30</td></tr></tbody></table>
+<table><caption><span lang="ko">5분 보정의 90% 목표 구간</span><span lang="en">5-min fit · 90% target intervals</span></caption><thead><tr><th scope="col"><span lang="ko">지표</span><span lang="en">Measure</span></th><th scope="col"><span lang="ko">브르노</span><span lang="en">Brno</span></th><th scope="col"><span lang="ko">스탠퍼드</span><span lang="en">Stanford</span></th><th scope="col"><span lang="ko">듀크</span><span lang="en">Duke</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">예측 횟수</span><span lang="en">Forecasts</span></th><td>5,665</td><td>23,480</td><td>1,310</td></tr><tr><th scope="row"><span lang="ko">편향</span><span lang="en">Bias</span></th><td>−0.19</td><td>−0.38</td><td>−1.74</td></tr><tr><th scope="row"><span lang="ko">포함률</span><span lang="en">Coverage</span></th><td>90.0%</td><td>95.5%</td><td>91.2%</td></tr><tr><th scope="row"><span lang="ko">구간 폭</span><span lang="en">Full width</span></th><td>39.45</td><td>32.64</td><td>33.29</td></tr><tr><th scope="row"><span lang="ko">구간 점수</span><span lang="en">Interval score</span></th><td>53.82</td><td>38.52</td><td>47.76</td></tr></tbody></table>
+</div>
+<p class="guide"><span lang="ko">추세는 직전 15분 변화의 절반을 더합니다. 같은 구간 보정은 5분 보정과 동일한 구간에 기존 모델을 맞춥니다. 편향은 예측에서 관측을 뺀 평균입니다. 포함률은 관측이 구간 안에 든 비율입니다. 구간 점수는 전체 폭에 구간 밖 거리의 20배를 더하며 낮을수록 좋습니다. 오차, 폭, 점수의 단위는 mg/dL입니다.</span><span lang="en">Half trend adds half the last 15-minute change. Matched refit adapts the prior model on the new model’s windows. Bias averages prediction minus observation. Coverage counts how often an interval includes the observation. Interval score adds 20 times the distance outside to the full width. Lower is better. Errors, width and score are in mg/dL.</span></p>
+<h2><span lang="ko">식후 어느 시점에서 차이가 났을까?</span><span lang="en">When did the forecasts differ after meals?</span></h2>
+<p><b class="mark">● <span lang="ko">5분 보정</span><span lang="en">5-min fit</span></b> &nbsp; <b class="ref">◆ <span lang="ko">기존 15분 보정</span><span lang="en">Prior 15-min fit</span></b> &nbsp; · &nbsp; <span lang="ko">15분 뒤 센서값의 평균 절대오차</span><span lang="en">MAE for the CGM reading 15 minutes later</span></p>
+<div class="forests"><figure class="chart"><figcaption><span lang="ko">브르노</span><span lang="en">Brno</span> <span class="secondary"> · mg/dL</span></figcaption>
+<svg viewBox="0 0 321 168" aria-hidden="true">
+<g font-size="11" text-anchor="middle" fill="#435b60"><path d="M34 143h270" stroke="#ccd8d4"/><text x="22" y="147">0</text><path d="M34 113h270" stroke="#ccd8d4"/><text x="22" y="117">3</text><path d="M34 83h270" stroke="#ccd8d4"/><text x="22" y="87">6</text><path d="M34 53h270" stroke="#ccd8d4"/><text x="22" y="57">9</text><path d="M34 23h270" stroke="#ccd8d4"/><text x="22" y="27">12</text><text x="34" y="162">60</text><text x="64" y="162">65</text><text x="94" y="162">70</text><text x="124" y="162">75</text><text x="154" y="162">80</text><text x="184" y="162">85</text><text x="214" y="162">90</text><text x="244" y="162">95</text><text x="274" y="162">100</text><text x="304" y="162">105</text></g>
+<g fill="#a43d15"><polyline fill="none" stroke="#a43d15" stroke-width="2.3" points="34,43.264 64,49.023 94,54.529 124,55.965 154,56.926 184,62.148 214,56.810 244,58.078 274,61.794 304,62.383"/><g transform="translate(34,43.264)"><path d="M0 -4l4 4 -4 4 -4 -4Z"/></g><g transform="translate(64,49.023)"><path d="M0 -4l4 4 -4 4 -4 -4Z"/></g><g transform="translate(94,54.529)"><path d="M0 -4l4 4 -4 4 -4 -4Z"/></g><g transform="translate(124,55.965)"><path d="M0 -4l4 4 -4 4 -4 -4Z"/></g><g transform="translate(154,56.926)"><path d="M0 -4l4 4 -4 4 -4 -4Z"/></g><g transform="translate(184,62.148)"><path d="M0 -4l4 4 -4 4 -4 -4Z"/></g><g transform="translate(214,56.810)"><path d="M0 -4l4 4 -4 4 -4 -4Z"/></g><g transform="translate(244,58.078)"><path d="M0 -4l4 4 -4 4 -4 -4Z"/></g><g transform="translate(274,61.794)"><path d="M0 -4l4 4 -4 4 -4 -4Z"/></g><g transform="translate(304,62.383)"><path d="M0 -4l4 4 -4 4 -4 -4Z"/></g></g>
+<g fill="#00655a"><polyline fill="none" stroke="#00655a" stroke-width="2.3" points="34,46.087 64,50.027 94,53.134 124,58.325 154,60.439 184,62.792 214,55.706 244,59.093 274,64.984 304,63.989"/><g transform="translate(34,46.087)"><circle r="3.2"/></g><g transform="translate(64,50.027)"><circle r="3.2"/></g><g transform="translate(94,53.134)"><circle r="3.2"/></g><g transform="translate(124,58.325)"><circle r="3.2"/></g><g transform="translate(154,60.439)"><circle r="3.2"/></g><g transform="translate(184,62.792)"><circle r="3.2"/></g><g transform="translate(214,55.706)"><circle r="3.2"/></g><g transform="translate(244,59.093)"><circle r="3.2"/></g><g transform="translate(274,64.984)"><circle r="3.2"/></g><g transform="translate(304,63.989)"><circle r="3.2"/></g></g>
+</svg><small><span lang="ko">가로축은 예측을 낸 식후 시각(분)입니다.</span><span lang="en">Horizontal axis shows minutes from meal to forecast issue.</span></small>
+</figure><figure class="chart"><figcaption><span lang="ko">듀크</span><span lang="en">Duke</span> <span class="secondary"> · mg/dL</span></figcaption>
+<svg viewBox="0 0 321 168" aria-hidden="true">
+<g font-size="11" text-anchor="middle" fill="#435b60"><path d="M34 143h270" stroke="#ccd8d4"/><text x="22" y="147">0</text><path d="M34 113h270" stroke="#ccd8d4"/><text x="22" y="117">3</text><path d="M34 83h270" stroke="#ccd8d4"/><text x="22" y="87">6</text><path d="M34 53h270" stroke="#ccd8d4"/><text x="22" y="57">9</text><path d="M34 23h270" stroke="#ccd8d4"/><text x="22" y="27">12</text><text x="34" y="162">60</text><text x="64" y="162">65</text><text x="94" y="162">70</text><text x="124" y="162">75</text><text x="154" y="162">80</text><text x="184" y="162">85</text><text x="214" y="162">90</text><text x="244" y="162">95</text><text x="274" y="162">100</text><text x="304" y="162">105</text></g>
+<g fill="#a43d15"><polyline fill="none" stroke="#a43d15" stroke-width="2.3" points="34,42.213 64,36.570 94,53.313 124,58.999 154,65.013 184,69.261 214,79.362 244,74.874 274,69.864 304,69.410"/><g transform="translate(34,42.213)"><path d="M0 -4l4 4 -4 4 -4 -4Z"/></g><g transform="translate(64,36.570)"><path d="M0 -4l4 4 -4 4 -4 -4Z"/></g><g transform="translate(94,53.313)"><path d="M0 -4l4 4 -4 4 -4 -4Z"/></g><g transform="translate(124,58.999)"><path d="M0 -4l4 4 -4 4 -4 -4Z"/></g><g transform="translate(154,65.013)"><path d="M0 -4l4 4 -4 4 -4 -4Z"/></g><g transform="translate(184,69.261)"><path d="M0 -4l4 4 -4 4 -4 -4Z"/></g><g transform="translate(214,79.362)"><path d="M0 -4l4 4 -4 4 -4 -4Z"/></g><g transform="translate(244,74.874)"><path d="M0 -4l4 4 -4 4 -4 -4Z"/></g><g transform="translate(274,69.864)"><path d="M0 -4l4 4 -4 4 -4 -4Z"/></g><g transform="translate(304,69.410)"><path d="M0 -4l4 4 -4 4 -4 -4Z"/></g></g>
+<g fill="#00655a"><polyline fill="none" stroke="#00655a" stroke-width="2.3" points="34,55.064 64,50.094 94,57.954 124,65.278 154,76.226 184,79.114 214,83.762 244,80.337 274,76.563 304,75.153"/><g transform="translate(34,55.064)"><circle r="3.2"/></g><g transform="translate(64,50.094)"><circle r="3.2"/></g><g transform="translate(94,57.954)"><circle r="3.2"/></g><g transform="translate(124,65.278)"><circle r="3.2"/></g><g transform="translate(154,76.226)"><circle r="3.2"/></g><g transform="translate(184,79.114)"><circle r="3.2"/></g><g transform="translate(214,83.762)"><circle r="3.2"/></g><g transform="translate(244,80.337)"><circle r="3.2"/></g><g transform="translate(274,76.563)"><circle r="3.2"/></g><g transform="translate(304,75.153)"><circle r="3.2"/></g></g>
+</svg><small><span lang="ko">가로축은 예측을 낸 식후 시각(분)입니다.</span><span lang="en">Horizontal axis shows minutes from meal to forecast issue.</span></small>
+</figure></div>
+<p><span lang="ko">듀크에서는 열 시점 모두 5분 보정의 오차가 작았습니다. 브르노에서는 70분과 90분에 기존 방식의 오차가 더 작았습니다. 시점별 비교는 탐색적입니다. 스탠퍼드에서는 식사 시각을 추정하지 않았습니다.</span><span lang="en">The five-minute fit had a smaller error at all ten Duke times. In Brno, the prior fit had lower errors at minutes 70 and 90. These time profiles are descriptive. We did not infer meals at Stanford.</span></p>
+<details><summary><span lang="ko">그래프의 수치 확인</span><span lang="en">Read the chart values</span></summary><table><caption><span lang="ko">시점별 오차 · mg/dL</span><span lang="en">MAE by issue time · mg/dL</span></caption><thead><tr><th scope="col"><span lang="ko">분</span><span lang="en">Min</span></th><th scope="col"><span lang="ko">브르노</span><span lang="en">Brno</span><small><span lang="ko">기존</span><span lang="en">Prior</span></small></th><th scope="col"><span lang="ko">브르노</span><span lang="en">Brno</span><small><span lang="ko">5분 보정</span><span lang="en">5-min fit</span></small></th><th scope="col"><span lang="ko">듀크</span><span lang="en">Duke</span><small><span lang="ko">기존</span><span lang="en">Prior</span></small></th><th scope="col"><span lang="ko">듀크</span><span lang="en">Duke</span><small><span lang="ko">5분 보정</span><span lang="en">5-min fit</span></small></th></tr></thead><tbody><tr><th scope="row">60</th><td>9.97</td><td>9.69</td><td>10.08</td><td>8.79</td></tr><tr><th scope="row">65</th><td>9.40</td><td>9.30</td><td>10.64</td><td>9.29</td></tr><tr><th scope="row">70</th><td>8.85</td><td>8.99</td><td>8.97</td><td>8.50</td></tr><tr><th scope="row">75</th><td>8.70</td><td>8.47</td><td>8.40</td><td>7.77</td></tr><tr><th scope="row">80</th><td>8.61</td><td>8.26</td><td>7.80</td><td>6.68</td></tr><tr><th scope="row">85</th><td>8.09</td><td>8.02</td><td>7.37</td><td>6.39</td></tr><tr><th scope="row">90</th><td>8.62</td><td>8.73</td><td>6.36</td><td>5.92</td></tr><tr><th scope="row">95</th><td>8.49</td><td>8.39</td><td>6.81</td><td>6.27</td></tr><tr><th scope="row">100</th><td>8.12</td><td>7.80</td><td>7.31</td><td>6.64</td></tr><tr><th scope="row">105</th><td>8.06</td><td>7.90</td><td>7.36</td><td>6.78</td></tr></tbody></table></details>
+<p class="guide"><span lang="ko">브르노에서 보지 않은 사람의 오차로 구간 배수를 구했습니다. 폭은 이전 날의 연속한 15분 중앙값 간 변동에 따라 달라집니다. 90%는 한 번의 예측에 대한 목표입니다. 한 사람의 모든 시점을 함께 포함할 확률을 뜻하지 않습니다.</span><span lang="en">We scaled held-out Brno errors by prior-day variability between adjacent quarter-hour medians. The 90% target concerns one forecast at a time. It gives no guarantee for an individual’s full sequence.</span></p></article>
+<article id="timing">
+<h2><span lang="ko">기록 시각을 엄격히 제한해도 차이가 남을까?</span><span lang="en">Does the advantage survive tighter timing rules?</span></h2>
+<p><span lang="ko">입력 7칸과 목표 한 칸마다 유효한 측정 시각이 하나씩이고 마지막 입력에서 목표까지 14~16분인 경우만 다시 채점했습니다. 듀크에서는 기존 연구처럼 식후 60·75·90·105분에 낸 예측도 따로 평가했습니다.</span><span lang="en">We rescored windows with exactly one valid timestamp in each of the seven input bins and the target bin, requiring 14–16 elapsed minutes from latest input to target. At Duke we also checked the original schedule at 60, 75, 90 and 105 minutes after eating.</span></p>
+<table><caption><span lang="ko">5분 보정 − 기존 15분 보정 · 평균 절대오차 차이 (mg/dL)</span><span lang="en">5-min fit minus prior 15-min fit · difference in MAE (mg/dL)</span></caption><thead><tr><th scope="col"><span lang="ko">조건</span><span lang="en">Subset</span></th><th scope="col"><span lang="ko">횟수</span><span lang="en">Count</span></th><th scope="col">Δ</th><th scope="col"><span lang="ko">95% 구간</span><span lang="en">95% interval</span></th><th scope="col"><span lang="ko">개선</span><span lang="en">Improved</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">스탠퍼드</span><span lang="en">Stanford</span> · <span lang="ko">단일 시각</span><span lang="en">Strict</span></th><td>23,466</td><td>−0.122</td><td>[−0.147, −0.097]</td><td>53/57</td></tr><tr><th scope="row"><span lang="ko">듀크</span><span lang="en">Duke</span> · <span lang="ko">단일 시각</span><span lang="en">Strict</span></th><td>1,308</td><td>−0.810</td><td>[−1.196, −0.517]</td><td>14/14</td></tr><tr><th scope="row"><span lang="ko">듀크</span><span lang="en">Duke</span> · <span lang="ko">네 시점</span><span lang="en">Four times</span></th><td>524</td><td>−0.732</td><td>[−1.092, −0.413]</td><td>13/14</td></tr></tbody></table>
+<div class="text">
+<section><h3><span lang="ko">각 예측에서 알 수 있었던 값</span><span lang="en">What the fit could see</span></h3>
+<p><span lang="ko">최근 30분간 5분마다 마지막 센서값을 골랐습니다. 새 모델은 연속한 여섯 차이와 이전 하루 중앙값으로부터의 거리를 학습합니다. 이전 하루에는 5분 칸 285개 중 228개 이상과 빠짐없이 이어진 10칸짜리 구간 96개 이상이 필요합니다. 빈칸은 채우지 않았습니다.</span><span lang="en">We took the latest reading in each five-minute bin over the recent half hour. Ridge regression uses six increments and the gap from the prior day’s median. We required at least 228 of 285 earlier bins and 96 complete ten-bin windows, allowing overlap. We did not fill gaps.</span></p>
+<p><span lang="ko">식사 전 1,440분부터 15분 전까지의 기록으로 한 번 보정해 식후 열 번 사용했습니다. 스탠퍼드에서는 15분마다 예측을 내고 각 예측 1,500분 전부터 75분 전까지의 기록으로 보정했습니다.</span><span lang="en">The earlier history spans −1,440 to −15 minutes from eating. We froze that adaptation for ten forecasts. Stanford uses quarter-hour issues and a history from 1,500 to 75 minutes before each issue.</span></p></section>
+<section><h3><span lang="ko">어디까지 믿을 수 있을까?</span><span lang="en">How far does the result transfer?</span></h3>
+<p><span lang="ko">사람마다 같은 가중치를 주고 식사별로 먼저 평균했습니다. 스탠퍼드에서는 사람 안에서 예측별로 평균했습니다. 모델을 고정한 채 사람을 10,000회 복원추출해 구간을 구했습니다. 겹치는 예측 횟수보다 참여자 수가 중요합니다.</span><span lang="en">We averaged within meals, then within people, weighting people equally. At Stanford we averaged all forecasts per person. Intervals use 10,000 participant bootstrap samples at fixed fits. Overlapping forecasts share inputs.</span></p>
+<p><span lang="ko">첫 비교는 스탠퍼드에서 기존 방식과의 차이였습니다. 전체 후보 153,455건 중 일부만 기록 요건을 충족했습니다. 식사 분석은 추적 기록이 있는 경우만 포함했습니다. 듀크와 홀 연구의 다른 자료는 앞서 사용했습니다. 기기의 지연과 신호 처리가 결과에 영향을 줄 수 있습니다.</span><span lang="en">Stanford versus the prior fit was primary. Only a fraction of 153,455 candidate times had enough data. Meals required follow-up. We knew earlier Duke results and other Hall supplements. Device lag and processing could affect errors.</span></p></section>
+</div>
+<p class="guide"><span lang="ko">공개 저장소에 분석 순서를 남긴 후향 연구 초안입니다. 외부 사전 등록이나 임상 검증은 거치지 않았습니다.</span><span lang="en">Retrospective draft with a repository record of analysis order. No external registration or clinical validation.</span></p>
+<p><a href="https://github.com/yj-yu/human-worldmodel/blob/72a7cb2f77d62532548a9f8fc6945c960c09c422/tools/evidence/CGM_RESOLUTION_PLAN.md"><span lang="ko">계획</span><span lang="en">Plan</span></a> · <a href="https://github.com/yj-yu/human-worldmodel/tree/2f1ad4aa83159ba29c35efb972edea88351f193f/tools/evidence"><span lang="ko">고정 모델과 코드</span><span lang="en">Frozen model and code</span></a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/4873ffd7b63a7a72aa165a414e50b72f8662d308/tools/evidence/CGM_RESOLUTION.md"><span lang="ko">전체 방법과 결과</span><span lang="en">Full methods and results</span></a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/4873ffd7b63a7a72aa165a414e50b72f8662d308/tools/evidence/cgm_resolution_verify.py"><span lang="ko">독립 재계산</span><span lang="en">Independent checks</span></a></p>
+<ol class="refs">
+<li>Saclova et al. <a href="https://doi.org/10.13026/hv8f-3w60">BUT CGM 1.0.0</a>, PhysioNet. <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <span lang="ko">단위 변환, 식사 정렬, 모델 학습과 구간 보정.</span><span lang="en">Unit conversion, meal alignment, fitting and interval calibration.</span></li>
+<li>Hall et al. <a href="https://doi.org/10.1371/journal.pbio.2005143">Glucotypes reveal new patterns of glucose dysregulation</a>. PLOS Biology (2018). <a href="https://doi.org/10.1371/journal.pbio.2005143.s010">S1 Data</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. <span lang="ko">화면 시각 기준 정렬과 평가.</span><span lang="en">Display clock alignment and scoring.</span></li>
+<li>Contains information from Cho, Kim, Bent and Dunn. <a href="https://doi.org/10.13026/aw6y-fc44">BIG IDEAs Lab Glycemic Variability and Wearable Device Data 1.1.3</a>, PhysioNet. <a href="https://opendatacommons.org/licenses/by/1-0/">ODC-By 1.0</a>. <span lang="ko">식품 묶음, 센서 정렬과 평가.</span><span lang="en">Food grouping, sensor alignment and scoring.</span></li></ol>
+</article>
+</main><footer><a href="./index.html">← <span lang="ko">연구 노트</span><span lang="en">Research index</span></a><a href="../?lang=auto#world/calibration/meals/five">Human World Model · 3D ↗</a></footer>
+</body></html>

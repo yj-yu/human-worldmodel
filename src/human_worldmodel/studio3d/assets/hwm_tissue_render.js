@@ -1,4 +1,4 @@
-/* Materials for the three-scale tissue viewer. The CPU path shares the
+/* Materials for the multiscale tissue viewer. The CPU path shares the
  * indexed meshes, projection, poses and palette with WebGL. */
 (function (S) {
   'use strict';
@@ -38,6 +38,13 @@
     pad: '#dbece9',
     body: '#f1ece4',
     stroma: '#b08299',
+    lipid: '#edac62',
+    fibril: '#eca290',
+    mem: '#258f9b',
+    electrode: '#bbdadf',
+    microVein: '#8a4280',
+    microArtery: '#e43747',
+    gold: '#ecae64',
   };
   const palette = Object.fromEntries(
     Object.entries(colors).map(([name, h]) => [
@@ -110,7 +117,29 @@
      float edge=cellMargin(vec2(.16*point.x,.53*(point.y+point.z))+.058*pores);
      material=mix(material*.76,material,smoothstep(.0,.102,edge));
    }
-   if(!atom&&!device)material*=1.+detail*(blood?.11:.34);
+   if(kind==36) {
+     float rim=smoothstep(.15,.53,pores);
+     material*=vec3(1.,.80+.16*uv.x,.58+.34*uv.x)*(.76+.225*uv.x+.093*stain);
+     material+=vec3(.12,.10,.028)*rim*.7;
+     wet=.65;
+   } else if(kind==37) {
+     float threads=sin(90.*uv.y+14.*point.y+stain);
+     material*=.88+.065*threads;
+     wet=.39;
+   } else if(kind==38) {
+     float fleck=cellMargin(vec2(2.1*point.x+.64*point.z,point.y*2.8)+.11*stain);
+     material=mix(material*.81,material+vec3(.01,.15,.14),smoothstep(.03,.21,fleck));
+     wet=.96;
+   } else if(kind==39||kind==42) {
+     float lines=.5+.5*sin((point.y+.055*stain)*47.);
+     material*=.94+.058*lines;
+     wet=1.08;
+   } else if(kind==40||kind==41) {
+     float fleck=cellMargin(vec2(point.y*.84,.54*point.x+.7*point.z)+.17*stain);
+     material=mix(material*vec3(.86,.6,.73),material,smoothstep(.01,.13,fleck));
+     wet=.77;
+   }
+   if(!atom&&!device)material*=1.+detail*(kind==39||kind==42?.04:(blood||kind==36?.15:.34));
    vec3 primary=normalize(vec3(-.43,.68,.58));
    vec3 secondary=normalize(vec3(.83,.35,.28));
    vec3 below=normalize(vec3(-.47,-.76,.32));
@@ -129,12 +158,19 @@
    vec3 surface=light*material+wet*wetCoat;
    surface+=vec3(.19,.23,.31)*(.38+wet)*edge*edge;
    if(blood||vessel)surface+=vec3(.27,.043,.024)*edge*max(0.,1.-main);
+   if(kind==39||kind==42){
+     float strip=.58*pow(max(0.,dot(vec3(.94,.11,.316),r)),9.)+.84*pow(max(0.,dot(vec3(-.9,-.01,.435),r)),17.);
+     surface=surface*vec3(.92,.88,.77)+vec3(.86,.82,.69)*strip;
+   }
+   if(kind==38)surface+=vec3(.01,.2,.21)*(.41+.54*edge);
+   if(kind==36)surface+=vec3(.19,.058,.036)*edge*(1.-diffuse);
    if(kind==7)surface=material*tint*(.91+.34*diffuse)+.32*pow(n.z,4.)+wetCoat*.6;
    if(marked)surface+=vec3(.1,.23,.25);
    color=vec4(surface,1.);
  }`;
   const views = {
     skin: [[0, -1.03, -0.12], 7.06, 6.53, 11, -0.28, 0.18],
+    tip: [[-1.13, 9.1, 0], 59.4, 66.8, 82, -0.13, 0.084],
     capillary: [[0, 0.4, 0], 23.6, 33.8, 48, 0.099, -0.12],
     molecule: [[0, 0, 0], 9.2, 9.4, 16, 0.34, -0.95],
   };
@@ -145,7 +181,7 @@
     fragment: shader,
     cacheStatic: true,
     sharp: ['molecule'],
-    focusDepth: { skin: 0.35, capillary: 1.15 },
+    focusDepth: { skin: 0.35, tip: 5.9, capillary: 1.15 },
   });
   S.TissueRender = Object.freeze({ ...renderer, palette });
 })(globalThis.HWMStudio);

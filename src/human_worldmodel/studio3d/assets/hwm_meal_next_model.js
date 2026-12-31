@@ -31,18 +31,19 @@
   }
   // The ridge term makes this symmetric system positive definite.
   function solve(mat, rhs) {
+    const n = rhs.length;
     const w = mat.map((row, i) => [...row, rhs[i]]);
-    for (let j = 0; j < 3; j++) {
+    for (let j = 0; j < n; j++) {
       const pivot = w[j][j];
       if (!(pivot > 0 && Number.isFinite(pivot))) throw new RangeError('fit');
-      for (let k = j; k < 4; k++) w[j][k] /= pivot;
-      for (let i = 0; i < 3; i++) {
+      for (let k = j; k <= n; k++) w[j][k] /= pivot;
+      for (let i = 0; i < n; i++) {
         if (i === j) continue;
         const r = w[i][j];
-        for (let k = j; k < 4; k++) w[i][k] -= r * w[j][k];
+        for (let k = j; k <= n; k++) w[i][k] -= r * w[j][k];
       }
     }
-    return w.map((row) => row[3]);
+    return w.map((row) => row[n]);
   }
   function history(days) {
     if (
@@ -161,5 +162,5 @@
     }
     return values.join('\r\n') + '\r\n';
   }
-  S.MealNextModel = Object.freeze({ request, methods, valid, history, context, issue, replay, csv });
+  S.MealNextModel = Object.freeze({ request, methods, valid, history, context, issue, replay, csv, median, solve });
 })(globalThis.HWMStudio);

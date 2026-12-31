@@ -33,21 +33,25 @@
       root,
       l,
       args.software,
-      () => optics(true),
+      (level) => (level ? inspect(level) : optics(true)),
       () => play(false),
     );
     const plot = S.MealUpdatePlot.create(q('plot'), seek);
     const hourPane = root.querySelector('#mh-shell');
     const hour = S.MealHourLab.create(root, l, save, csv, seek, () => play(false));
-    const pair = S.MealPairLab.create(root, t, on, save, csv, seek, play, (level) => {
-      if (!active || mode !== 'pair') return;
+    function inspect(level) {
+      if (!active || (mode !== 'pair' && mode !== 'five')) return;
       play(false);
       optics(true);
       scene.select(level);
       small.scrollIntoView({ block: 'nearest' });
       root.querySelector('#tg-mesh').focus({ preventScroll: true });
-    });
-    const studyFor = (cmd) => (cmd.mealPair ? 'pair' : cmd.mealPath ? 'path' : cmd.mealDay ? 'day' : cmd.mealHour ? 'hour' : 'first');
+    }
+    const pair = S.MealPairLab.create(root, t, on, save, csv, seek, play, inspect);
+    const five = S.CgmResolutionLab.create(root, t, on, save, csv, seek, play, inspect);
+    const stepButtons = Array.from(root.querySelectorAll('[data-h5-play]'));
+    const fivePlay = root.querySelector('#h5-play');
+    const studyFor = (cmd) => (cmd.mealFive ? 'five' : cmd.mealPair ? 'pair' : cmd.mealPath ? 'path' : cmd.mealDay ? 'day' : cmd.mealHour ? 'hour' : 'first');
     let mode = studyFor(args);
     const pathPlay = root.querySelector('#mp-play');
     const foods = [...S.FruitModel.foods];
@@ -117,8 +121,8 @@
         else el.removeAttribute('aria-current');
       }
       const row = lap.sample(age);
-      if (micro) scene.update(mode === 'pair' ? { ...row, paired:true } : row);
-      else body.update(lap, row, !!timer, item);
+      if (micro) scene.update(mode === 'pair' || mode === 'five' ? { ...row, paired:true } : row);
+      else body.update(lap, mode === 'five' ? { ...row, five:true } : row, !!timer, item);
     }
     function evidence() {
       const group = A.sites[site];
@@ -168,6 +172,7 @@
     function forecast() {
       if (!active || !lap) return;
       if (mode === 'pair') return pair.update(lap, age, item, micro);
+      if (mode === 'five') return five.update(lap, age, micro);
       if (mode !== 'first')
         return hour.update(lap, age, mode === 'day' || mode === 'path', micro, mode === 'path');
       const sim = source === 'sim';
@@ -266,14 +271,22 @@
       const pairPlay = root.querySelector('#mx-play');
       pairPlay.innerHTML = pathPlay.innerHTML;
       pairPlay.setAttribute('aria-pressed', String(flag));
+      fivePlay.innerHTML = pathPlay.innerHTML;
+      fivePlay.setAttribute('aria-pressed', String(flag));
+      for (const b of stepButtons) {
+        b.setAttribute('aria-pressed', String(flag));
+        b.setAttribute('aria-label', flag ? t('멈춤', 'Pause') : t('5분씩 재생','Play in five-minute steps'));
+        b.innerHTML = icon(flag ? 'pause' : 'play', 15);
+      }
       if (!flag) return;
       function next() {
         if (!active || document.hidden || closed) return play(false);
-        move((Math.floor(age / 15) + 1) * 15);
+        const step = mode === 'five' ? 5 : 15;
+        move((Math.floor(age / step) + 1) * step);
         if (age >= 120) return play(false);
         timer = setTimeout(next, 1350);
       }
-      if (age === 120) move(mode === 'path' ? 60 : 0);
+      if (age === 120) move(mode === 'path' || mode === 'five' ? 60 : 0);
       timer = setTimeout(next, 1350);
     }
     function seek(v) {
@@ -353,10 +366,15 @@
     }
     function configure() {
       const paired = mode === 'pair';
-      const later = !paired && mode !== 'first';
+      const later = !paired && mode !== 'first' && mode !== 'five';
       press('study', mode);
       q('first').hidden = mode !== 'first';
       hourPane.hidden = !later;
+      q('scope').hidden = mode === 'five';
+      if (mode === 'five') {
+        q('status').textContent = t('연구용', 'Research');
+        return;
+      }
       const outside = later
         ? S.MealHourModel.outside(lap)
         : lap.outside || ['custom', 'world', 'sentence'].includes(item);
@@ -383,6 +401,7 @@
       clearInputs();
       hour.close();
       pair.close();
+      five.close();
       source = 'sim';
       q('reveal').checked = false;
       mode = next;
@@ -394,6 +413,7 @@
       try {
         const text = q('query').value.trim();
         const command =
+          S.CgmResolutionModel.request(text) ||
           S.MealPairModel.request(text) ||
           S.MealNextModel.request(text) ||
           S.MealPathModel.request(text) ||
@@ -474,6 +494,9 @@
     on(root.querySelector('#mx-play'), 'click', () => {
       if (active && mode === 'pair') play(!timer);
     });
+    for (const b of [fivePlay, ...stepButtons]) on(b, 'click', () => {
+      if (active && mode === 'five') play(!timer);
+    });
     on(pathPlay, 'click', () => {
       if (active && mode === 'path') play(!timer);
     });
@@ -514,6 +537,7 @@
         q('agenda').replaceChildren();
         hour.close();
         pair.close();
+        five.close();
         raw = lap = base = custom = null;
         source = 'sim';
         optics(false);

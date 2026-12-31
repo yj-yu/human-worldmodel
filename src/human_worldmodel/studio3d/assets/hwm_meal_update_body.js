@@ -28,6 +28,7 @@
        <div id="mu-mesh" tabindex="0" role="img" aria-label="${description}"></div>
        <svg id="mu-guides" aria-hidden="true"></svg>
        ${[0, 1, 2].map((i) => `<button id="mu-pin${i}" type="button" class="mu-pin" hidden><span></span><b></b></button>`).join('')}
+       <button type="button" id="mu-sensor" class="mu-pin mu-right" hidden><span>CGM</span><b>${t('센서 끝','Sensor tip')} ›</b></button>
        ${Panel.open(t)}
        <button id="mu-motion" type="button" aria-pressed="false"></button>
        <div class="tg-camera">
@@ -44,6 +45,7 @@
      </div>
      <button id="mq-strip" type="button" hidden></button>
      ${S.MealPairView.glance(t, 'macro')}
+     ${S.CgmResolutionView.strip(t,'macro')}
      <div class="mu-mass">
         <div><b>${t('가용 탄수화물', 'Available carbohydrate')}</b><span id="mu-consumed"></span></div>
         <div id="mu-bar" aria-hidden="true">${['stomach', 'intestine', 'absorbed'].map((key) => `<i class="mu-${key}" id="mu-fill-${key}"></i>`).join('')}</div>
@@ -99,6 +101,23 @@
       const guides = q('guides'),
         paths = [];
       guides.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+      const sensing = sample.five && layer === 'state';
+      const control = q('sensor');
+      control.hidden = true;
+      if (sensing && labels) {
+        const { origin: [x, y], art } = S.CgmResolutionScene.project(cam, pose);
+        if (x > 3 && x < w - 3 && y > 3 && y < h - 5) {
+          paths.push(art);
+          if (view.zoom <= 1.56 && h >= 202) {
+            const sy = Math.max(73, .227 * h);
+            control.hidden = false;
+            control.style.top = sy + 'px';
+            const ax = w - control.offsetWidth - (tight ? 9 : 19);
+            if (x > ax - 9 && Math.abs(y - sy) < 28) control.hidden = true;
+            else paths.push(`<g class="h5-projection"><path stroke="#6cf2d8" d="M${ax} ${sy}H${ax-13}L${x} ${y}"/><circle cx="${x}" cy="${y}" r="8.6" stroke="#70ffe2"/><circle cx="${x}" cy="${y}" r="11.5" stroke="#5be6d478"/></g>`);
+          }
+        }
+      }
       pins.forEach((el, i) => {
         const k = fields[layer][i];
         el.hidden = !labels || !k || view.zoom > 1.56;
@@ -120,7 +139,7 @@
         el.firstElementChild.textContent = name;
         el.lastElementChild.textContent = sample[k].toFixed(k === 'pulse' ? 0 : 1) + unit;
         const f = (
-          layer === 'state' ? [0.165, 0.388, 0.61] : layer === 'digest' ? [0.205, 0.67] : [0.18, 0.58]
+          layer === 'state' ? [0.165, sensing ? 0.565 : 0.388, 0.61] : layer === 'digest' ? [0.205, 0.67] : [0.18, 0.58]
         )[i];
         const sy = Math.min(h - 60, Math.max(28, h * f));
         el.style.top = sy + 'px';
@@ -278,7 +297,8 @@
       q('pins').setAttribute('aria-pressed', String(labels));
       queue();
     });
-    click('micro', openMicro);
+    click('micro', () => openMicro());
+    click('sensor', () => openMicro('tip'));
     q('pins').setAttribute('aria-pressed', 'true');
     animate(false);
     on(document, 'visibilitychange', () => {

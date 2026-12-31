@@ -2080,7 +2080,7 @@
       // its numbers or pass them to an optional local planner.
       const standalone = !useDemo && !compare;
       const calibration = standalone &&
-        (S.MealPairModel.request(text) || S.MealNextModel.request(text) || S.MealPathModel.request(text) || S.MealDayModel.request(text) ||
+        (S.CgmResolutionModel.request(text) || S.MealPairModel.request(text) || S.MealNextModel.request(text) || S.MealPathModel.request(text) || S.MealDayModel.request(text) ||
           S.MealHourModel.request(text) || S.MealUpdateModel.request(text) ||
           S.FruitPrompt.request(text) || S.TissueSignal.request(text) || S.CalibrationSession.request(text));
       if (calibration) {
@@ -3902,6 +3902,7 @@
       ['#world/calibration/tissue', ['calibration-lab', { tissue: true }]],
       ['#world/calibration/devices', ['calibration-lab', { tissue: true, agreement: true }]],
       ['#world/calibration/devices/bath', ['calibration-lab', { tissue: true, agreement: true, external: true }]],
+      ['#world/calibration/meals/five', ['calibration-lab', { tissue: true, mealUpdate: true, mealFive: true }]],
       ['#world/calibration/meals/pair', ['calibration-lab', { tissue: true, mealUpdate: true, mealPair: true }]],
       ['#world/calibration/meals/next', ['calibration-lab', { tissue: true, mealUpdate: true, mealHour: true, mealDay: true, mealPath: true, mealNext: true }]],
       ['#world/calibration/meals/path', ['calibration-lab', { tissue: true, mealUpdate: true, mealHour: true, mealDay: true, mealPath: true }]],
