@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 638건 · 논문 483건 · 책의 장 1건 · 데이터셋 103건 · 소프트웨어 4건 · 해부 모델 12건 · 보충자료 8건 · 정정문 12건 · 표준 1건 · 사전 공개 14건
+전체 640건 · 논문 484건 · 책의 장 1건 · 데이터셋 104건 · 소프트웨어 4건 · 해부 모델 12건 · 보충자료 8건 · 정정문 12건 · 표준 1건 · 사전 공개 14건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -146,7 +146,9 @@
 | 2021 · 배경 | Staffini · [Heart Rate Modeling and Prediction Using Autoregressive Models and Deep Learning.](https://doi.org/10.3390/s22010034) · Sensors (Basel) · [PMID 35009581](https://pubmed.ncbi.nlm.nih.gov/35009581/) · [PMC8747593](https://pmc.ncbi.nlm.nih.gov/articles/PMC8747593/) · `10.3390/s22010034` | 웨어러블 심박 기록으로 자기회귀와 순환 신경망의 단기 예측 성능을 비교했습니다. |
 | 2020 · 원자료 | Rossi · [Multilevel Monitoring of Activity and Sleep in Healthy people](https://doi.org/10.13026/cerq-fc86) · PhysioNet · `10.13026/cerq-fc86` | 피사대 연구진이 공개한 22명의 하루 기록입니다. 가슴에서 측정한 박동 간격과 손목의 걸음 수를 사용합니다. |
 | 2020 · 계산 근거 | Rossi · [A Public Dataset of 24-h Multi-Levels Psycho-Physiological Responses in Young Healthy Adults](https://doi.org/10.3390/data5040091) · Data · `10.3390/data5040091` | 가슴 스트랩에서 측정한 박동 사이 간격의 단위와 손목 가속도계의 기록 주기를 구분합니다. |
+| 2020 · 원자료 | Sven Schellenberger · [A dataset of clinically recorded radar vital signs with synchronised reference sensor signals](https://doi.org/10.6084/m9.figshare.12186516.v2) · figshare · `10.6084/m9.figshare.12186516.v2` | 자세를 바꾼 뒤의 심박수, 박출량, 혈압과 박출 시간의 변화를 대조합니다. 장비에서 산출한 값입니다. |
 | 2020 · 결과 비교 | Sotiridis · [Aerobic but not thermoregulatory gains following a 10-day moderate-intensity training protocol are fitness level dependent: A cross-adaptation perspective.](https://doi.org/10.14814/phy2.14355) · Physiol Rep · [PMID 32061183](https://pubmed.ncbi.nlm.nih.gov/32061183/) · [PMC7023889](https://pmc.ncbi.nlm.nih.gov/articles/PMC7023889/) · `10.14814/phy2.14355` | 류블랴나 운동 단계에서 심박출량과 산소맥을 대조합니다. |
+| 2020 · 계산 근거 | Schellenberger S · [A dataset of clinically recorded radar vital signs with synchronised reference sensor signals.](https://doi.org/10.1038/s41597-020-00629-5) · Sci Data · [PMID 32901032](https://pubmed.ncbi.nlm.nih.gov/32901032/) · [PMC7479598](https://pmc.ncbi.nlm.nih.gov/articles/PMC7479598/) · `10.1038/s41597-020-00629-5` | 기립 경사대 동작 시작과 종료 신호로 박동별 혈류 지표를 맞춥니다. |
 | 2019 · 결과 비교 | Reiss · [PPG-DaLiA](https://doi.org/10.24432/c53890) · UCI Machine Learning Repository · `10.24432/c53890` | 운동 실험에서 학습한 맥박 추정기를 다른 기기로 기록한 15명의 일상에서 외부 평가한다. |
 | 2019 · 배경 | Reiss · [Deep PPG: Large-Scale Heart Rate Estimation with Convolutional Neural Networks](https://doi.org/10.3390/s19143079) · Sensors · `10.3390/s19143079` | PPG-DaLiA의 활동 구성과 8초 창 기준 심박수 산출 방법을 설명한다. |
 | 2019 · 배경 | Siecinski · [Comparison of HRV indices obtained from ECG and SCG signals from CEBS database.](https://doi.org/10.1186/s12938-019-0687-5) · Biomed Eng Online · [PMID 31153383](https://pubmed.ncbi.nlm.nih.gov/31153383/) · [PMC6545220](https://pmc.ncbi.nlm.nih.gov/articles/PMC6545220/) · `10.1186/s12938-019-0687-5` | CEBS에서 전기 신호와 기계적 신호로 구한 박동 변이 지표를 비교한 초록입니다. 이번 분석은 ECG 주석을 유도별로 나눕니다. |
