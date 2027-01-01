@@ -225,3 +225,75 @@ def test_rendering_has_separate_scales_and_finite_frames():
     assert.equal(S.ExposureScene.site({group:'bile'}),'');
     assert.equal(S.ExposureScene.site({group:'portal'}),'portal');
     """)
+
+
+def test_case_explorer_residuals_against_frozen_studies():
+    text = node("""
+    for (const key of ['graph','cases','view','review','studies','lab'])require('./hwm_exposure_'+key+'.js');
+    const R=S.ExposureReview;
+    const report={};
+    for(const [key,c] of Object.entries(S.ExposureCases)){
+      report[key]={};
+      for(const mode of Object.keys(c.models)){
+        const group=report[key][mode]={};
+        let window;
+        for(const cut of [1,2,4]){
+          const r=R.evaluate(key,cut,mode);
+          const common=R.evaluate(key,cut,mode,true);
+          const late=common.rows.map(v=>v.h);
+          if(window)assert.deepEqual(late,window);
+          window=late;
+          assert.ok(Math.min(...late)>4);
+          assert.ok(r.rows.every(v=>v.h>cut&&v.h<=24&&v.low<=v.high));
+          assert.ok(r.points.filter(v=>v.known).every(v=>!v.scored));
+          assert.equal(R.csv(key,cut,mode,true).trim().split('\\n').length,common.n+1);
+          group[cut]=[r.n,r.score,r.mae,r.inside,r.bias,r.typical];
+        }
+      }
+    }
+    assert.equal(S.ExposureCases.gem0.time.at(-1),23);
+    assert.throws(()=>R.evaluate('gem0',1,'renal'),RangeError);
+    assert.equal(S.ExposureLab.request('약물 실험 사례').tab,'cases');
+    assert.equal(S.ExposureLab.request('drug study cases').tab,'cases');
+    assert.equal(S.ExposureLab.request('엠파글리플로진 10 mg 먹어도 돼?'),null);
+    assert.deepEqual(S.ExposureLab.request('약물 실험 식후 25 mg 9시간 뒤 혈중 농도'),
+        {meal:'fed',mg:25,minute:540,tab:'blood',layer:'blood'});
+    assert.equal(S.ExposureLab.request('drug lab 55 mg').invalid,true);
+    assert.equal(S.ExposureLab.request('약물 실험 10mg 73시간 뒤 혈중 농도').invalid,true);
+    print(report);
+    """)
+    report = json.loads(text)
+    assert len(report) == 17
+    arms = assets.load("replication")["arms"]
+    strata = assets.load("strata")
+    total = 0
+    for name, modes in report.items():
+        for mode, results in modes.items():
+            for cut, (count, error, mae, inside, bias, typical) in results.items():
+                total += 1
+                if mode == "unchanged" and name in arms:
+                    item = arms[name]["rows"][cut]
+                    a = item["metrics"]["bank"]
+                    assert count == item["n"] and inside == item["inside"]
+                    assert (error, mae, bias) == pytest.approx(
+                        (a["normalized"], a["mae"], a["bias"]), abs=2e-6
+                    )
+                if len(modes) == 3:
+                    test = name.startswith("test_")
+                    paper = (
+                        strata["test"]["Macha2014f"]
+                        if test
+                        else strata["development"]["Sarashina2014"]
+                    )
+                    stats = paper["groups"][name.removeprefix("test_")]["models"][mode][
+                        cut
+                    ]
+                    assert count == stats["n"] and inside == stats["inside"]
+                    metrics = stats["metrics"]
+                    assert error == pytest.approx(
+                        metrics["regional"]["normalized"], abs=1.0e-7
+                    )
+                    assert typical == pytest.approx(
+                        metrics["typical"]["normalized"], abs=1.0e-7
+                    )
+    assert total == 99

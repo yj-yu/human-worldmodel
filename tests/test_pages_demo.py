@@ -28726,10 +28726,36 @@ def test_drug_distribution_does_not_dose_the_body_and_replays_held_out_groups(st
     page.click("#xp-results")
     assert "6.41%" in text("external") and "9.84%" in text("external")
     assert "7.08%" in text("retake")
+    choose("tab", "cases")
+    page.wait_for_selector("#xp-case-plot svg:visible")
+    assert page.locator("#xp-case-pick option").count() == 17
+    assert text("case-y") == "349.5" and text("case-e") == "-139.5"
+    choose("adjust", "power")
+    page.select_option("#xp-case-pick", "test_severe")
+    page.click("#xp-case-last")
+    assert text("case-y") == "85.1" and text("case-est") == "89.5"
+    choose("window", "matched")
+    page.select_option("#xp-case-pick", "gem0")
+    assert "19.93%" in text("case-common") and "5.45%" in text("case-common")
+    assert "NaN" not in page.inner_html("#xp-case-plot")
+    page.select_option("#xp-case-pick", "li_fed")
+    choose("cut", 4)
+    assert "9.64%" in text("case-common") and "13.27%" in text("case-common")
+    assert text("case-est") == "266.4" and text("case-y") == "209.6"
+    with page.expect_download() as out:
+        page.click("#xp-case-save")
+    samples = out.value.path().read_text().splitlines()
+    assert samples[1].startswith("li_fed,32799565,25,,4,unchanged,4,6,")
+    assert samples[-1].split(",")[7] == "24"
     page.set_viewport_size({"width": 356, "height": 756})
-    for tab in ("map", "blood", "kidney", "tracer", "interactions", "forecast", "evidence"):
+    for tab in ("map", "blood", "kidney", "tracer", "interactions", "forecast", "cases", "evidence"):
         choose("tab", tab)
         assert page.eval_on_selector("#xp-shell", "e=>e.scrollWidth<=e.clientWidth+1")
+    page.click('#w-dialog [data-w="dismiss"]')
+    page.fill("#w-prompt", "약물 실험 사례")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#xp-case-plot svg:visible")
+    assert page.input_value("#xp-case-pick") == "severe"
     page.click('#w-dialog [data-w="dismiss"]')
     page.fill("#w-prompt", "엠파글리플로진 10mg 2시간 뒤 혈중 농도")
     page.press("#w-prompt", "Enter")

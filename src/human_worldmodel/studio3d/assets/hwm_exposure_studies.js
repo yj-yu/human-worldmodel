@@ -451,13 +451,15 @@
   function create(api, initial) {
     sources(api);
     const replay = forecast(api);
-    const ddi = interaction(api, initial);
+    const ddi = interaction(api, initial.pair);
+    const review = S.ExposureReview.create(api, initial.studyGroup);
     evidence(api);
     return {
       set: replay.set,
       dispose() {
         replay.dispose();
         ddi.dispose();
+        review.dispose();
       },
     };
   }

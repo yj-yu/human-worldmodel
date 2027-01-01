@@ -92562,7 +92562,7 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #xp-shell nav .xp-switch button{padding:5px;min-height:33px}
  #xp-shell nav .xp-switch{display:grid;grid-template-columns:repeat(12,minmax(0,1fr))}
  #xp-shell nav button{grid-column:span 3}
- #xp-shell nav button:nth-child(n+5){grid-column:span 4}
+ #xp-shell nav button:nth-child(n+5){grid-column:span 3}
  #xp-shell .xp-stat strong{font-size:21px}
  #xp-shell #xp-stage{height:clamp(303px,47dvh,413px)}
  #xp-shell .xp-header{padding:8px 11px}

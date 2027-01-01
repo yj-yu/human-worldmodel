@@ -39,9 +39,9 @@
         h = max(130, node.clientHeight);
       const width = w - x0 - xPad,
         height = h - y0 - bottom;
-      const end = hours.at(-1);
+      const end = max(24, hours.at(-1));
       const vals = lines.flatMap((l) => l.y).filter(Number.isFinite);
-      if (band) vals.push(...band.high);
+      if (band) vals.push(...band.high.filter(Number.isFinite));
       if (marks) vals.push(...marks.map((p) => p.y));
       if (ref != null) vals.push(ref);
       const high = limit(vals);
@@ -103,7 +103,7 @@
       }
       const path = (v, indices) => indices.map((i) => set(x(hours[i])) + ',' + set(y(v[i]))).join(' ');
       if (band) {
-        const ids = hours.map((_, i) => i).filter((i) => hours[i] >= origin);
+        const ids = hours.map((_, i) => i).filter((i) => hours[i] >= origin && Number.isFinite(band.low[i]));
         parts.push(
           `<polygon fill="${palette[0]}" opacity=".14" points="${path(band.high, ids)} ${path(band.low, ids.reverse())}"/>`,
         );

@@ -71,6 +71,7 @@
     if (/^(?:결합|결합부|구조|표적|target|structure|binding)$/.test(what) && !h && !mg && !meal)
       return { tab: 'kidney', layer: 'pocket' };
     if (/^(?:보정|예측|forecast|update)$/.test(what) && !mg && !h && !meal) return { tab: 'forecast' };
+    if (/^(?:사례|사례 분석|오차 사례|cases?)$/.test(what) && !mg && !h && !meal) return { tab: 'cases' };
     if (/^(?:오차|오차 분석|검증|evidence|errors?)$/.test(what) && !mg && !h && !meal)
       return { tab: 'evidence' };
     if (/^(?:가상 물질|추적 물질|tracer)$/.test(what) && !mg && !h && !meal && !a) return { tab: 'tracer' };
@@ -113,7 +114,7 @@
     const scene = S.ExposureScene.create(root, t, names, signal, software, pick);
     const lab = S.ExposureStudies.create(
       { q, click, signal, group, press, text, on, go, save, download, t },
-      initial.pair,
+      initial,
     );
     let c = reference(),
       models,
@@ -149,7 +150,7 @@
     }
     q('sugar').options[1].disabled = !available;
     q('speed').value = '30';
-    const inStudy = () => ['interactions', 'forecast', 'evidence'].includes(tab);
+    const inStudy = () => ['interactions', 'forecast', 'cases', 'evidence'].includes(tab);
     function series() {
       const p = model.rows;
       const a = curve === 'blood',
@@ -518,7 +519,7 @@
       root.dataset.tab = tab;
       const research = inStudy();
       q('pairing').hidden = research;
-      for (const name of ['interactions', 'forecast', 'evidence']) q(name).hidden = name !== k;
+      for (const name of ['interactions', 'forecast', 'cases', 'evidence']) q(name).hidden = name !== k;
       for (const name of ['blood', 'kidney', 'tracer']) q(name).hidden = name !== k;
       q('sites').hidden = k !== 'map';
       lab.set(k === 'forecast');
