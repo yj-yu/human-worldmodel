@@ -218,3 +218,6 @@ python -m tools.evidence.exposure_return_score --out /tmp/return-score.json
 python -m tools.evidence.exposure_return_bounds --out /tmp/return-bounds.json
 python -m pytest -q tests/test_exposure_return.py
 ```
+
+[The next experiment](EXPOSURE_UPDATE.md) checks whether incorporating
+one additional reading at 150 minutes improves the last two forecasts.
