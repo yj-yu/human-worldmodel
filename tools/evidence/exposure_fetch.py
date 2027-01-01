@@ -63,12 +63,17 @@ def combination_requests():
         yield name + ".json", CLINICAL + name, None
 
 
-def fetch(directory, combination=False):
+def fetch(directory, combination=False, profiles=False):
     folder = Path(directory).resolve()
     if folder.is_relative_to(ROOT):
         raise ValueError("Use a directory outside the repository")
     folder.mkdir(exist_ok=True, parents=True, mode=0o700)
-    for name, url, digest in combination_requests() if combination else requests():
+    resources = combination_requests() if combination else requests()
+    if profiles:
+        from . import exposure_profiles
+
+        resources = exposure_profiles.requests()
+    for name, url, digest in resources:
         path = folder / name
         if path.is_symlink():
             raise ValueError("Refusing symbolic link")
@@ -106,8 +111,12 @@ def fetch(directory, combination=False):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("directory")
-    p.add_argument(
+    group = p.add_mutually_exclusive_group()
+    group.add_argument(
+        "--profiles", action="store_true", help="Only the third transfer check"
+    )
+    group.add_argument(
         "--combination", action="store_true", help="Only the second transfer check"
     )
     args = p.parse_args()
-    fetch(args.directory, args.combination)
+    fetch(args.directory, args.combination, args.profiles)
