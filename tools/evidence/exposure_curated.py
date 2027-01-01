@@ -138,12 +138,12 @@ def check(data, digest):
         raise ValueError("Wrong source version")
 
 
-def fetch(folder):
+def fetch(folder, resources=None):
     folder = folder.resolve()
     if folder.is_relative_to(ROOT):
         raise ValueError("Use external folder")
     folder.mkdir(parents=True, exist_ok=True, mode=0o700)
-    for name, url, digest in requests():
+    for name, url, digest in requests() if resources is None else resources:
         path = folder / name
         if path.is_symlink():
             raise ValueError("Refusing symbolic link")
@@ -174,7 +174,10 @@ def clock(t):
 
 
 def read(folder, k):
-    name, digest = FILES[k]
+    return read_profile(folder, *FILES[k])
+
+
+def read_profile(folder, name, digest):
     raw = (folder / (name + ".tsv")).read_bytes()
     check(raw, digest)
     rows = csv.DictReader(raw.decode().splitlines(), delimiter="\t")
