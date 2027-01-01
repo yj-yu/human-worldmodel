@@ -87,6 +87,7 @@
    없어 두 가상 집단만 표시한다. 모집 분류에서 개인의 생물학적 원인을
    추론할 수 없다.
 
+[한국어·영어 연구 초안](https://yj-yu.github.io/human-worldmodel/research/trial-pioneer.html),
 [먼저 고정한 조건](../tools/evidence/EXPOSURE_COHORT_PIONEER_PLAN.md)과
 [결과 및 사례 분석](../tools/evidence/EXPOSURE_COHORT_PIONEER.md)을 참조한다.
 기본 조건에서 26주 평균 변화의 절대오차는 보정 후 0.229에서 0.203%p로

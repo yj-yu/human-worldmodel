@@ -1211,6 +1211,7 @@
       tracer: ['tracer.html', t('혈장 표식 연구', 'Plasma tracer study')],
       visits: ['visits.html', t('실측 자료로 개인별 예측 비교', 'Compare predictions on measured visits')],
       clamp: ['clamp.html', t('요당 보정 연구', 'Excretion study')],
+      trialPioneer: ['trial-pioneer.html', t('52주 예측 연구 초안', '52-week study report')],
       trialFollowup: ['trial-followup.html', t('추적 검사 연구 초안', 'Follow-up report')],
       trialResponse: ['trial-response.html', t('도달률 연구 초안', 'Response rate report')],
       virtualTrials: ['virtual-trials.html', t('가상 임상 연구 초안', 'Virtual trial report')],

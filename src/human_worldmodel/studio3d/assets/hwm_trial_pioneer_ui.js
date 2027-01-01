@@ -56,6 +56,7 @@
       <small id="xp-vp-pn-balance-note"></small>
       <div id="xp-vp-pn-arm"></div>
       <div class="vp-pn-finding" id="xp-vp-pn-finding"></div>
+      <div class="xp-links-row">${S.WorldView.research(t, 'trialPioneer')}</div>
       <details id="xp-vp-pn-details"><summary>${t('도달률 오차와 누락된 검사', 'Rate errors and missing visits')}</summary>
         <small id="xp-vp-pn-reason"></small>
         <div id="xp-vp-pn-missing"></div>

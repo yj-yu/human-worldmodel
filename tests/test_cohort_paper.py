@@ -11,6 +11,7 @@ import pytest
 from tools.evidence import cohort_followup_paper as followup
 from tools.evidence import cohort_followup_tables as followup_tables
 from tools.evidence import cohort_paper as paper
+from tools.evidence import cohort_pioneer_paper as pioneer
 from tools.evidence import cohort_rates_paper as rates
 from tools.evidence import cohort_rates_tables as summaries
 from tools.evidence import cohort_safepak_rates as hits
@@ -399,3 +400,92 @@ def test_target_ordering_uses_independent_visit_counts_and_strict_threshold():
             assert total == cell["n"]
             if week == 24:
                 assert abs(below / total - cell["threshold"]["observed"]) <= 5e-8
+
+
+def test_pioneer_draft_reproduces_arm_independent_partitions_and_diagnostics(
+    monkeypatch,
+):
+    x = pioneer.read()
+    page = pioneer.render()
+    assert pioneer.PAGE.read_text() == page
+    assert "default-src 'none'" in page and "&amp;lt;" not in page
+    report = Review()
+    report.feed(page)
+    assert report.languages == {"ko", "en"}
+    assert report.figures == 3
+    assert report.ids == {
+        "ko",
+        "en",
+        "population",
+        "endpoints",
+        "shape",
+        "gradient",
+        "cells",
+        "sensitivity",
+        "sources",
+    }
+    assert report.rows == [6, 4, 5, 6, 3, 3, 19, 8, 7]
+    assert (
+        pioneer.PAGE.with_name("index.html")
+        .read_text()
+        .count('href="trial-pioneer.html"')
+        == 1
+    )
+    for href in report.links:
+        if href.startswith(paper.ROOT):
+            assert (paper.HERE / href.removeprefix(paper.ROOT)).is_file()
+        elif href.startswith("./"):
+            assert pioneer.PAGE.with_name(href.removeprefix("./")).is_file()
+        else:
+            assert href.startswith(("https://", "../?lang=auto#world/trial"))
+    assert all(paper.SITE + k in report.links for k, _, _ in pioneer.refs())
+    for commit in [pioneer.INITIAL, pioneer.SCORED]:
+        assert paper.BASE + "/commit/" + commit in report.links
+    assert "https://doi.org/10.1111/dom.14710" in report.links
+    assert "https://doi.org/10.2337/dc19-0883" in report.links
+    assert "https://creativecommons.org/licenses/by-nc/4.0/" in report.links
+    assert all(
+        t in pioneer.lead(x)
+        for t in ("0.229", "0.203", "2.97", "11.37", "37.91%", "28.53%")
+    )
+    assert all(
+        t in pioneer.scores(x)
+        for t in (
+            "158/395",
+            "68/395",
+            "165/382",
+            "83/382",
+            "−37.47",
+            "38.54%",
+            "42.20%",
+        )
+    )
+    assert all(
+        t in pioneer.shape(x)
+        for t in ("−0.703", "0.853", "0.368", "1.043", "+1.14", "−10.52")
+    )
+    assert all(
+        t in pioneer.age(x)
+        for t in (
+            "−0.877",
+            "−1.444",
+            "+0.3",
+            "−1.257",
+            "0.175",
+            "0.168",
+            "[+0.017, +0.093]",
+        )
+    )
+    for family in pioneer.GROUPS:
+        for cell in x["lock"]["groups"][family]:
+            for key in pioneer.MODELS:
+                assert pioneer.sig(cell["predicted"][key]) in pioneer.cells(x)
+    assert all(
+        t in pioneer.sensitivity(x)
+        for t in ("−0.026", "+0.129", "10.71", "7.41", "0.155")
+    )
+    for key in pioneer.DIGEST:
+        with monkeypatch.context() as m:
+            m.setitem(pioneer.DIGEST, key, "0" * 64)
+            with pytest.raises(ValueError, match="Review the PIONEER 2 report"):
+                pioneer.render()

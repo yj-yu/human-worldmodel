@@ -304,6 +304,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "tracer-pet.html",
         reports / "plasma-recovery.html", reports / "virtual-trials.html",
         reports / "trial-response.html", reports / "trial-followup.html",
+        reports / "trial-pioneer.html",
         reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
@@ -29795,6 +29796,7 @@ def test_synthetic_trial_follows_364_days_and_separates_fixed_clinical_aggregate
         )
 
     assert read("id") == "S0002" and field("period").is_hidden()
+    assert field("pioneer").locator('a[href="./research/trial-pioneer.html"]').is_visible()
     assert read("now") == "260.4" and "110.8" in read("pn-live")
     assert read("pn-carry") == "2.69" and "7.28" in read("pn-visits")
     assert "37.9%" in read("pn-arm") and "28.5%" in read("pn-arm")

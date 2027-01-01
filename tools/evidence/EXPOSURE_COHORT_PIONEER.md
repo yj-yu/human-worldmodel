@@ -1,5 +1,6 @@
 # A closer mean and less accurate response rates in PIONEER 2
 
+[Bilingual research draft](../../docs/research/trial-pioneer.html) ·
 [Plan and forecasts fixed before scoring](https://github.com/yj-yu/human-worldmodel/commit/024334c65c8b61b70b018334d68a5bf4ac1d1ff8) ·
 [Plan](EXPOSURE_COHORT_PIONEER_PLAN.md) · [Inputs](cohort_pioneer_baselines.json) ·
 [Predictions](cohort_pioneer_lock.json) · [Observation audit](cohort_pioneer_outcomes.json) ·
@@ -307,5 +308,6 @@ python -m tools.evidence.cohort_pioneer_diagnostics
 python -m tools.evidence.cohort_pioneer_tables
 python -m tools.evidence.cohort_pioneer_tables --csv > pioneer-summary.csv
 python -m tools.evidence.cohort_pioneer_browser
+python -m tools.evidence.cohort_pioneer_paper --check
 python -m pytest -q tests/test_cohort_pioneer*.py tests/test_cohort_browser.py
 ```

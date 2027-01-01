@@ -1,5 +1,7 @@
 # Public-data checks for the studio
 
+[Bilingual PIONEER 2 research draft](../../docs/research/trial-pioneer.html) · [Generate from archived checks](cohort_pioneer_paper.py) · [Offline comparisons in the 3D demo](cohort_pioneer_browser.py)
+
 [Transferring a SAFE-PAK correction to PIONEER 2](EXPOSURE_COHORT_PIONEER.md) compares a [locked 26-week forecast](EXPOSURE_COHORT_PIONEER_PLAN.md), four target rates and 18 subgroup summaries. The corrected arm mean moved closer. Target rate errors grew. [Reproduce the score](cohort_pioneer_score.py) · [Explain the difference](cohort_pioneer_diagnostics.py) · [Review all seven tables](cohort_pioneer_tables.py)
 
 [Bilingual SAFE-PAK research draft](../../docs/research/trial-followup.html) · [Rebuild the article](cohort_followup_paper.py) · [Check seven aggregate tables or export errors](cohort_followup_tables.py) · [Trace target denominators](cohort_safepak_rates.py)
