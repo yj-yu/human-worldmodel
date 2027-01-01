@@ -14,6 +14,7 @@
     interactions: t('약물 상호작용', 'Interactions'),
     circulation: t('혈중 이동', 'Circulation'),
     paired: t('단독·병용', 'Paired studies'),
+    cohort: t('가상 임상시험', 'Virtual trial'),
     response: t('혈당 반응', 'Glucose response'),
     forecast: t('관측값 보정', 'Forecast'),
     cases: t('사례 비교', 'Cases'),
@@ -305,7 +306,7 @@
  <div id="xp-panel">${trace(t)}${sitePanel(t)}${blood(t)}${renal(t)}${tracer(t)}
  <div id="xp-actions" class="xp-row"><small id="xp-check"></small><div class="xp-tools">${btn('reset', t('실험 초기화', 'Reset lab'))}${btn('save', 'CSV')}</div></div>
  </div></div>
- ${interactions(t)}${S.ExposureCirculationUI.markup(t)}${S.ExposureCourseUI.markup(t)}${S.ExposurePetUI.markup(t)}${S.ExposurePairedUI.markup(t)}${S.ExposureResponseUI.markup(t)}${forecasts(t)}${S.ExposureReview.markup(t)}${S.ExposureRoutesUI.markup(t)}${evidence(t)}
+ ${interactions(t)}${S.ExposureCirculationUI.markup(t)}${S.ExposureCourseUI.markup(t)}${S.ExposurePetUI.markup(t)}${S.ExposurePairedUI.markup(t)}${S.ExposureResponseUI.markup(t)}${S.TrialView.markup(t)}${forecasts(t)}${S.ExposureReview.markup(t)}${S.ExposureRoutesUI.markup(t)}${evidence(t)}
  <small id="xp-caution">${t('연구용 시뮬레이션입니다. 개인의 진단, 투약, 병용 판단에 사용할 수 없습니다.', 'Research simulation. Unsuitable for diagnosis, dosing or decisions about combining medicines.')}</small>
  </div>`;
   }

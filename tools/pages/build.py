@@ -152,6 +152,11 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
         "hwm_exposure_circulation_data.js", "hwm_exposure_circulation.js",
         "hwm_exposure_graph.js", "hwm_exposure_course.js",
         "hwm_exposure_validation_data.js", "hwm_exposure_validation.js",
+        # Keep the virtual cohort's frozen survey weights and PK/PD
+        # calculations with the other whole-body models, separate from UI.
+        "hwm_trial_data.js", "hwm_trial_engine.js",
+        # Fitted glucose curves and uncertainty bands are paired snapshots.
+        "hwm_blood_curve_data.js", "hwm_blood_bands_data.js",
         # Cache the apartment avatar's parametric surfaces with the atlas.
         "hwm_home_avatar.js",
         # Share the digestive and tissue rendering paths with their meshes.

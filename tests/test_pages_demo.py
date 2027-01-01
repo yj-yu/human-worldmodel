@@ -196,6 +196,10 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     assert sources["hwm_beat_data.js"].startswith("hwm_tables_")
     assert sources["hwm_collection_data.js"].startswith("hwm_tables_")
     assert sources["hwm_collection_fit.js"].startswith("hwm_pack_")
+    for suffix in ("data", "engine"):
+        assert sources[f"hwm_trial_{suffix}.js"] == "hwm_body_geometry.js"
+    for suffix in ("charts", "evidence", "view", "ui"):
+        assert sources[f"hwm_trial_{suffix}.js"].startswith("hwm_pack_")
     for name in ("hwm_islet_data.js", "hwm_glomerulus_data.js", "hwm_sglt2_data.js", "hwm_exposure_routes_data.js"):
         assert sources[name] == "hwm_micro_geometry.js"
     for name in ("hwm_liver_mesh.js", "hwm_liver_detail.js", "hwm_glycogen_mesh.js",
@@ -29385,4 +29389,107 @@ def test_drug_distribution_does_not_dose_the_body_and_replays_held_out_groups(st
     assert page.input_value("#xp-time") == "120"
     page.click('#w-dialog [data-w="dismiss"]')
     assert page.inner_text("#w-events") == before
+    assert not any(event.is_set() for event in started.values())
+
+
+def test_synthetic_trial_matches_profile_to_panel_without_exporting_edits(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1350, "height": 895})
+    page.goto(base + "?lang=ko#world/trial", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#xp-vp-mount #xp-body canvas:visible")
+    page.wait_for_selector("#xp-vp-cloud canvas:visible")
+    page.context.set_offline(True)
+    timeline = page.inner_text("#w-events")
+
+    def field(k):
+        return page.locator("#xp-vp-" + k)
+
+    def click(k):
+        field(k).click()
+
+    def read(k):
+        return field(k).inner_text()
+
+    def tab(k):
+        page.click(f'[data-xp-vp-page="{k}"]')
+
+    def export():
+        with page.expect_download() as dl:
+            click("export")
+        return list(csv.DictReader(io.StringIO(dl.value.path().read_text(encoding="utf-8-sig"))))
+
+    assert read("id") == "S0001" and read("h") == "−0.63"
+    field("cloud").locator("canvas").press("ArrowRight")
+    assert read("id") == "S0002"
+    click("remember")
+    click("design-open")
+    field("low").fill("70")
+    field("high").fill("29")
+    click("apply")
+    assert field("design-error").is_visible()
+    field("high").fill("72")
+    field("n").fill("36")
+    field("sex").select_option("f")
+    field("mix").select_option("asian")
+    click("apply")
+    assert "500" in read("pinned") and "36" in read("count")
+    assert "아시아계" in read("demographic") and "30명" in read("coverage")
+    page.click('[data-xp-vp-mg="25"]')
+    first = export()
+    assert len(first) == 36 and all(
+        70 <= int(row["age_years"]) <= 72 and row["recorded_sex"] == "F"
+        and row["us_survey_group"] == "asian" and row["study_mg"] == "25" for row in first
+    )
+    click("edit-open")
+    previous = read("counter")
+    field("category").select_option("other")
+    assert read("counter") == previous
+    assert "0.000" in read("effects") and "인종" in read("effects")
+    field("egfr").fill("19")
+    assert field("edit-error").is_visible() and read("counter") == previous
+    field("egfr").fill("32.5")
+    field("fpg").fill("155.012345")
+    assert not field("edit-error").is_visible() and read("counter") != previous
+    assert "eGFR" in read("effects") and "공복혈당" in read("effects")
+    field("renal").locator("summary").click()
+    field("creatinine").fill("1.3")
+    click("calculate")
+    assert 40 < float(field("egfr").input_value()) < 45
+    field("period").select_option("first")
+    field("minute").press("Home")
+    assert float(read("now")) == 0
+    field("hour-graph").click(position={"x": 144, "y": 15})
+    assert float(read("now")) > 0 and int(field("minute").input_value()) > 100
+    page.click('[data-xp-vp-layer="abdomen"]')
+    page.wait_for_selector('#xp-stage[data-layer="abdomen"]')
+    tab("overview")
+    assert export() == first
+    tab("individual")
+    assert field("fpg").input_value() == "155.012345"
+    click("restore")
+    assert read("counter") == previous and not field("effects").is_visible()
+    tab("evidence")
+    assert "0.181" in read("scores") and "NCT02453555" in read("explain")
+    page.click('[data-vp-case="0"]')
+    assert "NCT01193218" in read("explain")
+    click("return")
+    page.wait_for_selector("#xp-visual #xp-stage:visible")
+    page.click('#w-dialog [data-w="dismiss"]')
+    assert page.inner_text("#w-events") == timeline
+    page.fill("#w-prompt", "가상 임상시험 65~79세 여성 200명")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#xp-vp-cloud canvas:visible")
+    assert "200" in read("count") and "65–79" in read("design-note") and "100%" in read("design-note")
+    page.set_viewport_size({"width": 320, "height": 748})
+    click("to-main")
+    click("edit-open")
+    assert field("age").bounding_box()["y"] < 700
+    for page_id in ["individual", "design", "overview", "evidence"]:
+        tab(page_id)
+        assert page.eval_on_selector("#xp-cohort", "el=>el.scrollWidth<=el.clientWidth+2")
+    page.click('#w-dialog [data-w="dismiss"]')
+    assert page.inner_text("#w-events") == timeline
     assert not any(event.is_set() for event in started.values())

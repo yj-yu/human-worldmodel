@@ -21,6 +21,8 @@
       .toLowerCase()
       .replace(/\s+/g, ' ')
       .replace(/[.?!]$/, '');
+    const virtual = S.Trial?.request(z);
+    if (virtual) return virtual;
     const o =
       /^(?:약물\s*(?:실험실|실험|분포|동태|동력학|연구)|(?:drug|pk) (?:lab|distribution|study)|pharmacokinetics)(?:\s+|$)/.exec(
         z,
@@ -209,6 +211,7 @@
       scene,
       initial,
     );
+    const trial = S.TrialUI.create({ q, click, signal, group, press, on, go, download, t }, scene, initial);
     const routes = S.ExposureRoutesUI.create(
       { q, click, signal, group, press, text, on, go, download, t },
       scene,
@@ -254,6 +257,7 @@
       'course',
       'pet',
       'paired',
+      'cohort',
       'response',
       'forecast',
       'cases',
@@ -534,6 +538,7 @@
       );
     }
     function pick(k) {
+      if (tab === 'cohort') return trial.focus(k);
       if (tab === 'response') return response.focus(k);
       if (tab === 'course') return course.focus(k);
       if (tab === 'pet') return pet.focus(k);
@@ -639,6 +644,7 @@
       const research = inStudy();
       q('pairing').hidden = research;
       for (const name of studies) q(name).hidden = name !== k;
+      if (k !== 'cohort') trial.set(false);
       if (k !== 'course') course.set(false);
       if (k !== 'pet') pet.set(false);
       if (k !== 'circulation') circulation.set(false);
@@ -650,6 +656,7 @@
       if (k === 'circulation') circulation.set(true, aim);
       if (k === 'paired') paired.set(true, aim);
       if (k === 'response') response.set(true);
+      if (k === 'cohort') trial.set(true);
       for (const name of ['blood', 'kidney', 'tracer']) q(name).hidden = name !== k;
       q('sites').hidden = k !== 'map';
       lab.set(k === 'forecast');
@@ -810,6 +817,7 @@
     });
     const observer = new IntersectionObserver((entries) => {
       validScene = entries.at(-1).isIntersecting;
+      if (tab === 'cohort') return trial.visible(validScene);
       if (tab === 'response') return response.visible(validScene);
       if (tab === 'course') return course.visible(validScene);
       if (tab === 'pet') return pet.visible(validScene);
@@ -834,6 +842,7 @@
         cancelAnimationFrame(frame);
         observer.disconnect();
         pet.set(false);
+        trial.dispose();
         course.dispose();
         circulation.dispose();
         paired.dispose();

@@ -2111,7 +2111,7 @@
       // Existing regional flow and pulse commands keep their time and point of view.
       const exposure = standalone && S.ExposureLab.request(text);
       if (exposure?.invalid)
-        return message(t('“약물 분포”, “약물 실험 공복 10mg 2시간 뒤 혈중 농도”, “약물 상호작용 리팜피신”처럼 입력하세요.', 'Try “drug lab”, “drug lab fasted 10 mg 2 h plasma” or “drug interaction rifampicin”.'));
+        return message(t('“가상 임상시험 65~79세 여성 200명”, “약물 실험 공복 10mg 2시간 뒤 혈중 농도”, “약물 상호작용 리팜피신”처럼 입력하세요.', 'Try “virtual trial ages 65-79 female 200 adults”, “drug lab fasted 10 mg 2 h plasma” or “drug interaction rifampicin”.'));
       if (exposure) {
         if (updateTimer) compute(false, true);
         message('');
@@ -3194,6 +3194,7 @@
       if (k === 'detail-heart') return command('heart-four');
       if (k === 'detail-depth') return command('dp-open');
       if (k === 'pulse-open-food' && node?.closest('#w-dialog')) panels.close();
+      if (k === 'trial-lab') return panels.open('exposure', { tab: 'cohort' });
       if (k === 'load-forecast') return panels.open('urine-signal', { tab: 4 });
       if (k === 'urine-signal') return panels.open(k, node?.dataset.sample ? { tab: 2, end: Number(node.dataset.sample) } : {});
       if (k === 'meal-flow-study' || k === 'meal-heart' || k === 'tilt' || k === 'renal-mri' || k === 'exposure') return panels.open(k);
@@ -4113,6 +4114,12 @@
       ['#world/meal-heart/record', ['meal-heart', { tab: 1 }]],
       ['#world/meal-heart/neural', ['meal-heart', { model: 'neural' }]],
       ['#world/kidney', ['kidney']],
+      ['#world/trial', ['exposure', { tab: 'cohort' }]],
+      ['#world/trial/design', ['exposure', { tab: 'cohort', trialPage: 'design' }]],
+      ['#world/trial/individual', ['exposure', { tab: 'cohort', trialPage: 'individual' }]],
+      ['#world/trial/validation', ['exposure', { tab: 'cohort', trialPage: 'evidence' }]],
+      ['#world/exposure/cohort', ['exposure', { tab: 'cohort' }]],
+      ['#world/exposure/patients', ['exposure', { tab: 'cohort' }]],
       ['#world/exposure', ['exposure']],
       ['#world/exposure/blood', ['exposure', { tab: 'blood', layer: 'blood' }]],
       ['#world/exposure/target', ['exposure', { tab: 'kidney', layer: 'pocket' }]],
