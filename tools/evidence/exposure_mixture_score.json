@@ -1,0 +1,1630 @@
+{
+  "archive": "e8a5762f231530fb43c547a544c48b2ea8dff10d",
+  "hash": "f80223ec55c41f578e60b919687507945e376a32703be3611b9bfdf6fc31ed3f",
+  "keys": {
+    "triangle": "sita",
+    "circle": "combined",
+    "square": "dorza"
+  },
+  "plot_labels": {
+    "triangle": "dorza",
+    "circle": "combined",
+    "square": "sita"
+  },
+  "late_centers": {
+    "triangle": [
+      222.0,
+      268.0,
+      337.0
+    ],
+    "circle": [
+      273.5,
+      321.5,
+      372.5
+    ],
+    "square": [
+      188.5,
+      239.5,
+      301.5
+    ]
+  },
+  "observed": {
+    "triangle": [
+      161.104140527,
+      247.4278544542,
+      298.6198243413,
+      312.1706398996,
+      309.1593475533,
+      257.4654956085,
+      211.2923462986,
+      142.0326223338
+    ],
+    "circle": [
+      150.5646173149,
+      222.8356336261,
+      264.9937264743,
+      278.0426599749,
+      263.4880803011,
+      205.7716436637,
+      157.590966123,
+      106.3989962359
+    ],
+    "square": [
+      171.643663739,
+      254.95608532,
+      306.148055207,
+      323.2120451694,
+      319.1969887077,
+      291.0915934755,
+      239.8996235885,
+      177.6662484316
+    ]
+  },
+  "areas": {
+    "triangle": {
+      "integrated": 337.7666248432,
+      "plot_target": 339.0,
+      "caption_target": 378.0,
+      "peak_increment": 151.0664993726
+    },
+    "circle": {
+      "integrated": 224.3412797992,
+      "plot_target": 253.0,
+      "caption_target": 253.0,
+      "peak_increment": 127.47804266
+    },
+    "square": {
+      "integrated": 372.3964868256,
+      "plot_target": 378.0,
+      "caption_target": 339.0,
+      "peak_increment": 151.5683814304
+    }
+  },
+  "scores": {
+    "triangle": {
+      "gamma": {
+        "early": 8.6560343895,
+        "mae": 37.7255019639,
+        "bias": 37.7255019639,
+        "late": [
+          15.1889267445,
+          34.1057311598,
+          63.8818479874
+        ],
+        "final_change": 44.8103297941
+      },
+      "gamma_delay": {
+        "early": 12.6237770444,
+        "mae": 14.348066205,
+        "bias": 14.348066205,
+        "late": [
+          1.8606684263,
+          10.9267682651,
+          30.2567619236
+        ],
+        "final_change": 11.1852437304
+      },
+      "sustained": {
+        "early": 16.1217077028,
+        "mae": 26.8248799826,
+        "bias": 26.8248799826,
+        "late": [
+          17.6202683007,
+          18.0039308246,
+          44.8504408226
+        ],
+        "final_change": 25.7789226294
+      },
+      "sustained_delay": {
+        "early": 6.7677041911,
+        "mae": 29.565026103,
+        "bias": -29.565026103,
+        "late": [
+          -25.7751259175,
+          -41.145059478,
+          -21.7748929134
+        ],
+        "final_change": -40.8464111066
+      },
+      "mixture": {
+        "early": 8.6199138894,
+        "mae": 12.0982330901,
+        "bias": -12.0982330901,
+        "late": [
+          -14.7827618143,
+          -20.4330624587,
+          -1.0788749974
+        ],
+        "final_change": -20.1503931906
+      },
+      "equal": {
+        "early": 9.2996444247,
+        "mae": 10.4357696191,
+        "bias": -7.608479949,
+        "late": [
+          -11.9572287456,
+          -15.1091456065,
+          4.2409345051
+        ],
+        "final_change": -14.8305836881
+      },
+      "hold": {
+        "early": null,
+        "mae": 105.5625261397,
+        "bias": 105.5625261397,
+        "late": [
+          51.6938519448,
+          97.8670012547,
+          167.1267252196
+        ],
+        "final_change": 148.0552070263
+      }
+    },
+    "circle": {
+      "gamma": {
+        "early": 4.9442487243,
+        "mae": 51.0098182025,
+        "bias": 51.0098182025,
+        "late": [
+          28.5459172145,
+          53.1237322912,
+          71.3598051017
+        ],
+        "final_change": 27.1941840226
+      },
+      "gamma_delay": {
+        "early": 10.1240187229,
+        "mae": 25.5979501242,
+        "bias": 25.5979501242,
+        "late": [
+          12.104861056,
+          26.7635851042,
+          37.9254042124
+        ],
+        "final_change": -6.2402168666
+      },
+      "sustained": {
+        "early": 13.2005683221,
+        "mae": 36.6354962844,
+        "bias": 36.6354962844,
+        "late": [
+          23.9735173553,
+          32.2653771149,
+          53.6675943829
+        ],
+        "final_change": 9.5019733039
+      },
+      "sustained_delay": {
+        "early": 6.3496724522,
+        "mae": 21.5697436788,
+        "bias": -21.5697436788,
+        "late": [
+          -20.0679286165,
+          -27.7714021347,
+          -16.8699002851
+        ],
+        "final_change": -61.0355213641
+      },
+      "mixture": {
+        "early": 7.8509496705,
+        "mae": 6.0919941823,
+        "bias": -2.8084061995,
+        "late": [
+          -7.2709373704,
+          -6.0796632023,
+          4.9253819743
+        ],
+        "final_change": -39.2402391048
+      },
+      "equal": {
+        "early": 8.2368455875,
+        "mae": 5.0043980864,
+        "bias": 2.0141032227,
+        "late": [
+          -3.9815337802,
+          -0.5039085153,
+          10.5277519637
+        ],
+        "final_change": -33.6378691154
+      },
+      "hold": {
+        "early": null,
+        "mae": 106.9008782936,
+        "bias": 106.9008782936,
+        "late": [
+          57.7164366374,
+          105.8971141782,
+          157.0890840652
+        ],
+        "final_change": 112.9234629862
+      }
+    },
+    "square": {
+      "gamma": {
+        "early": 7.8188934886,
+        "mae": 21.3993199352,
+        "bias": 17.2046842281,
+        "late": [
+          -6.2919535607,
+          17.6986003781,
+          40.2074058668
+        ],
+        "final_change": 46.2299905594
+      },
+      "gamma_delay": {
+        "early": 11.3734599166,
+        "mae": 10.4447873959,
+        "bias": -5.2453894091,
+        "late": [
+          -18.9694330645,
+          -4.565832143,
+          7.7990969801
+        ],
+        "final_change": 13.8216816727
+      },
+      "sustained": {
+        "early": 15.0556743106,
+        "mae": 8.950121329,
+        "bias": 3.8343264073,
+        "late": [
+          -6.4633257712,
+          -1.2103666113,
+          19.1766716044
+        ],
+        "final_change": 25.199256297
+      },
+      "sustained_delay": {
+        "early": 5.2275873841,
+        "mae": 51.5566718058,
+        "bias": -51.5566718058,
+        "late": [
+          -48.6115179006,
+          -58.9721435536,
+          -47.0863539633
+        ],
+        "final_change": -41.0637692707
+      },
+      "mixture": {
+        "early": 7.6721586445,
+        "mae": 33.1359789949,
+        "bias": -33.1359789949,
+        "late": [
+          -36.8211352814,
+          -37.3315864884,
+          -25.2552152149
+        ],
+        "final_change": -19.2326305223
+      },
+      "equal": {
+        "early": 8.3005236504,
+        "mae": 28.4010306075,
+        "bias": -28.4010306075,
+        "late": [
+          -33.7904754825,
+          -31.7689878483,
+          -19.6436284916
+        ],
+        "final_change": -13.621043799
+      },
+      "hold": {
+        "early": null,
+        "mae": 82.9778335425,
+        "bias": 82.9778335425,
+        "late": [
+          28.1053952321,
+          79.2973651192,
+          141.530740276
+        ],
+        "final_change": 147.5533249686
+      }
+    }
+  },
+  "mae": {
+    "gamma": 36.7115467005,
+    "gamma_delay": 16.796934575,
+    "sustained": 24.136832532,
+    "sustained_delay": 34.2304805292,
+    "mixture": 17.1087354225,
+    "equal": 14.613732771,
+    "hold": 98.4804126586
+  },
+  "decisions": {
+    "group": {
+      "triangle": {
+        "gamma": -25.6272688738,
+        "hold": -93.4642930496,
+        "gamma_delay": -2.2498331149,
+        "sustained_delay": -17.4667930128,
+        "equal": 1.6624634711
+      },
+      "circle": {
+        "gamma": -44.9178240201,
+        "hold": -100.8088841113,
+        "gamma_delay": -19.5059559419,
+        "sustained_delay": -15.4777494965,
+        "equal": 1.0875960959
+      },
+      "square": {
+        "gamma": 11.7366590597,
+        "hold": -49.8418545475,
+        "gamma_delay": 22.691191599,
+        "sustained_delay": -18.4206928109,
+        "equal": 4.7349483874
+      }
+    },
+    "pooled": {
+      "gamma": -19.6028112781,
+      "hold": -81.3716772361,
+      "gamma_delay": 0.3118008474,
+      "sustained_delay": -17.1217451067,
+      "equal": 2.4950026515
+    },
+    "beats_base_hold": false,
+    "beats_components": false,
+    "beats_equal": false
+  },
+  "passes": false,
+  "late_bounds": {
+    "triangle": {
+      "gamma": [
+        -30.3615753337,
+        -19.6046841812
+      ],
+      "hold": [
+        -98.1985995095,
+        -87.441708357
+      ],
+      "gamma_delay": [
+        -6.9841395749,
+        3.0056689644
+      ],
+      "sustained_delay": [
+        -17.4667930128,
+        -16.1785147802
+      ],
+      "equal": [
+        0.9432134728,
+        3.6699917019
+      ]
+    },
+    "circle": {
+      "gamma": [
+        -48.9328804819,
+        -40.9027675584
+      ],
+      "hold": [
+        -104.823940573,
+        -96.7938276496
+      ],
+      "gamma_delay": [
+        -23.5210124036,
+        -15.4908994802
+      ],
+      "sustained_delay": [
+        -17.4852777273,
+        -13.4702212656
+      ],
+      "equal": [
+        -0.5839931248,
+        1.0875960959
+      ]
+    },
+    "square": {
+      "gamma": [
+        7.721602598,
+        15.7517155214
+      ],
+      "hold": [
+        -55.8644392401,
+        -43.8192698549
+      ],
+      "gamma_delay": [
+        20.6836633682,
+        24.6987198299
+      ],
+      "sustained_delay": [
+        -18.4206928109,
+        -18.4206928109
+      ],
+      "equal": [
+        4.7349483874,
+        4.7349483874
+      ]
+    }
+  },
+  "pooled_bounds": {
+    "gamma": [
+      -23.8576177392,
+      -14.9185787394
+    ],
+    "hold": [
+      -86.2956597742,
+      -76.0182686205
+    ],
+    "gamma_delay": [
+      -3.2738295368,
+      4.0711631047
+    ],
+    "sustained_delay": [
+      -17.7909211837,
+      -16.0231429522
+    ],
+    "equal": [
+      1.6980562452,
+      3.1641787284
+    ]
+  },
+  "early_pooled_flips": {
+    "gamma": 0,
+    "hold": 0,
+    "gamma_delay": 11,
+    "sustained_delay": 0,
+    "equal": 0
+  },
+  "early_group_flips": {
+    "triangle": {
+      "gamma": 0,
+      "hold": 0,
+      "gamma_delay": 1,
+      "sustained_delay": 0,
+      "equal": 0
+    },
+    "circle": {
+      "gamma": 0,
+      "hold": 0,
+      "gamma_delay": 0,
+      "sustained_delay": 0,
+      "equal": 2
+    },
+    "square": {
+      "gamma": 0,
+      "hold": 0,
+      "gamma_delay": 0,
+      "sustained_delay": 0,
+      "equal": 0
+    }
+  },
+  "early_worst_change": 1.8278944645,
+  "early": [
+    {
+      "shape": "triangle",
+      "time": 0,
+      "offset": -3.0,
+      "group": {
+        "triangle": {
+          "gamma": -27.6469911332,
+          "hold": -93.8961828005,
+          "gamma_delay": -4.3229685426,
+          "sustained_delay": -18.2133848884,
+          "equal": 1.0203030192
+        },
+        "circle": {
+          "gamma": -44.9178240201,
+          "hold": -100.8088841113,
+          "gamma_delay": -19.5059559419,
+          "sustained_delay": -15.4777494965,
+          "equal": 1.0875960959
+        },
+        "square": {
+          "gamma": 11.7366590597,
+          "hold": -49.8418545475,
+          "gamma_delay": 22.691191599,
+          "sustained_delay": -18.4206928109,
+          "equal": 4.7349483874
+        }
+      },
+      "pooled": {
+        "gamma": -20.2760520312,
+        "hold": -81.5156404864,
+        "gamma_delay": -0.3792442952,
+        "sustained_delay": -17.3706090653,
+        "equal": 2.2809491675
+      },
+      "beats_base_hold": false,
+      "beats_components": true,
+      "beats_equal": false
+    },
+    {
+      "shape": "triangle",
+      "time": 0,
+      "offset": 3.0,
+      "group": {
+        "triangle": {
+          "gamma": -23.6618868501,
+          "hold": -93.0471201862,
+          "gamma_delay": -0.2464935665,
+          "sustained_delay": -16.6947162513,
+          "equal": 2.2981709832
+        },
+        "circle": {
+          "gamma": -44.9178240201,
+          "hold": -100.8088841113,
+          "gamma_delay": -19.5059559419,
+          "sustained_delay": -15.4777494965,
+          "equal": 1.0875960959
+        },
+        "square": {
+          "gamma": 11.7366590597,
+          "hold": -49.8418545475,
+          "gamma_delay": 22.691191599,
+          "sustained_delay": -18.4206928109,
+          "equal": 4.7349483874
+        }
+      },
+      "pooled": {
+        "gamma": -18.9476839368,
+        "hold": -81.232619615,
+        "gamma_delay": 0.9795806969,
+        "sustained_delay": -16.8643861862,
+        "equal": 2.7069051555
+      },
+      "beats_base_hold": false,
+      "beats_components": false,
+      "beats_equal": false
+    },
+    {
+      "shape": "triangle",
+      "time": 30,
+      "offset": -3.0,
+      "group": {
+        "triangle": {
+          "gamma": -23.8400097838,
+          "hold": -92.9977774888,
+          "gamma_delay": -0.5494868625,
+          "sustained_delay": -16.9600100253,
+          "equal": 1.9164547736
+        },
+        "circle": {
+          "gamma": -44.9178240201,
+          "hold": -100.8088841113,
+          "gamma_delay": -19.5059559419,
+          "sustained_delay": -15.4777494965,
+          "equal": 1.0875960959
+        },
+        "square": {
+          "gamma": 11.7366590597,
+          "hold": -49.8418545475,
+          "gamma_delay": 22.691191599,
+          "sustained_delay": -18.4206928109,
+          "equal": 4.7349483874
+        }
+      },
+      "pooled": {
+        "gamma": -19.0070582481,
+        "hold": -81.2161720492,
+        "gamma_delay": 0.8785829315,
+        "sustained_delay": -16.9528174442,
+        "equal": 2.579666419
+      },
+      "beats_base_hold": false,
+      "beats_components": false,
+      "beats_equal": false
+    },
+    {
+      "shape": "triangle",
+      "time": 30,
+      "offset": 3.0,
+      "group": {
+        "triangle": {
+          "gamma": -27.4283963692,
+          "hold": -93.9322543905,
+          "gamma_delay": -3.9552792157,
+          "sustained_delay": -17.9750344922,
+          "equal": 1.4042032749
+        },
+        "circle": {
+          "gamma": -44.9178240201,
+          "hold": -100.8088841113,
+          "gamma_delay": -19.5059559419,
+          "sustained_delay": -15.4777494965,
+          "equal": 1.0875960959
+        },
+        "square": {
+          "gamma": 11.7366590597,
+          "hold": -49.8418545475,
+          "gamma_delay": 22.691191599,
+          "sustained_delay": -18.4206928109,
+          "equal": 4.7349483874
+        }
+      },
+      "pooled": {
+        "gamma": -20.2031871099,
+        "hold": -81.5276643498,
+        "gamma_delay": -0.2566811862,
+        "sustained_delay": -17.2911589332,
+        "equal": 2.4089159194
+      },
+      "beats_base_hold": false,
+      "beats_components": true,
+      "beats_equal": false
+    },
+    {
+      "shape": "triangle",
+      "time": 60,
+      "offset": -3.0,
+      "group": {
+        "triangle": {
+          "gamma": -24.6432298143,
+          "hold": -93.2289890231,
+          "gamma_delay": -0.7783063576,
+          "sustained_delay": -16.8057235893,
+          "equal": 1.7952489866
+        },
+        "circle": {
+          "gamma": -44.9178240201,
+          "hold": -100.8088841113,
+          "gamma_delay": -19.5059559419,
+          "sustained_delay": -15.4777494965,
+          "equal": 1.0875960959
+        },
+        "square": {
+          "gamma": 11.7366590597,
+          "hold": -49.8418545475,
+          "gamma_delay": 22.691191599,
+          "sustained_delay": -18.4206928109,
+          "equal": 4.7349483874
+        }
+      },
+      "pooled": {
+        "gamma": -19.2747982582,
+        "hold": -81.2932425606,
+        "gamma_delay": 0.8023097665,
+        "sustained_delay": -16.9013886322,
+        "equal": 2.53926449
+      },
+      "beats_base_hold": false,
+      "beats_components": false,
+      "beats_equal": false
+    },
+    {
+      "shape": "triangle",
+      "time": 60,
+      "offset": 3.0,
+      "group": {
+        "triangle": {
+          "gamma": -26.6740713002,
+          "hold": -93.7186956236,
+          "gamma_delay": -3.7907054495,
+          "sustained_delay": -18.1484348457,
+          "equal": 1.514856793
+        },
+        "circle": {
+          "gamma": -44.9178240201,
+          "hold": -100.8088841113,
+          "gamma_delay": -19.5059559419,
+          "sustained_delay": -15.4777494965,
+          "equal": 1.0875960959
+        },
+        "square": {
+          "gamma": 11.7366590597,
+          "hold": -49.8418545475,
+          "gamma_delay": 22.691191599,
+          "sustained_delay": -18.4206928109,
+          "equal": 4.7349483874
+        }
+      },
+      "pooled": {
+        "gamma": -19.9517454202,
+        "hold": -81.4564780941,
+        "gamma_delay": -0.2018232641,
+        "sustained_delay": -17.348959051,
+        "equal": 2.4458004254
+      },
+      "beats_base_hold": false,
+      "beats_components": true,
+      "beats_equal": false
+    },
+    {
+      "shape": "triangle",
+      "time": 90,
+      "offset": -3.0,
+      "group": {
+        "triangle": {
+          "gamma": -27.7081695613,
+          "hold": -94.5283931385,
+          "gamma_delay": -4.1655034286,
+          "sustained_delay": -17.3264249748,
+          "equal": 1.1014144454
+        },
+        "circle": {
+          "gamma": -44.9178240201,
+          "hold": -100.8088841113,
+          "gamma_delay": -19.5059559419,
+          "sustained_delay": -15.4777494965,
+          "equal": 1.0875960959
+        },
+        "square": {
+          "gamma": 11.7366590597,
+          "hold": -49.8418545475,
+          "gamma_delay": 22.691191599,
+          "sustained_delay": -18.4206928109,
+          "equal": 4.7349483874
+        }
+      },
+      "pooled": {
+        "gamma": -20.2964448406,
+        "hold": -81.7263772658,
+        "gamma_delay": -0.3267559238,
+        "sustained_delay": -17.0749557607,
+        "equal": 2.3079863096
+      },
+      "beats_base_hold": false,
+      "beats_components": true,
+      "beats_equal": false
+    },
+    {
+      "shape": "triangle",
+      "time": 90,
+      "offset": 3.0,
+      "group": {
+        "triangle": {
+          "gamma": -23.5488950185,
+          "hold": -92.4035950511,
+          "gamma_delay": -0.3423976071,
+          "sustained_delay": -17.6081059253,
+          "equal": 2.2191514089
+        },
+        "circle": {
+          "gamma": -44.9178240201,
+          "hold": -100.8088841113,
+          "gamma_delay": -19.5059559419,
+          "sustained_delay": -15.4777494965,
+          "equal": 1.0875960959
+        },
+        "square": {
+          "gamma": 11.7366590597,
+          "hold": -49.8418545475,
+          "gamma_delay": 22.691191599,
+          "sustained_delay": -18.4206928109,
+          "equal": 4.7349483874
+        }
+      },
+      "pooled": {
+        "gamma": -18.910019993,
+        "hold": -81.0181112366,
+        "gamma_delay": 0.9476126833,
+        "sustained_delay": -17.1688494109,
+        "equal": 2.6805652974
+      },
+      "beats_base_hold": false,
+      "beats_components": false,
+      "beats_equal": false
+    },
+    {
+      "shape": "triangle",
+      "time": 120,
+      "offset": -3.0,
+      "group": {
+        "triangle": {
+          "gamma": -29.919799524,
+          "hold": -98.2770569261,
+          "gamma_delay": -7.2615555919,
+          "sustained_delay": -17.397754014,
+          "equal": 0.9815659692
+        },
+        "circle": {
+          "gamma": -44.9178240201,
+          "hold": -100.8088841113,
+          "gamma_delay": -19.5059559419,
+          "sustained_delay": -15.4777494965,
+          "equal": 1.0875960959
+        },
+        "square": {
+          "gamma": 11.7366590597,
+          "hold": -49.8418545475,
+          "gamma_delay": 22.691191599,
+          "sustained_delay": -18.4206928109,
+          "equal": 4.7349483874
+        }
+      },
+      "pooled": {
+        "gamma": -21.0336548281,
+        "hold": -82.9759318616,
+        "gamma_delay": -1.3587733116,
+        "sustained_delay": -17.0987321071,
+        "equal": 2.2680368175
+      },
+      "beats_base_hold": false,
+      "beats_components": true,
+      "beats_equal": false
+    },
+    {
+      "shape": "triangle",
+      "time": 120,
+      "offset": 3.0,
+      "group": {
+        "triangle": {
+          "gamma": -20.8703455057,
+          "hold": -88.1132498927,
+          "gamma_delay": 2.256911493,
+          "sustained_delay": -16.9604001071,
+          "equal": 2.8955828529
+        },
+        "circle": {
+          "gamma": -44.9178240201,
+          "hold": -100.8088841113,
+          "gamma_delay": -19.5059559419,
+          "sustained_delay": -15.4777494965,
+          "equal": 1.0875960959
+        },
+        "square": {
+          "gamma": 11.7366590597,
+          "hold": -49.8418545475,
+          "gamma_delay": 22.691191599,
+          "sustained_delay": -18.4206928109,
+          "equal": 4.7349483874
+        }
+      },
+      "pooled": {
+        "gamma": -18.0171701554,
+        "hold": -79.5879961838,
+        "gamma_delay": 1.81404905,
+        "sustained_delay": -16.9529474715,
+        "equal": 2.9060424454
+      },
+      "beats_base_hold": false,
+      "beats_components": false,
+      "beats_equal": false
+    },
+    {
+      "shape": "circle",
+      "time": 0,
+      "offset": -3.0,
+      "group": {
+        "triangle": {
+          "gamma": -25.6272688738,
+          "hold": -93.4642930496,
+          "gamma_delay": -2.2498331149,
+          "sustained_delay": -17.4667930128,
+          "equal": 1.6624634711
+        },
+        "circle": {
+          "gamma": -47.6265128199,
+          "hold": -101.6282868054,
+          "gamma_delay": -22.4068932398,
+          "sustained_delay": -13.8032067839,
+          "equal": -0.2827404885
+        },
+        "square": {
+          "gamma": 11.7366590597,
+          "hold": -49.8418545475,
+          "gamma_delay": 22.691191599,
+          "sustained_delay": -18.4206928109,
+          "equal": 4.7349483874
+        }
+      },
+      "pooled": {
+        "gamma": -20.5057075446,
+        "hold": -81.6448114675,
+        "gamma_delay": -0.6551782519,
+        "sustained_delay": -16.5635642026,
+        "equal": 2.03822379
+      },
+      "beats_base_hold": false,
+      "beats_components": true,
+      "beats_equal": false
+    },
+    {
+      "shape": "circle",
+      "time": 0,
+      "offset": 3.0,
+      "group": {
+        "triangle": {
+          "gamma": -25.6272688738,
+          "hold": -93.4642930496,
+          "gamma_delay": -2.2498331149,
+          "sustained_delay": -17.4667930128,
+          "equal": 1.6624634711
+        },
+        "circle": {
+          "gamma": -42.3018975573,
+          "hold": -100.050273451,
+          "gamma_delay": -16.7174576703,
+          "sustained_delay": -16.9348194757,
+          "equal": 1.1903539714
+        },
+        "square": {
+          "gamma": 11.7366590597,
+          "hold": -49.8418545475,
+          "gamma_delay": 22.691191599,
+          "sustained_delay": -18.4206928109,
+          "equal": 4.7349483874
+        }
+      },
+      "pooled": {
+        "gamma": -18.7308357904,
+        "hold": -81.118807016,
+        "gamma_delay": 1.2413002713,
+        "sustained_delay": -17.6074350998,
+        "equal": 2.5292552766
+      },
+      "beats_base_hold": false,
+      "beats_components": false,
+      "beats_equal": false
+    },
+    {
+      "shape": "circle",
+      "time": 30,
+      "offset": -3.0,
+      "group": {
+        "triangle": {
+          "gamma": -25.6272688738,
+          "hold": -93.4642930496,
+          "gamma_delay": -2.2498331149,
+          "sustained_delay": -17.4667930128,
+          "equal": 1.6624634711
+        },
+        "circle": {
+          "gamma": -42.7502699962,
+          "hold": -99.8713718313,
+          "gamma_delay": -17.4639560801,
+          "sustained_delay": -16.2744540178,
+          "equal": 1.1706343428
+        },
+        "square": {
+          "gamma": 11.7366590597,
+          "hold": -49.8418545475,
+          "gamma_delay": 22.691191599,
+          "sustained_delay": -18.4206928109,
+          "equal": 4.7349483874
+        }
+      },
+      "pooled": {
+        "gamma": -18.8802932701,
+        "hold": -81.0591731428,
+        "gamma_delay": 0.992467468,
+        "sustained_delay": -17.3873132805,
+        "equal": 2.5226820671
+      },
+      "beats_base_hold": false,
+      "beats_components": false,
+      "beats_equal": false
+    },
+    {
+      "shape": "circle",
+      "time": 30,
+      "offset": 3.0,
+      "group": {
+        "triangle": {
+          "gamma": -25.6272688738,
+          "hold": -93.4642930496,
+          "gamma_delay": -2.2498331149,
+          "sustained_delay": -17.4667930128,
+          "equal": 1.6624634711
+        },
+        "circle": {
+          "gamma": -47.0599539632,
+          "hold": -101.7078568113,
+          "gamma_delay": -21.5056434369,
+          "sustained_delay": -14.6639805256,
+          "equal": 0.3052907352
+        },
+        "square": {
+          "gamma": 11.7366590597,
+          "hold": -49.8418545475,
+          "gamma_delay": 22.691191599,
+          "sustained_delay": -18.4206928109,
+          "equal": 4.7349483874
+        }
+      },
+      "pooled": {
+        "gamma": -20.3168545924,
+        "hold": -81.6713348028,
+        "gamma_delay": -0.3547616509,
+        "sustained_delay": -16.8504887831,
+        "equal": 2.2342341979
+      },
+      "beats_base_hold": false,
+      "beats_components": true,
+      "beats_equal": false
+    },
+    {
+      "shape": "circle",
+      "time": 60,
+      "offset": -3.0,
+      "group": {
+        "triangle": {
+          "gamma": -25.6272688738,
+          "hold": -93.4642930496,
+          "gamma_delay": -2.2498331149,
+          "sustained_delay": -17.4667930128,
+          "equal": 1.6624634711
+        },
+        "circle": {
+          "gamma": -43.7900094159,
+          "hold": -100.3213705534,
+          "gamma_delay": -17.8424705846,
+          "sustained_delay": -15.6331073232,
+          "equal": 1.0984975347
+        },
+        "square": {
+          "gamma": 11.7366590597,
+          "hold": -49.8418545475,
+          "gamma_delay": 22.691191599,
+          "sustained_delay": -18.4206928109,
+          "equal": 4.7349483874
+        }
+      },
+      "pooled": {
+        "gamma": -19.2268730767,
+        "hold": -81.2091727168,
+        "gamma_delay": 0.8662959665,
+        "sustained_delay": -17.173531049,
+        "equal": 2.4986364644
+      },
+      "beats_base_hold": false,
+      "beats_components": false,
+      "beats_equal": false
+    },
+    {
+      "shape": "circle",
+      "time": 60,
+      "offset": 3.0,
+      "group": {
+        "triangle": {
+          "gamma": -25.6272688738,
+          "hold": -93.4642930496,
+          "gamma_delay": -2.2498331149,
+          "sustained_delay": -17.4667930128,
+          "equal": 1.6624634711
+        },
+        "circle": {
+          "gamma": -46.1359765607,
+          "hold": -101.3444882757,
+          "gamma_delay": -21.2589649706,
+          "sustained_delay": -15.2424511022,
+          "equal": 0.6593415333
+        },
+        "square": {
+          "gamma": 11.7366590597,
+          "hold": -49.8418545475,
+          "gamma_delay": 22.691191599,
+          "sustained_delay": -18.4206928109,
+          "equal": 4.7349483874
+        }
+      },
+      "pooled": {
+        "gamma": -20.0088621249,
+        "hold": -81.5502119576,
+        "gamma_delay": -0.2725354955,
+        "sustained_delay": -17.0433123087,
+        "equal": 2.3522511306
+      },
+      "beats_base_hold": false,
+      "beats_components": true,
+      "beats_equal": false
+    },
+    {
+      "shape": "circle",
+      "time": 90,
+      "offset": -3.0,
+      "group": {
+        "triangle": {
+          "gamma": -25.6272688738,
+          "hold": -93.4642930496,
+          "gamma_delay": -2.2498331149,
+          "sustained_delay": -17.4667930128,
+          "equal": 1.6624634711
+        },
+        "circle": {
+          "gamma": -46.4261557038,
+          "hold": -101.3550440992,
+          "gamma_delay": -20.7815421206,
+          "sustained_delay": -14.9606670895,
+          "equal": 0.7781881689
+        },
+        "square": {
+          "gamma": 11.7366590597,
+          "hold": -49.8418545475,
+          "gamma_delay": 22.691191599,
+          "sustained_delay": -18.4206928109,
+          "equal": 4.7349483874
+        }
+      },
+      "pooled": {
+        "gamma": -20.105588506,
+        "hold": -81.5537305654,
+        "gamma_delay": -0.1133945455,
+        "sustained_delay": -16.9493843044,
+        "equal": 2.3918666758
+      },
+      "beats_base_hold": false,
+      "beats_components": true,
+      "beats_equal": false
+    },
+    {
+      "shape": "circle",
+      "time": 90,
+      "offset": 3.0,
+      "group": {
+        "triangle": {
+          "gamma": -25.6272688738,
+          "hold": -93.4642930496,
+          "gamma_delay": -2.2498331149,
+          "sustained_delay": -17.4667930128,
+          "equal": 1.6624634711
+        },
+        "circle": {
+          "gamma": -43.402255436,
+          "hold": -100.2559292473,
+          "gamma_delay": -18.226463179,
+          "sustained_delay": -15.9987003217,
+          "equal": 1.1005516242
+        },
+        "square": {
+          "gamma": 11.7366590597,
+          "hold": -49.8418545475,
+          "gamma_delay": 22.691191599,
+          "sustained_delay": -18.4206928109,
+          "equal": 4.7349483874
+        }
+      },
+      "pooled": {
+        "gamma": -19.09762175,
+        "hold": -81.1873589481,
+        "gamma_delay": 0.7382984351,
+        "sustained_delay": -17.2953953818,
+        "equal": 2.4993211609
+      },
+      "beats_base_hold": false,
+      "beats_components": false,
+      "beats_equal": false
+    },
+    {
+      "shape": "circle",
+      "time": 120,
+      "offset": -3.0,
+      "group": {
+        "triangle": {
+          "gamma": -25.6272688738,
+          "hold": -93.4642930496,
+          "gamma_delay": -2.2498331149,
+          "sustained_delay": -17.4667930128,
+          "equal": 1.6624634711
+        },
+        "circle": {
+          "gamma": -48.2798713427,
+          "hold": -104.9941800484,
+          "gamma_delay": -23.328438355,
+          "sustained_delay": -14.8527102512,
+          "equal": -0.1563346836
+        },
+        "square": {
+          "gamma": 11.7366590597,
+          "hold": -49.8418545475,
+          "gamma_delay": 22.691191599,
+          "sustained_delay": -18.4206928109,
+          "equal": 4.7349483874
+        }
+      },
+      "pooled": {
+        "gamma": -20.7234937189,
+        "hold": -82.7667758818,
+        "gamma_delay": -0.9623599569,
+        "sustained_delay": -16.9133986917,
+        "equal": 2.0803590583
+      },
+      "beats_base_hold": false,
+      "beats_components": true,
+      "beats_equal": false
+    },
+    {
+      "shape": "circle",
+      "time": 120,
+      "offset": 3.0,
+      "group": {
+        "triangle": {
+          "gamma": -25.6272688738,
+          "hold": -93.4642930496,
+          "gamma_delay": -2.2498331149,
+          "sustained_delay": -17.4667930128,
+          "equal": 1.6624634711
+        },
+        "circle": {
+          "gamma": -41.6669006975,
+          "hold": -96.6562370838,
+          "gamma_delay": -15.8087428089,
+          "sustained_delay": -16.0661768872,
+          "equal": 1.057535309
+        },
+        "square": {
+          "gamma": 11.7366590597,
+          "hold": -49.8418545475,
+          "gamma_delay": 22.691191599,
+          "sustained_delay": -18.4206928109,
+          "equal": 4.7349483874
+        }
+      },
+      "pooled": {
+        "gamma": -18.5191701705,
+        "hold": -79.9874615603,
+        "gamma_delay": 1.5442052251,
+        "sustained_delay": -17.3178875703,
+        "equal": 2.4849823892
+      },
+      "beats_base_hold": false,
+      "beats_components": false,
+      "beats_equal": false
+    },
+    {
+      "shape": "square",
+      "time": 0,
+      "offset": -3.0,
+      "group": {
+        "triangle": {
+          "gamma": -25.6272688738,
+          "hold": -93.4642930496,
+          "gamma_delay": -2.2498331149,
+          "sustained_delay": -17.4667930128,
+          "equal": 1.6624634711
+        },
+        "circle": {
+          "gamma": -44.9178240201,
+          "hold": -100.8088841113,
+          "gamma_delay": -19.5059559419,
+          "sustained_delay": -15.4777494965,
+          "equal": 1.0875960959
+        },
+        "square": {
+          "gamma": 10.4666806049,
+          "hold": -50.2863817578,
+          "gamma_delay": 22.4185487087,
+          "sustained_delay": -19.2090616739,
+          "equal": 4.9375947219
+        }
+      },
+      "pooled": {
+        "gamma": -20.0261374297,
+        "hold": -81.5198529729,
+        "gamma_delay": 0.220919884,
+        "sustained_delay": -17.3845347277,
+        "equal": 2.5625514296
+      },
+      "beats_base_hold": false,
+      "beats_components": false,
+      "beats_equal": false
+    },
+    {
+      "shape": "square",
+      "time": 0,
+      "offset": 3.0,
+      "group": {
+        "triangle": {
+          "gamma": -25.6272688738,
+          "hold": -93.4642930496,
+          "gamma_delay": -2.2498331149,
+          "sustained_delay": -17.4667930128,
+          "equal": 1.6624634711
+        },
+        "circle": {
+          "gamma": -44.9178240201,
+          "hold": -100.8088841113,
+          "gamma_delay": -19.5059559419,
+          "sustained_delay": -15.4777494965,
+          "equal": 1.0875960959
+        },
+        "square": {
+          "gamma": 12.9351534632,
+          "hold": -49.4435230526,
+          "gamma_delay": 22.9169724935,
+          "sustained_delay": -17.6372662963,
+          "equal": 4.5335724593
+        }
+      },
+      "pooled": {
+        "gamma": -19.2033131436,
+        "hold": -81.2389000711,
+        "gamma_delay": 0.3870611456,
+        "sustained_delay": -16.8606029352,
+        "equal": 2.4278773421
+      },
+      "beats_base_hold": false,
+      "beats_components": false,
+      "beats_equal": false
+    },
+    {
+      "shape": "square",
+      "time": 30,
+      "offset": -3.0,
+      "group": {
+        "triangle": {
+          "gamma": -25.6272688738,
+          "hold": -93.4642930496,
+          "gamma_delay": -2.2498331149,
+          "sustained_delay": -17.4667930128,
+          "equal": 1.6624634711
+        },
+        "circle": {
+          "gamma": -44.9178240201,
+          "hold": -100.8088841113,
+          "gamma_delay": -19.5059559419,
+          "sustained_delay": -15.4777494965,
+          "equal": 1.0875960959
+        },
+        "square": {
+          "gamma": 12.6825340821,
+          "hold": -49.3652490047,
+          "gamma_delay": 22.7257759271,
+          "sustained_delay": -17.9030596115,
+          "equal": 4.6018933223
+        }
+      },
+      "pooled": {
+        "gamma": -19.287519604,
+        "hold": -81.2128087218,
+        "gamma_delay": 0.3233289568,
+        "sustained_delay": -16.949200707,
+        "equal": 2.4506509631
+      },
+      "beats_base_hold": false,
+      "beats_components": false,
+      "beats_equal": false
+    },
+    {
+      "shape": "square",
+      "time": 30,
+      "offset": 3.0,
+      "group": {
+        "triangle": {
+          "gamma": -25.6272688738,
+          "hold": -93.4642930496,
+          "gamma_delay": -2.2498331149,
+          "sustained_delay": -17.4667930128,
+          "equal": 1.6624634711
+        },
+        "circle": {
+          "gamma": -44.9178240201,
+          "hold": -100.8088841113,
+          "gamma_delay": -19.5059559419,
+          "sustained_delay": -15.4777494965,
+          "equal": 1.0875960959
+        },
+        "square": {
+          "gamma": 10.7751470401,
+          "hold": -50.3202941547,
+          "gamma_delay": 22.6497140889,
+          "sustained_delay": -18.9401720762,
+          "equal": 4.8684779748
+        }
+      },
+      "pooled": {
+        "gamma": -19.9233152846,
+        "hold": -81.5311571052,
+        "gamma_delay": 0.2979750107,
+        "sustained_delay": -17.2949048619,
+        "equal": 2.5395125139
+      },
+      "beats_base_hold": false,
+      "beats_components": false,
+      "beats_equal": false
+    },
+    {
+      "shape": "square",
+      "time": 60,
+      "offset": -3.0,
+      "group": {
+        "triangle": {
+          "gamma": -25.6272688738,
+          "hold": -93.4642930496,
+          "gamma_delay": -2.2498331149,
+          "sustained_delay": -17.4667930128,
+          "equal": 1.6624634711
+        },
+        "circle": {
+          "gamma": -44.9178240201,
+          "hold": -100.8088841113,
+          "gamma_delay": -19.5059559419,
+          "sustained_delay": -15.4777494965,
+          "equal": 1.0875960959
+        },
+        "square": {
+          "gamma": 12.3386425338,
+          "hold": -49.5830001359,
+          "gamma_delay": 22.5227483253,
+          "sustained_delay": -17.7323413606,
+          "equal": 4.5580110364
+        }
+      },
+      "pooled": {
+        "gamma": -19.4021501201,
+        "hold": -81.2853924323,
+        "gamma_delay": 0.2556530895,
+        "sustained_delay": -16.8922946233,
+        "equal": 2.4360235345
+      },
+      "beats_base_hold": false,
+      "beats_components": false,
+      "beats_equal": false
+    },
+    {
+      "shape": "square",
+      "time": 60,
+      "offset": 3.0,
+      "group": {
+        "triangle": {
+          "gamma": -25.6272688738,
+          "hold": -93.4642930496,
+          "gamma_delay": -2.2498331149,
+          "sustained_delay": -17.4667930128,
+          "equal": 1.6624634711
+        },
+        "circle": {
+          "gamma": -44.9178240201,
+          "hold": -100.8088841113,
+          "gamma_delay": -19.5059559419,
+          "sustained_delay": -15.4777494965,
+          "equal": 1.0875960959
+        },
+        "square": {
+          "gamma": 11.0925488957,
+          "hold": -50.120367664,
+          "gamma_delay": 22.8485638339,
+          "sustained_delay": -19.1299560874,
+          "equal": 4.9172610204
+        }
+      },
+      "pooled": {
+        "gamma": -19.8175146661,
+        "hold": -81.4645149416,
+        "gamma_delay": 0.364258259,
+        "sustained_delay": -17.3581661989,
+        "equal": 2.5557735291
+      },
+      "beats_base_hold": false,
+      "beats_components": false,
+      "beats_equal": false
+    },
+    {
+      "shape": "square",
+      "time": 90,
+      "offset": -3.0,
+      "group": {
+        "triangle": {
+          "gamma": -25.6272688738,
+          "hold": -93.4642930496,
+          "gamma_delay": -2.2498331149,
+          "sustained_delay": -17.4667930128,
+          "equal": 1.6624634711
+        },
+        "circle": {
+          "gamma": -44.9178240201,
+          "hold": -100.8088841113,
+          "gamma_delay": -19.5059559419,
+          "sustained_delay": -15.4777494965,
+          "equal": 1.0875960959
+        },
+        "square": {
+          "gamma": 10.4626786558,
+          "hold": -50.8977576555,
+          "gamma_delay": 22.0230102655,
+          "sustained_delay": -18.2584806016,
+          "equal": 4.6932525377
+        }
+      },
+      "pooled": {
+        "gamma": -20.0274714127,
+        "hold": -81.7236449388,
+        "gamma_delay": 0.0890737362,
+        "sustained_delay": -17.0676743703,
+        "equal": 2.4811040349
+      },
+      "beats_base_hold": false,
+      "beats_components": false,
+      "beats_equal": false
+    },
+    {
+      "shape": "square",
+      "time": 90,
+      "offset": 3.0,
+      "group": {
+        "triangle": {
+          "gamma": -25.6272688738,
+          "hold": -93.4642930496,
+          "gamma_delay": -2.2498331149,
+          "sustained_delay": -17.4667930128,
+          "equal": 1.6624634711
+        },
+        "circle": {
+          "gamma": -44.9178240201,
+          "hold": -100.8088841113,
+          "gamma_delay": -19.5059559419,
+          "sustained_delay": -15.4777494965,
+          "equal": 1.0875960959
+        },
+        "square": {
+          "gamma": 13.005732228,
+          "hold": -48.7898197883,
+          "gamma_delay": 23.3548529991,
+          "sustained_delay": -18.5843335032,
+          "equal": 4.7770114217
+        }
+      },
+      "pooled": {
+        "gamma": -19.1797868886,
+        "hold": -81.020998983,
+        "gamma_delay": 0.5330213141,
+        "sustained_delay": -17.1762920042,
+        "equal": 2.5090236629
+      },
+      "beats_base_hold": false,
+      "beats_components": false,
+      "beats_equal": false
+    },
+    {
+      "shape": "square",
+      "time": 120,
+      "offset": -3.0,
+      "group": {
+        "triangle": {
+          "gamma": -25.6272688738,
+          "hold": -93.4642930496,
+          "gamma_delay": -2.2498331149,
+          "sustained_delay": -17.4667930128,
+          "equal": 1.6624634711
+        },
+        "circle": {
+          "gamma": -44.9178240201,
+          "hold": -100.8088841113,
+          "gamma_delay": -19.5059559419,
+          "sustained_delay": -15.4777494965,
+          "equal": 1.0875960959
+        },
+        "square": {
+          "gamma": 8.5301990781,
+          "hold": -55.3255379411,
+          "gamma_delay": 21.5473075187,
+          "sustained_delay": -18.9801999545,
+          "equal": 4.8787669438
+        }
+      },
+      "pooled": {
+        "gamma": -20.6716312719,
+        "hold": -83.1995717007,
+        "gamma_delay": -0.069493846,
+        "sustained_delay": -17.308247488,
+        "equal": 2.5429421703
+      },
+      "beats_base_hold": false,
+      "beats_components": true,
+      "beats_equal": false
+    },
+    {
+      "shape": "square",
+      "time": 120,
+      "offset": 3.0,
+      "group": {
+        "triangle": {
+          "gamma": -25.6272688738,
+          "hold": -93.4642930496,
+          "gamma_delay": -2.2498331149,
+          "sustained_delay": -17.4667930128,
+          "equal": 1.6624634711
+        },
+        "circle": {
+          "gamma": -44.9178240201,
+          "hold": -100.8088841113,
+          "gamma_delay": -19.5059559419,
+          "sustained_delay": -15.4777494965,
+          "equal": 1.0875960959
+        },
+        "square": {
+          "gamma": 14.8391608248,
+          "hold": -44.4243764142,
+          "gamma_delay": 23.7844665017,
+          "sustained_delay": -17.8894171221,
+          "equal": 4.5983865875
+        }
+      },
+      "pooled": {
+        "gamma": -18.568644023,
+        "hold": -79.5658511917,
+        "gamma_delay": 0.676225815,
+        "sustained_delay": -16.9446532105,
+        "equal": 2.4494820515
+      },
+      "beats_base_hold": false,
+      "beats_components": false,
+      "beats_equal": false
+    }
+  ]
+}
