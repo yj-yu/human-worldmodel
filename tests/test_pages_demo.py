@@ -29818,6 +29818,126 @@ def test_synthetic_trial_compares_age_sex_and_assay_controls_without_changing_en
     assert page.inner_text("#w-events") == before
 
 
+def test_synthetic_trial_replays_edited_inputs_cohorts_and_fixed_evidence_offline(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1440, "height": 940})
+    page.goto(base + "?lang=ko#world/trial/replay", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#xp-vp-tr-timeplot svg:visible")
+    page.context.set_offline(True)
+    before = page.inner_text("#w-events")
+
+    def field(k):
+        return page.locator("#xp-vp-" + k)
+
+    def read(k):
+        return field(k).inner_text()
+
+    def press(k, v):
+        page.click(f'[data-xp-vp-{k}="{v}"]')
+
+    def slide(k, v):
+        field(k).evaluate(
+            '(el, x) => { el.value = x; el.dispatchEvent(new Event("input")) }', v
+        )
+
+    assert read("id") == "S0002" and read("now") == "67.8"
+    assert "7.37%" in read("tr-person-title")
+    assert field("period").is_hidden() and field("protocol").is_hidden()
+    press("tr-section", "cohort")
+    original = read("tr-groups")
+    assert "49.3%" in original and "44.9%" in original
+    press("tr-section", "study")
+    paper = read("tr-compare")
+    assert all(v in paper for v in ("58.90%", "43.40%", "−2.08"))
+    assert "−1.31" in read("tr-slice-values")
+    slide("tr-gain", 24)
+    assert read("tr-if") == "42.35%" and "평균만 보정한 쪽이 더" in read("tr-missing-note")
+    slide("tr-gain", 25)
+    assert "분산도 보정한 쪽" in read("tr-missing-note")
+    field("tr-reported").click()
+    assert read("tr-if") == "58.87%"
+    page.click('[data-xp-source="COHORT_TRANSFER"]')
+    assert "42802896" in page.inner_text("#xp-bibliography")
+    page.click("#xp-source-close")
+    press("tr-section", "person")
+    field("tr-example").click()
+    field("tr-apply").click()
+    assert read("id") == "S0002 *" and read("now") == "88.4"
+    assert not field("tr-text").input_value()
+    assert field("female").input_value() == "f" and field("egfr").input_value() == "70"
+    assert "7.54%" in read("tr-person-title") and "30.2%" in read("tr-tail")
+    field("tr-text").fill("남성 62세, FPG 101 mmol/L")
+    field("tr-text").press("Enter")
+    assert "변경하지" in read("tr-status") and field("age").input_value() == "58"
+    assert field("female").input_value() == "f"
+    field("tr-text").fill("신장 높이 165cm 체중 74kg")
+    field("tr-text").press("Enter")
+    assert field("weight").input_value() == "74"
+    assert float(field("bmi").input_value()) == pytest.approx(74 / 1.65**2, abs=0.001)
+    field("expand").click()
+    old = read("tr-person-title")
+    field("category").select_option("black")
+    assert old == read("tr-person-title")
+    slide("egfr", 39)
+    assert "기본식만" in read("tr-warning")
+    field("tr-eligible").click()
+    assert "*" not in read("id") and field("tr-eligible").is_hidden()
+    slide("tr-weeks", 5)
+    assert read("tr-current").startswith("5 / 26")
+    slide("tr-limit", 6.2)
+    assert "6.2%" in read("tr-threshold")
+    press("tr-section", "study")
+    assert paper == read("tr-compare")
+    for study, value in (("early", "70.60%"), ("italy", "16.50%"), ("jp25", "−0.220")):
+        field("tr-study").select_option(study)
+        assert value in read("tr-compare") and field("tr-spacing").is_hidden()
+    field("tr-study").select_option("fdc")
+    press("tr-section", "plasma")
+    slide("tr-sample", 14)
+    assert read("at") == "13:00" and "31.84" in read("tr-sample-values")
+    assert "4.71" in read("tr-mae") and "−71.7%" in read("tr-mae")
+    assert "5.000 mg" in field("mass").text_content()
+    data = read("tr-sample-values")
+    concentration = read("now")
+    press("tr-split", "one")
+    assert read("tr-sample-values") == data and read("now") != concentration
+    assert "12시간 추가량" not in field("mass").text_content()
+    slide("minute", 810)
+    assert field("tr-sample").input_value() == "15"
+    field("tr-method").select_option("periodic")
+    assert "16.65" in read("tr-mae")
+    page.click('[data-xp-source="COHORT_PEAKS"]')
+    assert "26138865" in page.inner_text("#xp-bibliography")
+    page.click("#xp-source-close")
+    press("tr-section", "cohort")
+    assert read("tr-groups") == original
+    field("tr-axis").select_option("origin")
+    assert field("tr-groups").locator("button").count() == 6
+    page.click('[data-tr="asian"]')
+    slide("tr-pick", 1)
+    picked = read("tr-row").split()[0]
+    field("tr-see").click()
+    assert read("id") == picked and field("tr-person").is_visible()
+    press("tr-section", "cohort")
+    field("tr-design").click()
+    field("n").fill("40")
+    field("sex").select_option("f")
+    field("mix").select_option("asian")
+    field("apply").click()
+    assert field("tr-cohort").is_visible() and "40명" in read("tr-group-label")
+    assert field("tr-groups").locator("button").count() == 2
+    page.set_viewport_size({"width": 320, "height": 820})
+    for section in ("plasma", "study", "person", "cohort"):
+        press("tr-section", section)
+        assert page.eval_on_selector("#xp-cohort", "el=>el.scrollWidth<=el.clientWidth+2")
+    press("lens", "pair")
+    assert field("tr-bar").is_hidden() and field("protocol").is_visible()
+    assert page.inner_text("#w-events") == before
+
+
 def test_synthetic_trial_checks_sex_and_age_errors_without_fitting_filtered_profiles(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

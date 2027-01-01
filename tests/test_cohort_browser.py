@@ -1230,3 +1230,227 @@ def test_joint_scenarios_profiles_and_within_group_percentiles_match_python():
         keep = (q["egfr"] < 60) & (q["fpg"] >= 230)
         gap = e.contrasts(q, w * keep, y)[axis]["delta_a1c"]
         assert row["filtered"] == pytest.approx([gap, w @ keep], abs=1e-8)
+
+
+REPLAY_ENGINE = """
+for(const k of ['levels','followup','transfer_data','transfer'])
+    require('./hwm_trial_'+k+'.js');
+const A=globalThis.HWMStudio.TrialTransfer;
+const D=globalThis.HWMStudio.TrialTransferData;
+const P=T.generate();
+"""
+
+
+def test_browser_replay_freezes_measured_inputs_and_scores():
+    from tools.evidence import cohort_transfer_browser as view
+
+    assert view.ASSET.read_text() == view.render()
+    data = view.build()
+    peak = data["peak"]
+    assert len(peak["mean"]) == 22
+    assert (
+        "CC BY-SA 4.0" in peak["source"] and "10.5281/zenodo.18480677" in peak["source"]
+    )
+    assert "https://" not in peak["source"]
+    for k, y in peak["curves"].items():
+        err = np.abs(np.array(y) - peak["mean"])
+        assert err.mean() == pytest.approx(peak["scores"][k]["all"])
+        assert err[np.array(peak["hours"]) > 12].mean() == pytest.approx(
+            peak["scores"][k]["late"]
+        )
+    f = data["trials"]["fdc"]
+    assert f["read"]["yes"] + f["copied"] == 1012
+    midpoint = (f["models"]["wide"] + f["models"]["adjusted"]) / 2
+    assert np.ceil(midpoint * f["n"] / 100 - f["read"]["yes"]) == 25
+
+
+def test_browser_replay_text_rejects_partial_and_conflicting_conditions():
+    out = node(
+        REPLAY_ENGINE
+        + """
+    for(const [query,section] of [
+      ['가상 임상시험 임상 비교','person'],['virtual patients study results','study'],
+      ['가상 환자 연구 집단','cohort'],['가상 환자 채혈 곡선','plasma']
+    ]){
+      assert.deepEqual(T.request(query),{tab:'cohort',trialPage:'individual',trialLens:'transfer',trialSection:section});
+    }
+    const v=A.parse('58세 여성, BMI 27.4, HbA1c 8.4%, 공복혈당 158, eGFR 70, 진단 6년');
+    assert.deepEqual(v,A.parse('Age 58, female, BMI 27.4, HbA1c 8.4%, FPG 158, eGFR 70, duration 6y'));
+    assert.deepEqual(A.parse('만 63세 남성 키 170 cm 체중 83.7kg 당화혈색소 7.9%'),
+       {age:63,female:false,height:170,weight:83.7,a1c:7.9});
+    assert.deepEqual(A.parse('FPG 100 mg/dL eGFR 90 mL/min/1.73 m²'),{fpg:100,egfr:90});
+    assert.deepEqual(A.parse('sex: woman; duration=0.5 years'),{female:true,duration:.5});
+    const before=JSON.stringify(P);
+    for(const value of ['',undefined,1,[],{},'   ','FPG 84.3 mmol/L','165cm',
+       '80세','age 45 male male','eGFR 45 30','HbA1c 7, A1c 8',
+       'BMI 27 weight 87kg','woman, 75세 개별 정보','하나 55세', 'female <b>42</b>',
+       '55세 FPG 74','10000000000000세','weight 222','weight 76lb','eGFR 90 '.repeat(60),
+       'age50.0', '성별 X','키 180 mm', '당화혈색소 8 mmol/mol']){
+       assert.throws(()=>A.parse(value),RangeError);
+    }
+    assert.throws(()=>T.edit(P[1],A.parse('21세 진단 5년')),RangeError);
+    assert.throws(()=>T.edit(P[1],A.parse('키 160cm 체중 220kg')),RangeError);
+    for(const args of [['x','met','never'],['jp25','met','never'],['fdc','new','now']])
+        assert.throws(()=>A.context(...args),RangeError);
+    const cfg=A.context('fdc','met','never');
+    const q=T.edit(P[1],v),y=A.forecast(q,cfg);
+    for(let group=0;group<T.groups.length;group++){
+      const r=A.forecast(T.edit(q,{group}),cfg);
+      assert.deepEqual(r.p,y.p);
+      assert.deepEqual(r.y,y.y);
+    }
+    for(const args of [[0],[27],[NaN],[15,Infinity],[12,4]])
+        assert.throws(()=>y.at(...args),RangeError);
+    assert.equal(before,JSON.stringify(P));
+    print(v);
+    """
+    )
+    assert out == {
+        "age": 58,
+        "female": True,
+        "bmi": 27.4,
+        "a1c": 8.4,
+        "fpg": 158,
+        "egfr": 70,
+        "duration": 6,
+    }
+
+
+def test_browser_replay_uses_research_model_for_every_historical_branch():
+    from human_worldmodel.trials import transfer
+    from tools.evidence import cohort_transfer as sim
+
+    cases = node(
+        REPLAY_ENGINE
+        + """
+    const rows=[];
+    for(const [study,priors] of Object.entries(A.choices))
+      for(const prior of priors)
+        for(const smoking of ['never','former','current']){
+           const cfg=A.context(study,prior,smoking);
+           for(const q of [P[1],T.edit(P[1],{female:true,age:76}),T.edit(P[1],{egfr:45,a1c:7.0,duration:.5,female:true})]){
+             const view=A.forecast(q,cfg);
+             const a=view.at(11,6.2);
+             rows.push({study,prior,smoking,q,mg:view.mg,out:view.outside.length>0,unusual:view.unusual,values:[a,view.y]});
+           }
+        }
+    print(rows);
+    """
+    )
+    assert len(cases) == 90
+    fit = sim.noise.read()["all"]["fit"]
+    for case in cases:
+        study, prior = case["study"], case["prior"]
+        met = prior in ("met", "su", "both")
+        bg = (
+            "metformin+su"
+            if prior == "su"
+            else "metformin"
+            if study == "fdc" or met
+            else "none"
+        )
+        new = study == "fdc" and not met
+        branch = transfer.Branch(
+            1,
+            bg,
+            case["smoking"],
+            prior_metformin=met,
+            prior_su=prior == "su",
+            active=prior not in ("both", "sglt"),
+            shift_a1c=-0.63 if new else 0,
+            shift_fpg=-12.6 if new else 0,
+        )
+        q = r.profile(
+            **{
+                k: case["q"][k]
+                for k in ("age", "female", "bmi", "egfr", "duration", "fpg", "a1c")
+            }
+        )
+        assert case["mg"] == (25 if study == "jp25" else 10)
+        for z, week, cut in zip(
+            case["values"],
+            [11, sim.DATES[study]],
+            [6.2, sim.PRIMARY.get(study, 7)],
+            strict=True,
+        ):
+            assert z["week"] == week and z["cut"] == cut
+            pred = transfer.project(q, (branch,), case["mg"], week, fit)
+            assert bool(pred.support[0]) != case["out"]
+            summary = pred.summary()
+            assert bool(summary["leverage"][0]) == case["unusual"]
+            assert z["deltaA1c"] == pytest.approx(summary["simulated"][0], abs=1e-9)
+            assert z["adjusted"] == pytest.approx(
+                q["a1c"][0] + summary["adjusted"][0], abs=1e-9
+            )
+            assert z["deltaFpg"] == pytest.approx(summary["fpg"][0], abs=1e-8)
+            assert z["auc"] == pytest.approx(summary["auc"][0], abs=1e-7)
+            assert z["rates"] == pytest.approx(
+                {k: 100 * v[0] for k, v in pred.rates(cut).items()}, abs=1e-7
+            )
+            if case["out"]:
+                assert z["sd"] == transfer.NOMINAL and z["adjusted"] == z["a1c"]
+
+
+def test_browser_replay_mass_balance_at_new_input_and_periodic_boundary():
+    from human_worldmodel.trials import split
+
+    result = node(
+        REPLAY_ENGINE
+        + """
+    const q=P[1],cfg=A.context('fdc','new','never');
+    const row=A.forecast(q,cfg);
+    const hours=[0,.25,.5,1.5,11.99,12,12.001,12.5,13.5,18,24];
+    const paths=[];
+    for(const day of [0,4,null])for(const twice of [true,false]){
+      const {curve,other}=A.paths(row,day,twice);
+      assert.notEqual(curve.read(1.5).plasma,other.read(1.5).plasma);
+      assert.throws(()=>curve.read(-1),RangeError);
+      assert.throws(()=>curve.read(24.01),RangeError);
+      paths.push({twice,day,opening:curve.initial,points:hours.map(curve.read)});
+    }
+    for(const args of [[25,0,true],[10,-1,true],[10,4,0],[5,null,true]]){
+       assert.throws(()=>A.plasma(row.p,...args),RangeError);
+    }
+    print({q,hours,paths});
+    """
+    )
+    q = r.profile(
+        **{
+            k: result["q"][k]
+            for k in ("age", "female", "bmi", "egfr", "duration", "fpg", "a1c")
+        }
+    )
+    pk = r.parameters(q, background="metformin", variable=False)
+    for x in result["paths"]:
+        ref = split.plasma(pk, result["hours"], day=x["day"], split=x["twice"])
+        assert x["opening"] == pytest.approx(ref["opening"][0, 0])
+        for i, y in enumerate(x["points"]):
+            assert y["mass"] + y["eliminated"] == pytest.approx(
+                x["opening"] + y["added"], abs=1e-10
+            )
+            for k in ref.keys() - {"opening"}:
+                assert y[k] == pytest.approx(ref[k][0, i], abs=1e-8)
+
+
+def test_browser_replay_conditions_each_member_before_aggregation():
+    out = node(
+        REPLAY_ENGINE
+        + """
+    const signature=JSON.stringify(P);
+    const rows=A.cohort(P,A.context('fdc','met','never')),total=A.summarize(rows);
+    for(const axis of ['age','sex','origin','egfr','a1c']){
+      const sections=[...A.group(rows,axis).values()],all=sections.map(A.summarize);
+      assert.equal(sections.flat().length,500);
+      assert.equal(new Set(sections.flat().map(x=>x.i)).size,500);
+      for(const k of Object.keys(total.rates)){
+        assert.ok(Math.abs(all.reduce((z,v)=>z+v.n*v.rates[k],0)/500-total.rates[k])<1e-9);
+      }
+      for(const z of all)for(let i=1;i<z.n;i++)assert.ok(z.sorted[i-1].y.adjusted<=z.sorted[i].y.adjusted);
+    }
+    assert.equal(JSON.stringify(P),signature);
+    assert.throws(()=>A.summarize([]),RangeError);
+    assert.throws(()=>A.group(rows,"unknown"),RangeError);
+    print(total.rates);
+    """
+    )
+    assert out["wide"] == pytest.approx(49.30964, abs=1e-5)

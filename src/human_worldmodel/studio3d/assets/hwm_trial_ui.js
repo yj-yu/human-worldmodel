@@ -40,7 +40,7 @@
       index = 0,
       selection = 'vein',
       layer = 'body',
-      minute = 90,
+      minute = initial.trialSection === 'plasma' ? 780 : 90,
       playId = 0,
       previous = 0,
       playing = false,
@@ -230,6 +230,7 @@
     const maskedKidney = () => isCase() && personal.kidney();
     const isVisit = () => isCase() && personal.followup();
     const isPioneer = () => isCase() && personal.pioneer();
+    const isTransfer = () => isCase() && personal.transfer();
     const studyOutside = (q) => (isPioneer() ? S.TrialPioneer : S.TrialFollowup).outside(q);
     function nextStudy() {
       for (let i = 1; i <= people.length; i++) {
@@ -264,6 +265,24 @@
         stop();
         minute = m;
         draw();
+      },
+    });
+    const transferLab = S.TrialTransferUI.create({
+      ...replayControls,
+      section: initial.trialSection,
+      patch: patchEditor,
+      design() {
+        openPage('design');
+        designReturn = 'individual';
+      },
+      choose(i) {
+        if (i === index) restore();
+        else choose(i);
+      },
+      moveTo(m) {
+        stop();
+        minute = m;
+        paint();
       },
     });
     let kidneyView = null;
@@ -312,6 +331,7 @@
       personal.switchLens('levels');
     });
     function clearCase() {
+      transferLab.clear();
       kidneyView = null;
       pioneerLab.clear();
       study.clear();
@@ -404,7 +424,13 @@
         clearCase();
         simulate();
         openPage(designReturn);
-        node(designReturn === 'parallel' ? 'r-recruit' : 'design-open').focus({ preventScroll: true });
+        node(
+          designReturn === 'parallel'
+            ? 'r-recruit'
+            : designReturn === 'individual'
+              ? 'tr-design'
+              : 'design-open',
+        ).focus({ preventScroll: true });
       } catch (error) {
         if (!(error instanceof RangeError)) throw error;
         warning('design-error', error.message);
@@ -565,6 +591,25 @@
       editor = q;
       edited = false;
     }
+    // Validate the complete sentence before updating either the number
+    // fields or the active profile. Keep exact unedited generator values.
+    function patchEditor(patch) {
+      const useWeight = 'weight' in patch || (weightMode && !('bmi' in patch));
+      const next = T.edit(editor, useWeight ? { weight: editor.weight, ...patch } : patch);
+      const base = people[index];
+      weightMode = useWeight;
+      untouched = {};
+      for (const k of fields) {
+        const same = Math.abs(next[k] - base[k]) < 1e-12;
+        const derived = k === (weightMode ? 'bmi' : 'weight');
+        set(k, same || derived ? Number(next[k].toFixed(3)) : next[k]);
+        if (same) untouched[k] = val(k);
+      }
+      set('female', next.female ? 'f' : 'm');
+      set('category', T.groups[next.group]);
+      set('creatinine', '');
+      acceptEdit(next);
+    }
     function readEdit() {
       const p = people[index],
         out = { female: val('female') === 'f', group: T.groups.indexOf(val('category')) };
@@ -591,6 +636,15 @@
         );
       return T.edit(p, out);
     }
+    function acceptEdit(next) {
+      edited =
+        fields.some((k) => abs(next[k] - people[index][k]) > 1e-8) ||
+        next.female !== people[index].female ||
+        next.group !== people[index].group;
+      editor = next;
+      warning('edit-error');
+      draw();
+    }
     function updateEditor(changed) {
       if (['height', 'weight', 'bmi'].includes(changed)) {
         weightMode = changed !== 'bmi';
@@ -599,14 +653,7 @@
         if (Number.isFinite(v) && v > 0) set(weightMode ? 'bmi' : 'weight', +v.toFixed(3));
       }
       try {
-        const next = readEdit();
-        edited =
-          fields.some((k) => abs(next[k] - people[index][k]) > 1e-8) ||
-          next.female !== people[index].female ||
-          next.group !== people[index].group;
-        editor = next;
-        warning('edit-error');
-        draw();
+        acceptEdit(readEdit());
       } catch (error) {
         if (!(error instanceof RangeError)) throw error;
 
@@ -766,13 +813,16 @@
         previousMinute = null;
       }
       const visit = isVisit(),
-        pioneer = isPioneer();
-      show('protocol', !evidence && !levels && !visit && !pioneer && !isJoint());
+        pioneer = isPioneer(),
+        transfer = isTransfer();
+      show('protocol', !evidence && !levels && !visit && !pioneer && !transfer && !isJoint());
+      show('tr-bar', transfer);
+      show('tr-scene', transfer);
       show('pn-bar', pioneer);
       show('pn-live', pioneer);
       show('u-bar', visit);
       show('l-bar', levels);
-      show('period', !levels && !pioneer);
+      show('period', !levels && !pioneer && !transfer);
       const multi = page === 'parallel' && parallel.three();
       show('dose-controls', !multi);
       show('r-schedule', multi);
@@ -846,7 +896,15 @@
       selected = baselineRow;
       if (isCase()) {
         if (!editor) loadEditor();
-        if (visit || pioneer) {
+        if (transfer) {
+          selected = transferLab.render(
+            editor,
+            people[index],
+            people,
+            !!studyOutside(editor).length && nextStudy() !== -1,
+            minute,
+          );
+        } else if (visit || pioneer) {
           selected = (pioneer ? pioneerLab : study).render(
             editor,
             !!studyOutside(editor).length && nextStudy() !== -1,
@@ -890,7 +948,7 @@
           return;
         }
         show('z-live', true);
-      } else if (pioneer) {
+      } else if (pioneer || transfer) {
         kinetic = selected.curve;
         originalCurve = selected.other;
       } else if (visit) {
@@ -970,7 +1028,8 @@
       const s = kinetic.read(min(24, minute / 60)),
         p = selected.q;
       set('minute', floor(minute));
-      if (isPioneer()) pioneerLab.clock(minute, s);
+      if (isTransfer()) transferLab.clock(minute);
+      else if (isPioneer()) pioneerLab.clock(minute, s);
       else if (sampling()) trialLevels.clock(minute);
       else if (isCase()) personal.clock(minute);
       node('minute').setAttribute('aria-valuetext', clock(minute));
@@ -986,15 +1045,17 @@
           ? trialLevels.example()
             ? t('혈장 농도 · 추정 경로 예시', 'Plasma · Estimated example')
             : t('혈장 농도 · 가상 원본', 'Plasma · Simulated reference')
-          : isPioneer()
-            ? pioneerLab.label()
-            : isVisit()
-              ? selected.mg
-                ? t('혈장 예시 · ', 'Plasma example · ') + selected.mg + ' mg'
-                : t('일반 치료 · 엠파글리플로진 없음', 'Usual care · No empagliflozin')
-              : kidneyView
-                ? t('혈장 농도', 'Plasma') + ' · eGFR ' + kidneyView.tag
-                : t('혈장 농도', 'Plasma concentration'),
+          : isTransfer()
+            ? transferLab.label()
+            : isPioneer()
+              ? pioneerLab.label()
+              : isVisit()
+                ? selected.mg
+                  ? t('혈장 예시 · ', 'Plasma example · ') + selected.mg + ' mg'
+                  : t('일반 치료 · 엠파글리플로진 없음', 'Usual care · No empagliflozin')
+                : kidneyView
+                  ? t('혈장 농도', 'Plasma') + ' · eGFR ' + kidneyView.tag
+                  : t('혈장 농도', 'Plasma concentration'),
       );
       const info = {
         vein: t(
@@ -1015,6 +1076,7 @@
         'mass',
         [
           [t('시작량 · 이월 포함', 'Start incl. carryover'), kinetic.initial],
+          ...(s.added > 0 ? [[t('12시간 추가량', 'Hour 12 input'), s.added]] : []),
           [t('흡수 전', 'Depot'), s.depot],
           [t('중심', 'Central'), s.central],
           [t('말초', 'Peripheral'), s.peripheral],
@@ -1029,11 +1091,13 @@
         return;
       }
       const overlay = C.overlay(t, p, s);
-      q('stamp').textContent = isPioneer()
-        ? pioneerLab.stamp()
-        : sampling() || val('period') === 'first'
-          ? t('첫날', 'DAY 1')
-          : t('반복', 'STEADY');
+      q('stamp').textContent = isTransfer()
+        ? transferLab.stamp()
+        : isPioneer()
+          ? pioneerLab.stamp()
+          : sampling() || val('period') === 'first'
+            ? t('첫날', 'DAY 1')
+            : t('반복', 'STEADY');
       scene.set({
         model: overlay,
         row: { overlay, minute },
@@ -1106,6 +1170,7 @@
       choose((index + delta + people.length) % people.length);
     }
     function restore() {
+      transferLab.clear();
       pioneerLab.clear();
       study.clear();
       renal.clear();
@@ -1268,7 +1333,7 @@
         active = true;
         if (!started) {
           simulate();
-          if (isVisit() || isPioneer()) {
+          if (isVisit() || isPioneer() || isTransfer()) {
             const first = people.findIndex((q) => !studyOutside(q).length);
             if (first >= 0) index = first;
           }
@@ -1314,6 +1379,7 @@
         personal.dispose();
         renal.dispose();
         pioneerLab.dispose();
+        transferLab.dispose();
         study.dispose();
         editor = null;
         people = null;

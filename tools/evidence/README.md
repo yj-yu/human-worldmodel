@@ -1,5 +1,7 @@
 # Public-data checks for the studio
 
+[Replay historical conditions](https://yj-yu.github.io/human-worldmodel/?lang=en#world/trial/replay) with local, editable synthetic profiles. [Compare generated groups](https://yj-yu.github.io/human-worldmodel/?lang=en#world/trial/population) · [Published endpoints](https://yj-yu.github.io/human-worldmodel/?lang=en#world/trial/transfer) · [Two plasma peaks](https://yj-yu.github.io/human-worldmodel/?lang=en#world/trial/peaks) · [Rebuild the aggregate snapshot](cohort_transfer_browser.py)
+
 [One or two daily peaks](EXPOSURE_COHORT_SPLIT.md) compares [two plasma histories](../../src/human_worldmodel/trials/split.py) with an [empirical transfer](cohort_split.py). [Plan](EXPOSURE_COHORT_SPLIT_PLAN.md) · [Score all 22 samples](cohort_split_score.py)
 
 [External results and failure analysis](EXPOSURE_COHORT_TRANSFER.md) · [Read the reports](cohort_transfer_outcomes.py) · [Score the forecasts](cohort_transfer_score.py) · [Reproduce the error analysis](cohort_transfer_cases.py)

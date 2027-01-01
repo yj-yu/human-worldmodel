@@ -615,6 +615,14 @@
     if (!m) return null;
     const tail = input.slice(m[0].length);
     if (!tail) return { tab: 'cohort' };
+    if (/^(?:임상 비교|개인 조건|trial replay|replay)$/.test(tail))
+      return { tab: 'cohort', trialPage: 'individual', trialLens: 'transfer', trialSection: 'person' };
+    if (/^(?:연구 집단|모집 집단|study cohort|population)$/.test(tail))
+      return { tab: 'cohort', trialPage: 'individual', trialLens: 'transfer', trialSection: 'cohort' };
+    if (/^(?:임상 대조|논문 대조|transfer|study results)$/.test(tail))
+      return { tab: 'cohort', trialPage: 'individual', trialLens: 'transfer', trialSection: 'study' };
+    if (/^(?:채혈 곡선|두 정점|peaks|two peaks)$/.test(tail))
+      return { tab: 'cohort', trialPage: 'individual', trialLens: 'transfer', trialSection: 'plasma' };
     if (
       /^(?:집단\s*오차|구성\s*효과|성별\s*(?:차이|비교)|성별과\s*나이|방글라데시|effisaem|sex gap|group gaps)$/.test(
         tail,
@@ -749,6 +757,7 @@
     area,
     response,
     kinetics,
+    peakWindow,
     pioneerResponse,
     pioneerKinetics,
     simulate,
