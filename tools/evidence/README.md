@@ -1,5 +1,7 @@
 # Public-data checks for the studio
 
+[Repeating a urinary recovery measurement](EXPOSURE_INTERVAL.md) tests five additional groups and an earlier collection window. The gain depends on a high-amount study group.
+
 [Updating the glucose curve with one draw](LOAD_UPDATE.md) compares eight observation sets across studies. A simple average is hard to beat at one hour. Earlier draws matter for the modeled two-hour urine collection even when the final blood forecast changes little.
 
 [Forecasting a second glucose draw](LOAD_FORECAST.md) uses 4,262 people for training, 1,767 for interval calibration and 1,585 in a later survey cycle. Two more studies reveal substantial underprediction. [Analysis plan](LOAD_FORECAST_PLAN.md) · [Independent replay and retraining](load_forecast_verify.py)
