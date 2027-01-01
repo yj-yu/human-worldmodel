@@ -1,0 +1,1480 @@
+{
+  "lock": "1d7167a7fa97cbcb8ec58433e0960b4a29dab763",
+  "digest": "a26a0989de8baa780a7bc2f829cb3ce2010cfe14736133f1d198c07a35fc86f9",
+  "observed": {
+    "NCT01193218": {
+      "type": "LEAST_SQUARES_MEAN",
+      "spread": "Standard Error",
+      "arms": {
+        "0": {
+          "title": "Placebo (12 Week)",
+          "change": 0.3,
+          "spread": 0.09,
+          "n": 109
+        },
+        "10": {
+          "title": "Empa 10mg (12 Week)",
+          "change": -0.4,
+          "spread": 0.09,
+          "n": 109
+        },
+        "25": {
+          "title": "Empa 25mg (12 Week)",
+          "change": -0.65,
+          "spread": 0.09,
+          "n": 109
+        }
+      },
+      "direct": {
+        "10": {
+          "method": "Mean Difference (Final Values)",
+          "estimate": -0.7,
+          "level": 95.0,
+          "interval": [
+            -0.85,
+            -0.55
+          ]
+        },
+        "25": {
+          "method": "Mean Difference (Final Values)",
+          "estimate": -0.95,
+          "level": 95.0,
+          "interval": [
+            -1.1,
+            -0.8
+          ]
+        }
+      }
+    },
+    "NCT01306214": {
+      "type": "LEAST_SQUARES_MEAN",
+      "spread": "Standard Error",
+      "arms": {
+        "0": {
+          "title": "Placebo",
+          "change": -0.5,
+          "spread": 0.05,
+          "n": 188
+        },
+        "10": {
+          "title": "Empagliflozin 10 mg",
+          "change": -0.94,
+          "spread": 0.05,
+          "n": 186
+        },
+        "25": {
+          "title": "Empagliflozin 25 mg",
+          "change": -1.02,
+          "spread": 0.05,
+          "n": 189
+        }
+      },
+      "direct": {
+        "10": {
+          "method": "Adjusted mean difference",
+          "estimate": -0.44,
+          "level": 97.5,
+          "interval": [
+            -0.61,
+            -0.27
+          ]
+        },
+        "25": {
+          "method": "Adjusted mean difference",
+          "estimate": -0.52,
+          "level": 97.5,
+          "interval": [
+            -0.69,
+            -0.35
+          ]
+        }
+      }
+    },
+    "NCT01370005": {
+      "type": "MEAN",
+      "spread": "Standard Deviation",
+      "arms": {
+        "0": {
+          "title": "Placebo",
+          "change": 0.03,
+          "spread": 0.6,
+          "n": 271
+        },
+        "10": {
+          "title": "Empa 10mg",
+          "change": -0.59,
+          "spread": 0.63,
+          "n": 276
+        },
+        "25": {
+          "title": "Empa 25mg",
+          "change": -0.63,
+          "spread": 0.62,
+          "n": 276
+        }
+      },
+      "direct": {
+        "10": {
+          "method": "Mean Difference (Final Values)",
+          "estimate": -0.62,
+          "level": 95.0,
+          "interval": [
+            -0.72,
+            -0.52
+          ]
+        },
+        "25": {
+          "method": "Mean Difference (Final Values)",
+          "estimate": -0.65,
+          "level": 95.0,
+          "interval": [
+            -0.75,
+            -0.55
+          ]
+        }
+      }
+    },
+    "NCT01649297": {
+      "type": "MEAN",
+      "spread": "Standard Error",
+      "arms": {
+        "0": {
+          "title": "Placebo",
+          "change": -0.22,
+          "spread": 0.07,
+          "n": 107
+        },
+        "10": {
+          "title": "Empa 10mg QD",
+          "change": -0.64,
+          "spread": 0.05,
+          "n": 213
+        },
+        "25": {
+          "title": "Empa 25mg QD",
+          "change": -0.72,
+          "spread": 0.05,
+          "n": 214
+        }
+      },
+      "direct": {
+        "10": {
+          "method": "Adjusted mean difference",
+          "estimate": -0.42,
+          "level": 95.0,
+          "interval": [
+            -0.6,
+            -0.25
+          ]
+        },
+        "25": {
+          "method": "Adjusted mean difference",
+          "estimate": -0.5,
+          "level": 95.0,
+          "interval": [
+            -0.68,
+            -0.32
+          ]
+        }
+      }
+    },
+    "NCT01734785": {
+      "type": "LEAST_SQUARES_MEAN",
+      "spread": "Standard Error",
+      "arms": {
+        "0": {
+          "title": "Placebo",
+          "change": 0.14,
+          "spread": 0.09,
+          "n": 106
+        },
+        "10": {
+          "title": "Empagliflozin 10 mg",
+          "change": -0.65,
+          "spread": 0.08,
+          "n": 109
+        },
+        "25": {
+          "title": "Empagliflozin 25 mg",
+          "change": -0.56,
+          "spread": 0.08,
+          "n": 110
+        }
+      },
+      "direct": {
+        "10": {
+          "method": "Mean Difference (Final Values)",
+          "estimate": -0.79,
+          "level": 95.0,
+          "interval": [
+            -1.02,
+            -0.55
+          ]
+        },
+        "25": {
+          "method": "Mean Difference (Final Values)",
+          "estimate": -0.7,
+          "level": 95.0,
+          "interval": [
+            -0.93,
+            -0.46
+          ]
+        }
+      }
+    },
+    "NCT02453555": {
+      "type": "LEAST_SQUARES_MEAN",
+      "spread": "Standard Error",
+      "arms": {
+        "0": {
+          "title": "Linagliptin 5 mg + Placebo 10 mg",
+          "change": 0.21,
+          "spread": 0.09,
+          "n": 93
+        },
+        "10": {
+          "title": "Empagliflozin 10 mg/Linagliptin 5 mg",
+          "change": -0.93,
+          "spread": 0.06,
+          "n": 182
+        }
+      },
+      "direct": {
+        "10": {
+          "method": "Adjusted Mean Difference (Net)",
+          "estimate": -1.14,
+          "level": 95.0,
+          "interval": [
+            -1.36,
+            -0.91
+          ]
+        }
+      }
+    },
+    "NCT02589639": {
+      "type": "MEAN",
+      "spread": "Standard Error",
+      "arms": {
+        "0": {
+          "title": "Placebo",
+          "change": 0.0,
+          "spread": 0.07,
+          "n": 90
+        },
+        "10": {
+          "title": "Empagliflozin 10 mg",
+          "change": -0.92,
+          "spread": 0.07,
+          "n": 86
+        },
+        "25": {
+          "title": "Empagliflozin 25 mg",
+          "change": -1.0,
+          "spread": 0.07,
+          "n": 90
+        }
+      },
+      "direct": {
+        "10": {
+          "method": "Mean Difference (Final Values)",
+          "estimate": -0.92,
+          "level": 95.0,
+          "interval": [
+            -1.11,
+            -0.73
+          ]
+        },
+        "25": {
+          "method": "Mean Difference (Final Values)",
+          "estimate": -1.0,
+          "level": 95.0,
+          "interval": [
+            -1.18,
+            -0.82
+          ]
+        }
+      }
+    },
+    "NCT03351478": {
+      "type": "MEAN",
+      "spread": "Standard Error",
+      "arms": {
+        "0": {
+          "title": "Placebo",
+          "change": -0.3,
+          "spread": 0.1,
+          "n": 154
+        },
+        "25": {
+          "title": "Empagliflozin 25 mg",
+          "change": -0.8,
+          "spread": 0.1,
+          "n": 309
+        }
+      },
+      "direct": {}
+    },
+    "NCT04233801": {
+      "type": "LEAST_SQUARES_MEAN",
+      "spread": "Standard Error",
+      "arms": {
+        "0": {
+          "title": "Placebo",
+          "change": -0.13,
+          "spread": 0.1,
+          "n": 73
+        },
+        "10": {
+          "title": "Empagliflozin 10 mg",
+          "change": -1.12,
+          "spread": 0.1,
+          "n": 72
+        },
+        "25": {
+          "title": "Empagliflozin 25 mg",
+          "change": -1.12,
+          "spread": 0.1,
+          "n": 73
+        }
+      },
+      "direct": {
+        "10": {
+          "method": "Adjusted mean",
+          "estimate": -0.99,
+          "level": 95.0,
+          "interval": [
+            -1.28,
+            -0.71
+          ]
+        },
+        "25": {
+          "method": "Adjusted mean",
+          "estimate": -0.98,
+          "level": 95.0,
+          "interval": [
+            -1.26,
+            -0.7
+          ]
+        }
+      }
+    },
+    "NCT04531462": {
+      "type": "LEAST_SQUARES_MEAN",
+      "spread": "Standard Error",
+      "arms": {
+        "0": {
+          "title": "Placebo",
+          "change": -0.12,
+          "spread": 0.08,
+          "n": 62
+        },
+        "10": {
+          "title": "Empagliflozin 10 mg",
+          "change": -0.69,
+          "spread": 0.07,
+          "n": 64
+        }
+      },
+      "direct": {
+        "10": {
+          "method": "Mean Difference (Net)",
+          "estimate": -0.57,
+          "level": 95.0,
+          "interval": [
+            -0.78,
+            -0.36
+          ]
+        }
+      }
+    },
+    "NCT02182830": {
+      "type": "MEAN",
+      "spread": "Standard Error",
+      "arms": {
+        "0": {
+          "title": "Placebo",
+          "change": 0.07,
+          "spread": 0.14,
+          "n": 72
+        },
+        "25": {
+          "title": "Empagliflozin 10 Mg-25mg",
+          "change": -0.71,
+          "spread": 0.14,
+          "n": 78
+        }
+      },
+      "direct": {
+        "25": {
+          "method": "Adjusted mean difference",
+          "estimate": -0.78,
+          "level": 95.0,
+          "interval": [
+            -1.18,
+            -0.38
+          ]
+        }
+      }
+    }
+  },
+  "primary": {
+    "NCT01193218": {
+      "10": {
+        "truth": -0.7,
+        "errors": {
+          "matched": 0.03403544,
+          "screen": 0.05658578,
+          "demographic": 0.03403544,
+          "reference": 0.09532161,
+          "figure": -0.01,
+          "survey": 0.10754058,
+          "measured": 0.01408729,
+          "typical": 0.09275388,
+          "pooled": 0.03484958
+        },
+        "direct_minus_truth": 0.0
+      },
+      "25": {
+        "truth": -0.95,
+        "errors": {
+          "matched": 0.19013722,
+          "screen": 0.21687806,
+          "demographic": 0.19013722,
+          "reference": 0.25713514,
+          "figure": 0.24,
+          "survey": 0.27632292,
+          "measured": 0.16859437,
+          "typical": 0.25348973,
+          "pooled": 0.19108898
+        },
+        "direct_minus_truth": 0.0
+      }
+    },
+    "NCT01306214": {
+      "10": {
+        "truth": -0.44,
+        "errors": {
+          "matched": -0.25194642,
+          "screen": -0.25032895,
+          "demographic": -0.25194642,
+          "reference": -0.18580955,
+          "figure": -0.27,
+          "survey": -0.18487614,
+          "measured": -0.28023699,
+          "typical": -0.18948768,
+          "pooled": -0.2513353
+        },
+        "direct_minus_truth": -0.0
+      },
+      "25": {
+        "truth": -0.52,
+        "errors": {
+          "matched": -0.26738144,
+          "screen": -0.26532131,
+          "demographic": -0.26738144,
+          "reference": -0.19705449,
+          "figure": -0.19,
+          "survey": -0.19042632,
+          "measured": -0.29828604,
+          "typical": -0.20007118,
+          "pooled": -0.26662992
+        },
+        "direct_minus_truth": 0.0
+      }
+    },
+    "NCT01370005": {
+      "10": {
+        "truth": -0.62,
+        "errors": {
+          "matched": 0.00023614,
+          "screen": -0.00746847,
+          "demographic": 0.00023614,
+          "reference": 0.01532161,
+          "figure": -0.09,
+          "survey": 0.02754058,
+          "measured": -0.01301573,
+          "typical": 0.05668461,
+          "pooled": 0.00070842
+        },
+        "direct_minus_truth": 0.0
+      },
+      "25": {
+        "truth": -0.66,
+        "errors": {
+          "matched": -0.04486148,
+          "screen": -0.05404101,
+          "demographic": -0.04486148,
+          "reference": -0.03286486,
+          "figure": -0.05,
+          "survey": -0.01367708,
+          "measured": -0.05898577,
+          "typical": 0.01625967,
+          "pooled": -0.04430599
+        },
+        "direct_minus_truth": 0.01
+      }
+    },
+    "NCT01649297": {
+      "10": {
+        "truth": -0.42,
+        "errors": {
+          "matched": -0.21041244,
+          "screen": -0.20655296,
+          "demographic": -0.21041244,
+          "reference": -0.16550867,
+          "figure": -0.29,
+          "survey": -0.17087311,
+          "measured": -0.22840342,
+          "typical": -0.150686,
+          "pooled": -0.21000835
+        },
+        "direct_minus_truth": 0.0
+      },
+      "25": {
+        "truth": -0.5,
+        "errors": {
+          "matched": -0.21859966,
+          "screen": -0.21393782,
+          "demographic": -0.21859966,
+          "reference": -0.17207414,
+          "figure": -0.21,
+          "survey": -0.17296691,
+          "measured": -0.23808026,
+          "typical": -0.15358311,
+          "pooled": -0.21805452
+        },
+        "direct_minus_truth": 0.0
+      }
+    },
+    "NCT01734785": {
+      "10": {
+        "truth": -0.79,
+        "errors": {
+          "matched": 0.05457664,
+          "screen": 0.07646248,
+          "demographic": 0.05457664,
+          "reference": 0.20343337,
+          "figure": 0.08,
+          "survey": 0.19531978,
+          "measured": -0.07552052,
+          "typical": 0.1214586,
+          "pooled": 0.05646339
+        },
+        "direct_minus_truth": 0.0
+      },
+      "25": {
+        "truth": -0.7,
+        "errors": {
+          "matched": -0.1389173,
+          "screen": -0.1128558,
+          "demographic": -0.1389173,
+          "reference": 0.02671308,
+          "figure": -0.01,
+          "survey": 0.02271834,
+          "measured": -0.28326128,
+          "typical": -0.06679648,
+          "pooled": -0.1367075
+        },
+        "direct_minus_truth": 0.0
+      }
+    },
+    "NCT02453555": {
+      "10": {
+        "truth": -1.14,
+        "errors": {
+          "matched": 0.40863626,
+          "screen": 0.41616027,
+          "demographic": 0.40863626,
+          "reference": 0.50993573,
+          "figure": 0.43,
+          "survey": 0.50572567,
+          "measured": 0.32456124,
+          "typical": 0.47594848,
+          "pooled": 0.41102806
+        },
+        "direct_minus_truth": 0.0
+      }
+    },
+    "NCT02589639": {
+      "10": {
+        "truth": -0.92,
+        "errors": {
+          "matched": 0.1924439,
+          "screen": 0.20631642,
+          "demographic": 0.2058048,
+          "reference": 0.29795238,
+          "figure": 0.21,
+          "survey": 0.30181983,
+          "measured": 0.09123331,
+          "typical": 0.25606906,
+          "pooled": 0.19370251
+        },
+        "direct_minus_truth": 0.0
+      },
+      "25": {
+        "truth": -1.0,
+        "errors": {
+          "matched": 0.17324734,
+          "screen": 0.18897468,
+          "demographic": 0.18834739,
+          "reference": 0.28725194,
+          "figure": 0.29,
+          "survey": 0.29716161,
+          "measured": 0.06158936,
+          "typical": 0.24171066,
+          "pooled": 0.17467364
+        },
+        "direct_minus_truth": 0.0
+      }
+    },
+    "NCT03351478": {
+      "25": {
+        "truth": -0.5,
+        "errors": {
+          "matched": -0.28215665,
+          "screen": -0.29512265,
+          "demographic": -0.28011184,
+          "reference": -0.22243324,
+          "figure": -0.21,
+          "survey": -0.2225947,
+          "measured": -0.34494032,
+          "typical": -0.21382543,
+          "pooled": -0.28056176
+        }
+      }
+    },
+    "NCT04233801": {
+      "10": {
+        "truth": -0.99,
+        "errors": {
+          "matched": 0.27914343,
+          "screen": 0.25186228,
+          "demographic": 0.28556538,
+          "reference": 0.35993573,
+          "figure": 0.28,
+          "survey": 0.35572567,
+          "measured": 0.18514492,
+          "typical": 0.3437836,
+          "pooled": 0.28064158
+        },
+        "direct_minus_truth": 0.0
+      },
+      "25": {
+        "truth": -0.99,
+        "errors": {
+          "matched": 0.18320726,
+          "screen": 0.15036701,
+          "demographic": 0.19042058,
+          "reference": 0.26807498,
+          "figure": 0.28,
+          "survey": 0.26892869,
+          "measured": 0.07970134,
+          "typical": 0.2531769,
+          "pooled": 0.18492807
+        },
+        "direct_minus_truth": 0.01
+      }
+    },
+    "NCT04531462": {
+      "10": {
+        "truth": -0.57,
+        "errors": {
+          "matched": -0.00136744,
+          "screen": -0.03127187,
+          "demographic": -0.02040744,
+          "reference": -0.06113632,
+          "figure": -0.14,
+          "survey": -0.06853637,
+          "measured": -0.03154991,
+          "typical": 0.05839911,
+          "pooled": -0.00152127
+        },
+        "direct_minus_truth": 0.0
+      }
+    }
+  },
+  "summary": {
+    "matched": {
+      "mae": 0.18117334,
+      "bias": 0.01125665,
+      "rmse": 0.21913007
+    },
+    "figure": {
+      "mae": 0.203,
+      "bias": 0.021,
+      "rmse": 0.23390169
+    },
+    "reference": {
+      "mae": 0.20757311,
+      "bias": 0.07552802,
+      "rmse": 0.24981804
+    },
+    "survey": {
+      "mae": 0.20898055,
+      "bias": 0.07747238,
+      "rmse": 0.25053534
+    },
+    "screen": {
+      "mae": 0.18715313,
+      "bias": 0.01082359,
+      "rmse": 0.22137556
+    },
+    "demographic": {
+      "mae": 0.18497767,
+      "bias": 0.01166194,
+      "rmse": 0.22090634
+    },
+    "measured": {
+      "mae": 0.17391218,
+      "bias": -0.04896487,
+      "rmse": 0.21189093
+    },
+    "typical": {
+      "mae": 0.19461786,
+      "bias": 0.07579033,
+      "rmse": 0.23188127
+    },
+    "pooled": {
+      "mae": 0.181516,
+      "bias": 0.01239523,
+      "rmse": 0.21952158
+    }
+  },
+  "omissions": {
+    "NCT01193218": {
+      "matched": {
+        "mae": 0.18884968,
+        "bias": 5.335e-05,
+        "rmse": 0.22645201
+      },
+      "figure": {
+        "mae": 0.21166667,
+        "bias": 0.01055556,
+        "rmse": 0.23996528
+      },
+      "reference": {
+        "mae": 0.21105585,
+        "bias": 0.0643391,
+        "rmse": 0.25527506
+      },
+      "survey": {
+        "mae": 0.21087486,
+        "bias": 0.06475467,
+        "rmse": 0.25467188
+      },
+      "screen": {
+        "mae": 0.19275549,
+        "bias": -0.00316622,
+        "rmse": 0.22729139
+      },
+      "demographic": {
+        "mae": 0.19307671,
+        "bias": 0.00050368,
+        "rmse": 0.22836151
+      },
+      "measured": {
+        "mae": 0.18308677,
+        "bias": -0.06455439,
+        "rmse": 0.21976412
+      },
+      "typical": {
+        "mae": 0.19700631,
+        "bias": 0.06497572,
+        "rmse": 0.23599884
+      },
+      "pooled": {
+        "mae": 0.1891323,
+        "bias": 0.00122034,
+        "rmse": 0.22682164
+      }
+    },
+    "NCT01306214": {
+      "matched": {
+        "mae": 0.17245216,
+        "bias": 0.04135894,
+        "rmse": 0.2141378
+      },
+      "figure": {
+        "mae": 0.2,
+        "bias": 0.04888889,
+        "rmse": 0.23395156
+      },
+      "reference": {
+        "mae": 0.20936656,
+        "bias": 0.10519025,
+        "rmse": 0.25547618
+      },
+      "survey": {
+        "mae": 0.21135048,
+        "bias": 0.10693056,
+        "rmse": 0.25657117
+      },
+      "screen": {
+        "mae": 0.17930069,
+        "bias": 0.04067345,
+        "rmse": 0.21693353
+      },
+      "demographic": {
+        "mae": 0.1766792,
+        "bias": 0.04180926,
+        "rmse": 0.21615611
+      },
+      "measured": {
+        "mae": 0.16109558,
+        "bias": -0.02226524,
+        "rmse": 0.20144589
+      },
+      "typical": {
+        "mae": 0.19459991,
+        "bias": 0.10585364,
+        "rmse": 0.23563678
+      },
+      "pooled": {
+        "mae": 0.17290859,
+        "bias": 0.04254833,
+        "rmse": 0.21467463
+      }
+    },
+    "NCT01370005": {
+      "matched": {
+        "mae": 0.19879829,
+        "bias": 0.01498657,
+        "rmse": 0.23074122
+      },
+      "figure": {
+        "mae": 0.21777778,
+        "bias": 0.03111111,
+        "rmse": 0.24535688
+      },
+      "reference": {
+        "mae": 0.22795976,
+        "bias": 0.08489465,
+        "rmse": 0.2631926
+      },
+      "survey": {
+        "mae": 0.22991074,
+        "bias": 0.08531023,
+        "rmse": 0.26398796
+      },
+      "screen": {
+        "mae": 0.20453073,
+        "bias": 0.01544341,
+        "rmse": 0.23299578
+      },
+      "demographic": {
+        "mae": 0.20302532,
+        "bias": 0.0154369,
+        "rmse": 0.23261551
+      },
+      "measured": {
+        "mae": 0.18923567,
+        "bias": -0.05040533,
+        "rmse": 0.22289841
+      },
+      "typical": {
+        "mae": 0.21218961,
+        "bias": 0.08015902,
+        "rmse": 0.2440288
+      },
+      "pooled": {
+        "mae": 0.19918364,
+        "bias": 0.01619457,
+        "rmse": 0.23116023
+      }
+    },
+    "NCT01649297": {
+      "matched": {
+        "mae": 0.17746971,
+        "bias": 0.03634139,
+        "rmse": 0.2196336
+      },
+      "figure": {
+        "mae": 0.19777778,
+        "bias": 0.05111111,
+        "rmse": 0.23166067
+      },
+      "reference": {
+        "mae": 0.21188218,
+        "bias": 0.10267463,
+        "rmse": 0.25724809
+      },
+      "survey": {
+        "mae": 0.21309839,
+        "bias": 0.10518265,
+        "rmse": 0.25779449
+      },
+      "screen": {
+        "mae": 0.18458732,
+        "bias": 0.03538681,
+        "rmse": 0.22257449
+      },
+      "demographic": {
+        "mae": 0.18169674,
+        "bias": 0.03679172,
+        "rmse": 0.22160187
+      },
+      "measured": {
+        "mae": 0.16731999,
+        "bias": -0.02848965,
+        "rmse": 0.20937805
+      },
+      "typical": {
+        "mae": 0.19933823,
+        "bias": 0.10111532,
+        "rmse": 0.23910533
+      },
+      "pooled": {
+        "mae": 0.17790317,
+        "bias": 0.03755375,
+        "rmse": 0.22011906
+      }
+    },
+    "NCT01734785": {
+      "matched": {
+        "mae": 0.19055405,
+        "bias": 0.01719298,
+        "rmse": 0.2282887
+      },
+      "figure": {
+        "mae": 0.22055556,
+        "bias": 0.01944444,
+        "rmse": 0.24582062
+      },
+      "reference": {
+        "mae": 0.21785087,
+        "bias": 0.07113411,
+        "rmse": 0.25885242
+      },
+      "survey": {
+        "mae": 0.22008738,
+        "bias": 0.0739672,
+        "rmse": 0.25998859
+      },
+      "screen": {
+        "mae": 0.19743024,
+        "bias": 0.01404807,
+        "rmse": 0.23112765
+      },
+      "demographic": {
+        "mae": 0.19478108,
+        "bias": 0.0176433,
+        "rmse": 0.23018297
+      },
+      "measured": {
+        "mae": 0.17330343,
+        "bias": -0.03447309,
+        "rmse": 0.21239573
+      },
+      "typical": {
+        "mae": 0.20578345,
+        "bias": 0.08117469,
+        "rmse": 0.24223089
+      },
+      "pooled": {
+        "mae": 0.19095272,
+        "bias": 0.01823049,
+        "rmse": 0.22875477
+      }
+    },
+    "NCT02453555": {
+      "matched": {
+        "mae": 0.15589968,
+        "bias": -0.03289664,
+        "rmse": 0.18654648
+      },
+      "figure": {
+        "mae": 0.17777778,
+        "bias": -0.02444444,
+        "rmse": 0.20061018
+      },
+      "reference": {
+        "mae": 0.17397726,
+        "bias": 0.0272605,
+        "rmse": 0.20112353
+      },
+      "survey": {
+        "mae": 0.17600887,
+        "bias": 0.02988868,
+        "rmse": 0.20328446
+      },
+      "screen": {
+        "mae": 0.16170789,
+        "bias": -0.03421381,
+        "rmse": 0.18764092
+      },
+      "demographic": {
+        "mae": 0.16012672,
+        "bias": -0.03244632,
+        "rmse": 0.18885988
+      },
+      "measured": {
+        "mae": 0.15717339,
+        "bias": -0.09046777,
+        "rmse": 0.19540206
+      },
+      "typical": {
+        "mae": 0.1633589,
+        "bias": 0.03132831,
+        "rmse": 0.18593974
+      },
+      "pooled": {
+        "mae": 0.15601466,
+        "bias": -0.0318973,
+        "rmse": 0.18647406
+      }
+    },
+    "NCT02589639": {
+      "matched": {
+        "mae": 0.18098753,
+        "bias": -0.00780879,
+        "rmse": 0.22277424
+      },
+      "figure": {
+        "mae": 0.19777778,
+        "bias": -0.00444444,
+        "rmse": 0.23166067
+      },
+      "reference": {
+        "mae": 0.19812543,
+        "bias": 0.05140868,
+        "rmse": 0.24459624
+      },
+      "survey": {
+        "mae": 0.19892387,
+        "bias": 0.05280368,
+        "rmse": 0.24449028
+      },
+      "screen": {
+        "mae": 0.18598731,
+        "bias": -0.0099344,
+        "rmse": 0.22383835
+      },
+      "demographic": {
+        "mae": 0.1836334,
+        "bias": -0.00893963,
+        "rmse": 0.22337833
+      },
+      "measured": {
+        "mae": 0.1847456,
+        "bias": -0.06289556,
+        "rmse": 0.22184061
+      },
+      "typical": {
+        "mae": 0.18858764,
+        "bias": 0.05655705,
+        "rmse": 0.22990132
+      },
+      "pooled": {
+        "mae": 0.1812191,
+        "bias": -0.00669286,
+        "rmse": 0.22307982
+      }
+    },
+    "NCT03351478": {
+      "matched": {
+        "mae": 0.16995297,
+        "bias": 0.04385813,
+        "rmse": 0.21096801
+      },
+      "figure": {
+        "mae": 0.20222222,
+        "bias": 0.04666667,
+        "rmse": 0.23640831
+      },
+      "reference": {
+        "mae": 0.20592198,
+        "bias": 0.10863483,
+        "rmse": 0.25267766
+      },
+      "survey": {
+        "mae": 0.20746787,
+        "bias": 0.11081317,
+        "rmse": 0.25344979
+      },
+      "screen": {
+        "mae": 0.17515652,
+        "bias": 0.04481762,
+        "rmse": 0.21160078
+      },
+      "demographic": {
+        "mae": 0.17440721,
+        "bias": 0.04408125,
+        "rmse": 0.213316
+      },
+      "measured": {
+        "mae": 0.15490905,
+        "bias": -0.01607871,
+        "rmse": 0.19148364
+      },
+      "typical": {
+        "mae": 0.19248369,
+        "bias": 0.10796986,
+        "rmse": 0.23380142
+      },
+      "pooled": {
+        "mae": 0.17051091,
+        "bias": 0.04494601,
+        "rmse": 0.21165547
+      }
+    },
+    "NCT04233801": {
+      "matched": {
+        "mae": 0.17561756,
+        "bias": -0.01317876,
+        "rmse": 0.21716274
+      },
+      "figure": {
+        "mae": 0.19444444,
+        "bias": -0.00777778,
+        "rmse": 0.22820556
+      },
+      "reference": {
+        "mae": 0.1957473,
+        "bias": 0.04903054,
+        "rmse": 0.24115038
+      },
+      "survey": {
+        "mae": 0.19749759,
+        "bias": 0.0513774,
+        "rmse": 0.24226888
+      },
+      "screen": {
+        "mae": 0.18560185,
+        "bias": -0.01031986,
+        "rmse": 0.2228724
+      },
+      "demographic": {
+        "mae": 0.17908708,
+        "bias": -0.01348595,
+        "rmse": 0.21835046
+      },
+      "measured": {
+        "mae": 0.17852207,
+        "bias": -0.06911909,
+        "rmse": 0.218241
+      },
+      "typical": {
+        "mae": 0.18307759,
+        "bias": 0.051047,
+        "rmse": 0.22274709
+      },
+      "pooled": {
+        "mae": 0.17581946,
+        "bias": -0.0120925,
+        "rmse": 0.21741364
+      }
+    },
+    "NCT04531462": {
+      "matched": {
+        "mae": 0.20115177,
+        "bias": 0.01265933,
+        "rmse": 0.23098293
+      },
+      "figure": {
+        "mae": 0.21,
+        "bias": 0.03888889,
+        "rmse": 0.24209732
+      },
+      "reference": {
+        "mae": 0.22384386,
+        "bias": 0.09071295,
+        "rmse": 0.26254161
+      },
+      "survey": {
+        "mae": 0.22458546,
+        "bias": 0.09369558,
+        "rmse": 0.26309744
+      },
+      "screen": {
+        "mae": 0.20447327,
+        "bias": 0.01550087,
+        "rmse": 0.23311739
+      },
+      "demographic": {
+        "mae": 0.20326325,
+        "bias": 0.01522521,
+        "rmse": 0.23275634
+      },
+      "measured": {
+        "mae": 0.18973021,
+        "bias": -0.05089987,
+        "rmse": 0.22310493
+      },
+      "typical": {
+        "mae": 0.20975328,
+        "bias": 0.07772269,
+        "rmse": 0.24364792
+      },
+      "pooled": {
+        "mae": 0.20151541,
+        "bias": 0.01394151,
+        "rmse": 0.23139551
+      }
+    }
+  },
+  "passes": true,
+  "stable": true,
+  "advantage": true,
+  "bootstrap": {
+    "figure": {
+      "mean": -0.02182666,
+      "p025_p975": [
+        -0.058743,
+        0.01418495
+      ],
+      "wins": 7
+    },
+    "reference": {
+      "mean": -0.02639977,
+      "p025_p975": [
+        -0.06485815,
+        0.01332388
+      ],
+      "wins": 7
+    },
+    "survey": {
+      "mean": -0.02780721,
+      "p025_p975": [
+        -0.067828,
+        0.01316401
+      ],
+      "wins": 6
+    }
+  },
+  "two_amounts": {
+    "NCT01193218": {
+      "25-10": {
+        "truth": -0.25,
+        "errors": {
+          "matched": 0.15610178,
+          "figure": 0.25,
+          "reference": 0.16181353,
+          "survey": 0.16878234,
+          "screen": 0.16029228,
+          "demographic": 0.15610178,
+          "measured": 0.15450708,
+          "typical": 0.16073585,
+          "pooled": 0.1562394
+        }
+      }
+    },
+    "NCT01306214": {
+      "25-10": {
+        "truth": -0.08,
+        "errors": {
+          "matched": -0.01543502,
+          "figure": 0.08,
+          "reference": -0.01124494,
+          "survey": -0.00555018,
+          "screen": -0.01499236,
+          "demographic": -0.01543502,
+          "measured": -0.01804905,
+          "typical": -0.0105835,
+          "pooled": -0.01529462
+        }
+      }
+    },
+    "NCT01370005": {
+      "25-10": {
+        "truth": -0.04,
+        "errors": {
+          "matched": -0.04509762,
+          "figure": 0.04,
+          "reference": -0.04818647,
+          "survey": -0.04121766,
+          "screen": -0.04657254,
+          "demographic": -0.04509762,
+          "measured": -0.04597004,
+          "typical": -0.04042494,
+          "pooled": -0.04501441
+        }
+      }
+    },
+    "NCT01649297": {
+      "25-10": {
+        "truth": -0.08,
+        "errors": {
+          "matched": -0.00818722,
+          "figure": 0.08,
+          "reference": -0.00656547,
+          "survey": -0.0020938,
+          "screen": -0.00738486,
+          "demographic": -0.00818722,
+          "measured": -0.00967684,
+          "typical": -0.00289711,
+          "pooled": -0.00804617
+        }
+      }
+    },
+    "NCT01734785": {
+      "25-10": {
+        "truth": 0.09,
+        "errors": {
+          "matched": -0.19349394,
+          "figure": -0.09,
+          "reference": -0.17672029,
+          "survey": -0.17260144,
+          "screen": -0.18931828,
+          "demographic": -0.19349394,
+          "measured": -0.20774076,
+          "typical": -0.18825508,
+          "pooled": -0.19317089
+        }
+      }
+    },
+    "NCT02589639": {
+      "25-10": {
+        "truth": -0.08,
+        "errors": {
+          "matched": -0.01919656,
+          "figure": 0.08,
+          "reference": -0.01070044,
+          "survey": -0.00465822,
+          "screen": -0.01734174,
+          "demographic": -0.01745741,
+          "measured": -0.02964395,
+          "typical": -0.0143584,
+          "pooled": -0.01902887
+        }
+      }
+    },
+    "NCT04233801": {
+      "25-10": {
+        "truth": 0.0,
+        "errors": {
+          "matched": -0.09593617,
+          "figure": 0.0,
+          "reference": -0.09186075,
+          "survey": -0.08679698,
+          "screen": -0.10149527,
+          "demographic": -0.0951448,
+          "measured": -0.10544358,
+          "typical": -0.0906067,
+          "pooled": -0.09571351
+        }
+      }
+    }
+  },
+  "difference_metrics": {
+    "matched": {
+      "mae": 0.0762069,
+      "bias": -0.03160639,
+      "rmse": 0.10262205
+    },
+    "figure": {
+      "mae": 0.08857143,
+      "bias": 0.06285714,
+      "rmse": 0.11426786
+    },
+    "reference": {
+      "mae": 0.0724417,
+      "bias": -0.02620926,
+      "rmse": 0.09889249
+    },
+    "survey": {
+      "mae": 0.06881437,
+      "bias": -0.02059085,
+      "rmse": 0.09824767
+    },
+    "screen": {
+      "mae": 0.07677105,
+      "bias": -0.03097325,
+      "rmse": 0.10322331
+    },
+    "demographic": {
+      "mae": 0.0758454,
+      "bias": -0.03124489,
+      "rmse": 0.10247232
+    },
+    "measured": {
+      "mae": 0.0815759,
+      "bias": -0.03743102,
+      "rmse": 0.10794074
+    },
+    "typical": {
+      "mae": 0.07255165,
+      "bias": -0.02662713,
+      "rmse": 0.10102779
+    },
+    "pooled": {
+      "mae": 0.07607255,
+      "bias": -0.03143272,
+      "rmse": 0.10252099
+    }
+  },
+  "calibration": {
+    "adjustment": 0.08531333,
+    "before": {
+      "matched": {
+        "mae": 0.22123626,
+        "bias": 0.10782663,
+        "rmse": 0.25917772
+      },
+      "figure": {
+        "mae": 0.262,
+        "bias": 0.122,
+        "rmse": 0.27967839
+      },
+      "reference": {
+        "mae": 0.28002256,
+        "bias": 0.16659474,
+        "rmse": 0.31610196
+      },
+      "survey": {
+        "mae": 0.28173493,
+        "bias": 0.1652825,
+        "rmse": 0.3159544
+      },
+      "screen": {
+        "mae": 0.228263,
+        "bias": 0.09770519,
+        "rmse": 0.26207863
+      },
+      "demographic": {
+        "mae": 0.22884492,
+        "bias": 0.10863721,
+        "rmse": 0.26217615
+      },
+      "measured": {
+        "mae": 0.18197719,
+        "bias": 0.0313811,
+        "rmse": 0.22436269
+      },
+      "typical": {
+        "mae": 0.25910863,
+        "bias": 0.17357845,
+        "rmse": 0.29284784
+      },
+      "pooled": {
+        "mae": 0.2220168,
+        "bias": 0.10918359,
+        "rmse": 0.26006003
+      }
+    },
+    "after": {
+      "mae": 0.27187729,
+      "bias": 0.19313996,
+      "rmse": 0.30471225
+    }
+  },
+  "step": {
+    "truth": -0.78,
+    "errors": {
+      "matched": -0.05317701,
+      "screen": -0.01220773,
+      "demographic": -0.02726379,
+      "reference": 0.05837454,
+      "figure": 0.07,
+      "survey": 0.05959167,
+      "measured": -0.15309602,
+      "typical": 0.01590247,
+      "pooled": -0.05114976
+    },
+    "direct_minus_truth": 0.0,
+    "group_error": -0.02141103
+  },
+  "direct_check": {
+    "count": 17,
+    "largest_gap": 0.01
+  }
+}

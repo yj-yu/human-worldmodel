@@ -1,5 +1,7 @@
 # Public-data checks for the studio
 
+[Generating synthetic adults and comparing trial means](EXPOSURE_COHORT.md) covers ten historical fixed-dose studies and one separate stepped study. [Study plan](EXPOSURE_COHORT_PLAN.md) · [Survey fit](EXPOSURE_COHORT_FIT.md) · [Locked predictions and later survey](EXPOSURE_COHORT_LOCK.md)
+
 [Repeating a urinary recovery measurement](EXPOSURE_INTERVAL.md) tests five additional groups and an earlier collection window. The gain depends on a high-amount study group.
 
 [Updating the glucose curve with one draw](LOAD_UPDATE.md) compares eight observation sets across studies. A simple average is hard to beat at one hour. Earlier draws matter for the modeled two-hour urine collection even when the final blood forecast changes little.
