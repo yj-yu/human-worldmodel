@@ -1,7 +1,7 @@
 # Predictions for two 24-week Korean trials
 
 [Plan at c51344de](EXPOSURE_COHORT_KOREA_PLAN.md) · [Inputs](cohort_korea_sources.py) ·
-[Control fit](cohort_control_fit.py) · [Predictions](cohort_korea.py) · [Full numerical archive](cohort_korea.json)
+[Control fit](cohort_control_fit.py) · [Predictions](cohort_korea.py) · [Full numerical archive](cohort_korea.json) · [Observed comparison](EXPOSURE_COHORT_KOREA.md)
 
 **Retrospective forecast lock.** The publications were already public.
 The input reader takes eligibility from the supplements and overall
