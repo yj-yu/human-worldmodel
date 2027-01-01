@@ -14,6 +14,8 @@ from math import ceil, exp, log2
 
 import numpy as np
 
+from human_worldmodel.biology.regional import INPUT
+
 from . import exposure_regional as regional
 from . import exposure_reweight as w
 
@@ -23,6 +25,7 @@ SPEEDS = (1, 2, 4, 6)
 STATES = regional.STATES
 VEIN = regional.INDEX["vein"]
 URINE = regional.INDEX["urine"]
+UPSTREAM = tuple(regional.INDEX[k] for k in INPUT)
 
 
 def accelerated(p, speed):
@@ -121,6 +124,9 @@ class Support:
     area: np.ndarray
     fraction: np.ndarray
     duration: np.ndarray
+    absorbed: np.ndarray
+    upstream: np.ndarray
+    events: int
     error: float
     clock: np.ndarray
 
@@ -175,6 +181,8 @@ def assemble(times, events, speed, mode, paths):
     area = []
     fractions = []
     durations = []
+    entry = []
+    upstream = []
     residual = 0.0
     for _, v, prob in paths:
         p = accelerated(v, speed)
@@ -191,8 +199,24 @@ def assemble(times, events, speed, mode, paths):
             area.append(auc)
             fractions.append(f)
             durations.append(d)
+            entry.append(p.absorbed)
+            upstream.append(w0[:, UPSTREAM].sum(axis=1))
     return Support(
-        *map(np.array, (weight, plasma, parent, holding, area, fractions, durations)),
+        *map(
+            np.array,
+            (
+                weight,
+                plasma,
+                parent,
+                holding,
+                area,
+                fractions,
+                durations,
+                entry,
+                upstream,
+            ),
+        ),
+        events,
         residual,
         clock,
     )
