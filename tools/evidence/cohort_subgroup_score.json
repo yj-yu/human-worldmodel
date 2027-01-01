@@ -1,0 +1,662 @@
+{
+  "lock": "b75949381c054d925ebd30b9ea97a355432de827",
+  "source_sha": "197dbc741287f5badb7439758afe64c8bd490aaadfefc9a24867339b879f516e",
+  "all": {
+    "registry": {
+      "by_split": {
+        "age": {
+          "doses": 2,
+          "cell": 0.1704039691,
+          "gradient": 0.2639681703
+        },
+        "a1c": {
+          "doses": 2,
+          "cell": 0.192580766,
+          "gradient": 0.3851615321
+        },
+        "bmi": {
+          "doses": 2,
+          "cell": 0.3237783374,
+          "gradient": 0.4266222453
+        },
+        "female": {
+          "doses": 2,
+          "cell": 0.2773963867,
+          "gradient": 0.378841738
+        },
+        "egfr": {
+          "doses": 2,
+          "cell": 0.2198320846,
+          "gradient": 0.3129621508
+        }
+      },
+      "comparisons": 22,
+      "cells": 26,
+      "inside": 16,
+      "split_doses": 10,
+      "gradient": 0.3535111673,
+      "cell": 0.2367983088
+    },
+    "expanded": {
+      "by_split": {
+        "age": {
+          "doses": 2,
+          "cell": 0.2168161353,
+          "gradient": 0.2592592061
+        },
+        "a1c": {
+          "doses": 2,
+          "cell": 0.2175419932,
+          "gradient": 0.3869777165
+        },
+        "bmi": {
+          "doses": 2,
+          "cell": 0.3481940525,
+          "gradient": 0.4220495022
+        },
+        "female": {
+          "doses": 2,
+          "cell": 0.3531195225,
+          "gradient": 0.3775523787
+        },
+        "egfr": {
+          "doses": 2,
+          "cell": 0.2545502183,
+          "gradient": 0.321182016
+        }
+      },
+      "comparisons": 22,
+      "cells": 26,
+      "inside": 15,
+      "split_doses": 10,
+      "gradient": 0.3534041639,
+      "cell": 0.2780443844
+    },
+    "constant": {
+      "by_split": {
+        "age": {
+          "doses": 2,
+          "cell": 0.2259485396,
+          "gradient": 0.3133333333
+        },
+        "a1c": {
+          "doses": 2,
+          "cell": 0.235,
+          "gradient": 0.47
+        },
+        "bmi": {
+          "doses": 2,
+          "cell": 0.3192818729,
+          "gradient": 0.4166666667
+        },
+        "female": {
+          "doses": 2,
+          "cell": 0.2528456188,
+          "gradient": 0.27
+        },
+        "egfr": {
+          "doses": 2,
+          "cell": 0.2542818729,
+          "gradient": 0.4766666667
+        }
+      },
+      "comparisons": 22,
+      "cells": 26,
+      "inside": 16,
+      "split_doses": 10,
+      "gradient": 0.3893333333,
+      "cell": 0.2574715808
+    }
+  },
+  "at_least_20": {
+    "registry": {
+      "by_split": {
+        "age": {
+          "doses": 2,
+          "cell": 0.1911584115,
+          "gradient": 0.3632701101
+        },
+        "a1c": {
+          "doses": 2,
+          "cell": 0.192580766,
+          "gradient": 0.3851615321
+        },
+        "bmi": {
+          "doses": 2,
+          "cell": 0.2842047762,
+          "gradient": 0.5684095524
+        },
+        "female": {
+          "doses": 2,
+          "cell": 0.2773963867,
+          "gradient": 0.378841738
+        },
+        "egfr": {
+          "doses": 2,
+          "cell": 0.2949666472,
+          "gradient": 0.3435134027
+        }
+      },
+      "comparisons": 10,
+      "cells": 20,
+      "inside": 10,
+      "split_doses": 10,
+      "gradient": 0.4078392671,
+      "cell": 0.2480613975
+    },
+    "expanded": {
+      "by_split": {
+        "age": {
+          "doses": 2,
+          "cell": 0.2585554649,
+          "gradient": 0.3608169769
+        },
+        "a1c": {
+          "doses": 2,
+          "cell": 0.2175419932,
+          "gradient": 0.3869777165
+        },
+        "bmi": {
+          "doses": 2,
+          "cell": 0.2824812808,
+          "gradient": 0.5649625615
+        },
+        "female": {
+          "doses": 2,
+          "cell": 0.3531195225,
+          "gradient": 0.3775523787
+        },
+        "egfr": {
+          "doses": 2,
+          "cell": 0.3489731904,
+          "gradient": 0.349275791
+        }
+      },
+      "comparisons": 10,
+      "cells": 20,
+      "inside": 10,
+      "split_doses": 10,
+      "gradient": 0.4079170849,
+      "cell": 0.2921342903
+    },
+    "constant": {
+      "by_split": {
+        "age": {
+          "doses": 2,
+          "cell": 0.23,
+          "gradient": 0.46
+        },
+        "a1c": {
+          "doses": 2,
+          "cell": 0.235,
+          "gradient": 0.47
+        },
+        "bmi": {
+          "doses": 2,
+          "cell": 0.275,
+          "gradient": 0.55
+        },
+        "female": {
+          "doses": 2,
+          "cell": 0.2528456188,
+          "gradient": 0.27
+        },
+        "egfr": {
+          "doses": 2,
+          "cell": 0.2953456187,
+          "gradient": 0.495
+        }
+      },
+      "comparisons": 10,
+      "cells": 20,
+      "inside": 10,
+      "split_doses": 10,
+      "gradient": 0.449,
+      "cell": 0.2576382475
+    }
+  },
+  "rows": [
+    {
+      "split": "age",
+      "level": "20-49",
+      "mg": "10",
+      "observed": -1.06,
+      "ci": [
+        -1.49,
+        -0.62
+      ],
+      "active": 14,
+      "control": 19,
+      "y": 105,
+      "p": 0.1005,
+      "registry": -0.8817010014,
+      "expanded": -0.8049708365,
+      "constant": -0.7275561042
+    },
+    {
+      "split": "age",
+      "level": "20-49",
+      "mg": "25",
+      "observed": -0.93,
+      "ci": [
+        -1.32,
+        -0.54
+      ],
+      "active": 20,
+      "control": 19,
+      "y": 144,
+      "p": 0.1005,
+      "registry": -1.0094911696,
+      "expanded": -0.9183542111,
+      "constant": -0.8267526583
+    },
+    {
+      "split": "age",
+      "level": "50-64",
+      "mg": "10",
+      "observed": -1.04,
+      "ci": [
+        -1.31,
+        -0.77
+      ],
+      "active": 42,
+      "control": 41,
+      "y": 183,
+      "p": 0.1005,
+      "registry": -0.7295035656,
+      "expanded": -0.662727185,
+      "constant": -0.7275561042
+    },
+    {
+      "split": "age",
+      "level": "50-64",
+      "mg": "25",
+      "observed": -1.25,
+      "ci": [
+        -1.52,
+        -0.98
+      ],
+      "active": 42,
+      "control": 41,
+      "y": 222,
+      "p": 0.1005,
+      "registry": -0.8290363801,
+      "expanded": -0.7493449084,
+      "constant": -0.8267526583
+    },
+    {
+      "split": "age",
+      "level": "65-74",
+      "mg": "10",
+      "observed": -0.66,
+      "ci": [
+        -0.99,
+        -0.33
+      ],
+      "active": 30,
+      "control": 28,
+      "y": 260,
+      "p": 0.1005,
+      "registry": -0.640953287,
+      "expanded": -0.5714955007,
+      "constant": -0.7275561042
+    },
+    {
+      "split": "age",
+      "level": "65-74",
+      "mg": "25",
+      "observed": -0.71,
+      "ci": [
+        -1.04,
+        -0.38
+      ],
+      "active": 27,
+      "control": 28,
+      "y": 299,
+      "p": 0.1005,
+      "registry": -0.7241268788,
+      "expanded": -0.6422105465,
+      "constant": -0.8267526583
+    },
+    {
+      "split": "a1c",
+      "level": "below8.5",
+      "mg": "10",
+      "observed": -0.58,
+      "ci": [
+        -0.9,
+        -0.27
+      ],
+      "active": 26,
+      "control": 36,
+      "y": 376,
+      "p": 0.0195,
+      "registry": -0.6806238806,
+      "expanded": -0.611835152,
+      "constant": -0.7275561042
+    },
+    {
+      "split": "a1c",
+      "level": "below8.5",
+      "mg": "25",
+      "observed": -0.74,
+      "ci": [
+        -1.04,
+        -0.44
+      ],
+      "active": 32,
+      "control": 36,
+      "y": 415,
+      "p": 0.0195,
+      "registry": -0.7732050111,
+      "expanded": -0.69189373,
+      "constant": -0.8267526583
+    },
+    {
+      "split": "a1c",
+      "level": "8.5+",
+      "mg": "10",
+      "observed": -1.1,
+      "ci": [
+        -1.34,
+        -0.87
+      ],
+      "active": 60,
+      "control": 54,
+      "y": 454,
+      "p": 0.0195,
+      "registry": -0.7598767283,
+      "expanded": -0.689743206,
+      "constant": -0.7275561042
+    },
+    {
+      "split": "a1c",
+      "level": "8.5+",
+      "mg": "25",
+      "observed": -1.16,
+      "ci": [
+        -1.39,
+        -0.93
+      ],
+      "active": 58,
+      "control": 54,
+      "y": 492,
+      "p": 0.0195,
+      "registry": -0.8636290993,
+      "expanded": -0.7800302431,
+      "constant": -0.8267526583
+    },
+    {
+      "split": "bmi",
+      "level": "below25",
+      "mg": "10",
+      "observed": -0.53,
+      "ci": [
+        -0.86,
+        -0.2
+      ],
+      "active": 21,
+      "control": 31,
+      "y": 569,
+      "p": 0.0196,
+      "registry": -0.7487568799,
+      "expanded": -0.6671484598,
+      "constant": -0.7275561042
+    },
+    {
+      "split": "bmi",
+      "level": "below25",
+      "mg": "25",
+      "observed": -0.6,
+      "ci": [
+        -0.91,
+        -0.3
+      ],
+      "active": 28,
+      "control": 31,
+      "y": 608,
+      "p": 0.0196,
+      "registry": -0.8425127571,
+      "expanded": -0.751455449,
+      "constant": -0.8267526583
+    },
+    {
+      "split": "bmi",
+      "level": "25-30",
+      "mg": "10",
+      "observed": -1.08,
+      "ci": [
+        -1.32,
+        -0.85
+      ],
+      "active": 50,
+      "control": 47,
+      "y": 647,
+      "p": 0.0196,
+      "registry": -0.7289366123,
+      "expanded": -0.6516096958,
+      "constant": -0.7275561042
+    },
+    {
+      "split": "bmi",
+      "level": "25-30",
+      "mg": "25",
+      "observed": -1.15,
+      "ci": [
+        -1.39,
+        -0.91
+      ],
+      "active": 47,
+      "control": 47,
+      "y": 686,
+      "p": 0.0196,
+      "registry": -0.8255139199,
+      "expanded": -0.73706909,
+      "constant": -0.8267526583
+    },
+    {
+      "split": "bmi",
+      "level": "30-35",
+      "mg": "10",
+      "observed": -1.07,
+      "ci": [
+        -1.58,
+        -0.57
+      ],
+      "active": 14,
+      "control": 9,
+      "y": 724,
+      "p": 0.0196,
+      "registry": -0.7316827918,
+      "expanded": -0.6599151018,
+      "constant": -0.7275561042
+    },
+    {
+      "split": "bmi",
+      "level": "30-35",
+      "mg": "25",
+      "observed": -1.3,
+      "ci": [
+        -1.81,
+        -0.79
+      ],
+      "active": 13,
+      "control": 9,
+      "y": 763,
+      "p": 0.0196,
+      "registry": -0.8324662887,
+      "expanded": -0.7508457064,
+      "constant": -0.8267526583
+    },
+    {
+      "split": "female",
+      "level": "male",
+      "mg": "10",
+      "observed": -0.86,
+      "ci": [
+        -1.08,
+        -0.65
+      ],
+      "active": 63,
+      "control": 69,
+      "y": 1033,
+      "p": 0.3233,
+      "registry": -0.75487514,
+      "expanded": -0.6851967272,
+      "constant": -0.7275561042
+    },
+    {
+      "split": "female",
+      "level": "male",
+      "mg": "25",
+      "observed": -0.93,
+      "ci": [
+        -1.14,
+        -0.71
+      ],
+      "active": 61,
+      "control": 69,
+      "y": 1072,
+      "p": 0.3233,
+      "registry": -0.8591738246,
+      "expanded": -0.7761166065,
+      "constant": -0.8267526583
+    },
+    {
+      "split": "female",
+      "level": "female",
+      "mg": "10",
+      "observed": -1.1,
+      "ci": [
+        -1.48,
+        -0.73
+      ],
+      "active": 23,
+      "control": 21,
+      "y": 1111,
+      "p": 0.3233,
+      "registry": -0.6553290644,
+      "expanded": -0.5863721257,
+      "constant": -0.7275561042
+    },
+    {
+      "split": "female",
+      "level": "female",
+      "mg": "25",
+      "observed": -1.23,
+      "ci": [
+        -1.59,
+        -0.88
+      ],
+      "active": 29,
+      "control": 21,
+      "y": 1150,
+      "p": 0.3233,
+      "registry": -0.7410364241,
+      "expanded": -0.6598364507,
+      "constant": -0.8267526583
+    },
+    {
+      "split": "egfr",
+      "level": "90+",
+      "mg": "10",
+      "observed": -1.25,
+      "ci": [
+        -1.56,
+        -0.93
+      ],
+      "active": 30,
+      "control": 29,
+      "y": 1226,
+      "p": 0.0324,
+      "registry": -0.7970230043,
+      "expanded": -0.745032463,
+      "constant": -0.7275561042
+    },
+    {
+      "split": "egfr",
+      "level": "90+",
+      "mg": "25",
+      "observed": -1.39,
+      "ci": [
+        -1.71,
+        -1.08
+      ],
+      "active": 31,
+      "control": 29,
+      "y": 1265,
+      "p": 0.0324,
+      "registry": -0.9095302985,
+      "expanded": -0.8477453651,
+      "constant": -0.8267526583
+    },
+    {
+      "split": "egfr",
+      "level": "60-90",
+      "mg": "10",
+      "observed": -0.78,
+      "ci": [
+        -1.03,
+        -0.54
+      ],
+      "active": 51,
+      "control": 50,
+      "y": 1304,
+      "p": 0.0324,
+      "registry": -0.6587337118,
+      "expanded": -0.611886951,
+      "constant": -0.7275561042
+    },
+    {
+      "split": "egfr",
+      "level": "60-90",
+      "mg": "25",
+      "observed": -0.87,
+      "ci": [
+        -1.11,
+        -0.62
+      ],
+      "active": 49,
+      "control": 50,
+      "y": 1342,
+      "p": 0.0324,
+      "registry": -0.7448463965,
+      "expanded": -0.6894424592,
+      "constant": -0.8267526583
+    },
+    {
+      "split": "egfr",
+      "level": "45-60",
+      "mg": "10",
+      "observed": -0.64,
+      "ci": [
+        -1.31,
+        0.03
+      ],
+      "active": 5,
+      "control": 10,
+      "y": 1381,
+      "p": 0.0324,
+      "registry": -0.5731569182,
+      "expanded": -0.5324576638,
+      "constant": -0.7275561042
+    },
+    {
+      "split": "egfr",
+      "level": "45-60",
+      "mg": "25",
+      "observed": -0.57,
+      "ci": [
+        -1.13,
+        -0.01
+      ],
+      "active": 9,
+      "control": 10,
+      "y": 1419,
+      "p": 0.0324,
+      "registry": -0.6422828371,
+      "expanded": -0.5938662122,
+      "constant": -0.8267526583
+    }
+  ]
+}

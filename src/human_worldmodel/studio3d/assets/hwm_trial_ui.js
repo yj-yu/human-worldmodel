@@ -756,7 +756,7 @@
         if (!started) {
           simulate();
           loadDesign(design);
-          S.TrialEvidence.create({ node, t, on });
+          S.TrialEvidence.create({ node, t, on, toggle, mark, within: initial.within });
           started = true;
         }
         node('mount').append(stage);

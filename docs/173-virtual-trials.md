@@ -3,7 +3,8 @@
 [가상 임상시험 열기](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial) ·
 [모집](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/design) ·
 [한 사람](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/individual) ·
-[실측 대조](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/validation)
+[실측 대조](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/validation) ·
+[하위집단 차이](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/subgroups)
 
 엠파글리플로진의 공개 모형으로 **누구를 모집했는지**, **같은 가상 인물에서
 어떤 값을 바꿨는지**, **과거 임상시험 평균을 얼마나 맞혔는지**를 따로 살펴본다.
@@ -89,6 +90,20 @@
 - [공복혈당이 함께 있는 6건과 사후 사례](../tools/evidence/EXPOSURE_COHORT_GLUCOSE.md)에서
   공복혈당 차이의 평균 절대오차는 5.96 mg/dL였다. 식후 차이가 훨씬 큰 사례,
   추가 기초값을 넣어도 큰 오차가 남은 사례를 따로 기록했다.
+
+## 시험 평균이 맞아도 집단 간 차이는 다를 수 있다
+
+‘실측 대조 → 하위집단’에서 일본 인슐린 병용 시험의 16주 결과를 살펴본다.
+파란 점과 막대는 논문의 추정치와 95% 신뢰구간이고, 초록 마름모는 모형값이다.
+연령, 성별, BMI, 초기 HbA1c, eGFR을 바꾸며 모형이 위약 대비 효과의 차이를
+어느 정도 재현하는지 비교한다. 분류마다 별도 집단을 새로 모집한 것은 아니다.
+
+[26개 결과를 대조한 분석](../tools/evidence/EXPOSURE_COHORT_SUBGROUPS.md)에서
+집단 간 차이의 평균 절대오차는 기존 모형 0.354%p, 집단별 효과가 같다는
+기준 0.389%p였다. 성별과 BMI는 단순 기준이 더 가까웠다. 초기 공복혈당 등
+평균값 네 가지를 추가로 맞춰도 차이의 오차는 0.00011%p만 줄었고,
+각 집단의 효과 자체를 예측하는 오차는 오히려 0.237에서 0.278%p로 커졌다.
+추가 정보의 타당성과 모형 구조를 별개의 과제로 확인해야 한다.
 
 [분석 계획](../tools/evidence/EXPOSURE_COHORT_PLAN.md) ·
 [모집기 코드](../src/human_worldmodel/trials/generator.py) ·

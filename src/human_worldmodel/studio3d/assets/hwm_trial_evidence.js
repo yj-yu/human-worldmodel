@@ -4,9 +4,81 @@
   const { num, signed } = S.TrialCharts;
   const { trials, checks: C } = S.TrialData;
   const { row, table, link } = S.ExposureView;
-  function create({ node, t, on }) {
+  function subgroups({ node, t, on, toggle, mark, within }, pp) {
+    const { rows, scores, sensitivity } = S.TrialData.within;
+    const names = {
+      age: { '20-49': '20–49', '50-64': '50–64', '65-74': '65–74' },
+      a1c: { 'below8.5': '<8.5%', '8.5+': '≥8.5%' },
+      female: { male: t('남성', 'Male'), female: t('여성', 'Female') },
+      bmi: { below25: '<25', '25-30': '25–<30', '30-35': '30–<35' },
+      egfr: { '90+': '≥90', '60-90': '60–<90', '45-60': '45–<60' },
+    };
+    const hints = {
+      age: t(
+        '두 용량 모두 50~64세에서 모형이 감소폭을 작게 예측했습니다. 50세 미만은 대조군이 19명입니다.',
+        'The model understates the reduction at ages 50–64 at both amounts. The youngest stratum has 19 controls.',
+      ),
+      female: t(
+        '여성−남성 차이의 방향이 기존 예측과 반대입니다. 이 시험만으로 성별 차이를 확정하기 어렵습니다.',
+        'The female minus male contrast reverses direction relative to the original model. This study alone cannot establish a sex difference.',
+      ),
+      egfr: t(
+        'eGFR이 높을 때 반응이 큰 방향은 맞지만 모형이 그 차이를 작게 예측했습니다. 45~60 미만 구간의 시험군은 각각 5명과 9명입니다.',
+        'Larger observed changes at higher filtration agree in direction with the original model. It underestimates the difference. The lowest stratum has 5 and 9 treated participants.',
+      ),
+      bmi: t(
+        '25 미만과 25~30 미만에서 관찰된 차이를 모형이 거의 잡지 못합니다. 그림에 없는 35 이상은 제외했습니다.',
+        'The model misses the contrast between the first two BMI levels. The source figure omitted BMI ≥35.',
+      ),
+      a1c: t(
+        '초기 HbA1c와 공복혈당의 상관만으로는 실제 두 집단의 차이를 설명하기 어렵습니다.',
+        'The correlation between initial HbA1c and fasting glucose is insufficient to reproduce the contrast.',
+      ),
+    };
+    const px = (v) => (v + 2) * 40;
+    function draw() {
+      const key = node('stratum').value,
+        model = node('spec').value;
+      const data = rows.filter((r) => r.split === key);
+      const a = scores[model],
+        b = scores.constant;
+      const plot = (r) => {
+        const [lo, hi] = r.ci,
+          x = r[model],
+          ok = x >= lo && x <= hi;
+        return `<div class="vp-forest-row"><div><b>${names[key][r.level]}</b><small>${r.mg} mg · ${r.active}/${r.control}</small></div>
+         <div class="vp-forest-scale" aria-hidden="true"><i style="left:${px(lo)}%;width:${px(hi) - px(lo)}%"></i><b style="left:${px(r.observed)}%"></b><em style="left:${px(x)}%"></em></div>
+         <div>${num(r.observed, 2)}<small>[${num(lo, 2)}, ${num(hi, 2)}]</small></div>
+         <strong class="${ok ? '' : 'vp-warm'}">${num(x, 2)}</strong></div>`;
+      };
+      const axis = `<div class="vp-forest-axes">${[-2, -1, 0, 0.5].map((x) => `<span style="left:${px(x)}%">${num(x, x === 0.5 ? 1 : 0)}</span>`).join('')}</div>`;
+      node('within-plot').innerHTML =
+        `<div class="vp-forest-row vp-head"><span>${t('인원 · 시험/대조', 'n · active/control')}</span>${axis}<span>${t('실측 [95% CI]', 'Observed [95% CI]')}</span><span>${t('모형', 'Model')}</span></div>${data.map(plot).join('')}
+       <small><span class="vp-key-observed">●</span> ${t('실측과 95% 신뢰구간', 'Estimate and 95% CI')}　<span class="vp-key-model">◆</span> ${t('모형', 'Model')} · Δ HbA1c ${pp} · ${t('상호작용', 'Interaction')} P = ${data[0].p.toFixed(4)}</small>`;
+      const pair = (x, y) => num(x, 3) + ' / ' + num(y, 3) + ' ' + pp;
+      node('within-note').innerHTML = `<b>${hints[key]}</b>
+       <small>${t('같은 용량에서 두 하위집단의 위약 대비 효과를 뺀 뒤, 그 차이의 평균 절대오차를 구했습니다. 왼쪽은 선택한 모형, 오른쪽은 집단별 효과가 같다고 둔 기준입니다.', 'Mean absolute error of differences between subgroups at the same amount. The selected model is on the left. Assuming the same effect in every subgroup is on the right.')}</small>
+       ${row(t('선택한 분류', 'Selected split'), pair(a.by_split[key].gradient, b.by_split[key].gradient))}
+       ${row(t('다섯 분류 평균', 'All five splits'), pair(a.gradient, b.gradient))}
+       ${row(t('양쪽 각 20명 이상', 'Both arms ≥20'), pair(sensitivity[model], sensitivity.constant))}
+       <small>${t('연령·혈당·신장 기능은 기존 모형의 오차가 작았고, 성별과 BMI는 집단별 효과를 같게 둔 기준이 더 나았습니다.', 'The original model had smaller errors for age, initial HbA1c and filtration. Equal effects worked better for sex and BMI.')}</small>`;
+    }
+    function show(name) {
+      mark('check', name);
+      node('within').hidden = name !== 'within';
+      node('overall').hidden = name === 'within';
+      if (name === 'within') draw();
+    }
+    toggle('check', show);
+    on(node('stratum'), 'change', draw);
+    on(node('spec'), 'change', draw);
+    show(within ? 'within' : 'overall');
+  }
+  function create(api) {
+    const { node, t, on } = api;
     const pp = t('%p', 'pp'),
       week = t('주', 'w');
+    subgroups(api, pp);
     const paper = C.scores.matched;
     const name = (i) => i.study + ' · ' + i.weeks + week + ' · ' + (i.step ? '10→25' : i.mg) + ' mg';
     const visible = trials

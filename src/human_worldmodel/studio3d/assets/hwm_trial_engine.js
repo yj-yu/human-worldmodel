@@ -445,6 +445,8 @@
     const tail = input.slice(m[0].length);
     if (!tail) return { tab: 'cohort' };
     if (/^(?:개인|한 사람|individual|profile)$/.test(tail)) return { tab: 'cohort', trialPage: 'individual' };
+    if (/^(?:하위집단|하위 집단|subgroups)$/.test(tail))
+      return { tab: 'cohort', trialPage: 'evidence', within: true };
     if (/^(?:검증|실측 대조|validation|results)$/.test(tail)) return { tab: 'cohort', trialPage: 'evidence' };
     if (/^(?:모집|설정|recruitment|design)$/.test(tail)) return { tab: 'cohort', trialPage: 'design' };
     // Small explicit recruitment grammar. No free text or individual

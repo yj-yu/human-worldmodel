@@ -150,13 +150,26 @@
   function evidence(t) {
     return `<section id="xp-vp-evidence" class="xp-card vp-pane" hidden>
    <div class="xp-row"><h3>${t('실제 임상시험과 비교', 'Registered trial comparison')}</h3>${V.link('COHORT', t('논문·근거', 'Sources'))}</div>
+   ${switcher('check', { overall: t('시험 평균', 'Trial means'), within: t('하위집단', 'Subgroups') })}
+   <div id="xp-vp-within" hidden>
+     <div class="xp-row"><h4>${t('하위집단 차이도 맞을까?', 'Do subgroup differences agree?')}</h4>${V.link('pmid:31692244', t('Sone 외 · 그림 S2', 'Sone et al. · Fig S2'))}</div>
+     <p>${t('NCT02589639 · 일본 인슐린 병용 시험의 16주 HbA1c를 다시 살펴봅니다. 전체 결과를 본 뒤 하위집단 예측을 고정하고 논문의 수치와 비교했습니다.', 'NCT02589639 · Week 16 HbA1c, add-on to insulin in Japan. We knew the overall results before locking the subgroup forecasts and reading the numerical estimates.')}</p>
+     <div class="vp-axes">
+     ${select('stratum', t('하위집단 기준', 'Baseline characteristic'), { age: t('연령', 'Age'), female: t('성별', 'Sex'), bmi: 'BMI', a1c: t('초기 HbA1c', 'Initial HbA1c'), egfr: 'eGFR' })}
+     ${select('spec', t('비교 모형', 'Predictions'), { registry: t('기존 예측', 'Original'), expanded: t('검사값 추가', 'Extra baselines'), constant: t('집단 차이 0', 'No gradient') })}
+     </div>
+     <div id="xp-vp-within-plot"></div>
+     <div id="xp-vp-within-note" class="vp-note"></div>
+     <small>${t('같은 사람이 여러 분류에 포함되고 대조군도 공유합니다. 인종·민족별 효과나 개인 효과는 여기서 검증할 수 없습니다. 추가 검사값은 BMI, eGFR, 공복혈당, 진단 후 기간의 평균입니다.', 'Participants recur across splits and controls are shared. This cannot validate individual effects or differences by race and origin. Extra baseline means are BMI, eGFR, fasting glucose and disease duration.')}</small>
+   </div>
+   <div id="xp-vp-overall">
    <p>${t('공개된 고정 용량 시험 10건의 17개 비교입니다. 각 시험의 기초 특성에 맞춘 예측값을 먼저 고정했습니다. 이 표는 위에서 바꾼 가상 인물과 별개입니다.', 'Seventeen contrasts in ten public fixed-dose studies. We locked predictions matched to reported baselines before reading the HbA1c results. This historical comparison is independent of the interactive settings.')}</p>
    <div id="xp-vp-scores"></div>
    <div class="vp-evidence-grid"><div><div class="xp-row"><b>${t('위약 대비 HbA1c 변화', 'HbA1c change vs placebo')}</b><small>${t('%p · 행을 선택하세요', 'pp · Select a row')}</small></div><div id="xp-vp-rows"></div></div>
    <div id="xp-vp-reading"><div id="xp-vp-explain"></div>
     <div class="xp-links-row">${V.link('COHORT_GLUCOSE', t('공복·식후 분석', 'Fasting and meal checks'))}${V.link('COHORT_FIT', t('모집 자료', 'Sampling data'))}</div>
     <div id="xp-vp-survey"></div>
-   </div></div>
+   </div></div></div>
   </section>`;
   }
   function markup(t) {

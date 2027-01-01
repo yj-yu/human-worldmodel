@@ -9,6 +9,7 @@ from pathlib import Path
 from . import cohort_cases as cases
 from . import cohort_glucose as glucose
 from . import cohort_score as score
+from . import cohort_subgroup_score as subgroup
 from . import cohort_validation as validation
 
 ASSET = (
@@ -28,6 +29,9 @@ def build():
     if paired != json.loads(glucose.OUT.read_bytes()):
         raise ValueError("Stale glucose data")
     examples = json.loads(cases.OUT.read_bytes())
+    within = subgroup.score()
+    if within != json.loads(subgroup.OUT.read_bytes()):
+        raise ValueError("Stale subgroup analysis")
     studies = []
     for k, spec in score.b.STUDIES.items():
         row = results["observed"][k]
@@ -58,6 +62,11 @@ def build():
     return {
         "generator": generator,
         "trials": studies,
+        "within": {
+            "rows": [{k: v for k, v in r.items() if k != "y"} for r in within["rows"]],
+            "scores": within["all"],
+            "sensitivity": {k: v["gradient"] for k, v in within["at_least_20"].items()},
+        },
         "lock": score.LOCK,
         "checks": {
             "survey": {

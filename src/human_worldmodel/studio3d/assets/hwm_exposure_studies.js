@@ -231,6 +231,7 @@
       COHORT: [
         'pmid:27312794',
         'pmid:42527765',
+        'pmid:42802582',
         'pmid:43245747',
         'pmid:39433865',
         ...new Set(S.TrialData.trials.map((v) => v.study)),

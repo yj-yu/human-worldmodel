@@ -93460,3 +93460,32 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #xp-cohort .vp-plasma b{font-size:20px}
  #xp-vp-cloud{height:211px}
 }
+#xp-cohort :is(#xp-vp-overall,#xp-vp-within){display:grid;gap:14px}
+#xp-cohort #xp-vp-within-plot{padding:11px 15px;background:#091b29;border:1px solid var(--vp-line);border-radius:13px;display:grid;gap:4px}
+#xp-cohort .vp-forest-row{display:grid;grid-template-columns:136px minmax(0,1fr) 140px 80px;align-items:center;gap:15px;min-height:46px;font-variant-numeric:tabular-nums;font-size:13px;text-align:right;border-bottom:1px solid var(--vp-line)}
+#xp-cohort .vp-forest-row.vp-head{min-height:29px;font-size:12px}
+#xp-cohort .vp-forest-row>:first-child{text-align:left}
+#xp-cohort .vp-forest-row small{display:block;font-size:11px;color:#a5c1d3}
+#xp-cohort .vp-forest-row .vp-forest-scale{height:32px;position:relative;background:linear-gradient(to right,transparent 39.88%,#294153 39.88% 40%,transparent 40% 79.86%,#648298 79.86% 80.12%,transparent 80.12%);border-inline:1px solid #284257}
+#xp-cohort .vp-forest-axes{position:relative;height:17px}
+#xp-cohort .vp-forest-axes span{position:absolute;transform:translateX(-50%);font-size:11px;white-space:nowrap}
+#xp-cohort .vp-forest-axes span:last-child{transform:translateX(-100%)}
+#xp-cohort #xp-vp-within .xp-row>button{flex:0 1 auto}
+#xp-cohort .vp-forest-scale :is(i,b,em){position:absolute;top:50%;transform:translate(-50%,-50%)}
+#xp-cohort .vp-forest-scale i{height:3px;border-radius:2px;background:#91bfec;transform:translateY(-50%)}
+#xp-cohort .vp-forest-scale b{height:10px;width:10px;background:#99c6fc;border-radius:50%}
+#xp-cohort .vp-forest-scale em{width:10px;height:10px;background:var(--teal);border:1px solid #08323a;transform:translate(-50%,-50%) rotate(45deg)}
+#xp-cohort .vp-key-observed{color:#9bc7ff}
+#xp-cohort .vp-key-model{color:var(--teal)}
+#xp-cohort .vp-forest-row:last-of-type{margin-bottom:6px}
+@container trial (max-width:706px){
+ #xp-cohort #xp-vp-within-plot{padding:9px}
+ #xp-cohort .vp-forest-row{grid-template-columns:100px minmax(0,1fr) 105px 48px;gap:8px;font-size:12px}
+ #xp-cohort .vp-forest-row.vp-head{font-size:11px}
+}
+@container trial (max-width:480px){
+ #xp-cohort .vp-forest-row{grid-template-columns:1fr 100px 46px;gap:4px;padding-block:6px}
+ #xp-cohort .vp-forest-row>.vp-forest-scale,#xp-cohort .vp-forest-row>.vp-forest-axes{grid-column:1/-1;grid-row:2;margin-inline:10px;height:22px}
+ #xp-cohort .vp-forest-row>.vp-forest-axes{height:15px}
+ #xp-cohort .vp-forest-row small{font-size:10.5px;letter-spacing:-.01em}
+}
