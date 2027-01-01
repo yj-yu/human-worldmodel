@@ -138,8 +138,8 @@ def preinit(key, v, sets):
     return cfg
 
 
-def replay(xml, cfg, times, tight=False):
-    """Reinitialize from the unmodified release for every simulation."""
+def replay(xml, cfg, times, tight=False, *, monitor=()):
+    """Start from fresh equations, optionally returning fluxes and the ledger."""
     import roadrunner
 
     model = roadrunner.RoadRunner(xml)
@@ -166,13 +166,16 @@ def replay(xml, cfg, times, tight=False):
         for s in species
     ):
         raise ValueError("Recheck SBML species ledger")
-    cols = ["time", "[Cve_emp]", "PODOSE_emp", *species]
+    ledger = ["time", "[Cve_emp]", "PODOSE_emp", *species]
+    cols = [*ledger, *monitor]
+    if len(set(cols)) != len(cols):
+        raise ValueError("Monitoring a field already included")
     grid = np.asarray(times, dtype=float) * 60
     out = np.asarray(model.simulate(times=grid.tolist(), selections=cols))
     if not np.all(np.isfinite(out)) or np.max(abs(out[:, 0] - grid)) > 1e-8:
         raise ArithmeticError("Solver times")
     mg = cfg["PODOSE_emp"]
-    mass = out[:, 2] + MW * out[:, 3:].sum(axis=1)
+    mass = out[:, 2] + MW * out[:, 3 : len(ledger)].sum(axis=1)
     defect = float(abs(mass / mg - 1).max())
     plasma = out[:, 1] * 1000 * MW
     recover = 100 * MW * out[:, cols.index("Aurine_emp")] / mg
@@ -193,6 +196,7 @@ def replay(xml, cfg, times, tight=False):
         "gfr": model["KI__GFR"],
         "bw": model["BW"],
         "mass_error": defect,
+        **({"detail": dict(zip(cols, out.T, strict=True))} if monitor else {}),
     }
 
 

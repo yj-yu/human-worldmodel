@@ -161,6 +161,9 @@ gemfibrozil (1.317 → 1.076), worsens single rifampicin (1.020 →
 1.174) and probenecid (1.182 → 1.211), and ties on verapamil.
 No time dependence is assumed to be the same for chronic rifampicin.
 
+A [time-dependent replay](EXPOSURE_TRANSIENT.md) now tests an external
+rifampicin profile. Even the zero-loss limit misses the observed peak.
+
 ## Other evidence and known failures
 
 * See the `context` field of [the result](exposure_external.json)

@@ -97,7 +97,7 @@ KINDS = {
     "chapter": ("책의 장", "Book chapter"),
     "dataset": ("데이터셋", "Dataset"),
     "software": ("소프트웨어", "Software"),
-    "model": ("해부 모델", "Model"),
+    "model": ("모형", "Model"),
     "supplement": ("보충자료", "Supplement"),
     "correction": ("정정문", "Correction"),
     "standard": ("표준", "Standard"),
