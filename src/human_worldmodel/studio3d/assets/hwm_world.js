@@ -4125,6 +4125,8 @@
         '#world/exposure/response/' + response,
         ['exposure', { tab: 'response', response }],
       ]),
+      ['#world/exposure/pet', ['exposure', { tab: 'pet' }]],
+      ['#world/exposure/pet/blood', ['exposure', { tab: 'pet', given: true }]],
       ['#world/exposure/circulation', ['exposure', { tab: 'circulation' }]],
       ...Object.entries({
         rifampicin: 'rif',

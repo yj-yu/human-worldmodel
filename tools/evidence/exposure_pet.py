@@ -236,6 +236,7 @@ def metrics(before, post, hat):
     return {
         "n": len(post),
         "mean": float(hat.mean()),
+        "change_pct": float(np.mean(100 * (hat / before - 1))),
         "mae": float(np.mean(abs(hat - post))),
         "factor": float(np.exp(np.mean(abs(err)))),
         "log_bias": float(err.mean()),

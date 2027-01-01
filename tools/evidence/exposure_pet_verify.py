@@ -101,13 +101,22 @@ def verify(pairs, expected):
                 )
             for key, w in estimate.items():
                 errors.setdefault(key, []).append(
-                    (abs(b[j] - w), math.log(w) - math.log(b[j]))
+                    (
+                        abs(b[j] - w),
+                        math.log(w) - math.log(b[j]),
+                        w,
+                        100 * (w - a[j]) / a[j],
+                        (w > a[j]) - (w < a[j]) == (b[j] > a[j]) - (b[j] < a[j]),
+                    )
                 )
         for key, p in errors.items():
-            diffs, logdiffs = zip(*p, strict=True)
+            diffs, logdiffs, estimates, changes, directions = zip(*p, strict=True)
             result = expected[key][region]
             for field, value in [
                 ("mae", st.mean(diffs)),
+                ("mean", st.mean(estimates)),
+                ("change_pct", st.mean(changes)),
+                ("correct", sum(directions)),
                 ("factor", gm(math.exp(abs(z)) for z in logdiffs)),
                 ("log_bias", st.mean(logdiffs)),
             ]:

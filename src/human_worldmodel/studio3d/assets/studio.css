@@ -93101,3 +93101,68 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #xp-c-channels>div{padding:6px}
  #hwm-world #xp-shell #xp-c-mount #xp-stage{height:267px}
 }
+
+/* Paired PET. The two strips per row share a zero at the centre. */
+#xp-pet{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;font-variant-numeric:tabular-nums}
+#hwm-world #xp-shell #xp-c-pet{color:#ffcb94;border-color:#815a40;background:#352d2b}
+#hwm-world #xp-shell #xp-pet-top h3{font-size:18px}
+#xp-pet-layout,#xp-pet-audit{display:grid;grid-template-columns:minmax(0,.93fr) minmax(0,1.07fr);gap:12px;align-items:start}
+#xp-pet-view{position:sticky;top:8px}
+#hwm-world #xp-shell #xp-pet-mount #xp-stage{height:clamp(343px,min(56dvh,530px),530px);background:radial-gradient(ellipse at 52% 43%,#1c3850,#081622 76%)}
+#hwm-world #xp-shell #xp-pet-view .xp-switch button{width:auto;font-size:12.5px;padding:5px 10px}
+#hwm-world #xp-shell #xp-pet-key{display:grid;gap:7px;padding:10px 14px;border-top:1px solid #284459}
+.xp-pet-range{display:flex;align-items:center;color:#e1eaf2;font-size:11.5px;gap:7px}
+.xp-pet-range i{height:5px;flex:1;border-radius:15px;background:linear-gradient(to right,#459ce0,#dfddce)}
+.xp-pet-range i:last-of-type{background:linear-gradient(to right,#dfddce,#f88759)}
+#xp-pet-comparison strong{color:#a1ede1;font-size:14px}
+#hwm-world #xp-pet #xp-pet-comparison{gap:8px}
+#hwm-world #xp-shell #xp-pet-method{flex:1 1 auto}
+#xp-pet .xp-pet-columns{display:grid;grid-template-columns:5.8em 1fr 4.4em 4.4em 4.6em;align-items:center;gap:3px;text-align:right;width:100%;padding:5px 7px;font-size:12px;font-weight:520}
+#xp-pet .xp-pet-columns :first-child{text-align:left}
+#xp-pet-columns span,#xp-pet-columns small{color:#a2bbd0}
+#xp-pet #xp-pet-columns small{text-align:center;font-size:11px}
+#hwm-world #xp-shell #xp-pet-rows button{background:transparent;border-color:transparent;border-radius:6px;min-height:36px;margin:1px 0}
+#hwm-world #xp-shell #xp-pet-rows button:hover{background:#122e45}
+#hwm-world #xp-shell #xp-pet-rows button[aria-pressed=true]{color:#fcfeff;background:#1b3e50;border-color:#4aa399}
+#xp-pet-rows .xp-pet-columns>i{position:relative;display:block;height:20px;background:linear-gradient(90deg,transparent 0 49.5%,#82a9ba 49.5% 50.5%,transparent 50.5%) #0b1d2c;border-radius:3px}
+#xp-pet-rows i b{position:absolute;top:3px;background:#ffa276;height:6px;min-width:1px;border-radius:2px}
+#xp-pet-rows i b[data-sign="neg"]{background:#69c4fd}
+#xp-pet-rows i b+b{top:12px;height:5px;opacity:.58}
+#xp-pet-rows button span:nth-child(4){color:#b5c8d6}
+#xp-pet-rows button>b{color:#ffffff;font-weight:640}
+#hwm-world #xp-shell #xp-pet-solo{flex:none}
+#xp-pet #xp-pet-legend{font-size:11.5px}
+#xp-pet #xp-pet-score{gap:4px}
+#hwm-world #xp-shell #xp-pet #xp-labels button{padding-inline:3px}
+#xp-pet-values .xp-pair,#xp-pet-test .xp-pair{gap:3px;min-height:23px;font-variant-numeric:tabular-nums}
+#xp-pet-values .xp-pair b{font-size:12.5px}
+#xp-pet #xp-pet-reason{border-left:2px solid #6dd9c7;background:#102c3a;padding:7px 10px;border-radius:0 6px 6px 0}
+#xp-pet-audit{align-items:stretch}
+#xp-pet-audit .xp-card{gap:9px}
+#xp-pet #xp-pet-test .xp-pair{margin-top:8px}
+#hwm-world #xp-shell #xp-pet-bench button{font-size:12px;text-align:left;padding:4px 7px;min-height:29px}
+#xp-pet #xp-pet-bench td,#xp-pet #xp-pet-test td{padding:3px 6px}
+@media(max-width:990px){
+ #xp-pet-layout,#xp-pet-audit{grid-template-columns:minmax(0,1fr)}
+ #xp-pet-view{position:static}
+ #hwm-world #xp-shell #xp-pet-mount #xp-stage{height:clamp(320px,44dvh,455px)}
+}
+@media(max-width:650px){
+ #hwm-world #xp-shell #xp-pet .xp-inset,#hwm-world #xp-shell #xp-pet-view .xp-header{padding:8px}
+ #hwm-world #xp-shell #xp-pet-view .xp-header{gap:4px}
+ #hwm-world #xp-shell #xp-pet-view .xp-switch button,#hwm-world #xp-shell #xp-pet-key button{font-size:11.5px;padding:4px 6px}
+ #hwm-world #xp-shell #xp-pet-view .xp-tools button{width:28px}
+ #hwm-world #xp-shell #xp-pet-view .xp-tools{gap:3px}
+ #hwm-world #xp-shell #xp-pet-comparison .xp-switch{width:100%}
+ #xp-pet .xp-pet-columns{grid-template-columns:5.15em 1fr 4.25em 4.25em 4.3em;padding:5px 2px;gap:2px;font-size:11.5px}
+ #xp-pet #xp-pet-columns small{font-size:10.5px;line-height:1.1}
+ #hwm-world #xp-shell #xp-c-bar{grid-template-columns:minmax(0,1fr) auto}
+ #hwm-world #xp-shell #xp-c-case{max-width:46vw}
+}
+@media(max-width:395px){
+ #xp-pet .xp-pet-columns{grid-template-columns:4.8em 1fr 4.05em 4.05em 4em;gap:1px;font-size:11px}
+ #xp-pet #xp-pet-columns small{font-size:10px}
+ #hwm-world #xp-shell #xp-pet-view .xp-header .xp-switch button{padding-inline:4px}
+ #hwm-world #xp-shell #xp-c-bar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ #hwm-world #xp-shell #xp-c-bar .xp-tools{flex-wrap:wrap}
+}

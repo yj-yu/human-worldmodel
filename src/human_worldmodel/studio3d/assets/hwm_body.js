@@ -359,6 +359,23 @@
     }
     return ranges;
   }
+  // Remove occluding surfaces before the shared layer's depth test.
+  // Resolve IDs in the current stream, including reduced-detail geometry.
+  function surfaceSpans(layer, ids) {
+    const ranges = partRanges(layer);
+    return ids.map(id => ranges.get(id)).filter(Boolean);
+  }
+  function surfaceSubset(layer, ids) {
+    const spans = surfaceSpans(layer, ids);
+    const count = spans.reduce((n, span) => n + span[1], 0);
+    const indices = new Uint32Array(count);
+    let cursor = 0;
+    for (const [start, size] of spans) {
+      indices.set(layer.indices.subarray(start, start + size), cursor);
+      cursor += size;
+    }
+    return { ...layer, bindSource: layer.bindSource || layer, indices, triangles: count / 3 };
+  }
   function wave(cycle) {
     // Use the same normalized CMR trace as the chamber viewer. The whole-
     // body exterior displacement remains illustrative. Standalone geometry
@@ -838,7 +855,7 @@
     uniform vec4 uResponseSignal[12];
     // One four-bit landmark code per original anatomy id.
     uniform highp uvec4 uTissues[128];
-    uniform vec4 uPerfusionColor[6];
+    uniform vec4 uPerfusionColor[8];
     uniform bool uArterialOnly;
     uniform vec4 uProbe;
     uniform vec3 uDye;
@@ -958,12 +975,14 @@
         if(y<.86)opacity[4]*=smoothstep(.76,.86,y);
       }
       if(uPerfusion){
-        for(int i=1;i<=4;i++){
+        // Include cardiac and vascular tags in the same lookup as the
+        // software compositor. Non-target layers have a zero tissue code.
+        for(int i=1;i<=7;i++){
           if(i==2||tex[i].a<=0.)continue;
           int id=int(round(tag[i].x*255.))+int(round(tag[i].y*255.))*256;
           highp uint bits=uTissues[id>>5][(id>>3)&3];
           int tissue=int((bits >> uint((id&7)*4))&15u);
-          if(tissue==0)continue;
+          if(tissue==0||tissue>8)continue;
           vec4 dye=uPerfusionColor[tissue-1];
           float light=dot(tex[i].rgb,vec3(.27,.60,.13));
           tex[i].rgb=.16*tex[i].rgb+dye.rgb*(.14+1.08*light);
@@ -1536,6 +1555,7 @@
           s.chest?.shown,
           s.diaphragmOnly,
           s.muscleOnly,
+          s.surfaces?.join("|"),
           s.footScan,
           s.airwayOnly,
           s.gutMode,
@@ -1669,7 +1689,12 @@
             }
             if (pass === 0 && s.pose?.gesture) bindArm(s.pose);
             else gl.bindVertexArray(vaos[pass]);
-            if (i === 7 && field) {
+            if (s.surfaces?.[i]) {
+              for (const [idx, n] of surfaceSpans(layers[pass], s.surfaces[i])) {
+                gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_INT, idx * 4);
+                draws++;
+              }
+            } else if (i === 7 && field) {
               for (const [idx, n] of S.ThermalMesh.vessels(layers[i], field).spans) {
                 gl.drawElements(gl.TRIANGLES, n, gl.UNSIGNED_INT, idx * 4);
                 draws++;
@@ -2488,6 +2513,7 @@
           s.chest?.shown,
           s.diaphragmOnly,
           s.muscleOnly,
+          s.surfaces?.join("|"),
           s.footScan,
           s.airwayOnly,
           s.gutMode,
@@ -2548,6 +2574,7 @@
         if (row.gut && s.gutMode)
           source = row.gut.project(source, shell ? 'shell' : s.gutMode, s.wave, tract?.limit || 0);
         if (row.vent) source = row.vent.project(source, s.chest, S.Thorax.only(s, i));
+        if (s.surfaces?.[i]) source = surfaceSubset(source, s.surfaces[i]);
         if (i === 1 && s.muscleOnly) {
           const [start, count] = partRanges(source).get(s.muscleOnly) || [0, 0];
           source = {

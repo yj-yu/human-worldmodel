@@ -2,6 +2,8 @@
 
 import json
 import math
+import shutil
+import subprocess
 
 import numpy as np
 import pytest
@@ -73,7 +75,7 @@ def test_independent_scalar_formulas_and_reordering():
         [[float(v) if np.isfinite(v) else None for v in cells] for cells in row]
         for row in raw
     ]
-    assert independent.verify(samples, first) == 204
+    assert independent.verify(samples, first) == 408
     assert p.format_report(p.report(raw, {})) == p.format_report(
         p.report(raw[::-1], {})
     )
@@ -114,3 +116,93 @@ def test_wrong_article_fails_before_parse(tmp_path):
         p.read_supplement(q)
     with pytest.raises(ValueError, match="supplement"):
         independent.read(q)
+
+
+def test_offline_tracer_data_exposes_only_paired_aggregates():
+    from tools.evidence import exposure_pet_data as assets
+
+    assert assets.OUT.read_text(encoding="utf-8") == assets.render()
+    source = json.loads(assets.REPORT.read_text())
+    compact = assets.compact(source)
+    assert set(compact) == {"doi", "observed", "scores", "budgets", "contrasts"}
+    assert list(compact["observed"]) == list(p.REGIONS)
+    for method in p.METHODS:
+        values = compact["scores"][method]
+        assert ("blood" in values) == (method in p.BEFORE)
+        for key, row in values.items():
+            assert set(row) == (
+                set(assets.FIELDS[:3]) if key == "tissues" else set(assets.FIELDS)
+            )
+            for field, num in row.items():
+                assert num == pytest.approx(
+                    source["scores"][method][key][field], abs=5.1e-7
+                )
+    assert len(compact["budgets"]) == 5
+
+
+def test_anatomical_targets_packed_for_both_renderers_and_input_not_scored():
+    if not (node := shutil.which("node")):
+        pytest.skip("Requires Node")
+    from tools.evidence import exposure_pet_data as assets
+
+    js = r"""
+    const assert=require('node:assert/strict');
+    for(const k of ['math','world_data','atlas_data','atlas_details','skin_model','atlas_renderer',
+        'gait_data','gait_rig','body','body_finish','exposure_pet_data','exposure_pet','exposure_scene'])
+        require('./hwm_'+k+'.js');
+    const S=globalThis.HWMStudio, A=S.ExposureScene,P=S.ExposurePet, M=S.Body.anatomy();
+    const {codes,words,surfaces}=P.atlas();
+    const tagged=new Set(), included=new Set(surfaces.flat());
+    for(const p of M.ranges.values()){
+        const n=codes[p.id];
+        assert.equal(n,(words[p.id>>3]>>>((p.id&7)*4))&15);
+        assert.equal(included.has(p.id),n>0);
+        if(!n)continue;
+        const site=P.sites[n-1];tagged.add(site);
+        assert.equal(site,P.region(p));
+        assert.ok(surfaces[p.layer].includes(p.id));
+        if(site==='blood')assert.ok(['FJ3411','FJ3413'].includes(p.key));
+        if(site==='pancreas')assert.equal(p.key,'FJ2629');
+        if(site==='myocardium')assert.equal(p.layer,6);
+    }
+    assert.equal(tagged.size,8);
+    const vascular=A.membership(true);
+    assert.equal(vascular.codes[surfaces[7][0]],5);
+    assert.equal(vascular.codes[surfaces[6][0]],0);
+    assert.equal(vascular.codes[surfaces[1][0]],0);
+    assert.throws(()=>A.mapSites([...P.sites,'extra'],P.region),RangeError);
+    const t=(_,en)=>en;
+    for(const mode of ['baseline','given']){
+        for(const method of P.modes[mode]){
+            const view=P.overlay(t,method,'estimate',true);
+            const csv=P.csv(method).trim().split('\r\n');
+            assert.equal(csv.length,9);
+            assert.equal(csv[1].split(',').slice(12,18).every(x=>!x),mode==='given');
+            for(const k of P.sites){
+               const mask=view.tints(k,'body'),j=P.sites.indexOf(k);
+               assert.equal(mask.rgba.length,32);
+               assert.equal(mask.rgba[4*j+3],1);
+               assert.ok(mask.rgba.every(Number.isFinite));
+               for(const list of mask.surfaces)if(list?.some(i=>codes[i]===j+1))
+                  assert.ok(list.every(i=>codes[i]===j+1));
+               const exp=P.read(method,k,'estimate'),obs=P.read(method,k,'observed');
+               if(mode==='given'&&k==='blood'){
+                  assert.equal(exp,null);
+                  assert.equal(view.label(k),'Input');
+                  assert.equal(P.read(method,k,'gap'),null);
+               }else{
+                  assert.ok(Number.isFinite(exp));
+                  assert.ok(Math.abs(P.read(method,k,'gap')-(exp-obs))<1e-9);
+               }
+            }
+        }
+    }
+    assert.equal(P.read('same_partition','liver','estimate'),P.read('unchanged','blood','observed'));
+    assert.ok(P.read('replace_liver','liver','estimate')<0);
+    assert.equal(P.read('same_partition','kidney','estimate'),P.read('replace_liver','kidney','estimate'));
+    """
+    subprocess.run(
+        [node, "--unhandled-rejections=strict", "-e", js],
+        cwd=assets.OUT.parent,
+        check=True,
+    )

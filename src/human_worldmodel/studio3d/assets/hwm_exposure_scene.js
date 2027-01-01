@@ -73,17 +73,20 @@
   function membership(vascular = false) {
     const type = Number(vascular);
     if (cache[type]) return cache[type];
-    const sites = vascular ? vascularNames : tissueNames;
+    cache[type] = mapSites(vascular ? vascularNames : tissueNames, site);
+    return cache[type];
+  }
+  function mapSites(sites, classify) {
+    if (sites.length > 8) throw RangeError('tissue palette');
     const codes = new Uint8Array(4096),
       words = new Uint32Array(512);
     for (const p of S.Body.anatomy().ranges.values()) {
-      const k = sites.indexOf(site(p)) + 1;
+      const k = sites.indexOf(classify(p)) + 1;
       if (!k) continue;
       codes[p.id] = k;
       words[p.id >> 3] |= k << ((p.id & 7) * 4);
     }
-    cache[type] = { codes, words };
-    return cache[type];
+    return { codes, words };
   }
   const value = (r, k) => (1000 * r.mass[k]) / S.ExposureData.volume[k];
   function dye(x) {
@@ -158,21 +161,24 @@
       shown = true;
     function anchors(cam, row, model, focus) {
       const { width: w, height: h } = cam;
-      const key = [w, h, view.yaw, view.pitch, view.zoom, mode, focus, !!row.sites].join('|');
+      const overlay = row.overlay;
+      const key = [w, h, view.yaw, view.pitch, view.zoom, mode, focus, !!row.sites, overlay?.key].join('|');
       if (key !== lastLabels) {
         lastLabels = key;
         let svg = '';
         pins = [];
         labels.replaceChildren();
-        const pinsForMode = row.sites ? vascularParts : parts;
+        const pinsForMode = overlay?.parts ?? (row.sites ? vascularParts : parts);
         for (const [i, list] of pinsForMode[mode].entries()) {
           const side = i === 0 ? 'left' : 'right';
           const spread = clamp(w * 0.18, 72, 102);
           const layout = list
-            .map((k) => ({ k, p: cam.project(points[k]) }))
+            .filter((k) => !overlay?.only || k === focus)
+            .map((k) => ({ k, p: cam.project(overlay?.points[k] ?? points[k]) }))
             .filter(({ p: [x, y] }) => x > 0 && x < w && y > 4 && y < h - 4)
             .sort((a, b) => a.p[1] - b.p[1]);
-          const step = min(61, (h - 22) / max(layout.length, 1));
+          const foot = overlay ? 17 : 0;
+          const step = min(61, (h - 22 - foot) / max(layout.length, 1));
           let previous = -step;
           for (let j = 0; j < layout.length; j++) {
             const {
@@ -180,7 +186,11 @@
               p: [x, y],
             } = layout[j];
             const a = k === focus;
-            const base = clamp(y, max(step * 0.59, previous + step), h - step * (layout.length - j - 0.42));
+            const base = clamp(
+              y,
+              max(step * 0.59, previous + step),
+              h - foot - step * (layout.length - j - 0.42),
+            );
             previous = base;
             const end = i ? w - spread - 4 : spread + 4;
             const bend = (x + end) / 2;
@@ -191,7 +201,7 @@
             el.style.cssText = `top:${base}px;${side}:6px;width:${spread}px;text-align:${side}`;
             const name = document.createElement('span'),
               n = document.createElement('b');
-            name.textContent = names[k];
+            name.textContent = overlay?.names[k] ?? names[k];
             el.append(name, n);
             labels.appendChild(el);
             pins.push({ k, n });
@@ -202,6 +212,11 @@
         links.innerHTML = svg;
       }
       for (const { k, n } of pins) {
+        if (overlay) {
+          const v = overlay.label(k);
+          if (n.textContent !== v) n.textContent = v;
+          continue;
+        }
         const a = row.sites ? null : E.point(model, row, k),
           x = row.sites ? row.sites[k] : (a.sample?.plasma ?? a.mean);
         const label = x >= 1e4 ? x.toExponential(1) : x.toFixed(x < 1 ? 2 : 1);
@@ -245,10 +260,18 @@
           mode === 'body'
             ? [0.19, 0.054, 0.22, 0.056, 0.25, 0.38, 0.93, 0.88]
             : [0.065, 0.026, 0.099, 0.035, 0.28, 0.16, 0.85, 0.63];
-        const tissues = tints(row, focus, mode);
+        const tissues = row.overlay ? row.overlay.tints(focus, mode) : tints(row, focus, mode);
         atlas.draw(
           cam,
-          { levels, tissues, beat: 0.2, reveal: false, liveMotion: true, highDetail: !quick },
+          {
+            levels: tissues.levels ?? levels,
+            surfaces: tissues.surfaces,
+            tissues,
+            beat: 0.2,
+            reveal: false,
+            liveMotion: true,
+            highDetail: !quick,
+          },
           quick,
           true,
         );
@@ -395,5 +418,5 @@
       },
     };
   }
-  S.ExposureScene = Object.freeze({ create, site, initial, membership, points, tints, camera });
+  S.ExposureScene = Object.freeze({ create, site, initial, membership, mapSites, points, tints, camera });
 })(globalThis.HWMStudio);

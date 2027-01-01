@@ -30,6 +30,13 @@
     if (!o && !a && !ddi) return null;
     let tail = z.slice((o || a || ddi)[0].length);
     const clean = (s) => s.replace(/\s*(보여\s*줘|열어\s*줘|분석해\s*줘|시뮬레이션)$/, '').trim();
+    if (
+      o &&
+      /^(?:(?:글리부리드|글리벤클라미드|glyburide|glibenclamide)\s*)?(?:pet|장기별\s*노출|조직\s*분포|organ exposure)(?: (?:혈액|혈액 공개|blood))?$/.test(
+        clean(tail),
+      )
+    )
+      return { tab: 'pet', given: /(?:혈액(?: 공개)?|blood)$/.test(clean(tail)) };
     const compare = /^(?:병용\s*비교|단독\s*[·와과]?\s*병용|paired(?: studies)?|compare)(?:\s+|$)/.exec(tail);
     if (compare) {
       const label = clean(tail.slice(compare[0].length));
@@ -165,6 +172,7 @@
       { q, click, signal, group, press, text, on, go, save, download, t },
       initial,
     );
+    const pet = S.ExposurePetUI.create({ q, click, group, press, text, on, go, download, t }, scene, initial);
     const circulation = S.ExposureCirculationUI.create(
       { q, click, signal, group, press, text, on, go, download, t },
       scene,
@@ -222,6 +230,7 @@
     const studies = [
       'interactions',
       'circulation',
+      'pet',
       'paired',
       'response',
       'forecast',
@@ -504,6 +513,7 @@
     }
     function pick(k) {
       if (tab === 'response') return response.focus(k);
+      if (tab === 'pet') return pet.focus(k);
       if (tab === 'circulation') return circulation.focus(k);
       if (tab === 'paired') return paired.focus(k);
       if (tab === 'routes') {
@@ -601,15 +611,17 @@
     function go(k, aim) {
       warn();
       tab = k;
-      press('tab', tab);
+      press('tab', tab === 'pet' ? 'circulation' : tab);
       root.dataset.tab = tab;
       const research = inStudy();
       q('pairing').hidden = research;
       for (const name of studies) q(name).hidden = name !== k;
+      if (k !== 'pet') pet.set(false);
       if (k !== 'circulation') circulation.set(false);
       if (k !== 'paired') paired.set(false);
       if (k !== 'response') response.set(false);
       routes.set(k === 'routes', aim);
+      if (k === 'pet') pet.set(true);
       if (k === 'circulation') circulation.set(true, aim);
       if (k === 'paired') paired.set(true, aim);
       if (k === 'response') response.set(true);
@@ -774,6 +786,7 @@
     const observer = new IntersectionObserver((entries) => {
       validScene = entries.at(-1).isIntersecting;
       if (tab === 'response') return response.visible(validScene);
+      if (tab === 'pet') return pet.visible(validScene);
       if (tab === 'circulation') return circulation.visible(validScene);
       if (tab === 'paired') return paired.visible(validScene);
       if (tab === 'routes') {
@@ -794,6 +807,7 @@
         abort.abort();
         cancelAnimationFrame(frame);
         observer.disconnect();
+        pet.set(false);
         circulation.dispose();
         paired.dispose();
         response.dispose();

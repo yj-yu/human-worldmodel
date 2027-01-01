@@ -140,13 +140,14 @@ within the rounding intervals of their respective areas and ratios.
 One baseline spleen entry in an unpaired visit and one follow-up brain
 entry were unavailable. Keep the latter pair's other outcomes.
 The second script reads PDF coordinates, assigns visit pairs in page
-order and redoes all 204 factors, log biases and MAEs with scalar
-arithmetic to tolerance 10⁻⁸. Only aggregates enter version control.
+order and redoes 408 aggregate checks on factors, log biases, MAEs,
+directions, mean areas and mean paired changes using scalar arithmetic to tolerance 10⁻⁸. Only aggregates enter version control.
 
 ```sh
 curl -fL https://pmc-oa-opendata.s3.amazonaws.com/PMC12144993.1/mmc1.pdf -o /tmp/glyburide-pet-s1.pdf
 python -m tools.evidence.exposure_pet /tmp/glyburide-pet-s1.pdf --cross-read --check
 python -m tools.evidence.exposure_pet_verify /tmp/glyburide-pet-s1.pdf
+python -m tools.evidence.exposure_pet_data   # check the offline aggregate adapter
 python -m pytest -q tests/test_exposure_pet.py
 ```
 

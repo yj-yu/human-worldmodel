@@ -28742,6 +28742,86 @@ def test_circulation_links_early_residuals_late_recovery_and_mass_without_dosing
     assert not any(event.is_set() for event in started.values())
 
 
+def test_pet_comparison_holds_out_volunteers_and_masks_blood_input(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1250, "height": 900})
+    page.goto(base + "?lang=ko#world/exposure/pet/blood", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#xp-pet-mount #xp-body canvas:visible")
+    page.context.set_offline(True)
+    before = page.inner_text("#w-events")
+    timeline = page.text_content("#w-events")
+
+    def choose(k, v):
+        page.click(f'[data-xp-pet-{k}="{v}"]')
+
+    def read(k):
+        return page.inner_text("#xp-pet-" + k)
+
+    def export():
+        with page.expect_download() as download:
+            page.click("#xp-pet-csv")
+        return list(csv.DictReader(io.StringIO(download.value.path().read_text(encoding="utf-8-sig"))))
+
+    assert "10/10" in read("values") and "1.166" in read("total")
+    assert "−49.7%" in page.inner_text('[data-xp-pin="liver"]')
+    data = export()
+    assert len(data) == 8 and data[0]["site"] == "blood"
+    assert data[0]["followup_blood"] == "input"
+    for field in ("estimated_mean_suv_min", "estimated_mean_change_pct", "estimated_minus_observed_pp",
+                  "mae_suv_min", "error_factor", "directions_correct"):
+        assert data[0][field] == ""
+    assert data[1]["directions_correct"] == "10" and float(data[1]["mae_suv_min"]) < 29
+    assert data[6]["site"] == "brain" and data[6]["n_pairs"] == "9"
+    choose("field", "estimate")
+    page.select_option("#xp-pet-method", "same_partition")
+    page.wait_for_function("""() => document.querySelector('[data-xp-pin="liver"] b')?.textContent==='+24.1%'""")
+    assert "입력" in page.inner_text('[data-xp-pin="blood"]')
+    assert "1/10" in read("values")
+    choose("field", "gap")
+    choose("layer", "abdomen")
+    page.click('[data-xp-pin="pancreas"]')
+    page.click("#xp-pet-solo")
+    page.wait_for_function("""() => document.querySelectorAll('[data-xp-pin]').length === 1""")
+    assert "pp" in page.inner_text('[data-xp-pin="pancreas"]')
+    choose("region", "brain")
+    page.wait_for_selector('#xp-stage[data-layer="body"] [data-xp-pin="brain"]')
+    assert "n = 9" in read("site")
+    page.click("#xp-pet-solo")
+    choose("mode", "baseline")
+    assert "1.254" in read("total")
+    assert "3.45 min" in read("test")
+    page.select_option("#xp-pet-budget", "4")
+    assert "3.45 min" not in read("test") and "1.254" in read("total")
+    other = export()
+    assert other[0]["followup_blood"] == "withheld" and float(other[0]["error_factor"]) > 1.13
+    assert data[1]["observed_mean_change_pct"] == other[1]["observed_mean_change_pct"]
+    page.click('[data-xp-source="PET"]')
+    assert "40487663" in page.inner_text("#xp-bibliography")
+    page.click("#xp-source-close")
+    page.set_viewport_size({"width": 320, "height": 670})
+    assert page.eval_on_selector("#xp-shell", "e => e.scrollWidth <= e.clientWidth")
+    page.click("#xp-pet-return")
+    page.wait_for_selector("#xp-c-mount #xp-body canvas:visible")
+    page.click("#xp-c-pet")
+    page.wait_for_selector("#xp-pet-mount #xp-body canvas:visible")
+    page.click('[data-xp-tab="map"]')
+    page.wait_for_selector("#xp-visual #xp-body canvas:visible")
+    page.click('#w-dialog [data-w="dismiss"]')
+    page.fill("#w-prompt", "약물 실험실 글리부리드 PET 보여 줘")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#xp-pet-mount #xp-body canvas:visible")
+    assert page.input_value("#xp-pet-method") == "label_budget"
+    page.click('#w-dialog [data-w="dismiss"]')
+    # The visible 3D action label changes with width, irrespective of the event.
+    assert timeline == page.text_content("#w-events")
+    page.set_viewport_size({"width": 1250, "height": 900})
+    assert before == page.inner_text("#w-events")
+    assert not any(event.is_set() for event in started.values())
+
+
 def test_drug_distribution_does_not_dose_the_body_and_replays_held_out_groups(staged_page):
     page, base, hold, started = staged_page
     for release in hold.values():
