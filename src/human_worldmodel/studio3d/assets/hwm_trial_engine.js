@@ -559,6 +559,12 @@
       return { tab: 'cohort', targets: true };
     if (/^(?:개인(?:별)?\s*도달률|개인\s*목표|individual (?:rates?|targets?)|profile rates?)$/.test(tail))
       return { tab: 'cohort', trialPage: 'individual', trialLens: 'targets' };
+    if (
+      /^(?:한국|국내|한국\s*시험|도달률\s*검증|korea|korean trials?|response (?:checks?|validation))$/.test(
+        tail,
+      )
+    )
+      return { tab: 'cohort', trialPage: 'evidence', korea: true };
     if (/^(?:개인|한 사람|individual|profile)$/.test(tail)) return { tab: 'cohort', trialPage: 'individual' };
     if (/^(?:개인차|반응\s*범위|variation|variability)$/.test(tail))
       return { tab: 'cohort', trialPage: 'individual', trialLens: 'variation' };

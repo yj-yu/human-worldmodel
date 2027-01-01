@@ -168,7 +168,8 @@
   function evidence(t) {
     return `<section id="xp-vp-evidence" class="xp-card vp-pane" hidden>
    <div class="xp-row"><h3>${t('실제 임상시험과 비교', 'Registered trial comparison')}</h3><div class="xp-links-row">${S.WorldView.research(t, 'virtualTrials')}${V.link('COHORT', t('논문·근거', 'Sources'))}</div></div>
-   ${switcher('check', { overall: t('시험 평균', 'Trial means'), within: t('하위집단', 'Subgroups'), repeat: t('다시 모집', 'Resample'), paths: t('개인 오차', 'Profile errors'), calibration: t('채혈 예측', 'Plasma checks') })}
+   ${switcher('check', { overall: t('시험 평균', 'Trial means'), korea: t('도달률 검증', 'Response rates'), within: t('하위집단', 'Subgroups'), repeat: t('다시 모집', 'Resample'), paths: t('개인 오차', 'Profile errors'), calibration: t('채혈 예측', 'Plasma checks') })}
+   ${S.TrialResponderUI.markup(t)}
    ${S.TrialPathsUI.markup(t)}
    ${S.TrialCalibrationUI.markup(t)}
    <div id="xp-vp-repeat" hidden>

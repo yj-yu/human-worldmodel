@@ -217,6 +217,24 @@
         check('calibration');
       },
     });
+    let rateReturn = null;
+    bind('t-check', () => {
+      rateReturn = isCase() ? 'individual' : 'overview';
+      openPage('evidence');
+      check('korea');
+      node('korea').scrollIntoView({ block: 'start' });
+    });
+    bind('k-open', () => {
+      if (rateReturn === 'individual') {
+        openPage('individual');
+        personal.switchLens('targets');
+      } else {
+        lens = 'targets';
+        openPage('overview');
+      }
+      rateReturn = null;
+      node('t-panel').scrollIntoView({ block: 'start' });
+    });
     bind('cal-lab', () => {
       openPage('individual');
       personal.switchLens('levels');
@@ -1048,6 +1066,7 @@
             within: initial.within,
             resampling: initial.resampling,
             paths: initial.paths,
+            korea: initial.korea,
             calibration: initial.calibration,
             signal,
           });

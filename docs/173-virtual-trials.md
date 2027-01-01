@@ -5,6 +5,7 @@
 [후보 선별](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/screening) ·
 [교차 비교](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/intersections) ·
 [목표 도달률](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/response) · [개인별 도달률](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/response/individual) ·
+[시험 6건 대조](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/korea) ·
 [한 사람](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/individual) ·
 [같은 조건의 개인차](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/variation) ·
 [공복혈당 미상](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/fasting) ·
@@ -311,6 +312,29 @@ eGFR(+0.029), 공복혈당(+0.029), 모의 개인차(+0.017), 기록된 성별
 기존 표준편차만으로는 6.5% 이상 7% 미만 구간의 기대 비율이 약 32.31%를
 넘지 못함을 확인했다. 실제 표본은 이보다 높을 수 있다. 입력값을
 개인화해도 분포 가정이 부정확하면 이 한계가 남는다.
+
+## 한국 시험과 기존 시험에서 도달률 확인하기
+
+[시험 6건 대조](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/korea)를
+열거나 `가상 임상시험 한국 시험`을 입력한다. 연구에서 공개한 집단 통계와 결과를
+추출하기 전에 저장한 예측을 나란히 볼 수 있다. 논문은 이미 공개돼 있었다.
+위의 개인 설정과 모집 조건은 이 표에 영향을 주지 않는다.
+
+1. Lim 연구에서 기존 모형, 25 mg을 본다. 24주 뒤 HbA1c 7% 미만인
+   비율은 관측 55.41%, 예측 50.31%다. 기준을 6.5%로 내리면 관측
+   13.51%, 예측 28.85%로 오차 방향이 바뀐다. 오차는 예측에서 관측을 뺐다.
+   두 기준 사이에 실제 41.90%, 모형에서 21.46%가 모였다.
+2. **실제 평균 변화량을 알려주면 맞을까?**를 펼친다. 사후에 보고된 보정 평균으로
+   위치만 맞춰도 6.5% 미만을 34.45%로 과대 추정한다. 기준값을 두 개 이상
+   확인하면 한 기준만 맞출 때 놓치기 쉬운 분포 차이가 드러난다.
+3. **Lim 연구**에서 연령, 성별, BMI와 초기 HbA1c를 바꿔 본다.
+   65세 이상과 미만의 대조군 대비 HbA1c 변화량 차이는 관측 +0.16%p,
+   예측 +0.122%p다. 여성과 남성의 차이는 +0.01%p와 +0.099%p다.
+   표본과 용량별 구성에 불확실성이 있어 개인의 약효를 판정할 수 없다.
+4. Lee 연구와 앞선 네 시험으로 바꾼다. 대조군 수치를 학습에 쓴
+   네 시험은 원래 7% 기준만 표시한다. **한국 시험**, **기존 4건**에서
+   등록자료와 논문을 확인할 수 있다. 한국 시험의 시타글립틴 병용, 구제요법,
+   결측 처리 방식은 계산에 직접 포함되지 않았다. 시험 장소로 인종을 정하지 않는다.
 
 ## 배정만 바꿔 같은 사람들로 다시 시험하기
 

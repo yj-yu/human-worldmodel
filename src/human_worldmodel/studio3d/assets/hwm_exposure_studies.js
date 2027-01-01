@@ -236,6 +236,8 @@
         'pmid:39433865',
         ...new Set(S.TrialData.trials.map((v) => v.study)),
       ],
+      COHORT_KOREA: ['pmid:41417560', 'NCT05566028', 'pmid:41883295', 'NCT07076056'],
+      COHORT_THRESHOLD: ['NCT01193218', 'NCT01370005', 'NCT03351478', 'NCT04233801'],
       COHORT_LEVELS: ['pmid:34123370', '10.5061/dryad.brv15dv8j', 'pmid:27312794', 'pmid:38675482'],
       COHORT_RECALIBRATION: [
         '10.5061/dryad.brv15dv8j', 'pmid:32498113', 'pmid:32799565',

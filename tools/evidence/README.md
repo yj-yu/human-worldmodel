@@ -2,6 +2,8 @@
 
 [Generating synthetic adults and comparing trial means](EXPOSURE_COHORT.md) covers ten historical fixed-dose studies and one separate stepped study. [Study plan](EXPOSURE_COHORT_PLAN.md) · [Survey fit](EXPOSURE_COHORT_FIT.md) · [Locked predictions and later survey](EXPOSURE_COHORT_LOCK.md)
 
+[Responder rates in four historical trial registers](EXPOSURE_COHORT_THRESHOLD.md) and [two Korean trials](EXPOSURE_COHORT_KOREA.md) compare absolute rates and differences from control. [Exploratory error analysis](EXPOSURE_COHORT_KOREA_DIAGNOSTICS.md) examines paired cutoffs and subgroup contrasts. The [offline viewer](https://yj-yu.github.io/human-worldmodel/?lang=en#world/trial/korea) reads the locked predictions separately from synthetic profile edits.
+
 [Repeating a urinary recovery measurement](EXPOSURE_INTERVAL.md) tests five additional groups and an earlier collection window. The gain depends on a high-amount study group.
 
 [Updating the glucose curve with one draw](LOAD_UPDATE.md) compares eight observation sets across studies. A simple average is hard to beat at one hour. Earlier draws matter for the modeled two-hour urine collection even when the final blood forecast changes little.

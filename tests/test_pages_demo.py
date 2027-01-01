@@ -196,12 +196,12 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     assert sources["hwm_beat_data.js"].startswith("hwm_tables_")
     assert sources["hwm_collection_data.js"].startswith("hwm_tables_")
     assert sources["hwm_collection_fit.js"].startswith("hwm_pack_")
-    for suffix in ("data", "engine", "parallel", "cells", "levels", "targets"):
+    for suffix in ("data", "engine", "parallel", "cells", "levels", "targets", "variation"):
         assert sources[f"hwm_trial_{suffix}.js"] == "hwm_body_geometry.js"
     assert sources["hwm_dynamics.js"] == "hwm_body_geometry.js"
     assert sources["hwm_skin_model.js"] == "hwm_body_geometry.js"
-    for suffix in ("charts", "evidence", "view", "ui", "parallel_ui", "variation", "variation_ui",
-                   "paths_ui", "cells_ui", "order_ui", "levels_ui", "screen_ui", "targets_ui"):
+    for suffix in ("charts", "evidence", "view", "ui", "parallel_ui", "variation_ui",
+                   "paths_ui", "cells_ui", "order_ui", "levels_ui", "screen_ui", "targets_ui", "responder_ui"):
         assert sources[f"hwm_trial_{suffix}.js"].startswith("hwm_pack_")
     for name in ("hwm_islet_data.js", "hwm_glomerulus_data.js", "hwm_sglt2_data.js", "hwm_exposure_routes_data.js"):
         assert sources[name] == "hwm_micro_geometry.js"
@@ -29675,6 +29675,82 @@ def test_synthetic_trial_uses_only_mock_early_draws_and_keeps_calibration_separa
     assert field("l-6").input_value() == "100"
     press("lens", "pair")
     assert field("period").input_value() == "repeat" and field("minute").input_value() == "90"
+    assert page.inner_text("#w-events") == before
+
+
+def test_synthetic_trial_shows_locked_response_errors_and_keeps_edited_assays_separate(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1400, "height": 960})
+    page.goto(base + "?lang=ko#world/trial/korea", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#xp-vp-korea:visible #xp-vp-k-table td:visible")
+    page.context.set_offline(True)
+    before = page.inner_text("#w-events")
+
+    def field(k):
+        return page.locator("#xp-vp-" + k)
+
+    def read(k):
+        return field(k).inner_text()
+
+    def press(k, v):
+        page.click(f'[data-xp-vp-{k}="{v}"]')
+
+    def slide(k, v):
+        field(k).evaluate(
+            '(el, x) => { el.value = x; el.dispatchEvent(new Event("input")) }', v
+        )
+
+    def select(k, v):
+        field("k-" + k).select_option(v)
+
+    assert field("k-study").input_value() == "NCT07076056"
+    assert "55.41%" in read("k-table") and "50.31%" in read("k-table")
+    assert "41.90%" in read("k-bands") and "21.46%" in read("k-bands")
+    assert "+0.16" in read("k-compare") and "+0.122" in read("k-compare")
+    field("k-oracle").locator("summary").click()
+    assert "34.45%" in read("k-shift")
+    select("limit", "6.5")
+    assert "13.51%" in read("k-table") and "+15.34" in read("k-table")
+    select("group", "sex")
+    assert "+0.099" in read("k-compare")
+    select("branch", "trained")
+    assert "27.80%" in read("k-table")
+    select("group", "a1c25")
+    select("method", "mean")
+    assert "−0.44" in read("k-compare") and "−0.118" in read("k-compare")
+    page.click('[data-xp-source="COHORT_KOREA"]')
+    assert page.locator("#xp-source h4").count() == 4
+    page.click("#xp-source-close")
+    select("study", "NCT05566028")
+    assert field("k-oracle").is_hidden() and field("k-groups").is_hidden()
+    select("method", "linked")
+    select("limit", "7.0")
+    assert "47.40%" in read("k-table") and "46.82%" in read("k-table")
+    select("study", "NCT03351478")
+    assert field("k-history").is_visible() and field("k-shape").is_hidden()
+    assert field("k-branch").is_disabled() and field("k-limit").is_disabled()
+    assert field("k-branch").input_value() == "original"
+    assert "10 mg" not in read("k-table")
+    select("study", "NCT07076056")
+    press("check", "overall")
+    assert field("korea").is_hidden() and field("overall").is_visible()
+    press("check", "korea")
+    locked = read("k-table")
+    field("k-open").click()
+    if field("t-groups").is_visible():
+        field("t-swap").click()
+    slide("t-a1c", 8.7)
+    slide("t-egfr", 35)
+    assert read("t-active") == "7.30%"
+    field("t-check").click()
+    assert read("k-table") == locked
+    page.set_viewport_size({"width": 320, "height": 820})
+    assert page.eval_on_selector("#xp-cohort", "el=>el.scrollWidth<=el.clientWidth+2")
+    field("k-open").click()
+    assert field("t-person").is_visible() and read("t-active") == "7.30%"
     assert page.inner_text("#w-events") == before
 
 

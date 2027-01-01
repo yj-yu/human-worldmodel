@@ -52,6 +52,7 @@
   <div class="xp-row"><h4>${t('6.5% 이상 7% 미만', '6.5% to below 7%')}</h4><small>${t('고정 구간', 'Fixed interval')}</small></div>
   <div id="xp-vp-t-bars"></div>
   <small id="xp-vp-t-ceiling"></small>
+  <div class="xp-row vp-t-check"><small>${t('한국 시험 2건 · 공개 등록 결과 4건', '2 Korean trials · 4 registry results')}</small>${btn('check', t('실제 도달률과 비교 →', 'Compare published rates →'))}</div>
  </div>
  <details id="xp-vp-t-pair"><summary>${t('약물군에서만 기준을 통과할 비율은?', 'What fraction would qualify only on treatment?')}</summary>
    <p>${t('같은 사람에게 약물을 쓴 경우와 안 쓴 경우를 모두 관찰할 수는 없습니다. 사람마다 두 조건의 배경 변동이 어떻게 함께 움직이는지 바꾸면, 군별 비율이 같아도 아래 값은 달라집니다.', 'Each real participant can be observed in only one arm. Different ways of pairing residual outcomes across arms preserve both rates and change the overlap.')}</p>

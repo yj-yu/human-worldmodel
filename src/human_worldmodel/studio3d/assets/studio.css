@@ -93965,3 +93965,54 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #xp-cohort .vp-t-band{padding:9px 8px}
  #xp-cohort .vp-t-window{padding-inline:8px}
 }
+
+/* Fixed trial comparisons */
+#xp-cohort #xp-vp-korea{container:vpStudies / inline-size;min-width:0;display:grid;gap:14px;font-variant-numeric:tabular-nums}
+#xp-cohort .vp-t-check{margin-top:10px}
+#xp-cohort .vp-k-top{display:flex;align-items:center;justify-content:space-between;gap:7px 16px;flex-wrap:wrap}
+#xp-cohort #xp-vp-korea .xp-row{flex-wrap:wrap;gap:7px 14px}
+#xp-cohort #xp-vp-korea :is(h4,p){margin:0}
+#xp-cohort #xp-vp-korea h4{color:#e3f4fb;line-height:1.4;font-size:16px}
+#xp-cohort #xp-vp-korea p{font-size:13px;color:#c2dbea;line-height:1.6}
+#xp-cohort #xp-vp-korea .vp-evidence-grid{gap:15px}
+#xp-cohort .vp-k-controls{display:grid;grid-template-columns:1.5fr .75fr 1fr 1fr;gap:10px;align-items:end}
+#xp-cohort .vp-k-controls label{display:grid;gap:4px;min-width:0;font-size:12px;color:#b0cadb}
+#xp-cohort .vp-k-controls select{width:100%;min-width:0}
+#xp-cohort .vp-k-study{display:grid;gap:10px;min-width:0;padding:13px 15px;background:#0b1e2c;border:1px solid #2e495d;border-radius:14px}
+#xp-cohort .vp-k-study .xp-row select{min-width:110px;max-width:100%;flex:0 1 auto}
+#xp-cohort #xp-vp-korea .xp-scroll{margin:0}
+#xp-cohort #xp-vp-korea th{color:#b3c8db}
+#xp-cohort #xp-vp-korea td b{color:#6be8d3}
+#xp-cohort #xp-vp-korea #xp-vp-k-table td:nth-child(3),#xp-cohort #xp-vp-korea #xp-vp-k-bands td:nth-child(2){color:#adcaff}
+#xp-cohort #xp-vp-korea #xp-vp-k-table td:nth-child(4),#xp-cohort #xp-vp-korea #xp-vp-k-bands td:nth-child(3){color:#68ecd0}
+#xp-cohort #xp-vp-korea #xp-vp-k-table td:last-child,#xp-cohort #xp-vp-korea #xp-vp-k-bands td:last-child{color:#ffca93}
+#xp-cohort #xp-vp-korea #xp-vp-k-table tbody tr:is(:nth-child(3):last-child,:nth-child(n+4)) td{background:#152c3b}
+#xp-cohort .vp-k-legend{display:flex;font-size:12px;gap:12px;color:#cde4f3}
+#xp-cohort .vp-k-legend span::before{content:"";display:inline-block;width:11px;height:7px;margin-right:5px;border-radius:2px;background:#9cbffd}
+#xp-cohort .vp-k-legend span+span::before{background:#62dfc4}
+#xp-cohort #xp-vp-k-chart{display:grid;gap:14px;margin:9px 0}
+#xp-cohort #xp-vp-k-chart>div{display:grid;grid-template-columns:54px minmax(0,1fr);font-size:12px;gap:9px;color:#d8e7ee;align-items:center}
+#xp-cohort #xp-vp-k-chart>div>div{background:repeating-linear-gradient(90deg,#2b4154 0 1px,transparent 1px 10%),#142b3e;border-right:1px solid #2b4154;display:grid;gap:3px}
+#xp-cohort #xp-vp-k-chart i{background:#9cbffd;height:8px;border-radius:0 3px 3px 0}
+#xp-cohort #xp-vp-k-chart i+i{background:#62dfc4}
+#xp-cohort #xp-vp-korea details[open] summary{margin-bottom:9px}
+#xp-cohort #xp-vp-korea :is(p,small,div)+small{display:block;margin-top:6px}
+#xp-cohort #xp-vp-korea .vp-note b{color:#ffca93;display:block;margin-bottom:6px}
+#xp-cohort #xp-vp-korea #xp-vp-k-pop{margin-inline:5px}
+#xp-cohort #xp-vp-korea #xp-vp-k-pop .xp-links-row{justify-content:start}
+@container vpStudies (max-width:830px){
+ #xp-cohort #xp-vp-korea .vp-evidence-grid{grid-template-columns:1fr}
+ #xp-cohort .vp-k-controls{grid-template-columns:1.2fr 1fr}
+}
+@container vpStudies (max-width:510px){
+ #xp-cohort .vp-k-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #xp-cohort .vp-k-controls :is(label:first-child,label:last-child){grid-column:1/-1}
+ #xp-cohort .vp-k-controls select{font-size:12px}
+ #xp-cohort .vp-k-study{padding:12px 9px;gap:10px}
+ #xp-cohort #xp-vp-korea h4{font-size:14px}
+ #xp-cohort #xp-vp-korea :is(td,th){font-size:11px;padding:6px 4px}
+ #xp-cohort #xp-vp-korea #xp-vp-k-pop{margin-inline:0}
+}
+@container vpStudies (max-width:320px){
+ #xp-cohort #xp-vp-korea :is(td,th){padding-inline:2px}
+}

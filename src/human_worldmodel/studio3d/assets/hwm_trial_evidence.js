@@ -48,9 +48,13 @@
       ${row(t('두 오차의 차이', 'Difference of the errors'), pair(summary.between))}
       <small>${t('각 용량의 위약 대비 오차를 먼저 구한 뒤 평균과 차이를 각각 계산했습니다. 위약 오차는 두 값을 빼면 상쇄됩니다.', 'First compute an error against placebo at each amount. Subtraction cancels the shared placebo error.')}</small>`;
   }
-  function subgroups({ node, t, on, toggle, mark, within, resampling, paths, calibration, signal }, pp) {
+  function subgroups(
+    { node, t, on, toggle, mark, within, resampling, paths, calibration, korea, signal },
+    pp,
+  ) {
     const audit = S.TrialPathsUI.create({ node, t, on, signal });
     const visits = S.TrialCalibrationUI.create({ node, t, on });
+    const responses = S.TrialResponderUI.create({ node, t, on });
     const { rows, scores, sensitivity } = S.TrialData.within;
     const names = {
       age: { '20-49': '20–49', '50-64': '50–64', '65-74': '65–74' },
@@ -111,6 +115,8 @@
     }
     function show(name) {
       mark('check', name);
+      node('korea').hidden = name !== 'korea';
+      if (name === 'korea') responses();
       node('calibration').hidden = name !== 'calibration';
       if (name === 'calibration') visits();
       node('paths').hidden = name !== 'paths';
@@ -126,7 +132,17 @@
     on(node('spec'), 'change', draw);
     for (const k of ['repeat-sd', 'repeat-pair']) on(node(k), 'change', () => repeats({ node, t }, pp));
     show(
-      calibration ? 'calibration' : paths ? 'paths' : resampling ? 'repeat' : within ? 'within' : 'overall',
+      korea
+        ? 'korea'
+        : calibration
+          ? 'calibration'
+          : paths
+            ? 'paths'
+            : resampling
+              ? 'repeat'
+              : within
+                ? 'within'
+                : 'overall',
     );
     return show;
   }

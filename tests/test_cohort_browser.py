@@ -766,3 +766,48 @@ def test_response_rates_including_strict_ties_and_the_background_coupling():
         sample = variation._repeat(q, variation.innovations())
         change = r.response(r.parameters(sample), 10, 24)
         check(x[name], sample["a1c"], change["delta_a1c"])
+
+
+def test_six_study_responder_panel_keeps_study_specific_designs_and_scales():
+    d = assets.responders()
+    assert d["korea"] == ["NCT05566028", "NCT07076056"]
+    assert len(d["designs"]) == 6
+    for key, row in d["designs"].items():
+        if key in d["korea"]:
+            assert set(row["trained"]) == {"6.5", "7.0"}
+            assert row["week"] == 24
+        else:
+            assert set(row["original"]) == {"7.0"}
+            assert "trained" not in row
+        for branch in {"original", "trained"} & row.keys():
+            for rate in row[branch].values():
+                assert set(row["n"]) == set(rate["observed"]) == set(rate["predicted"])
+                assert len(set(rate["predicted"]["control"])) == 1
+                for arm, models in rate["predicted"].items():
+                    assert len(models) == 3
+                    assert all(0 <= v <= 100 for v in models)
+                    assert 0 <= rate["observed"][arm] <= 100
+    lim = d["designs"][d["korea"][1]]
+    assert lim["n"] == {"control": 76, "10": 76, "25": 74}
+    r = lim["original"]["6.5"]
+    assert r["observed"]["25"] == 13.51
+    assert r["predicted"]["25"][0] == pytest.approx(28.85311346)
+    assert d["max"] == pytest.approx(32.3077761)
+    assert not d["passed"] and not d["omitCheck"]
+    assert d["earlier"] == pytest.approx(
+        [6.550383585, 4.169210152, 4.54191591, 4.400971409]
+    )
+    assert d["later"]["7.0"]["original"] == pytest.approx(
+        [4.63531093, 2.9879988, 2.559045228, 2.729490362]
+    )
+    assert d["groups"]["age"]["rows"][0] == pytest.approx(
+        [-0.698802, -0.63, -0.89, -0.36, 98, 46]
+    )
+    assert (
+        node("""
+    for(const command of ['가상 임상시험 한국 시험','virtual trial response checks'])
+        assert.deepEqual(T.request(command),{tab:'cohort',trialPage:'evidence',korea:true});
+    print(globalThis.HWMStudio.TrialData.responders);
+    """)
+        == d
+    )

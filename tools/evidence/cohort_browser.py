@@ -11,6 +11,8 @@ from . import cohort_cells as cross
 from . import cohort_dispersion as spread
 from . import cohort_fasting_score as masked
 from . import cohort_glucose as glucose
+from . import cohort_korea_diagnostics as explore
+from . import cohort_korea_score as korea
 from . import cohort_local_order as local_scores
 from . import cohort_order as ordering_scores
 from . import cohort_pairing as pairing
@@ -19,6 +21,7 @@ from . import cohort_recalibration as cal
 from . import cohort_score as score
 from . import cohort_screening as selection
 from . import cohort_subgroup_score as subgroup
+from . import cohort_threshold_score as rate_scores
 from . import cohort_urine_audit as urine
 from . import cohort_validation as validation
 
@@ -265,6 +268,140 @@ def screening():
     }
 
 
+def responders():
+    """Historical rate checks and two Korean trials stay separate.
+
+    Percentages at the strict thresholds are study summaries. All comparisons
+    here come from fixed recruitment and cannot be changed by editing a person.
+    """
+    earlier = rate_scores.score(rate_scores.read())
+    historical = rate_scores.locked()
+    new = korea.archive()
+    korea_pred = korea.locked()
+    diagnostics = explore.archive()
+    if new != korea.score(new["observed"]) or earlier != json.loads(
+        rate_scores.OUT.read_bytes()
+    ):
+        raise ValueError("Stale responder summaries")
+    if (
+        not diagnostics["exploratory"]
+        or diagnostics["score_sha256"] != explore.SCORE_SHA
+    ):
+        raise ValueError("Review the exploratory supplement")
+
+    def trial(y, x):
+        rows = {}
+        controls = {r["control"] for r in x.values()}
+        if len(controls) != 1:
+            raise ValueError("Inconsistent control rates")
+        common = 100 * controls.pop()
+        for d, method in x.items():
+            rows[d] = [100 * method[k] for k in korea.METHODS]
+        return {"observed": y, "predicted": {"control": [common] * 3, **rows}}
+
+    designs = {}
+    for k, r in earlier["observed"].items():
+        n = {("control" if d == "0" else d): v["n"] for d, v in r["arms"].items()}
+        y = {
+            ("control" if d == "0" else d): 100 * v["fraction"]
+            for d, v in r["arms"].items()
+        }
+        arms = historical["studies"][k]
+        x = {
+            d: {"control": v["primary"]["control"], **v["primary"]["active"]}
+            for d, v in arms.items()
+        }
+        designs[k] = {"n": n, "week": r["week"], "original": {"7.0": trial(y, x)}}
+
+    p = new["primary"]
+    for k, study in new["observed"].items():
+        active = korea_pred["studies"][k]["primary"]["active"]
+        t = {"n": study["n"], "week": 24, "pmid": study["pmid"]}
+        for branch in korea.BRANCHES[:2]:
+            t[branch] = {}
+            for level in korea.LEVELS:
+                y = {
+                    d: float(v)
+                    for d, v in study["rates"][level]["printed_percent"].items()
+                }
+                x = {d: r["rates"][level][branch] for d, r in active.items()}
+                t[branch][level] = trial(y, x)
+        t["continuous"] = {
+            d: {
+                u: [
+                    p["continuous"][k][d][u]["linked"]["predicted"],
+                    v["differences"][d]["estimate"],
+                    *v["differences"][d]["ci95"],
+                ]
+                for u, v in study.items()
+                if u in ("a1c", "fpg")
+            }
+            for d in active
+        }
+        designs[k] = t
+
+    groups = {}
+    for name, row in diagnostics["subgroup_pp"].items():
+        groups[name] = {
+            "rows": [
+                [
+                    c["pooled"]["predicted"],
+                    v["estimate"],
+                    *v["ci95"],
+                    v["active"],
+                    v["control"],
+                ]
+                for c, v in zip(row["cells"], diagnostics["s3"][name], strict=True)
+            ],
+            "range": row["allocation_range"],
+        }
+    for d, r in new["a1c_strata"][korea.src.LIM].items():
+        groups["a1c" + d] = {
+            "rows": [[r[k]["predicted"], r[k]["observed"]] for k in ("lower", "upper")]
+        }
+
+    four = earlier["scenarios"]["primary"]
+
+    order = [korea.src.LEE, korea.src.LIM]
+    if (
+        set(new["observed"]) != set(order)
+        or korea.METHODS != ("linked", "mean", "independent")
+        or korea.BRANCHES[:2] != ("original", "trained")
+        or p["decision"]["training_improved"]
+        or four["decision"]["consistent"]
+    ):
+        raise ValueError(
+            "Review responder legends and conclusions before updating the studio"
+        )
+
+    def summary(study):
+        return [study["arms"]["mae"], *[study["gaps"][m]["mae"] for m in korea.METHODS]]
+
+    return {
+        "designs": designs,
+        "korea": order,
+        "earlier": [
+            four["summary"]["linked"]["arms"]["mae"],
+            *[four["summary"][m]["contrast"]["mae"] for m in korea.METHODS],
+        ],
+        "omitCheck": four["decision"]["consistent"],
+        "later": {
+            level: {
+                b: summary(p[level]["summary"][b]["overall"])
+                for b in korea.BRANCHES[:2]
+            }
+            for level in korea.LEVELS
+        },
+        "passed": p["decision"]["training_improved"],
+        "groups": groups,
+        "center": {
+            d: {k: x["predicted"] for k, x in r["arm_change"].items()}
+            for d, r in diagnostics["lim_location_percent"].items()
+        },
+        "max": diagnostics["max_expected_band_percent"],
+    }
+
+
 def build():
     generator = validation.verify()
     survey = validation.load()
@@ -309,6 +446,7 @@ def build():
     return {
         "generator": generator,
         "trials": studies,
+        "responders": responders(),
         "dispersion": dispersion(),
         "fasting": fasting(),
         "paths": paths(),
@@ -344,7 +482,7 @@ def build():
 
 def render():
     return (
-        "// Generated by tools/evidence/cohort_browser.py. Aggregate parameters and registered arm summaries only.\n"
+        "// Generated by tools/evidence/cohort_browser.py. Aggregate parameters and published arm summaries only.\n"
         "(globalThis.HWMStudio ||= {}).TrialData = "
         + json.dumps(
             build(), ensure_ascii=False, allow_nan=False, separators=(",", ":")
