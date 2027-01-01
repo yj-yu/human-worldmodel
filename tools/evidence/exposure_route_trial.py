@@ -21,7 +21,7 @@ MODES = ("unchanged", "renal", *p.MODES)
 CLOCK = tuple(sorted({*p.r.HOURS, 0.16, 0.66, 36.0, 48.0, 72.0, 96.0}))
 
 
-def fit(row, mode, *, hour=0, order=3, n=5):
+def fit(row, mode, *, hour=0, order=3, n=5, center=p.CENTER):
     if mode not in MODES or hour not in (0, 4, 12):
         raise ValueError("Protocol rule")
     total = mode if mode in ("unchanged", "renal") else "power"
@@ -31,6 +31,7 @@ def fit(row, mode, *, hour=0, order=3, n=5):
         CLOCK,
         row["egfr"],
         total,
+        center=center,
         order=order,
         n=n,
     )

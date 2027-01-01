@@ -1,0 +1,313 @@
+{
+  "overall": {
+    "passed": true,
+    "scores": {
+      "linked": {
+        "rate": {
+          "mae": 4.5545258395,
+          "bias": 4.5545258395,
+          "factor": 1.4572861875
+        },
+        "percent": {
+          "mae": 3.3392826104,
+          "bias": 3.0796180282,
+          "factor": 1.4452736385
+        },
+        "peak_error": 0.015056488,
+        "plasma_mae": 6.8796218326,
+        "clipping": 0.0,
+        "count": 6
+      },
+      "renal": {
+        "rate": {
+          "mae": 4.2015246137,
+          "bias": 4.0201811685,
+          "factor": 1.4111520334
+        },
+        "percent": {
+          "mae": 2.8077808136,
+          "bias": 2.0618957595,
+          "factor": 1.3398222884
+        },
+        "peak_error": 0.0237176012,
+        "plasma_mae": 9.7210676181,
+        "clipping": 0.0,
+        "count": 6
+      },
+      "fixed": {
+        "rate": {
+          "mae": 5.09675,
+          "bias": 5.09675,
+          "factor": 1.5076457394
+        },
+        "percent": {
+          "mae": 4.0448825508,
+          "bias": 4.0448825508,
+          "factor": 1.4728439436
+        },
+        "peak_error": 0.0150528714,
+        "plasma_mae": 6.8790094758,
+        "clipping": 0.0,
+        "count": 6
+      },
+      "varied": {
+        "rate": {
+          "mae": 5.6354219118,
+          "bias": 5.6354219118,
+          "factor": 1.5564383999
+        },
+        "percent": {
+          "mae": 4.5019366423,
+          "bias": 4.5019366423,
+          "factor": 1.5205570672
+        },
+        "peak_error": 0.0150529736,
+        "plasma_mae": 6.879503238,
+        "clipping": 4e-10,
+        "count": 6
+      },
+      "power": {
+        "rate": {
+          "mae": 1.6371412469,
+          "bias": -0.2925049781,
+          "factor": 1.1863615063
+        },
+        "percent": {
+          "mae": 1.4287787233,
+          "bias": -0.5944537035,
+          "factor": 1.182943479
+        },
+        "peak_error": 0.0150698257,
+        "plasma_mae": 6.8852626059,
+        "clipping": 0.0,
+        "count": 6
+      },
+      "linear": {
+        "rate": {
+          "mae": 1.2459851071,
+          "bias": -0.3102331756,
+          "factor": 1.1437291775
+        },
+        "percent": {
+          "mae": 1.2086989333,
+          "bias": -0.5497805,
+          "factor": 1.1636168166
+        },
+        "peak_error": 0.0150709749,
+        "plasma_mae": 6.8856928663,
+        "clipping": 0.0,
+        "count": 6
+      }
+    },
+    "filtration_mae": 4.8013,
+    "filtration_bias": -4.8013
+  },
+  "studies": {
+    "Sarashina2014": {
+      "passed": false,
+      "scores": {
+        "linked": {
+          "rate": {
+            "mae": 1.6670967978,
+            "bias": 1.6670967978,
+            "factor": 1.1772433366
+          },
+          "percent": {
+            "mae": 1.4783993059,
+            "bias": 0.9590701415,
+            "factor": 1.1682271333
+          },
+          "peak_error": 0.0142371191,
+          "plasma_mae": 4.9008329561,
+          "clipping": 0.0,
+          "count": 3
+        },
+        "renal": {
+          "rate": {
+            "mae": 1.6589761453,
+            "bias": 1.296289255,
+            "factor": 1.1770109154
+          },
+          "percent": {
+            "mae": 1.4010301653,
+            "bias": -0.0907399428,
+            "factor": 1.1231950681
+          },
+          "peak_error": 0.0330345461,
+          "plasma_mae": 11.3914029916,
+          "clipping": 0.0,
+          "count": 3
+        },
+        "fixed": {
+          "rate": {
+            "mae": 5.0835,
+            "bias": 5.0835,
+            "factor": 1.4619344035
+          },
+          "percent": {
+            "mae": 4.4348301693,
+            "bias": 4.4348301693,
+            "factor": 1.4046099823
+          },
+          "peak_error": 0.0142261197,
+          "plasma_mae": 4.8971454969,
+          "clipping": 0.0,
+          "count": 3
+        },
+        "varied": {
+          "rate": {
+            "mae": 5.616206621,
+            "bias": 5.616206621,
+            "factor": 1.5091890557
+          },
+          "percent": {
+            "mae": 4.9765588204,
+            "bias": 4.9765588204,
+            "factor": 1.4500644342
+          },
+          "peak_error": 0.0142230399,
+          "plasma_mae": 4.8961479967,
+          "clipping": 4e-10,
+          "count": 3
+        },
+        "power": {
+          "rate": {
+            "mae": 2.0284417845,
+            "bias": -0.276935509,
+            "factor": 1.202743934
+          },
+          "percent": {
+            "mae": 1.9580026473,
+            "bias": -1.1420968234,
+            "factor": 1.1883655578
+          },
+          "peak_error": 0.0142553548,
+          "plasma_mae": 4.9064265785,
+          "clipping": 0.0,
+          "count": 3
+        },
+        "linear": {
+          "rate": {
+            "mae": 1.257958614,
+            "bias": -0.3123268571,
+            "factor": 1.1193941385
+          },
+          "percent": {
+            "mae": 1.527226003,
+            "bias": -1.0512968144,
+            "factor": 1.1514351591
+          },
+          "peak_error": 0.0142577616,
+          "plasma_mae": 4.9073483898,
+          "clipping": 0.0,
+          "count": 3
+        }
+      },
+      "filtration_mae": 4.7766,
+      "filtration_bias": -4.7766
+    },
+    "Macha2014f": {
+      "passed": true,
+      "scores": {
+        "linked": {
+          "rate": {
+            "mae": 7.4419548812,
+            "bias": 7.4419548812,
+            "factor": 1.8039456806
+          },
+          "percent": {
+            "mae": 5.2001659149,
+            "bias": 5.2001659149,
+            "factor": 1.7880220641
+          },
+          "peak_error": 0.0158758569,
+          "plasma_mae": 8.8584107091,
+          "clipping": 0.0,
+          "count": 3
+        },
+        "renal": {
+          "rate": {
+            "mae": 6.744073082,
+            "bias": 6.744073082,
+            "factor": 1.6918705131
+          },
+          "percent": {
+            "mae": 4.2145314619,
+            "bias": 4.2145314619,
+            "factor": 1.5982297426
+          },
+          "peak_error": 0.0144006562,
+          "plasma_mae": 8.0507322447,
+          "clipping": 0.0,
+          "count": 3
+        },
+        "fixed": {
+          "rate": {
+            "mae": 5.11,
+            "bias": 5.11,
+            "factor": 1.554786364
+          },
+          "percent": {
+            "mae": 3.6549349323,
+            "bias": 3.6549349323,
+            "factor": 1.544392614
+          },
+          "peak_error": 0.0158796231,
+          "plasma_mae": 8.8608734547,
+          "clipping": 0.0,
+          "count": 3
+        },
+        "varied": {
+          "rate": {
+            "mae": 5.6546372026,
+            "bias": 5.6546372026,
+            "factor": 1.6051670157
+          },
+          "percent": {
+            "mae": 4.0273144643,
+            "bias": 4.0273144643,
+            "factor": 1.5944765903
+          },
+          "peak_error": 0.0158829073,
+          "plasma_mae": 8.8628584793,
+          "clipping": 0.0,
+          "count": 3
+        },
+        "power": {
+          "rate": {
+            "mae": 1.2458407093,
+            "bias": -0.3080744471,
+            "factor": 1.1702022216
+          },
+          "percent": {
+            "mae": 0.8995547993,
+            "bias": -0.0468105836,
+            "factor": 1.1775461393
+          },
+          "peak_error": 0.0158842967,
+          "plasma_mae": 8.8640986333,
+          "clipping": 0.0,
+          "count": 3
+        },
+        "linear": {
+          "rate": {
+            "mae": 1.2340116001,
+            "bias": -0.308139494,
+            "factor": 1.1685932474
+          },
+          "percent": {
+            "mae": 0.8901718636,
+            "bias": -0.0482641857,
+            "factor": 1.1759273505
+          },
+          "peak_error": 0.0158841883,
+          "plasma_mae": 8.8640373428,
+          "clipping": 0.0,
+          "count": 3
+        }
+      },
+      "filtration_mae": 4.826,
+      "filtration_bias": -4.826
+    }
+  }
+}
