@@ -24,7 +24,15 @@ def test_input_rebuild_and_marker_provenance():
             assert all(len(p) == 2 for p in group["fit"].values())
             assert len(group["y"]) == 8
     assert d["kidney"]["groups"]["T2D"]["y"]["placebo"][0] is None
-    assert len(d["oral"]["cp"]) == 481
+    start = 2 * v.f.OFFSET
+    for key, source in [
+        ("cp", v.m.exposure(steps=2)),
+        ("clearance", v.m.exposure(v.m.RATIO, "clearance", steps=2)),
+    ]:
+        assert len(d["oral"][key]) == 481
+        assert d["oral"][key] == pytest.approx(
+            source[0][start : start + 481], rel=0, abs=5.01e-8
+        )
 
 
 @pytest.fixture(scope="module")

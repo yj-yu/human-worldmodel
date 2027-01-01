@@ -107,8 +107,13 @@ def portable():
                 "drink": m.DRINK,
                 "observed": oral["observations"],
                 "fit": {k: [z["k"], z["fraction"]] for k, z in oral["history"].items()},
-                "cp": m.exposure(steps=2)[0][start:end],
-                "clearance": m.exposure(m.RATIO, "clearance", steps=2)[0][start:end],
+                # Different linear solvers disagree by ~2e-11 ng/mL after
+                # thousands of matrix products. Only quantize exported
+                # traces. Keep the steady-state calculation at full precision.
+                "cp": simplify(m.exposure(steps=2)[0][start:end], n=7),
+                "clearance": simplify(
+                    m.exposure(m.RATIO, "clearance", steps=2)[0][start:end], n=7
+                ),
             },
             "kidney": {
                 "base": transport(main),
