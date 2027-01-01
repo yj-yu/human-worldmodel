@@ -754,6 +754,11 @@ def cmd_cohort(args: argparse.Namespace) -> int:
             mg=args.mg, weeks=args.weeks, background=args.background, smoking=args.smoking,
             variable=not args.fixed_effects, measured=args.direct_fpg, arms=args.arms,
             scheme=args.scheme, sd=args.sd, draw=args.draw,
+            preset=args.screen, reported=args.reported, open_bmi=args.open_bmi,
+            filters={
+                k: v for k in ("age", "bmi", "egfr", "a1c", "fpg", "duration")
+                if (v := getattr(args, "screen_" + k)) is not None
+            } or None,
         )
     except (TypeError, ValueError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
@@ -1633,7 +1638,19 @@ def build_parser() -> argparse.ArgumentParser:
         "cohort", help="Simulate synthetic adults and randomized empagliflozin research arms",
         description="No patient input. Not validated for clinical decisions. Requires the forecast extra.",
     )
-    p_cohort.add_argument("--n", type=int, default=500, help="1–250000 paired, up to 5000 with --arms")
+    p_cohort.add_argument("--n", type=int, default=500, help="Candidates before screening, 1–250000 paired or up to 5000 with --arms")
+    screen = p_cohort.add_argument_group("Optional numerical screening before assignment")
+    screen.add_argument("--screen", metavar="NCT", help="Approximate numerical filters only, e.g. NCT01734785")
+    for key, unit in (
+        ("age", "years, after recruitment"), ("bmi", "kg/m²"), ("egfr", "mL/min/1.73 m²"),
+        ("a1c", "%"), ("fpg", "mg/dL"), ("duration", "years since diagnosis"),
+    ):
+        screen.add_argument("--screen-" + key, type=float, nargs=2, metavar=("LOW", "HIGH"),
+                            help=f"Replace this screening range ({unit})")
+    screen.add_argument("--open-bmi", action=argparse.BooleanOptionalAction, default=None,
+                        help="Strict lower BMI bound, defaults to the chosen screen")
+    screen.add_argument("--reported", action="store_true",
+                        help="Round BMI and HbA1c to tenths and FPG to whole mg/dL for screening only")
     p_cohort.add_argument("--seed", type=int, default=1245)
     p_cohort.add_argument("--min-age", type=int, default=20)
     p_cohort.add_argument("--max-age", type=int, default=79)

@@ -22,7 +22,22 @@ MAX_N = 5000
 REFERENCE_SD = 0.6
 
 
-def ranks(n, seed):
+def _slots(n, candidates):
+    """Original zero-based draw indices, possibly sparse after screening."""
+    if candidates is None:
+        return np.arange(n, dtype=np.uint32)
+    ids = np.asarray(candidates)
+    if (
+        ids.shape != (n,)
+        or ids.dtype.kind not in "ui"
+        or np.any((ids < 0) | (ids >= MAX_N))
+        or len(np.unique(ids)) != n
+    ):
+        raise ValueError("Need unique original candidate positions")
+    return ids.astype(np.uint32)
+
+
+def ranks(n, seed, candidates=None):
     """Disjoint counter slots for background variation and the 400 allocations.
 
     Slot 19 of generator.uniforms(seed, n, offset=8192*j) yields the
@@ -31,7 +46,7 @@ def ranks(n, seed):
     n = g.integer(n, 1, MAX_N, "n")
     seed = g.integer(seed, 0, 2**32 - 1, "seed")
     index = (
-        np.arange(n, dtype=np.uint32)[None, :]
+        _slots(n, candidates)[None, :]
         + np.arange(DRAWS, dtype=np.uint32)[:, None] * 8192
     )
     x = (index * 32 + 20) * np.uint32(0x9E3779B9) + np.uint32(seed)
@@ -63,12 +78,13 @@ def blocks(q, scheme, arms):
     return parts
 
 
-def background(seed, n, sd):
-    u = g.uniforms(seed, n)
+def background(seed, n, sd, candidates=None):
+    slots = _slots(n, candidates)
+    u = g.uniforms(seed, int(slots.max()) + 1)[slots]
     return sd * np.sqrt(-2 * np.log(u[:, 16])) * np.cos(2 * np.pi * u[:, 17])
 
 
-def allocate(q, y, scheme, seed, draw):
+def allocate(q, y, scheme, seed, draw, *, candidates=None):
     """Potential HbA1c changes by arm. Return stratum-standardized estimates.
 
     Arm sizes within a stratum differ by at most one. Continue the arm
@@ -77,7 +93,7 @@ def allocate(q, y, scheme, seed, draw):
     n = len(q["age"])
     a = len(y)
     parts = blocks(q, scheme, a)
-    order = ranks(n, seed)
+    order = ranks(n, seed, candidates)
     totals = np.zeros((a, DRAWS))
     selected = np.full(n, -1, dtype=int)
     weights = np.zeros(n)
@@ -111,7 +127,17 @@ def variance(x, y, nx, ny):
 
 
 def run(
-    q, p, *, seed, mg=10, weeks=24, arms=3, scheme="simple", sd=REFERENCE_SD, draw=1
+    q,
+    p,
+    *,
+    seed,
+    mg=10,
+    weeks=24,
+    arms=3,
+    scheme="simple",
+    sd=REFERENCE_SD,
+    draw=1,
+    candidates=None,
 ):
     """Randomize two or three fixed oral study arms. Draw is one-based.
 
@@ -125,9 +151,11 @@ def run(
     draw = g.integer(draw, 1, DRAWS, "draw")
     sd = r.number(sd, 0, 2, "endpoint SD")
     amounts = [0, mg] if arms == 2 else [0, 10, 25]
-    noise = background(seed, n, sd if weeks else 0.0)
+    noise = background(seed, n, sd if weeks else 0.0, candidates)
     y = np.array([noise + r.response(p, d, weeks)["delta_a1c"] for d in amounts])
-    parts, selected, wt, totals = allocate(q, y, scheme, seed, draw - 1)
+    parts, selected, wt, totals = allocate(
+        q, y, scheme, seed, draw - 1, candidates=candidates
+    )
 
     def group_values(j):
         ids = selected == j

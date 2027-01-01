@@ -9,6 +9,7 @@ import numpy as np
 from . import generator as g
 from . import parallel as trial
 from . import response as r
+from . import screening as screen
 
 NOTICE = "Synthetic research model of empagliflozin. No validated individual, subgroup, safety or dosing predictions."
 
@@ -55,20 +56,36 @@ def cohort(
     scheme="simple",
     sd=trial.REFERENCE_SD,
     draw=1,
+    preset=None,
+    filters=None,
+    reported=False,
+    open_bmi=None,
 ):
     """Compare matched effects and optionally randomized arms. No store input.
 
     Up to 250,000 synthetic adults for paired summaries and 5,000 for
     the finite allocation experiment. A size of 2 or 3 for arms adds a
-    separate parallel trial to the paired report.
+    separate parallel trial to the paired report. With a screen, n counts
+    candidates. Each passing candidate keeps all their original innovations.
     """
     if arms is not None:
         g.integer(arms, 2, 3, "arms")
         g.integer(n, arms, trial.MAX_N, "n")
+        if scheme not in trial.SCHEMES:
+            raise ValueError("Unknown randomization scheme")
+        r.number(sd, 0, 2, "endpoint SD")
+        g.integer(draw, 1, trial.DRAWS, "draw")
     elif scheme != "simple" or sd != trial.REFERENCE_SD or draw != 1:
         raise ValueError("Select two or three parallel arms first")
     if not r.protocol(mg):
         raise ValueError("Use one of the two active research protocols")
+    restricted = (
+        preset is not None
+        or filters is not None
+        or reported is not False
+        or open_bmi is not None
+    )
+    rule = screen.make(preset, filters, reported=reported, open_bmi=open_bmi)
     q = g.generate(
         n=n,
         seed=seed,
@@ -78,6 +95,9 @@ def cohort(
         mix=mix,
         mode=mode,
     )
+    # Freeze membership on baseline traits before evaluating any outcomes.
+    all_rows = np.ones(n, dtype=bool)
+    keep, review = screen.audit(rule, q) if restricted else (all_rows, None)
     p = r.parameters(
         q, background=background, smoking=smoking, variable=variable, measured=measured
     )
@@ -115,16 +135,43 @@ def cohort(
             "random_effects": variable,
             "direct_fpg": measured,
         },
-        "paired": paired(y, np.ones(n, dtype=bool)),
+        "paired": paired(y, keep),
         "strata": {
-            k: {lab: paired(y, mask) for lab, mask in groups.items()}
+            k: {lab: paired(y, mask & keep) for lab, mask in groups.items()}
             for k, groups in masks.items()
         },
     }
+    if restricted:
+        record["screening"] = {
+            **review,
+            "all": paired(y, all_rows),
+            "excluded": paired(y, ~keep),
+            "strata": {
+                level: {
+                    k: {"candidates": int(z.sum()), "eligible": int((z & keep).sum())}
+                    for k, z in bands.items()
+                }
+                for level, bands in masks.items()
+            },
+        }
     if arms is not None:
+        if int(keep.sum()) < arms:
+            record["parallel_unavailable"] = (
+                "Too few eligible candidates to fill the requested arms"
+            )
+            return record
+        selected = {k: col[keep] for k, col in q.items()} if restricted else q
+        model = {k: col[keep] for k, col in p.items()} if restricted else p
+        if restricted:
+            try:
+                trial.blocks(selected, scheme, arms)
+            except ValueError as exc:
+                record["parallel_unavailable"] = str(exc)
+                return record
         record["parallel"] = trial.run(
-            q,
-            p,
+            selected,
+            model,
+            candidates=np.flatnonzero(keep) if restricted else None,
             seed=seed,
             mg=mg,
             weeks=weeks,
@@ -152,14 +199,43 @@ def describe(report):
             f"{label:18s} {v['n']:>6} {v['delta_a1c_pp']['mean']:14.3f} {v['delta_fpg_mg_dl']['mean']:15.1f} {v['auc_ss_ng_h_ml']['mean']:18.1f}"
         )
 
-    add("All", report["paired"])
+    if "screening" in report:
+        w = report["screening"]
+        label = w["preset"] or "Custom"
+        precision = "reported" if w["reported"] else "continuous"
+        lines.insert(
+            2,
+            f"Numerical screen {label} ({precision})   {w['eligible']}/{w['candidates']} pass   {w['overlap']} fail multiple rules",
+        )
+        add("Candidates", w["all"])
+        add("Excluded", w["excluded"])
+        add("Eligible", report["paired"])
+    else:
+        add("All", report["paired"])
     for rows in report["strata"].values():
         for label, v in rows.items():
             add(label, v)
     lines.append(
         "US survey labels affect sampling only. Values for strata with fewer than 30 synthetic profiles may be unstable."
     )
-    if report["paired"]["below_4"]:
+    if "screening" in report:
+        w = report["screening"]
+        for name, v in w["reasons"].items():
+            if v["any"]:
+                lines.append(
+                    f"{name} outside limits   {v['any']} total   {v['only']} alone   {v['share']:.2f} equally shared"
+                )
+        for level in w["strata"].values():
+            lines.append(
+                "   ".join(
+                    f"{k} {v['eligible']}/{v['candidates']}"
+                    for k, v in level.items()
+                    if v["candidates"]
+                )
+            )
+    if "parallel_unavailable" in report:
+        lines.append(report["parallel_unavailable"])
+    if report["paired"].get("below_4"):
         lines.append(
             f"Retained {report['paired']['below_4']} simulated HbA1c values below 4%. These may be implausible."
         )
