@@ -222,11 +222,11 @@
     }
     return settings.screen == null ? people : screening(people, settings.screen).enrolled;
   }
-  function validate(q) {
+  function validate(q, study = false) {
     for (const [k, [lo, hi]] of Object.entries(limits)) assert(number(q[k], lo, hi, k === 'age'), k);
     assert(q.duration <= q.age - 20, 'duration');
     assert(typeof q.female === 'boolean', 'sex');
-    assert(number(q.group, 0, groups.length - 1, true), 'group');
+    if (!study) assert(number(q.group, 0, groups.length - 1, true), 'group');
     assert(
       Array.isArray(q.effects) &&
         q.effects.length === 6 &&
@@ -249,8 +249,24 @@
   }
   // Baron et al. S1-S4. Group is deliberately absent from these equations.
   function parameters(q, options = {}) {
-    const { variable, background, smoking, measured } = { ...standard, ...options };
     validate(q);
+    return coefficients(q, { ...standard, ...options });
+  }
+  // The population transfer uses the pooled age/sex regression and has
+  // no US survey category. All other profile checks remain in force.
+  function studyParameters(q, background) {
+    validate(q, true);
+    return coefficients(q, { ...standard, background, variable: false });
+  }
+  function pooledRanks(age, female, z) {
+    const a = (age - 60) / 15;
+    const x = [1, a, a * a, +female - 0.5, 0, 0, 0, 0, 0];
+    return D.traits.map((k, j) => {
+      const v = dot(D.pooled.mean[j], x) + dot(D.pooled.scale[j], z);
+      return k === 'duration' ? floor(0.5 + curve(D.grid, D.curves[j], v) * (age - 20)) : v;
+    });
+  }
+  function coefficients(q, { variable, background, smoking, measured }) {
     assert(typeof variable === 'boolean' && typeof measured === 'boolean', 'mode');
     assert(['none', 'metformin', 'metformin+su', 'pioglitazone'].includes(background), 'background');
     const smoke = { never: 1, former: 1.02, current: 1.06 };
@@ -590,6 +606,7 @@
       .replace(/^(?:약물\s*(?:실험실|실험|연구)|drug lab|엠파글리플로진|empagliflozin)\s+/, '')
       .replace(/\s*(?:보여\s*줘|열어\s*줘|만들어\s*줘|주세요|시뮬레이션)$/, '')
       .trim();
+    if (input === 'effisaem') return { tab: 'cohort', trialPage: 'joint' };
     if (/^pioneer\s*2$/.test(input)) return { tab: 'cohort', trialPage: 'individual', trialLens: 'pioneer' };
     const m =
       /^(?:가상\s*(?:임상\s*시험|환자|코호트)|임상\s*시험\s*시뮬레이터|virtual (?:clinical trial|trial|patients?|cohort))(?:\s+|$)/.exec(
@@ -598,6 +615,14 @@
     if (!m) return null;
     const tail = input.slice(m[0].length);
     if (!tail) return { tab: 'cohort' };
+    if (
+      /^(?:집단\s*오차|구성\s*효과|성별\s*(?:차이|비교)|성별과\s*나이|방글라데시|effisaem|sex gap|group gaps)$/.test(
+        tail,
+      )
+    )
+      return { tab: 'cohort', trialPage: 'joint' };
+    if (/^(?:(?:연령|나이)\s*(?:차이|비교)|age gap)$/.test(tail))
+      return { tab: 'cohort', trialPage: 'joint', byAge: true };
     if (
       /^(?:두\s*집단(?:\s*비교)?|조건\s*비교|모집\s*비교|짝\s*비교|matched|compare groups|paired recruitment)$/.test(
         tail,
@@ -719,6 +744,8 @@
     generate,
     condition,
     parameters,
+    pooledRanks,
+    studyParameters,
     area,
     response,
     kinetics,

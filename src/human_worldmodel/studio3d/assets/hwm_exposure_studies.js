@@ -236,6 +236,7 @@
         'pmid:39433865',
         ...new Set(S.TrialData.trials.map((v) => v.study)),
       ],
+      COHORT_EFFISAEM: ['pmid:39676786','pmid:27312794','10.1093/pan/mpr025','10.1080/00029890.2000.12005203','10.1287/moor.2015.0776'],
       COHORT_PIONEER: ['pmid:31530666', 'NCT02863328', 'pmid:35373893', '10.17632/9g3bvkyjzw.1', 'pmid:27312794'],
       COHORT_SAFEPAK: ['pmid:36443769', '10.17632/9g3bvkyjzw.1', 'pmid:27312794', '10.1093/biomet/asaa076'],
       COHORT_KOREA: ['pmid:41417560', 'NCT05566028', 'pmid:41883295', 'NCT07076056'],

@@ -1103,3 +1103,130 @@ def test_finite_daily_plasma_and_personal_pioneer_projection_match_python():
             np.testing.assert_allclose(
                 [x[field] for x in case["trace"]], values[0], rtol=1e-9, atol=1e-9
             )
+
+
+def test_joint_distribution_asset_contains_rules_and_counts_and_rebuilds_the_locked_population():
+    from tools.evidence import cohort_effisaem_browser as module
+    from tools.evidence.cohort_korea import same
+
+    asset = json.loads(
+        module.ASSET.read_text()
+        .split("TrialJointData = ", 1)[1]
+        .strip()
+        .removesuffix(";")
+    )
+    assert same(module.build(), asset)
+    assert asset["n"] == 65536
+    assert len(asset["weights"]["reference"]) == 27
+    for axis in ("sex", "age"):
+        assert len(asset["weights"][axis]) == 9
+        assert all(len(z) == 30 for z in asset["weights"][axis].values())
+    assert len(asset["study"]) == 14
+    assert all(sum(v[2]) == asset["n"] for v in asset["grids"].values())
+    assert not ({"people", "rows", "sex", "group", "subjects", "patients"} & set(asset))
+    assert len(module.ASSET.read_bytes()) < 30000
+
+
+def test_joint_scenarios_profiles_and_within_group_percentiles_match_python():
+    from tools.evidence import cohort_effisaem as e
+    from tools.evidence import cohort_effisaem_cases as cases
+
+    result = node("""
+    for(const k of ['joint_data','joint'])require('./hwm_trial_'+k+'.js');
+    const J=globalThis.HWMStudio.TrialJoint,m=J.generate(),out={};
+    let v,last=0;
+    do {v=m.next(); if (!v.done){assert(v.value>last&&v.value<100);last=v.value;}}while(!v.done);
+    const sim=v.value;
+    for(const axis of ['sex','age']){
+        const base=sim.evaluate({axis}),a=base.row(0,50),b=base.row(1,50);
+        out[axis]={mean:base.mean, gap:base.gap, a,b,
+            share:base.a.share,ess:base.a.ess, first:Array.from(base.a.bars),limits:{}};
+        assert.equal(base.usable,true);assert.equal(base.filtered,false);
+        assert(!Object.hasOwn(a.q,"group")&&!Object.hasOwn(a.y,"a1c"));
+        assert.throws(()=>base.row(0,0));assert.throws(()=>base.row(0,100));
+        for(const j of [0,1]){
+            let x=0;
+            for(let i=1;i<100;i++){
+                const z=base.row(j,i);
+                assert(z.q.fpg>=x);x=z.q.fpg;
+                assert.equal(axis==='sex'?z.q.female:z.q.age<=50,!j);
+            }
+        }
+        for(const hold of ['free','fpg','egfr','both']){
+            const row=[];
+            for(const shift of [-100,100]){
+                const end=sim.evaluate({axis,hold,shift});
+                const mid=sim.evaluate({axis,hold,shift:shift/2});
+                assert(Math.abs(mid.gap-(base.gap+end.gap)/2)<1e-8);
+                assert(Math.abs(end.divergence-.05)<1e-7&&mid.divergence<.05);
+                for(const k of ['fpg','egfr']){
+                    if(hold==='both'||k===hold)
+                        assert(Math.abs(end.a[k]-end.b[k]-(base.a[k]-base.b[k]))<2e-6);
+                }
+                row.push(end.gap);
+            }
+            out[axis].limits[hold]=row;
+        }
+        const fit=sim.evaluate({axis,after:true});
+        out[axis].after=[fit.gap,fit.mean,fit.divergence,fit.a.fpg-fit.b.fpg];
+        const restricted=sim.evaluate({axis,renal:'low',minimum:230});
+        assert(restricted.filtered&&restricted.usable&&restricted.mass<.4);
+        assert(restricted.row(0,50).q.fpg>=230&&restricted.row(1,75).q.egfr<60);
+        out[axis].filtered=[restricted.gap,restricted.mass];
+        assert.equal(sim.evaluate({axis}).gap,base.gap);
+    }
+    for(const bad of [{axis:'__proto__'},{hold:'sex'},{shift:101},{after:1},{minimum:0},{minimum:NaN},{renal:'foo'}]){
+       assert.throws(()=>sim.evaluate(bad));
+    }
+    assert.deepEqual(T.request('가상 임상시험 성별 차이'),{tab:'cohort',trialPage:'joint'});
+    assert.deepEqual(T.request('EFFISAEM'),T.request('virtual trial sex gap'));
+    assert.deepEqual(T.request('가상 환자 나이 차이'),{tab:'cohort',trialPage:'joint',byAge:true});
+    print(out);
+    """)
+    b = e.src.read()
+    ref = e.read()["main"]
+    q = e.transported(b)
+    w = e.margins.fit(e.matrix(e.constraints(q, b))).weights
+    y = e.scenario(q, b)
+    order = np.argsort(q["fpg"], kind="stable")
+    for axis, keys in e.CONTRASTS.items():
+        row = result[axis]
+        assert row["mean"] == pytest.approx(ref["groups"]["all"]["a1c"], abs=1e-8)
+        assert row["gap"] == pytest.approx(ref["contrast"][axis]["delta_a1c"], abs=1e-8)
+        assert row["share"] == pytest.approx(ref["groups"][keys[0]]["share"], abs=1e-8)
+        assert row["ess"] == pytest.approx(
+            ref["groups"][keys[0]]["effective"], rel=1e-7
+        )
+        for k, tag in zip(keys, ("a", "b"), strict=True):
+            sample = row[tag]
+            group = e.strata(q)[k]
+            u = w * group
+            u /= u.sum()
+            i = order[np.searchsorted(np.cumsum(u[order]), 0.5)]
+            assert sample["id"] == f"J{i + 1:05d}"
+            assert sample["y"]["deltaA1c"] == pytest.approx(y["a1c"][i])
+            assert sample["y"]["deltaFpg"] == pytest.approx(y["fpg"][i])
+            assert sample["y"]["auc"] == pytest.approx(y["auc"][i])
+            for f in ("age", "fpg", "egfr", "duration", "bmi", "height", "weight"):
+                assert sample["q"][f] == pytest.approx(q[f][i])
+            if tag == "a":
+                bins = np.histogram(y["a1c"], bins=36, range=(-1.8, 0), weights=u)[0]
+                assert row["first"] == pytest.approx(bins, abs=1e-8)
+        for k, z in row["limits"].items():
+            sol = ref["stress"][axis][k]["0.05"]
+            assert z == pytest.approx(
+                [sol["lower"]["gap"], sol["upper"]["gap"]], abs=1e-8
+            )
+        nearest = cases.read()["nearest"][axis]
+        assert row["after"] == pytest.approx(
+            [
+                nearest["contrast"]["delta_a1c"],
+                nearest["overall"],
+                nearest["kl"],
+                nearest["contrast"]["fpg"],
+            ],
+            abs=1e-6,
+        )
+        keep = (q["egfr"] < 60) & (q["fpg"] >= 230)
+        gap = e.contrasts(q, w * keep, y)[axis]["delta_a1c"]
+        assert row["filtered"] == pytest.approx([gap, w @ keep], abs=1e-8)

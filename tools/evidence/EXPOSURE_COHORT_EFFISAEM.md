@@ -3,7 +3,10 @@
 [Forecast commit](https://github.com/yj-yu/human-worldmodel/commit/3c70dc02b717a9167f6d0b98368274165453819f) ·
 [Plan](EXPOSURE_COHORT_EFFISAEM_PLAN.md) · [Frozen predictions](cohort_effisaem_lock.json) ·
 [Source checks](cohort_effisaem_outcomes.json) · [Planned scores](cohort_effisaem_score.json) ·
-[Post hoc cases](cohort_effisaem_cases.json) · [Equation limits](cohort_effisaem_bounds.json)
+[Post hoc cases](cohort_effisaem_cases.json) · [Equation limits](cohort_effisaem_bounds.json) ·
+[Compare sex](https://yj-yu.github.io/human-worldmodel/?lang=en#world/trial/effisaem) ·
+[Compare age](https://yj-yu.github.io/human-worldmodel/?lang=en#world/trial/age-gap) ·
+[Browser inputs](cohort_effisaem_browser.py)
 
 **The predicted female minus male change in HbA1c was +0.101 percentage
 points (pp). The reported contrast was −0.300 pp.** The prediction
@@ -209,4 +212,30 @@ python -m tools.evidence.cohort_effisaem_score
 OPENBLAS_NUM_THREADS=1 python -m tools.evidence.cohort_effisaem_cases
 python -m tools.evidence.cohort_effisaem_bounds
 python -m pytest -q tests/test_cohort_effisaem*.py tests/test_trial_margins.py
+```
+
+## Reproduce the comparison offline
+
+The [Studio](https://yj-yu.github.io/human-worldmodel/?lang=en#world/trial/effisaem)
+generates all 65,536 profiles in the browser. It uses marginal grids and
+precomputed coefficients for the reference and constrained populations.
+It verifies unfiltered contrasts against the archive before displaying them.
+Intermediate positions mix the reference and an endpoint on the probability
+scale. Both obey the specified linear constraints. KL is computed before
+any lab filtering. Subset views hide the observed overlay and disable
+outcome fitting. The historical table stays fixed.
+
+The A/B examples select the first profile reaching the requested proportion
+of weighted mass within each group, sorted by FPG then synthetic ID.
+A tied glucose value does not imply identical covariates. The reference
+female and male examples at P50 are J33997 and J35518. Their simulated
+steady-state AUCs are 1,187.3 and 1,027.1 ng·h/mL. Neither the profiles nor
+the curves correspond to measurements from Bangladesh. Switching to the
+first-dose curve changes the plasma window only. Changes in glucose and
+HbA1c still refer to 12 weeks and average the three background scenarios.
+
+```sh
+python -m tools.evidence.cohort_effisaem_browser
+python -m pytest -q tests/test_cohort_browser.py -k joint
+python -m pytest -q tests/test_pages_demo.py -k synthetic_trial_checks_sex
 ```

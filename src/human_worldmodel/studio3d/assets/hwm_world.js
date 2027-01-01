@@ -4115,6 +4115,8 @@
       ['#world/meal-heart/neural', ['meal-heart', { model: 'neural' }]],
       ['#world/kidney', ['kidney']],
       ['#world/trial', ['exposure', { tab: 'cohort' }]],
+      ['#world/trial/effisaem', ['exposure', { tab: 'cohort', trialPage: 'joint' }]],
+      ['#world/trial/age-gap', ['exposure', { tab: 'cohort', trialPage: 'joint', byAge: true }]],
       ['#world/trial/matched', ['exposure', { tab: 'cohort', trialPage: 'matching' }]],
       ['#world/trial/design', ['exposure', { tab: 'cohort', trialPage: 'design' }]],
       ['#world/trial/randomized', ['exposure', { tab: 'cohort', trialPage: 'parallel' }]],

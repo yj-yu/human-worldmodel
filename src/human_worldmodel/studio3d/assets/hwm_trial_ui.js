@@ -124,7 +124,19 @@
     }
     let designReturn = 'overview';
     const isScreen = () => page === 'screening';
-    const isMatched = () => page === 'matching';
+    const isJoint = () => page === 'joint';
+    const isMatched = () => page === 'matching' || isJoint();
+    const joint = S.TrialJointUI.create({
+      node,
+      bind,
+      listen,
+      toggle,
+      mark,
+      t,
+      draw,
+      visible: () => active && isJoint(),
+      byAge: initial.byAge,
+    });
     let pairedCurve = null,
       pairedSide = 'a';
     const matched = S.TrialMatchingUI.create({
@@ -755,7 +767,7 @@
       }
       const visit = isVisit(),
         pioneer = isPioneer();
-      show('protocol', !evidence && !levels && !visit && !pioneer);
+      show('protocol', !evidence && !levels && !visit && !pioneer && !isJoint());
       show('pn-bar', pioneer);
       show('pn-live', pioneer);
       show('u-bar', visit);
@@ -764,7 +776,16 @@
       const multi = page === 'parallel' && parallel.three();
       show('dose-controls', !multi);
       show('r-schedule', multi);
-      for (const k of ['design', 'screening', 'overview', 'individual', 'matching', 'parallel', 'evidence'])
+      for (const k of [
+        'design',
+        'screening',
+        'overview',
+        'individual',
+        'matching',
+        'joint',
+        'parallel',
+        'evidence',
+      ])
         show(k, k === page);
       show('s-person', isScreen());
       const kidney = maskedKidney();
@@ -773,7 +794,8 @@
       show('z-live', false);
       node('view').classList.remove('vp-z-outside');
       show('s-flag', !!design.screen && !isScreen() && !isMatched() && !evidence && !kidney);
-      show('m-scene', isMatched());
+      show('m-scene', page === 'matching');
+      show('j-scene', isJoint());
       pairedCurve = null;
       show('s-redraw', !!design.screen);
       write(
@@ -796,11 +818,25 @@
       }
       const preview = isScreen()
         ? eligibility.preview(protocol)
-        : isMatched()
-          ? matched.render(editor || people[index], protocol, design)
-          : null;
+        : isJoint()
+          ? joint.render()
+          : isMatched()
+            ? matched.render(editor || people[index], protocol, design)
+            : null;
+      if (isJoint() && !preview) {
+        stop();
+        cross.stop();
+        kinetic = null;
+        show('view', false);
+        scene.set({}, false);
+        return;
+      }
       pairedSide = preview?.side || 'a';
-      const tag = isMatched() ? t('가상 인물 쌍', 'Virtual pair') : t('가상 인물', 'Virtual participant');
+      const tag = isJoint()
+        ? t('공복혈당 백분위', 'FPG percentile')
+        : isMatched()
+          ? t('가상 인물 쌍', 'Virtual pair')
+          : t('가상 인물', 'Virtual participant');
       node('index').previousElementSibling.textContent = tag;
       node('index').setAttribute('aria-label', tag);
       const size = preview?.n ?? people.length;
@@ -829,10 +865,13 @@
       write('id', displayed + (changed ? ' *' : '') + (kidney ? ' · ' + kidneyView.tag : ''));
       write(
         'demographic',
-        `${person.age}${yr} · ${sex(person.female)} · ${allocation?.label ?? names[T.groups[person.group]]}`,
+        `${person.age}${yr} · ${sex(person.female)} · ${isJoint() ? preview.desc : (allocation?.label ?? names[T.groups[person.group]])}`,
       );
       set('index', (preview?.position ?? index) + 1);
-      node('index').setAttribute('aria-valuetext', displayed);
+      node('index').setAttribute(
+        'aria-valuetext',
+        isJoint() ? 'P' + preview.rank + ' · ' + displayed : displayed,
+      );
       if (kidney) {
         kinetic = kidneyView.row.curve;
         originalCurve = null;
@@ -863,9 +902,10 @@
         originalCurve = view.original;
       } else {
         const steady = val('period') === 'repeat';
-        kinetic = T.kinetics(selected.p, allocation?.amount ?? protocol.mg, steady);
+        const amount = isJoint() ? 10 : (allocation?.amount ?? protocol.mg);
+        kinetic = T.kinetics(selected.p, amount, steady);
         originalCurve = changed ? T.kinetics(baselineRow.p, protocol.mg, steady) : null;
-        if (isMatched()) pairedCurve = T.kinetics(preview.other.p, protocol.mg, steady);
+        if (isMatched()) pairedCurve = T.kinetics(preview.other.p, amount, steady);
       }
       if (page === 'overview') overview();
       else cross.stop();
@@ -878,6 +918,7 @@
     function plasmaChart(sample, resize = false) {
       const partner = sampling() ? trialLevels.other() : pairedCurve;
       const flip = isMatched() && pairedSide === 'b';
+      const secondColor = isJoint() ? '#acb6ff' : palette[2];
       if (kidneyView) renal.clock(sample.t);
       show('o-live', !!partner);
       node('o-live').classList.toggle('vp-b-first', flip);
@@ -910,14 +951,14 @@
               .concat(data(kinetic, kidneyView.colors[kidneyView.index]))
           : [
               ...(originalCurve ? [data(originalCurve, '#9db4fd', true)] : []),
-              ...(partner ? [data(partner, palette[flip ? 0 : 2])] : []),
-              data(kinetic, palette[flip ? 2 : 0]),
+              ...(partner ? [data(partner, flip ? palette[0] : secondColor)] : []),
+              data(kinetic, flip ? secondColor : palette[0]),
             ],
         24,
         {
           x: sample.t,
           y: sample.plasma,
-          color: kidneyView ? kidneyView.colors[kidneyView.index] : flip ? palette[2] : undefined,
+          color: kidneyView ? kidneyView.colors[kidneyView.index] : flip ? secondColor : undefined,
         },
         t,
         'plasma',
@@ -1019,7 +1060,18 @@
       if (playing) playId = requestAnimationFrame(tick);
     }
     function openPage(k) {
-      if (!['overview', 'individual', 'design', 'screening', 'matching', 'parallel', 'evidence'].includes(k))
+      if (
+        ![
+          'overview',
+          'individual',
+          'design',
+          'screening',
+          'matching',
+          'joint',
+          'parallel',
+          'evidence',
+        ].includes(k)
+      )
         return;
       stop();
       if (isScreen() && k !== 'screening') eligibility.leave();
@@ -1049,7 +1101,7 @@
       paint();
     }
     function personNav(delta) {
-      if (isMatched()) return matched.move(delta);
+      if (isMatched()) return (isJoint() ? joint : matched).move(delta);
       if (isScreen()) return eligibility.move(delta);
       choose((index + delta + people.length) % people.length);
     }
@@ -1128,7 +1180,7 @@
     listen('period', 'change', draw);
     listen('index', 'input', () =>
       isMatched()
-        ? matched.select(+val('index') - 1)
+        ? (isJoint() ? joint : matched).select(+val('index') - 1)
         : isScreen()
           ? eligibility.select(+val('index') - 1)
           : choose(+val('index') - 1),
@@ -1197,6 +1249,7 @@
       cross.stop();
       targets.clear();
       matched.clear();
+      joint.clear();
       pairedCurve = null;
       plasmaMarker = null;
       trialLevels.release();

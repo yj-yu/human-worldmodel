@@ -155,6 +155,20 @@ def test_small_table_tail_can_share_a_code_pack_at_the_request_limit(tmp_path):
     assert [(k, blobs[i][a:a + n]) for k, i, a, n in order] == scripts
 
 
+def test_research_index_checks_both_counts_and_only_reviewed_links():
+    build = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools/pages/build.py"))
+    check = build["validate_research_index"]
+    entries = '<a class="study" href="a.html"></a><a class="study" href="b.html"></a>'
+    index = "2편의 연구 초안 · 2 research drafts " + entries
+    check(index, {"a.html", "b.html"})
+    for wrong in (
+        index.replace("2편", "12편"), index.replace("2 research", "1 research"),
+        index.replace("a.html", "b.html"), index + entries, index.replace("b.html", "c.html"),
+    ):
+        with pytest.raises(ValueError):
+            check(wrong, {"a.html", "b.html"})
+
+
 def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     html = (demo / "index.html").read_text(encoding="utf-8")
     assert '<html lang="ko" data-revision="a123456">' in html
@@ -196,14 +210,15 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     assert sources["hwm_beat_data.js"].startswith("hwm_tables_")
     assert sources["hwm_collection_data.js"].startswith("hwm_tables_")
     assert sources["hwm_collection_fit.js"].startswith("hwm_pack_")
-    for suffix in ("data", "engine", "parallel", "cells", "levels", "targets", "variation", "matching", "renal", "followup", "pioneer"):
+    for suffix in ("data", "engine", "parallel", "cells", "levels", "targets", "variation", "matching", "renal", "followup", "pioneer", "joint"):
         assert sources[f"hwm_trial_{suffix}.js"] == "hwm_body_geometry.js"
     assert sources["hwm_trial_pioneer_data.js"].startswith("hwm_tables_")
+    assert sources["hwm_trial_joint_data.js"].startswith("hwm_tables_")
     assert sources["hwm_dynamics.js"] == "hwm_body_geometry.js"
     assert sources["hwm_thermal_network.js"] == "hwm_body_geometry.js"
     assert sources["hwm_skin_model.js"] == "hwm_body_geometry.js"
     for suffix in ("charts", "evidence", "view", "ui", "parallel_ui", "variation_ui",
-                   "paths_ui", "cells_ui", "order_ui", "levels_ui", "screen_ui", "targets_ui", "responder_ui", "matching_ui", "renal_ui", "followup_ui", "pioneer_ui"):
+                   "paths_ui", "cells_ui", "order_ui", "levels_ui", "screen_ui", "targets_ui", "responder_ui", "matching_ui", "renal_ui", "followup_ui", "pioneer_ui", "joint_ui"):
         assert sources[f"hwm_trial_{suffix}.js"].startswith("hwm_pack_")
     for tissue in ("islet_network", "tissue_scene", "pathway_scene"):
         assert sources[f"hwm_{tissue}.js"] == "hwm_micro_geometry.js"
@@ -29767,6 +29782,91 @@ def test_synthetic_trial_compares_age_sex_and_assay_controls_without_changing_en
     field("m-method").locator("summary").click()
     assert field("m-method").locator('a[href="./research/trial-response.html"]').is_visible()
     assert page.eval_on_selector("#xp-cohort", "el=>el.scrollWidth<=el.clientWidth+2")
+    assert page.inner_text("#w-events") == before
+
+
+def test_synthetic_trial_checks_sex_and_age_errors_without_fitting_filtered_profiles(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1440, "height": 920})
+    page.goto(base + "?lang=ko#world/trial/effisaem", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#xp-vp-j-chart svg:visible")
+    page.context.set_offline(True)
+    before = page.inner_text("#w-events")
+
+    def field(k):
+        return page.locator("#xp-vp-" + k)
+
+    def read(k):
+        return field(k).inner_text()
+
+    def press(k, v):
+        page.click(f'[data-xp-vp-{k}="{v}"]')
+
+    def slide(k, v):
+        field(k).evaluate(
+            '(el, x) => { el.value = x; el.dispatchEvent(new Event("input")) }', v
+        )
+
+    def wait(k, text):
+        page.wait_for_function(
+            "([k,t]) => document.getElementById('xp-vp-'+k).innerText.includes(t)", arg=[k, text]
+        )
+
+    original = read("j-metrics")
+    assert all(x in original for x in ("+0.101", "−0.300", "+0.401"))
+    assert read("id") == "J33997 · A" and read("now") == "139.8"
+    assert field("j-table").locator("tbody tr").count() == 14
+    assert field("protocol").is_hidden() and "J35518" in read("j-values")
+    press("j-side", "b")
+    wait("id", "J35518 · B")
+    assert read("now") == "117.9" and read("j-metrics") == original
+    field("j-lower").click()
+    wait("j-metrics", "−0.030")
+    field("j-upper").click()
+    wait("j-metrics", "+0.231")
+    field("j-hold").select_option("both")
+    wait("j-high", "+0.146")
+    field("j-fit").click()
+    wait("j-status", "사후 맞춤")
+    assert field("j-hold").is_disabled() and field("j-shift").is_disabled()
+    assert read("j-metrics").count("−0.300") == 2
+    assert "236.0" in read("j-cov") and "−0.707" in read("j-cov")
+    field("j-more").locator("summary").click()
+    slide("j-min", 190)
+    field("j-renal").select_option("low")
+    wait("j-status", "선별 모의")
+    assert field("j-fit").is_disabled() and field("j-hold").is_enabled()
+    assert field("j-chart").locator(".vp-j-dash").count() == 0
+    assert "관측" not in read("j-metrics") and "관측" not in read("j-cov")
+    field("j-clear").click()
+    wait("j-status", "고정한 예측")
+    assert read("j-metrics") == original and read("id") == "J35518 · B"
+    press("j-axis", "age")
+    wait("id", "J64351 · A")
+    assert "−0.182" in read("j-metrics") and "−0.100" in read("j-metrics")
+    slide("j-rank", 75)
+    wait("j-pair", "P75")
+    assert field("index").input_value() == "75" and "J64351" not in read("id")
+    field("prev").click()
+    wait("j-pair", "P74")
+    assert field("j-rank").input_value() == "74"
+    page.click('[data-xp-source="COHORT_EFFISAEM"]')
+    assert "39676786" in page.inner_text("#xp-bibliography")
+    page.click("#xp-source-close")
+    press("page", "matching")
+    assert read("id") == "P0001 · A" and field("j-scene").is_hidden()
+    press("page", "individual")
+    assert read("id").startswith("S") and field("protocol").is_visible()
+    press("mg", 25)
+    press("page", "joint")
+    field("j-reset").click()
+    wait("id", "J64351 · A")
+    press("j-axis", "sex")
+    wait("id", "J33997 · A")
+    assert read("now") == "139.8" and read("j-metrics") == original
     assert page.inner_text("#w-events") == before
 
 

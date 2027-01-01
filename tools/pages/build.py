@@ -160,7 +160,7 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
         # calculations with the other whole-body models, separate from UI.
         "hwm_trial_data.js", "hwm_trial_engine.js", "hwm_trial_parallel.js", "hwm_trial_cells.js",
         "hwm_trial_levels.js", "hwm_trial_targets.js", "hwm_trial_variation.js",
-        "hwm_trial_matching.js", "hwm_trial_renal.js", "hwm_trial_followup.js", "hwm_trial_pioneer.js",
+        "hwm_trial_matching.js", "hwm_trial_renal.js", "hwm_trial_followup.js", "hwm_trial_pioneer.js", "hwm_trial_joint.js",
         # Keep the parametric skin geometry with the body atlas and
         # leave the frequently changed trial controls in the code packs.
         "hwm_skin_model.js",
@@ -602,6 +602,17 @@ def link_preview(assets: Path) -> str:
     )
 
 
+def validate_research_index(index: str, published: set[str]) -> None:
+    """Check both editions against the explicit set of reviewed Pages files."""
+    links = re.findall(r'<a class="study" href="([^"]+)"', index)
+    count = len(published)
+    if len(links) != count or set(links) != published:
+        raise ValueError("Research list and reviewed articles differ")
+    for label in ("편의 연구 초안", " research drafts"):
+        if re.findall(r"(?<![0-9])([0-9]+)" + re.escape(label), index) != [str(count)]:
+            raise ValueError(f"Review bilingual research count, expected {count}")
+
+
 def build(output: Path, revision: str, with_language: bool = False, pack: Path | None = None) -> None:
     if not re.fullmatch(r"[a-f0-9]{7,40}|local", revision):
         raise ValueError("Expected a commit ID")
@@ -738,6 +749,10 @@ def build(output: Path, revision: str, with_language: bool = False, pack: Path |
                  "trial-response.html", "trial-followup.html", "trial-pioneer.html", "index.html"):
         paper = HERE.parents[1] / "docs" / "research" / name
         (reports / name).write_bytes(paper.read_bytes())
+    validate_research_index(
+        (reports / "index.html").read_text(encoding="utf-8"),
+        {path.name for path in reports.glob("*.html") if path.name != "index.html"},
+    )
     print(f"Built {revision} with {len(modules)} Studio modules in {len(manifest)} files")
 
 
