@@ -1,0 +1,210 @@
+{
+  "lock": "3c70dc02b717a9167f6d0b98368274165453819f",
+  "digest": "f191b055af7c270cc50bfbc1b4e09bcc110cc807cdf6e79af4ddc9b38049c39b",
+  "source": "bbb71f84083305577297bd88ad8028b6ff8b1552ff18b5ad884351de91de389a",
+  "flow": {
+    "screened": 1600,
+    "enrolled_body": 1498,
+    "initiated_abstract": 1449,
+    "week6": 1449,
+    "continued": 1411,
+    "week12": 1355,
+    "finished": 1340,
+    "continued_at_10": 1238,
+    "switched_by_end": 102
+  },
+  "a1c": {
+    "all": {
+      "end": {
+        "mean": 8.3,
+        "sd": 1.1
+      },
+      "change": -1.6,
+      "lo": -1.6,
+      "hi": -1.5,
+      "digits": 1,
+      "subtraction": -1.6,
+      "consistent": true
+    },
+    "young": {
+      "end": {
+        "mean": 8.4,
+        "sd": 1.1
+      },
+      "change": -1.6,
+      "lo": -1.7,
+      "hi": -1.5,
+      "digits": 1,
+      "subtraction": -1.6,
+      "consistent": true
+    },
+    "older": {
+      "end": {
+        "mean": 8.3,
+        "sd": 1.2
+      },
+      "change": -1.5,
+      "lo": -1.6,
+      "hi": -1.4,
+      "digits": 1,
+      "subtraction": -1.5,
+      "consistent": true
+    },
+    "male": {
+      "end": {
+        "mean": 8.4,
+        "sd": 1.3
+      },
+      "change": -1.4,
+      "lo": -1.5,
+      "hi": -1.3,
+      "digits": 1,
+      "subtraction": -1.4,
+      "consistent": true
+    },
+    "female": {
+      "end": {
+        "mean": 8.3,
+        "sd": 1.2
+      },
+      "change": -1.7,
+      "lo": -1.9,
+      "hi": -1.6,
+      "digits": 1,
+      "subtraction": -1.7,
+      "consistent": true
+    },
+    "low_bmi": {
+      "end": {
+        "mean": 8.0,
+        "sd": 0.8
+      },
+      "change": -1.9,
+      "lo": -2.4,
+      "hi": -1.5,
+      "digits": 1,
+      "subtraction": -1.9,
+      "consistent": true
+    },
+    "mid_bmi": {
+      "end": {
+        "mean": 7.9,
+        "sd": 1.1
+      },
+      "change": -1.9,
+      "lo": -2.1,
+      "hi": -1.6,
+      "digits": 1,
+      "subtraction": -1.9,
+      "consistent": true
+    },
+    "high_bmi": {
+      "end": {
+        "mean": 8.5,
+        "sd": 1.1
+      },
+      "change": -1.4,
+      "lo": -1.52,
+      "hi": -1.3,
+      "digits": 1,
+      "subtraction": -1.4,
+      "consistent": true
+    },
+    "low_a1c": {
+      "end": {
+        "mean": 7.0,
+        "sd": 0.6
+      },
+      "change": -0.9,
+      "lo": -1.1,
+      "hi": -0.8,
+      "digits": 1,
+      "subtraction": -0.9,
+      "consistent": true
+    },
+    "mid_a1c": {
+      "end": {
+        "mean": 8.1,
+        "sd": 0.8
+      },
+      "change": -1.2,
+      "lo": -1.3,
+      "hi": -1.2,
+      "digits": 1,
+      "subtraction": -1.2,
+      "consistent": true
+    },
+    "high_a1c": {
+      "end": {
+        "mean": 9.1,
+        "sd": 1.1
+      },
+      "change": -2.1,
+      "lo": -2.3,
+      "hi": -1.9,
+      "digits": 1,
+      "subtraction": -2.1,
+      "consistent": true
+    },
+    "high_egfr": {
+      "end": {
+        "mean": 7.6,
+        "sd": 0.8
+      },
+      "change": -1.7,
+      "lo": -1.9,
+      "hi": -1.5,
+      "digits": 1,
+      "subtraction": -1.7,
+      "consistent": true
+    },
+    "mid_egfr": {
+      "end": {
+        "mean": 8.4,
+        "sd": 1.2
+      },
+      "change": -1.5,
+      "lo": -1.6,
+      "hi": -1.4,
+      "digits": 1,
+      "subtraction": -1.5,
+      "consistent": true
+    },
+    "low_egfr": {
+      "end": {
+        "mean": 8.6,
+        "sd": 1.1
+      },
+      "change": -1.6,
+      "lo": -1.7,
+      "hi": -1.4,
+      "digits": 1,
+      "subtraction": -1.6,
+      "consistent": true
+    }
+  },
+  "fpg_mmol": {
+    "end": {
+      "mean": 8.2,
+      "sd": 1.6
+    },
+    "change": -3.0,
+    "lo": -3.2,
+    "hi": -2.8,
+    "digits": 1,
+    "subtraction": -3.0,
+    "consistent": true
+  },
+  "post_hoc_two_hours_mmol": {
+    "end": {
+      "mean": 11.6,
+      "sd": 2.6
+    },
+    "change": -4.8,
+    "lo": -5.1,
+    "hi": -4.5,
+    "digits": 1,
+    "subtraction": -4.8,
+    "consistent": true
+  }
+}

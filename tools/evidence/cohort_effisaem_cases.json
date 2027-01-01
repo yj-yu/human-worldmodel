@@ -1,0 +1,224 @@
+{
+  "scores": "2d87fab137c07e7945bf835f373c1bb99006e7a0e5ab0ef5f263437dfe131062",
+  "spread": {
+    "start": {
+      "age": {
+        "pooled_mean": 9.9011940299,
+        "displayed_mean": 9.9,
+        "means_overlap": true,
+        "pooled_sd": 1.3547162907,
+        "pooled_lo": 1.3020333734,
+        "pooled_hi": 1.4089786505,
+        "displayed_sd": 1.4,
+        "total_lo": 1.35,
+        "total_hi": 1.45,
+        "possible": true
+      },
+      "sex": {
+        "pooled_mean": 9.8949253731,
+        "displayed_mean": 9.9,
+        "means_overlap": true,
+        "pooled_sd": 1.3515779212,
+        "pooled_lo": 1.2988954845,
+        "pooled_hi": 1.4058390339,
+        "displayed_sd": 1.4,
+        "total_lo": 1.35,
+        "total_hi": 1.45,
+        "possible": true
+      },
+      "bmi": {
+        "pooled_mean": 9.8762686567,
+        "displayed_mean": 9.9,
+        "means_overlap": true,
+        "pooled_sd": 1.3938023876,
+        "pooled_lo": 1.3434382617,
+        "pooled_hi": 1.4455275713,
+        "displayed_sd": 1.4,
+        "total_lo": 1.35,
+        "total_hi": 1.45,
+        "possible": true
+      },
+      "a1c": {
+        "pooled_mean": 9.893880597,
+        "displayed_mean": 9.9,
+        "means_overlap": true,
+        "pooled_sd": 1.404077552,
+        "pooled_lo": 1.3361666248,
+        "pooled_hi": 1.4726086789,
+        "displayed_sd": 1.4,
+        "total_lo": 1.35,
+        "total_hi": 1.45,
+        "possible": true
+      },
+      "egfr": {
+        "pooled_mean": 9.8919402985,
+        "displayed_mean": 9.9,
+        "means_overlap": true,
+        "pooled_sd": 1.3717634065,
+        "pooled_lo": 1.3126273644,
+        "pooled_hi": 1.4323620205,
+        "displayed_sd": 1.4,
+        "total_lo": 1.35,
+        "total_hi": 1.45,
+        "possible": true
+      }
+    },
+    "end": {
+      "age": {
+        "pooled_mean": 8.3505970149,
+        "displayed_mean": 8.3,
+        "means_overlap": true,
+        "pooled_sd": 1.1511463009,
+        "pooled_lo": 1.1001272925,
+        "pooled_hi": 1.2041573149,
+        "displayed_sd": 1.1,
+        "total_lo": 1.05,
+        "total_hi": 1.15,
+        "possible": true
+      },
+      "sex": {
+        "pooled_mean": 8.3525373134,
+        "displayed_mean": 8.3,
+        "means_overlap": true,
+        "pooled_sd": 1.254063261,
+        "pooled_lo": 1.2031279249,
+        "pooled_hi": 1.3068357341,
+        "displayed_sd": 1.1,
+        "total_lo": 1.05,
+        "total_hi": 1.15,
+        "possible": false
+      },
+      "bmi": {
+        "pooled_mean": 8.33,
+        "displayed_mean": 8.3,
+        "means_overlap": true,
+        "pooled_sd": 1.1169192399,
+        "pooled_lo": 1.0581460183,
+        "pooled_hi": 1.1767503098,
+        "displayed_sd": 1.1,
+        "total_lo": 1.05,
+        "total_hi": 1.15,
+        "possible": true
+      },
+      "a1c": {
+        "pooled_mean": 8.3643283582,
+        "displayed_mean": 8.3,
+        "means_overlap": true,
+        "pooled_sd": 1.1564686067,
+        "pooled_lo": 1.0861006547,
+        "pooled_hi": 1.2273038215,
+        "displayed_sd": 1.1,
+        "total_lo": 1.05,
+        "total_hi": 1.15,
+        "possible": true
+      },
+      "egfr": {
+        "pooled_mean": 8.3229850746,
+        "displayed_mean": 8.3,
+        "means_overlap": true,
+        "pooled_sd": 1.1580165306,
+        "pooled_lo": 1.0976383738,
+        "pooled_hi": 1.2199903439,
+        "displayed_sd": 1.1,
+        "total_lo": 1.05,
+        "total_hi": 1.15,
+        "possible": true
+      }
+    }
+  },
+  "nearest": {
+    "sex": {
+      "candidates": 65536,
+      "constraints": 27,
+      "effective": 10230.9285072006,
+      "max_weight": 0.0033963679,
+      "flag": false,
+      "max_gap": 1.8e-09,
+      "kl": 0.665108811,
+      "contrast": {
+        "fpg": 65.1621785629,
+        "egfr": 21.4866241393,
+        "bmi": 2.1369161703,
+        "age": -10.6511083592,
+        "duration": -0.9337768355,
+        "delta_a1c": -0.3,
+        "delta_fpg": -12.3175563637,
+        "delta_auc": -56.4966940352
+      },
+      "overall": -0.7068896408
+    },
+    "age": {
+      "candidates": 65536,
+      "constraints": 27,
+      "effective": 14472.7048970717,
+      "max_weight": 0.0051974211,
+      "flag": false,
+      "max_gap": 0.0,
+      "kl": 0.0253602327,
+      "contrast": {
+        "fpg": -10.2682686327,
+        "egfr": 15.3273693543,
+        "bmi": 1.2194886715,
+        "age": -14.4525453128,
+        "duration": -3.9989774929,
+        "delta_a1c": -0.1,
+        "delta_fpg": -3.7158935828,
+        "delta_auc": -159.9220801741
+      },
+      "overall": -0.7041820126
+    }
+  },
+  "selection": {
+    "a1c": {
+      "all": {
+        "base": -0.7080216184,
+        "lo": -0.718919175,
+        "hi": -0.7101482113,
+        "independent": -0.7142321546
+      },
+      "sex": {
+        "base": 0.101437294,
+        "lo": 0.0832801959,
+        "hi": 0.1217400007,
+        "independent": 0.1028668829
+      },
+      "age": {
+        "base": -0.1824983881,
+        "lo": -0.2040359267,
+        "hi": -0.1673684627,
+        "independent": -0.1848076089
+      }
+    },
+    "fpg": {
+      "all": {
+        "base": -28.2042138222,
+        "lo": -28.6851587494,
+        "hi": -28.3037082108,
+        "independent": -28.488898807
+      },
+      "sex": {
+        "base": 3.6973813765,
+        "lo": 2.8664645187,
+        "hi": 4.5942466081,
+        "independent": 3.7518553131
+      },
+      "age": {
+        "base": -7.0079757429,
+        "lo": -7.9584022939,
+        "hi": -6.3083144202,
+        "independent": -7.1047250368
+      }
+    }
+  },
+  "transfer": {
+    "glucose_term": 0.6487367386,
+    "remaining": 0.243241643,
+    "scaled": -1.356758357,
+    "ratio": 0.4522527857,
+    "turnover_cap": 1.398,
+    "excess": 0.202,
+    "rounding_excess": 0.1287,
+    "threshold_gain": 0.5333333333,
+    "two_hours_mmol": -4.8
+  }
+}

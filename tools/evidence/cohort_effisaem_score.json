@@ -1,0 +1,367 @@
+{
+  "inputs": {
+    "cohort_effisaem_lock.json": "f191b055af7c270cc50bfbc1b4e09bcc110cc807cdf6e79af4ddc9b38049c39b",
+    "cohort_effisaem_baseline.json": "2225a096f0e20ba281ed53ff866cb6a8444d2937115c7f51d62e0a9aad67079f",
+    "cohort_effisaem_outcomes.json": "2ff1d063558efa10660fb132edbed42072126587157124b8bc2d45680a38cbc2"
+  },
+  "contrasts": {
+    "sex": {
+      "first": "female",
+      "second": "male",
+      "observed": -0.3,
+      "subtraction": -0.3,
+      "equal_error": 0.3,
+      "prediction": 0.101437294,
+      "error": 0.401437294,
+      "absolute": 0.401437294,
+      "vs_equal": 0.101437294,
+      "rounding": {
+        "lo": -0.4,
+        "hi": -0.2,
+        "vs_equal": {
+          "lo": 0.101437294,
+          "hi": 0.101437294
+        }
+      },
+      "interval_endpoints": {
+        "lo": -0.6,
+        "hi": -0.1,
+        "vs_equal": {
+          "lo": 0.101437294,
+          "hi": 0.101437294
+        }
+      },
+      "independent_normal": {
+        "lo": -0.4802775638,
+        "hi": -0.1197224362,
+        "vs_equal": {
+          "lo": 0.101437294,
+          "hi": 0.101437294
+        }
+      }
+    },
+    "age": {
+      "first": "young",
+      "second": "older",
+      "observed": -0.1,
+      "subtraction": -0.1,
+      "equal_error": 0.1,
+      "prediction": -0.1824983881,
+      "error": -0.0824983881,
+      "absolute": 0.0824983881,
+      "vs_equal": -0.0175016119,
+      "rounding": {
+        "lo": -0.2,
+        "hi": -0.0,
+        "vs_equal": {
+          "lo": -0.1824983881,
+          "hi": 0.1824983881
+        }
+      },
+      "interval_endpoints": {
+        "lo": -0.3,
+        "hi": 0.1,
+        "vs_equal": {
+          "lo": -0.1824983881,
+          "hi": 0.1824983881
+        }
+      },
+      "independent_normal": {
+        "lo": -0.2414213562,
+        "hi": 0.0414213562,
+        "vs_equal": {
+          "lo": -0.1824983881,
+          "hi": 0.1824983881
+        }
+      }
+    }
+  },
+  "cells": {
+    "all": {
+      "observed": -1.6,
+      "predicted": -0.7080216184,
+      "error": 0.8919783816,
+      "absolute": 0.8919783816,
+      "centered_error": 0.0
+    },
+    "young": {
+      "observed": -1.6,
+      "predicted": -0.7981812699,
+      "error": 0.8018187301,
+      "absolute": 0.8018187301,
+      "centered_error": -0.0901596515
+    },
+    "older": {
+      "observed": -1.5,
+      "predicted": -0.6156828817,
+      "error": 0.8843171183,
+      "absolute": 0.8843171183,
+      "centered_error": -0.0076612633
+    },
+    "male": {
+      "observed": -1.4,
+      "predicted": -0.7561664833,
+      "error": 0.6438335167,
+      "absolute": 0.6438335167,
+      "centered_error": -0.2481448649
+    },
+    "female": {
+      "observed": -1.7,
+      "predicted": -0.6547291893,
+      "error": 1.0452708107,
+      "absolute": 1.0452708107,
+      "centered_error": 0.1532924291
+    },
+    "low_bmi": {
+      "observed": -1.9,
+      "predicted": -0.6809858215,
+      "error": 1.2190141785,
+      "absolute": 1.2190141785,
+      "centered_error": 0.3270357969
+    },
+    "mid_bmi": {
+      "observed": -1.9,
+      "predicted": -0.735909425,
+      "error": 1.164090575,
+      "absolute": 1.164090575,
+      "centered_error": 0.2721121934
+    },
+    "high_bmi": {
+      "observed": -1.4,
+      "predicted": -0.7007772371,
+      "error": 0.6992227629,
+      "absolute": 0.6992227629,
+      "centered_error": -0.1927556187
+    },
+    "low_a1c": {
+      "observed": -0.9,
+      "predicted": -0.5873439196,
+      "error": 0.3126560804,
+      "absolute": 0.3126560804,
+      "centered_error": -0.5793223012
+    },
+    "mid_a1c": {
+      "observed": -1.2,
+      "predicted": -0.6944265057,
+      "error": 0.5055734943,
+      "absolute": 0.5055734943,
+      "centered_error": -0.3864048873
+    },
+    "high_a1c": {
+      "observed": -2.1,
+      "predicted": -0.7622049628,
+      "error": 1.3377950372,
+      "absolute": 1.3377950372,
+      "centered_error": 0.4458166556
+    },
+    "high_egfr": {
+      "observed": -1.7,
+      "predicted": -0.8523334152,
+      "error": 0.8476665848,
+      "absolute": 0.8476665848,
+      "centered_error": -0.0443117968
+    },
+    "mid_egfr": {
+      "observed": -1.5,
+      "predicted": -0.7274245195,
+      "error": 0.7725754805,
+      "absolute": 0.7725754805,
+      "centered_error": -0.1194029011
+    },
+    "low_egfr": {
+      "observed": -1.6,
+      "predicted": -0.6013478923,
+      "error": 0.9986521077,
+      "absolute": 0.9986521077,
+      "centered_error": 0.1066737261
+    }
+  },
+  "partitions": {
+    "age": {
+      "mae": 0.8430679242,
+      "centered_mae": 0.0489104574,
+      "equal_centered_mae": 0.05,
+      "span_predicted": 0.1824983882,
+      "span_observed": 0.1
+    },
+    "sex": {
+      "mae": 0.8445521637,
+      "centered_mae": 0.200718647,
+      "equal_centered_mae": 0.15,
+      "span_predicted": 0.101437294,
+      "span_observed": 0.3
+    },
+    "bmi": {
+      "mae": 1.0274425055,
+      "centered_mae": 0.2639678697,
+      "equal_centered_mae": 0.2666666667,
+      "span_predicted": 0.0549236035,
+      "span_observed": 0.5
+    },
+    "a1c": {
+      "mae": 0.7186748706,
+      "centered_mae": 0.4705146147,
+      "equal_centered_mae": 0.5333333333,
+      "span_predicted": 0.1748610432,
+      "span_observed": 1.2
+    },
+    "egfr": {
+      "mae": 0.8729647243,
+      "centered_mae": 0.0901294747,
+      "equal_centered_mae": 0.0666666667,
+      "span_predicted": 0.2509855229,
+      "span_observed": 0.2
+    }
+  },
+  "glucose_mg_dl": {
+    "observed": -54.0468,
+    "predicted": -28.2042138222,
+    "error": 25.8425861778
+  },
+  "sensitivity": {
+    "switch": {
+      "a1c_error": 0.8103889849,
+      "fpg_error": 22.1026069646,
+      "sex": {
+        "prediction": 0.1202181682,
+        "error": 0.4202181682,
+        "absolute": 0.4202181682,
+        "vs_equal": 0.1202181682
+      },
+      "age": {
+        "prediction": -0.2128352098,
+        "error": -0.1128352098,
+        "absolute": 0.1128352098,
+        "vs_equal": 0.0128352098
+      }
+    },
+    "measured": {
+      "a1c_error": 0.5982761459,
+      "fpg_error": 14.1508902429,
+      "sex": {
+        "prediction": 0.155601405,
+        "error": 0.455601405,
+        "absolute": 0.455601405,
+        "vs_equal": 0.155601405
+      },
+      "age": {
+        "prediction": -0.2437510895,
+        "error": -0.1437510895,
+        "absolute": 0.1437510895,
+        "vs_equal": 0.0437510895
+      }
+    },
+    "variable": {
+      "a1c_error": 0.8264022814,
+      "fpg_error": 23.1364229438,
+      "sex": {
+        "prediction": 0.1054125703,
+        "error": 0.4054125703,
+        "absolute": 0.4054125703,
+        "vs_equal": 0.1054125703
+      },
+      "age": {
+        "prediction": -0.1926570672,
+        "error": -0.0926570672,
+        "absolute": 0.0926570672,
+        "vs_equal": -0.0073429328
+      }
+    },
+    "smoking": {
+      "a1c_error": 0.9001710121,
+      "fpg_error": 26.1686239582,
+      "sex": {
+        "prediction": 0.0998345435,
+        "error": 0.3998345435,
+        "absolute": 0.3998345435,
+        "vs_equal": 0.0998345435
+      },
+      "age": {
+        "prediction": -0.1797329785,
+        "error": -0.0797329785,
+        "absolute": 0.0797329785,
+        "vs_equal": -0.0202670215
+      }
+    },
+    "marginal": {
+      "a1c_error": 0.889610949,
+      "fpg_error": 25.7491356318,
+      "sex": {
+        "prediction": 0.1191231252,
+        "error": 0.4191231252,
+        "absolute": 0.4191231252,
+        "vs_equal": 0.1191231252
+      },
+      "age": {
+        "prediction": -0.1874309575,
+        "error": -0.0874309575,
+        "absolute": 0.0874309575,
+        "vs_equal": -0.0125690425
+      }
+    },
+    "reduced": {
+      "a1c_error": 0.8920133108,
+      "fpg_error": 25.8413604809,
+      "sex": {
+        "prediction": 0.0982560388,
+        "error": 0.3982560388,
+        "absolute": 0.3982560388,
+        "vs_equal": 0.0982560388
+      },
+      "age": {
+        "prediction": -0.1832101995,
+        "error": -0.0832101995,
+        "absolute": 0.0832101995,
+        "vs_equal": -0.0167898005
+      }
+    },
+    "replication": {
+      "a1c_error": 0.892168361,
+      "fpg_error": 25.853378124,
+      "sex": {
+        "prediction": 0.1074867782,
+        "error": 0.4074867782,
+        "absolute": 0.4074867782,
+        "vs_equal": 0.1074867782
+      },
+      "age": {
+        "prediction": -0.1837420947,
+        "error": -0.0837420947,
+        "absolute": 0.0837420947,
+        "vs_equal": -0.0162579053
+      }
+    },
+    "independent": {
+      "a1c_error": 0.8970303423,
+      "fpg_error": 26.0279496211,
+      "sex": {
+        "prediction": 0.0746137161,
+        "error": 0.3746137161,
+        "absolute": 0.3746137161,
+        "vs_equal": 0.0746137161
+      },
+      "age": {
+        "prediction": -0.1151015565,
+        "error": -0.0151015565,
+        "absolute": 0.0151015565,
+        "vs_equal": -0.0848984435
+      }
+    },
+    "survey": {
+      "a1c_error": 0.8860258605,
+      "fpg_error": 25.5119283221,
+      "sex": {
+        "prediction": 0.0815457919,
+        "error": 0.3815457919,
+        "absolute": 0.3815457919,
+        "vs_equal": 0.0815457919
+      },
+      "age": {
+        "prediction": -0.1799869497,
+        "error": -0.0799869497,
+        "absolute": 0.0799869497,
+        "vs_equal": -0.0200130503
+      }
+    }
+  }
+}
