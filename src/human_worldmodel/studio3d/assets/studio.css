@@ -93489,3 +93489,34 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #xp-cohort .vp-forest-row>.vp-forest-axes{height:15px}
  #xp-cohort .vp-forest-row small{font-size:10.5px;letter-spacing:-.01em}
 }
+/* Reassignment of fixed synthetic profiles. */
+#xp-cohort #xp-vp-r-results{display:grid;gap:12px}
+#xp-cohort #xp-vp-r-order{color:#c7e3ea;border-left:3px solid #59cdc0}
+#xp-cohort #xp-vp-r-sd-label{color:var(--teal);white-space:nowrap}
+#xp-cohort #xp-vp-r-plot{height:149px;margin-bottom:5px;cursor:crosshair}
+#xp-cohort .vp-r-switch{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:14px}
+#xp-cohort .vp-r-graph{display:grid;gap:5px}
+#xp-cohort .vp-r-graph b,#xp-cohort #xp-vp-r-results .xp-row b{font-size:13px;font-weight:620}
+#xp-cohort .vp-r-graph>.xp-row{padding:2px 0}
+#xp-cohort #xp-vp-r-results .xp-row button{flex:0 1 auto}
+#xp-cohort #xp-vp-view[hidden]+section~#xp-vp-parallel{grid-column:1/-1}
+#xp-cohort #xp-vp-parallel .vp-fields{grid-template-columns:1fr 1fr 1.1fr}
+#xp-cohort #xp-vp-parallel .vp-fields select{width:100%}
+#xp-cohort #xp-vp-r-body{display:none}
+@container trial (max-width:812px){
+ #xp-cohort[data-page=parallel] #xp-vp-parallel{order:-1}
+ #xp-cohort #xp-vp-r-body{display:inline-flex}
+}
+@container trial (max-width:550px){
+ #xp-cohort #xp-vp-parallel .vp-fields{grid-template-columns:1fr 1fr}
+ #xp-cohort #xp-vp-parallel .vp-fields>label:last-child{grid-column:span 2;flex-direction:row;align-items:center}
+ #xp-cohort #xp-vp-parallel .vp-fields>label:last-child span{flex:none;font-size:11px}
+ #xp-cohort #xp-vp-parallel .vp-fields select{font-size:12px;padding-inline:5px}
+ #xp-cohort #xp-vp-r-table :is(th,td){font-size:11px;white-space:normal;padding-inline:3px}
+ #xp-cohort #xp-vp-r-table :is(th,td):not(:first-child){white-space:nowrap}
+ #xp-cohort #xp-vp-r-plot{height:120px}
+ #xp-shell #xp-cohort .vp-top .xp-switch{display:grid;grid-template-columns:repeat(6,1fr)}
+ #xp-cohort .vp-top .xp-switch button{grid-column:span 2}
+ #xp-cohort .vp-top .xp-switch button:nth-child(n+4){grid-column:span 3}
+ #xp-cohort .vp-r-switch{flex-wrap:wrap;font-size:13px}
+}

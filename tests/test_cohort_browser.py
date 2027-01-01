@@ -211,3 +211,71 @@ def test_private_edits_are_absent_from_exports_and_bad_requests_fail_closed():
         and z["recorded_sex"] == "F"
         for z in rows
     )
+
+
+def test_parallel_allocation_and_stratum_standardization_match_python():
+    from human_worldmodel.trials import parallel
+
+    items = node("""
+      require('./hwm_trial_parallel.js');
+      const P=globalThis.HWMStudio.TrialParallel;
+      const cases=[
+       [500,1245,'simple',3,1,10,24,.6],
+       [500,0,'age-sex',2,275,25,17,.9],
+       [5000,4294967295,'renal-glucose',3,400,25,52,.25],
+       [13,66,'simple',2,12,10,0,.6]
+      ];
+      print(cases.map(([n,seed,scheme,count,draw,mg,weeks,sd])=>{
+        const people=T.generate({n,seed}),cfg={...T.standard,weeks,mg};
+        const plan=P.layout(people,seed,count,scheme);
+        const trial=P.evaluate(plan,T.simulate(people,cfg).rows,cfg,sd);
+        const {arms,estimates}=trial.sample(draw);
+        const contrasts={};
+        for(const [k,{values,...rest}] of Object.entries(trial.contrasts))contrasts[k]=rest;
+        return {n,seed,scheme,count,draw,mg,weeks,sd,arms,estimates,contrasts};
+      }));
+    """)
+    for c in items:
+        q = g.generate(c["n"], seed=c["seed"])
+        settings = {k: c[k] for k in ("seed", "scheme", "weeks", "mg", "sd", "draw")}
+        expected = parallel.run(q, r.parameters(q), arms=c["count"], **settings)
+        for mg, b in c["arms"].items():
+            assert b == pytest.approx(expected["arms"][mg], abs=1e-9)
+        for label, values in c["contrasts"].items():
+            d = expected["contrasts"][label]
+            assert c["estimates"][label] == pytest.approx(d["estimate"], abs=1e-9)
+            for k, v in values.items():
+                assert v == pytest.approx(d[k], abs=1e-9)
+
+
+def test_randomized_csv_rebuilds_weighted_means_and_never_accepts_one_sided_strata():
+    d = node("""
+        require('./hwm_trial_parallel.js');
+        const P=globalThis.HWMStudio.TrialParallel;
+        const d={n:500,seed:1245};
+        const q=T.generate(d), p=P.layout(q,d.seed,3,'age-sex'), protocol={...T.standard,background:'metformin',smoking:'former'};
+        const rows=T.simulate(q,protocol).rows;
+        const result=P.evaluate(p,rows,protocol,.6);
+        assert.throws(()=>P.layout(q.slice(0,1),d.seed,3),RangeError);
+        assert.throws(()=>P.layout(q.slice(0,5),d.seed,3,'age-sex'),RangeError);
+        assert.throws(()=>P.layout(q,d.seed,2,'sex'),RangeError);
+        assert.throws(()=>P.evaluate(p,rows,protocol,NaN),RangeError);
+        assert.throws(()=>result.sample(401),RangeError);
+        const opts={count:3,scheme:'age-sex',sd:.6,draw:39};
+        const text=P.csv(d,protocol,opts);
+        q[0].a1c=9.712345;
+        assert.equal(text,P.csv(d,protocol,{...opts,edited:q[0]}));
+        assert.equal(T.request("가상 임상시험 무작위 배정").trialPage,"parallel");
+        print({text,arms:result.sample(opts.draw).arms});
+    """)
+    rows = list(csv.DictReader(io.StringIO(d["text"])))
+    assert len(rows) == 500
+    assert len({v["synthetic_id"] for v in rows}) == 500
+    for m, values in d["arms"].items():
+        assigned = [v for v in rows if v["assigned_mg"] == m]
+        assert len(assigned) == values["n"]
+        wt = [float(v["stratum_weight"]) for v in assigned]
+        assert sum(wt) == pytest.approx(1, abs=1e-7)
+        assert np.dot(
+            wt, [float(v["assigned_change_pp"]) for v in assigned]
+        ) == pytest.approx(values["mean_change_pp"], abs=1e-7)

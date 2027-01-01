@@ -56,13 +56,14 @@
   }
   // Monte Carlo draws indexed by person and slot. A design edit or a
   // different number of subjects never shifts the next person's noise.
+  function uniform(seed, index, slot) {
+    let x = (imul(index * 32 + slot + 1, 0x9e3779b9) + seed) >>> 0;
+    x = imul(x ^ (x >>> 16), 0x85ebca6b);
+    x = imul(x ^ (x >>> 13), 0xc2b2ae35);
+    return (((x ^ (x >>> 16)) >>> 0) + 0.5) / 4294967296;
+  }
   function draws(seed, index) {
-    function unit(slot) {
-      let x = (imul(index * 32 + slot + 1, 0x9e3779b9) + seed) >>> 0;
-      x = imul(x ^ (x >>> 16), 0x85ebca6b);
-      x = imul(x ^ (x >>> 13), 0xc2b2ae35);
-      return (((x ^ (x >>> 16)) >>> 0) + 0.5) / 4294967296;
-    }
+    const unit = (slot) => uniform(seed, index, slot);
     const z = [];
     for (let i = 4; i < 16; i += 2) {
       const r = sqrt(-2 * log(unit(i))),
@@ -444,6 +445,8 @@
     if (!m) return null;
     const tail = input.slice(m[0].length);
     if (!tail) return { tab: 'cohort' };
+    if (/^(?:무작위\s*배정|배정|randomi[sz]ed|parallel)$/.test(tail))
+      return { tab: 'cohort', trialPage: 'parallel' };
     if (/^(?:개인|한 사람|individual|profile)$/.test(tail)) return { tab: 'cohort', trialPage: 'individual' };
     if (/^(?:하위집단|하위 집단|subgroups)$/.test(tail))
       return { tab: 'cohort', trialPage: 'evidence', within: true };
@@ -484,6 +487,8 @@
   }
   S.Trial = Object.freeze({
     request,
+    uniform,
+    quantile,
     filtration,
     defaults,
     standard,

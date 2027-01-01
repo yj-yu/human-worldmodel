@@ -738,6 +738,30 @@ def cmd_optimize(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_cohort(args: argparse.Namespace) -> int:
+    """Synthetic recruitment only. Never opens a personal store."""
+    try:
+        from human_worldmodel.trials.report import cohort, describe
+    except ModuleNotFoundError as exc:
+        if exc.name != "numpy":
+            raise
+        print("Install human-worldmodel[forecast] for synthetic trials", file=sys.stderr)
+        return 1
+    try:
+        report = cohort(
+            n=args.n, seed=args.seed, low=args.min_age, high=args.max_age,
+            female_share=args.female_share, mix=args.mix or args.group, mode=args.mode,
+            mg=args.mg, weeks=args.weeks, background=args.background, smoking=args.smoking,
+            variable=not args.fixed_effects, measured=args.direct_fpg, arms=args.arms,
+            scheme=args.scheme, sd=args.sd, draw=args.draw,
+        )
+    except (TypeError, ValueError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+    print(json.dumps(report, allow_nan=False, indent=2) if args.json else describe(report))
+    return 0
+
+
 def cmd_trial(args: argparse.Namespace) -> int:
     out_path: Path | None = None
     raw_out = getattr(args, "out", None)
@@ -1604,6 +1628,36 @@ def build_parser() -> argparse.ArgumentParser:
     p_opt.add_argument("--out", type=str, default=None, help="Optional JSON output file path")
     p_opt.add_argument("--json", action="store_true", help="Print full Pareto report as JSON")
     p_opt.set_defaults(func=cmd_optimize)
+
+    p_cohort = sub.add_parser(
+        "cohort", help="Simulate synthetic adults and randomized empagliflozin research arms",
+        description="No patient input. Not validated for clinical decisions. Requires the forecast extra.",
+    )
+    p_cohort.add_argument("--n", type=int, default=500, help="1–250000 paired, up to 5000 with --arms")
+    p_cohort.add_argument("--seed", type=int, default=1245)
+    p_cohort.add_argument("--min-age", type=int, default=20)
+    p_cohort.add_argument("--max-age", type=int, default=79)
+    p_cohort.add_argument("--female-share", type=float, help="Recruitment probability from 0 to 1")
+    mix = p_cohort.add_mutually_exclusive_group()
+    mix.add_argument("--group", choices=("hispanic", "white", "black", "asian", "other"),
+                     help="One US survey category. All but the first exclude Hispanic origin.")
+    mix.add_argument("--mix", nargs=5, type=float, metavar=("H", "W", "B", "A", "O"),
+                     help="Relative survey shares in the same order as --group")
+    p_cohort.add_argument("--mode", choices=("joint", "pooled", "independent"), default="joint")
+    p_cohort.add_argument("--mg", type=int, choices=(10, 25), default=10,
+                          help="Historical active arm for paired and two-arm comparisons")
+    p_cohort.add_argument("--weeks", type=int, default=24, help="Follow-up, 0–52 weeks")
+    p_cohort.add_argument("--background", default="none",
+                          choices=("none", "metformin", "metformin+su", "pioglitazone"))
+    p_cohort.add_argument("--smoking", choices=("never", "former", "current"), default="never")
+    p_cohort.add_argument("--fixed-effects", action="store_true", help="Disable latent PK and response effects")
+    p_cohort.add_argument("--direct-fpg", action="store_true", help="Use simulated FPG directly")
+    p_cohort.add_argument("--arms", type=int, choices=(2, 3), help="Also assign placebo and one or both study arms")
+    p_cohort.add_argument("--scheme", choices=("simple", "age-sex", "renal-glucose"), default="simple")
+    p_cohort.add_argument("--sd", type=float, default=0.6, help="Background HbA1c change SD in pp, 0–2")
+    p_cohort.add_argument("--draw", type=int, default=1, help="Allocation 1–400 of the same cohort")
+    p_cohort.add_argument("--json", action="store_true", help="Print synthetic summaries as JSON")
+    p_cohort.set_defaults(func=cmd_cohort)
 
     p_trial = sub.add_parser(
         "trial", help="Run Virtual N-of-1 clinical trial across Kalman posterior draws"

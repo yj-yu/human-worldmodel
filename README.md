@@ -4,7 +4,7 @@
 
 **[전신 시뮬레이터 열기](https://yj-yu.github.io/human-worldmodel/)** · [평균 곡선이 맞으면 개인도 맞을까?](https://yj-yu.github.io/human-worldmodel/research/visits.html) · [회수된 포도당은 얼마나 머물렀나](https://yj-yu.github.io/human-worldmodel/research/residence.html) · [혈중 유입 지도](https://yj-yu.github.io/human-worldmodel/#world/jets/map) · [검체 비교 방법](docs/128-entry-map.md) · [먼저 소변을 보면 다음 검체에 어떤 포도당이 남을까?](https://yj-yu.github.io/human-worldmodel/research/origins.html) · [그림 목차](https://yj-yu.github.io/human-worldmodel/#atlas) · [모근 확대](https://yj-yu.github.io/human-worldmodel/#skin-root) · [심장 네 방 단면](https://yj-yu.github.io/human-worldmodel/#heart-four-chamber) · [대뇌피질](https://yj-yu.github.io/human-worldmodel/#brain-lobes) · [기관지와 폐혈관](https://yj-yu.github.io/human-worldmodel/#lungs-tree) · [신장 내부](https://yj-yu.github.io/human-worldmodel/#kidney-interior)
 
-**[가상 임상시험](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial)** · [모집 조건](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/design) · [한 사람의 검사값 바꾸기](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/individual) · [실제 10개 시험과 비교](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/validation) · [엠파글리플로진 연구 모형의 범위와 한계](docs/173-virtual-trials.md)
+**[가상 임상시험](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial)** · [모집 조건](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/design) · [한 사람의 검사값 바꾸기](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/individual) · [무작위 배정](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/randomized) · [실제 10개 시험과 비교](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/validation) · [하위집단 차이](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/subgroups) · [엠파글리플로진 연구 모형의 범위와 한계](docs/173-virtual-trials.md)
 
 **[약물 분포와 반응](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure)** · `약물 실험` · [혈관](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/blood) · [결합 구조](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/target) · [상호작용](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/interactions) · [오차 분석](docs/164-drug-distribution.md)
 
@@ -685,6 +685,10 @@ hwm evolution benchmark --slot all --seed 42 --out /tmp/arena.json
 # 8) 안전제약 다목적 Pareto 최적화 & 가상 N-of-1 임상시험
 hwm optimize --days 14 --budget 24 --seed 42 --out /tmp/pareto.json
 hwm trial --arms baseline,structured_hypertrophy,metabolic_zone2 --days 14 --draws 15 --design parallel
+
+# 엠파글리플로진 가상 모집과 배정 실험 (pip install -e '.[forecast]')
+hwm cohort --arms 3 --n 500 --seed 1245 --weeks 24
+hwm cohort --min-age 65 --max-age 79 --female-share 1 --n 200 --arms 2 --scheme renal-glucose --json
 
 # 9) BodyParts3D 4.0 참조 아틀라스 캐시 확인 및 5-스케일 3D 스튜디오 실행
 hwm atlas status

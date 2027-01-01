@@ -4116,6 +4116,7 @@
       ['#world/kidney', ['kidney']],
       ['#world/trial', ['exposure', { tab: 'cohort' }]],
       ['#world/trial/design', ['exposure', { tab: 'cohort', trialPage: 'design' }]],
+      ['#world/trial/randomized', ['exposure', { tab: 'cohort', trialPage: 'parallel' }]],
       ['#world/trial/individual', ['exposure', { tab: 'cohort', trialPage: 'individual' }]],
       ['#world/trial/validation', ['exposure', { tab: 'cohort', trialPage: 'evidence' }]],
       ['#world/trial/subgroups', ['exposure', { tab: 'cohort', trialPage: 'evidence', within: true }]],

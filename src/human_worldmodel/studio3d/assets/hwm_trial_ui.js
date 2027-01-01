@@ -69,6 +69,23 @@
       () => openPage('individual'),
       signal,
     );
+    let designReturn = 'overview';
+    const parallel = S.TrialParallelUI.create({
+      node,
+      t,
+      bind,
+      listen,
+      show,
+      val,
+      set,
+      write,
+      html,
+      draw,
+      openPage,
+      download,
+      signal,
+    });
+    bind('r-export', () => parallel.save(design, protocol));
     const isCase = () => page === 'individual';
     const numField = (k) => node(k).valueAsNumber;
     function warning(k, s = '') {
@@ -152,8 +169,8 @@
         edited = false;
         editor = null;
         simulate();
-        openPage('overview');
-        node('design-open').focus({ preventScroll: true });
+        openPage(designReturn);
+        node(designReturn === 'parallel' ? 'r-recruit' : 'design-open').focus({ preventScroll: true });
       } catch (error) {
         if (!(error instanceof RangeError)) throw error;
         warning('design-error', error.message);
@@ -468,9 +485,20 @@
       const evidence = page === 'evidence';
       show('view', !evidence);
       show('protocol', !evidence);
-      for (const k of ['design', 'overview', 'individual', 'evidence']) show(k, k === page);
+      const multi = page === 'parallel' && parallel.three();
+      show('dose-controls', !multi);
+      show('r-schedule', multi);
+      for (const k of ['design', 'overview', 'individual', 'parallel', 'evidence']) show(k, k === page);
       q('cohort').dataset.page = page;
       if (evidence) {
+        scene.set({}, false);
+        return;
+      }
+      const allocation = page === 'parallel' ? parallel.render(people, sim, design, protocol, index) : null;
+      if (page === 'parallel' && !allocation) {
+        stop();
+        kinetic = null;
+        show('view', false);
         scene.set({}, false);
         return;
       }
@@ -484,11 +512,14 @@
       const person = selected.q;
       const changed = isCase() && edited;
       write('id', code(person) + (changed ? ' *' : ''));
-      write('demographic', `${person.age}${yr} · ${sex(person.female)} · ${names[T.groups[person.group]]}`);
+      write(
+        'demographic',
+        `${person.age}${yr} · ${sex(person.female)} · ${allocation?.label ?? names[T.groups[person.group]]}`,
+      );
       set('index', index + 1);
       node('index').setAttribute('aria-valuetext', code(person));
       const steady = val('period') === 'repeat';
-      kinetic = T.kinetics(selected.p, protocol.mg, steady);
+      kinetic = T.kinetics(selected.p, allocation?.amount ?? protocol.mg, steady);
       originalCurve = changed ? T.kinetics(baselineRow.p, protocol.mg, steady) : null;
       if (page === 'overview') overview();
       if (isCase()) individual();
@@ -584,10 +615,13 @@
       if (playing) playId = requestAnimationFrame(tick);
     }
     function openPage(k) {
-      if (!['overview', 'individual', 'design', 'evidence'].includes(k)) return;
+      if (!['overview', 'individual', 'design', 'parallel', 'evidence'].includes(k)) return;
       stop();
       if (k === 'individual' && !editor) loadEditor();
-      if (k === 'design') loadDesign(design);
+      if (k === 'design') {
+        if (page !== 'design') designReturn = page === 'parallel' ? 'parallel' : 'overview';
+        loadDesign(design);
+      }
       page = k;
       draw();
       q('cohort').closest('.w-dialog-body').scrollTop = 0;
@@ -719,7 +753,7 @@
     bind('defaults', () => loadDesign(T.defaults));
     bind('shuffle', () => set('seed', (Number(val('seed')) + 1) >>> 0));
     bind('apply', apply);
-    bind('cancel', () => openPage('overview'));
+    bind('cancel', () => openPage(designReturn));
     bind('restore', restore);
     bind('calculate', calculate);
     for (const key of fields) listen(key, 'input', () => updateEditor(key));
@@ -778,6 +812,7 @@
       dispose() {
         close();
         resize.disconnect();
+        parallel.dispose();
         editor = null;
         people = null;
         sim = null;

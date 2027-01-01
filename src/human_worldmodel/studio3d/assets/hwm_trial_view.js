@@ -31,7 +31,8 @@
     return `<section id="xp-vp-protocol" class="vp-bar">
   <div class="vp-studybar">
    <div class="vp-study-title"><b>${t('엠파글리플로진', 'Empagliflozin')}</b><small>${t('위약 대비 · 연구용', 'vs placebo · Research')}</small></div>
-   ${switcher('mg', { 10: '10 mg', 25: '25 mg' })}
+   <div id="xp-vp-dose-controls">${switcher('mg', { 10: '10 mg', 25: '25 mg' })}</div>
+   <small id="xp-vp-r-schedule" hidden>${t('위약 · 10 · 25 mg', 'Placebo · 10 · 25 mg')}</small>
    <div class="vp-follow"><output id="xp-vp-week" for="xp-vp-weeks"></output>${range('weeks', t('추적 기간, 주', 'Follow-up in weeks'), 0, 52, 1, 24)}</div>
    ${btn('advanced', t('모형 설정', 'Model options'), 'aria-controls="xp-vp-options" aria-expanded="false"')}
   </div>
@@ -176,10 +177,10 @@
     return `<section id="xp-cohort" hidden>
    <div class="vp-top">
     <div>${btn('return', t('← 약물 실험실', '← Drug lab'))}<h3>${t('가상 임상시험', 'Virtual trial')}</h3><small>${t('합성 성인 · 혈장과 혈당', 'Synthetic adults · Plasma & glucose')}</small></div>
-    ${switcher('page', { overview: t('집단 탐색', 'Cohort'), design: t('모집 설정', 'Recruit'), individual: t('한 사람', 'Individual'), evidence: t('실측 대조', 'Validation') })}
+    ${switcher('page', { overview: t('집단 탐색', 'Cohort'), design: t('모집 설정', 'Recruit'), individual: t('한 사람', 'Individual'), parallel: t('무작위 배정', 'Randomize'), evidence: t('실측 대조', 'Validation') })}
    </div>
    ${protocol(t)}
-   <div class="vp-jump">${btn('to-main', t('집단 결과 보기 ↓', 'View cohort ↓'))}${btn('to-scene', t('3D와 혈장 농도 보기 ↓', 'View 3D & plasma ↓'))}</div><div class="vp-layout">${body(t)}${summary(t)}${recruitment(t)}${individual(t)}${evidence(t)}</div>
+   <div class="vp-jump">${btn('to-main', t('집단 결과 보기 ↓', 'View cohort ↓'))}${btn('to-scene', t('3D와 혈장 농도 보기 ↓', 'View 3D & plasma ↓'))}</div><div class="vp-layout">${body(t)}${summary(t)}${recruitment(t)}${individual(t)}${S.TrialParallelUI.markup(t)}${evidence(t)}</div>
    <small class="vp-caption">${t('실험용 가상 집단입니다. 개인 진단·약 선택·복용량 결정에 사용할 수 없습니다. 3D 형상은 공통 해부 모형입니다.', 'Research simulation only. Unsuitable for diagnosis, drug selection or dosing. The atlas geometry is shared.')}</small>
    </section>`;
   }

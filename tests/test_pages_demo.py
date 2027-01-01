@@ -196,9 +196,9 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     assert sources["hwm_beat_data.js"].startswith("hwm_tables_")
     assert sources["hwm_collection_data.js"].startswith("hwm_tables_")
     assert sources["hwm_collection_fit.js"].startswith("hwm_pack_")
-    for suffix in ("data", "engine"):
+    for suffix in ("data", "engine", "parallel"):
         assert sources[f"hwm_trial_{suffix}.js"] == "hwm_body_geometry.js"
-    for suffix in ("charts", "evidence", "view", "ui"):
+    for suffix in ("charts", "evidence", "view", "ui", "parallel_ui"):
         assert sources[f"hwm_trial_{suffix}.js"].startswith("hwm_pack_")
     for name in ("hwm_islet_data.js", "hwm_glomerulus_data.js", "hwm_sglt2_data.js", "hwm_exposure_routes_data.js"):
         assert sources[name] == "hwm_micro_geometry.js"
@@ -29499,4 +29499,73 @@ def test_synthetic_trial_matches_profile_to_panel_without_exporting_edits(staged
         assert page.eval_on_selector("#xp-cohort", "el=>el.scrollWidth<=el.clientWidth+2")
     page.click('#w-dialog [data-w="dismiss"]')
     assert page.inner_text("#w-events") == timeline
+    assert not any(event.is_set() for event in started.values())
+
+
+def test_parallel_trial_preserves_assignments_and_exports_actual_arm_changes(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1280, "height": 885})
+    page.goto(base + "?lang=en#world/trial/randomized", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#xp-vp-r-plot svg:visible")
+    page.context.set_offline(True)
+    before = page.inner_text("#w-events")
+
+    def field(k):
+        return page.locator("#xp-vp-" + k)
+
+    def read(k):
+        return field(k).inner_text()
+
+    def assignments():
+        with page.expect_download() as download:
+            field("r-export").click()
+        return list(csv.DictReader(io.StringIO(download.value.path().read_text(encoding="utf-8-sig"))))
+
+    assert read("r-number") == "1 / 400" and "53" in read("r-order")
+    assert read("r-paired") == "−0.087" and read("r-spread") == "0.082"
+    r = assignments()
+    assert len(r) == 500
+    placebo = next(row["synthetic_id"] for row in r if row["assigned_mg"] == "0")
+    field("index").evaluate("""(el,x)=>{el.value=x;el.dispatchEvent(new Event("input"))}""", int(placebo[1:]))
+    assert read("id") == placebo and float(read("now")) == 0
+    field("r-next").click()
+    assert read("r-number") == "2 / 400" and read("r-paired") == "−0.087"
+    field("r-plot").click(position={"x": 39, "y": 30})
+    assert read("r-number") != "2 / 400" and float(read("r-realized").replace("−", "-")) < -0.25
+    field("r-sd").press("ArrowRight")
+    assert field("r-sd").input_value() == "0.65"
+    field("weeks").press("Home")
+    page.wait_for_selector("#xp-vp-r-sd:disabled")
+    assert field("r-sd").input_value() == "0"
+    assert read("r-realized") == "0.000" and read("r-spread") == "0.000"
+    field("weeks").press("ArrowRight")
+    page.wait_for_selector("#xp-vp-r-sd:enabled")
+    assert field("r-sd").input_value() == "0.65"
+    field("r-scheme").select_option("age-sex")
+    d = assignments()
+    assert all(a["synthetic_id"] == b["synthetic_id"] for a, b in zip(r, d))
+    assert any(a["assigned_mg"] != b["assigned_mg"] for a, b in zip(r, d))
+    for mg in ("0", "10", "25"):
+        assert sum(float(x["stratum_weight"]) for x in d if x["assigned_mg"] == mg) == pytest.approx(1)
+    field("r-count").select_option("two")
+    page.click('[data-xp-vp-mg="25"]')
+    assert field("r-contrast").input_value() == "25-0"
+    assert {x["assigned_mg"] for x in assignments()} == {"25", "0"}
+    field("r-recruit").click()
+    field("n").fill("1")
+    field("apply").click()
+    assert field("r-error").is_visible() and not field("r-results").is_visible()
+    field("r-recruit").click()
+    field("n").fill("500")
+    field("apply").click()
+    assert field("r-results").is_visible() and not field("r-error").is_visible()
+    page.set_viewport_size({"width": 320, "height": 736})
+    assert page.eval_on_selector("#xp-cohort", "el=>el.scrollWidth<=el.clientWidth+2")
+    field("r-body").click()
+    page.wait_for_selector("#xp-vp-mount #xp-stage:visible")
+    page.click('#w-dialog [data-w="dismiss"]')
+    assert page.inner_text("#w-events") == before
     assert not any(event.is_set() for event in started.values())

@@ -4,7 +4,8 @@
 [모집](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/design) ·
 [한 사람](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/individual) ·
 [실측 대조](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/validation) ·
-[하위집단 차이](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/subgroups)
+[하위집단 차이](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/subgroups) ·
+[무작위 배정](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/randomized)
 
 엠파글리플로진의 공개 모형으로 **누구를 모집했는지**, **같은 가상 인물에서
 어떤 값을 바꿨는지**, **과거 임상시험 평균을 얼마나 맞혔는지**를 따로 살펴본다.
@@ -66,6 +67,45 @@
 모든 순서에서 평균한다. 진단 시 나이가 20세 미만이 되는 중간 조합을 피하기
 위해 연령과 기간을 함께 움직인다. 반올림 전 기여분 합계는 원본과 수정본의
 모형 차이와 같다. 이 분해로 임상적인 인과관계를 확인할 수는 없다.
+
+## 배정만 바꿔 같은 사람들로 다시 시험하기
+
+[무작위 배정](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/randomized)에서
+위약·10 mg·25 mg 세 군을 사용하거나 위약과 선택한 한 군만 비교한다.
+‘가상 임상시험 무작위 배정’으로도 열 수 있다. 그래프의 막대를 누르면 그
+위치에 가장 가까운 배정을 불러온다. 방향키로 사람을 바꾸며 실제로 배정된
+군과 전신 혈장 농도를 볼 수 있다. 위약이면 해당 성분의 농도는 0이다.
+
+- **전체 짝비교**는 같은 사람에게 두 조건을 모두 적용한 가상 차이의 평균이다.
+- **이번 배정**은 각 사람에게 하나의 군을 배정하고 두 군의 HbA1c 변화량
+  평균을 뺀다. 층화하면 각 층의 원래 비율을 유지한다. 배정 CSV에서
+  `assigned_mg`별로 `assigned_change_pp × stratum_weight`를 합산하면
+  각 군의 표시값이 나온다. 비어 있지 않은 각 층에 군 수 이상의 인원이 필요하다.
+- **배정 표준편차**는 현재 모집한 사람들과 그 반응을 고정하고 무작위로
+  배정할 때 생기는 차이의 표준편차다. 막대는 실제 계산한 400회 빈도다.
+  중앙 95% 범위에는 사람을 새로 모집할 때 생기는 차이나 모형 오차가 빠져 있다.
+- **배경 변화**는 각 사람의 모든 조건에 동일하게 더한다. 12주 위약군
+  [271명의 관측 표준편차](https://clinicaltrials.gov/study/NCT01370005?tab=results)
+  0.60%p를 기본값으로 삼았다. 0주에는 0이다. 기간별 위약 반응과 개인의
+  시간 경과는 검증되지 않았다.
+
+기본 시드 1245와 24주, 500명에서 25 mg군과 10 mg군의 짝비교는 −0.087%p다.
+배정만 400회 바꾸면 53회는 25 mg군의 평균 감소폭이 더 작다. 배경 변동을
+0으로 줄여도 9회는 순서가 바뀐다. 이 빈도로 임상 성공 확률을 추정할 수 없다.
+[분산식과 설정별 결과](../tools/evidence/EXPOSURE_COHORT_PARALLEL.md)를 함께 확인한다.
+
+## 명령행에서 재현하기
+
+```sh
+python -m pip install -e '.[forecast]'
+hwm cohort --arms 3 --n 500 --seed 1245 --weeks 24
+hwm cohort --n 200 --min-age 65 --max-age 79 --female-share 1 --mix 1 1 1 1 1 --arms 3 --scheme age-sex --draw 2
+hwm cohort --arms 2 --mg 25 --scheme renal-glucose --sd 0.75 --draw 400 --json
+```
+
+`--mix`는 위 미국 조사 범주의 순서대로 상대 비중을 받는다. 각 범주에서
+뽑힌 수는 달라질 수 있다. `--arms`를 생략하면 합성 25만 명까지 짝비교만
+계산한다. 명령행은 환자 저장소를 읽거나 변경하지 않으며 집계만 출력한다.
 
 ## 수치와 검증
 
