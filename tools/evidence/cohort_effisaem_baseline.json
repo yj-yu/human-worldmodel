@@ -1,0 +1,142 @@
+{
+  "doi": "10.4103/ijem.ijem_189_23",
+  "pmcid": "PMC11642514",
+  "sha256": "bbb71f84083305577297bd88ad8028b6ff8b1552ff18b5ad884351de91de389a",
+  "n": 1340,
+  "baseline": {
+    "age": {
+      "mean": 50.3,
+      "sd": 9.0
+    },
+    "height": {
+      "mean": 157.3,
+      "sd": 7.1
+    },
+    "weight": {
+      "mean": 73.4,
+      "sd": 10.3
+    },
+    "bmi": {
+      "mean": 29.7,
+      "sd": 4.3
+    },
+    "fpg_mmol": {
+      "mean": 11.2,
+      "sd": 2.7
+    },
+    "a1c": {
+      "mean": 9.9,
+      "sd": 1.4
+    },
+    "egfr": {
+      "mean": 72.6,
+      "sd": 19.6
+    }
+  },
+  "metformin": 968,
+  "su": 34,
+  "partitions": {
+    "age": {
+      "young": {
+        "n": 678,
+        "baseline": {
+          "mean": 10.0,
+          "sd": 1.4
+        }
+      },
+      "older": {
+        "n": 662,
+        "baseline": {
+          "mean": 9.8,
+          "sd": 1.3
+        }
+      }
+    },
+    "sex": {
+      "male": {
+        "n": 704,
+        "baseline": {
+          "mean": 9.8,
+          "sd": 1.3
+        }
+      },
+      "female": {
+        "n": 636,
+        "baseline": {
+          "mean": 10.0,
+          "sd": 1.4
+        }
+      }
+    },
+    "bmi": {
+      "low_bmi": {
+        "n": 74,
+        "baseline": {
+          "mean": 9.9,
+          "sd": 1.6
+        }
+      },
+      "mid_bmi": {
+        "n": 318,
+        "baseline": {
+          "mean": 9.8,
+          "sd": 1.6
+        }
+      },
+      "high_bmi": {
+        "n": 948,
+        "baseline": {
+          "mean": 9.9,
+          "sd": 1.3
+        }
+      }
+    },
+    "a1c": {
+      "low_a1c": {
+        "n": 178,
+        "baseline": {
+          "mean": 7.9,
+          "sd": 0.3
+        }
+      },
+      "mid_a1c": {
+        "n": 612,
+        "baseline": {
+          "mean": 9.3,
+          "sd": 0.4
+        }
+      },
+      "high_a1c": {
+        "n": 550,
+        "baseline": {
+          "mean": 11.2,
+          "sd": 1.1
+        }
+      }
+    },
+    "egfr": {
+      "high_egfr": {
+        "n": 240,
+        "baseline": {
+          "mean": 9.3,
+          "sd": 1.5
+        }
+      },
+      "mid_egfr": {
+        "n": 656,
+        "baseline": {
+          "mean": 9.9,
+          "sd": 1.3
+        }
+      },
+      "low_egfr": {
+        "n": 444,
+        "baseline": {
+          "mean": 10.2,
+          "sd": 1.3
+        }
+      }
+    }
+  },
+  "threshold_note": "Table 1 uses ≥10%. Table 2 uses >10%. Their counts may differ."
+}
