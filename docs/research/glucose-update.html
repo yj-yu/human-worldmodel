@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>혈당을 한 번 더 재면 · One extra glucose reading · Human World Model</title>
+<style>:root{color:#17363d;background:#f7f7f2;font:17px/1.6 Arial,"Noto Sans CJK KR",sans-serif;--teal:#00655a;--orange:#a43d15;--line:#c9d6d1;--dim:#455e62}
+*{box-sizing:border-box}
+body{max-width:1296px;padding:0 clamp(16px,4vw,60px) 54px;margin:auto;overflow-wrap:anywhere;word-break:keep-all}
+a{color:var(--teal);text-underline-offset:4px}
+nav,.picker,footer,.legend,.links{display:flex;gap:8px;align-items:center}
+nav{height:76px;font-size:.87rem;border-bottom:2px solid var(--teal)}
+nav a{margin-right:auto;text-decoration:none;font-weight:bold}
+input{position:absolute;width:1px;height:1px;clip-path:inset(50%);margin:0}
+label{font-size:.87rem;border-radius:5px;padding:7px 14px;font-weight:bold;color:var(--teal);cursor:pointer}
+label:hover{background:#dfebe6}
+#ko:checked~nav [for=ko],#en:checked~nav [for=en],#h30:checked~.picker [for=h30],#h60:checked~.picker [for=h60],#h120:checked~.picker [for=h120]{color:white;background:var(--teal)}
+#ko:checked~main [lang=en],#en:checked~main [lang=ko],#ko:checked~footer [lang=en],#en:checked~footer [lang=ko],.result{display:none}
+#h30:checked~.t30,#h60:checked~.t60,#h120:checked~.t120{display:block}
+#ko:focus-visible~nav [for=ko],#en:focus-visible~nav [for=en],#h30:focus-visible~.picker [for=h30],#h60:focus-visible~.picker [for=h60],#h120:focus-visible~.picker [for=h120],a:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
+header{padding:44px 0 25px;max-width:980px}
+.kicker,.tag{font-size:.77rem;letter-spacing:.07em;font-weight:bold;color:var(--teal)}
+h1,h2,figcaption{letter-spacing:-.03em;line-height:1.26;text-wrap:balance}
+h1{font-size:clamp(2rem,4.3vw,3.35rem);margin:.36em 0}
+h1 [lang=en],h2 [lang=en]{font-family:Georgia,serif;font-weight:normal}
+h2{margin:1.55em 0 .5em;font-size:clamp(1.36rem,2.7vw,1.95rem)}
+p{margin:.6em 0}
+header p{font-size:1.14rem;max-width:870px}
+.note,.guide,.secondary,small,footer,.legend,.checks b{font-size:.87rem;color:var(--dim)}
+.note{margin-top:1.1em}
+.links{margin-top:22px;gap:12px 26px;flex-wrap:wrap}
+.links a:first-child{padding:11px 20px;border-radius:5px;background:var(--teal);color:white;text-decoration:none;font-weight:bold}
+.picker{gap:4px;border-top:1px solid var(--line);padding:19px 0 10px;flex-wrap:wrap}
+.picker>b{margin-right:10px}
+.result{font-variant-numeric:tabular-nums}
+.forests,.tables,.text{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:14px 0}
+figure,table{border-top:3px solid var(--teal);background:white;margin:0}
+figure{padding:22px 24px;--first:94px;--last:155px}
+figcaption{font-size:1.26rem;font-weight:700}
+.tag{vertical-align:middle;margin-right:14px}
+.secondary{margin:.35em 0 1em}
+.estimate{display:grid;grid-template-columns:var(--first) 1fr var(--last);align-items:center;border-top:1px solid #e2e9e5;font-size:.95rem}
+.estimate b,small{display:block;line-height:1.45}
+small{font-size:.74rem}
+.gain,.legend b{--tone:var(--teal)}
+.loss,.legend strong{--tone:var(--orange)}
+.plot{position:relative;height:65px;background:linear-gradient(to right,transparent calc(50% - .6px),#789090 calc(50% - .6px),#789090 calc(50% + .6px),transparent calc(50% + .6px))}
+.plot i,.plot b{display:block;position:absolute;top:50%;color:var(--tone);transform:translateY(-50%)}
+.plot i{height:11px;border-left:2px solid;border-right:2px solid;background:linear-gradient(currentColor,currentColor) no-repeat center/100% 2px}
+.plot b{margin-left:-5px;width:10px;height:10px;background:currentColor;border-radius:50%}
+.axis{display:flex;justify-content:space-between;margin:0 var(--last) 0 var(--first);font-size:.72rem;color:var(--dim);border-top:1px solid var(--line)}
+.axis span:nth-child(2){position:absolute;left:50%;transform:translateX(-50%)}
+.axis{position:relative}
+.value{text-align:right;white-space:nowrap}
+.value b,.legend strong,.legend b{color:var(--tone)}
+.legend{justify-content:center;text-align:center;gap:24px;font-size:.82rem}
+.legend b,.legend strong{white-space:nowrap}
+.tables{grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 26px}
+table{font-size:.84rem;border-collapse:collapse;line-height:1.32;width:100%}
+caption{text-align:left;font-weight:bold;font-size:1rem;margin-bottom:.55rem}
+caption small{display:inline;margin-left:6px;font-weight:normal}
+th,td{text-align:right;padding:10px 7px;border-bottom:1px solid #dee6e1;white-space:nowrap}
+th:first-child{text-align:left;white-space:normal}
+thead th{color:var(--teal)}
+th small{font-size:.69rem;font-weight:normal}
+tbody tr:nth-child(even){background:#e8f1eb}
+summary{color:var(--teal);cursor:pointer;font-weight:bold;padding:.85em 0}
+details{border-top:1px solid var(--line)}
+.checks b{display:block;margin-bottom:6px}
+.text{gap:10px 36px}
+.text h3{margin:12px 0 .5em}
+.text p{font-size:.96rem}
+article{margin-top:3em;border-top:2px solid var(--teal)}
+.refs{font-size:.83em;color:var(--dim)}
+.refs li{margin:.5em 0}
+footer{justify-content:space-between;border-top:1px solid var(--line);padding-top:18px;flex-wrap:wrap;margin-top:2.5em}
+@media(max-width:1180px){
+ .tables{gap:10px}
+ table{font-size:.79rem}
+ th,td{padding:10px 4px}
+ figure{padding:18px;--first:80px;--last:146px}
+}
+@media(max-width:1030px){
+ body{max-width:800px}
+ .forests,.tables,.text{grid-template-columns:1fr}
+ .tables{gap:26px}
+ table{font-size:.94rem}
+ th,td{padding:10px}
+ .text{gap:0}
+}
+@media(max-width:620px){
+ :root{font-size:16px}
+ nav{height:64px;gap:4px}
+ label{padding:8px 10px}
+ header{padding:28px 0 16px}
+ header p{font-size:1.04rem}
+ .links{font-size:.92rem}
+ .picker{font-size:.88rem}
+ .picker>b{display:block;width:100%}
+ .legend{display:grid;grid-template-columns:1fr 1fr;gap:6px;justify-items:start}
+ .legend strong{grid-column:2;grid-row:1;justify-self:end}
+ .legend>span{grid-column:1/-1;text-align:left}
+ figure{padding:16px 14px;--first:0;--last:0}
+ .estimate{grid-template-columns:1fr auto;padding-top:12px}
+ .site small{display:inline;margin-left:6px}
+ .site b{display:inline}
+ .value small{font-size:.71rem}
+ .plot{grid-column:1/-1;grid-row:2;height:34px}
+ table{font-size:clamp(12px,3.45vw,15px)}
+ th,td{padding:9px 3px}
+}
+@media(max-width:370px){
+ body{padding:0 12px 30px}
+ nav{font-size:.82rem}
+ nav label{font-size:.8rem;padding:7px}
+ .site small{display:block;margin-left:0}
+ .estimate{font-size:.9rem}
+ th,td{padding:8px 2px}
+ th small{font-size:10px}
+}
+@page{size:A4;margin:14mm}
+@media print{
+ :root{font-size:10pt;line-height:1.38;background:white}
+ body{padding:0;max-width:none}
+ nav,input,.picker,.links,details,footer{display:none}
+ header{padding:0 0 10px}
+ h1{font-size:24pt}
+ h2{font-size:17pt}
+ figure{padding:10px;--first:56px;--last:106px}
+ .forests,.text{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .legend{display:flex;gap:10px}
+ .estimate{grid-template-columns:var(--first) 1fr var(--last);font-size:9pt;padding:0}
+ .plot{grid-area:auto;height:43px;background:none}
+ .plot i{background:none}
+ .plot i:after{content:"";display:block;border-top:1px solid;position:relative;top:5px}
+ .plot b{border:4px solid}
+ .plot:before{content:"";position:absolute;left:50%;border-left:1px solid #789090;height:100%}
+ small,.value small,th small{font-size:7pt}
+ .tables{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ caption{font-size:9pt}
+ table{font-size:7.7pt}
+ th,td{padding:6px 2px}
+ article{break-before:page;margin-top:0}
+ .text p{font-size:10.2pt}
+ a{color:inherit}
+}
+
+body{max-width:1210px;font-variant-numeric:tabular-nums}
+header{max-width:1020px;padding:34px 0 12px}
+header p{max-width:955px}
+.part{padding:35px 0;border-top:2px solid var(--teal)}
+.part h2{margin:.35em 0 .62em}
+h3{font-size:1.13rem;margin:1.22em 0 .38em;line-height:1.3;letter-spacing:-.02em}
+table,figure,.summary{margin:14px 0 18px}
+th,td{padding:9px 7px}
+thead small{color:#43636c}
+.summary,.duo,.trio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px}
+.summary,.trio{grid-template-columns:repeat(3,minmax(0,1fr))}
+.summary div{padding:12px 14px;background:#e2ede7;border-top:3px solid var(--teal)}
+.summary b{display:block;font:normal 2.2rem Georgia,serif;color:var(--teal)}
+.summary small{font-size:.82rem;color:#264c46}
+.duo figure,.trio figure{padding:14px 15px;margin:0}
+figcaption{font-size:1rem;display:flex;align-items:baseline;justify-content:space-between;gap:5px}
+figcaption small{font-size:.76rem;letter-spacing:0;font-weight:normal}
+svg{display:block;width:100%;height:auto}
+figcaption+svg{margin-top:6px}
+svg text{font-family:Arial,sans-serif;fill:#36505d}
+.trio{gap:12px;margin-top:12px}
+.k{font-weight:bold;display:flex;gap:7px;align-items:center}
+.keys{display:flex;flex-wrap:wrap;gap:5px 18px;font-size:.82rem;margin:.75rem 0}
+.k i{width:11px;height:11px;border-radius:3px;background:var(--ink)}
+p.hint{font-size:.86rem;color:#475e65;line-height:1.5;margin:.62em 0 .8em}
+.side{border-left:3px solid var(--teal);padding-left:15px;font-size:.9rem}
+.linkset{margin:14px 0;display:flex;gap:10px 24px;flex-wrap:wrap;font-size:.94rem}
+.heat{background:white;padding:16px}
+.heat>div{display:grid;grid-template-columns:189px 1fr 67px;gap:10px;align-items:center;font-size:.89rem}
+.heat .bands{display:grid;grid-template-columns:repeat(15,1fr);gap:2px}
+.bands i{height:1.42rem;border-radius:1.5px}
+.heat b{text-align:right}
+.heat small{display:flex;justify-content:space-between}
+.heat .row{padding-block:3px}
+.heat figcaption{margin-bottom:8px}
+.fit{background:#e9f0ed;padding:12px 16px;font-size:.96rem}
+.fit b{font-weight:600;color:var(--teal)}
+.footnotes{font-size:.89rem;line-height:1.6}
+.refs{padding-left:1.4em}
+.refs li{padding:3px 0}
+@media(max-width:830px){
+ .trio{grid-template-columns:1fr 1fr}.summary{gap:5px}
+ .summary b{font-size:1.76rem}.summary div{padding:9px 8px}
+}
+@media(max-width:690px){
+ .duo,.trio{grid-template-columns:100%}
+ .summary{grid-template-columns:100%}
+ .summary div{display:grid;grid-template-columns:103px 1fr;align-items:center;padding:6px 10px}
+ .summary b{font-size:1.65rem}
+ .part{padding:23px 0}
+ .heat{padding:10px 7px}.heat>div{grid-template-columns:97px 1fr 45px;gap:5px;font-size:.78rem}
+ .heat .bands{gap:1px}
+ td,th{padding:7px 3px}
+ th{white-space:normal}
+ .linkset{gap:7px 16px}
+ th small{font-size:10.5px}
+}
+@media(max-width:420px){
+ table{font-size:clamp(10.4px,3.12vw,12px)}
+ td,th{padding:7px 1.5px}
+ .heat>div{grid-template-columns:86px 1fr 39px;gap:4px;font-size:.73rem}
+ th small{font-size:9px}
+ .bands i{height:1.3rem}
+}
+@media print{
+ :root{font-size:10pt;line-height:1.42}
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ body{max-width:none;padding:0}
+ header{padding:3px 0 5px}
+ nav,input,footer,.linkset{display:none}
+ .part{break-before:page;padding:10px 0 0}
+ figure,table,.fit,.summary{break-inside:avoid}
+ td,th{padding:5px 4px}
+ table{font-size:8.9pt}
+ .duo,.trio{gap:10px}
+ .duo figure,.trio figure{padding:9px}
+ .heat>div{grid-template-columns:155px 1fr 50px}
+ .summary b{font-size:1.95rem}
+ .summary div{padding:9px}
+ .summary,table{margin:9px 0 11px}
+ .part{padding-top:9px}
+ .part h2{margin:.25em 0 .48em}
+ header p{font-size:1.05rem}
+ h1{font-size:22pt}
+ .side{line-height:1.35}
+ .fit{padding:9px 12px}
+ #updates td,#updates th{padding:3.2px 4px}
+ #updates p{line-height:1.36}
+ #updates table{font-size:8.6pt;margin:8px 0}
+ #updates caption{margin-bottom:5px}
+ .footnotes{font-size:9.4pt}
+ h2{margin:.9em 0 .42em}
+}
+
+main{max-width:1020px;margin:auto}.part{padding-block:30px}
+.summary>div:nth-child(3){background:#f5e8de;border-color:var(--orange)}
+.summary>div:nth-child(3) b{color:#913b1b}
+.keyline{display:flex;flex-wrap:wrap;gap:7px 18px;align-items:center;font-size:.84em;margin:.7em 0}
+.keyline b{display:inline-block;width:.72em;height:.72em;vertical-align:baseline;margin-right:.44em;border-radius:2px}
+.trace figcaption{display:block}.trace .readings{margin:.3em 0}
+.trace{padding:16px 22px}
+.split{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:center}
+.clinical{margin:14px 0;padding:12px 18px;background:#f5e9df;border-left:3px solid var(--orange)}
+.clinical strong{color:#873d20}.refs li{margin:.42em 0}
+.recap{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.88rem}
+.checkpoints{padding:12px 16px;background:#e8efeb}.terms{display:block;margin:.38em 0;color:var(--teal);font-size:1.04em}
+.list{font-size:.91em}
+.sizes{font-variant-numeric:tabular-nums;display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));gap:6px 20px;font-size:.88em}
+.sizes strong{color:var(--teal)}
+.sizes>div{display:flex;justify-content:space-between;gap:4px;border-bottom:1px solid #dfe7e4;padding:3px 0 6px}
+.sizes>div i{display:block;align-self:center;height:10px;background:var(--color);width:var(--size)}
+.sizes>div b{min-width:3em;text-align:right}
+.goals{margin:.6em 0}.bare{padding:8px 12px}
+@media(max-width:740px){.split{grid-template-columns:100%;gap:8px}.trace{padding:12px}.split p{margin:.32em 0}}
+@media(max-width:475px){
+ .sizes{font-size:12px;gap:4px 6px}.sizes>div b{min-width:2.8em}
+ .summary div{grid-template-columns:85px 1fr}.sizes>div i{height:6px}
+ .trace{padding:10px}.trace .keyline{font-size:.78rem;gap:4px 10px}
+ .part{padding-block:20px}.summary b{font-size:1.48rem}
+}
+@media(max-width:330px){td,th{font-size:9.8px}.list{font-size:.81em}}
+@media print{
+ :root{font-size:10pt;line-height:1.4} .part{padding-top:12px}
+ h3{font-size:1.1em;margin:.9em 0 .35em}
+ .refs li{margin:.36em 0}.refs{font-size:.94em}
+ .trace{padding:9px 14px}.summary div{padding:8px}.trace svg{max-height:184px}
+ .split{gap:18px}.recap{display:none}
+ .sizes{gap:4px 18px}.sizes>div{padding-bottom:3px}.sizes>div i{height:6px}
+ .checkpoints,.clinical{padding:8px 14px}.clinical{margin:9px 0}
+ .part h2{font-size:1.62rem}.list{font-size:.94em}
+}
+</style></head>
+<body><input type="radio" id="ko" name="language" checked>
+<input type="radio" id="en" name="language">
+<nav><a href="./index.html">Human World Model</a><label for="ko" lang="ko">한국어</label><label for="en" lang="en">English</label></nav>
+<main>
+    <header><div class="kicker">HUMAN WORLD MODEL &nbsp; / &nbsp; <span lang="ko">연구 초안 70</span><span lang="en">RESEARCH DRAFT 70</span></div>
+    <h1><span lang="ko">혈당을 한 번 더 재면 어디까지 맞힐 수 있을까?</span><span lang="en">How much does one extra glucose reading help?</span></h1>
+    <p><span lang="ko">포도당 75 g을 마신 지 150분에 혈당을 한 번 더 알면 180분과 240분의 집단 평균을 더 잘 예측할 수 있을까? 다른 연구 5편, 9개 곡선에서 오차가 평균적으로 줄었다. 가장 낮은 혈당과 작은 투약·위약 차이는 여전히 놓쳤다.</span><span lang="en">We asked whether one more reading at 150 minutes after 75 g of oral glucose improves group forecasts at 180 and 240 minutes. Mean error fell across nine curves in five further papers. The method missed the lowest reading and small differences between treatment periods.</span></p>
+    <div class="summary"><div><b>19.24</b><small><span lang="ko">120분까지 관측한 직선 모형의 평균 절대오차</span><span lang="en">Mean absolute error using the original line</span> · mg/dL</small></div><div><b>7.84</b><small><span lang="ko">150분 관측을 추가한 평균 절대오차</span><span lang="en">Mean absolute error after one more reading</span> · mg/dL</small></div><div><b>+24.33</b><small><span lang="ko">가장 낮은 240분 관측에서 남은 오차</span><span lang="en">Error at the lowest 240 min reading</span> · mg/dL</small></div></div>
+    <p class="byline"><span lang="ko">AI 보조 후향 분석 · 미투고 · 동료 검토 전. 논문의 집단별 요약값을 분석했다. 개인의 투약, 진단 또는 저혈당 판단에 사용할 수 없다.</span><span lang="en">AI-assisted retrospective analysis · Unsubmitted and unreviewed. Published group summaries only. No individual treatment, diagnostic or hypoglycemia decisions.</span></p>
+    <div class="linkset"><a href="../?lang=auto#world/exposure/response/update"><span lang="ko">직접 보정하기</span><span lang="en">Try the update</span> ↗</a><a href="../?lang=auto#world/exposure/response/change"><span lang="ko">두 방문 비교</span><span lang="en">Compare visits</span> ↗</a><a href="../?lang=auto#world/exposure/response"><span lang="ko">첫 개발 연구</span><span lang="en">First development study</span> ↗</a></div>
+    </header>
+    <div class="split"><figure class="trace"><figcaption><span lang="ko">TBC1D4 변이 보유군 · 혈당</span><span lang="en">TBC1D4 carriers · glucose</span></figcaption><div class="keyline"><span><b style="background:#a0471a"></b><span lang="ko">공복까지 직선</span><span lang="en">Return line</span></span><span><b style="background:#00665c"></b><span lang="ko">평행 이동</span><span lang="en">Shift</span></span><span><b style="background:#2c4459"></b><span lang="ko">관측</span><span lang="en">Observed</span></span></div>
+    <svg viewBox="0 0 421 206" font-size="12.5" aria-hidden="true"><rect x="39" y="12" width="227.50" height="166" fill="#e9f2ef"/><path d="M39 178.0H403" stroke="#d7dfdc"/><text x="31" y="182.0" text-anchor="end">40</text><path d="M39 136.5H403" stroke="#d7dfdc"/><text x="31" y="140.5" text-anchor="end">80</text><path d="M39 95.0H403" stroke="#d7dfdc"/><text x="31" y="99.0" text-anchor="end">120</text><path d="M39 53.5H403" stroke="#d7dfdc"/><text x="31" y="57.5" text-anchor="end">160</text><path d="M39 12.0H403" stroke="#d7dfdc"/><text x="31" y="16.0" text-anchor="end">200</text><text x="39.0" y="198" text-anchor="middle">0</text><text x="221.0" y="198" text-anchor="middle">120</text><text x="266.5" y="198" text-anchor="middle">150</text><text x="312.0" y="198" text-anchor="middle">180</text><text x="403.0" y="198" text-anchor="middle">240</text><path stroke="#6b8e83" stroke-dasharray="3 3" d="M266.5 12V178"/><polyline points="221.00,15.39 266.50,40.63 312.00,65.87 403.00,116.35" fill="none" stroke="#a0471a" stroke-dasharray="5 4" stroke-width="2.4"/><rect x="218.10" y="12.49" width="5.8" height="5.8" fill="#a0471a"/><rect x="263.60" y="37.73" width="5.8" height="5.8" fill="#a0471a"/><rect x="309.10" y="62.97" width="5.8" height="5.8" fill="#a0471a"/><rect x="400.10" y="113.45" width="5.8" height="5.8" fill="#a0471a"/><polyline points="266.50,56.17 312.00,81.41 403.00,131.89" fill="none" stroke="#00665c"  stroke-width="2.4"/><rect x="263.60" y="53.27" width="5.8" height="5.8" fill="#00665c"/><rect x="309.10" y="78.51" width="5.8" height="5.8" fill="#00665c"/><rect x="400.10" y="128.99" width="5.8" height="5.8" fill="#00665c"/><circle cx="39.00" cy="116.35" r="4.3" fill="white" stroke="#2c4459" stroke-width="2.4"/><circle cx="221.00" cy="15.39" r="4.3" fill="white" stroke="#2c4459" stroke-width="2.4"/><circle cx="266.50" cy="56.17" r="4.3" fill="white" stroke="#2c4459" stroke-width="2.4"/><circle cx="312.00" cy="113.96" r="4.3" fill="white" stroke="#2c4459" stroke-width="2.4"/><circle cx="403.00" cy="157.13" r="4.3" fill="white" stroke="#2c4459" stroke-width="2.4"/></svg>
+    <small class="readings"><span lang="ko">섭취 후 경과 시간(분) · mg/dL. 음영은 보정에 쓴 구간이다. 원은 논문에 보고된 평균, 선은 모형 계산값을 잇는다.</span><span lang="en">Minutes from the glucose load · mg/dL. Shading marks the conditioning period. Circles show published means. Lines join model estimates.</span></small></figure>
+      <div><h3><span lang="ko">7명 평균에서 놓친 가파른 하강</span><span lang="en">A missed fall in a group of seven</span></h3>
+      <p><span lang="ko">Kristensen 연구에서 120분 혈당은 196.7이었다. 240분에 공복값으로 돌아오는 직선을 그리면 150분 값은 172.4이다. 관측은 157.4로 예상보다 15.0 낮았다.</span><span lang="en">In Kristensen et al., glucose reached 196.7 at 120 minutes. A line back to fasting by minute 240 gives 172.4 at minute 150. The mean was 157.4, or 15.0 lower.</span></p>
+      <p><span lang="ko">직선을 그만큼 내렸다. 그래도 180분에 +31.37만큼 높게 예측했다. 240분에 예측은 84.4, 관측은 60.1이었다. 직선은 하강 속도의 변화를 따라가지 못했다.</span><span lang="en">Shifting the line down left an error of +31.37 at 180 minutes. By 240 the estimate was 84.4 and the observed mean was 60.1. The fixed slope missed the changing rate of decline.</span></p></div>
+    </div>
+    <h3><span lang="ko">실험을 두 번 나눈 이유</span><span lang="en">Why there were two tests</span></h3>
+    <p><span lang="ko">처음 두 논문으로 만든 복귀식을 세 논문에 적용했다. 그 결과를 보고 다섯 논문 전체를 개발 자료로 삼아 관측을 하나 추가하는 방법을 골랐다. 다시 새로운 논문 다섯 편에서 확인했다. 두 단계는 자료와 예측 시간이 달라 평균 오차를 서로 직접 비교할 수 없다.</span><span lang="en">We fitted a return model using two papers and tried it on three more. Their results motivated an update using all five as development data. We tested it in five additional papers. The two tests differ in both study mix and horizon. Their absolute scores are not directly comparable.</span></p>
+    <div class="recap"><a href="#first"><span lang="ko">1. 첫 실패</span><span lang="en">1. Earlier failure</span></a><a href="#second"><span lang="ko">2. 추가 관측</span><span lang="en">2. Extra reading</span></a><a href="#limits"><span lang="ko">3. 판독 오차</span><span lang="en">3. Plot sensitivity</span></a><a href="#sources"><span lang="ko">4. 자료와 재현</span><span lang="en">4. Data and code</span></a></div>
+    <section class="part" id="first"><div class="kicker">01 &nbsp; / &nbsp; <span lang="ko">120분에서 예측</span><span lang="en">AT 120 MIN</span></div><h2><span lang="ko">두 예측이 함께 빗나가도 차이는 맞을 수 있다</span><span lang="en">Two large misses can leave a small difference</span></h2>
+    <p><span lang="ko">Liu와 Chen의 경구 당부하 연구 여섯 곡선에서 공복으로 돌아오는 속도를 맞췄다. 새 연구 세 편에서 0·30·60·90·120분 혈당을 이용할 수 있다고 두고 150·180·240분을 예측했다. 약물 이름으로 반응을 추론하지 않았다.</span><span lang="en">We fitted return dynamics on six oral challenge curves from Liu and Chen. For three further studies, readings at 0, 30, 60, 90 and 120 min were available for forecasting at 150, 180 and 240 min. The models have no drug identity input.</span></p>
+    <div class="checkpoints"><b><span lang="ko">감쇠 복귀</span><span lang="en">Damped return</span></b>
+    <span class="terms">x″ + 2ζωx′ + ω²x = 0 &nbsp; · &nbsp; ω = 1.333 h⁻¹ &nbsp; · &nbsp; ζ = 0.539</span>
+    <span lang="ko">x는 공복 대비 혈당이다. 120분의 속도는 마지막 두 관측으로 낸 기울기와 세 관측을 지나는 포물선의 기울기를 평균했다. 복귀식은 장 유입이나 간 생성량, 신장 손실을 따로 계산하지 않는다.</span><span lang="en">Here x is glucose above fasting. We averaged the last secant and the tangent to the last three points’ quadratic at the cutoff. This return model does not track intestinal input, hepatic production or renal loss.</span></div>
+    <table><caption><span lang="ko">세 연구의 평균 절대오차</span><span lang="en">Mean absolute error in three studies</span> · mg/dL</caption><thead><tr><th scope="col"><span lang="ko">방법</span><span lang="en">Method</span></th><th scope="col"><span lang="ko">혈당값</span><span lang="en">Level</span></th><th scope="col"><span lang="ko">변화</span><span lang="en">Change</span></th><th scope="col"><span lang="ko">군 간 차이</span><span lang="en">Between arms</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">감마 유입</span><span lang="en">Gamma</span></th><td>20.67</td><td>8.48</td><td>15.16</td></tr><tr><th scope="row"><span lang="ko">반반 혼합</span><span lang="en">Equal blend</span></th><td>30.98</td><td>9.65</td><td>14.44</td></tr><tr><th scope="row"><span lang="ko">공복까지 직선</span><span lang="en">Return line</span></th><td>11.05</td><td>11.44</td><td>8.67</td></tr><tr><th scope="row"><span lang="ko">그대로 유지</span><span lang="en">Hold</span></th><td>78.10</td><td>8.37</td><td>18.45</td></tr><tr><th scope="row"><span lang="ko">감쇠 복귀</span><span lang="en">Damped return</span></th><td>12.61</td><td>10.01</td><td>4.67</td></tr></tbody></table>
+    <p class="hint"><span lang="ko">12개 집단·방문 곡선, 전후 또는 투약과 대조의 차이 다섯 쌍, 두 연구의 군 간 변화 차이. 반반 혼합은 지연을 둔 감마 유입과 지속 유입을 평균한다. 그대로 유지는 120분 혈당을 반복한다.</span><span lang="en">Twelve visit curves, five before–after or active–control differences and two between-arm differences of changes. The equal blend averages delayed gamma and sustained input models. Hold repeats the 120 min reading.</span></p>
+    <div class="split"><figure class="trace"><figcaption><span lang="ko">메트포르민군 · 첫 방문</span><span lang="en">Metformin group · baseline</span></figcaption><div class="keyline"><span><b style="background:#00665c"></b><span lang="ko">감쇠 복귀</span><span lang="en">Damped return</span></span><span><b style="background:#a0471a"></b><span lang="ko">그대로 유지</span><span lang="en">Hold</span></span><span><b style="background:#2c4459"></b><span lang="ko">관측</span><span lang="en">Observed</span></span></div>
+    <svg viewBox="0 0 421 206" font-size="12.5" aria-hidden="true"><rect x="39" y="12" width="182.00" height="166" fill="#e9f2ef"/><path d="M39 178.0H403" stroke="#d7dfdc"/><text x="31" y="182.0" text-anchor="end">100</text><path d="M39 136.5H403" stroke="#d7dfdc"/><text x="31" y="140.5" text-anchor="end">175</text><path d="M39 95.0H403" stroke="#d7dfdc"/><text x="31" y="99.0" text-anchor="end">250</text><path d="M39 53.5H403" stroke="#d7dfdc"/><text x="31" y="57.5" text-anchor="end">325</text><path d="M39 12.0H403" stroke="#d7dfdc"/><text x="31" y="16.0" text-anchor="end">400</text><text x="39.0" y="198" text-anchor="middle">0</text><text x="84.5" y="198" text-anchor="middle">30</text><text x="130.0" y="198" text-anchor="middle">60</text><text x="175.5" y="198" text-anchor="middle">90</text><text x="221.0" y="198" text-anchor="middle">120</text><text x="266.5" y="198" text-anchor="middle">150</text><text x="312.0" y="198" text-anchor="middle">180</text><text x="403.0" y="198" text-anchor="middle">240</text><path stroke="#6b8e83" stroke-dasharray="3 3" d="M221.0 12V178"/><polyline points="221.00,39.37 266.50,57.62 312.00,90.71 403.00,140.50" fill="none" stroke="#00665c"  stroke-width="2.4"/><rect x="218.10" y="36.47" width="5.8" height="5.8" fill="#00665c"/><rect x="263.60" y="54.72" width="5.8" height="5.8" fill="#00665c"/><rect x="309.10" y="87.81" width="5.8" height="5.8" fill="#00665c"/><rect x="400.10" y="137.60" width="5.8" height="5.8" fill="#00665c"/><polyline points="221.00,39.37 266.50,39.37 312.00,39.37 403.00,39.37" fill="none" stroke="#a0471a" stroke-dasharray="5 4" stroke-width="2.4"/><rect x="218.10" y="36.47" width="5.8" height="5.8" fill="#a0471a"/><rect x="263.60" y="36.47" width="5.8" height="5.8" fill="#a0471a"/><rect x="309.10" y="36.47" width="5.8" height="5.8" fill="#a0471a"/><rect x="400.10" y="36.47" width="5.8" height="5.8" fill="#a0471a"/><circle cx="39.00" cy="136.77" r="4.3" fill="white" stroke="#2c4459" stroke-width="2.4"/><circle cx="84.50" cy="85.88" r="4.3" fill="white" stroke="#2c4459" stroke-width="2.4"/><circle cx="130.00" cy="46.42" r="4.3" fill="white" stroke="#2c4459" stroke-width="2.4"/><circle cx="175.50" cy="38.95" r="4.3" fill="white" stroke="#2c4459" stroke-width="2.4"/><circle cx="221.00" cy="39.37" r="4.3" fill="white" stroke="#2c4459" stroke-width="2.4"/><circle cx="266.50" cy="50.99" r="4.3" fill="white" stroke="#2c4459" stroke-width="2.4"/><circle cx="312.00" cy="74.25" r="4.3" fill="white" stroke="#2c4459" stroke-width="2.4"/><circle cx="403.00" cy="119.95" r="4.3" fill="white" stroke="#2c4459" stroke-width="2.4"/></svg>
+    <small class="readings"><span lang="ko">포도당 섭취 후 분 · mg/dL. 120분까지만 모형에 입력했다.</span><span lang="en">Minutes from load · mg/dL. Only readings through 120 minutes entered the model.</span></small></figure>
+    <div><h3><span lang="ko">두 기준 모두 실패했다</span><span lang="en">Both planned tests failed</span></h3>
+    <p><span lang="ko">감쇠 복귀는 혈당값에서 직선을, 전후 변화에서 반반 혼합을 이기지 못했다. 세 시점의 평균 부호 오차는 차례로 −5.69, −15.60, −11.58였다. 180분에 특히 낮게 예측했다.</span><span lang="en">The damped return lost to the line on levels and to the equal blend on changes. Mean signed errors were −5.69, −15.60 and −11.58 at the three targets, with the largest underprediction at 180 min.</span></p>
+    <p><span lang="ko">메트포르민군 첫 방문의 240분 혈당은 204.9였고 감쇠 복귀는 167.8이었다. 24주 방문과의 변화에서는 오차가 +30.69로 뒤집혔다.</span><span lang="en">At baseline in the metformin arm, the 240 min reading was 204.9 versus 167.8 predicted. The error on the change to week 24 went the other way at +30.69.</span></p></div>
+    </div>
+    <div class="clinical"><strong><span lang="ko">오차 상쇄</span><span lang="en">Cancellation</span></strong> · 58.9 − 63.0 ≈ −4.1 mg/dL
+    <p><span lang="ko">같은 연구에서 120분 값을 유지하면 180분 혈당을 두 방문 모두에서 크게 과대평가했다. 하지만 두 오차를 빼면 작아진다. 전후 15개 차이는 관측에서 모두 음수여서 방향을 맞히기 쉬웠다. 이 결과로 치료법의 우열을 정할 수 없다.</span><span lang="en">At 180 min the hold rule overestimated both visits substantially. Subtracting one error from the other almost erased them. Across studies all 15 observed changes were negative, making signs a weak test. The comparisons cannot rank therapies.</span></p></div>
+    <p class="hint"><span lang="ko">그림 판독값을 함께 움직이면 감쇠 복귀와 직선의 혈당값 오차 차이는 [−3.56, +7.43] 안에서 바뀐다. 식단 연구에서는 감쇠 복귀의 오차가 최소 4.54 더 컸다.</span><span lang="en">Under joint plot perturbations, the damped minus line MAE on levels ranged over [−3.56, +7.43]. The damped model remained worse in the diet study by at least 4.54.</span></p></section>
+    <section class="part" id="second"><div class="kicker">02 &nbsp; / &nbsp; <span lang="ko">150분에서 갱신</span><span lang="en">UPDATE AT 150 MIN</span></div><h2><span lang="ko">기울기를 유지하고 높이만 바꿨다</span><span lang="en">Keep the slope and shift the level</span></h2>
+    <p><span lang="ko">앞선 다섯 연구의 18개 곡선으로 여러 시각과 보정 비율을 비교했다. 150분에 한 번 옮기는 방법이 개발 자료에서 오차를 14.85에서 9.33로 줄였다. 이 단순한 식을 주 분석으로 정해 새 논문들의 후기 관측값을 읽기 전에 예측을 저장했다.</span><span lang="en">We explored several times and shift sizes on 18 curves from the first five papers. A single shift at 150 min reduced development MAE from 14.85 to 9.33. We chose this simple rule as primary and archived predictions before measuring the later points in new papers.</span></p>
+    <div class="checkpoints">
+    <span class="terms">B(t) = G₁₂₀ + (G₀ − G₁₂₀)(t − 120)/120</span>
+    <span class="terms">P(t) = B(t) + w [G₁₅₀ − B(150)]</span>
+    <span lang="ko">G는 관측 혈당, t는 섭취 후 분이다. 기존 직선 B는 240분에 공복값으로 돌아온다. 주 분석은 w = 1이다. 150분에 확인한 오차가 지속된다고 가정한다.</span><span lang="en">G is measured glucose and t is minutes from the load. B returns to fasting by minute 240. The primary update sets w = 1 and assumes the discrepancy at 150 min persists.</span></div>
+    <figure class="bare"><figcaption><span lang="ko">새 논문별 평균 절대오차</span><span lang="en">Mean absolute error by new publication</span><small>mg/dL</small></figcaption>
+    <div class="sizes"><strong><span lang="ko">연구</span><span lang="en">Study</span></strong><strong><span lang="ko">공복까지 직선</span><span lang="en">Return line</span></strong><strong><span lang="ko">평행 이동</span><span lang="en">Shift</span></strong><span>TBC1D4</span><div><i style="--color:#a0471a;--size:63.56%"></i><b>35.31</b></div><div><i style="--color:#00665c;--size:34.00%"></i><b>18.89</b></div><span><span lang="ko">목시플록사신</span><span lang="en">Moxifloxacin</span></span><div><i style="--color:#a0471a;--size:17.91%"></i><b>9.95</b></div><div><i style="--color:#00665c;--size:4.49%"></i><b>2.49</b></div><span><span lang="ko">증상 연구</span><span lang="en">Symptoms</span></span><div><i style="--color:#a0471a;--size:9.48%"></i><b>5.27</b></div><div><i style="--color:#00665c;--size:9.48%"></i><b>5.27</b></div><span>TCF7L2</span><div><i style="--color:#a0471a;--size:44.35%"></i><b>24.64</b></div><div><i style="--color:#00665c;--size:11.49%"></i><b>6.38</b></div><span>Kir6.2</span><div><i style="--color:#a0471a;--size:37.87%"></i><b>21.04</b></div><div><i style="--color:#00665c;--size:11.08%"></i><b>6.15</b></div></div></figure>
+    <p><span lang="ko">평균 절대오차는 시점별 절댓값을 평균하고, 같은 논문 안의 곡선과 논문에 차례로 같은 가중치를 줬다. 논문 4편에서 직선보다 개선됐고 한 편은 동률이었다. 150분 관측을 똑같이 쓰는 새 기울기와 값 유지보다도 전체 오차가 작아 사전에 정한 기준을 통과했다.</span><span lang="en">We averaged absolute errors over times, curves within papers, then papers, giving equal weight at each step. Four papers favored the update over the line and one tied. Pooled MAE also beat fitting a new line and holding the latest reading, both using the same new observation. This passed the planned test.</span></p>
+    <table><caption><span lang="ko">180·240분의 절대오차와 평균 편향</span><span lang="en">Absolute errors by minute and mean bias</span> · mg/dL</caption><thead><tr><th scope="col"><span lang="ko">방법</span><span lang="en">Method</span></th><th scope="col">180</th><th scope="col">240</th><th scope="col"><span lang="ko">평균</span><span lang="en">MAE</span></th><th scope="col"><span lang="ko">편향</span><span lang="en">Bias</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">공복까지 직선</span><span lang="en">Return line</span></th><td>21.35</td><td>17.13</td><td>19.24</td><td>+18.71</td></tr><tr><th scope="row"><span lang="ko">평행 이동</span><span lang="en">Shift</span></th><td>8.06</td><td>7.61</td><td>7.84</td><td>+5.77</td></tr><tr><th scope="row"><span lang="ko">기울기 다시 맞춤</span><span lang="en">New slope</span></th><td>12.49</td><td>17.13</td><td>14.81</td><td>+14.40</td></tr><tr><th scope="row"><span lang="ko">그대로 유지</span><span lang="en">Hold</span></th><td>16.42</td><td>31.40</td><td>23.91</td><td>+23.91</td></tr><tr><th scope="row"><span lang="ko">직전 기울기</span><span lang="en">Continue slope</span></th><td>8.87</td><td>39.17</td><td>24.02</td><td>−20.10</td></tr><tr><th scope="row"><span lang="ko">절반 이동</span><span lang="en">Half shift</span></th><td>14.71</td><td>10.66</td><td>12.68</td><td>+12.24</td></tr><tr><th scope="row"><span lang="ko">1.25배 이동</span><span lang="en">1.25 × shift</span></th><td>5.37</td><td>7.88</td><td>6.63</td><td>+2.54</td></tr><tr><th scope="row"><span lang="ko">학습 계수</span><span lang="en">Ridge</span></th><td>6.75</td><td>7.61</td><td>7.18</td><td>+5.07</td></tr><tr><th scope="row"><span lang="ko">상승 폭 반영</span><span lang="en">Scaled</span></th><td>16.35</td><td>12.26</td><td>14.31</td><td>+13.84</td></tr></tbody></table>
+    <p class="hint"><span lang="ko">편향은 예측에서 관측을 뺀 평균이다. 기울기 다시 맞춤은 150분 값에서 공복으로 선을 긋고 직전 기울기는 120~150분 변화율을 연장한다. 그대로 유지는 150분 값을 반복한다. 상승 폭 반영은 (G₁₂₀ − G₀)/100을 0과 1 사이로 제한한 계수다.</span><span lang="en">Bias is the mean forecast minus reading. The new slope connects G₁₅₀ to fasting at 240. Continue slope extends the 120–150 min rate. Hold repeats G₁₅₀. The scaled weight is (G₁₂₀ − G₀)/100 clipped to [0, 1].</span></p>
+    <p class="side"><span lang="ko">보조 분석에서 학습 계수는 180분에 1.110, 240분에 0.999이었다. 개발 자료로 평균제곱오차에 400(w−1)²을 더해 최소화했다. 1.25배가 더 좋아 보였으나 이를 새 주 분석으로 정하려면 독립 자료가 필요하다.</span><span lang="en">Secondary ridge weights were 1.110 at 180 and 0.999 at 240 min, minimizing development mean squared error plus 400(w−1)². The 1.25 multiplier scored better here. Adopting it as primary would require new data.</span></p>
+    </section>
+    <section class="part" id="limits"><div class="kicker">03 &nbsp; / &nbsp; <span lang="ko">그림 판독과 전이</span><span lang="en">PLOT READING AND TRANSFER</span></div><h2><span lang="ko">어떤 결론이 판독 오차를 견디는가?</span><span lang="en">Which findings survive plot-reading error?</span></h2>
+    <p><span lang="ko">모든 읽은 값이 동시에 달라질 수 있게 했다. 벡터 그림은 ±2 mg/dL, 픽셀 그림은 ±3픽셀을 허용했다. 한 시점의 값은 비교하는 두 방법에 똑같이 바꿨다. 예를 들어 240분 예측 오차는 다섯 관측에 (0.75, −0.75, 1, 0, −1)을 곱한 합이다.</span><span lang="en">We allowed all readings to vary at once by ±2 mg/dL in vector panels and ±3 pixels in raster panels. Both methods share each change. For example, the 240 min update error is a weighted sum of the five readings with weights (0.75, −0.75, 1, 0, −1).</span></p>
+    <table><caption><span lang="ko">평행 이동의 평균 절대오차 − 비교 방법의 평균 절대오차</span><span lang="en">Mean absolute error of shift minus reference</span> · mg/dL</caption><thead><tr><th scope="col"><span lang="ko">비교 방법</span><span lang="en">Reference</span></th><th scope="col"><span lang="ko">차이</span><span lang="en">Gap</span></th><th scope="col"><span lang="ko">공동 변동 범위</span><span lang="en">Joint range</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">공복까지 직선</span><span lang="en">Return line</span></th><td>−11.40</td><td>[−13.96, −8.71]</td></tr><tr><th scope="row"><span lang="ko">기울기 다시 맞춤</span><span lang="en">New slope</span></th><td>−6.98</td><td>[−9.21, −4.49]</td></tr><tr><th scope="row"><span lang="ko">그대로 유지</span><span lang="en">Hold</span></th><td>−16.07</td><td>[−18.37, −13.58]</td></tr></tbody></table>
+    <p class="hint"><span lang="ko">오차 부호의 모든 조합에 대해 선형계획 문제를 풀고 도달 가능한 해와 쌍대 상한이 일치하는지 검사했다. 범위는 정한 판독 오차의 영향만 다룬다. 참여자 표본 오차와 연구 선택의 편향은 포함되지 않는다.</span><span lang="en">We solved linear programs over all error sign patterns and checked attainable values against dual bounds. The ranges apply to the stated reading tolerances only. They omit participant sampling error and study selection bias.</span></p>
+    <h3><span lang="ko">관측과 예측의 방향이 달랐다</span><span lang="en">Observed and predicted differences pointed in opposite directions</span></h3>
+    <p><span lang="ko">Juhl의 교차시험에서 목시플록사신 방문과 위약 방문의 평균을 뺐다. 양쪽 모두 아세트아미노펜을 함께 사용했다. 각 방문의 혈당을 조건으로 둔 계산이어서 성분의 기여도를 추정할 수 없다.</span><span lang="en">In Juhl’s crossover trial we subtracted the placebo mean from the moxifloxacin mean. Both periods included acetaminophen. Conditioning on observed responses in both periods precludes attributing a change to a specific compound.</span></p>
+    <table><caption><span lang="ko">투약 − 위약</span><span lang="en">Active − placebo</span> · mg/dL</caption><thead><tr><th scope="col"><span lang="ko">분</span><span lang="en">min</span></th><th scope="col"><span lang="ko">관측</span><span lang="en">Observed</span></th><th scope="col"><span lang="ko">판독 범위</span><span lang="en">Reading range</span></th><th scope="col"><span lang="ko">예측</span><span lang="en">Shift</span></th></tr></thead><tbody><tr><th scope="row">180</th><td>+0.72</td><td>[−0.07, +1.50]</td><td>−0.54</td></tr><tr><th scope="row">240</th><td>+0.59</td><td>[−0.20, +1.37]</td><td>−3.32</td></tr></tbody></table>
+    <p class="clinical"><span lang="ko">관측 차이의 판독 허용폭은 ±0.78 mg/dL다. 두 범위 모두 0을 포함한다. 이 자료로 차이의 방향을 정할 수 없다.</span><span lang="en">Reading tolerance for each observed difference is ±0.78 mg/dL. Both ranges include zero. The direction remains unresolved.</span></p>
+    <h3><span lang="ko">남은 세 가지 제약</span><span lang="en">Three remaining limitations</span></h3>
+    <ol class="list">
+    <li><span lang="ko">개발 곡선 18개의 시점별 최소·최대 오차를 적용한 범위에 검증값 18개 중 17개가 들었다. 하지만 240분 하한은 9개 집단 모두에서 70 아래였다. 70 미만 관측은 한 집단뿐이었고 점 예측은 그것도 놓쳤다.</span><span lang="en">Ranges based on extreme errors from 18 development curves included 17 of 18 targets. At 240 min the lower end fell below 70 for all 9 groups. Only one group reading was below 70 and the point forecast missed it.</span></li>
+    <li><span lang="ko">TCF7L2 그림에서 예측 저장 전 다음 기호의 일부가 보였다. 좌표는 저장 뒤 읽었다. 이 논문을 빼면 17.89 → 8.20, 참여자 중복 가능성이 있는 Villareal 논문 두 편을 모두 빼면 16.84 → 8.88이다.</span><span lang="en">Part of the next symbol in TCF7L2 was visible before archiving forecasts. Coordinates were read later. Omitting that paper gives 17.89 → 8.20. Omitting both Villareal papers due to possible enrollment overlap gives 16.84 → 8.88.</span></li>
+    <li><span lang="ko">한 편씩 빼 본 추가 분석에서 기존 직선 대비 오차 차이는 [−14.26, −9.69]였다. 아홉 집단 모두 240분에 공복보다 낮았다. 공복 위에 머무는 곡선과 독립된 개인 자료가 다음 검증에 필요하다.</span><span lang="en">In an additional leave-one-paper-out summary, the gap against the line ranged over [−14.26, −9.69]. All nine groups finished below fasting at 240. Next tests should include curves that stay above fasting and independent individual-level data.</span></li></ol></section>
+    <section class="part" id="sources"><div class="kicker">04 &nbsp; / &nbsp; <span lang="ko">자료와 재현</span><span lang="en">PROVENANCE</span></div><h2><span lang="ko">그림에서 읽은 값부터 예측 기록까지</span><span lang="en">From plot readings to archived predictions</span></h2>
+    <p><span lang="ko">75 g 경구 당부하 도표에서 필요한 시점을 구별할 수 있는 연구를 골랐다. 체계적 문헌고찰이나 사전 등록 임상시험은 아니다. 한 논문의 시점·방문이 같은 사람을 반복 측정할 수 있다. 연구마다 혈액과 혈장, 평균과 중앙값, 식단과 약물, 시간대가 다르다.</span><span lang="en">We selected 75 g oral glucose challenge reports where the required readings could be distinguished. This is a retrospective convenience sample. Repeated times and visits can concern the same people. Blood versus plasma, mean versus median, diet, medication and study schedule vary.</span></p>
+    <h3><span lang="ko">분석 순서와 원 논문의 그림 번호</span><span lang="en">Analysis order and original panels</span></h3>
+    <p class="hint"><span lang="ko">1~2는 첫 개발, 3~5는 120분 검증이다. 1~5를 다시 개발 자료로 사용하고 6~10으로 150분 갱신을 검증했다. mmol/L는 18.0156을 곱해 mg/dL로 환산했다.</span><span lang="en">Papers 1–2 informed the initial fit and 3–5 tested the 120 min forecasts. Papers 1–5 then informed the update, tested on 6–10. Multiply mmol/L by 18.0156 for mg/dL.</span></p>
+    <ol class="refs"><li><a href="https://doi.org/10.1038/s41467-026-71798-x">Liu H · 2026 · S3</a> · <span lang="ko">엠파글리플로진·도르자글리아틴, 중앙값</span><span lang="en">Empagliflozin and dorzagliatin, medians</span></li><li><a href="https://doi.org/10.1038/s41467-023-36946-7">Chen L · 2023 · S3a</a> · <span lang="ko">시타글립틴·도르자글리아틴, 도형별 평균</span><span lang="en">Sitagliptin and dorzagliatin, means by symbol</span></li><li><a href="https://doi.org/10.1111/dom.16086">Usui R · 2025 · 2a</a> · <span lang="ko">이메글리민·메트포르민, 0·12·24주</span><span lang="en">Imeglimin and metformin, weeks 0, 12 and 24</span></li><li><a href="https://doi.org/10.1210/clinem/dgab151">Cordiner RLM · 2021 · 2a</a> · <span lang="ko">글리클라지드·대조, 16명</span><span lang="en">Gliclazide and control, 16 participants</span></li><li><a href="https://doi.org/10.3389/fnut.2022.933118">Thomsen MN · 2022 · 1a</a> · <span lang="ko">두 식단의 6주 변화, 로그 변환</span><span lang="en">Two diets over six weeks, log transform</span></li><li><a href="https://doi.org/10.1038/s42255-024-01153-1">Kristensen JM · 2024 · 1b</a> · <span lang="ko">TBC1D4 대조 8명, 변이 보유 7명</span><span lang="en">TBC1D4, 8 controls and 7 carriers</span></li><li><a href="https://doi.org/10.1111/dom.14851">Juhl CR · 2023 · 3a</a> · <span lang="ko">목시플록사신 교차시험, 38명 완료</span><span lang="en">Moxifloxacin crossover, 38 completers</span></li><li><a href="https://doi.org/10.1038/s41598-025-91544-5">Mizoguchi T · 2025 · 2</a> · <span lang="ko">증상이 있는 139명 전체</span><span lang="en">139 symptomatic participants combined</span></li><li><a href="https://doi.org/10.2337/db09-1169">Villareal DT · 2010 · 1</a> · <span lang="ko">TCF7L2, 10명과 8명</span><span lang="en">TCF7L2, groups of 10 and 8</span></li><li><a href="https://doi.org/10.2337/db09-0025">Villareal DT · 2009 · 1a</a> · <span lang="ko">Kir6.2, 각 9명</span><span lang="en">Kir6.2, 9 per group</span></li></ol>
+    <h3><span lang="ko">확인하지 못한 차이</span><span lang="en">Unresolved discrepancies</span></h3>
+    <p><span lang="ko">Chen의 보충 그림은 설명과 표식이 충돌해 모양으로만 구분했다. Cordiner의 대조 방문이 먼저였다. 도표를 더 촘촘히 적분한 평균은 논문의 두 값보다 0.27, 0.15 mmol/L 높았다. 그 연구에서 계산을 시작한 뒤 저장 전까지 전체 면적 요약을 봤다. 계산은 바꾸지 않았다.</span><span lang="en">We used symbols alone for Chen’s supplementary panel because its legend and markers conflict. Cordiner’s control visit came first. Densely integrating the plot gave means 0.27 and 0.15 mmol/L above the tabulated values. We saw those area summaries after computation started and before committing the forecasts. We made no adjustment.</span></p>
+    <p class="hint"><span lang="ko">TCF7L2의 생리 해석에 관한 논평은 별도로 검토했다. 여기서는 혈당의 후기 예측만 다룬다.</span><span lang="en">We reviewed the correspondence on TCF7L2 physiology separately. This test concerns only late glucose predictions.</span> <a href="https://doi.org/10.2337/db10-0236">Knop FK · 2010</a></p>
+    <h3><span lang="ko">시간 순서를 확인하는 방법</span><span lang="en">Checking the sequence</span></h3>
+    <p><span lang="ko">두 예측 파일의 SHA-256을 확인한 뒤 표를 만든다. 원 논문의 그림이나 참여자 파일을 포함하지 않는다. 그림의 좌표, 변환식과 판독 기록은 다음 링크에서 확인할 수 있다.</span><span lang="en">Tables are generated after checking the SHA-256 digest of each forecast file. No participant files or source images are included. Follow the links for panel coordinates, transformations and extraction logs.</span></p>
+    <ul class="list"><li>120 min · <a href="https://github.com/yj-yu/human-worldmodel/commit/6d842484c10059665691236d1030d57b273d9bb1"><span lang="ko">계획</span><span lang="en">Plan</span> 6d842484</a> ·
+           <a href="https://github.com/yj-yu/human-worldmodel/commit/08a2f68e0ee98a1715618c5de02d6230e201184c"><span lang="ko">예측</span><span lang="en">Forecasts</span> 08a2f68e</a> ·
+           <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/EXPOSURE_RETURN_TIMING.md"><span lang="ko">판독 기록</span><span lang="en">Timing</span></a> ·
+           <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/EXPOSURE_RETURN.md"><span lang="ko">설계와 재현 명령</span><span lang="en">Methods and commands</span></a> ·
+           <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/exposure_return_score.json"><span lang="ko">전체 결과</span><span lang="en">All scores</span></a></li><li>150 min · <a href="https://github.com/yj-yu/human-worldmodel/commit/d00f18331bf9f08d372d961c8f37e5ea6f896757"><span lang="ko">계획</span><span lang="en">Plan</span> d00f1833</a> ·
+           <a href="https://github.com/yj-yu/human-worldmodel/commit/348798e360ced12282c45775014341a00b3a7f7a"><span lang="ko">예측</span><span lang="en">Forecasts</span> 348798e3</a> ·
+           <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/EXPOSURE_UPDATE_TIMING.md"><span lang="ko">판독 기록</span><span lang="en">Timing</span></a> ·
+           <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/EXPOSURE_UPDATE.md"><span lang="ko">설계와 재현 명령</span><span lang="en">Methods and commands</span></a> ·
+           <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/exposure_update_score.json"><span lang="ko">전체 결과</span><span lang="en">All scores</span></a></li></ul>
+    <p class="side"><a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/exposure_return_bounds.py"><span lang="ko">공동 오차 범위</span><span lang="en">Joint error bounds</span></a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/glucose_update_paper.py"><span lang="ko">초안 생성 코드</span><span lang="en">Report generator</span></a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tests/test_exposure_audit.py"><span lang="ko">브라우저 검산</span><span lang="en">Browser calculation checks</span></a></p>
+    </section></main>
+<footer><a href="./index.html">← <span lang="ko">연구 노트</span><span lang="en">Research index</span></a><a href="../?lang=auto#world/exposure/response/update">Human World Model · 3D ↗</a></footer>
+</body></html>

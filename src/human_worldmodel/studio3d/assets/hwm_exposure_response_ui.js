@@ -981,6 +981,7 @@
       html('study', link(id, isAudit() ? t('연구 ' + study + '편', study + ' studies') : study));
       html(
         'sources',
+        (isAudit() || isTrial() ? S.WorldView.research(t, 'glucoseUpdate') : '') +
         link(id, t('연구와 계산', 'Study and methods')) +
           (isTrial() ? link('OGTT', t('측정과 면적', 'Measurements and area')) : '') +
           (kidney ? link('SHAPE', t('재흡수 모형', 'Recovery model')) : '') +

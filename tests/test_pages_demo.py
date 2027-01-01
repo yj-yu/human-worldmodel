@@ -289,7 +289,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "cgm-resolution.html", reports / "cycle-breath.html", reports / "meal-ride.html", reports / "sensor-trend.html", reports / "exercise-step.html",
         reports / "cooldown.html", reports / "stairs.html", reports / "effort.html",
         reports / "rolling-effort.html", reports / "activity-change.html",
-        reports / "motion-forecast.html", reports / "joint-power.html",
+        reports / "motion-forecast.html", reports / "joint-power.html", reports / "glucose-update.html",
         reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
@@ -28901,6 +28901,7 @@ def test_drug_distribution_does_not_dose_the_body_and_replays_held_out_groups(st
     page.press("#w-prompt", "Enter")
     page.wait_for_selector("#xp-y-shift:visible")
     assert "60.1" in text("y-read") and "7.84" in text("y-matrix")
+    assert page.is_visible('a[href="./research/glucose-update.html"]')
     page.press("#xp-y-gain", "Home")
     assert page.input_value("#xp-y-method") == "custom"
     assert "99.4" in text("y-second")

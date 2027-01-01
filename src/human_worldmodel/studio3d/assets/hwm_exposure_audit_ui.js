@@ -68,7 +68,7 @@
       muscle: 'Kristensen · 2024',
       moxi: 'Juhl · 2023',
       symptoms: 'Mizoguchi · 2025',
-      tcf: 'Villareal · 2009',
+      tcf: 'Villareal · 2010',
       kir: 'Villareal · 2009',
     };
     const axis = { unit: 'min', suffix: '' };

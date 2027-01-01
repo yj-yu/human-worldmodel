@@ -1,6 +1,6 @@
 # 혈당 예측에서 무엇이 틀렸는지 직접 확인하기
 
-[두 방문 비교](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/response/change) · [150분 관측 추가](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/response/update) · [앞선 연구와 신장 여과](167-glucose-response.md)
+[두 방문 비교](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/response/change) · [150분 관측 추가](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/response/update) · [앞선 연구와 신장 여과](167-glucose-response.md) · [연구 초안과 그림](https://yj-yu.github.io/human-worldmodel/research/glucose-update.html)
 
 포도당 75 g을 섭취한 뒤의 **연구 집단 요약값**으로 한 실험입니다. 수치는 논문 그림에서 읽었습니다. 채혈 종류, 참여자 구성, 요약 방식이 연구마다 다릅니다. 개인의 혈당이나 혼합식 반응, 특정 약물의 효능과 용량을 결정하는 데 쓸 수 없습니다. 이 모드의 조작은 가상 신체의 약물량이나 식사 기록을 바꾸지 않습니다.
 

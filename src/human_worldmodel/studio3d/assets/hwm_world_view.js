@@ -1211,6 +1211,7 @@
       tracer: ['tracer.html', t('혈장 표식 연구', 'Plasma tracer study')],
       visits: ['visits.html', t('실측 자료로 개인별 예측 비교', 'Compare predictions on measured visits')],
       clamp: ['clamp.html', t('요당 보정 연구', 'Excretion study')],
+      glucoseUpdate: ['glucose-update.html', t('혈당 예측 검증 초안', 'Glucose forecast report')],
       jointPower: ['joint-power.html', t('관절 파워 연구', 'Joint power study')],
       motionForecast: ['motion-forecast.html', t('15초 예측 연구', 'Forecast study')],
       change: ['activity-change.html', t('전환 감지 연구', 'Change study')],
