@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 791건 · 논문 587건 · 임상시험 등록 결과 27건 · 임상시험 등록 계획 6건 · 규제기관 자료 9건 · 책의 장 1건 · 데이터셋 107건 · 소프트웨어 4건 · 모형 13건 · 보충자료 8건 · 정정문 13건 · 표준 1건 · 사전 공개 15건
+전체 792건 · 논문 588건 · 임상시험 등록 결과 27건 · 임상시험 등록 계획 6건 · 규제기관 자료 9건 · 책의 장 1건 · 데이터셋 107건 · 소프트웨어 4건 · 모형 13건 · 보충자료 8건 · 정정문 13건 · 표준 1건 · 사전 공개 15건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -870,6 +870,7 @@
 | 2015 · 배경 | Boehringer Ingelheim · [Bioavailability of Empagliflozin/Metformin Fixed Dose Combinations (FDCs) in Healthy Chinese Volunteers](https://clinicaltrials.gov/study/NCT02102932) · ClinicalTrials.gov | 식사 조건이 명확하지 않아 두 조건을 각각 적용합니다. |
 | 2015 · 계산 근거 | Bispebjerg Hospital · [Cut Down on Carbohydrate Usage in the Diet of Type 2 Diabetes - Mechanisms of Effective Therapy of Diabetes by Selective Choice of Macronutrients - The Phenotype Study](https://clinicaltrials.gov/study/NCT02472951) · ClinicalTrials.gov | 식단에 따른 당부하 반응 연구의 등록 범위를 확인했습니다. |
 | 2015 · 계산 근거 | Chen LZ · [Biotransformation and mass balance of the SGLT2 inhibitor empagliflozin in healthy volunteers](https://doi.org/10.3109/00498254.2014.999141) · Xenobiotica · [PMID 25547626](https://pubmed.ncbi.nlm.nih.gov/25547626/) · `10.3109/00498254.2014.999141` | 표지된 물질과 변화 없이 회수한 원래 약물의 양을 구분합니다. |
+| 2015 · 계산 근거 | Keizer RJ · [Incorporation of concentration data below the limit of quantification in population pharmacokinetic analyses](https://doi.org/10.1002/prp2.131) · Pharmacol Res Perspect · [PMID 26038706](https://pubmed.ncbi.nlm.nih.gov/26038706/) · [PMC4448983](https://pmc.ncbi.nlm.nih.gov/articles/PMC4448983/) · `10.1002/prp2.131` | 정량 하한 아래 관측값을 다루는 방법에 따른 약동학 추정 오차를 비교합니다. 공개된 평균만으로 개인별 검출 여부를 추정하지 않습니다. |
 | 2015 · 결과 비교 | Macha S · [Pharmacokinetics of Empagliflozin and Pioglitazone After Coadministration in Healthy Volunteers](https://doi.org/10.1016/j.clinthera.2015.05.002) · Clin Ther · [PMID 26051874](https://pubmed.ncbi.nlm.nih.gov/26051874/) · `10.1016/j.clinthera.2015.05.002` | 피오글리타존 상호작용 연구의 병용 전 5일차 자료를 확인합니다. |
 | 2015 · 결과 비교 | Zhao X · [Pharmacokinetic and Pharmacodynamic Properties and Tolerability of Single- and multiple-dose Once-daily Empagliflozin, a Sodium Glucose Cotransporter 2 Inhibitor, in Chinese Patients With Type 2 Diabetes Mellitus](https://doi.org/10.1016/j.clinthera.2015.05.001) · Clin Ther · [PMID 26101175](https://pubmed.ncbi.nlm.nih.gov/26101175/) · `10.1016/j.clinthera.2015.05.001` | NCT01316341의 단회 투여일, 휴지일, 7회 반복 일정을 확인합니다. |
 | 2015 · 결과 비교 | Macha S · [Pharmacokinetics and Pharmacodynamics of Twice Daily and Once Daily Regimens of Empagliflozin in Healthy Subjects](https://doi.org/10.1016/j.clinthera.2015.06.003) · Clin Ther · [PMID 26138865](https://pubmed.ncbi.nlm.nih.gov/26138865/) · `10.1016/j.clinthera.2015.06.003` | 반복 노출 연구의 1일 1회 투입량과 투입 간격을 확인합니다. |
