@@ -248,9 +248,10 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     assert sources["hwm_daily_track.js"].startswith("hwm_pack_")
     assert sources["hwm_joint_power.js"].startswith("hwm_pack_")
     assert sources["hwm_stairs_lab.js"].startswith("hwm_pack_")
-    for k in ("response_data", "response", "scene"):
+    for k in ("response_data", "response", "scene", "audit"):
         assert sources[f"hwm_exposure_{k}.js"] == "hwm_micro_geometry.js"
-    assert sources["hwm_exposure_response_ui.js"].startswith("hwm_pack_")
+    for k in ("response_ui", "audit_ui"):
+        assert sources[f"hwm_exposure_{k}.js"].startswith("hwm_pack_")
     assert sources["hwm_oral_view.js"] != "hwm_micro_geometry.js"
     for name in ("hwm_studies.js", "hwm_meal_sample.js", "hwm_dynamics_example.js", "hwm_lab_art.js",
                  "hwm_sole_data.js", "hwm_sole_predict_data.js", "hwm_sway_tasks.js"):
@@ -28885,6 +28886,32 @@ def test_drug_distribution_does_not_dose_the_body_and_replays_held_out_groups(st
     page.press("#w-prompt", "Enter")
     page.wait_for_selector("#xp-y-plot svg:visible")
     assert page.input_value("#xp-y-method") == "sustained_delay"
+    page.click('#w-dialog [data-w="dismiss"]')
+    page.fill("#w-prompt", "약물 실험실 전후 비교")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#xp-y-compare:visible")
+    assert "30.7" in text("y-read") and "10.01" in text("y-matrix")
+    choose("y-depict", "gap")
+    page.select_option("#xp-y-method", "hold")
+    page.click("#xp-y-worst")
+    assert "180" in text("y-time") and "−4.1" in text("y-read")
+    assert "상쇄" in text("y-message")
+    page.click('#w-dialog [data-w="dismiss"]')
+    page.fill("#w-prompt", "약물 실험실 150분 갱신")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#xp-y-shift:visible")
+    assert "60.1" in text("y-read") and "7.84" in text("y-matrix")
+    page.press("#xp-y-gain", "Home")
+    assert page.input_value("#xp-y-method") == "custom"
+    assert "99.4" in text("y-second")
+    with page.expect_download() as out:
+        page.click("#xp-y-save")
+    assert len(out.value.path().read_text().splitlines()) == 451
+    page.click("#xp-y-original")
+    page.click("#xp-y-worst")
+    assert "31.4" in text("y-read")
+    page.select_option("#xp-y-arm", "active")
+    assert "±0.78" in text("y-detail")
     page.click('#w-dialog [data-w="dismiss"]')
     page.fill("#w-prompt", "약물 실험 병용 비교 리팜피신")
     page.press("#w-prompt", "Enter")

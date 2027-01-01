@@ -46,25 +46,35 @@
       if (band) vals.push(...band.high.filter(Number.isFinite));
       if (marks) vals.push(...marks.map((p) => p.y));
       if (ref != null) vals.push(ref);
-      const high = limit(vals);
+      let low = 0,
+        high = limit(vals);
+      if (source.tight && vals.length) {
+        if (band) vals.push(...band.low.filter(Number.isFinite));
+        // Leave space for markers at both limits, including negative differences.
+        const a = min(...vals),
+          b = max(...vals);
+        const step = limit([max(2, (b - a) / 3.2)]);
+        low = Math.floor(((a + b) / 2 - 2 * step) * 2) / 2;
+        high = low + 4 * step;
+      }
       // A labeled, optional log(1 + h) axis keeps time zero and the long
       // renal tail in view. The inverse is also used for pointer input.
       const early = source.early === true,
         scaledEnd = early ? Math.log1p(end) : end - start;
       const timeAt = (fraction) => (early ? Math.expm1(fraction * scaledEnd) : start + fraction * scaledEnd);
       const x = (t) => x0 + (width * (early ? Math.log1p(t) : t - start)) / scaledEnd,
-        y = (v) => y0 + height * (1 - v / high);
+        y = (v) => y0 + height * (1 - (v - low) / (high - low));
       const tickFormat = (v) =>
         v === 0
           ? '0'
           : v >= 10
             ? String(+v.toFixed(1))
-            : v < 0.01
+            : abs(v) < 0.01
               ? v.toExponential(0)
               : String(+v.toFixed(3));
       const parts = [];
       for (let i = 0; i <= 4; i++) {
-        const v = (high * i) / 4,
+        const v = low + ((high - low) * i) / 4,
           b = set(y(v));
         parts.push(
           `<path class="xp-rule" d="M${x0} ${b}h${width}"/><text text-anchor="end" x="${x0 - 7}" y="${Number(b) + 4}">${tickFormat(v)}</text>`,

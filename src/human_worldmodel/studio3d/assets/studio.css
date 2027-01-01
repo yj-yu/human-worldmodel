@@ -92865,7 +92865,25 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 /* Study-level glucose kinetics. The same camera and drug model serve
    both the circulation views and the controlled glucose challenge. */
 #xp-response,.xp-y-col,#xp-y-matrix{display:grid;gap:10px;grid-template-columns:minmax(0,1fr);align-content:start}
-#xp-y-modes .xp-switch{flex:1;max-width:760px}
+#xp-shell #xp-y-compare .xp-switch{width:100%;max-width:none}
+#xp-shell #xp-y-shift{padding:9px 12px;background:linear-gradient(100deg,#142f3f,#132738);border:1px solid #315265;border-radius:12px}
+#xp-y-shift strong{font-size:13px}
+#xp-shell #xp-y-shift .xp-row{justify-content:space-between}
+#hwm-world #xp-shell #xp-y-shift #xp-y-original{flex:0 0 auto;min-width:68px}
+#xp-y-shift small{display:block;color:#b5cdd9}
+#hwm-world #xp-shell #xp-y-original{width:auto;min-height:24px;padding:3px 8px;font-size:12px}
+#xp-shell #xp-y-shift .xp-y-adjust{grid-template-columns:auto 1fr 47px;gap:10px}
+#xp-y-detail .xp-y-vectors{display:grid;gap:6px;margin:8px 0 3px}
+#xp-y-detail .xp-y-vector{display:grid;grid-template-columns:minmax(56px,auto) minmax(72px,1fr) 54px;align-items:center;gap:10px;font-size:12px;color:#bbd1e0}
+#xp-y-detail .xp-y-vector i{position:relative;height:9px;background:#203b50;border-radius:2px}
+#xp-y-detail .xp-y-vector i:after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:#b8cde3}
+#xp-y-detail .xp-y-vector b{position:absolute;left:var(--begin);width:var(--length);height:100%;border-radius:2px;background:var(--color)}
+#xp-y-detail .xp-y-vector strong{text-align:right;font-variant-numeric:tabular-nums;font-size:13px}
+#xp-y-layout[data-mode=change] #xp-y-detail table td:nth-child(2){color:var(--amber)}
+#xp-y-layout[data-mode=change] #xp-y-detail table td:nth-child(3){color:var(--teal)}
+#xp-y-layout:is([data-mode=change],[data-mode=update]) #xp-y-detail>.xp-pair{padding-block:4px}
+#xp-shell #xp-y-layout:is([data-mode=change],[data-mode=update]) #xp-y-result{border-top:1px solid #294257;padding-top:8px}
+#xp-y-modes .xp-switch{flex:1;max-width:940px}
 #xp-y-modes button{white-space:normal}
 #xp-shell #xp-y-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:7px 14px;padding-block:2px}
 #xp-y-bar select{max-width:100%}

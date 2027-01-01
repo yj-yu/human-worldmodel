@@ -94,17 +94,25 @@
       Object.fromEntries(Object.entries(row).map(([k, v]) => [k, v + w * (b[i][k] - v)])),
     );
   }
-  function forecast(study, key) {
-    const { y, fit } = check(key, check(study, D.study));
+  function conditioned(study, key, early, fit) {
     const cp = exposure(study === 'external' ? 'partner' : key);
     const models = {};
-    for (const m of methods) models[m] = integrate(cp, y[0], m, ...fit[m], A.settings.fraction, D.relax);
+    for (const m of methods) models[m] = integrate(cp, early[0], m, ...fit[m], A.settings.fraction, D.relax);
     if (study === 'external') {
       models.mixture = mix(models.gamma_delay, models.sustained_delay, D.weight);
       models.equal = mix(models.gamma_delay, models.sustained_delay, 0.5);
     }
     // Only the 120-minute and later values exist for this comparator.
-    models.hold = range(241).map((i) => ({ minute: i, plasma: cp[2 * i], glucose: i >= 120 ? y[4] : null }));
+    models.hold = range(241).map((i) => ({
+      minute: i,
+      plasma: cp[2 * i],
+      glucose: i >= 120 ? early[4] : null,
+    }));
+    return models;
+  }
+  function forecast(study, key) {
+    const { y, fit } = check(key, check(study, D.study));
+    const models = conditioned(study, key, y.slice(0, 5), fit);
     const scores = {};
     for (const [k, rows] of Object.entries(models)) {
       const errors = D.times.map((m, i) => (rows[m].glucose == null ? null : rows[m].glucose - y[i]));
@@ -117,6 +125,12 @@
       };
     }
     return { study, key, y, models, scores, fit };
+  }
+  // Share the earlier no-empagliflozin hypotheses with the change experiment.
+  // Only the five conditioning readings enter the trace calculation.
+  function comparator(early, fit) {
+    if (early.length !== 5 || !early.every(Number.isFinite)) throw new RangeError('Five readings required');
+    return conditioned('external', '', early, fit);
   }
   function challenge(key, override = null) {
     const [k0, f0] = check(key, A.fit);
@@ -390,6 +404,8 @@
   }
   S.ExposureResponse = Object.freeze({
     forecast,
+    comparator,
+    csv,
     challenge,
     visits,
     clamp,

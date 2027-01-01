@@ -3,7 +3,8 @@
 Archive keys for the external study are mapped by marker throughout.
 The two later outcomes are in separate fields from all early-fit parameters.
 See EXPOSURE_OGTT, EXPOSURE_DELAY, EXPOSURE_MIXTURE, EXPOSURE_CLAMP and
-EXPOSURE_SHAPE for sources, extraction and limits.
+EXPOSURE_SHAPE for the original studies. EXPOSURE_RETURN and EXPOSURE_UPDATE
+document transfer, changes, the extra reading and missed lows.
 """
 
 from __future__ import annotations
@@ -14,7 +15,9 @@ import json
 from . import exposure_browser as b
 from . import exposure_clamp as c
 from . import exposure_mixture_score as ext
+from . import exposure_return_score as back
 from . import exposure_shape as shape
+from . import exposure_update_score as update
 from .exposure_train import simplify
 
 f = ext.f
@@ -28,6 +31,42 @@ def compact(models):
 
 def transport(model):
     return [model.threshold, model.width]
+
+
+def audit_inputs():
+    """Ship readings, early parameters and frozen gains. Recalculate scores in JS."""
+    older = back.archive()
+    new = update.archive()
+    scored = b.load("update_score")
+    if scored["sha256"] != update.SHA:
+        raise ValueError("Check forecast update version")
+    state = older["development"]["joint"]
+    return {
+        "dynamics": {k: v["params"] for k, v in state.items()},
+        "arms": {
+            name: {
+                "study": v["study"],
+                "y": v["early"] + back.fit.values(v["study"], back.LATER[name]),
+                "fit": compact(v["mechanisms"]),
+            }
+            for name, v in older["fits"].items()
+        },
+        "pairs": back.CHANGES,
+        "contrasts": back.PARALLEL,
+        "updateTimes": update.fit.TIMES,
+        "gain": new["gain"],
+        "history": scored["historical"]["development_range"],
+        "groups": {
+            name: {
+                "study": v["study"],
+                "y": v["early"]
+                + update.fit.convert(v["study"], name, update.LATER[name]),
+                "margin": v["margin"],
+            }
+            for name, v in new["groups"].items()
+        },
+        "locks": [back.LOCK, update.LOCK],
+    }
 
 
 def portable():
@@ -47,6 +86,7 @@ def portable():
     return simplify(
         {
             "times": f.TIMES,
+            "audit": audit_inputs(),
             "study": {
                 "median": {
                     k: {"y": ext.dev.OBS[k], "fit": compact(a[k]["main"])} for k in a

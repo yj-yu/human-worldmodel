@@ -18,6 +18,8 @@
   const modes = (t) => ({
     median: t('4시간 혈당', '4 h glucose'),
     external: t('다른 연구', 'Second trial'),
+    change: t('전후 변화', 'Visit changes'),
+    update: t('150분 갱신', '150 min update'),
     ogtt: t('병용 효과', 'Combination'),
     clamp: t('신장 여과 3D', '3D filtration'),
     visit: t('14일째', 'Day 14'),
@@ -25,6 +27,8 @@
   const studies = {
     median: ['Liu · 2026', 'DELAY'],
     external: ['Chen · 2023', 'MIXTURE'],
+    change: [3, 'RETURN'],
+    update: [5, 'UPDATE'],
     ogtt: ['Liu · 2026', 'OGTT'],
     clamp: ['2025 · HNF1A', 'CLAMP'],
     visit: ['Al-Jobori · 2017', 'SHAPE'],
@@ -54,6 +58,12 @@
        <div id="xp-y-read" class="xp-stats"></div>
        ${V.graph('y-plot', t('관측과 모형 곡선. 방향키로 이동', 'Study and model curves. Use arrow keys to move'))}
        <div id="xp-y-legend"></div>
+       <div id="xp-y-compare" hidden>${group('depict', { both: t('두 조건 함께', 'Both visits'), gap: t('차이만', 'Difference') })}</div>
+       <div id="xp-y-shift" hidden>
+          <div class="xp-row"><strong>${t('150분 보정 실험', '150 min experiment')}</strong>${btn('original', t('초기화', 'Reset'))}</div>
+          ${slider('gain', t('반영 비율', 'Weight'), 0, 150, 1)}
+          <small id="xp-y-gain-help"></small>
+       </div>
        <div class="xp-row xp-y-nav">${btn('play', t('재생', 'Play'), 'class="xp-fill"')}<input id="xp-y-scrub" type="range" min="0" max="240" step="1" aria-label="${t('시점 또는 실험 단계', 'Time or study step')}">${btn('prev', '‹', `aria-label="${t('이전 관측', 'Previous reading')}"`)}${btn('next', '›', `aria-label="${t('다음 관측', 'Next reading')}"`)}</div>
        <div id="xp-y-jumps"></div>
        <div id="xp-y-caption"></div>
@@ -155,6 +165,8 @@
     const defaults = {
       median: ['combined', 'sustained_delay', 180],
       external: ['square', 'mixture', 180],
+      change: ['met', 'damped', 7],
+      update: ['carrier', 'offset', 4],
       ogtt: ['', 'sink', 47],
       clamp: ['MODY', 'base', 256],
       visit: ['T2D', 'graded', 1],
@@ -189,7 +201,11 @@
       el.hidden = !el.options.length;
     };
     const isTrial = () => mode === 'median' || mode === 'external';
-    const methodLabel = (k) => (mode === 'visit' && k === 'hold' ? t('48시간 유지', 'Carry 48 h') : label[k]);
+    const methodLabel = (k) => {
+      if (mode === 'visit' && k === 'hold') return t('48시간 유지', 'Carry 48 h');
+      if (mode === 'update' && k === 'hold') return t('150분 유지', 'Hold at 150 min');
+      return label[k];
+    };
     const stat = (key, name, value, u, color = '') =>
       `<div class="xp-stat ${color}"><span>${name}</span><strong id="xp-y-${key}">${value}</strong><small>${u}</small></div>`;
     const triple = (a, b, c, units, labels = [observed, model, error]) =>
@@ -249,6 +265,28 @@
       hide('play', mode === 'visit');
     }
     const times = D.times;
+    const audit = S.ExposureAuditUI.create({
+      t,
+      write,
+      html,
+      node,
+      title,
+      headings,
+      triple,
+      bars,
+      graph,
+      timeline,
+      choice,
+      descriptions,
+      signed,
+      fmt,
+      press,
+    });
+    Object.assign(names, audit.names);
+    Object.assign(label, audit.labels);
+    let collection,
+      depict = 'both';
+    const isAudit = () => mode === 'change' || mode === 'update';
     const glucoseTitle = t('혈당', 'Glucose');
     function trial() {
       const other = mode === 'external';
@@ -868,10 +906,13 @@
     function paint() {
       if (!active || !record) return;
       node('scrub').value = i;
+      if (isAudit()) node('scrub').setAttribute('aria-valuetext', clock[i] + minute);
+      else node('scrub').removeAttribute('aria-valuetext');
       if (mode === 'clamp') readFilter();
       else {
         graph.cursor(i);
-        if (mode === 'visit') readVisit();
+        if (isAudit()) audit.read(collection, record, method, i);
+        else if (mode === 'visit') readVisit();
         else if (mode === 'ogtt') readOral();
         else readTrial();
       }
@@ -899,7 +940,7 @@
       const dt = stamp ? min(0.18, (now - stamp) / 1000) : 0;
       stamp = now;
       elapsed += dt;
-      position += dt * 15;
+      position += dt * (isAudit() ? 1.05 : 15);
       const old = i;
       i = min(clock.length - 1, Math.floor(position));
       if (i === clock.length - 1) stop();
@@ -928,6 +969,8 @@
       hide('oral-fields', !oralTest);
       hide('warning', mode !== 'external');
       hide('metric', !oralTest);
+      hide('compare', mode !== 'change');
+      hide('shift', mode !== 'update');
       hide('worst', kidney || oralTest);
       hide('visual', !kidney);
       hide('plot', kidney);
@@ -935,17 +978,23 @@
       press('y-metric', metric);
       node('layout').dataset.mode = mode;
       const [study, id] = studies[mode];
-      html('study', link(id, study));
+      html('study', link(id, isAudit() ? t('연구 ' + study + '편', study + ' studies') : study));
       html(
         'sources',
         link(id, t('연구와 계산', 'Study and methods')) +
           (isTrial() ? link('OGTT', t('측정과 면적', 'Measurements and area')) : '') +
           (kidney ? link('SHAPE', t('재흡수 모형', 'Recovery model')) : '') +
           (mode === 'external' ? link('DELAY', t('개발 자료', 'Development data')) : '') +
+          (mode === 'update' ? link('RETURN', t('앞선 검증', 'Previous test')) : '') +
           `<small>${t('연구용 집단 모형', 'Group research model')}</small>`,
       );
       clock = Array.from({ length: kidney ? 301 : 241 }, (_, n) => n);
-      if (isTrial() || mode === 'visit') {
+      if (isAudit()) {
+        collection = audit.bank(mode, baseOverride?.gain ?? null);
+        clock = collection.times;
+        record = S.ExposureAudit.choose(collection, arm);
+        choices = audit.setup(collection, record, method, i, depict, methodLabel);
+      } else if (isTrial() || mode === 'visit') {
         if (mode === 'visit') clock = D.targets;
         list = Object.keys(names[mode]).map((k) => (mode === 'visit' ? R.visits(k) : R.forecast(mode, k)));
         record = list.find((r) => r.key === arm);
@@ -978,6 +1027,7 @@
       if (k !== 'clamp') detach();
       if (reset) {
         [arm, method, i] = defaults[k];
+        depict = 'both';
         baseOverride = null;
         metric = 'glucose';
       }
@@ -1000,7 +1050,14 @@
     bind('home', scene.reset);
     bind('in', () => scene.zoom(1.19));
     bind('out', () => scene.zoom(1 / 1.19));
-    bind('save', () => download(R.exportCsv(record), `hwm-glucose-${mode}-${arm || method}.csv`));
+    buttons('y-depict', (k) => {
+      depict = k;
+      setup();
+    });
+    bind('save', () => {
+      if (isAudit()) download(S.ExposureAudit.exportCsv(collection), `hwm-glucose-${mode}-all.csv`);
+      else download(R.exportCsv(record), `hwm-glucose-${mode}-${arm || method}.csv`);
+    });
     bind('play', () => {
       if (playing) {
         stop();
@@ -1017,10 +1074,14 @@
     bind('prev', () => seek(targets.findLast((n) => n < i) ?? 0));
     bind('next', () => seek(targets.find((n) => n > i) ?? clock.length - 1));
     bind('worst', () => {
-      const idx = mode === 'visit' ? clock.map((_, j) => j) : [5, 6, 7],
+      const idx = isAudit()
+          ? clock.map((_, j) => j).slice(collection.cut + 1)
+          : mode === 'visit'
+            ? clock.map((_, j) => j)
+            : [5, 6, 7],
         e = record.scores[method].errors;
       const j = idx.reduce((a, b) => (abs(e[a]) >= abs(e[b]) ? a : b));
-      seek(mode === 'visit' ? j : times[j]);
+      seek(mode === 'visit' || isAudit() ? j : times[j]);
     });
     for (const k of ['jumps', 'result'])
       on(node(k), 'click', (e) => {
@@ -1029,7 +1090,7 @@
       });
     const select = (k) => {
       method = k;
-      baseOverride = null;
+      if (k !== 'custom') baseOverride = null;
       setup();
     };
     on(node('matrix'), 'click', (e) => {
@@ -1040,12 +1101,19 @@
     });
     on(node('arm'), 'change', () => {
       arm = node('arm').value;
-      baseOverride = null;
+      if (method !== 'custom') baseOverride = null;
       setup();
     });
     on(node('method'), 'change', () => select(node('method').value));
     on(node('scrub'), 'input', () => seek(node('scrub').valueAsNumber));
     const value = (k) => node(k).valueAsNumber;
+    bind('original', () => select('offset'));
+    on(node('gain'), 'input', () => {
+      baseOverride = { gain: value('gain') / 100 };
+      method = 'custom';
+      if (i <= collection.cut) i = clock.length - 1;
+      setup();
+    });
     for (const k of ['gfr', 'g0', 'g1', 'g2', 'k', 'fraction'])
       on(node(k), 'input', () => {
         baseOverride =

@@ -4121,7 +4121,7 @@
       ['#world/exposure/tracer', ['exposure', { tab: 'tracer' }]],
       ['#world/exposure/interactions', ['exposure', { tab: 'interactions' }]],
       ['#world/exposure/response', ['exposure', { tab: 'response' }]],
-      ...['median', 'external', 'ogtt', 'clamp', 'visit'].map((response) => [
+      ...['median', 'external', 'change', 'update', 'ogtt', 'clamp', 'visit'].map((response) => [
         '#world/exposure/response/' + response,
         ['exposure', { tab: 'response', response }],
       ]),

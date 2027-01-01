@@ -62,6 +62,8 @@
     const start = clean(tail);
     for (const [response, pattern] of [
       ['median', /^(?:혈당\s*(?:반응|예측)|임상\s*예측|glucose (?:response|forecast))$/],
+      ['change', /^(?:전후\s*(?:변화|비교)|혈당\s*차이|visit changes|glucose change)$/],
+      ['update', /^(?:150분\s*(?:보정|갱신)|혈당\s*(?:갱신|보정)|150 min update|glucose update)$/],
       ['external', /^(?:외부\s*(?:검증|연구)|external (?:validation|trial))$/],
       ['ogtt', /^(?:당부하(?:\s*검사)?|경구\s*당부하|병용\s*효과|ogtt|oral challenge)$/],
       ['clamp', /^(?:요당\s*(?:검증|실험)|신장\s*여과|glucose clamp|clamp)$/],
