@@ -95,7 +95,9 @@
 모의실험은 하루 10 mg으로 고정한다. 초기 당화혈색소 분산이 모형 범위와
 맞지 않아 구간 비율만 사용한다. 이 연구의 개인별 목표 도달률이나
 혈장 농도를 실측과 비교할 수 없다. 시뮬레이션에서 국가와 인종은 약물
-반응 계수에 들어가지 않는다. [고정 계획](../tools/evidence/EXPOSURE_COHORT_EFFISAEM_PLAN.md)과
+반응 계수에 들어가지 않는다. [한영 연구 초안](https://yj-yu.github.io/human-worldmodel/research/trial-contrast.html)의 표 1 아래에는 전체와 13개 하위집단을 비교한 CSV가,
+그림 3 아래에는 차이와 가중치 설정 10개를 정리한 CSV가 있다.
+[고정 계획](../tools/evidence/EXPOSURE_COHORT_EFFISAEM_PLAN.md)과
 [오차 분석](../tools/evidence/EXPOSURE_COHORT_EFFISAEM.md)에 계산식과 범위를 정리했다.
 
 ## 투여 이력을 바꾸면 한 사람의 52주는 어떻게 달라질까?

@@ -30,6 +30,7 @@
      <div id="xp-vp-j-chart" aria-hidden="true"></div>
      <small id="xp-vp-j-note"></small>
     </div>
+    <div class="xp-links-row">${S.WorldView.research(t, 'trialContrast')}</div>
     <div class="vp-j-card">
      <div class="xp-row"><b>${t('집단 구성 바꾸기', 'Vary the population')}</b>${btn('reset', t('처음으로', 'Reset'))}</div>
      <small>${t('초기 조건 26개를 유지한 채 각 가상 인물의 비중을 조절합니다.', 'Adjust the weight of each virtual person while preserving 26 baseline constraints.')}</small>

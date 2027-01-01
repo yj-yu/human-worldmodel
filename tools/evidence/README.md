@@ -1,5 +1,7 @@
 # Public-data checks for the studio
 
+[Bilingual EFFISAEM research draft with two offline CSVs](../../docs/research/trial-contrast.html) · [Build the paper](cohort_effisaem_paper.py) · [Reproduce both downloads](cohort_effisaem_tables.py)
+
 [Sex and age contrasts in EFFISAEM](EXPOSURE_COHORT_EFFISAEM.md) compares [locked forecasts](EXPOSURE_COHORT_EFFISAEM_PLAN.md) with 12-week changes in Bangladesh. [Scores](cohort_effisaem_score.py) · [Dispersion and selection checks](cohort_effisaem_cases.py) · [Limits of the turnover equations](cohort_effisaem_bounds.py) · [Compare sex](https://yj-yu.github.io/human-worldmodel/?lang=en#world/trial/effisaem) · [Compare age](https://yj-yu.github.io/human-worldmodel/?lang=en#world/trial/age-gap) · [Browser inputs](cohort_effisaem_browser.py)
 
 [Learning forecast spread in SAFE-PAK](EXPOSURE_COHORT_NOISE.md) checks [held-out distributions](cohort_noise.py), [refits by sex and age](cohort_noise_refit.py) and [four target rates in PIONEER 2](cohort_noise_replay.py). This is a post hoc analysis.

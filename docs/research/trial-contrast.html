@@ -1,0 +1,569 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>여성과 남성, 어느 쪽의 당화혈색소가 더 줄었을까? · Whose HbA1c fell further? · Human World Model</title>
+<style>:root{color:#17363d;background:#f7f7f2;font:17px/1.6 Arial,"Noto Sans CJK KR",sans-serif;--teal:#00655a;--orange:#a43d15;--line:#c9d6d1;--dim:#455e62}
+*{box-sizing:border-box}
+body{max-width:1296px;padding:0 clamp(16px,4vw,60px) 54px;margin:auto;overflow-wrap:anywhere;word-break:keep-all}
+a{color:var(--teal);text-underline-offset:4px}
+nav,.picker,footer,.legend,.links{display:flex;gap:8px;align-items:center}
+nav{height:76px;font-size:.87rem;border-bottom:2px solid var(--teal)}
+nav a{margin-right:auto;text-decoration:none;font-weight:bold}
+input{position:absolute;width:1px;height:1px;clip-path:inset(50%);margin:0}
+label{font-size:.87rem;border-radius:5px;padding:7px 14px;font-weight:bold;color:var(--teal);cursor:pointer}
+label:hover{background:#dfebe6}
+#ko:checked~nav [for=ko],#en:checked~nav [for=en],#h30:checked~.picker [for=h30],#h60:checked~.picker [for=h60],#h120:checked~.picker [for=h120]{color:white;background:var(--teal)}
+#ko:checked~main [lang=en],#en:checked~main [lang=ko],#ko:checked~footer [lang=en],#en:checked~footer [lang=ko],.result{display:none}
+#h30:checked~.t30,#h60:checked~.t60,#h120:checked~.t120{display:block}
+#ko:focus-visible~nav [for=ko],#en:focus-visible~nav [for=en],#h30:focus-visible~.picker [for=h30],#h60:focus-visible~.picker [for=h60],#h120:focus-visible~.picker [for=h120],a:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
+header{padding:44px 0 25px;max-width:980px}
+.kicker,.tag{font-size:.77rem;letter-spacing:.07em;font-weight:bold;color:var(--teal)}
+h1,h2,figcaption{letter-spacing:-.03em;line-height:1.26;text-wrap:balance}
+h1{font-size:clamp(2rem,4.3vw,3.35rem);margin:.36em 0}
+h1 [lang=en],h2 [lang=en]{font-family:Georgia,serif;font-weight:normal}
+h2{margin:1.55em 0 .5em;font-size:clamp(1.36rem,2.7vw,1.95rem)}
+p{margin:.6em 0}
+header p{font-size:1.14rem;max-width:870px}
+.note,.guide,.secondary,small,footer,.legend,.checks b{font-size:.87rem;color:var(--dim)}
+.note{margin-top:1.1em}
+.links{margin-top:22px;gap:12px 26px;flex-wrap:wrap}
+.links a:first-child{padding:11px 20px;border-radius:5px;background:var(--teal);color:white;text-decoration:none;font-weight:bold}
+.picker{gap:4px;border-top:1px solid var(--line);padding:19px 0 10px;flex-wrap:wrap}
+.picker>b{margin-right:10px}
+.result{font-variant-numeric:tabular-nums}
+.forests,.tables,.text{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:14px 0}
+figure,table{border-top:3px solid var(--teal);background:white;margin:0}
+figure{padding:22px 24px;--first:94px;--last:155px}
+figcaption{font-size:1.26rem;font-weight:700}
+.tag{vertical-align:middle;margin-right:14px}
+.secondary{margin:.35em 0 1em}
+.estimate{display:grid;grid-template-columns:var(--first) 1fr var(--last);align-items:center;border-top:1px solid #e2e9e5;font-size:.95rem}
+.estimate b,small{display:block;line-height:1.45}
+small{font-size:.74rem}
+.gain,.legend b{--tone:var(--teal)}
+.loss,.legend strong{--tone:var(--orange)}
+.plot{position:relative;height:65px;background:linear-gradient(to right,transparent calc(50% - .6px),#789090 calc(50% - .6px),#789090 calc(50% + .6px),transparent calc(50% + .6px))}
+.plot i,.plot b{display:block;position:absolute;top:50%;color:var(--tone);transform:translateY(-50%)}
+.plot i{height:11px;border-left:2px solid;border-right:2px solid;background:linear-gradient(currentColor,currentColor) no-repeat center/100% 2px}
+.plot b{margin-left:-5px;width:10px;height:10px;background:currentColor;border-radius:50%}
+.axis{display:flex;justify-content:space-between;margin:0 var(--last) 0 var(--first);font-size:.72rem;color:var(--dim);border-top:1px solid var(--line)}
+.axis span:nth-child(2){position:absolute;left:50%;transform:translateX(-50%)}
+.axis{position:relative}
+.value{text-align:right;white-space:nowrap}
+.value b,.legend strong,.legend b{color:var(--tone)}
+.legend{justify-content:center;text-align:center;gap:24px;font-size:.82rem}
+.legend b,.legend strong{white-space:nowrap}
+.tables{grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 26px}
+table{font-size:.84rem;border-collapse:collapse;line-height:1.32;width:100%}
+caption{text-align:left;font-weight:bold;font-size:1rem;margin-bottom:.55rem}
+caption small{display:inline;margin-left:6px;font-weight:normal}
+th,td{text-align:right;padding:10px 7px;border-bottom:1px solid #dee6e1;white-space:nowrap}
+th:first-child{text-align:left;white-space:normal}
+thead th{color:var(--teal)}
+th small{font-size:.69rem;font-weight:normal}
+tbody tr:nth-child(even){background:#e8f1eb}
+summary{color:var(--teal);cursor:pointer;font-weight:bold;padding:.85em 0}
+details{border-top:1px solid var(--line)}
+.checks b{display:block;margin-bottom:6px}
+.text{gap:10px 36px}
+.text h3{margin:12px 0 .5em}
+.text p{font-size:.96rem}
+article{margin-top:3em;border-top:2px solid var(--teal)}
+.refs{font-size:.83em;color:var(--dim)}
+.refs li{margin:.5em 0}
+footer{justify-content:space-between;border-top:1px solid var(--line);padding-top:18px;flex-wrap:wrap;margin-top:2.5em}
+@media(max-width:1180px){
+ .tables{gap:10px}
+ table{font-size:.79rem}
+ th,td{padding:10px 4px}
+ figure{padding:18px;--first:80px;--last:146px}
+}
+@media(max-width:1030px){
+ body{max-width:800px}
+ .forests,.tables,.text{grid-template-columns:1fr}
+ .tables{gap:26px}
+ table{font-size:.94rem}
+ th,td{padding:10px}
+ .text{gap:0}
+}
+@media(max-width:620px){
+ :root{font-size:16px}
+ nav{height:64px;gap:4px}
+ label{padding:8px 10px}
+ header{padding:28px 0 16px}
+ header p{font-size:1.04rem}
+ .links{font-size:.92rem}
+ .picker{font-size:.88rem}
+ .picker>b{display:block;width:100%}
+ .legend{display:grid;grid-template-columns:1fr 1fr;gap:6px;justify-items:start}
+ .legend strong{grid-column:2;grid-row:1;justify-self:end}
+ .legend>span{grid-column:1/-1;text-align:left}
+ figure{padding:16px 14px;--first:0;--last:0}
+ .estimate{grid-template-columns:1fr auto;padding-top:12px}
+ .site small{display:inline;margin-left:6px}
+ .site b{display:inline}
+ .value small{font-size:.71rem}
+ .plot{grid-column:1/-1;grid-row:2;height:34px}
+ table{font-size:clamp(12px,3.45vw,15px)}
+ th,td{padding:9px 3px}
+}
+@media(max-width:370px){
+ body{padding:0 12px 30px}
+ nav{font-size:.82rem}
+ nav label{font-size:.8rem;padding:7px}
+ .site small{display:block;margin-left:0}
+ .estimate{font-size:.9rem}
+ th,td{padding:8px 2px}
+ th small{font-size:10px}
+}
+@page{size:A4;margin:14mm}
+@media print{
+ :root{font-size:10pt;line-height:1.38;background:white}
+ body{padding:0;max-width:none}
+ nav,input,.picker,.links,details,footer{display:none}
+ header{padding:0 0 10px}
+ h1{font-size:24pt}
+ h2{font-size:17pt}
+ figure{padding:10px;--first:56px;--last:106px}
+ .forests,.text{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .legend{display:flex;gap:10px}
+ .estimate{grid-template-columns:var(--first) 1fr var(--last);font-size:9pt;padding:0}
+ .plot{grid-area:auto;height:43px;background:none}
+ .plot i{background:none}
+ .plot i:after{content:"";display:block;border-top:1px solid;position:relative;top:5px}
+ .plot b{border:4px solid}
+ .plot:before{content:"";position:absolute;left:50%;border-left:1px solid #789090;height:100%}
+ small,.value small,th small{font-size:7pt}
+ .tables{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ caption{font-size:9pt}
+ table{font-size:7.7pt}
+ th,td{padding:6px 2px}
+ article{break-before:page;margin-top:0}
+ .text p{font-size:10.2pt}
+ a{color:inherit}
+}
+
+body{max-width:1210px;font-variant-numeric:tabular-nums}
+header{max-width:1020px;padding:34px 0 12px}
+header p{max-width:955px}
+.part{padding:35px 0;border-top:2px solid var(--teal)}
+.part h2{margin:.35em 0 .62em}
+h3{font-size:1.13rem;margin:1.22em 0 .38em;line-height:1.3;letter-spacing:-.02em}
+table,figure,.summary{margin:14px 0 18px}
+th,td{padding:9px 7px}
+thead small{color:#43636c}
+.summary,.duo,.trio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px}
+.summary,.trio{grid-template-columns:repeat(3,minmax(0,1fr))}
+.summary div{padding:12px 14px;background:#e2ede7;border-top:3px solid var(--teal)}
+.summary b{display:block;font:normal 2.2rem Georgia,serif;color:var(--teal)}
+.summary small{font-size:.82rem;color:#264c46}
+.duo figure,.trio figure{padding:14px 15px;margin:0}
+figcaption{font-size:1rem;display:flex;align-items:baseline;justify-content:space-between;gap:5px}
+figcaption small{font-size:.76rem;letter-spacing:0;font-weight:normal}
+svg{display:block;width:100%;height:auto}
+figcaption+svg{margin-top:6px}
+svg text{font-family:Arial,sans-serif;fill:#36505d}
+.trio{gap:12px;margin-top:12px}
+.k{font-weight:bold;display:flex;gap:7px;align-items:center}
+.keys{display:flex;flex-wrap:wrap;gap:5px 18px;font-size:.82rem;margin:.75rem 0}
+.k i{width:11px;height:11px;border-radius:3px;background:var(--ink)}
+p.hint{font-size:.86rem;color:#475e65;line-height:1.5;margin:.62em 0 .8em}
+.side{border-left:3px solid var(--teal);padding-left:15px;font-size:.9rem}
+.linkset{margin:14px 0;display:flex;gap:10px 24px;flex-wrap:wrap;font-size:.94rem}
+.heat{background:white;padding:16px}
+.heat>div{display:grid;grid-template-columns:189px 1fr 67px;gap:10px;align-items:center;font-size:.89rem}
+.heat .bands{display:grid;grid-template-columns:repeat(15,1fr);gap:2px}
+.bands i{height:1.42rem;border-radius:1.5px}
+.heat b{text-align:right}
+.heat small{display:flex;justify-content:space-between}
+.heat .row{padding-block:3px}
+.heat figcaption{margin-bottom:8px}
+.fit{background:#e9f0ed;padding:12px 16px;font-size:.96rem}
+.fit b{font-weight:600;color:var(--teal)}
+.footnotes{font-size:.89rem;line-height:1.6}
+.refs{padding-left:1.4em}
+.refs li{padding:3px 0}
+@media(max-width:830px){
+ .trio{grid-template-columns:1fr 1fr}.summary{gap:5px}
+ .summary b{font-size:1.76rem}.summary div{padding:9px 8px}
+}
+@media(max-width:690px){
+ .duo,.trio{grid-template-columns:100%}
+ .summary{grid-template-columns:100%}
+ .summary div{display:grid;grid-template-columns:103px 1fr;align-items:center;padding:6px 10px}
+ .summary b{font-size:1.65rem}
+ .part{padding:23px 0}
+ .heat{padding:10px 7px}.heat>div{grid-template-columns:97px 1fr 45px;gap:5px;font-size:.78rem}
+ .heat .bands{gap:1px}
+ td,th{padding:7px 3px}
+ th{white-space:normal}
+ .linkset{gap:7px 16px}
+ th small{font-size:10.5px}
+}
+@media(max-width:420px){
+ table{font-size:clamp(10.4px,3.12vw,12px)}
+ td,th{padding:7px 1.5px}
+ .heat>div{grid-template-columns:86px 1fr 39px;gap:4px;font-size:.73rem}
+ th small{font-size:9px}
+ .bands i{height:1.3rem}
+}
+@media print{
+ :root{font-size:10pt;line-height:1.42}
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ body{max-width:none;padding:0}
+ header{padding:3px 0 5px}
+ nav,input,footer,.linkset{display:none}
+ .part{break-before:page;padding:10px 0 0}
+ figure,table,.fit,.summary{break-inside:avoid}
+ td,th{padding:5px 4px}
+ table{font-size:8.9pt}
+ .duo,.trio{gap:10px}
+ .duo figure,.trio figure{padding:9px}
+ .heat>div{grid-template-columns:155px 1fr 50px}
+ .summary b{font-size:1.95rem}
+ .summary div{padding:9px}
+ .summary,table{margin:9px 0 11px}
+ .part{padding-top:9px}
+ .part h2{margin:.25em 0 .48em}
+ header p{font-size:1.05rem}
+ h1{font-size:22pt}
+ .side{line-height:1.35}
+ .fit{padding:9px 12px}
+ #updates td,#updates th{padding:3.2px 4px}
+ #updates p{line-height:1.36}
+ #updates table{font-size:8.6pt;margin:8px 0}
+ #updates caption{margin-bottom:5px}
+ .footnotes{font-size:9.4pt}
+ h2{margin:.9em 0 .42em}
+}
+
+main{max-width:990px;margin:auto}
+header{padding-top:31px}
+.byline,.hint,.refs{color:#405c64;font-size:.92rem}
+h1{font-size:clamp(1.9rem,4.3vw,3.25rem);letter-spacing:-.045em}
+h1 [lang=en]{letter-spacing:-.032em}
+h2{letter-spacing:-.037em}
+.kicker{display:flex;align-items:center;gap:12px}
+header .kicker:before{content:'';display:inline-block;width:24px;height:9px;background:var(--teal)}
+.summary>div:first-child{background:#183944;color:#fff;border-color:#183944}
+.summary>div:first-child b,.summary>div:first-child small{color:#fff}
+.summary>div:last-child{background:#fae9dc;border-color:var(--orange)}
+.summary>div:last-child b,.rust{color:var(--orange)}
+.deep{color:var(--teal)}
+.ink{color:#244460}
+.part{padding:26px 0}
+.byline{margin:0 0 17px}
+.side{margin-top:16px}
+.eq{padding:.72em .8em;background:#e7efeb;font:normal 1.15em/1.48 Georgia,serif;text-align:center;letter-spacing:.01em}
+.eq span{display:block}
+.caution{border-left:3px solid var(--orange);padding:11px 16px;background:#faeddf}
+figure{padding:16px 21px}
+figcaption{display:block;font-size:1.04rem}
+figure svg{font-size:13px}
+figcaption small{margin-top:4px}
+.hero{display:grid;grid-template-columns:1.02fr 1fr;gap:14px 28px}
+.hero figcaption{grid-column:1/-1}
+.hero .explain{align-self:center}
+.explain p{font-size:1rem;margin:0 0 1em}
+.explain b{display:block;margin-bottom:.35em}
+.explain p:last-child{margin-bottom:0}
+.paths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 27px;margin:9px 0}
+.paths p{font-size:.88rem;margin:0 0 7px}
+.paths strong{display:block;font-size:.9rem}
+.tone{color:var(--teal);font-weight:700}
+.refs{line-height:1.55}
+.refs li{padding:4px 0}
+#sources a{overflow-wrap:anywhere}
+#sources ul{margin-top:7px;padding-left:1.25em}
+#sources li{padding:2px 0}
+.duo{gap:13px}
+.duo figcaption small{color:var(--dim)}
+.legend{gap:8px 17px;justify-content:flex-start;flex-wrap:wrap}
+.legend b:before{content:'';width:19px;height:0;display:inline-block;border-top:3px solid;margin-right:6px;vertical-align:middle}
+.legend b.rust:before{border-top-style:dashed}
+.bar{display:grid;grid-template-columns:12.7em minmax(32px,1fr) 4em;align-items:center;gap:7px;font-size:.9rem;margin:9px 0}
+.bar i{background:#e4edec;display:block;height:12px}
+.bar i:before{display:block;height:100%;width:var(--w);background:var(--ink);content:""}
+.bar b{text-align:right}
+.diagram{margin:12px 0 3px;display:grid;gap:6px}
+.range-row{display:grid;grid-template-columns:114px 1fr 153px;gap:9px;align-items:center;font-size:.83rem;padding-block:5px;border-top:1px solid #e1eae7}
+.range-row strong{text-align:right}
+.rail{position:relative;height:24px;background:repeating-linear-gradient(to right,#dfe5df 0 1px,transparent 1px 25%);border-right:1px solid #dfe5df}
+.rail:before{content:'';position:absolute;top:0;bottom:0;left:50%;border-left:1px solid #426f74}
+.rail i,.rail b,.rail em{position:absolute;display:block;top:50%;transform:translate(-50%,-50%)}
+.rail i{height:7px;background:#a5d9cb;border-radius:2px;transform:translateY(-50%)}
+.rail b{height:11px;width:11px;border-radius:1px;transform:translate(-50%,-50%) rotate(45deg);background:var(--teal)}
+.rail em{height:12px;width:12px;border-radius:50%;background:var(--orange);border:1px solid white}
+.bounds{display:flex;justify-content:space-between;font-size:.78rem;color:#425e60}
+.keyrow{border:0;color:#36545b;padding:0}
+.cardhead{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+nav a{display:inline-flex;align-items:center}
+.guide{font-size:.88em;line-height:1.45}
+#registry tbody th a{white-space:nowrap}
+#registry td{white-space:nowrap}
+.tight{font-size:.9em}
+@media(max-width:735px){
+ .hero,.paths{grid-template-columns:1fr;gap:12px}
+ .hero svg{max-width:445px;margin:auto}
+ .summary div{grid-template-columns:110px 1fr}
+ .part{padding-block:20px}
+ .range-row{grid-template-columns:91px 1fr 133px;font-size:.76rem}
+ .eq{font-size:1.01em}
+ figure{padding:13px}
+}
+@media(max-width:530px){
+ .range-row{grid-template-columns:1fr auto;gap:4px;font-size:.83rem}
+ .rail,.bounds{grid-column:1/-1;grid-row:2}
+ .part h2{font-size:1.38rem}
+ .byline,.refs{font-size:.85em}
+ th,td{white-space:normal;overflow-wrap:anywhere}
+ .caution{padding:10px 12px}
+ .hero{padding:11px}
+ .bar{grid-template-columns:8.9em 1fr 4em;font-size:.77rem}
+ #registry td span.sep{display:block;font-size:0}
+ #registry table{font-size:clamp(11px,2.75vw,14px)}
+ #registry td{padding:6px 1.5px}
+ .eq{font-size:.94rem}
+}
+@media print{
+ :root{font-size:10.9pt;line-height:1.49}
+ h1{font-size:2.48rem}
+ .part{padding:12px 0 0}
+ h3{margin-top:14px}
+ header{padding-top:6px}
+ header p{font-size:1.08em}
+ .byline,.hint,.refs{font-size:.92em}
+ .linkset{display:none}
+ figure{padding:12px 16px;margin-block:14px}
+ .hero{gap:7px 19px}
+ .explain p{font-size:.97rem}
+ .paths{gap:11px 20px}
+ .paths p{font-size:.9rem}
+ .eq{padding:.48em}
+ th,td{padding:6px 4px}
+ table{font-size:9.8pt}
+ .summary small{font-size:.91em}
+ .tight{font-size:.96em}
+ .diagram{gap:2px}
+ .range-row{grid-template-columns:106px 1fr 136px;gap:8px;padding-block:4px;font-size:.85rem}
+ .guide{font-size:.88em}
+ #population table,#cases table,#subgroups table{margin-block:16px}
+ #population td,#cases td,#subgroups td{padding-block:7px}
+ #cases .bar{margin-block:13px}
+ .summary div{padding-block:12px}
+ header .byline{margin-bottom:19px}
+ @page{margin:15.5mm 15mm 18mm;
+  @bottom-left{content:"HUMAN WORLD MODEL   /   77    ·    RESEARCH DRAFT";font:8.3pt Arial;color:#335d62}
+  @bottom-right{content:counter(page) "  /  " counter(pages);font:8.4pt Arial;color:#335d62}}
+}
+
+main{font-variant-numeric:tabular-nums}
+.summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.summary div{display:block}
+.summary b{font-size:clamp(1.35rem,3.2vw,1.95rem);letter-spacing:-.03em;display:block}
+h1,h2{text-wrap:balance}h1{max-width:17em}
+#cells table{line-height:1.32}#cells td{white-space:nowrap}
+#cells tbody tr:is(:nth-child(2),:nth-child(4),:nth-child(6),:nth-child(9),:nth-child(12)){border-top:2px solid #95afaf}
+#cells td:last-child{color:#934321}
+.lane{display:grid;grid-template-columns:12em minmax(0,1fr) 10em;gap:18px;align-items:center;font-size:.94em;margin:12px 0}
+.lane strong{font-weight:550;line-height:1.38}
+.strip{position:relative;height:23px;background:linear-gradient(transparent 45%,#b6c5c6 45%,#b6c5c6 52%,transparent 52%)}
+.strip:before{content:"";position:absolute;left:50%;height:100%;border-left:1px dashed #304e54}
+.strip i{position:absolute;height:5px;top:calc(50% - 3px);background:#8faaa9}
+.strip b,.strip em{position:absolute;width:11px;height:11px;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:#a94522}
+.strip em{border-radius:0;transform:translate(-50%,-50%) rotate(45deg);background:#096861}
+.range-band i{border:1px solid #388e83;background:#a8d2cc;height:10px;top:calc(50% - 5px)}
+.range-band i:before,.range-band i:after{content:"";position:absolute;left:0;top:-3px;height:14px;border-left:2px solid #167467}
+.range-band i:after{left:auto;right:0}
+.lane .pair{display:grid;grid-template-columns:1fr 1fr;text-align:right;gap:8px}
+.ruler{font-size:.94em;border-bottom:1px solid #a1b8b6;padding-bottom:7px;color:#325665}
+.ruler .measure-ticks{height:1.3em;display:block;position:relative;font-size:.86em}
+.measure-ticks span{position:absolute;white-space:nowrap;transform:translateX(-50%)}
+.measure-ticks span:first-child{transform:none}
+.measure-ticks span:last-child{transform:translateX(-100%)}
+.reported .pair>span:first-child{color:#9a411f}
+.reported .pair>span:last-child{color:#09645f}
+.capline{padding-top:9px;border-top:1px solid #b3c9c6;font-size:.87em;color:#365761}
+.tint{display:flex;gap:7px 14px;flex-wrap:wrap;font-size:.95em;color:#1b4d4e}
+.tint b{font-weight:630}
+.trace{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.trace>div{background:#e6f2ee;padding:12px;border-top:3px solid #117264;line-height:1.4}
+.trace b{display:block;font-size:1.43em;color:#075d52;margin-bottom:3px}
+.trace>div:last-child{background:#faeade;border-color:#974525}
+.trace>div:last-child b{color:#95411c}
+.trace span{font-size:.93em}
+.download{display:inline-flex;border-radius:9px;border:1px solid #7c9f9a;padding:7px 12px;gap:.6em;font-size:.89em;font-weight:600;align-items:center}
+.download:hover{background:#e6f3ee}
+#ranges .lane{grid-template-columns:7.2em minmax(0,1fr) 10em;margin:6px 0}
+#ranges .range-title{font-size:.95em;color:#234d55;margin-top:14px;background:#e3ede9;padding:7px}
+#ranges .range-title b{margin-right:1em}
+#sources .refs{list-style-position:outside;padding-left:1.3em}
+#sources li{padding-left:.15em;margin-bottom:5px}
+@media(max-width:680px){
+ figure{padding:12px}
+ .lane,#ranges .lane{grid-template-columns:minmax(0,1fr) 8.6em;gap:5px;font-size:.87em;margin-block:9px}
+ .lane .strip,.lane .measure-ticks{grid-column:1/-1;grid-row:2}
+ .lane .measure-ticks{margin-top:6px}
+ .trace{gap:6px}
+ .trace>div{padding:7px}
+ .trace b{font-size:1.14em}
+ .trace span{font-size:.89em}
+ table{font-size:clamp(11px,2.9vw,14px);line-height:1.32}
+ th,td{padding:7px 2px;word-break:normal}
+ tbody td{overflow-wrap:normal}
+ #cells th:first-child{width:29%}
+ .summary{grid-template-columns:1fr}
+ .eq{font-size:1em}
+}
+@media(max-width:364px){
+ .trace{grid-template-columns:1fr}
+ .trace>div{display:flex;align-items:center;gap:.7em}
+ .trace b{min-width:83px}
+ th,td{padding-inline:1.2px}
+ .lane,#ranges .lane{font-size:.82em}
+ .ruler .measure-ticks{font-size:.80em}
+ figure{padding:9px}
+}
+@media print{
+ :root{font-size:11.8pt;line-height:1.57}
+ .hint,.tight{font-size:.93em}
+ .part{padding-top:13px}
+ p{margin-block:13px}
+ th,td{padding:6px 4px}
+ table{font-size:9.95pt}
+ #cells th,#cells td{padding-block:5px}
+ .download{display:none}
+ #sources .refs li{margin-bottom:6px}
+ .lane{margin:9px 0}
+ .trace>div{padding:9px}
+ #ranges{font-size:.95em;line-height:1.47}
+ #ranges .hint{font-size:.94em}
+ #ranges .lane{font-size:.85em}
+ #ranges .range-title{margin-top:8px}
+ #exposure .hint,#cells .hint{font-size:.89em}
+}
+</style></head>
+<body><input type="radio" id="ko" name="language" checked>
+<input type="radio" id="en" name="language">
+<nav><a href="./index.html">Human World Model</a><label for="ko" lang="ko">한국어</label><label for="en" lang="en">English</label></nav>
+<main>
+<header><div class="kicker">HUMAN WORLD MODEL &nbsp; / &nbsp; 77 &nbsp; · &nbsp; EFFISAEM</div>
+<h1><span lang="ko">여성과 남성, 어느 쪽의 당화혈색소가 더 줄었을까?</span><span lang="en">Whose HbA1c fell further?</span></h1>
+<div class="byline"><span lang="ko">엠파글리플로진 · 방글라데시 21개 기관 · 동료 평가 전 연구 초안</span><span lang="en">Empagliflozin · 21 sites in Bangladesh · Research draft before peer review</span></div></header>
+<p><span lang="ko">한 관찰 연구에서 여성의 당화혈색소(HbA1c)는 12주 동안 평균 −1.7%p, 남성은 −1.4%p 변했다. 여성 쪽이 더 많이 내렸다. 같은 연구의 시작 조건에 맞춰 만든 가상 집단에서는 순서가 뒤집혔다.</span><span lang="en">Among participants in one observational study, mean glycated hemoglobin (HbA1c) fell further in women. The mean changes over 12 weeks were −1.7 percentage points (pp) in women and −1.4 in men. A virtual population matched to the study’s starting conditions gave the opposite ranking.</span></p>
+<figure class="reported">
+<figcaption><span class="tag">FIG. 1</span><span lang="ko">12주 HbA1c 변화량의 집단 간 차이 (%p)</span><span lang="en">Between-group difference in 12-week HbA1c change (pp)</span></figcaption>
+<div class="lane ruler"><strong><span lang="ko">앞 집단 − 뒤 집단</span><span lang="en">First minus second</span></strong><div class="measure-ticks" aria-hidden="true"><span style="left:0.00000%">−0.4</span><span style="left:25.00000%">−0.2</span><span style="left:50.00000%">0.0</span><span style="left:75.00000%">+0.2</span><span style="left:100.00000%">+0.4</span></div><div class="pair"><span>● <span lang="ko">관측</span><span lang="en">Observed</span></span><span>◆ <span lang="ko">예측</span><span lang="en">Forecast</span></span></div></div>
+<div class="lane"><strong><span lang="ko">여성 − 남성</span><span lang="en">Female − male</span></strong>
+    <div class="strip" aria-hidden="true"><i style="left:12.50000%;width:50.179662%"></i><b style="left:12.50000%"></b><em style="left:62.67966%"></em></div>
+    <div class="pair"><span>−0.300</span><span>+0.101</span></div></div><div class="lane"><strong><span lang="ko">20–50세 − 50세 초과</span><span lang="en">20–50 y − over 50 y</span></strong>
+    <div class="strip" aria-hidden="true"><i style="left:27.18770%;width:10.312299%"></i><b style="left:37.50000%"></b><em style="left:27.18770%"></em></div>
+    <div class="pair"><span>−0.100</span><span>−0.182</span></div></div>
+<div class="capline"><span lang="ko">앞 집단에서 더 많이 감소하면 0 왼쪽에 표시된다. 선은 같은 비교의 관측값과 예측값을 잇는다.</span><span lang="en">Left of zero means a larger fall in the first group. Each line joins one observation and its forecast.</span></div>
+</figure>
+<div class="summary">
+<div><small><span lang="ko">성별 차이의 절대오차</span><span lang="en">Absolute error in the sex contrast</span></small><b>0.401 <span lang="ko">%p</span><span lang="en">pp</span></b><small><span lang="ko">차이를 0으로 봤을 때</span><span lang="en">Predicting a zero gap</span> &nbsp; 0.300 <span lang="ko">%p</span><span lang="en">pp</span></small></div>
+<div><small><span lang="ko">연령 차이의 절대오차</span><span lang="en">Absolute error in the age contrast</span></small><b>0.082 <span lang="ko">%p</span><span lang="en">pp</span></b><small><span lang="ko">차이를 0으로 봤을 때</span><span lang="en">Predicting a zero gap</span> &nbsp; 0.100 <span lang="ko">%p</span><span lang="en">pp</span></small></div>
+</div>
+<p><span lang="ko">예측값은 논문의 변화량을 채점하기 전에 고정했다. 성별 차이는 두 집단에 같은 변화를 예측했을 때보다 부정확했다. 연령별로는 방향이 맞았지만, 단순한 기준을 앞선 정도가 작아 반올림만으로도 우열이 바뀔 수 있다.</span><span lang="en">We froze forecasts before scoring the published changes. Predicting identical changes would have beaten the sex forecast. The model got the age ranking right, but rounding alone could reverse its small advantage over this simple reference.</span></p>
+<p class="caution"><span lang="ko">단일군에서 약물과 생활 습관이 함께 달라졌다. 이 결과로 성별에 따른 약효 차이나 한 사람의 치료 효과를 판단할 수 없다.</span><span lang="en">Medication and lifestyle could change together in this single cohort. The results cannot establish a sex difference in drug effects or predict an individual’s benefit.</span></p>
+<div class="linkset"><a href="../?lang=auto#world/trial/effisaem"><span lang="ko">성별 비교</span><span lang="en">Compare by sex</span> ↗</a><a href="../?lang=auto#world/trial/age-gap"><span lang="ko">연령 비교</span><span lang="en">Compare by age</span> ↗</a><a href="../?lang=auto#world/trial/matched"><span lang="ko">조건 바꾸기</span><span lang="en">Change assumptions</span> ↗</a></div>
+<section class="part" id="profile"><div class="kicker">02 &nbsp; / &nbsp; <span lang="ko">자료와 방법</span><span lang="en">Data and methods</span></div><h2><span lang="ko">집단 통계로 어떤 사람을 만들 수 있을까?</span><span lang="en">What can aggregate data tell us about people?</span></h2>
+<p><span lang="ko">EFFISAEM은 제2형 당뇨병 성인을 추적했다. 본문은 등록 1,498명, 초록은 투약 시작 1,449명을 보고한다. 두 분모의 차이는 해명되지 않았다. 표 1의 완료자 1,340명 기준으로 초기 조건을 정했다. 혈당 검사를 마친 사람만 남은 데 따른 편향은 모형에 반영하지 못했다.</span><span lang="en">EFFISAEM followed adults with type 2 diabetes. The body reports 1,498 enrolled. The abstract reports 1,449 starting therapy. The difference is unresolved. We used the 1,340 completers described in Table 1. The model cannot account for selection during follow-up.</span></p>
+<div class="trace">
+<div><b>65,536</b><span lang="ko">합성 후보</span><span lang="en">Synthetic profiles</span></div>
+<div><b>26</b><span lang="ko">초기 조건</span><span lang="en">Baseline constraints</span></div>
+<div><b>15,060</b><span lang="ko">가중치 기준 유효 표본</span><span lang="en">Effective simulated size</span></div>
+</div>
+<h3><span lang="ko">자료가 없는 관계는 가정으로 남긴다</span><span lang="en">Unmeasured associations remain assumptions</span></h3>
+<p><span lang="ko">미국 국민건강영양조사(NHANES)에서 학습한 연령·성별 조건부 순위를 썼다. 키·체질량지수(BMI)·신장 기능·공복혈당 등은 연구 요약치에 맞춘 분포로 바꿨다. 키와 BMI에서 체중을 계산했다. 당뇨병 기간과 검사값 간의 관계가 이전될지는 알 수 없다. 미국의 인종·민족 범주를 방글라데시 환자에게 대입하지 않았다.</span><span lang="en">We used ranks conditional on age and sex learned from the US National Health and Nutrition Examination Survey (NHANES). Height, body mass index (BMI), kidney function and fasting glucose received new distributions based on the study summaries. We derived weight from height and BMI. Associations with diabetes duration may differ. We assigned no US race or ethnicity categories to participants in Bangladesh.</span></p>
+<p><span lang="ko">가중치를 조정해 여섯 변수의 평균과 분산, 여덟 개의 독립적인 집단 비율, 초기 중증도 차이 여섯 개를 맞췄다. 초기 HbA1c 구간별 평균 7.9%, 9.3%, 11.2%가 중증도 점수다. 유효 표본은 가중치 제곱합의 역수다. 미국 모의 집단의 가중치만 변경하면 172명에 불과했다.</span><span lang="en">Entropy balancing matched six pairs of means and variances, eight independent shares and six contrasts of initial severity. Band means of 7.9%, 9.3% and 11.2% served as severity scores. Effective size is the inverse sum of squared normalized weights. Reweighting the original US simulations alone gave just 172.</span></p>
+<h3><span lang="ko">처음부터 재현할 수 없는 수치</span><span lang="en">A baseline spread we could not reproduce</span></h3>
+<div class="eq">SD² ≤ n (U − μ)(μ − L) / (n − 1)</div>
+<p><span lang="ko">연구 기준과 모형 범위를 겹치면 HbA1c는 7.5~10.5%다. 평균 9.9%와 반올림을 허용해도 표본 표준편차는 상한은 약 1.236%p다. 보고치 1.4%p의 반올림 하한 1.35%p보다 작다.</span><span lang="en">The overlap of study eligibility and model support is 7.5–10.5% HbA1c. With a reported mean of 9.9%, even allowing rounding, the sample SD is bounded at about 1.236 pp. The lower rounding limit of the published 1.4 pp is 1.35 pp.</span></p>
+<p class="hint"><span lang="ko">이에 따라 초기 HbA1c는 세 구간의 비율과 보조 점수로만 썼다. 나머지 입력을 고정하면 초기 HbA1c 자체는 변화량 계산에 쓰이지 않는다. 최종 수치와 목표 도달률은 평가에서 제외했다.</span><span lang="en">We used only three baseline HbA1c bands and auxiliary severity scores. With other inputs held fixed, initial HbA1c drops out of the change equations. We excluded final levels and target rates.</span></p>
+</section><section class="part" id="cells"><div class="kicker">03 &nbsp; / &nbsp; <span lang="ko">예측과 관측</span><span lang="en">Predictions and observations</span></div><h2><span lang="ko">13개 하위집단 모두에서 감소 폭이 작았다</span><span lang="en">The model underestimated the fall in all 13 groups</span></h2>
+<p><span lang="ko">연구 전체에서 관측된 평균 변화는 −1.6%p, 예측은 −0.708%p였다. 오차는 관측값을 예측값에서 뺀 값이다. 각 행의 시작과 종료 평균을 직접 빼서 원문 변화량의 부호와 반올림을 확인했다.</span><span lang="en">Overall mean change was −1.6 pp in the study and −0.708 pp in the model. Error is forecast minus observation. We checked sign and rounding by subtracting the two printed means in each row.</span></p>
+<table><caption><span lang="ko">표 1. HbA1c 변화 (%p) · 인원은 원문 표 1 기준</span><span lang="en">Table 1. HbA1c change (pp) · counts from source Table 1</span></caption><thead><tr><th scope="col"><span lang="ko">구분</span><span lang="en">Group</span></th><th scope="col">n</th><th scope="col"><span lang="ko">관측</span><span lang="en">Observed</span></th><th scope="col"><span lang="ko">예측</span><span lang="en">Forecast</span></th><th scope="col"><span lang="ko">오차</span><span lang="en">Error</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">전체</span><span lang="en">Overall</span></th><td>1,340</td><td>−1.6</td><td>−0.708</td><td>+0.892</td></tr><tr><th scope="row"><span lang="ko">20–50세</span><span lang="en">20–50 y</span></th><td>678</td><td>−1.6</td><td>−0.798</td><td>+0.802</td></tr><tr><th scope="row"><span lang="ko">50세 초과</span><span lang="en">&amp;gt;50 y</span></th><td>662</td><td>−1.5</td><td>−0.616</td><td>+0.884</td></tr><tr><th scope="row"><span lang="ko">남성</span><span lang="en">Male</span></th><td>704</td><td>−1.4</td><td>−0.756</td><td>+0.644</td></tr><tr><th scope="row"><span lang="ko">여성</span><span lang="en">Female</span></th><td>636</td><td>−1.7</td><td>−0.655</td><td>+1.045</td></tr><tr><th scope="row">BMI &lt;23</th><td>74</td><td>−1.9</td><td>−0.681</td><td>+1.219</td></tr><tr><th scope="row">BMI 23–&lt;27.5</th><td>318</td><td>−1.9</td><td>−0.736</td><td>+1.164</td></tr><tr><th scope="row">BMI ≥27.5</th><td>948</td><td>−1.4</td><td>−0.701</td><td>+0.699</td></tr><tr><th scope="row">HbA1c &lt;8.5%</th><td>178</td><td>−0.9</td><td>−0.587</td><td>+0.313</td></tr><tr><th scope="row"><span lang="ko">HbA1c 중간*</span><span lang="en">HbA1c mid*</span></th><td>612</td><td>−1.2</td><td>−0.694</td><td>+0.506</td></tr><tr><th scope="row"><span lang="ko">HbA1c 높음*</span><span lang="en">HbA1c high*</span></th><td>550</td><td>−2.1</td><td>−0.762</td><td>+1.338</td></tr><tr><th scope="row">eGFR ≥90</th><td>240</td><td>−1.7</td><td>−0.852</td><td>+0.848</td></tr><tr><th scope="row">eGFR 60–&lt;90</th><td>656</td><td>−1.5</td><td>−0.727</td><td>+0.773</td></tr><tr><th scope="row">eGFR &lt;60</th><td>444</td><td>−1.6</td><td>−0.601</td><td>+0.999</td></tr></tbody></table>
+<p class="hint"><span lang="ko">* 원문 표 1은 초기 HbA1c 10%를 높은 구간에, 표 2는 중간 구간에 넣는다. 이 두 행의 분모가 일치하는지 알 수 없다. eGFR은 추정 사구체여과율(mL/min/1.73 m²)이다. 같은 사람이 다섯 분류에 반복해서 등장한다.</span><span lang="en">* At baseline HbA1c of exactly 10%, Table 1 assigns the high band and Table 2 the middle band. Denominators for these rows may differ. eGFR is estimated glomerular filtration rate in mL/min/1.73 m². Each participant contributes to five partitions.</span></p>
+<h3><span lang="ko">성별 표준편차를 합치면 전체 수치보다 크다</span><span lang="en">The sex-specific spreads conflict with the overall spread</span></h3>
+<p><span lang="ko">같은 완료자라면 12주 표준편차를 반올림 하한으로 낮추고 집단 간 분산을 빼도 전체 표준편차는 최소 1.203%p다. 전체 보고치의 반올림 상한 1.15%p를 넘는다. 원인을 확인할 수 없어 평균만 비교했다.</span><span lang="en">With identical completers, rounding both week-12 SDs down and dropping between-group variance still gives a pooled SD of at least 1.203 pp. The reported overall SD can round up to only 1.15 pp. The cause is unclear. We retained comparisons of means.</span></p>
+<a class="download" download="hwm-effisaem-12-week.csv" href="data:text/csv;charset=utf-8;base64,ZG9pLHdlZWsscGFydGl0aW9uLGNlbGwsbl90YWJsZTEsYmFzZWxpbmVfaGJhMWNfcGN0LHdlZWsxMl9oYmExY19wY3Qsb2JzZXJ2ZWRfY2hhbmdlX3BwLHJlcG9ydGVkX2xvd2VyOTVfcHAscmVwb3J0ZWRfdXBwZXI5NV9wcCxmb3JlY2FzdF8xMG1nX2NoYW5nZV9wcCxwcmVkaWN0aW9uX21pbnVzX29ic2VydmVkX3BwLGNlbnRlcmVkX2Vycm9yX3BwLHN5bnRoZXRpY19lZmZlY3RpdmVfbixtb2RlbF9hdWNfc3NfbmdfaF9tbCxtb2RlbF9kZWx0YV9mcGdfbWdfZGwsYm91bmRhcnlfbm90ZSxmb3JlY2FzdF9jb21taXQKMTAuNDEwMy9pamVtLmlqZW1fMTg5XzIzLDEyLGFsbCxhbGwsMTM0MCw5LjksOC4zLC0xLjYsLTEuNiwtMS41LC0wLjcwODAyMTYxODQsMC44OTE5NzgzODE2LCwxNTA1OS42NDU2MjgzMTk1LDEwNzcuNDAyOTM3NTc5NSwtMjguMjA0MjEzODIyMiwsM2M3MGRjMDJiNzE3YTkxNjdmNmQwYjk4MzY4Mjc0MTY1NDUzODE5ZgoxMC40MTAzL2lqZW0uaWplbV8xODlfMjMsMTIsYWdlLHlvdW5nLDY3OCwxMC4wLDguNCwtMS42LC0xLjcsLTEuNSwtMC43OTgxODEyNjk5LDAuODAxODE4NzMwMSwtMC4wOTAxNTk2NTE1LDE5Nzc4LjQwNDE3NzUxNDksOTkxLjE0OTYxMDY3MjgsLTMxLjY2NjM2MzAzMjQsLDNjNzBkYzAyYjcxN2E5MTY3ZjZkMGI5ODM2ODI3NDE2NTQ1MzgxOWYKMTAuNDEwMy9pamVtLmlqZW1fMTg5XzIzLDEyLGFnZSxvbGRlciw2NjIsOS44LDguMywtMS41LC0xLjYsLTEuNCwtMC42MTU2ODI4ODE3LDAuODg0MzE3MTE4MywtMC4wMDc2NjEyNjMzLDQ1NjUuNDc3MjkwODU1NiwxMTY1Ljc0MDkzNzAzOTgsLTI0LjY1ODM4NzI4OTYsLDNjNzBkYzAyYjcxN2E5MTY3ZjZkMGI5ODM2ODI3NDE2NTQ1MzgxOWYKMTAuNDEwMy9pamVtLmlqZW1fMTg5XzIzLDEyLHNleCxtYWxlLDcwNCw5LjgsOC40LC0xLjQsLTEuNSwtMS4zLC0wLjc1NjE2NjQ4MzMsMC42NDM4MzM1MTY3LC0wLjI0ODE0NDg2NDksMjI0MjguNjg0MzUzMjM4OCwxMDIzLjMwMTI2NDg0NjYsLTI5Ljk1OTA5MDM1NjEsLDNjNzBkYzAyYjcxN2E5MTY3ZjZkMGI5ODM2ODI3NDE2NTQ1MzgxOWYKMTAuNDEwMy9pamVtLmlqZW1fMTg5XzIzLDEyLHNleCxmZW1hbGUsNjM2LDEwLjAsOC4zLC0xLjcsLTEuOSwtMS42LC0wLjY1NDcyOTE4OTMsMS4wNDUyNzA4MTA3LDAuMTUzMjkyNDI5MSw0MTY0LjI2MDQwMTY0NzksMTEzNy4yODkwNjU4ODc1LC0yNi4yNjE3MDg5Nzk2LCwzYzcwZGMwMmI3MTdhOTE2N2Y2ZDBiOTgzNjgyNzQxNjU0NTM4MTlmCjEwLjQxMDMvaWplbS5pamVtXzE4OV8yMywxMixibWksbG93X2JtaSw3NCw5LjksOC4wLC0xLjksLTIuNCwtMS41LC0wLjY4MDk4NTgyMTUsMS4yMTkwMTQxNzg1LDAuMzI3MDM1Nzk2OSw3NC41NTI5OTY1MzczLDEyNzguMjk3NzU3OTQ4NywtMjcuNjUxMjczMTI2NSwsM2M3MGRjMDJiNzE3YTkxNjdmNmQwYjk4MzY4Mjc0MTY1NDUzODE5ZgoxMC40MTAzL2lqZW0uaWplbV8xODlfMjMsMTIsYm1pLG1pZF9ibWksMzE4LDkuOCw3LjksLTEuOSwtMi4xLC0xLjYsLTAuNzM1OTA5NDI1LDEuMTY0MDkwNTc1LDAuMjcyMTEyMTkzNCwxMDA2My43MDU3NjAwNTU4LDEwOTQuMTQ3MzY2NDg5NywtMjkuMzYwNTQ2NDA4NCwsM2M3MGRjMDJiNzE3YTkxNjdmNmQwYjk4MzY4Mjc0MTY1NDUzODE5ZgoxMC40MTAzL2lqZW0uaWplbV8xODlfMjMsMTIsYm1pLGhpZ2hfYm1pLDk0OCw5LjksOC41LC0xLjQsLTEuNTIsLTEuMywtMC43MDA3NzcyMzcxLDAuNjk5MjIyNzYyOSwtMC4xOTI3NTU2MTg3LDI1MTUwLjQ4OTQ4ODgxNCwxMDU2LjEwNDQ3MjI4MzMsLTI3Ljg1OTQ5MjE0NCwsM2M3MGRjMDJiNzE3YTkxNjdmNmQwYjk4MzY4Mjc0MTY1NDUzODE5ZgoxMC40MTAzL2lqZW0uaWplbV8xODlfMjMsMTIsYTFjLGxvd19hMWMsMTc4LDcuOSw3LjAsLTAuOSwtMS4xLC0wLjgsLTAuNTg3MzQzOTE5NiwwLjMxMjY1NjA4MDQsLTAuNTc5MzIyMzAxMiwzMzY1Ljc4MDEzOTAzOTQsMTAzOC45MDAyNDQwMzE5LC0yMy4zNDI5MzM4OTY0LCwzYzcwZGMwMmI3MTdhOTE2N2Y2ZDBiOTgzNjgyNzQxNjU0NTM4MTlmCjEwLjQxMDMvaWplbS5pamVtXzE4OV8yMywxMixhMWMsbWlkX2ExYyw2MTIsOS4zLDguMSwtMS4yLC0xLjMsLTEuMiwtMC42OTQ0MjY1MDU3LDAuNTA1NTczNDk0MywtMC4zODY0MDQ4ODczLDg2NTAuNzY5MTU0NzIzOSwxMDY3LjMzMzU1Mjk1ODEsLTI3LjY0ODc0ODA2OTYsMTAgcGVyY2VudCBhc3NpZ25lZCBoaWdoIGluIFRhYmxlIDEgYW5kIG1pZGRsZSBpbiBUYWJsZSAyLDNjNzBkYzAyYjcxN2E5MTY3ZjZkMGI5ODM2ODI3NDE2NTQ1MzgxOWYKMTAuNDEwMy9pamVtLmlqZW1fMTg5XzIzLDEyLGExYyxoaWdoX2ExYyw1NTAsMTEuMiw5LjEsLTIuMSwtMi4zLC0xLjksLTAuNzYyMjA0OTYyOCwxLjMzNzc5NTAzNzIsMC40NDU4MTY2NTU2LDQ1NDcuMzAyNzkxMTcsMTEwMS4wNjgyODgxOTcyLC0zMC4zOTU1ODI2NzE5LDEwIHBlcmNlbnQgYXNzaWduZWQgaGlnaCBpbiBUYWJsZSAxIGFuZCBtaWRkbGUgaW4gVGFibGUgMiwzYzcwZGMwMmI3MTdhOTE2N2Y2ZDBiOTgzNjgyNzQxNjU0NTM4MTlmCjEwLjQxMDMvaWplbS5pamVtXzE4OV8yMywxMixlZ2ZyLGhpZ2hfZWdmciwyNDAsOS4zLDcuNiwtMS43LC0xLjksLTEuNSwtMC44NTIzMzM0MTUyLDAuODQ3NjY2NTg0OCwtMC4wNDQzMTE3OTY4LDU0NDQuMjU2ODAzMDAwNCw5MDIuMDM4NTYxMzQwNiwtMzMuODIwOTQ2NjkyMywsM2M3MGRjMDJiNzE3YTkxNjdmNmQwYjk4MzY4Mjc0MTY1NDUzODE5ZgoxMC40MTAzL2lqZW0uaWplbV8xODlfMjMsMTIsZWdmcixtaWRfZWdmciw2NTYsOS45LDguNCwtMS41LC0xLjYsLTEuNCwtMC43Mjc0MjQ1MTk1LDAuNzcyNTc1NDgwNSwtMC4xMTk0MDI5MDExLDE3OTk5Ljg5ODI0NDY3NTgsMTAzNi4wNjI1NTQ3MjA0LC0yOC45ODkwMDA1ODg2LCwzYzcwZGMwMmI3MTdhOTE2N2Y2ZDBiOTgzNjgyNzQxNjU0NTM4MTlmCjEwLjQxMDMvaWplbS5pamVtXzE4OV8yMywxMixlZ2ZyLGxvd19lZ2ZyLDQ0NCwxMC4yLDguNiwtMS42LC0xLjcsLTEuNCwtMC42MDEzNDc4OTIzLDAuOTk4NjUyMTA3NywwLjEwNjY3MzcyNjEsMjMyNi4yMjgzMTMxMTM5LDEyMzMuMjczOTc2ODg3NywtMjQuMDA4NjM3MjI4NSwsM2M3MGRjMDJiNzE3YTkxNjdmNmQwYjk4MzY4Mjc0MTY1NDUzODE5Zgo="><span lang="ko">관측과 예측 14행</span><span lang="en">14 rows of measurements and forecasts</span> ↓ CSV</a>
+</section><section class="part" id="exposure"><div class="kicker">04 &nbsp; / &nbsp; <span lang="ko">약물 노출과 반응</span><span lang="en">Exposure and response</span></div><h2><span lang="ko">혈장 노출이 더 커도 혈당은 덜 내려갔다</span><span lang="en">Higher modeled exposure with a smaller glucose fall</span></h2>
+<p><span lang="ko">Baron 등의 모형으로 엠파글리플로진을 하루 10 mg씩 12주 모의했다. 개인별 무작위 효과를 끄고 모두 비흡연으로 두었다. 각 인물에 대해 병용약 없음, 메트포르민, 메트포르민과 설포닐우레아의 세 경우를 372대 934대 34로 평균했다. 두 약의 중복 여부는 가정이다.</span><span lang="en">We simulated 10 mg empagliflozin daily for 12 weeks using the model of Baron et al. We set random effects to zero and assumed no smoking. For each profile we averaged three backgrounds with weights of 372, 934 and 34. These represent no modeled co-therapy, metformin and metformin with sulfonylurea. The overlap is assumed.</span></p>
+<figure>
+<figcaption><span class="tag">FIG. 2</span><span lang="ko">모의 결과에서 여성 평균 − 남성 평균</span><span lang="en">Simulated female minus male means</span></figcaption>
+<div class="trace">
+<div><b>+114.0</b><span lang="ko">혈장 AUC (ng·h/mL)</span><span lang="en">Plasma AUC (ng·h/mL)</span></div>
+<div><b>+3.7</b><span lang="ko">공복혈당 변화 (mg/dL)</span><span lang="en">FPG change (mg/dL)</span></div>
+<div><b>+0.101</b><span lang="ko">HbA1c 변화 (%p)</span><span lang="en">HbA1c change (pp)</span></div>
+</div>
+<p class="hint"><span lang="ko">AUC는 반복 투여 한 주기의 농도 곡선 아래 면적이다. 공복혈당(FPG)과 HbA1c의 양의 차이는 여성에서 더 적게 내렸다는 뜻이다. 이 연구에는 혈장 농도 자료가 없다.</span><span lang="en">AUC integrates plasma concentration over one steady-state interval. Positive differences in fasting plasma glucose (FPG) and HbA1c change mean a smaller fall in women. Plasma measurements were unavailable.</span></p>
+</figure>
+<p><span lang="ko">같은 조건에서 여성으로 입력하면 겉보기 청소율에 0.886이 곱해져 AUC가 커진다. 동시에 최대 자극에는 0.890, HbA1c 변화 속도에는 0.858이 곱해진다. 노출량만으로 반응 순서를 정할 수 없다.</span><span lang="en">With other inputs unchanged, the female setting multiplies apparent clearance by 0.886, increasing AUC. The same setting multiplies maximum stimulation by 0.890 and the HbA1c turnover rate by 0.858. Exposure alone cannot rank responses.</span></p>
+<table><caption><span lang="ko">표 2. 성별 입력만 바꾼 차이와 나머지 구성 차이</span><span lang="en">Table 2. Paired input contrast and the remainder due to composition</span></caption><thead><tr><th scope="col"><span lang="ko">결과</span><span lang="en">Outcome</span></th><th scope="col"><span lang="ko">동일 인물</span><span lang="en">Paired</span></th><th scope="col"><span lang="ko">구성</span><span lang="en">Mix</span></th><th scope="col"><span lang="ko">합계</span><span lang="en">Total</span></th></tr></thead><tbody><tr><th scope="row">AUC</th><td>+130.7</td><td>−16.7</td><td>+114.0</td></tr><tr><th scope="row">Δ FPG</th><td>+2.4</td><td>+1.3</td><td>+3.7</td></tr><tr><th scope="row">Δ HbA1c</th><td>+0.070</td><td>+0.032</td><td>+0.101</td></tr></tbody></table>
+<p class="hint"><span lang="ko">각 인물에서 성별 입력만 바꾼 뒤 두 집단의 평균 차이에 같은 가중치를 줬다. 모형 안에서의 계산이다. 반올림으로 합이 다를 수 있다.</span><span lang="en">We changed only the sex input in each profile and averaged the two group-specific contrasts equally. This is an equation check. Rounding affects sums.</span></p>
+<p><span lang="ko">사전에 정한 아홉 대안 모두 성별 차이는 양수였다(+0.075~+0.156%p). 예를 들어 초기 공복혈당을 직접 넣으면 전체 예측은 −1.002%p로 가까워졌지만 성별 차이는 +0.156%p로 더 멀어졌다.</span><span lang="en">All nine planned alternatives gave positive sex contrasts (+0.075 to +0.156 pp). Direct use of baseline FPG brought overall change closer at −1.002 pp, while the sex contrast moved further away at +0.156 pp.</span></p>
+</section><section class="part" id="ranges"><div class="kicker">05 &nbsp; / &nbsp; <span lang="ko">사전 민감도 분석</span><span lang="en">Planned sensitivity analysis</span></div><h2><span lang="ko">두 검사값을 더 알았다면?</span><span lang="en">What if we knew two more laboratory contrasts?</span></h2>
+<p><span lang="ko">같은 초기 조건을 만족해도 누가 높은 공복혈당과 낮은 신장 기능을 함께 갖는지는 달라질 수 있다. 모의 인물과 각자의 반응은 유지하고 가중치만 바꿔 각 차이의 최솟값과 최댓값을 구했다.</span><span lang="en">The same baseline summaries can conceal different pairings of high fasting glucose and low kidney function. We varied only the profile weights, retaining the same people and modeled responses, and found the lowest and highest contrasts.</span></p>
+<figure>
+<figcaption><span class="tag">FIG. 3</span><span lang="ko">초기 조건 26개가 같은 집단에서의 변화량 차이 (%p)</span><span lang="en">Contrast in HbA1c change with 26 common baseline constraints (pp)</span></figcaption>
+<div class="lane ruler"><strong><span lang="ko">추가 고정</span><span lang="en">Also fixed</span></strong><div class="measure-ticks" aria-hidden="true"><span style="left:0.00000%">−0.4</span><span style="left:25.00000%">−0.2</span><span style="left:50.00000%">0.0</span><span style="left:75.00000%">+0.2</span><span style="left:100.00000%">+0.4</span></div><div class="pair"><span><span lang="ko">최소</span><span lang="en">Low</span></span><span><span lang="ko">최대</span><span lang="en">High</span></span></div></div>
+<div class="range-title"><b><span lang="ko">여성 − 남성</span><span lang="en">Female − male</span></b>◆ <span lang="ko">관측</span><span lang="en">Observed</span> −0.300</div><div class="lane range-band"><strong><span lang="ko">없음</span><span lang="en">Neither</span></strong>
+    <div class="strip" aria-hidden="true"><i style="left:46.30878%;width:32.528390%"></i><em style="left:12.50000%"></em></div>
+    <div class="pair"><span>−0.030</span><span>+0.231</span></div></div><div class="lane range-band"><strong><span lang="ko">공복혈당</span><span lang="en">FPG</span></strong>
+    <div class="strip" aria-hidden="true"><i style="left:53.86102%;width:17.550385%"></i><em style="left:12.50000%"></em></div>
+    <div class="pair"><span>+0.031</span><span>+0.171</span></div></div><div class="lane range-band"><strong>eGFR</strong>
+    <div class="strip" aria-hidden="true"><i style="left:48.96587%;width:27.307538%"></i><em style="left:12.50000%"></em></div>
+    <div class="pair"><span>−0.008</span><span>+0.210</span></div></div><div class="lane range-band"><strong><span lang="ko">둘 다</span><span lang="en">Both</span></strong>
+    <div class="strip" aria-hidden="true"><i style="left:57.07238%;width:11.196181%"></i><em style="left:12.50000%"></em></div>
+    <div class="pair"><span>+0.057</span><span>+0.146</span></div></div><div class="range-title"><b><span lang="ko">20–50세 − 50세 초과</span><span lang="en">20–50 y − over 50 y</span></b>◆ <span lang="ko">관측</span><span lang="en">Observed</span> −0.100</div><div class="lane range-band"><strong><span lang="ko">없음</span><span lang="en">Neither</span></strong>
+    <div class="strip" aria-hidden="true"><i style="left:13.30774%;width:28.314535%"></i><em style="left:37.50000%"></em></div>
+    <div class="pair"><span>−0.294</span><span>−0.067</span></div></div><div class="lane range-band"><strong><span lang="ko">공복혈당</span><span lang="en">FPG</span></strong>
+    <div class="strip" aria-hidden="true"><i style="left:21.83049%;width:10.895536%"></i><em style="left:37.50000%"></em></div>
+    <div class="pair"><span>−0.225</span><span>−0.138</span></div></div><div class="lane range-band"><strong>eGFR</strong>
+    <div class="strip" aria-hidden="true"><i style="left:13.92943%;width:27.032569%"></i><em style="left:37.50000%"></em></div>
+    <div class="pair"><span>−0.289</span><span>−0.072</span></div></div><div class="lane range-band"><strong><span lang="ko">둘 다</span><span lang="en">Both</span></strong>
+    <div class="strip" aria-hidden="true"><i style="left:22.59350%;width:9.210735%"></i><em style="left:37.50000%"></em></div>
+    <div class="pair"><span>−0.219</span><span>−0.146</span></div></div>
+<div class="capline"><span lang="ko">막대는 계산 가능한 범위, ◆는 별도로 관측된 변화량 차이다. 두 검사값을 고정할 때는 모형의 집단 간 평균 차이를 사용했다.</span><span lang="en">Each band shows the range allowed by our assumptions. The diamond marks the observed gap. We held lab contrasts at their simulated values.</span></div>
+</figure>
+<p><span lang="ko">공복혈당과 eGFR의 집단 간 차이를 함께 고정하자 성별 범위의 폭은 65.6%, 연령 범위의 폭은 67.5% 줄었다. 공복혈당만으로도 성별 차이의 방향이 고정됐다. 연령과 달리 성별 관측값은 가장 넓은 범위에도 들지 않았다.</span><span lang="en">Holding both FPG and eGFR differences fixed narrowed the sex range by 65.6% and the age range by 67.5%. FPG alone fixed the sign of the modeled sex contrast. The widest band included the observed age gap but missed the sex gap.</span></p>
+<h3><span lang="ko">어디까지 가중치를 바꿨나</span><span lang="en">How far did the weights move?</span></h3>
+<div class="eq">D(q ‖ w) = Σ qᵢ log(qᵢ / wᵢ) ≤ 0.05</div>
+<p class="hint"><span lang="ko">초기 가중치 w에서 새 가중치 q까지의 상대 엔트로피를 1인당 0.05로 제한했다. 집단 소속 G, 고정 비율 p, 변화량 d에 대해 (G−p)d/[p(1−p)]의 가중평균이 집단 간 차이다. 이 범위는 정해진 후보와 가정에만 적용되며 신뢰구간으로 쓸 수 없다.</span><span lang="en">We capped relative entropy from reference weights w at 0.05 nats per person. For membership G, fixed share p and change d, the q-weighted mean of (G−p)d/[p(1−p)] gives the contrast. This range is conditional on the synthetic support and assumptions. It carries no confidence level.</span></p>
+<a class="download" download="hwm-effisaem-contrasts.csv" href="data:text/csv;charset=utf-8;base64,ZG9pLHdlZWssY29udHJhc3QsZmlyc3Qsc2Vjb25kLG9ic2VydmVkX2dhcF9wcCxmb3JlY2FzdF9nYXBfcHAsZXJyb3JfcHAsYWJzX2Vycm9yX3BwLHplcm9fZ2FwX2Fic19lcnJvcl9wcCxleGNlc3NfYWJzX2Vycm9yX3BwLHJvdW5kaW5nX21pbl9wcCxyb3VuZGluZ19tYXhfcHAsaGVsZF9tb2RlbF9jb250cmFzdHMsa2xfcmFkaXVzX25hdHMsc2NlbmFyaW9fbG93X3BwLHNjZW5hcmlvX2hpZ2hfcHAsZm9yZWNhc3RfY29tbWl0CjEwLjQxMDMvaWplbS5pamVtXzE4OV8yMywxMixzZXgsZmVtYWxlLG1hbGUsLTAuMywwLjEwMTQzNzI5NCwwLjQwMTQzNzI5NCwwLjQwMTQzNzI5NCwwLjMsMC4xMDE0MzcyOTQsLTAuNCwtMC4yLGZyZWUsMC4wMSwwLjA0MjMzNjgzODEsMC4xNjAxODgzNDM1LDNjNzBkYzAyYjcxN2E5MTY3ZjZkMGI5ODM2ODI3NDE2NTQ1MzgxOWYKMTAuNDEwMy9pamVtLmlqZW1fMTg5XzIzLDEyLHNleCxmZW1hbGUsbWFsZSwtMC4zLDAuMTAxNDM3Mjk0LDAuNDAxNDM3Mjk0LDAuNDAxNDM3Mjk0LDAuMywwLjEwMTQzNzI5NCwtMC40LC0wLjIsZnJlZSwwLjA1LC0wLjAyOTUyOTc2MzcsMC4yMzA2OTczNTU5LDNjNzBkYzAyYjcxN2E5MTY3ZjZkMGI5ODM2ODI3NDE2NTQ1MzgxOWYKMTAuNDEwMy9pamVtLmlqZW1fMTg5XzIzLDEyLHNleCxmZW1hbGUsbWFsZSwtMC4zLDAuMTAxNDM3Mjk0LDAuNDAxNDM3Mjk0LDAuNDAxNDM3Mjk0LDAuMywwLjEwMTQzNzI5NCwtMC40LC0wLjIsZnBnLDAuMDUsMC4wMzA4ODgxNDMxLDAuMTcxMjkxMjI1NywzYzcwZGMwMmI3MTdhOTE2N2Y2ZDBiOTgzNjgyNzQxNjU0NTM4MTlmCjEwLjQxMDMvaWplbS5pamVtXzE4OV8yMywxMixzZXgsZmVtYWxlLG1hbGUsLTAuMywwLjEwMTQzNzI5NCwwLjQwMTQzNzI5NCwwLjQwMTQzNzI5NCwwLjMsMC4xMDE0MzcyOTQsLTAuNCwtMC4yLGVnZnIsMC4wNSwtMC4wMDgyNzMwMjUzLDAuMjEwMTg3Mjc2MSwzYzcwZGMwMmI3MTdhOTE2N2Y2ZDBiOTgzNjgyNzQxNjU0NTM4MTlmCjEwLjQxMDMvaWplbS5pamVtXzE4OV8yMywxMixzZXgsZmVtYWxlLG1hbGUsLTAuMywwLjEwMTQzNzI5NCwwLjQwMTQzNzI5NCwwLjQwMTQzNzI5NCwwLjMsMC4xMDE0MzcyOTQsLTAuNCwtMC4yLGJvdGgsMC4wNSwwLjA1NjU3OTAwMzUsMC4xNDYxNDg0NTIzLDNjNzBkYzAyYjcxN2E5MTY3ZjZkMGI5ODM2ODI3NDE2NTQ1MzgxOWYKMTAuNDEwMy9pamVtLmlqZW1fMTg5XzIzLDEyLGFnZSx5b3VuZyxvbGRlciwtMC4xLC0wLjE4MjQ5ODM4ODEsLTAuMDgyNDk4Mzg4MSwwLjA4MjQ5ODM4ODEsMC4xLC0wLjAxNzUwMTYxMTksLTAuMiwtMC4wLGZyZWUsMC4wMSwtMC4yMzM0MzEwMDI2LC0wLjEzMDY3ODgyNjUsM2M3MGRjMDJiNzE3YTkxNjdmNmQwYjk4MzY4Mjc0MTY1NDUzODE5ZgoxMC40MTAzL2lqZW0uaWplbV8xODlfMjMsMTIsYWdlLHlvdW5nLG9sZGVyLC0wLjEsLTAuMTgyNDk4Mzg4MSwtMC4wODI0OTgzODgxLDAuMDgyNDk4Mzg4MSwwLjEsLTAuMDE3NTAxNjExOSwtMC4yLC0wLjAsZnJlZSwwLjA1LC0wLjI5MzUzODExOCwtMC4wNjcwMjE4MzU5LDNjNzBkYzAyYjcxN2E5MTY3ZjZkMGI5ODM2ODI3NDE2NTQ1MzgxOWYKMTAuNDEwMy9pamVtLmlqZW1fMTg5XzIzLDEyLGFnZSx5b3VuZyxvbGRlciwtMC4xLC0wLjE4MjQ5ODM4ODEsLTAuMDgyNDk4Mzg4MSwwLjA4MjQ5ODM4ODEsMC4xLC0wLjAxNzUwMTYxMTksLTAuMiwtMC4wLGZwZywwLjA1LC0wLjIyNTM1NjA5NTQsLTAuMTM4MTkxODA4NSwzYzcwZGMwMmI3MTdhOTE2N2Y2ZDBiOTgzNjgyNzQxNjU0NTM4MTlmCjEwLjQxMDMvaWplbS5pamVtXzE4OV8yMywxMixhZ2UseW91bmcsb2xkZXIsLTAuMSwtMC4xODI0OTgzODgxLC0wLjA4MjQ5ODM4ODEsMC4wODI0OTgzODgxLDAuMSwtMC4wMTc1MDE2MTE5LC0wLjIsLTAuMCxlZ2ZyLDAuMDUsLTAuMjg4NTY0NTc2MywtMC4wNzIzMDQwMjE5LDNjNzBkYzAyYjcxN2E5MTY3ZjZkMGI5ODM2ODI3NDE2NTQ1MzgxOWYKMTAuNDEwMy9pamVtLmlqZW1fMTg5XzIzLDEyLGFnZSx5b3VuZyxvbGRlciwtMC4xLC0wLjE4MjQ5ODM4ODEsLTAuMDgyNDk4Mzg4MSwwLjA4MjQ5ODM4ODEsMC4xLC0wLjAxNzUwMTYxMTksLTAuMiwtMC4wLGJvdGgsMC4wNSwtMC4yMTkyNTE5NjExLC0wLjE0NTU2NjA3OTYsM2M3MGRjMDJiNzE3YTkxNjdmNmQwYjk4MzY4Mjc0MTY1NDUzODE5Zgo="><span lang="ko">집단 간 차이와 범위</span><span lang="en">Contrasts and ranges</span> ↓ CSV</a>
+</section><section class="part" id="fit"><div class="kicker">06 &nbsp; / &nbsp; <span lang="ko">결과를 본 뒤</span><span lang="en">After seeing outcomes</span></div><h2><span lang="ko">성별 차이 하나를 맞추는 데 든 대가</span><span lang="en">The cost of matching a single observed contrast</span></h2>
+<p><span lang="ko">이번에는 여성과 남성의 변화량 차이를 관측값에 정확히 맞춘다는 조건을 추가했다. 기존 26개 제약을 모두 지키면서 기준 집단에서 상대 엔트로피가 가장 적게 변하는 해를 찾았다. 이 계산에는 이미 결과가 들어 있다.</span><span lang="en">We added a constraint that forced the female minus male contrast to match its reported value. Among populations satisfying all 26 original conditions, we found the one with the smallest relative entropy from the reference. This calculation uses the outcome.</span></p>
+<table><caption><span lang="ko">표 3. 여성 − 남성 · 마지막 행은 연구 전체</span><span lang="en">Table 3. Female minus male, with the overall change in the last row</span></caption><thead><tr><th scope="col"><span lang="ko">변수</span><span lang="en">Variable</span></th><th scope="col"><span lang="ko">사전</span><span lang="en">Frozen</span></th><th scope="col"><span lang="ko">사후</span><span lang="en">Fitted</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">성별 차이 (%p)</span><span lang="en">Sex contrast (pp)</span></th><td>+0.101</td><td>−0.300</td></tr><tr><th scope="row"><span lang="ko">공복혈당 (mg/dL)</span><span lang="en">Fasting glucose (mg/dL)</span></th><td>−3.9</td><td>+65.2</td></tr><tr><th scope="row">eGFR</th><td>−2.1</td><td>+21.5</td></tr><tr><th scope="row"><span lang="ko">나이 (세)</span><span lang="en">Age (years)</span></th><td>−0.1</td><td>−10.7</td></tr><tr><th scope="row">BMI</th><td>+2.8</td><td>+2.1</td></tr><tr><th scope="row"><span lang="ko">전체 변화 (%p)</span><span lang="en">Overall change (pp)</span></th><td>−0.708</td><td>−0.707</td></tr></tbody></table>
+<p><span lang="ko">가상 여성의 평균 공복혈당이 남성보다 65.2 mg/dL 높고 나이는 10.7세 적어졌다. 실제 집단의 특성을 복원했다고 볼 근거는 없다. 상대 엔트로피는 0.665으로 원래 허용한 0.05보다 컸다. 전체 평균은 관측 −1.6%p에서 여전히 멀다.</span><span lang="en">The fitted virtual women averaged 65.2 mg/dL higher fasting glucose and were 10.7 years younger. The study did not establish these differences. A divergence of 0.665 exceeded our original budget of 0.05. Overall change remained far from the observed −1.6 pp.</span></p>
+<p class="hint"><span lang="ko">별도로 연령 차이만 맞추면 상대 엔트로피는 0.0254, 전체 변화는 −0.704%p였다. 두 차이를 동시에 맞춘 결과가 아니다.</span><span lang="en">A separate fit to the age contrast alone used 0.0254 nats and gave −0.704 pp overall. The two fits are independent exercises.</span></p>
+<h3><span lang="ko">6주 뒤 용량 변경이 방향을 바꿀 수 있을까?</span><span lang="en">Could a dose change at week six reverse the ranking?</span></h3>
+<p><span lang="ko">완료자 102명이 최종 25 mg을 투여받았다. 기준 가중치를 그대로 두고 모의 용량을 6주에 올렸을 때 성별 차이에 기여하는 정도로 인물을 정렬했다. 위와 아래에서 각각 같은 비율을 선택해도 성별 차이는 +0.083~+0.122%p로 양수였다.</span><span lang="en">102 completers finished on 25 mg. We retained the original weights and ranked profiles by their contribution to the sex contrast under a simulated week-six increase. Assigning the same switching fraction at either extreme kept the contrast positive at +0.083 to +0.122 pp.</span></p>
+<p class="caution"><span lang="ko">치료 중 혈당이 용량 결정에 영향을 미쳤다. 이 계산은 최종 용량별로 환자를 나눠 약효를 비교하는 근거가 되지 않는다.</span><span lang="en">On-treatment glucose influenced dosing. Comparing patients by final dose would confound response with the decision to switch.</span></p>
+</section><section class="part" id="ceiling"><div class="kicker">07 &nbsp; / &nbsp; <span lang="ko">모형의 한계 · 사후 분석</span><span lang="en">Model limits · Post hoc</span></div><h2><span lang="ko">사람을 다르게 뽑아도 남는 오차</span><span lang="en">The error that changing the population cannot fix</span></h2>
+<p><span lang="ko">공복혈당은 평균 −54.05 mg/dL 변했지만 모형은 −28.20 mg/dL를 예측했다. 여기에 관측값을 대신 넣고 두 지표의 평균 변화 비율을 그대로 적용해도 HbA1c 오차는 0.243%p 남았다. 이후 관측값을 사용한 산술 점검이다.</span><span lang="en">Mean fasting glucose changed by −54.05 mg/dL. The model predicted −28.20 mg/dL. Substituting the observation while retaining the model’s ratio of mean changes left an HbA1c error of 0.243 pp. This arithmetic check uses future information.</span></p>
+<div class="eq">dH/dt = kₕ (0.466 F − H) &nbsp; ⇒ &nbsp; H(t) ≤ 0.466 F(t)</div>
+<p><span lang="ko">F와 H는 공복혈당(mmol/L)과 HbA1c(%p)의 감소 폭이다. 둘 다 0에서 출발하고 F가 작아지지 않으면 H는 위 한계를 넘지 못한다. 관측된 F가 3.0이면 H는 최대 1.398이다. 보고값의 반올림을 허용해도 두 감소 폭 사이에는 최소 0.1287%p가 남는다.</span><span lang="en">F and H are the sizes of the falls in fasting glucose (mmol/L) and HbA1c (pp). Both start at zero. While F is nondecreasing, H stays below this ceiling. An observed F of 3.0 permits at most 1.398 pp. Even allowing for rounding, the shortfall is at least 0.1287 pp.</span></p>
+<h3><span lang="ko">합성 후보 밖에서도 성립하는 수치 점검</span><span lang="en">A numerical check beyond the sampled profiles</span></h3>
+<p><span lang="ko">나이, BMI, eGFR, 초기 공복혈당의 네 평균만 반올림 범위 안에서 유지했다. 20~70세 각 나이와 세 검사값의 연속 구간 1,085,280개에서 감소 폭을 덮는 일차식을 구했다. 네 평균은 각각 50.3세, 29.7 kg/m², 72.6 mL/min/1.73 m², 11.2 mmol/L였다. 이 식의 기댓값을 취하면 변수 간 관계를 몰라도 평균의 상한을 얻는다.</span><span lang="en">We held just four means within rounding limits. These were age, BMI, eGFR and starting FPG, with reported means of 50.3 years, 29.7 kg/m², 72.6 mL/min/1.73 m² and 11.2 mmol/L. Over 1,085,280 boxes covering integer ages 20–70 and continuous clinical inputs, we bounded the fall with affine functions. Taking expectations bounds the mean without specifying dependence.</span></p>
+<table><caption><span lang="ko">표 4. 평균 감소 폭의 상한 · 마지막 자릿수 올림</span><span lang="en">Table 4. Upper limits on mean falls, rounded upward</span></caption><thead><tr><th scope="col"><span lang="ko">용량 상한</span><span lang="en">Dose cap</span></th><th scope="col"><span lang="ko">병용 구성</span><span lang="en">Background</span></th><th scope="col">FPG (mg/dL)</th><th scope="col">HbA1c (<span lang="ko">%p</span><span lang="en">pp</span>)</th></tr></thead><tbody><tr><th scope="row">10 mg</th><td><span lang="ko">기준</span><span lang="en">Fixed</span></td><td>41.77</td><td>1.081</td></tr><tr><th scope="row">10 mg</th><td><span lang="ko">자유</span><span lang="en">Free</span></td><td>48.66</td><td>1.259</td></tr><tr><th scope="row">25 mg</th><td><span lang="ko">기준</span><span lang="en">Fixed</span></td><td>46.83</td><td>1.212</td></tr><tr><th scope="row">25 mg</th><td><span lang="ko">자유</span><span lang="en">Free</span></td><td>54.23</td><td>1.403</td></tr></tbody></table>
+<p class="hint"><span lang="ko">병용 구성을 자유롭게 해도 관측 하한 1.55%p에 미치지 못한다. 이 상한은 기본 초기혈당 식, 고정 효과, 추가 변화가 없는 모형에만 해당한다. 인체의 한계가 아니다. 표본오차, 중간 반등, 병용 치료 변화는 별도 문제다.</span><span lang="en">Even free background selection falls short of the 1.55 pp rounding limit. The bound requires the default baseline equation, fixed effects and no extra drift. It places no limit on human biology. Sampling error, rebound and changes in care require separate analysis.</span></p>
+</section><section class="part" id="sources"><div class="kicker">08 &nbsp; / &nbsp; <span lang="ko">해석과 재현</span><span lang="en">Interpretation and replay</span></div><h2><span lang="ko">다음 검증에서 필요한 자료</span><span lang="en">What to collect for the next test</span></h2>
+<h3><span lang="ko">반올림이 결론을 바꾸는 경우</span><span lang="en">When rounding changes the comparison</span></h3>
+<p><span lang="ko">각 변화량에 ±0.05%p를 허용하면 성별 관측 차이는 −0.40~−0.20%p다. 이 범위에서 모형은 동일 변화 기준보다 언제나 0.101%p 더 틀린다. 연령 차이의 범위는 −0.20~0.00%p다. 이때 모형과 기준의 절대오차 차이는 −0.182~+0.182%p다. 실제 집단의 불확실성에는 기관 간 차이도 있다.</span><span lang="en">Allowing ±0.05 pp for each printed change puts the observed sex contrast between −0.40 and −0.20 pp. Across that range the model always loses to equal changes by 0.101 pp. For age the rounding range is −0.20 to 0.00 pp and the excess absolute error spans −0.182 to +0.182 pp. Sampling and site differences add uncertainty.</span></p>
+<h3><span lang="ko">모형을 고치기 전에 확인할 것</span><span lang="en">Before tuning the model</span></h3>
+<p><span lang="ko">먼저 각 집단의 초기 공복혈당과 신장 기능을 함께 측정한다. 6주차의 약물 변경, 식후 혈당과 체중도 기록한다. 이 자료로 시간에 따른 혈당 변화를 학습한 뒤, 다른 기관의 자료에서 단순한 동일 변화 기준과 비교해야 한다. 환자별 확률을 검증하려면 개인별 추적 기록과 누락 사유가 필요하다.</span><span lang="en">Begin with paired baseline FPG and eGFR within groups. Record changes in treatment at week six, post-meal glucose and body weight. Learn glucose trajectories from those observations and test them against equal changes in other centers. Assessing personal probabilities requires individual follow-up and reasons for missing visits.</span></p>
+<p class="caution"><span lang="ko">이 작업은 이미 발표된 연구를 뒤늦게 재검산한 것이다. 결과 대조 전에 코드를 공개했지만 전향적 임상 검증은 수행하지 않았다. 이 수치로 진료나 처방을 결정할 수 없다.</span><span lang="en">We reanalyzed an already published study. We released forecasts before scoring, but have no prospective clinical validation. The results cannot guide patient care or prescribing.</span></p>
+<h3><span lang="ko">근거와 계산 기록</span><span lang="en">Evidence and computation</span></h3>
+<ol class="refs">
+<li><a href="https://doi.org/10.4103/ijem.ijem_189_23">Saifuddin et al., 2024</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11642514/">EFFISAEM</a> · <span lang="ko">표 1–3의 집계값을 재배열하고 변화량의 부호를 바꿨다.</span><span lang="en">Summaries from Tables 1–3, regrouped with signs reversed.</span> <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a></li>
+<li><a href="https://doi.org/10.1007/s13300-016-0174-y">Baron et al., 2016</a> · <a href="./virtual-trials.html"><span lang="ko">가상 집단 생성</span><span lang="en">Virtual population</span></a> · <a href="./trial-pioneer.html"><span lang="ko">다른 시험의 예측 오차</span><span lang="en">Errors in another trial</span></a></li>
+<li><a href="https://doi.org/10.1093/pan/mpr025">Hainmueller, 2012</a> · <a href="https://doi.org/10.1080/00029890.2000.12005203">Bhatia &amp; Davis, 2000</a> · <a href="https://doi.org/10.1287/moor.2015.0776">Lam, 2016</a></li>
+<li><a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/EXPOSURE_COHORT_EFFISAEM_PLAN.md"><span lang="ko">예측 계획</span><span lang="en">Forecast plan</span></a> · <a href="https://github.com/yj-yu/human-worldmodel/commit/3c70dc02b717a9167f6d0b98368274165453819f">3c70dc02</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/EXPOSURE_COHORT_EFFISAEM.md"><span lang="ko">오차와 재현</span><span lang="en">Results and replay</span></a> · <a href="https://github.com/yj-yu/human-worldmodel/commit/899188fa3839998658cc1fbf7bc77f1a9c8367d1">899188fa</a></li>
+<li><a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/cohort_effisaem_lock.json"><span lang="ko">고정한 예측</span><span lang="en">Frozen forecasts</span></a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/cohort_effisaem_score.json"><span lang="ko">채점</span><span lang="en">Scoring</span></a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/cohort_effisaem_cases.py"><span lang="ko">사례 분석</span><span lang="en">Cases</span></a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/cohort_effisaem_bounds.py"><span lang="ko">상한 검산</span><span lang="en">Bound check</span></a></li>
+<li><a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/cohort_effisaem_tables.py"><span lang="ko">표 생성 코드</span><span lang="en">Table code</span></a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/cohort_effisaem_paper.py"><span lang="ko">원고 생성 코드</span><span lang="en">Report code</span></a> · <a href="../?lang=auto#world/trial/effisaem"><span lang="ko">가상 환자와 3D 비교</span><span lang="en">Interactive 3D comparison</span></a></li>
+</ol>
+</section></main>
+<footer><a href="./index.html">← <span lang="ko">연구 노트</span><span lang="en">Research index</span></a><a href="../?lang=auto#world/trial/effisaem">Human World Model · 3D ↗</a></footer>
+</body></html>

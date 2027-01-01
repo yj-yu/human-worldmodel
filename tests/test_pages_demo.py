@@ -319,7 +319,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "tracer-pet.html",
         reports / "plasma-recovery.html", reports / "virtual-trials.html",
         reports / "trial-response.html", reports / "trial-followup.html",
-        reports / "trial-pioneer.html",
+        reports / "trial-pioneer.html", reports / "trial-contrast.html",
         reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
@@ -29815,6 +29815,7 @@ def test_synthetic_trial_checks_sex_and_age_errors_without_fitting_filtered_prof
             "([k,t]) => document.getElementById('xp-vp-'+k).innerText.includes(t)", arg=[k, text]
         )
 
+    assert field("joint").locator('a[href="./research/trial-contrast.html"]').is_visible()
     original = read("j-metrics")
     assert all(x in original for x in ("+0.101", "−0.300", "+0.401"))
     assert read("id") == "J33997 · A" and read("now") == "139.8"

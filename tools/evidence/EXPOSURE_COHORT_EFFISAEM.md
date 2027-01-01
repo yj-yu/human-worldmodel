@@ -1,5 +1,6 @@
 # When the virtual population gets a sex contrast backwards
 
+[Bilingual report and CSVs](../../docs/research/trial-contrast.html) ·
 [Forecast commit](https://github.com/yj-yu/human-worldmodel/commit/3c70dc02b717a9167f6d0b98368274165453819f) ·
 [Plan](EXPOSURE_COHORT_EFFISAEM_PLAN.md) · [Frozen predictions](cohort_effisaem_lock.json) ·
 [Source checks](cohort_effisaem_outcomes.json) · [Planned scores](cohort_effisaem_score.json) ·
@@ -238,4 +239,22 @@ HbA1c still refer to 12 weeks and average the three background scenarios.
 python -m tools.evidence.cohort_effisaem_browser
 python -m pytest -q tests/test_cohort_browser.py -k joint
 python -m pytest -q tests/test_pages_demo.py -k synthetic_trial_checks_sex
+```
+
+## Paper and aggregate downloads
+
+The [bilingual report](../../docs/research/trial-contrast.html) contains
+two static CSV downloads. Table 1 uses counts from the study's Table 1
+and paired means and intervals from Table 2. The 10% boundary conflict
+is flagged explicitly in rows where it matters. The contrast file
+contains the two prespecified comparisons, each repeated under five
+weighting settings. These rows do not represent independent studies.
+The reported 95% intervals apply to changes within groups. The simulated
+limits in the second CSV describe possible population weights only.
+
+```sh
+python -m tools.evidence.cohort_effisaem_paper --check
+python -m tools.evidence.cohort_effisaem_tables > /tmp/hwm-effisaem-12-week.csv
+python -m tools.evidence.cohort_effisaem_tables --table contrasts > /tmp/hwm-effisaem-contrasts.csv
+python -m pytest -q tests/test_cohort_paper.py -k effisaem
 ```

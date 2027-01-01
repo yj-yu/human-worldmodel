@@ -1,5 +1,6 @@
 """The public draft is generated only from verified aggregates and a synthetic example."""
 
+import base64
 import csv
 import io
 from html.parser import HTMLParser
@@ -8,6 +9,8 @@ from math import isclose
 import numpy as np
 import pytest
 
+from tools.evidence import cohort_effisaem_paper as contrast
+from tools.evidence import cohort_effisaem_tables as eff_tables
 from tools.evidence import cohort_followup_paper as followup
 from tools.evidence import cohort_followup_tables as followup_tables
 from tools.evidence import cohort_paper as paper
@@ -489,3 +492,120 @@ def test_pioneer_draft_reproduces_arm_independent_partitions_and_diagnostics(
             m.setitem(pioneer.DIGEST, key, "0" * 64)
             with pytest.raises(ValueError, match="Review the PIONEER 2 report"):
                 pioneer.render()
+
+
+def test_effisaem_draft_includes_both_failures_and_verified_offline_tables(monkeypatch):
+    x = eff_tables.read()
+    page = contrast.render()
+    assert contrast.PAGE.read_text() == page
+    assert "default-src 'none'" in page and "&amp;lt;" not in page
+    report = Review()
+    report.feed(page)
+    assert report.languages == {"ko", "en"}
+    assert report.figures == 3 and report.rows == [15, 4, 7, 5]
+    assert report.ids == {
+        "ko",
+        "en",
+        "profile",
+        "cells",
+        "exposure",
+        "ranges",
+        "fit",
+        "ceiling",
+        "sources",
+    }
+    assert (
+        contrast.PAGE.with_name("index.html")
+        .read_text()
+        .count('href="trial-contrast.html"')
+        == 1
+    )
+    csvs = []
+    for href in report.links:
+        if href.startswith(paper.ROOT):
+            assert (paper.HERE / href.removeprefix(paper.ROOT)).is_file()
+        elif href.startswith("./"):
+            assert contrast.PAGE.with_name(href.removeprefix("./")).is_file()
+        elif href.startswith("data:text/csv;charset=utf-8;base64,"):
+            csvs.append(base64.b64decode(href.split(",", 1)[1], validate=True).decode())
+        else:
+            assert href.startswith(("https://", "../?lang=auto#world/trial"))
+    assert csvs == [eff_tables.render(kind) for kind in ("12-week", "contrasts")]
+    assert all(paper.SITE + k in report.links for k, _, _ in contrast.refs())
+    for commit in [eff_tables.INITIAL, eff_tables.SCORED]:
+        assert paper.BASE + "/commit/" + commit in report.links
+    assert "https://doi.org/" + x["baseline"]["doi"] in report.links
+    assert "https://creativecommons.org/licenses/by-nc-sa/4.0/" in report.links
+    assert all(
+        v in contrast.lead(x)
+        for v in ("+0.101", "−0.300", "−0.182", "−0.100", "0.401", "0.082")
+    )
+    assert all(
+        v in contrast.population(x)
+        for v in ("65,536", "1.236", "15,060", "1,498", "1,449")
+    )
+    assert all(v in contrast.cells(x) for v in ("−0.708", "1.203", "1.15"))
+    assert all(
+        v in contrast.mechanisms(x)
+        for v in ("+0.070", "+0.032", "0.886", "0.890", "0.858")
+    )
+    assert all(
+        v in contrast.ranges(x)
+        for v in ("−0.030", "+0.231", "+0.057", "65.6%", "67.5%")
+    )
+    assert all(
+        v in contrast.retrospective(x)
+        for v in ("+65.2", "−0.707", "0.665", "+0.083", "+0.122")
+    )
+    assert all(
+        v in contrast.ceiling(x) for v in ("1.398", "1.403", "0.1287", "1,085,280")
+    )
+    monkeypatch.setitem(eff_tables.DIGEST, "lock", "stale")
+    with pytest.raises(ValueError, match="lock"):
+        contrast.render()
+
+
+def test_effisaem_csvs_roundtrip_counts_errors_and_published_precision():
+    d = eff_tables.read()
+    rows = list(csv.DictReader(io.StringIO(eff_tables.render())))
+    assert len(rows) == len(d["outcomes"]["a1c"]) == 14
+    for part in ("all", "sex", "age", "bmi", "a1c", "egfr"):
+        assert sum(int(x["n_table1"]) for x in rows if x["partition"] == part) == 1340
+    by_cell = {x["cell"]: x for x in rows}
+    for k, r in by_cell.items():
+        assert r["forecast_commit"] == eff_tables.INITIAL and r["week"] == "12"
+        obs = d["outcomes"]["a1c"][k]
+        assert float(r["observed_change_pp"]) == obs["change"]
+        assert (
+            float(r["reported_lower95_pp"])
+            <= obs["change"]
+            <= float(r["reported_upper95_pp"])
+        )
+        y = float(r["forecast_10mg_change_pp"])
+        assert y == d["lock"]["main"]["groups"][k]["a1c"]
+        err = float(r["prediction_minus_observed_pp"])
+        assert err == pytest.approx(y - obs["change"]) and err > 0
+        assert bool(r["boundary_note"]) == (k in ("mid_a1c", "high_a1c"))
+    cases = list(csv.DictReader(io.StringIO(eff_tables.render("contrasts"))))
+    assert len(cases) == 10
+    for row in cases:
+        first, second = [by_cell[row[k]] for k in ("first", "second")]
+        forecast, observed, error = map(
+            float, (row["forecast_gap_pp"], row["observed_gap_pp"], row["error_pp"])
+        )
+        assert forecast == pytest.approx(
+            float(first["forecast_10mg_change_pp"])
+            - float(second["forecast_10mg_change_pp"])
+        )
+        assert observed == pytest.approx(
+            float(first["observed_change_pp"]) - float(second["observed_change_pp"])
+        )
+        assert error == pytest.approx(forecast - observed)
+        assert abs(error) - abs(observed) == pytest.approx(
+            float(row["excess_abs_error_pp"])
+        )
+        lo, hi = map(float, (row["scenario_low_pp"], row["scenario_high_pp"]))
+        assert lo <= forecast <= hi
+        if row["contrast"] == "sex":
+            assert observed < lo and observed < 0 < forecast
+    assert all("profile" not in row and "patient_id" not in row for row in rows + cases)
