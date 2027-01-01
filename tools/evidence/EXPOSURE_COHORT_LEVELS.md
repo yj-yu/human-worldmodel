@@ -3,7 +3,7 @@
 [Locked protocol](EXPOSURE_COHORT_LEVELS_PLAN.md) · [Frozen estimator](../../src/human_worldmodel/trials/levels.py) ·
 [Analysis](cohort_levels.py) · [All aggregate errors](cohort_levels.json) ·
 [Follow-up plan](EXPOSURE_COHORT_RECALIBRATION_PLAN.md) · [Local calibration results](EXPOSURE_COHORT_RECALIBRATION.md) ·
-[Separate urine audit](EXPOSURE_COHORT_URINE_AUDIT.md)
+[Separate urine audit](EXPOSURE_COHORT_URINE_AUDIT.md) · [Relative order](EXPOSURE_COHORT_ORDER.md)
 
 **The two-observation update failed the primary check.** Against
 128 later measurements of empagliflozin in a fixed sequence of
