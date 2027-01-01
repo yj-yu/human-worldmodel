@@ -148,11 +148,11 @@ def calibrate(records, archive, params, verify=False):
     return out
 
 
-def errors(obs, pred):
+def errors(obs, pred, after=2.0):
     y = obs["plasma"]
     t = obs["hours"]
     longest = t <= 72
-    day = (t > 2) & (t <= 24)
+    day = (t > after) & (t <= 24)
     last = (t > 24) & longest
     peak = max(y[t <= 24])
     if not day.any() or not last.any() or min(y) <= 0:
@@ -182,7 +182,7 @@ def errors(obs, pred):
     }
 
 
-def aggregate(group, methods=URINE):
+def aggregate(group, methods=URINE, plasma=PLASMA):
     result = {
         "groups": list(group),
         "studies": sorted({v["study"] for v in group.values()}),
@@ -190,7 +190,7 @@ def aggregate(group, methods=URINE):
     for key in ("day", "late"):
         result["n_" + key] = sum(v["score"]["n_" + key] for v in group.values())
         result[key] = {}
-        for method in PLASMA:
+        for method in plasma:
             row = {
                 name: balanced(
                     group,
