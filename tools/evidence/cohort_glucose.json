@@ -1,0 +1,562 @@
+{
+  "plan": "3e53982e6bd94341a619eee67cb2111643a6501a",
+  "forecast_lock": "1d7167a7fa97cbcb8ec58433e0960b4a29dab763",
+  "observations": {
+    "NCT01193218": {
+      "unit": "mg/dL",
+      "type": "LEAST_SQUARES_MEAN",
+      "dispersion": "Standard Error",
+      "arms": {
+        "0": {
+          "change": 4.06,
+          "n": 109,
+          "spread": 2.88
+        },
+        "10": {
+          "change": -25.28,
+          "n": 109,
+          "spread": 2.77
+        },
+        "25": {
+          "change": -33.7,
+          "n": 109,
+          "spread": 2.92
+        }
+      }
+    },
+    "NCT01370005": {
+      "unit": "mg/dL",
+      "type": "MEAN",
+      "dispersion": "Standard Deviation",
+      "arms": {
+        "0": {
+          "change": 7.19,
+          "n": 271,
+          "spread": 38.29
+        },
+        "10": {
+          "change": -15.23,
+          "n": 276,
+          "spread": 33.32
+        },
+        "25": {
+          "change": -24.45,
+          "n": 276,
+          "spread": 35.38
+        }
+      }
+    },
+    "NCT01649297": {
+      "unit": "mg/dL",
+      "type": "MEAN",
+      "dispersion": "Standard Error",
+      "arms": {
+        "0": {
+          "change": -0.2,
+          "n": 107,
+          "spread": 2.8
+        },
+        "10": {
+          "change": -17.6,
+          "n": 213,
+          "spread": 2.0
+        },
+        "25": {
+          "change": -22.7,
+          "n": 214,
+          "spread": 2.0
+        }
+      }
+    },
+    "NCT01734785": {
+      "unit": "mmol/L",
+      "type": "LEAST_SQUARES_MEAN",
+      "dispersion": "Standard Error",
+      "arms": {
+        "0": {
+          "change": 0.34,
+          "n": 106,
+          "spread": 0.19
+        },
+        "10": {
+          "change": -1.46,
+          "n": 109,
+          "spread": 0.18
+        },
+        "25": {
+          "change": -1.75,
+          "n": 109,
+          "spread": 0.18
+        }
+      }
+    },
+    "NCT03351478": {
+      "unit": "mmol/L",
+      "type": "LEAST_SQUARES_MEAN",
+      "dispersion": "Standard Error",
+      "arms": {
+        "0": {
+          "change": -0.5,
+          "n": 154,
+          "spread": 0.2
+        },
+        "25": {
+          "change": -1.6,
+          "n": 309,
+          "spread": 0.2
+        }
+      }
+    },
+    "NCT04233801": {
+      "unit": "Milligrams per deciliter (mg/dL)",
+      "type": "LEAST_SQUARES_MEAN",
+      "dispersion": "Standard Error",
+      "arms": {
+        "0": {
+          "change": -5.56,
+          "n": 73,
+          "spread": 3.67
+        },
+        "10": {
+          "change": -25.61,
+          "n": 72,
+          "spread": 3.97
+        },
+        "25": {
+          "change": -29.69,
+          "n": 73,
+          "spread": 3.9
+        }
+      }
+    }
+  },
+  "rows": {
+    "NCT01193218": {
+      "10": {
+        "observed_mg_dl": -29.34,
+        "predicted_mg_dl": -27.61399422,
+        "gain": 0.02411692,
+        "errors": {
+          "model": 1.72600578,
+          "reference": 4.94019216,
+          "constant": 4.34,
+          "hba1c": 0.03403544,
+          "glucose_term": 0.04162595,
+          "remaining": -0.00759051,
+          "fixed_gain": -0.05892227
+        }
+      },
+      "25": {
+        "observed_mg_dl": -37.76,
+        "predicted_mg_dl": -31.5000101,
+        "gain": 0.02412262,
+        "errors": {
+          "model": 6.2599899,
+          "reference": 9.80284549,
+          "constant": 12.76,
+          "hba1c": 0.19013722,
+          "glucose_term": 0.15100736,
+          "remaining": 0.03912986,
+          "fixed_gain": -0.02671796
+        }
+      }
+    },
+    "NCT01370005": {
+      "10": {
+        "observed_mg_dl": -22.42,
+        "predicted_mg_dl": -25.85244239,
+        "gain": 0.02397313,
+        "errors": {
+          "model": -3.43244239,
+          "reference": -1.97980784,
+          "constant": -2.58,
+          "hba1c": 0.00023614,
+          "glucose_term": -0.08228637,
+          "remaining": 0.08252251,
+          "fixed_gain": 0.04007371
+        }
+      },
+      "25": {
+        "observed_mg_dl": -31.64,
+        "predicted_mg_dl": -29.39511714,
+        "gain": 0.02397886,
+        "errors": {
+          "model": 2.24488286,
+          "reference": 3.68284549,
+          "constant": 6.64,
+          "hba1c": -0.04486148,
+          "glucose_term": 0.05382974,
+          "remaining": -0.09869122,
+          "fixed_gain": -0.15841515
+        }
+      }
+    },
+    "NCT01649297": {
+      "10": {
+        "observed_mg_dl": -17.4,
+        "predicted_mg_dl": -24.55194493,
+        "gain": 0.02567668,
+        "errors": {
+          "model": -7.15194493,
+          "reference": -5.27852338,
+          "constant": -7.6,
+          "hba1c": -0.21041244,
+          "glucose_term": -0.1836382,
+          "remaining": -0.02677424,
+          "fixed_gain": -0.0300766
+        }
+      },
+      "25": {
+        "observed_mg_dl": -22.5,
+        "predicted_mg_dl": -27.98542244,
+        "gain": 0.02567764,
+        "errors": {
+          "model": -5.48542244,
+          "reference": -3.53140142,
+          "constant": -2.5,
+          "hba1c": -0.21859966,
+          "glucose_term": -0.14085271,
+          "remaining": -0.07774695,
+          "fixed_gain": -0.0819956
+        }
+      }
+    },
+    "NCT01734785": {
+      "10": {
+        "observed_mg_dl": -32.42808,
+        "predicted_mg_dl": -28.45308589,
+        "gain": 0.02584688,
+        "errors": {
+          "model": 3.97499411,
+          "reference": 9.74955662,
+          "constant": 7.42808,
+          "hba1c": 0.05457664,
+          "glucose_term": 0.10274118,
+          "remaining": -0.04816454,
+          "fixed_gain": -0.0488
+        }
+      },
+      "25": {
+        "observed_mg_dl": -37.652604,
+        "predicted_mg_dl": -32.45704731,
+        "gain": 0.025847,
+        "errors": {
+          "model": 5.19555669,
+          "reference": 11.62120258,
+          "constant": 12.652604,
+          "hba1c": -0.1389173,
+          "glucose_term": 0.13428955,
+          "remaining": -0.27320685,
+          "fixed_gain": -0.27394
+        }
+      }
+    },
+    "NCT03351478": {
+      "25": {
+        "observed_mg_dl": -19.81716,
+        "predicted_mg_dl": -30.3879798,
+        "gain": 0.02573901,
+        "errors": {
+          "model": -10.5708198,
+          "reference": -8.13999451,
+          "constant": -5.18284,
+          "hba1c": -0.28215665,
+          "glucose_term": -0.27208248,
+          "remaining": -0.01007417,
+          "fixed_gain": -0.0126
+        }
+      }
+    },
+    "NCT04233801": {
+      "10": {
+        "observed_mg_dl": -20.05,
+        "predicted_mg_dl": -27.69568438,
+        "gain": 0.02566669,
+        "errors": {
+          "model": -7.64568438,
+          "reference": -4.34980784,
+          "constant": -4.95,
+          "hba1c": 0.27914343,
+          "glucose_term": -0.19623942,
+          "remaining": 0.47538285,
+          "fixed_gain": 0.47137725
+        }
+      },
+      "25": {
+        "observed_mg_dl": -24.13,
+        "predicted_mg_dl": -31.43254462,
+        "gain": 0.02566743,
+        "errors": {
+          "model": -7.30254462,
+          "reference": -3.82715451,
+          "constant": -0.87,
+          "hba1c": 0.18320726,
+          "glucose_term": -0.18743758,
+          "remaining": 0.37064484,
+          "fixed_gain": 0.36584205
+        }
+      }
+    }
+  },
+  "summary": {
+    "model": {
+      "mae": 5.96342564,
+      "bias": -2.72985408,
+      "rmse": 6.57197587
+    },
+    "reference": {
+      "mae": 6.25361053,
+      "bias": 0.37916319,
+      "rmse": 6.91924272
+    },
+    "constant": {
+      "mae": 6.057197,
+      "bias": 1.24625033,
+      "rmse": 7.01579778
+    },
+    "hba1c": {
+      "mae": 0.15987003,
+      "bias": -0.036314,
+      "rmse": 0.18805356
+    },
+    "glucose_term": {
+      "mae": 0.15150942,
+      "bias": -0.07092712,
+      "rmse": 0.16784344
+    },
+    "remaining": {
+      "mae": 0.12666689,
+      "bias": 0.03461312,
+      "rmse": 0.19694148
+    },
+    "fixed_gain": {
+      "mae": 0.13178005,
+      "bias": 0.01443545,
+      "rmse": 0.19838805
+    }
+  },
+  "omissions": {
+    "NCT01193218": {
+      "model": {
+        "mae": 6.3575112,
+        "bias": -4.07442447,
+        "rmse": 6.9001727
+      },
+      "reference": {
+        "mae": 6.03002887,
+        "bias": -1.01930793,
+        "rmse": 6.73802464
+      },
+      "constant": {
+        "mae": 5.5586364,
+        "bias": -0.2144996,
+        "rmse": 6.39534066
+      },
+      "hba1c": {
+        "mae": 0.16942677,
+        "bias": -0.06599407,
+        "rmse": 0.19673819
+      },
+      "glucose_term": {
+        "mae": 0.16254797,
+        "bias": -0.10437588,
+        "rmse": 0.17706527
+      },
+      "remaining": {
+        "mae": 0.14732823,
+        "bias": 0.03838181,
+        "rmse": 0.21537005
+      },
+      "fixed_gain": {
+        "mae": 0.14957204,
+        "bias": 0.02588657,
+        "rmse": 0.21635807
+      }
+    },
+    "NCT01370005": {
+      "model": {
+        "mae": 6.58837824,
+        "bias": -3.15706895,
+        "rmse": 7.08144931
+      },
+      "reference": {
+        "mae": 6.9380673,
+        "bias": 0.28469207,
+        "rmse": 7.46343117
+      },
+      "constant": {
+        "mae": 6.3466364,
+        "bias": 1.0895004,
+        "rmse": 7.34786378
+      },
+      "hba1c": {
+        "mae": 0.18733427,
+        "bias": -0.03911427,
+        "rmse": 0.20551329
+      },
+      "glucose_term": {
+        "mae": 0.16819969,
+        "bias": -0.08226688,
+        "rmse": 0.18121489
+      },
+      "remaining": {
+        "mae": 0.1338789,
+        "bias": 0.04315261,
+        "rmse": 0.21186822
+      },
+      "fixed_gain": {
+        "mae": 0.13828717,
+        "bias": 0.02915669,
+        "rmse": 0.21109064
+      }
+    },
+    "NCT01649297": {
+      "model": {
+        "mae": 5.89237403,
+        "bias": -2.01208816,
+        "rmse": 6.61097744
+      },
+      "reference": {
+        "mae": 6.62334016,
+        "bias": 1.33598831,
+        "rmse": 7.3087443
+      },
+      "constant": {
+        "mae": 6.2586364,
+        "bias": 2.5055004,
+        "rmse": 7.257045
+      },
+      "hba1c": {
+        "mae": 0.14894282,
+        "bias": -0.0006756,
+        "rmse": 0.18229386
+      },
+      "glucose_term": {
+        "mae": 0.14936221,
+        "bias": -0.05266346,
+        "rmse": 0.16866967
+      },
+      "remaining": {
+        "mae": 0.14154815,
+        "bias": 0.05198786,
+        "rmse": 0.2141658
+      },
+      "fixed_gain": {
+        "mae": 0.14692884,
+        "bias": 0.02852976,
+        "rmse": 0.21556112
+      }
+    },
+    "NCT01734785": {
+      "model": {
+        "mae": 6.23905569,
+        "bias": -4.19287998,
+        "rmse": 6.89562191
+      },
+      "reference": {
+        "mae": 5.36725671,
+        "bias": -1.68208009,
+        "rmse": 5.86860149
+      },
+      "constant": {
+        "mae": 5.260568,
+        "bias": -0.512568,
+        "rmse": 6.12692632
+      },
+      "hba1c": {
+        "mae": 0.17249464,
+        "bias": -0.03514274,
+        "rmse": 0.20052259
+      },
+      "glucose_term": {
+        "mae": 0.15810823,
+        "bias": -0.10881562,
+        "rmse": 0.17591692
+      },
+      "remaining": {
+        "mae": 0.11986313,
+        "bias": 0.07367288,
+        "rmse": 0.19709631
+      },
+      "fixed_gain": {
+        "mae": 0.12586206,
+        "bias": 0.04959654,
+        "rmse": 0.19871318
+      }
+    },
+    "NCT03351478": {
+      "model": {
+        "mae": 5.04194681,
+        "bias": -1.16166094,
+        "rmse": 5.42960348
+      },
+      "reference": {
+        "mae": 5.87633373,
+        "bias": 2.08299473,
+        "rmse": 6.64824802
+      },
+      "constant": {
+        "mae": 6.2320684,
+        "bias": 2.5320684,
+        "rmse": 7.32757368
+      },
+      "hba1c": {
+        "mae": 0.1354127,
+        "bias": 0.01285452,
+        "rmse": 0.16283273
+      },
+      "glucose_term": {
+        "mae": 0.12739481,
+        "bias": -0.03069605,
+        "rmse": 0.13784023
+      },
+      "remaining": {
+        "mae": 0.14998544,
+        "bias": 0.04355058,
+        "rmse": 0.21569154
+      },
+      "fixed_gain": {
+        "mae": 0.15561606,
+        "bias": 0.01984254,
+        "rmse": 0.21725016
+      }
+    },
+    "NCT04233801": {
+      "model": {
+        "mae": 5.66128787,
+        "bias": -1.781002,
+        "rmse": 6.37578823
+      },
+      "reference": {
+        "mae": 6.6866364,
+        "bias": 1.27269207,
+        "rmse": 7.3548834
+      },
+      "constant": {
+        "mae": 6.6866364,
+        "bias": 2.0775004,
+        "rmse": 7.51929266
+      },
+      "hba1c": {
+        "mae": 0.14560896,
+        "bias": -0.08981187,
+        "rmse": 0.17688521
+      },
+      "glucose_term": {
+        "mae": 0.1434436,
+        "bias": -0.04674485,
+        "rmse": 0.16260821
+      },
+      "remaining": {
+        "mae": 0.0673975,
+        "bias": -0.04306703,
+        "rmse": 0.10102718
+      },
+      "fixed_gain": {
+        "mae": 0.07441413,
+        "bias": -0.06639939,
+        "rmse": 0.1078225
+      }
+    }
+  }
+}

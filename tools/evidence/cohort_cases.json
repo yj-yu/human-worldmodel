@@ -1,0 +1,98 @@
+{
+  "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC6099460.1/PMC6099460.1.xml",
+  "sha256": "f381bbb1a68e1c717a1c6385115d1cf28864621a599de47e52be1a2f03f3771f",
+  "extracted": {
+    "paper": {
+      "baseline": {
+        "bmi": {
+          "arms": [
+            26.6,
+            26.0
+          ],
+          "means": 26.2029091
+        },
+        "a1c": {
+          "arms": [
+            8.36,
+            8.27
+          ],
+          "means": 8.3004364
+        },
+        "fpg": {
+          "arms": [
+            178.4,
+            177.5
+          ],
+          "means": 177.8054745
+        },
+        "egfr": {
+          "arms": [
+            86.3,
+            89.3
+          ],
+          "means": 88.2854545
+        },
+        "duration": {
+          "arms": [
+            8.7,
+            9.0
+          ],
+          "means": 8.8985455
+        }
+      },
+      "contrast": -40.18,
+      "se": 3.33
+    },
+    "postprandial": {
+      "0": 3.27,
+      "10": -53.05,
+      "25": -57.44
+    }
+  },
+  "replay": {
+    "original": {
+      "effective": 33429.7908803,
+      "fpg": -28.4618904,
+      "hba1c": -0.7313637,
+      "error": 0.4086363,
+      "at_reported_fpg": -1.0324752,
+      "remaining": 0.1075248
+    },
+    "bmi": {
+      "effective": 12900.9777279,
+      "fpg": -29.3316695,
+      "hba1c": -0.7522183,
+      "error": 0.3877817,
+      "at_reported_fpg": -1.0304266,
+      "remaining": 0.1095734
+    },
+    "fpg": {
+      "effective": 33396.589887,
+      "fpg": -28.6528594,
+      "hba1c": -0.7362677,
+      "error": 0.4037323,
+      "at_reported_fpg": -1.0324706,
+      "remaining": 0.1075294
+    },
+    "expanded": {
+      "effective": 10075.3201644,
+      "fpg": -29.4651463,
+      "hba1c": -0.7563783,
+      "error": 0.3836217,
+      "at_reported_fpg": -1.0314315,
+      "remaining": 0.1085685
+    }
+  },
+  "contrasts": {
+    "10": {
+      "ppg": -56.32,
+      "fpg": -20.05,
+      "remaining": 0.4753829
+    },
+    "25": {
+      "ppg": -60.71,
+      "fpg": -24.13,
+      "remaining": 0.3706448
+    }
+  }
+}
