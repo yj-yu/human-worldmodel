@@ -1,0 +1,741 @@
+{
+  "doi": "10.1016/j.molmet.2026.102477",
+  "license": "CC BY 4.0",
+  "table": "1",
+  "n": 17,
+  "sha256": "69f0067063b4cd9b4e41e425633f95b141570830ffe39fdae9a24ff56914f48e",
+  "values": {
+    "age_baseline": [
+      "60",
+      "14",
+      "27",
+      "78"
+    ],
+    "duration_baseline": [
+      "13",
+      "10",
+      "1",
+      "30"
+    ],
+    "bmi_baseline": [
+      "32.1",
+      "6.1",
+      "24",
+      "44"
+    ],
+    "bmi_followup": [
+      "32.1",
+      "6.1",
+      "24",
+      "44"
+    ],
+    "egfr_baseline": [
+      "83",
+      "20",
+      "46",
+      "120"
+    ],
+    "egfr_followup": [
+      "78",
+      "20",
+      "52",
+      "117"
+    ],
+    "hba1c_baseline": [
+      "8.3",
+      "1.2",
+      "6.7",
+      "11.4"
+    ],
+    "hba1c_followup": [
+      "7.4",
+      "1.1",
+      "6.4",
+      "11.2"
+    ],
+    "acr_baseline": [
+      "133",
+      "424",
+      "5",
+      "1824"
+    ],
+    "acr_followup": [
+      "163",
+      "429",
+      "5",
+      "1643"
+    ],
+    "blood_glucose_baseline": [
+      "8.4",
+      "1.8",
+      "6.3",
+      "12.3"
+    ],
+    "blood_glucose_followup": [
+      "7.4",
+      "1.9",
+      "5.1",
+      "11.2"
+    ],
+    "urine_glucose_baseline": [
+      "3",
+      "9",
+      "0.1",
+      "41"
+    ],
+    "urine_glucose_followup": [
+      "155",
+      "7",
+      "41",
+      "269"
+    ],
+    "sglt_activity_baseline": [
+      "33",
+      "6",
+      "26",
+      "43"
+    ],
+    "sglt_activity_followup": [
+      "10",
+      "6",
+      "3",
+      "23"
+    ],
+    "kidney_baseline": [
+      "6.8",
+      "1.1",
+      "4.7",
+      "9.2"
+    ],
+    "kidney_followup": [
+      "6.1",
+      "1.4",
+      "3.7",
+      "9.3"
+    ],
+    "bladder_baseline": [
+      "5",
+      "3",
+      "2",
+      "11"
+    ],
+    "bladder_followup": [
+      "45",
+      "23",
+      "8",
+      "85"
+    ]
+  },
+  "checks": {
+    "age_baseline": {
+      "sample": {
+        "flags": [],
+        "min_sd": 8.838834764831843,
+        "max_sd": 25.810608284191986,
+        "printed_sd_interval": [
+          13.5,
+          14.5
+        ]
+      },
+      "population": {
+        "flags": [],
+        "min_sd": 8.574929257125442,
+        "max_sd": 25.03996805109783,
+        "printed_sd_interval": [
+          13.5,
+          14.5
+        ]
+      },
+      "sample_n20": {
+        "flags": [],
+        "min_sd": 8.111071056538128,
+        "max_sd": 25.69046515733026,
+        "printed_sd_interval": [
+          13.5,
+          14.5
+        ]
+      },
+      "hold_variance": false
+    },
+    "duration_baseline": {
+      "sample": {
+        "flags": [],
+        "min_sd": 4.949747468305833,
+        "max_sd": 15.323592920721955,
+        "printed_sd_interval": [
+          9.5,
+          10.5
+        ]
+      },
+      "population": {
+        "flags": [],
+        "min_sd": 4.801960383990247,
+        "max_sd": 14.866068747318506,
+        "printed_sd_interval": [
+          9.5,
+          10.5
+        ]
+      },
+      "sample_n20": {
+        "flags": [],
+        "min_sd": 4.542199791661352,
+        "max_sd": 15.252264715358452,
+        "printed_sd_interval": [
+          9.5,
+          10.5
+        ]
+      },
+      "hold_variance": false
+    },
+    "bmi_baseline": {
+      "sample": {
+        "flags": [],
+        "min_sd": 3.3587572106361003,
+        "max_sd": 10.653835870239414,
+        "printed_sd_interval": [
+          6.05,
+          6.15
+        ]
+      },
+      "population": {
+        "flags": [],
+        "min_sd": 3.2584731177076676,
+        "max_sd": 10.335738967292082,
+        "printed_sd_interval": [
+          6.05,
+          6.15
+        ]
+      },
+      "sample_n20": {
+        "flags": [],
+        "min_sd": 3.0822070014844885,
+        "max_sd": 10.604244433244643,
+        "printed_sd_interval": [
+          6.05,
+          6.15
+        ]
+      },
+      "hold_variance": false
+    },
+    "bmi_followup": {
+      "sample": {
+        "flags": [],
+        "min_sd": 3.3587572106361003,
+        "max_sd": 10.653835870239414,
+        "printed_sd_interval": [
+          6.05,
+          6.15
+        ]
+      },
+      "population": {
+        "flags": [],
+        "min_sd": 3.2584731177076676,
+        "max_sd": 10.335738967292082,
+        "printed_sd_interval": [
+          6.05,
+          6.15
+        ]
+      },
+      "sample_n20": {
+        "flags": [],
+        "min_sd": 3.0822070014844885,
+        "max_sd": 10.604244433244643,
+        "printed_sd_interval": [
+          6.05,
+          6.15
+        ]
+      },
+      "hold_variance": false
+    },
+    "egfr_baseline": {
+      "sample": {
+        "flags": [],
+        "min_sd": 12.904698756654492,
+        "max_sd": 38.65411524016557,
+        "printed_sd_interval": [
+          19.5,
+          20.5
+        ]
+      },
+      "population": {
+        "flags": [],
+        "min_sd": 12.519396715403145,
+        "max_sd": 37.5,
+        "printed_sd_interval": [
+          19.5,
+          20.5
+        ]
+      },
+      "sample_n20": {
+        "flags": [],
+        "min_sd": 11.842163742545667,
+        "max_sd": 38.47418820319328,
+        "printed_sd_interval": [
+          19.5,
+          20.5
+        ]
+      },
+      "hold_variance": false
+    },
+    "egfr_followup": {
+      "sample": {
+        "flags": [],
+        "min_sd": 11.31370849898476,
+        "max_sd": 33.448654681466635,
+        "printed_sd_interval": [
+          19.5,
+          20.5
+        ]
+      },
+      "population": {
+        "flags": [],
+        "min_sd": 10.975909449120564,
+        "max_sd": 32.449961479175904,
+        "printed_sd_interval": [
+          19.5,
+          20.5
+        ]
+      },
+      "sample_n20": {
+        "flags": [],
+        "min_sd": 10.382170952368803,
+        "max_sd": 33.292958003631625,
+        "printed_sd_interval": [
+          19.5,
+          20.5
+        ]
+      },
+      "hold_variance": false
+    },
+    "hba1c_baseline": {
+      "sample": {
+        "flags": [],
+        "min_sd": 0.8131727983645295,
+        "max_sd": 2.3662998542027585,
+        "printed_sd_interval": [
+          1.15,
+          1.25
+        ]
+      },
+      "population": {
+        "flags": [],
+        "min_sd": 0.7888934916555406,
+        "max_sd": 2.2956480566497985,
+        "printed_sd_interval": [
+          1.15,
+          1.25
+        ]
+      },
+      "sample_n20": {
+        "flags": [],
+        "min_sd": 0.7462185372015077,
+        "max_sd": 2.355285210129047,
+        "printed_sd_interval": [
+          1.15,
+          1.25
+        ]
+      },
+      "hold_variance": false
+    },
+    "hba1c_followup": {
+      "sample": {
+        "flags": [],
+        "min_sd": 0.9534681759240841,
+        "max_sd": 2.10742734157076,
+        "printed_sd_interval": [
+          1.05,
+          1.15
+        ]
+      },
+      "population": {
+        "flags": [],
+        "min_sd": 0.925,
+        "max_sd": 2.0445048300260877,
+        "printed_sd_interval": [
+          1.05,
+          1.15
+        ]
+      },
+      "sample_n20": {
+        "flags": [],
+        "min_sd": 0.8708896333420233,
+        "max_sd": 2.0976176963403033,
+        "printed_sd_interval": [
+          1.05,
+          1.15
+        ]
+      },
+      "hold_variance": false
+    },
+    "acr_baseline": {
+      "sample": {
+        "flags": [
+          "sd_too_small"
+        ],
+        "min_sd": 435.5030317058654,
+        "max_sd": 481.4277593782893,
+        "printed_sd_interval": [
+          423.5,
+          424.5
+        ]
+      },
+      "population": {
+        "flags": [],
+        "min_sd": 422.5,
+        "max_sd": 467.05353012261884,
+        "printed_sd_interval": [
+          423.5,
+          424.5
+        ]
+      },
+      "sample_n20": {
+        "flags": [],
+        "min_sd": 397.78472441838363,
+        "max_sd": 479.18681117075835,
+        "printed_sd_interval": [
+          423.5,
+          424.5
+        ]
+      },
+      "hold_variance": true
+    },
+    "acr_followup": {
+      "sample": {
+        "flags": [],
+        "min_sd": 381.1295762680325,
+        "max_sd": 500.02749924379157,
+        "printed_sd_interval": [
+          428.5,
+          429.5
+        ]
+      },
+      "population": {
+        "flags": [],
+        "min_sd": 369.75,
+        "max_sd": 485.09792825779004,
+        "printed_sd_interval": [
+          428.5,
+          429.5
+        ]
+      },
+      "sample_n20": {
+        "flags": [],
+        "min_sd": 348.1204777602304,
+        "max_sd": 497.69997303384974,
+        "printed_sd_interval": [
+          428.5,
+          429.5
+        ]
+      },
+      "hold_variance": false
+    },
+    "blood_glucose_baseline": {
+      "sample": {
+        "flags": [],
+        "min_sd": 1.0429825022501575,
+        "max_sd": 3.019312835729348,
+        "printed_sd_interval": [
+          1.75,
+          1.85
+        ]
+      },
+      "population": {
+        "flags": [],
+        "min_sd": 1.0118416523408023,
+        "max_sd": 2.9291637031753615,
+        "printed_sd_interval": [
+          1.75,
+          1.85
+        ]
+      },
+      "sample_n20": {
+        "flags": [],
+        "min_sd": 0.9571063846714991,
+        "max_sd": 3.005258549171505,
+        "printed_sd_interval": [
+          1.75,
+          1.85
+        ]
+      },
+      "hold_variance": false
+    },
+    "blood_glucose_followup": {
+      "sample": {
+        "flags": [],
+        "min_sd": 1.0606601717798212,
+        "max_sd": 3.1128764832546763,
+        "printed_sd_interval": [
+          1.85,
+          1.95
+        ]
+      },
+      "population": {
+        "flags": [],
+        "min_sd": 1.028991510855053,
+        "max_sd": 3.0199337741083,
+        "printed_sd_interval": [
+          1.85,
+          1.95
+        ]
+      },
+      "sample_n20": {
+        "flags": [],
+        "min_sd": 0.9733285267845753,
+        "max_sd": 3.0983866769659336,
+        "printed_sd_interval": [
+          1.85,
+          1.95
+        ]
+      },
+      "hold_variance": false
+    },
+    "urine_glucose_baseline": {
+      "sample": {
+        "flags": [
+          "sd_too_small"
+        ],
+        "min_sd": 9.53468175924084,
+        "max_sd": 11.802277322618716,
+        "printed_sd_interval": [
+          8.5,
+          9.5
+        ]
+      },
+      "population": {
+        "flags": [],
+        "min_sd": 9.25,
+        "max_sd": 11.449890829173874,
+        "printed_sd_interval": [
+          8.5,
+          9.5
+        ]
+      },
+      "sample_n20": {
+        "flags": [],
+        "min_sd": 8.708896333420233,
+        "max_sd": 11.74734012447073,
+        "printed_sd_interval": [
+          8.5,
+          9.5
+        ]
+      },
+      "hold_variance": true
+    },
+    "urine_glucose_followup": {
+      "sample": {
+        "flags": [
+          "sd_too_small"
+        ],
+        "min_sd": 40.12830983233657,
+        "max_sd": 118.02389853330553,
+        "printed_sd_interval": [
+          6.5,
+          7.5
+        ]
+      },
+      "population": {
+        "flags": [
+          "sd_too_small"
+        ],
+        "min_sd": 38.93017882734951,
+        "max_sd": 114.5,
+        "printed_sd_interval": [
+          6.5,
+          7.5
+        ]
+      },
+      "sample_n20": {
+        "flags": [
+          "sd_too_small"
+        ],
+        "min_sd": 36.8242625966831,
+        "max_sd": 117.47452131375015,
+        "printed_sd_interval": [
+          6.5,
+          7.5
+        ]
+      },
+      "hold_variance": true
+    },
+    "sglt_activity_baseline": {
+      "sample": {
+        "flags": [],
+        "min_sd": 2.82842712474619,
+        "max_sd": 9.219544457292887,
+        "printed_sd_interval": [
+          5.5,
+          6.5
+        ]
+      },
+      "population": {
+        "flags": [],
+        "min_sd": 2.743977362280141,
+        "max_sd": 8.94427190999916,
+        "printed_sd_interval": [
+          5.5,
+          6.5
+        ]
+      },
+      "sample_n20": {
+        "flags": [],
+        "min_sd": 2.5955427380922007,
+        "max_sd": 9.17662935482247,
+        "printed_sd_interval": [
+          5.5,
+          6.5
+        ]
+      },
+      "hold_variance": false
+    },
+    "sglt_activity_followup": {
+      "sample": {
+        "flags": [],
+        "min_sd": 3.3587572106361003,
+        "max_sd": 10.51189802081432,
+        "printed_sd_interval": [
+          5.5,
+          6.5
+        ]
+      },
+      "population": {
+        "flags": [],
+        "min_sd": 3.2584731177076676,
+        "max_sd": 10.198039027185569,
+        "printed_sd_interval": [
+          5.5,
+          6.5
+        ]
+      },
+      "sample_n20": {
+        "flags": [],
+        "min_sd": 3.0822070014844885,
+        "max_sd": 10.46296727561194,
+        "printed_sd_interval": [
+          5.5,
+          6.5
+        ]
+      },
+      "hold_variance": false
+    },
+    "kidney_baseline": {
+      "sample": {
+        "flags": [],
+        "min_sd": 0.7778174593052023,
+        "max_sd": 2.368543856465402,
+        "printed_sd_interval": [
+          1.05,
+          1.15
+        ]
+      },
+      "population": {
+        "flags": [],
+        "min_sd": 0.7545937746270389,
+        "max_sd": 2.2978250586152114,
+        "printed_sd_interval": [
+          1.05,
+          1.15
+        ]
+      },
+      "sample_n20": {
+        "flags": [],
+        "min_sd": 0.7137742529753552,
+        "max_sd": 2.357518767018007,
+        "printed_sd_interval": [
+          1.05,
+          1.15
+        ]
+      },
+      "hold_variance": false
+    },
+    "kidney_followup": {
+      "sample": {
+        "flags": [],
+        "min_sd": 0.9722718241315028,
+        "max_sd": 2.9154759474226504,
+        "printed_sd_interval": [
+          1.35,
+          1.45
+        ]
+      },
+      "population": {
+        "flags": [],
+        "min_sd": 0.9432422182837986,
+        "max_sd": 2.8284271247461903,
+        "printed_sd_interval": [
+          1.35,
+          1.45
+        ]
+      },
+      "sample_n20": {
+        "flags": [],
+        "min_sd": 0.892217816219194,
+        "max_sd": 2.9019050004400464,
+        "printed_sd_interval": [
+          1.35,
+          1.45
+        ]
+      },
+      "hold_variance": false
+    },
+    "bladder_baseline": {
+      "sample": {
+        "flags": [],
+        "min_sd": 1.414213562373095,
+        "max_sd": 5.049752469181039,
+        "printed_sd_interval": [
+          2.5,
+          3.5
+        ]
+      },
+      "population": {
+        "flags": [],
+        "min_sd": 1.3719886811400706,
+        "max_sd": 4.898979485566356,
+        "printed_sd_interval": [
+          2.5,
+          3.5
+        ]
+      },
+      "sample_n20": {
+        "flags": [],
+        "min_sd": 1.2977713690461004,
+        "max_sd": 5.026246899500346,
+        "printed_sd_interval": [
+          2.5,
+          3.5
+        ]
+      },
+      "hold_variance": false
+    },
+    "bladder_followup": {
+      "sample": {
+        "flags": [],
+        "min_sd": 13.435028842544401,
+        "max_sd": 40.18706259482024,
+        "printed_sd_interval": [
+          22.5,
+          23.5
+        ]
+      },
+      "population": {
+        "flags": [],
+        "min_sd": 13.03389247083067,
+        "max_sd": 38.98717737923585,
+        "printed_sd_interval": [
+          22.5,
+          23.5
+        ]
+      },
+      "sample_n20": {
+        "flags": [],
+        "min_sd": 12.328828005937954,
+        "max_sd": 40.0,
+        "printed_sd_interval": [
+          22.5,
+          23.5
+        ]
+      },
+      "hold_variance": false
+    }
+  }
+}

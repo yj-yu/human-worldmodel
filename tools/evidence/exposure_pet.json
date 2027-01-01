@@ -1,0 +1,1103 @@
+{
+  "source": "10.1016/j.apsb.2025.03.030",
+  "archive": "adc2e145e7a17507e6b4392662b1fb0adea15596e6d9792d634a2e9dac3e1354",
+  "license": "CC BY 4.0",
+  "plan": "15fed2ef",
+  "extraction": {
+    "scans": 26,
+    "paired": 10,
+    "ratios": 180,
+    "max_ratio_discrepancy": 0.005189621,
+    "outside_rounding": [],
+    "missing": [
+      "spleen",
+      "brain"
+    ]
+  },
+  "observed": {
+    "blood": {
+      "baseline": 228.28,
+      "followup": 275.08,
+      "n": 10,
+      "increase": 9,
+      "decrease": 1,
+      "change_pct": 24.09533147,
+      "sd_pct": 24.248428385,
+      "geometric_change": 1.215188111
+    },
+    "liver": {
+      "baseline": 502.43,
+      "followup": 247.98,
+      "n": 10,
+      "increase": 0,
+      "decrease": 10,
+      "change_pct": -49.735290835,
+      "sd_pct": 9.546144553,
+      "geometric_change": 0.49388034,
+      "partition": {
+        "baseline": 2.243094327,
+        "followup": 0.899125681,
+        "n": 10,
+        "increase": 0,
+        "decrease": 10,
+        "change_pct": -58.734542058,
+        "sd_pct": 7.529573574,
+        "geometric_change": 0.406422953
+      }
+    },
+    "kidney": {
+      "baseline": 221.25,
+      "followup": 248.92,
+      "n": 10,
+      "increase": 7,
+      "decrease": 3,
+      "change_pct": 14.554481295,
+      "sd_pct": 25.868117411,
+      "geometric_change": 1.11575518,
+      "partition": {
+        "baseline": 0.980435115,
+        "followup": 0.898919338,
+        "n": 10,
+        "increase": 2,
+        "decrease": 8,
+        "change_pct": -7.200713389,
+        "sd_pct": 13.976765658,
+        "geometric_change": 0.918174865
+      }
+    },
+    "spleen": {
+      "baseline": 105.5,
+      "followup": 124.94,
+      "n": 10,
+      "increase": 8,
+      "decrease": 2,
+      "change_pct": 20.414249923,
+      "sd_pct": 23.018354207,
+      "geometric_change": 1.181602954,
+      "partition": {
+        "baseline": 0.467944694,
+        "followup": 0.454086549,
+        "n": 10,
+        "increase": 4,
+        "decrease": 6,
+        "change_pct": -2.33631814,
+        "sd_pct": 9.623927026,
+        "geometric_change": 0.972362174
+      }
+    },
+    "myocardium": {
+      "baseline": 106.38,
+      "followup": 137.36,
+      "n": 10,
+      "increase": 9,
+      "decrease": 1,
+      "change_pct": 37.578321404,
+      "sd_pct": 43.263129229,
+      "geometric_change": 1.310016598,
+      "partition": {
+        "baseline": 0.466400124,
+        "followup": 0.499974679,
+        "n": 10,
+        "increase": 5,
+        "decrease": 5,
+        "change_pct": 10.845340705,
+        "sd_pct": 27.928339159,
+        "geometric_change": 1.078036055
+      }
+    },
+    "pancreas": {
+      "baseline": 159.82,
+      "followup": 172.56,
+      "n": 10,
+      "increase": 6,
+      "decrease": 4,
+      "change_pct": 13.738581241,
+      "sd_pct": 30.822109153,
+      "geometric_change": 1.097050123,
+      "partition": {
+        "baseline": 0.703878201,
+        "followup": 0.629932796,
+        "n": 10,
+        "increase": 4,
+        "decrease": 6,
+        "change_pct": -7.868750145,
+        "sd_pct": 18.395776066,
+        "geometric_change": 0.902782139
+      }
+    },
+    "brain": {
+      "baseline": 5.204444444,
+      "followup": 7.046666667,
+      "n": 9,
+      "increase": 8,
+      "decrease": 1,
+      "change_pct": 40.309061023,
+      "sd_pct": 33.817615414,
+      "geometric_change": 1.365775664,
+      "partition": {
+        "baseline": 0.024231892,
+        "followup": 0.025393184,
+        "n": 9,
+        "increase": 5,
+        "decrease": 4,
+        "change_pct": 8.574048504,
+        "sd_pct": 27.559865785,
+        "geometric_change": 1.054875735
+      }
+    },
+    "muscle": {
+      "baseline": 8.649,
+      "followup": 11.405,
+      "n": 10,
+      "increase": 8,
+      "decrease": 2,
+      "change_pct": 36.586090288,
+      "sd_pct": 35.636215135,
+      "geometric_change": 1.31740401,
+      "partition": {
+        "baseline": 0.038346379,
+        "followup": 0.041015207,
+        "n": 10,
+        "increase": 6,
+        "decrease": 4,
+        "change_pct": 10.757924768,
+        "sd_pct": 25.535027788,
+        "geometric_change": 1.084115289
+      }
+    }
+  },
+  "scores": {
+    "unchanged": {
+      "blood": {
+        "n": 10,
+        "mean": 228.28,
+        "mae": 68.16,
+        "factor": 1.310017236,
+        "log_bias": -0.194898889,
+        "correct": 0,
+        "within_factor_125": 3
+      },
+      "liver": {
+        "n": 10,
+        "mean": 502.43,
+        "mae": 254.45,
+        "factor": 2.024781952,
+        "log_bias": 0.705462017,
+        "correct": 0,
+        "within_factor_125": 0
+      },
+      "kidney": {
+        "n": 10,
+        "mean": 221.25,
+        "mae": 54.11,
+        "factor": 1.254775169,
+        "log_bias": -0.109531467,
+        "correct": 0,
+        "within_factor_125": 5
+      },
+      "spleen": {
+        "n": 10,
+        "mean": 105.5,
+        "mae": 27.22,
+        "factor": 1.262021407,
+        "log_bias": -0.166871952,
+        "correct": 0,
+        "within_factor_125": 4
+      },
+      "myocardium": {
+        "n": 10,
+        "mean": 106.38,
+        "mae": 40.86,
+        "factor": 1.431880478,
+        "log_bias": -0.270039807,
+        "correct": 0,
+        "within_factor_125": 3
+      },
+      "pancreas": {
+        "n": 10,
+        "mean": 159.82,
+        "mae": 42.96,
+        "factor": 1.305203101,
+        "log_bias": -0.092624871,
+        "correct": 0,
+        "within_factor_125": 4
+      },
+      "brain": {
+        "n": 9,
+        "mean": 5.204444444,
+        "mae": 1.988888889,
+        "factor": 1.401038008,
+        "log_bias": -0.311722519,
+        "correct": 0,
+        "within_factor_125": 3
+      },
+      "muscle": {
+        "n": 10,
+        "mean": 8.649,
+        "mae": 3.572,
+        "factor": 1.430023933,
+        "log_bias": -0.275663141,
+        "correct": 0,
+        "within_factor_125": 2
+      },
+      "tissues": {
+        "n": 69,
+        "factor": 1.426259094,
+        "log_bias": -0.074427392,
+        "mae": 60.737269841,
+        "correct": 0,
+        "within_factor_125": 21
+      }
+    },
+    "second_mean": {
+      "blood": {
+        "n": 10,
+        "mean": 273.348876755,
+        "mae": 27.213083319,
+        "factor": 1.102704527,
+        "log_bias": 0.0,
+        "correct": 10,
+        "within_factor_125": 9
+      },
+      "liver": {
+        "n": 10,
+        "mean": 243.668564837,
+        "mae": 44.364578957,
+        "factor": 1.198011152,
+        "log_bias": 0.0,
+        "correct": 10,
+        "within_factor_125": 6
+      },
+      "kidney": {
+        "n": 10,
+        "mean": 243.655034433,
+        "mae": 48.384781364,
+        "factor": 1.213481128,
+        "log_bias": 0.0,
+        "correct": 8,
+        "within_factor_125": 7
+      },
+      "spleen": {
+        "n": 10,
+        "mean": 123.185458709,
+        "mae": 20.992319296,
+        "factor": 1.182288039,
+        "log_bias": 0.0,
+        "correct": 9,
+        "within_factor_125": 8
+      },
+      "myocardium": {
+        "n": 10,
+        "mean": 135.178182511,
+        "mae": 20.115083495,
+        "factor": 1.163564807,
+        "log_bias": 0.0,
+        "correct": 7,
+        "within_factor_125": 7
+      },
+      "pancreas": {
+        "n": 10,
+        "mean": 169.928428906,
+        "mae": 28.484220979,
+        "factor": 1.174678064,
+        "log_bias": 0.0,
+        "correct": 8,
+        "within_factor_125": 9
+      },
+      "brain": {
+        "n": 9,
+        "mean": 6.995299382,
+        "mae": 0.769135285,
+        "factor": 1.11721572,
+        "log_bias": 0.0,
+        "correct": 8,
+        "within_factor_125": 8
+      },
+      "muscle": {
+        "n": 10,
+        "mean": 11.075832728,
+        "mae": 2.665803125,
+        "factor": 1.265505721,
+        "log_bias": 0.0,
+        "correct": 8,
+        "within_factor_125": 5
+      },
+      "tissues": {
+        "n": 69,
+        "factor": 1.187067448,
+        "log_bias": 0.0,
+        "mae": 23.682274643,
+        "correct": 58,
+        "within_factor_125": 50
+      }
+    },
+    "paired_change": {
+      "blood": {
+        "n": 10,
+        "mean": 278.603157863,
+        "mae": 47.270289714,
+        "factor": 1.174542226,
+        "log_bias": 0.0,
+        "correct": 9,
+        "within_factor_125": 7
+      },
+      "liver": {
+        "n": 10,
+        "mean": 248.688090259,
+        "mae": 44.262464271,
+        "factor": 1.205818044,
+        "log_bias": 0.0,
+        "correct": 10,
+        "within_factor_125": 7
+      },
+      "kidney": {
+        "n": 10,
+        "mean": 247.528651563,
+        "mae": 55.011040527,
+        "factor": 1.247133243,
+        "log_bias": 0.0,
+        "correct": 7,
+        "within_factor_125": 4
+      },
+      "spleen": {
+        "n": 10,
+        "mean": 124.968510304,
+        "mae": 24.292362107,
+        "factor": 1.206750156,
+        "log_bias": 0.0,
+        "correct": 8,
+        "within_factor_125": 9
+      },
+      "myocardium": {
+        "n": 10,
+        "mean": 140.434720657,
+        "mae": 35.043210658,
+        "factor": 1.308096158,
+        "log_bias": 0.0,
+        "correct": 9,
+        "within_factor_125": 5
+      },
+      "pancreas": {
+        "n": 10,
+        "mean": 176.458878198,
+        "mae": 46.954914015,
+        "factor": 1.317018887,
+        "log_bias": 0.0,
+        "correct": 6,
+        "within_factor_125": 3
+      },
+      "brain": {
+        "n": 9,
+        "mean": 7.143044616,
+        "mae": 1.566414747,
+        "factor": 1.25306944,
+        "log_bias": 0.0,
+        "correct": 8,
+        "within_factor_125": 5
+      },
+      "muscle": {
+        "n": 10,
+        "mean": 11.451175702,
+        "mae": 2.644978276,
+        "factor": 1.267892091,
+        "log_bias": 0.0,
+        "correct": 8,
+        "within_factor_125": 6
+      },
+      "tissues": {
+        "n": 69,
+        "factor": 1.257311867,
+        "log_bias": 0.0,
+        "mae": 29.967912086,
+        "correct": 56,
+        "within_factor_125": 39
+      }
+    },
+    "blood_change": {
+      "blood": {
+        "n": 10,
+        "mean": 278.603157863,
+        "mae": 47.270289714,
+        "factor": 1.174542226,
+        "log_bias": 0.0,
+        "correct": 9,
+        "within_factor_125": 7
+      },
+      "liver": {
+        "n": 10,
+        "mean": 610.455893622,
+        "mae": 362.475893622,
+        "factor": 2.460490956,
+        "log_bias": 0.900360906,
+        "correct": 0,
+        "within_factor_125": 0
+      },
+      "kidney": {
+        "n": 10,
+        "mean": 269.311684297,
+        "mae": 52.779832297,
+        "factor": 1.227094703,
+        "log_bias": 0.085367421,
+        "correct": 7,
+        "within_factor_125": 8
+      },
+      "spleen": {
+        "n": 10,
+        "mean": 128.488850562,
+        "mae": 23.462432252,
+        "factor": 1.194891042,
+        "log_bias": 0.028026937,
+        "correct": 8,
+        "within_factor_125": 8
+      },
+      "myocardium": {
+        "n": 10,
+        "mean": 129.527339445,
+        "mae": 31.849072276,
+        "factor": 1.297218158,
+        "log_bias": -0.075140918,
+        "correct": 9,
+        "within_factor_125": 6
+      },
+      "pancreas": {
+        "n": 10,
+        "mean": 194.813565496,
+        "mae": 45.704655625,
+        "factor": 1.282659229,
+        "log_bias": 0.102274018,
+        "correct": 6,
+        "within_factor_125": 5
+      },
+      "brain": {
+        "n": 9,
+        "mean": 6.278401154,
+        "mae": 1.42833078,
+        "factor": 1.251050085,
+        "log_bias": -0.123868148,
+        "correct": 8,
+        "within_factor_125": 4
+      },
+      "muscle": {
+        "n": 10,
+        "mean": 10.530005391,
+        "mae": 2.800299871,
+        "factor": 1.29386387,
+        "log_bias": -0.080764252,
+        "correct": 8,
+        "within_factor_125": 6
+      },
+      "tissues": {
+        "n": 69,
+        "factor": 1.383801123,
+        "log_bias": 0.119465138,
+        "mae": 74.357216675,
+        "correct": 46,
+        "within_factor_125": 37
+      }
+    },
+    "label_budget": {
+      "blood": {
+        "n": 10,
+        "mean": 291.515604318,
+        "mae": 36.009781403,
+        "factor": 1.131706568,
+        "log_bias": 0.047920247,
+        "correct": 9,
+        "within_factor_125": 9
+      },
+      "liver": {
+        "n": 10,
+        "mean": 260.026005118,
+        "mae": 54.737318081,
+        "factor": 1.245663838,
+        "log_bias": 0.047920247,
+        "correct": 10,
+        "within_factor_125": 7
+      },
+      "kidney": {
+        "n": 10,
+        "mean": 285.068088074,
+        "mae": 47.38539261,
+        "factor": 1.204736854,
+        "log_bias": 0.133287669,
+        "correct": 7,
+        "within_factor_125": 7
+      },
+      "spleen": {
+        "n": 10,
+        "mean": 135.237727917,
+        "mae": 22.095365877,
+        "factor": 1.184637799,
+        "log_bias": 0.075947184,
+        "correct": 8,
+        "within_factor_125": 7
+      },
+      "myocardium": {
+        "n": 10,
+        "mean": 137.840426157,
+        "mae": 39.474372275,
+        "factor": 1.351538498,
+        "log_bias": -0.027220671,
+        "correct": 9,
+        "within_factor_125": 4
+      },
+      "pancreas": {
+        "n": 10,
+        "mean": 204.194096091,
+        "mae": 43.769782444,
+        "factor": 1.255174009,
+        "log_bias": 0.150194265,
+        "correct": 6,
+        "within_factor_125": 7
+      },
+      "brain": {
+        "n": 9,
+        "mean": 6.751969415,
+        "mae": 1.690529827,
+        "factor": 1.287589553,
+        "log_bias": -0.062567395,
+        "correct": 8,
+        "within_factor_125": 3
+      },
+      "muscle": {
+        "n": 10,
+        "mean": 11.185971534,
+        "mae": 2.375816968,
+        "factor": 1.253630015,
+        "log_bias": -0.032844005,
+        "correct": 8,
+        "within_factor_125": 7
+      },
+      "tissues": {
+        "n": 69,
+        "factor": 1.253701007,
+        "log_bias": 0.040673899,
+        "mae": 30.218368297,
+        "correct": 56,
+        "within_factor_125": 42
+      }
+    },
+    "same_partition": {
+      "liver": {
+        "n": 10,
+        "mean": 627.25586368,
+        "mae": 379.27586368,
+        "factor": 2.460490956,
+        "log_bias": 0.900360906,
+        "correct": 1,
+        "within_factor_125": 0
+      },
+      "kidney": {
+        "n": 10,
+        "mean": 272.194297287,
+        "mae": 34.647807695,
+        "factor": 1.142961882,
+        "log_bias": 0.085367421,
+        "correct": 8,
+        "within_factor_125": 9
+      },
+      "spleen": {
+        "n": 10,
+        "mean": 129.272927721,
+        "mae": 10.54371427,
+        "factor": 1.087674633,
+        "log_bias": 0.028026937,
+        "correct": 9,
+        "within_factor_125": 10
+      },
+      "myocardium": {
+        "n": 10,
+        "mean": 130.619954839,
+        "mae": 27.297108826,
+        "factor": 1.22814499,
+        "log_bias": -0.075140918,
+        "correct": 10,
+        "within_factor_125": 6
+      },
+      "pancreas": {
+        "n": 10,
+        "mean": 194.112310077,
+        "mae": 29.702731013,
+        "factor": 1.171394565,
+        "log_bias": 0.102274018,
+        "correct": 7,
+        "within_factor_125": 7
+      },
+      "brain": {
+        "n": 9,
+        "mean": 6.795051571,
+        "mae": 1.422543812,
+        "factor": 1.242553784,
+        "log_bias": -0.053422973,
+        "correct": 8,
+        "within_factor_125": 6
+      },
+      "muscle": {
+        "n": 10,
+        "mean": 10.65239594,
+        "mae": 1.623298106,
+        "factor": 1.175445779,
+        "log_bias": -0.080764252,
+        "correct": 9,
+        "within_factor_125": 8
+      },
+      "tissues": {
+        "n": 69,
+        "factor": 1.304463346,
+        "log_bias": 0.129528734,
+        "mae": 69.216152486,
+        "correct": 52,
+        "within_factor_125": 46
+      }
+    },
+    "replace_liver": {
+      "liver": {
+        "n": 10,
+        "mean": 245.125738998,
+        "mae": 28.166286362,
+        "factor": 1.124863203,
+        "log_bias": 0.0,
+        "correct": 10,
+        "within_factor_125": 9
+      },
+      "kidney": {
+        "n": 10,
+        "mean": 272.194297287,
+        "mae": 34.647807695,
+        "factor": 1.142961882,
+        "log_bias": 0.085367421,
+        "correct": 8,
+        "within_factor_125": 9
+      },
+      "spleen": {
+        "n": 10,
+        "mean": 129.272927721,
+        "mae": 10.54371427,
+        "factor": 1.087674633,
+        "log_bias": 0.028026937,
+        "correct": 9,
+        "within_factor_125": 10
+      },
+      "myocardium": {
+        "n": 10,
+        "mean": 130.619954839,
+        "mae": 27.297108826,
+        "factor": 1.22814499,
+        "log_bias": -0.075140918,
+        "correct": 10,
+        "within_factor_125": 6
+      },
+      "pancreas": {
+        "n": 10,
+        "mean": 194.112310077,
+        "mae": 29.702731013,
+        "factor": 1.171394565,
+        "log_bias": 0.102274018,
+        "correct": 7,
+        "within_factor_125": 7
+      },
+      "brain": {
+        "n": 9,
+        "mean": 6.795051571,
+        "mae": 1.422543812,
+        "factor": 1.242553784,
+        "log_bias": -0.053422973,
+        "correct": 8,
+        "within_factor_125": 6
+      },
+      "muscle": {
+        "n": 10,
+        "mean": 10.65239594,
+        "mae": 1.623298106,
+        "factor": 1.175445779,
+        "log_bias": -0.080764252,
+        "correct": 9,
+        "within_factor_125": 8
+      },
+      "tissues": {
+        "n": 69,
+        "factor": 1.16646466,
+        "log_bias": 0.000905747,
+        "mae": 19.057641441,
+        "correct": 61,
+        "within_factor_125": 55
+      }
+    },
+    "pool_partition": {
+      "liver": {
+        "n": 10,
+        "mean": 245.125738998,
+        "mae": 28.166286362,
+        "factor": 1.124863203,
+        "log_bias": 0.0,
+        "correct": 10,
+        "within_factor_125": 9
+      },
+      "kidney": {
+        "n": 10,
+        "mean": 245.003161067,
+        "mae": 32.678159401,
+        "factor": 1.137773266,
+        "log_bias": 0.0,
+        "correct": 8,
+        "within_factor_125": 9
+      },
+      "spleen": {
+        "n": 10,
+        "mean": 123.961481267,
+        "mae": 13.654828666,
+        "factor": 1.115764632,
+        "log_bias": 0.0,
+        "correct": 10,
+        "within_factor_125": 10
+      },
+      "myocardium": {
+        "n": 10,
+        "mean": 136.039747699,
+        "mae": 15.633930799,
+        "factor": 1.128636408,
+        "log_bias": 0.0,
+        "correct": 10,
+        "within_factor_125": 8
+      },
+      "pancreas": {
+        "n": 10,
+        "mean": 171.110537371,
+        "mae": 25.332837968,
+        "factor": 1.146922733,
+        "log_bias": 0.0,
+        "correct": 7,
+        "within_factor_125": 8
+      },
+      "brain": {
+        "n": 9,
+        "mean": 7.041384773,
+        "mae": 0.879490809,
+        "factor": 1.133318664,
+        "log_bias": 0.0,
+        "correct": 8,
+        "within_factor_125": 7
+      },
+      "muscle": {
+        "n": 10,
+        "mean": 11.130817467,
+        "mae": 1.78232578,
+        "factor": 1.170398663,
+        "log_bias": 0.0,
+        "correct": 9,
+        "within_factor_125": 7
+      },
+      "tissues": {
+        "n": 69,
+        "factor": 1.136692926,
+        "log_bias": 0.0,
+        "mae": 16.875408541,
+        "correct": 62,
+        "within_factor_125": 58
+      }
+    },
+    "change_partition": {
+      "liver": {
+        "n": 10,
+        "mean": 256.181351086,
+        "mae": 40.33467117,
+        "factor": 1.179646471,
+        "log_bias": 0.0,
+        "correct": 10,
+        "within_factor_125": 6
+      },
+      "kidney": {
+        "n": 10,
+        "mean": 250.356544804,
+        "mae": 29.019503503,
+        "factor": 1.130425507,
+        "log_bias": 0.0,
+        "correct": 8,
+        "within_factor_125": 8
+      },
+      "spleen": {
+        "n": 10,
+        "mean": 125.849542141,
+        "mae": 10.810520043,
+        "factor": 1.092397019,
+        "log_bias": 0.0,
+        "correct": 9,
+        "within_factor_125": 10
+      },
+      "myocardium": {
+        "n": 10,
+        "mean": 141.687522438,
+        "mae": 32.514114215,
+        "factor": 1.256510921,
+        "log_bias": 0.0,
+        "correct": 10,
+        "within_factor_125": 6
+      },
+      "pancreas": {
+        "n": 10,
+        "mean": 176.024147746,
+        "mae": 32.108439235,
+        "factor": 1.210159935,
+        "log_bias": 0.0,
+        "correct": 7,
+        "within_factor_125": 7
+      },
+      "brain": {
+        "n": 9,
+        "mean": 7.210362035,
+        "mae": 1.630916956,
+        "factor": 1.268248721,
+        "log_bias": 0.0,
+        "correct": 8,
+        "within_factor_125": 4
+      },
+      "muscle": {
+        "n": 10,
+        "mean": 11.588523082,
+        "mae": 1.915097001,
+        "factor": 1.19647897,
+        "log_bias": 0.0,
+        "correct": 9,
+        "within_factor_125": 8
+      },
+      "tissues": {
+        "n": 69,
+        "factor": 1.189086003,
+        "log_bias": 0.0,
+        "mae": 21.190466018,
+        "correct": 61,
+        "within_factor_125": 49
+      }
+    }
+  },
+  "contrasts": {
+    "label_budget": {
+      "second_mean": {
+        "blood": {
+          "full": 0.029002041,
+          "remove_min": -0.019328756,
+          "remove_max": 0.069787166,
+          "n_wins": 1
+        },
+        "liver": {
+          "full": 0.047652686,
+          "remove_min": -0.007875447,
+          "remove_max": 0.092682539,
+          "n_wins": 1
+        },
+        "tissues": {
+          "full": 0.066633559,
+          "remove_min": 0.033764733,
+          "remove_max": 0.099057912,
+          "n_wins": 0
+        }
+      },
+      "paired_change": {
+        "blood": {
+          "full": -0.042835658,
+          "remove_min": -0.056948775,
+          "remove_max": -0.025774244,
+          "n_wins": 10
+        },
+        "liver": {
+          "full": 0.039845794,
+          "remove_min": 0.016904407,
+          "remove_max": 0.061336845,
+          "n_wins": 0
+        },
+        "tissues": {
+          "full": -0.00361086,
+          "remove_min": -0.018121277,
+          "remove_max": 0.006963612,
+          "n_wins": 8
+        }
+      }
+    },
+    "replace_liver": {
+      "same_partition": {
+        "liver": {
+          "full": -1.335627753,
+          "remove_min": -1.400393621,
+          "remove_max": -1.249715709,
+          "n_wins": 10
+        },
+        "tissues": {
+          "full": -0.137998686,
+          "remove_min": -0.143885759,
+          "remove_max": -0.131242191,
+          "n_wins": 10
+        }
+      },
+      "paired_change": {
+        "liver": {
+          "full": -0.080954841,
+          "remove_min": -0.118337592,
+          "remove_max": -0.041259264,
+          "n_wins": 10
+        },
+        "tissues": {
+          "full": -0.090847207,
+          "remove_min": -0.113534503,
+          "remove_max": -0.027893287,
+          "n_wins": 10
+        }
+      }
+    }
+  },
+  "passes": {
+    "label_budget": false,
+    "replace_liver": true
+  },
+  "budgets": [
+    {
+      "f": 0.021,
+      "W": 29.5,
+      "minimum_v": 0.052971848,
+      "v": {
+        "baseline": 0.08579299,
+        "followup": 0.089704897,
+        "n": 10,
+        "increase": 5,
+        "decrease": 5,
+        "change_pct": 9.85405215,
+        "sd_pct": 35.574904505,
+        "geometric_change": 1.06027581
+      },
+      "measured_followup_budget_mean_error_min": -0.856670354,
+      "measured_followup_budget_mae_min": 3.452031294,
+      "measured_followup_budget_rmse_min": 5.06323453,
+      "measured_followup_over_budget": 5,
+      "factors": {
+        "blood": 1.131706568,
+        "liver": 1.245663838,
+        "kidney": 1.204736854,
+        "spleen": 1.184637799,
+        "myocardium": 1.351538498,
+        "pancreas": 1.255174009,
+        "brain": 1.287589553,
+        "muscle": 1.253630015,
+        "tissues": 1.253701007
+      }
+    },
+    {
+      "f": 0.016,
+      "W": 29.5,
+      "minimum_v": 0.060957185,
+      "v": {
+        "baseline": 0.097008462,
+        "followup": 0.094200525,
+        "n": 10,
+        "increase": 3,
+        "decrease": 7,
+        "change_pct": 1.307229109,
+        "sd_pct": 31.121514496,
+        "geometric_change": 0.981159771
+      },
+      "measured_followup_budget_mean_error_min": 1.039708965,
+      "measured_followup_budget_mae_min": 4.062951891,
+      "measured_followup_budget_rmse_min": 5.39732415,
+      "measured_followup_over_budget": 7,
+      "factors": {
+        "blood": 1.142394699,
+        "liver": 1.270473031,
+        "kidney": 1.19125849,
+        "spleen": 1.170218857,
+        "myocardium": 1.346713771,
+        "pancreas": 1.254262189,
+        "brain": 1.289265464,
+        "muscle": 1.274924474,
+        "tissues": 1.255504944
+      }
+    },
+    {
+      "f": 0.026,
+      "W": 29.5,
+      "minimum_v": 0.04498651,
+      "v": {
+        "baseline": 0.074577518,
+        "followup": 0.085209268,
+        "n": 10,
+        "increase": 6,
+        "decrease": 4,
+        "change_pct": 21.530342095,
+        "sd_pct": 42.016911294,
+        "geometric_change": 1.166601814
+      },
+      "measured_followup_budget_mean_error_min": -2.753049672,
+      "measured_followup_budget_mae_min": 3.971299792,
+      "measured_followup_budget_rmse_min": 5.523960636,
+      "measured_followup_over_budget": 4,
+      "factors": {
+        "blood": 1.154204304,
+        "liver": 1.241732924,
+        "kidney": 1.260143521,
+        "spleen": 1.213911846,
+        "myocardium": 1.366578942,
+        "pancreas": 1.306411514,
+        "brain": 1.300192088,
+        "muscle": 1.269735703,
+        "tissues": 1.278990374
+      }
+    },
+    {
+      "f": 0.021,
+      "W": 27,
+      "minimum_v": 0.045640469,
+      "v": {
+        "baseline": 0.07453045,
+        "followup": 0.080502648,
+        "n": 10,
+        "increase": 6,
+        "decrease": 4,
+        "change_pct": 13.931444163,
+        "sd_pct": 37.777019274,
+        "geometric_change": 1.097654579
+      },
+      "measured_followup_budget_mean_error_min": -1.45905364,
+      "measured_followup_budget_mae_min": 3.327080427,
+      "measured_followup_budget_rmse_min": 4.714969967,
+      "measured_followup_over_budget": 4,
+      "factors": {
+        "blood": 1.13916507,
+        "liver": 1.238024907,
+        "kidney": 1.218404431,
+        "spleen": 1.195517963,
+        "myocardium": 1.354006914,
+        "pancreas": 1.274250987,
+        "brain": 1.291364719,
+        "muscle": 1.259533975,
+        "tissues": 1.260670703
+      }
+    },
+    {
+      "f": 0.021,
+      "W": 30,
+      "minimum_v": 0.054438123,
+      "v": {
+        "baseline": 0.088045498,
+        "followup": 0.091545347,
+        "n": 10,
+        "increase": 5,
+        "decrease": 5,
+        "change_pct": 9.171687264,
+        "sd_pct": 35.211264907,
+        "geometric_change": 1.053996161
+      },
+      "measured_followup_budget_mean_error_min": -0.736193696,
+      "measured_followup_budget_mae_min": 3.522592054,
+      "measured_followup_budget_rmse_min": 5.146250113,
+      "measured_followup_over_budget": 5,
+      "factors": {
+        "blood": 1.131343058,
+        "liver": 1.247468769,
+        "kidney": 1.203116797,
+        "spleen": 1.182741351,
+        "myocardium": 1.351132725,
+        "pancreas": 1.252797194,
+        "brain": 1.287645979,
+        "muscle": 1.253885502,
+        "tissues": 1.25308363
+      }
+    }
+  ]
+}

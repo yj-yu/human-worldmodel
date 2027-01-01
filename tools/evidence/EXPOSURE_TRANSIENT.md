@@ -78,7 +78,7 @@ By 24 h, the transient activity is back to 93.49% of control. By
 48 h it is 99.97%. Earlier exposure has changed what remains in the
 body. In the model's slowly exchanging pool, the control and transient
 parent amounts at 24 h are 0.523 and 0.705 mg, respectively. At 48 h
-they are 0.144 and 0.196 mg. Calculated venous plasma at 48 h remains
+they are 0.144 and 0.197 mg. Calculated venous plasma at 48 h remains
 2.57 versus 3.52 ng/mL. Observed means are only 1.17 and 1.13.
 Those storage amounts are internal states. No specific organ was
 measured, and this pooled compartment cannot be localized anatomically.
