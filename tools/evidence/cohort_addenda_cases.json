@@ -1,0 +1,580 @@
+{
+  "status": "exploratory after unmasking",
+  "release": "10.25824/REDU/7IB3LY",
+  "license": "CC BY-NC 4.0",
+  "credit": "Sheila Tatsumi Kimura-Medorima and Andrei Carvalho Sposito. ADDENDA-BHS2, REDU v1 (2026). Noncommercial aggregate analysis of paired measurements.",
+  "scoring_sha256": "3b56a80595406f025eb6a90e683eaa66af2cf46871a58875adddc594400c177a",
+  "supplement": "12933_2026_3142_MOESM1_ESM.docx",
+  "supplement_sha256": "2a0ad40899d6875656d5f157ec15625ce9835ea37f864267a44c3a5c0b7f5e36",
+  "replication": {
+    "a1c": {
+      "paired": {
+        "n": 95,
+        "means_se": [
+          [
+            -0.7887408,
+            0.108093
+          ],
+          [
+            -0.8003658,
+            0.1047301
+          ]
+        ],
+        "contrast": 0.011625
+      },
+      "difference_field": {
+        "n": 96,
+        "means_se": [
+          [
+            -0.7776997,
+            0.1065923
+          ],
+          [
+            -0.7989411,
+            0.1043927
+          ]
+        ],
+        "contrast": 0.0212414
+      },
+      "table": [
+        [
+          -0.778,
+          0.107
+        ],
+        [
+          -0.799,
+          0.104
+        ]
+      ],
+      "difference_field_count": 96,
+      "paired_medians": {
+        "dapagliflozin": -0.7,
+        "glibenclamide": -0.8
+      }
+    },
+    "fpg": {
+      "paired": {
+        "n": 95,
+        "means_se": [
+          [
+            -41.9010122,
+            4.0489783
+          ],
+          [
+            -30.6031314,
+            3.9230717
+          ]
+        ],
+        "contrast": -11.2978809
+      },
+      "difference_field": {
+        "n": 95,
+        "means_se": [
+          [
+            -41.9010122,
+            4.0489783
+          ],
+          [
+            -30.6031314,
+            3.9230717
+          ]
+        ],
+        "contrast": -11.2978809
+      },
+      "table": [
+        [
+          -41.901,
+          4.049
+        ],
+        [
+          -30.603,
+          3.923
+        ]
+      ],
+      "difference_field_count": 96,
+      "paired_medians": {
+        "dapagliflozin": -35.0,
+        "glibenclamide": -31.0
+      }
+    }
+  },
+  "diagnostics": {
+    "a1c": {
+      "dapagliflozin": {
+        "pilot": {
+          "unchanged": {
+            "n": 46,
+            "raw_mae": 0.8978261,
+            "raw_rmse": 1.1081712,
+            "loo_mae": 0.534686,
+            "loo_rmse": 0.8042265,
+            "variance": 0.6327198,
+            "pilot_rmse": {
+              "4": 0.8893255,
+              "8": 0.8436882,
+              "16": 0.8199176,
+              "32": 0.80777
+            },
+            "first_smaller_mse": 2
+          },
+          "common": {
+            "n": 46,
+            "raw_mae": 0.6197736,
+            "raw_rmse": 0.8740459,
+            "loo_mae": 0.534686,
+            "loo_rmse": 0.8042265,
+            "variance": 0.6327198,
+            "pilot_rmse": {
+              "4": 0.8893255,
+              "8": 0.8436882,
+              "16": 0.8199176,
+              "32": 0.80777
+            },
+            "first_smaller_mse": 5
+          },
+          "baseline": {
+            "n": 46,
+            "raw_mae": 0.6693531,
+            "raw_rmse": 0.8154489,
+            "loo_mae": 0.5198322,
+            "loo_rmse": 0.7406895,
+            "variance": 0.5366944,
+            "pilot_rmse": {
+              "4": 0.8190654,
+              "8": 0.7770336,
+              "16": 0.7551409,
+              "32": 0.7439531
+            },
+            "first_smaller_mse": 5
+          },
+          "labs": {
+            "n": 46,
+            "raw_mae": 0.6520183,
+            "raw_rmse": 0.8084315,
+            "loo_mae": 0.5005475,
+            "loo_rmse": 0.7322295,
+            "variance": 0.5245044,
+            "pilot_rmse": {
+              "4": 0.8097101,
+              "8": 0.7681585,
+              "16": 0.7465158,
+              "32": 0.7354557
+            },
+            "first_smaller_mse": 5
+          },
+          "profile": {
+            "n": 46,
+            "raw_mae": 0.7264504,
+            "raw_rmse": 0.912696,
+            "loo_mae": 0.6182193,
+            "loo_rmse": 0.8519473,
+            "variance": 0.7100356,
+            "pilot_rmse": {
+              "4": 0.9420958,
+              "8": 0.8937506,
+              "16": 0.8685694,
+              "32": 0.855701
+            },
+            "first_smaller_mse": 6
+          },
+          "kinetics": {
+            "n": 46,
+            "raw_mae": 0.6081304,
+            "raw_rmse": 0.831513,
+            "loo_mae": 0.4795125,
+            "loo_rmse": 0.7561567,
+            "variance": 0.5593431,
+            "pilot_rmse": {
+              "4": 0.8361691,
+              "8": 0.7932597,
+              "16": 0.7709098,
+              "32": 0.7594883
+            },
+            "first_smaller_mse": 5
+          },
+          "integrated": {
+            "n": 46,
+            "raw_mae": 0.5734838,
+            "raw_rmse": 0.8032458,
+            "loo_mae": 0.4733923,
+            "loo_rmse": 0.7507183,
+            "variance": 0.5513263,
+            "pilot_rmse": {
+              "4": 0.8301553,
+              "8": 0.7875545,
+              "16": 0.7653654,
+              "32": 0.754026
+            },
+            "first_smaller_mse": 6
+          },
+          "log_sd": {
+            "n": 46,
+            "raw_mae": 0.5626821,
+            "raw_rmse": 0.7950363,
+            "loo_mae": 0.4714724,
+            "loo_rmse": 0.7490715,
+            "variance": 0.5489101,
+            "pilot_rmse": {
+              "4": 0.8283343,
+              "8": 0.7858269,
+              "16": 0.7636864,
+              "32": 0.7523719
+            },
+            "first_smaller_mse": 7
+          },
+          "fixed_weight": {
+            "n": 46,
+            "raw_mae": 0.6065967,
+            "raw_rmse": 0.8329602,
+            "loo_mae": 0.4827504,
+            "loo_rmse": 0.7579062,
+            "variance": 0.5619344,
+            "pilot_rmse": {
+              "4": 0.8381038,
+              "8": 0.7950951,
+              "16": 0.7726936,
+              "32": 0.7612456
+            },
+            "first_smaller_mse": 5
+          }
+        },
+        "added_loss": {
+          "age": {
+            "difference": -0.0036023,
+            "low": -0.0255651,
+            "high": 0.0177348
+          },
+          "bmi": {
+            "difference": 0.0029076,
+            "low": -0.0095315,
+            "high": 0.0150781
+          },
+          "duration": {
+            "difference": 0.0779661,
+            "low": -0.0073779,
+            "high": 0.1650271
+          },
+          "female": {
+            "difference": -0.0028393,
+            "low": -0.0139546,
+            "high": 0.0082964
+          }
+        },
+        "integrated_attribution": {
+          "shift": -0.0542722,
+          "mae_shifted": 0.5750952,
+          "integrated_minus_shifted": {
+            "difference": -0.0016114,
+            "low": -0.0061173,
+            "high": 0.0025841
+          }
+        }
+      },
+      "glibenclamide": {
+        "pilot": {
+          "unchanged": {
+            "n": 49,
+            "raw_mae": 0.9102041,
+            "raw_rmse": 1.0960039,
+            "loo_mae": 0.5720238,
+            "loo_rmse": 0.7557591,
+            "variance": 0.5595153,
+            "pilot_rmse": {
+              "4": 0.8362979,
+              "8": 0.7933818,
+              "16": 0.7710285,
+              "32": 0.7596053
+            },
+            "first_smaller_mse": 1
+          },
+          "common": {
+            "n": 49,
+            "raw_mae": 0.6571429,
+            "raw_rmse": 0.8453957,
+            "loo_mae": 0.5720238,
+            "loo_rmse": 0.7557591,
+            "variance": 0.5595153,
+            "pilot_rmse": {
+              "4": 0.8362979,
+              "8": 0.7933818,
+              "16": 0.7710285,
+              "32": 0.7596053
+            },
+            "first_smaller_mse": 4
+          },
+          "baseline": {
+            "n": 49,
+            "raw_mae": 0.8634671,
+            "raw_rmse": 0.9775946,
+            "loo_mae": 0.7681069,
+            "loo_rmse": 0.9068161,
+            "variance": 0.8055335,
+            "pilot_rmse": {
+              "4": 1.0034525,
+              "8": 0.9519586,
+              "16": 0.9251375,
+              "32": 0.911431
+            },
+            "first_smaller_mse": 6
+          },
+          "labs": {
+            "n": 49,
+            "raw_mae": 0.780036,
+            "raw_rmse": 0.9022044,
+            "loo_mae": 0.6942034,
+            "loo_rmse": 0.8213589,
+            "variance": 0.6608625,
+            "pilot_rmse": {
+              "4": 0.9088884,
+              "8": 0.8622472,
+              "16": 0.8379537,
+              "32": 0.8255389
+            },
+            "first_smaller_mse": 5
+          },
+          "profile": {
+            "n": 49,
+            "raw_mae": 0.7471965,
+            "raw_rmse": 0.8515208,
+            "loo_mae": 0.646865,
+            "loo_rmse": 0.7628914,
+            "variance": 0.5701257,
+            "pilot_rmse": {
+              "4": 0.8441902,
+              "8": 0.8008691,
+              "16": 0.7783049,
+              "32": 0.7667738
+            },
+            "first_smaller_mse": 4
+          }
+        },
+        "added_loss": {
+          "age": {
+            "difference": -0.0047731,
+            "low": -0.0236895,
+            "high": 0.0141239
+          },
+          "bmi": {
+            "difference": 0.0024808,
+            "low": -0.0097934,
+            "high": 0.0153352
+          },
+          "duration": {
+            "difference": -0.0287473,
+            "low": -0.121896,
+            "high": 0.0665189
+          },
+          "female": {
+            "difference": -0.0017999,
+            "low": -0.0121277,
+            "high": 0.0085096
+          }
+        }
+      }
+    },
+    "fpg": {
+      "dapagliflozin": {
+        "pilot": {
+          "unchanged": {
+            "n": 46,
+            "raw_mae": 44.6521739,
+            "raw_rmse": 57.0,
+            "loo_mae": 30.8502415,
+            "loo_rmse": 39.6328832,
+            "variance": 1536.6183575,
+            "pilot_rmse": {
+              "4": 43.8266237,
+              "8": 41.5775859,
+              "16": 40.4061506,
+              "32": 39.8075078
+            },
+            "first_smaller_mse": 1
+          },
+          "common": {
+            "n": 46,
+            "raw_mae": 29.2865306,
+            "raw_rmse": 39.4660864,
+            "loo_mae": 30.8502415,
+            "loo_rmse": 39.6328832,
+            "variance": 1536.6183575,
+            "pilot_rmse": {
+              "4": 43.8266237,
+              "8": 41.5775859,
+              "16": 40.4061506,
+              "32": 39.8075078
+            },
+            "first_smaller_mse": null
+          },
+          "baseline": {
+            "n": 46,
+            "raw_mae": 18.277236,
+            "raw_rmse": 24.4012346,
+            "loo_mae": 17.8628598,
+            "loo_rmse": 23.7750299,
+            "variance": 552.9639606,
+            "pilot_rmse": {
+              "4": 26.2907769,
+              "8": 24.941621,
+              "16": 24.2388987,
+              "32": 23.879784
+            },
+            "first_smaller_mse": 14
+          },
+          "labs": {
+            "n": 46,
+            "raw_mae": 18.3877502,
+            "raw_rmse": 25.1118732,
+            "loo_mae": 18.785162,
+            "loo_rmse": 24.5449478,
+            "variance": 589.3576263,
+            "pilot_rmse": {
+              "4": 27.1421634,
+              "8": 25.7493171,
+              "16": 25.0238382,
+              "32": 24.6530942
+            },
+            "first_smaller_mse": 15
+          },
+          "profile": {
+            "n": 46,
+            "raw_mae": 20.094201,
+            "raw_rmse": 26.9808559,
+            "loo_mae": 20.2995762,
+            "loo_rmse": 26.5179567,
+            "variance": 687.9150277,
+            "pilot_rmse": {
+              "4": 29.3239456,
+              "8": 27.8191374,
+              "16": 27.035342,
+              "32": 26.6347963
+            },
+            "first_smaller_mse": 18
+          }
+        },
+        "added_loss": {
+          "age": {
+            "difference": 0.2430276,
+            "low": -0.0553133,
+            "high": 0.5444883
+          },
+          "bmi": {
+            "difference": 0.9325899,
+            "low": 0.0465089,
+            "high": 1.8599429
+          },
+          "duration": {
+            "difference": 0.4641066,
+            "low": -0.3291888,
+            "high": 1.2841215
+          },
+          "female": {
+            "difference": 0.0667268,
+            "low": -0.3515734,
+            "high": 0.4946517
+          }
+        }
+      },
+      "glibenclamide": {
+        "pilot": {
+          "unchanged": {
+            "n": 49,
+            "raw_mae": 41.6530612,
+            "raw_rmse": 54.3122116,
+            "loo_mae": 33.7142857,
+            "loo_rmse": 45.7265992,
+            "variance": 2048.25,
+            "pilot_rmse": {
+              "4": 50.5995306,
+              "8": 48.0029296,
+              "16": 46.6504622,
+              "32": 45.959306
+            },
+            "first_smaller_mse": 3
+          },
+          "common": {
+            "n": 49,
+            "raw_mae": 33.1836735,
+            "raw_rmse": 45.1564175,
+            "loo_mae": 33.7142857,
+            "loo_rmse": 45.7265992,
+            "variance": 2048.25,
+            "pilot_rmse": {
+              "4": 50.5995306,
+              "8": 48.0029296,
+              "16": 46.6504622,
+              "32": 45.959306
+            },
+            "first_smaller_mse": null
+          },
+          "baseline": {
+            "n": 49,
+            "raw_mae": 29.1728864,
+            "raw_rmse": 34.1807173,
+            "loo_mae": 27.6552555,
+            "loo_rmse": 34.4017558,
+            "variance": 1159.3281295,
+            "pilot_rmse": {
+              "4": 38.0678363,
+              "8": 36.1143205,
+              "16": 35.0968109,
+              "32": 34.5768294
+            },
+            "first_smaller_mse": null
+          },
+          "labs": {
+            "n": 49,
+            "raw_mae": 28.3953046,
+            "raw_rmse": 33.6100638,
+            "loo_mae": 27.2218107,
+            "loo_rmse": 33.810754,
+            "variance": 1119.8371478,
+            "pilot_rmse": {
+              "4": 37.4138535,
+              "8": 35.4938979,
+              "16": 34.4938686,
+              "32": 33.9828201
+            },
+            "first_smaller_mse": null
+          },
+          "profile": {
+            "n": 49,
+            "raw_mae": 27.1740541,
+            "raw_rmse": 32.6120779,
+            "loo_mae": 26.2318091,
+            "loo_rmse": 32.7764541,
+            "variance": 1052.3715368,
+            "pilot_rmse": {
+              "4": 36.2693317,
+              "8": 34.4081092,
+              "16": 33.4386716,
+              "32": 32.9432565
+            },
+            "first_smaller_mse": null
+          }
+        },
+        "added_loss": {
+          "age": {
+            "difference": -0.0815658,
+            "low": -0.3461875,
+            "high": 0.1896441
+          },
+          "bmi": {
+            "difference": -0.0477691,
+            "low": -0.996888,
+            "high": 0.9060324
+          },
+          "duration": {
+            "difference": -0.9581634,
+            "low": -1.7304699,
+            "high": -0.1407824
+          },
+          "female": {
+            "difference": -0.1337522,
+            "low": -0.5246767,
+            "high": 0.2694889
+          }
+        }
+      }
+    }
+  }
+}

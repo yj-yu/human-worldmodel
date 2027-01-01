@@ -1,5 +1,7 @@
 # Public-data checks for the studio
 
+[When extra patient data help or hurt](EXPOSURE_COHORT_ADDENDA.md) · [Locked external scores](cohort_addenda_score.json) · [Check the study table, feature contributions and pilot calibration](cohort_addenda_cases.py)
+
 [Week-12 individual forecasts in ADDENDA-BHS2](EXPOSURE_COHORT_ADDENDA_PLAN.md) · [Oral dapagliflozin and HbA1c turnover](../../src/human_worldmodel/trials/dapagliflozin.py) · [Derivation on SAFE-PAK](cohort_addenda_fit.py) · [Aggregate forecast lock](cohort_addenda_lock.json)
 
 [Daily plasma exposure and glucose targets](../../docs/research/trial-transfer.html) · [Generate the bilingual paper](cohort_transfer_paper.py) · [Export aggregate CSVs](cohort_transfer_tables.py)
