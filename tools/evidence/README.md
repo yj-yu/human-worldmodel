@@ -1058,3 +1058,15 @@ Pairing another 14 walkers across 2.5 and 5 km/h gave lower mean forecast error 
 [Finger forecast plan](FINGER_GOAL_PROTOCOL.md) · [Forecast results](FINGER_GOAL.md) · [Cross-action audit plan](WRIST_CHANNEL_PROTOCOL.md) · [Calibration check](WRIST_CHANNEL.md) · [Printable KO and EN draft](https://yj-yu.github.io/human-worldmodel/research/hand.html) · [Korean viewer guide](../../docs/81-hand.md)
 
 For the primary 505 ms forecast, the cued model beat its otherwise matched comparator but missed both simple baselines. Only population curves are replayed. An exploratory check of paired releases then found that a scaled square of offset-only wrist pitch reproduced the recalibrated column on all 4,129,488 frames of 36 additional actions. The direction of movement cannot be inferred from that column alone. This result is specific to the released files.
+
+## Empagliflozin, blood and organ distribution
+
+[Development](EXPOSURE_DEVELOPMENT.md) · [External errors](EXPOSURE_TRANSFER.md) ·
+[Revised timing](EXPOSURE_REPAIR.md) · [Combination products](EXPOSURE_COMPARISON.md) ·
+[Updating short-term forecasts](EXPOSURE_FORWARD.md) · [Interaction limits](EXPOSURE_BALANCE.md) ·
+[Regional circulation](EXPOSURE_REGIONAL.md)
+
+The regional model conserves parent mass but underpredicts all 22 late group
+means in the three-study replay. A separate forecast conditioned on two
+early plasma means improved these cases. Even a complete plasma trajectory
+cannot locate a slow store uniquely in the matched-branch example.
