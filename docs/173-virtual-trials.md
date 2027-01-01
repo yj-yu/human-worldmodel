@@ -9,6 +9,7 @@
 [하위집단 차이](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/subgroups) ·
 [무작위 배정](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/randomized) ·
 [다시 모집](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/resampling) ·
+[개인 오차](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/paths) ·
 [연구 초안과 그림](https://yj-yu.github.io/human-worldmodel/research/virtual-trials.html)
 
 엠파글리플로진의 공개 모형으로 **누구를 모집했는지**, **같은 가상 인물에서
@@ -184,6 +185,34 @@ print(variation.scenarios({**without_fpg, "a1c": [9.0]}))
   직접 비교할 때 사라진다.
 - [계산식과 조건별 결과](../tools/evidence/EXPOSURE_COHORT_DISPERSION.md)에서
   관측값의 반올림, 공변량 보정 및 배경 변동의 한계를 확인할 수 있다.
+
+## 집단의 혈당을 맞히면 한 사람의 혈당도 맞힐까?
+
+[개인 오차](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/paths)에서
+‘가상 인물의 초기 혈당 바꾸기’를 연다. `가상 임상시험 개인 오차`로도 들어갈 수 있다.
+가상 인물의 당부하 직전과 120분, 150분 혈당을 조절하면 180분과 240분 예측이
+즉시 바뀐다. 예를 들어 140, 280, 230 mg/dL를 넣고 150분에 갱신하면
+195, 125 mg/dL가 된다. 150분부터 240분에 처음 값으로 돌아간다고 가정하면
+200, 140 mg/dL가 된다. 이 예시는 약물 모형이나 모집단에 입력되지 않는다.
+생리적으로 불가능한 혈당까지 예측할 수 있는 단순한 직선 모형이라
+70~400 mg/dL를 벗어나면 별표를 표시한다.
+
+[Liu 등(2026)](https://doi.org/10.1038/s41467-026-71798-x)의
+[공개 그림 자료](https://doi.org/10.6084/m9.figshare.28761836.v1)에서
+같은 예측을 여섯 집단 중앙값과 대조하면 평균 절대오차가 12.50 mg/dL,
+90개 개별 측정값과 대조하면 41.33 mg/dL였다. 이 비교에는 개인 식별자가
+필요하지 않다. 아침 복용 약 30분 뒤 포도당 75 g을 마신 시험의 세 시기를
+비교했으며, 과거에 집단 곡선을 분석한 적이 있다.
+
+반면 표의 여덟 행씩을 한 방문으로 가정해 계산한 혈당 면적은 43개 중
+13개만 [사전 기준](../tools/evidence/EXPOSURE_COHORT_PATHS_PLAN.md)을
+충족했다. 따라서 묶음별로 갱신한 오차 24.43 mg/dL를 개인 예측 성능으로
+해석할 수 없다. ‘순서가 달라질 수 있는 묶음 수’를 3에서 4로 바꿔 본다.
+180분과 240분을 함께 옮기면 150분부터 복귀하는 식과 비교한 오차 차이의
+최댓값이 −0.99에서 +0.67 mg/dL로 바뀐다. 이는 순위가 뒤집히는 경우가
+생긴다는 뜻이다. 실제 순서가 틀렸거나 같은 환자의 기록임을 확인할 수 없다.
+[방법·재현·한계](../tools/evidence/EXPOSURE_COHORT_PATHS.md)에
+시기별 결과와 같은 순서에서 두 예측식을 비교하는 방법을 기록했다.
 
 ## 명령행에서 재현하기
 

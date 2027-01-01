@@ -93600,3 +93600,46 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 #xp-vp-v-plot{height:190px;position:relative}
 #xp-vp-v-plot[aria-busy=true] svg{visibility:hidden}
 #xp-vp-v-plot[aria-busy=true]::before{content:attr(data-pending);position:absolute;inset:0;display:grid;place-items:center;color:#b2ccdc;font-size:12px;background:linear-gradient(transparent 49%,#122f412a 49% 51%,transparent 51%)}
+
+/* Published glucose figure audit */
+#xp-cohort #xp-vp-paths{display:grid;gap:12px;min-width:0}
+#xp-cohort #xp-vp-paths h4{margin:0;font-size:16px;line-height:1.35;letter-spacing:-.015em}
+#xp-cohort #xp-vp-paths p{margin:0}
+#xp-cohort #xp-vp-paths .xp-row>button{flex:0 1 auto}
+#xp-cohort #xp-vp-paths details small{margin:8px 0;display:block}
+#xp-cohort .vp-path-fail{display:flex;align-items:baseline;gap:5px 14px;flex-wrap:wrap;padding:9px 13px;border-left:3px solid #ffbc7a;background:#3029227a;color:#ffe0bd;font-size:13px;line-height:1.55}
+#xp-cohort .vp-path-fail span{flex:1 1 390px}
+#xp-cohort #xp-vp-p-scores>div:last-child strong{color:#ffbf82}
+#xp-cohort #xp-vp-paths .vp-evidence-grid{gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#xp-cohort .vp-path-panel{display:flex;flex-direction:column;gap:11px;border:1px solid var(--vp-line);background:linear-gradient(130deg,#0d2232,#081824);border-radius:13px;min-width:0;padding:15px;font-size:13px;line-height:1.44;font-variant-numeric:tabular-nums}
+#xp-cohort .vp-path-contrast{display:flex;align-items:center;color:#b5f1e4;font-weight:600;gap:7px;flex-wrap:wrap}
+#xp-shell #xp-cohort .vp-path-contrast select{font-size:13px;flex:1 1 140px;padding:6px 8px}
+#xp-cohort .vp-path-svg{min-width:0;margin-top:3px}
+#xp-vp-p-plot{height:153px}
+#xp-vp-p-band{height:207px}
+#xp-cohort .vp-path-seek{color:#d2e4ed;font-weight:550}
+#xp-cohort .vp-path-seek>span{display:flex;justify-content:space-between;gap:6px}
+#xp-cohort .vp-path-panel output{color:#85ecdb;font-weight:690;font-size:14px;white-space:nowrap}
+#xp-cohort .vp-path-status{display:grid;gap:4px;padding:12px;border-radius:9px;background:#162e40}
+#xp-cohort .vp-path-status span{font-size:12px;line-height:1.3;color:#bdd3e4}
+#xp-cohort .vp-path-status strong{font-size:clamp(18px,1.9cqw,25px);color:var(--teal);letter-spacing:-.03em}
+#xp-cohort .vp-path-status b{font-size:13px;font-weight:550;color:#f0f6fc}
+#xp-cohort .vp-path-inputs{display:grid;gap:0}
+#xp-cohort .vp-path-inputs label{display:grid;grid-template-columns:55px minmax(0,1fr) 32px;align-items:center;gap:9px;color:#d4e7f3;font-size:12px}
+#xp-cohort .vp-path-inputs output{text-align:right}
+#xp-cohort #xp-vp-p-table i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--dot);margin-right:7px}
+#xp-shell #xp-cohort #xp-vp-p-table tbody tr:first-child td{color:var(--teal);font-weight:650}
+@container trial (max-width:850px){
+ #xp-cohort #xp-vp-paths .vp-evidence-grid{grid-template-columns:1fr}
+}
+@container trial (max-width:440px){
+ #xp-cohort #xp-vp-paths h4{font-size:14px}
+ #xp-cohort .vp-path-panel{padding:10px;gap:9px}
+ #xp-cohort #xp-vp-paths :is(th,td){font-size:11px;padding:7px 3px;overflow-wrap:normal}
+ #xp-shell #xp-cohort #xp-vp-paths details :is(th,td){white-space:normal}
+ #xp-cohort #xp-vp-p-table td:first-child{white-space:nowrap}
+ #xp-cohort .vp-path-contrast{font-size:12px}
+ #xp-shell #xp-cohort .vp-path-contrast select{font-size:12px}
+ #xp-cohort .vp-path-fail{padding:9px;font-size:12px}
+ #xp-cohort .vp-path-status{padding:9px}
+}

@@ -236,6 +236,7 @@
         'pmid:39433865',
         ...new Set(S.TrialData.trials.map((v) => v.study)),
       ],
+      COHORT_PATHS: ['pmid:42014686', '10.6084/m9.figshare.28761836.v1', 'NCT03790787'],
       COHORT_FIT: [
         'NCHS-P-DEMO',
         'NCHS-DIQ-L',

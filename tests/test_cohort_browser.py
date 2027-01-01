@@ -357,3 +357,29 @@ def test_paired_profile_ranges_and_missing_assay_in_both_runtimes():
                 assert {
                     aliases.get(k, k): val for k, val in js["response"].items()
                 } == pytest.approx(py["response"], abs=1e-9)
+
+
+def test_inline_ogtt_example_matches_the_frozen_python_formula_and_plan():
+    published = assets.paths()
+    assert not published["passes"] and not published["areaCheck"]
+    assert published["count"] == 45 and published["outside"] == 3
+    assert published["sensitivity"]["restart"]["first_nonnegative"] == 4
+    assert len(published["panels"]) == 3
+    for row in published["panels"]:
+        assert set(row) == {"day", "n", "within", "worst", "error"}
+        assert len(row["error"]) == 2
+    trials = node("""
+       for (const command of ["가상 임상시험 개인 오차","virtual trial paths","virtual patients profile errors"]) {
+         assert.deepEqual(T.request(command), {tab:"cohort",trialPage:"evidence",paths:true});
+       }
+       assert.equal(T.request('virtual patients paths 124 250 267').invalid,true);
+       require('./hwm_trial_charts.js');
+       require('./hwm_trial_paths_ui.js');
+       const {forecast}=globalThis.HWMStudio.TrialPathsUI;
+       print([[140,280,230],[70,400,70],[400,70,400],[200,200,200],[95,170,150]].map(x=>[x,forecast(x)]));
+    """)
+    for early, predictions in trials:
+        gold = assets.challenge.update.forecast(early, assets.challenge.frozen())
+        assert set(predictions) == {"offset", "straight", "hold", "restart"}
+        for k, v in predictions.items():
+            np.testing.assert_allclose(v, gold[k])

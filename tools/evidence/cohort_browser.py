@@ -10,6 +10,8 @@ from . import cohort_cases as cases
 from . import cohort_dispersion as spread
 from . import cohort_fasting_score as masked
 from . import cohort_glucose as glucose
+from . import cohort_pairing as pairing
+from . import cohort_paths as challenge
 from . import cohort_score as score
 from . import cohort_subgroup_score as subgroup
 from . import cohort_validation as validation
@@ -92,6 +94,39 @@ def fasting():
     }
 
 
+def paths():
+    """Only aggregate late errors, independent of interactive patient settings."""
+    audit = challenge.read()
+    what_if = pairing.read()
+    if audit["passes"] or audit["area_check"]:
+        raise ValueError("Review before changing the negative finding")
+    panels = []
+    for day, k in zip((5, 10, 15), challenge.PERIODS, strict=True):
+        area = audit["checks"][k]["net"]
+        both = audit["periods"][k]["methods"]["offset"]
+        panels.append(
+            {
+                "day": day,
+                "n": area["n"],
+                "within": area["within"],
+                "worst": area["worst"],
+                "error": [both[str(t)]["mae"] for t in (180, 240)],
+            }
+        )
+    main = audit["pooled"]["offset"]
+    return {
+        "areaCheck": audit["area_check"],
+        "passes": audit["passes"],
+        "panels": panels,
+        "medians": main["median_curve_mae"],
+        "group": audit["pooled"]["group"]["mae"],
+        "conditional": main["mae"],
+        "outside": main["outside"],
+        "count": challenge.N * len(panels),
+        "sensitivity": {k: what_if["pooled"][k] for k in challenge.CONTROLS},
+    }
+
+
 def build():
     generator = validation.verify()
     survey = validation.load()
@@ -138,6 +173,7 @@ def build():
         "trials": studies,
         "dispersion": dispersion(),
         "fasting": fasting(),
+        "paths": paths(),
         "within": {
             "rows": [{k: v for k, v in r.items() if k != "y"} for r in within["rows"]],
             "scores": within["all"],

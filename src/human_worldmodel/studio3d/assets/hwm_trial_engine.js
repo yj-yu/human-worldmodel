@@ -456,6 +456,8 @@
       return { tab: 'cohort', trialPage: 'individual', trialLens: 'variation' };
     if (/^(?:공복\s*혈당(?:\s*미상)?|혈당\s*미상|fasting|missing fpg)$/.test(tail))
       return { tab: 'cohort', trialPage: 'individual', trialLens: 'fasting' };
+    if (/^(?:개인\s*오차|혈당\s*오차|paths|profile errors|glucose errors)$/.test(tail))
+      return { tab: 'cohort', trialPage: 'evidence', paths: true };
     if (/^(?:재모집|시험 재현|resampling|resample)$/.test(tail))
       return { tab: 'cohort', trialPage: 'evidence', resampling: true };
     if (/^(?:하위집단|하위 집단|subgroups)$/.test(tail))

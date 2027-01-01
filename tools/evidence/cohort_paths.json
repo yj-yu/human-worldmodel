@@ -1,0 +1,1385 @@
+{
+  "plan": "f26b7c30d996fece8b746237b64b2c74d2a32bfaf99db00d132a50f2d58fdda0",
+  "source": "1a2736b2f835b1312edddeefbd2d4f2d85745a46c551d917ccfd4eb7feb99ea5",
+  "code": "117c9b1449e9cedf2d3005133f082b76fd1a5c8a8206c72f999926e19421dd6e",
+  "params": "d8c46d3df910ba8966161f6762bc1dabe2e4c11e10c2b5318c132738d8c3aed8",
+  "area_check": false,
+  "passes": false,
+  "checks": {
+    "single": {
+      "net": {
+        "n": 15,
+        "within": 9,
+        "worst": 33.5,
+        "mae": 5.4166667
+      },
+      "positive_at_knots": {
+        "n": 15,
+        "within": 8,
+        "worst": 38.5,
+        "mae": 9.65
+      },
+      "all_mean": 470.35,
+      "all_sd": 158.1911084
+    },
+    "combined": {
+      "net": {
+        "n": 14,
+        "within": 1,
+        "worst": 43.0,
+        "mae": 16.8928571
+      },
+      "positive_at_knots": {
+        "n": 14,
+        "within": 0,
+        "worst": 47.5,
+        "mae": 24.3392857
+      },
+      "all_mean": 276.8833333,
+      "all_sd": 131.5762906
+    },
+    "partner": {
+      "net": {
+        "n": 14,
+        "within": 3,
+        "worst": 42.75,
+        "mae": 15.9821429
+      },
+      "positive_at_knots": {
+        "n": 14,
+        "within": 3,
+        "worst": 51.25,
+        "mae": 24.1428571
+      },
+      "all_mean": 372.2166667,
+      "all_sd": 131.4188325
+    }
+  },
+  "pooled": {
+    "offset": {
+      "mae": 24.4333333,
+      "bias": 10.6222222,
+      "minimum": 17.2944444,
+      "maximum": 78.35,
+      "random": 57.6537037,
+      "median_curve_mae": 12.5,
+      "outside": 3
+    },
+    "straight": {
+      "mae": 33.4333333,
+      "bias": 5.5888889,
+      "minimum": 22.0444444,
+      "maximum": 66.7333333,
+      "random": 51.2977778,
+      "median_curve_mae": 14.8333333,
+      "outside": 0
+    },
+    "half": {
+      "mae": 26.975,
+      "bias": 8.1055556,
+      "minimum": 19.0277778,
+      "maximum": 71.0972222,
+      "random": 53.4537037,
+      "median_curve_mae": 13.1666667,
+      "outside": 0
+    },
+    "extra": {
+      "mae": 25.3069444,
+      "bias": 11.8805556,
+      "minimum": 17.5222222,
+      "maximum": 82.4013889,
+      "random": 60.3684259,
+      "median_curve_mae": 12.1666667,
+      "outside": 3
+    },
+    "ridge": {
+      "mae": 24.4774556,
+      "bias": 10.896456,
+      "minimum": 17.4537569,
+      "maximum": 79.2246156,
+      "random": 58.2545994,
+      "median_curve_mae": 12.6402076,
+      "outside": 3
+    },
+    "scaled": {
+      "mae": 25.2025,
+      "bias": 12.4268333,
+      "minimum": 18.6250556,
+      "maximum": 76.8510556,
+      "random": 56.5160926,
+      "median_curve_mae": 12.5,
+      "outside": 0
+    },
+    "restart": {
+      "mae": 29.3777778,
+      "bias": 7.2666667,
+      "minimum": 19.8666667,
+      "maximum": 70.1185185,
+      "random": 53.4977778,
+      "median_curve_mae": 14.6666667,
+      "outside": 0
+    },
+    "hold": {
+      "mae": 88.0888889,
+      "bias": 87.1333333,
+      "minimum": 87.1333333,
+      "maximum": 126.2666667,
+      "random": 107.8281481,
+      "median_curve_mae": 92.3333333,
+      "outside": 6
+    },
+    "slope": {
+      "mae": 50.1111111,
+      "bias": 20.6888889,
+      "minimum": 42.4666667,
+      "maximum": 114.3777778,
+      "random": 87.6444444,
+      "median_curve_mae": 11.6666667,
+      "outside": 14
+    },
+    "group": {
+      "mae": 41.3333333,
+      "bias": 4.6666667,
+      "minimum": 41.3333333,
+      "maximum": 41.3333333,
+      "random": 41.3333333,
+      "median_curve_mae": 12.5,
+      "outside": 0
+    }
+  },
+  "periods": {
+    "single": {
+      "n": 15,
+      "methods": {
+        "offset": {
+          "both": {
+            "mae": 21.7333333,
+            "bias": 5.9666667,
+            "rmse": 28.7319509,
+            "p50": 17.875,
+            "p90": 47.35,
+            "median_curve_mae": 12.0,
+            "outside": 0,
+            "minimum": 14.8166667,
+            "maximum": 81.7333333,
+            "random": 59.3155556
+          },
+          "180": {
+            "mae": 20.8,
+            "bias": 8.9333333,
+            "rmse": 25.6565456,
+            "p50": 17.0,
+            "p90": 44.85,
+            "median_curve_mae": 8.0,
+            "outside": 0,
+            "minimum": 16.1333333,
+            "maximum": 92.7666667,
+            "random": 68.4355556
+          },
+          "240": {
+            "mae": 22.6666667,
+            "bias": 3.0,
+            "rmse": 31.5085967,
+            "p50": 18.75,
+            "p90": 52.15,
+            "median_curve_mae": 16.0,
+            "outside": 0,
+            "minimum": 13.5,
+            "maximum": 70.7,
+            "random": 50.1955556
+          }
+        },
+        "straight": {
+          "both": {
+            "mae": 29.2333333,
+            "bias": -12.5,
+            "rmse": 39.397758,
+            "p50": 23.75,
+            "p90": 69.35,
+            "median_curve_mae": 15.0,
+            "outside": 0,
+            "minimum": 23.9666667,
+            "maximum": 66.5666667,
+            "random": 50.6533333
+          },
+          "180": {
+            "mae": 25.9333333,
+            "bias": -9.5333333,
+            "rmse": 35.8547998,
+            "p50": 22.5,
+            "p90": 64.5,
+            "median_curve_mae": 3.0,
+            "outside": 0,
+            "minimum": 19.1333333,
+            "maximum": 73.2666667,
+            "random": 56.0711111
+          },
+          "240": {
+            "mae": 32.5333333,
+            "bias": -15.4666667,
+            "rmse": 42.6473915,
+            "p50": 29.0,
+            "p90": 59.6,
+            "median_curve_mae": 27.0,
+            "outside": 0,
+            "minimum": 28.8,
+            "maximum": 59.8666667,
+            "random": 45.2355556
+          }
+        },
+        "half": {
+          "both": {
+            "mae": 22.1583333,
+            "bias": -3.2666667,
+            "rmse": 30.1105948,
+            "p50": 16.4375,
+            "p90": 40.525,
+            "median_curve_mae": 12.0,
+            "outside": 0,
+            "minimum": 17.7583333,
+            "maximum": 72.3083333,
+            "random": 53.6566667
+          },
+          "180": {
+            "mae": 21.0,
+            "bias": -0.3,
+            "rmse": 26.262259,
+            "p50": 16.625,
+            "p90": 36.925,
+            "median_curve_mae": 2.5,
+            "outside": 0,
+            "minimum": 15.3,
+            "maximum": 82.7166667,
+            "random": 61.6011111
+          },
+          "240": {
+            "mae": 23.3166667,
+            "bias": -6.2333333,
+            "rmse": 33.5199878,
+            "p50": 16.25,
+            "p90": 43.775,
+            "median_curve_mae": 21.5,
+            "outside": 0,
+            "minimum": 20.2166667,
+            "maximum": 61.9,
+            "random": 45.7122222
+          }
+        },
+        "extra": {
+          "both": {
+            "mae": 26.3083333,
+            "bias": 10.5833333,
+            "rmse": 31.5692608,
+            "p50": 20.125,
+            "p90": 50.6125,
+            "median_curve_mae": 12.0,
+            "outside": 0,
+            "minimum": 16.125,
+            "maximum": 86.5166667,
+            "random": 62.9763889
+          },
+          "180": {
+            "mae": 25.2833333,
+            "bias": 13.55,
+            "rmse": 29.226513,
+            "p50": 20.5,
+            "p90": 45.6375,
+            "median_curve_mae": 10.75,
+            "outside": 0,
+            "minimum": 20.6666667,
+            "maximum": 97.7916667,
+            "random": 72.4722222
+          },
+          "240": {
+            "mae": 27.3333333,
+            "bias": 7.6166667,
+            "rmse": 33.7497762,
+            "p50": 17.25,
+            "p90": 56.3375,
+            "median_curve_mae": 13.25,
+            "outside": 0,
+            "minimum": 11.5833333,
+            "maximum": 75.2416667,
+            "random": 53.4805556
+          }
+        },
+        "ridge": {
+          "both": {
+            "mae": 22.7132907,
+            "bias": 6.9727958,
+            "rmse": 29.3220789,
+            "p50": 17.4650585,
+            "p90": 47.159366,
+            "median_curve_mae": 12.6107937,
+            "outside": 0,
+            "minimum": 15.8572638,
+            "maximum": 82.8294606,
+            "random": 60.186922
+          },
+          "180": {
+            "mae": 22.7728501,
+            "bias": 10.9648555,
+            "rmse": 26.9646364,
+            "p50": 16.2299284,
+            "p90": 43.2924668,
+            "median_curve_mae": 9.2101125,
+            "outside": 0,
+            "minimum": 18.2088596,
+            "maximum": 94.9778722,
+            "random": 70.1911867
+          },
+          "240": {
+            "mae": 22.6537313,
+            "bias": 2.9807361,
+            "rmse": 31.503603,
+            "p50": 18.7001885,
+            "p90": 52.1325269,
+            "median_curve_mae": 16.0114749,
+            "outside": 0,
+            "minimum": 13.5056679,
+            "maximum": 70.681049,
+            "random": 50.1826573
+          }
+        },
+        "scaled": {
+          "both": {
+            "mae": 21.7333333,
+            "bias": 6.062,
+            "rmse": 28.7492491,
+            "p50": 17.875,
+            "p90": 47.35,
+            "median_curve_mae": 12.0,
+            "outside": 0,
+            "minimum": 14.8166667,
+            "maximum": 81.638,
+            "random": 59.2456444
+          },
+          "180": {
+            "mae": 20.7046667,
+            "bias": 9.0286667,
+            "rmse": 25.6424776,
+            "p50": 17.0,
+            "p90": 44.85,
+            "median_curve_mae": 8.0,
+            "outside": 0,
+            "minimum": 16.038,
+            "maximum": 92.6713333,
+            "random": 68.3402222
+          },
+          "240": {
+            "mae": 22.762,
+            "bias": 3.0953333,
+            "rmse": 31.5515767,
+            "p50": 18.75,
+            "p90": 52.15,
+            "median_curve_mae": 16.0,
+            "outside": 0,
+            "minimum": 13.5953333,
+            "maximum": 70.6046667,
+            "random": 50.1510667
+          }
+        },
+        "restart": {
+          "both": {
+            "mae": 26.4111111,
+            "bias": -6.3444444,
+            "rmse": 34.8949216,
+            "p50": 19.3333333,
+            "p90": 48.2333333,
+            "median_curve_mae": 15.6666667,
+            "outside": 0,
+            "minimum": 21.9,
+            "maximum": 72.9666667,
+            "random": 54.5074074
+          },
+          "180": {
+            "mae": 20.2888889,
+            "bias": 2.7777778,
+            "rmse": 24.8296418,
+            "p50": 19.3333333,
+            "p90": 38.0,
+            "median_curve_mae": 4.3333333,
+            "outside": 0,
+            "minimum": 15.0,
+            "maximum": 86.0666667,
+            "random": 63.7792593
+          },
+          "240": {
+            "mae": 32.5333333,
+            "bias": -15.4666667,
+            "rmse": 42.6473915,
+            "p50": 29.0,
+            "p90": 59.6,
+            "median_curve_mae": 27.0,
+            "outside": 0,
+            "minimum": 28.8,
+            "maximum": 59.8666667,
+            "random": 45.2355556
+          }
+        },
+        "hold": {
+          "both": {
+            "mae": 100.1,
+            "bias": 100.1,
+            "rmse": 116.3799811,
+            "p50": 89.0,
+            "p90": 185.8,
+            "median_curve_mae": 100.0,
+            "outside": 4,
+            "minimum": 100.1,
+            "maximum": 139.1,
+            "random": 118.6733333
+          },
+          "180": {
+            "mae": 56.0,
+            "bias": 56.0,
+            "rmse": 63.0216894,
+            "p50": 64.0,
+            "p90": 89.2,
+            "median_curve_mae": 60.0,
+            "outside": 2,
+            "minimum": 56.0,
+            "maximum": 116.4,
+            "random": 89.8933333
+          },
+          "240": {
+            "mae": 144.2,
+            "bias": 144.2,
+            "rmse": 152.0423187,
+            "p50": 141.0,
+            "p90": 212.2,
+            "median_curve_mae": 140.0,
+            "outside": 2,
+            "minimum": 144.2,
+            "maximum": 161.8,
+            "random": 147.4533333
+          }
+        },
+        "slope": {
+          "both": {
+            "mae": 60.9,
+            "bias": 42.9,
+            "rmse": 84.7032073,
+            "p50": 49.0,
+            "p90": 114.9,
+            "median_curve_mae": 18.0,
+            "outside": 4,
+            "minimum": 54.2333333,
+            "maximum": 126.0333333,
+            "random": 97.7933333
+          },
+          "180": {
+            "mae": 38.7333333,
+            "bias": 27.4,
+            "rmse": 47.8393144,
+            "p50": 32.0,
+            "p90": 77.8,
+            "median_curve_mae": 19.0,
+            "outside": 2,
+            "minimum": 33.1333333,
+            "maximum": 112.8666667,
+            "random": 85.6133333
+          },
+          "240": {
+            "mae": 83.0666667,
+            "bias": 58.4,
+            "rmse": 109.8210666,
+            "p50": 83.0,
+            "p90": 153.6,
+            "median_curve_mae": 17.0,
+            "outside": 2,
+            "minimum": 75.3333333,
+            "maximum": 139.2,
+            "random": 109.9733333
+          }
+        },
+        "group": {
+          "both": {
+            "mae": 44.3666667,
+            "bias": -2.8333333,
+            "rmse": 55.5964627,
+            "p50": 42.5,
+            "p90": 91.8,
+            "median_curve_mae": 12.0,
+            "outside": 0,
+            "minimum": 44.3666667,
+            "maximum": 44.3666667,
+            "random": 44.3666667
+          },
+          "180": {
+            "mae": 46.5333333,
+            "bias": 5.0666667,
+            "rmse": 61.0049178,
+            "p50": 43.0,
+            "p90": 95.8,
+            "median_curve_mae": 8.0,
+            "outside": 0,
+            "minimum": 46.5333333,
+            "maximum": 46.5333333,
+            "random": 46.5333333
+          },
+          "240": {
+            "mae": 42.2,
+            "bias": -10.7333333,
+            "rmse": 49.6017473,
+            "p50": 42.0,
+            "p90": 71.6,
+            "median_curve_mae": 16.0,
+            "outside": 0,
+            "minimum": 42.2,
+            "maximum": 42.2,
+            "random": 42.2
+          }
+        }
+      },
+      "vs": {
+        "straight": {
+          "wins": 7,
+          "ties": 1,
+          "fraction": 0.4666667,
+          "mae_difference": -7.5
+        },
+        "restart": {
+          "wins": 9,
+          "ties": 0,
+          "fraction": 0.6,
+          "mae_difference": -4.6777778
+        },
+        "hold": {
+          "wins": 14,
+          "ties": 0,
+          "fraction": 0.9333333,
+          "mae_difference": -78.3666667
+        },
+        "group": {
+          "wins": 10,
+          "ties": 0,
+          "fraction": 0.6666667,
+          "mae_difference": -22.6333333
+        }
+      }
+    },
+    "combined": {
+      "n": 15,
+      "methods": {
+        "offset": {
+          "both": {
+            "mae": 26.9666667,
+            "bias": 20.2,
+            "rmse": 33.3170377,
+            "p50": 24.625,
+            "p90": 58.6,
+            "median_curve_mae": 20.0,
+            "outside": 2,
+            "minimum": 20.3666667,
+            "maximum": 79.6333333,
+            "random": 57.7733333
+          },
+          "180": {
+            "mae": 21.5,
+            "bias": 13.5,
+            "rmse": 28.383534,
+            "p50": 15.25,
+            "p90": 52.0,
+            "median_curve_mae": 16.0,
+            "outside": 1,
+            "minimum": 13.8333333,
+            "maximum": 88.9666667,
+            "random": 64.08
+          },
+          "240": {
+            "mae": 32.4333333,
+            "bias": 26.9,
+            "rmse": 37.608842,
+            "p50": 29.0,
+            "p90": 60.25,
+            "median_curve_mae": 24.0,
+            "outside": 1,
+            "minimum": 26.9,
+            "maximum": 70.3,
+            "random": 51.4666667
+          }
+        },
+        "straight": {
+          "both": {
+            "mae": 36.8333333,
+            "bias": 24.7,
+            "rmse": 46.8808774,
+            "p50": 27.25,
+            "p90": 82.65,
+            "median_curve_mae": 24.0,
+            "outside": 0,
+            "minimum": 25.1333333,
+            "maximum": 69.0333333,
+            "random": 52.5866667
+          },
+          "180": {
+            "mae": 33.4666667,
+            "bias": 18.0,
+            "rmse": 46.0590201,
+            "p50": 21.5,
+            "p90": 85.9,
+            "median_curve_mae": 20.0,
+            "outside": 0,
+            "minimum": 18.8666667,
+            "maximum": 80.4,
+            "random": 57.8533333
+          },
+          "240": {
+            "mae": 40.2,
+            "bias": 31.4,
+            "rmse": 47.6885731,
+            "p50": 36.0,
+            "p90": 70.6,
+            "median_curve_mae": 28.0,
+            "outside": 0,
+            "minimum": 31.4,
+            "maximum": 57.6666667,
+            "random": 47.32
+          }
+        },
+        "half": {
+          "both": {
+            "mae": 30.875,
+            "bias": 22.45,
+            "rmse": 38.4368259,
+            "p50": 26.4375,
+            "p90": 63.75,
+            "median_curve_mae": 22.0,
+            "outside": 0,
+            "minimum": 23.0833333,
+            "maximum": 72.75,
+            "random": 54.195
+          },
+          "180": {
+            "mae": 26.4333333,
+            "bias": 15.75,
+            "rmse": 35.8747532,
+            "p50": 16.375,
+            "p90": 65.7,
+            "median_curve_mae": 18.0,
+            "outside": 0,
+            "minimum": 17.0166667,
+            "maximum": 81.9333333,
+            "random": 60.1288889
+          },
+          "240": {
+            "mae": 35.3166667,
+            "bias": 29.15,
+            "rmse": 40.8384776,
+            "p50": 31.625,
+            "p90": 59.45,
+            "median_curve_mae": 26.0,
+            "outside": 0,
+            "minimum": 29.15,
+            "maximum": 63.5666667,
+            "random": 48.2611111
+          }
+        },
+        "extra": {
+          "both": {
+            "mae": 25.7333333,
+            "bias": 19.075,
+            "rmse": 32.5383027,
+            "p50": 21.4375,
+            "p90": 53.63125,
+            "median_curve_mae": 19.0,
+            "outside": 2,
+            "minimum": 20.425,
+            "maximum": 83.3166667,
+            "random": 60.2116667
+          },
+          "180": {
+            "mae": 20.4,
+            "bias": 12.375,
+            "rmse": 26.4071388,
+            "p50": 15.9375,
+            "p90": 48.375,
+            "median_curve_mae": 15.0,
+            "outside": 1,
+            "minimum": 14.1833333,
+            "maximum": 92.7416667,
+            "random": 66.6916667
+          },
+          "240": {
+            "mae": 31.0666667,
+            "bias": 25.775,
+            "rmse": 37.6848154,
+            "p50": 27.25,
+            "p90": 62.4625,
+            "median_curve_mae": 23.0,
+            "outside": 1,
+            "minimum": 26.6666667,
+            "maximum": 73.8916667,
+            "random": 53.7316667
+          }
+        },
+        "ridge": {
+          "both": {
+            "mae": 26.6623234,
+            "bias": 19.9548241,
+            "rmse": 32.8761719,
+            "p50": 24.0127065,
+            "p90": 54.788928,
+            "median_curve_mae": 19.7820659,
+            "outside": 2,
+            "minimum": 20.3806924,
+            "maximum": 80.4564171,
+            "random": 58.3342817
+          },
+          "180": {
+            "mae": 20.8852979,
+            "bias": 13.004954,
+            "rmse": 27.3331173,
+            "p50": 15.5525281,
+            "p90": 51.0539121,
+            "median_curve_mae": 15.5599591,
+            "outside": 1,
+            "minimum": 13.8566905,
+            "maximum": 90.6278211,
+            "random": 65.210729
+          },
+          "240": {
+            "mae": 32.439349,
+            "bias": 26.9046943,
+            "rmse": 37.6109831,
+            "p50": 29.0073022,
+            "p90": 60.2407679,
+            "median_curve_mae": 24.0041727,
+            "outside": 1,
+            "minimum": 26.9046943,
+            "maximum": 70.2850131,
+            "random": 51.4578345
+          }
+        },
+        "scaled": {
+          "both": {
+            "mae": 28.4675,
+            "bias": 23.5451667,
+            "rmse": 34.9388201,
+            "p50": 24.625,
+            "p90": 59.76,
+            "median_curve_mae": 20.0,
+            "outside": 0,
+            "minimum": 23.7018333,
+            "maximum": 77.0385,
+            "random": 56.0924111
+          },
+          "180": {
+            "mae": 24.7768333,
+            "bias": 16.8451667,
+            "rmse": 31.3510191,
+            "p50": 19.7025,
+            "p90": 54.4,
+            "median_curve_mae": 16.0,
+            "outside": 0,
+            "minimum": 17.1585,
+            "maximum": 86.3618333,
+            "random": 61.8755444
+          },
+          "240": {
+            "mae": 32.1581667,
+            "bias": 30.2451667,
+            "rmse": 38.1910448,
+            "p50": 29.75,
+            "p90": 60.31,
+            "median_curve_mae": 24.0,
+            "outside": 0,
+            "minimum": 30.2451667,
+            "maximum": 67.7151667,
+            "random": 50.3092778
+          }
+        },
+        "restart": {
+          "both": {
+            "mae": 32.4,
+            "bias": 23.2,
+            "rmse": 40.9970189,
+            "p50": 25.5,
+            "p90": 67.4333333,
+            "median_curve_mae": 22.6666667,
+            "outside": 0,
+            "minimum": 23.5555556,
+            "maximum": 70.9111111,
+            "random": 54.2844444
+          },
+          "180": {
+            "mae": 24.6,
+            "bias": 15.0,
+            "rmse": 32.9744008,
+            "p50": 14.6666667,
+            "p90": 59.4,
+            "median_curve_mae": 17.3333333,
+            "outside": 0,
+            "minimum": 15.7111111,
+            "maximum": 84.1555556,
+            "random": 61.2488889
+          },
+          "240": {
+            "mae": 40.2,
+            "bias": 31.4,
+            "rmse": 47.6885731,
+            "p50": 36.0,
+            "p90": 70.6,
+            "median_curve_mae": 28.0,
+            "outside": 0,
+            "minimum": 31.4,
+            "maximum": 57.6666667,
+            "random": 47.32
+          }
+        },
+        "hold": {
+          "both": {
+            "mae": 83.2,
+            "bias": 81.2,
+            "rmse": 99.6005355,
+            "p50": 74.0,
+            "p90": 159.6,
+            "median_curve_mae": 94.0,
+            "outside": 2,
+            "minimum": 81.2,
+            "maximum": 120.2,
+            "random": 101.7422222
+          },
+          "180": {
+            "mae": 45.4666667,
+            "bias": 44.0,
+            "rmse": 54.3813694,
+            "p50": 42.0,
+            "p90": 88.6,
+            "median_curve_mae": 53.0,
+            "outside": 1,
+            "minimum": 44.0,
+            "maximum": 102.5333333,
+            "random": 78.4
+          },
+          "240": {
+            "mae": 120.9333333,
+            "bias": 118.4,
+            "rmse": 129.9353685,
+            "p50": 131.0,
+            "p90": 166.2,
+            "median_curve_mae": 135.0,
+            "outside": 1,
+            "minimum": 118.4,
+            "maximum": 137.8666667,
+            "random": 125.0844444
+          }
+        },
+        "slope": {
+          "both": {
+            "mae": 45.7333333,
+            "bias": 11.2,
+            "rmse": 64.0728752,
+            "p50": 23.5,
+            "p90": 121.8,
+            "median_curve_mae": 12.0,
+            "outside": 5,
+            "minimum": 39.4,
+            "maximum": 110.5333333,
+            "random": 85.2488889
+          },
+          "180": {
+            "mae": 24.2,
+            "bias": 9.0,
+            "rmse": 30.0344247,
+            "p50": 18.0,
+            "p90": 51.0,
+            "median_curve_mae": 12.0,
+            "outside": 1,
+            "minimum": 21.0,
+            "maximum": 104.4666667,
+            "random": 76.3688889
+          },
+          "240": {
+            "mae": 67.2666667,
+            "bias": 13.4,
+            "rmse": 85.4903503,
+            "p50": 71.0,
+            "p90": 143.4,
+            "median_curve_mae": 12.0,
+            "outside": 4,
+            "minimum": 57.8,
+            "maximum": 116.6,
+            "random": 94.1288889
+          }
+        },
+        "group": {
+          "both": {
+            "mae": 40.3333333,
+            "bias": 17.0,
+            "rmse": 50.5990777,
+            "p50": 34.5,
+            "p90": 77.7,
+            "median_curve_mae": 20.0,
+            "outside": 0,
+            "minimum": 40.3333333,
+            "maximum": 40.3333333,
+            "random": 40.3333333
+          },
+          "180": {
+            "mae": 45.0666667,
+            "bias": 16.8,
+            "rmse": 58.2912229,
+            "p50": 35.0,
+            "p90": 86.4,
+            "median_curve_mae": 16.0,
+            "outside": 0,
+            "minimum": 45.0666667,
+            "maximum": 45.0666667,
+            "random": 45.0666667
+          },
+          "240": {
+            "mae": 35.6,
+            "bias": 17.2,
+            "rmse": 41.5050198,
+            "p50": 34.0,
+            "p90": 63.6,
+            "median_curve_mae": 24.0,
+            "outside": 0,
+            "minimum": 35.6,
+            "maximum": 35.6,
+            "random": 35.6
+          }
+        }
+      },
+      "vs": {
+        "straight": {
+          "wins": 9,
+          "ties": 2,
+          "fraction": 0.6,
+          "mae_difference": -9.8666667
+        },
+        "restart": {
+          "wins": 11,
+          "ties": 0,
+          "fraction": 0.7333333,
+          "mae_difference": -5.4333333
+        },
+        "hold": {
+          "wins": 14,
+          "ties": 0,
+          "fraction": 0.9333333,
+          "mae_difference": -56.2333333
+        },
+        "group": {
+          "wins": 11,
+          "ties": 0,
+          "fraction": 0.7333333,
+          "mae_difference": -13.3666667
+        }
+      }
+    },
+    "partner": {
+      "n": 15,
+      "methods": {
+        "offset": {
+          "both": {
+            "mae": 24.6,
+            "bias": 5.7,
+            "rmse": 31.9781175,
+            "p50": 16.875,
+            "p90": 57.875,
+            "median_curve_mae": 5.5,
+            "outside": 1,
+            "minimum": 16.7,
+            "maximum": 73.6833333,
+            "random": 55.8722222
+          },
+          "180": {
+            "mae": 18.2,
+            "bias": -0.5333333,
+            "rmse": 24.9579647,
+            "p50": 11.0,
+            "p90": 39.55,
+            "median_curve_mae": 3.5,
+            "outside": 0,
+            "minimum": 12.4,
+            "maximum": 80.9666667,
+            "random": 62.2177778
+          },
+          "240": {
+            "mae": 31.0,
+            "bias": 11.9333333,
+            "rmse": 37.7133928,
+            "p50": 27.25,
+            "p90": 61.25,
+            "median_curve_mae": 7.5,
+            "outside": 1,
+            "minimum": 21.0,
+            "maximum": 66.4,
+            "random": 49.5266667
+          }
+        },
+        "straight": {
+          "both": {
+            "mae": 34.2333333,
+            "bias": 4.5666667,
+            "rmse": 42.2488659,
+            "p50": 29.25,
+            "p90": 67.3,
+            "median_curve_mae": 5.5,
+            "outside": 0,
+            "minimum": 17.0333333,
+            "maximum": 64.6,
+            "random": 50.6533333
+          },
+          "180": {
+            "mae": 31.5333333,
+            "bias": -1.6666667,
+            "rmse": 39.3081841,
+            "p50": 24.5,
+            "p90": 56.2,
+            "median_curve_mae": 3.0,
+            "outside": 0,
+            "minimum": 20.0666667,
+            "maximum": 74.4,
+            "random": 58.1866667
+          },
+          "240": {
+            "mae": 36.9333333,
+            "bias": 10.8,
+            "rmse": 44.9977777,
+            "p50": 34.0,
+            "p90": 68.8,
+            "median_curve_mae": 8.0,
+            "outside": 0,
+            "minimum": 14.0,
+            "maximum": 54.8,
+            "random": 43.12
+          }
+        },
+        "half": {
+          "both": {
+            "mae": 27.8916667,
+            "bias": 5.1333333,
+            "rmse": 35.7492424,
+            "p50": 22.5,
+            "p90": 59.8125,
+            "median_curve_mae": 5.5,
+            "outside": 0,
+            "minimum": 16.2416667,
+            "maximum": 68.2333333,
+            "random": 52.5094444
+          },
+          "180": {
+            "mae": 23.4666667,
+            "bias": -1.1,
+            "rmse": 30.9554788,
+            "p50": 15.125,
+            "p90": 45.65,
+            "median_curve_mae": 3.25,
+            "outside": 0,
+            "minimum": 15.8333333,
+            "maximum": 76.75,
+            "random": 59.5033333
+          },
+          "240": {
+            "mae": 32.3166667,
+            "bias": 11.3666667,
+            "rmse": 39.9721778,
+            "p50": 27.375,
+            "p90": 62.0,
+            "median_curve_mae": 7.75,
+            "outside": 0,
+            "minimum": 16.65,
+            "maximum": 59.7166667,
+            "random": 45.5155556
+          }
+        },
+        "extra": {
+          "both": {
+            "mae": 23.8791667,
+            "bias": 5.9833333,
+            "rmse": 31.4519806,
+            "p50": 19.53125,
+            "p90": 54.53125,
+            "median_curve_mae": 5.5,
+            "outside": 1,
+            "minimum": 16.0166667,
+            "maximum": 77.3708333,
+            "random": 57.9172222
+          },
+          "180": {
+            "mae": 16.525,
+            "bias": -0.25,
+            "rmse": 23.442705,
+            "p50": 14.9375,
+            "p90": 40.2125,
+            "median_curve_mae": 3.625,
+            "outside": 0,
+            "minimum": 10.0166667,
+            "maximum": 84.775,
+            "random": 63.9844444
+          },
+          "240": {
+            "mae": 31.2333333,
+            "bias": 12.2166667,
+            "rmse": 37.800711,
+            "p50": 27.625,
+            "p90": 56.275,
+            "median_curve_mae": 7.375,
+            "outside": 1,
+            "minimum": 22.0166667,
+            "maximum": 69.9666667,
+            "random": 51.85
+          }
+        },
+        "ridge": {
+          "both": {
+            "mae": 24.0567527,
+            "bias": 5.761748,
+            "rmse": 31.6645222,
+            "p50": 16.8459216,
+            "p90": 57.5429537,
+            "median_curve_mae": 5.5277633,
+            "outside": 1,
+            "minimum": 16.1233146,
+            "maximum": 74.3879691,
+            "random": 56.2425945
+          },
+          "180": {
+            "mae": 17.113575,
+            "bias": -0.4086551,
+            "rmse": 24.1429014,
+            "p50": 12.9801841,
+            "p90": 39.8415271,
+            "median_curve_mae": 3.5550051,
+            "outside": 0,
+            "minimum": 11.2508715,
+            "maximum": 82.3908207,
+            "random": 62.967737
+          },
+          "240": {
+            "mae": 30.9999305,
+            "bias": 11.9321511,
+            "rmse": 37.7147748,
+            "p50": 27.2695595,
+            "p90": 61.2747754,
+            "median_curve_mae": 7.5005216,
+            "outside": 1,
+            "minimum": 20.9957578,
+            "maximum": 66.3851174,
+            "random": 49.517452
+          }
+        },
+        "scaled": {
+          "both": {
+            "mae": 25.4066667,
+            "bias": 7.6733333,
+            "rmse": 32.6653588,
+            "p50": 17.375,
+            "p90": 59.0,
+            "median_curve_mae": 5.5,
+            "outside": 0,
+            "minimum": 17.3566667,
+            "maximum": 71.8766667,
+            "random": 54.2102222
+          },
+          "180": {
+            "mae": 20.1733333,
+            "bias": 1.44,
+            "rmse": 26.7326081,
+            "p50": 12.0,
+            "p90": 40.09,
+            "median_curve_mae": 3.5,
+            "outside": 0,
+            "minimum": 14.24,
+            "maximum": 79.16,
+            "random": 60.5853333
+          },
+          "240": {
+            "mae": 30.64,
+            "bias": 13.9066667,
+            "rmse": 37.6751775,
+            "p50": 27.25,
+            "p90": 61.75,
+            "median_curve_mae": 7.5,
+            "outside": 0,
+            "minimum": 20.4733333,
+            "maximum": 64.5933333,
+            "random": 47.8351111
+          }
+        },
+        "restart": {
+          "both": {
+            "mae": 29.3222222,
+            "bias": 4.9444444,
+            "rmse": 37.7048479,
+            "p50": 22.5,
+            "p90": 67.3,
+            "median_curve_mae": 5.6666667,
+            "outside": 0,
+            "minimum": 14.1444444,
+            "maximum": 66.4777778,
+            "random": 51.7014815
+          },
+          "180": {
+            "mae": 21.7111111,
+            "bias": -0.9111111,
+            "rmse": 28.6096332,
+            "p50": 12.0,
+            "p90": 42.2666667,
+            "median_curve_mae": 3.3333333,
+            "outside": 0,
+            "minimum": 14.2888889,
+            "maximum": 78.1555556,
+            "random": 60.282963
+          },
+          "240": {
+            "mae": 36.9333333,
+            "bias": 10.8,
+            "rmse": 44.9977777,
+            "p50": 34.0,
+            "p90": 68.8,
+            "median_curve_mae": 8.0,
+            "outside": 0,
+            "minimum": 14.0,
+            "maximum": 54.8,
+            "random": 43.12
+          }
+        },
+        "hold": {
+          "both": {
+            "mae": 80.9666667,
+            "bias": 80.1,
+            "rmse": 97.4722183,
+            "p50": 70.0,
+            "p90": 153.9,
+            "median_curve_mae": 83.0,
+            "outside": 0,
+            "minimum": 80.1,
+            "maximum": 119.5,
+            "random": 103.0688889
+          },
+          "180": {
+            "mae": 38.4,
+            "bias": 36.6666667,
+            "rmse": 42.6176802,
+            "p50": 35.0,
+            "p90": 59.6,
+            "median_curve_mae": 37.0,
+            "outside": 0,
+            "minimum": 36.6666667,
+            "maximum": 95.4666667,
+            "random": 75.2444444
+          },
+          "240": {
+            "mae": 123.5333333,
+            "bias": 123.5333333,
+            "rmse": 131.0930967,
+            "p50": 125.0,
+            "p90": 172.2,
+            "median_curve_mae": 129.0,
+            "outside": 0,
+            "minimum": 123.5333333,
+            "maximum": 143.5333333,
+            "random": 130.8933333
+          }
+        },
+        "slope": {
+          "both": {
+            "mae": 43.7,
+            "bias": 7.9666667,
+            "rmse": 56.3864641,
+            "p50": 30.0,
+            "p90": 104.2,
+            "median_curve_mae": 5.0,
+            "outside": 5,
+            "minimum": 33.7666667,
+            "maximum": 106.5666667,
+            "random": 79.8911111
+          },
+          "180": {
+            "mae": 22.4666667,
+            "bias": 0.6,
+            "rmse": 26.5869642,
+            "p50": 23.0,
+            "p90": 38.6,
+            "median_curve_mae": 4.0,
+            "outside": 1,
+            "minimum": 12.2,
+            "maximum": 98.6,
+            "random": 71.4266667
+          },
+          "240": {
+            "mae": 64.9333333,
+            "bias": 15.3333333,
+            "rmse": 75.1797845,
+            "p50": 61.0,
+            "p90": 122.2,
+            "median_curve_mae": 6.0,
+            "outside": 4,
+            "minimum": 55.3333333,
+            "maximum": 114.5333333,
+            "random": 88.3555556
+          }
+        },
+        "group": {
+          "both": {
+            "mae": 39.3,
+            "bias": -0.1666667,
+            "rmse": 53.6723082,
+            "p50": 29.5,
+            "p90": 89.9,
+            "median_curve_mae": 5.5,
+            "outside": 0,
+            "minimum": 39.3,
+            "maximum": 39.3,
+            "random": 39.3
+          },
+          "180": {
+            "mae": 45.9666667,
+            "bias": -3.1,
+            "rmse": 62.7246629,
+            "p50": 32.5,
+            "p90": 98.9,
+            "median_curve_mae": 3.5,
+            "outside": 0,
+            "minimum": 45.9666667,
+            "maximum": 45.9666667,
+            "random": 45.9666667
+          },
+          "240": {
+            "mae": 32.6333333,
+            "bias": 2.7666667,
+            "rmse": 42.7440054,
+            "p50": 23.5,
+            "p90": 64.7,
+            "median_curve_mae": 7.5,
+            "outside": 0,
+            "minimum": 32.6333333,
+            "maximum": 32.6333333,
+            "random": 32.6333333
+          }
+        }
+      },
+      "vs": {
+        "straight": {
+          "wins": 10,
+          "ties": 2,
+          "fraction": 0.6666667,
+          "mae_difference": -9.6333333
+        },
+        "restart": {
+          "wins": 10,
+          "ties": 0,
+          "fraction": 0.6666667,
+          "mae_difference": -4.7222222
+        },
+        "hold": {
+          "wins": 13,
+          "ties": 0,
+          "fraction": 0.8666667,
+          "mae_difference": -56.3666667
+        },
+        "group": {
+          "wins": 8,
+          "ties": 0,
+          "fraction": 0.5333333,
+          "mae_difference": -14.7
+        }
+      }
+    }
+  }
+}

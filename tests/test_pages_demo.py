@@ -198,7 +198,8 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     assert sources["hwm_collection_fit.js"].startswith("hwm_pack_")
     for suffix in ("data", "engine", "parallel"):
         assert sources[f"hwm_trial_{suffix}.js"] == "hwm_body_geometry.js"
-    for suffix in ("charts", "evidence", "view", "ui", "parallel_ui", "variation", "variation_ui"):
+    assert sources["hwm_dynamics.js"] == "hwm_body_geometry.js"
+    for suffix in ("charts", "evidence", "view", "ui", "parallel_ui", "variation", "variation_ui", "paths_ui"):
         assert sources[f"hwm_trial_{suffix}.js"].startswith("hwm_pack_")
     for name in ("hwm_islet_data.js", "hwm_glomerulus_data.js", "hwm_sglt2_data.js", "hwm_exposure_routes_data.js"):
         assert sources[name] == "hwm_micro_geometry.js"
@@ -29490,6 +29491,23 @@ def test_synthetic_trial_matches_profile_to_panel_without_exporting_edits(staged
     field("repeat-pair").select_option("10-0")
     assert field("repeat-plot").locator(".vp-forest-row:not(.vp-head)").count() == 9
     assert "NCT02453555" in read("repeat-plot")
+    page.click('[data-xp-vp-check="paths"]')
+    field("p-plot").locator("svg").wait_for()
+    assert all(v in read("p-scores") for v in ("12.5", "41.3", "24.4"))
+    assert "43" in read("p-audit") and "13" in read("p-audit")
+    assert "+0.67" in read("p-diff") and "125.0" in read("p-table")
+    field("p-count").press("ArrowLeft")
+    assert "−0.99" in read("p-diff")
+    field("p-count").press("End")
+    field("p-control").select_option("group")
+    assert "+37.02" in read("p-diff")
+    field("p-g0").press("Home")
+    field("p-g120").press("End")
+    field("p-g150").press("Home")
+    assert field("p-warning").is_visible() and "−177.5 *" in read("p-table")
+    click("p-reset")
+    assert not field("p-warning").is_visible() and "125.0" in read("p-table")
+    assert "24.4" in read("p-scores")
     page.click('[data-xp-vp-check="overall"]')
     assert "NCT01193218" in read("explain")
     click("return")

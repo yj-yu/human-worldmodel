@@ -158,7 +158,8 @@
   function evidence(t) {
     return `<section id="xp-vp-evidence" class="xp-card vp-pane" hidden>
    <div class="xp-row"><h3>${t('실제 임상시험과 비교', 'Registered trial comparison')}</h3><div class="xp-links-row">${S.WorldView.research(t, 'virtualTrials')}${V.link('COHORT', t('논문·근거', 'Sources'))}</div></div>
-   ${switcher('check', { overall: t('시험 평균', 'Trial means'), within: t('하위집단', 'Subgroups'), repeat: t('다시 모집', 'Resample') })}
+   ${switcher('check', { overall: t('시험 평균', 'Trial means'), within: t('하위집단', 'Subgroups'), repeat: t('다시 모집', 'Resample'), paths: t('개인 오차', 'Profile errors') })}
+   ${S.TrialPathsUI.markup(t)}
    <div id="xp-vp-repeat" hidden>
     <div class="xp-row"><h4>${t('시험을 다시 하면 얼마나 달라질까?', 'How far could new trial results move?')}</h4>${V.link('COHORT_DISPERSION', t('사후 분석', 'Post hoc'))}</div>
     <p>${t('10건의 공개 시험과 같은 군별 인원으로 가상 인물을 매번 새로 모집했습니다. 막대는 2만 회 모의 결과의 중앙 95%입니다. 점은 등록 자료의 군별 평균을 뺀 값입니다.', 'We recruited new synthetic participants for each of 20,000 repeats using reported arm sizes from ten trials. Bars span the middle 95% of repeats. Dots mark differences between registered arm means.')}</p>

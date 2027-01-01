@@ -845,6 +845,8 @@
             mark,
             within: initial.within,
             resampling: initial.resampling,
+            paths: initial.paths,
+            signal,
           });
           started = true;
         }
