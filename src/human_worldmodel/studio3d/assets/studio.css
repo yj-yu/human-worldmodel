@@ -93856,3 +93856,58 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 #xp-cohort #xp-vp-x-context{color:#a3d4db}
 #xp-cohort #xp-vp-x-legend[hidden]{display:none}
 #xp-cohort #xp-vp-x-support{min-height:28px;font-size:12px}
+
+/* Independent synthetic plasma forecasts with a common time axis. */
+#xp-cohort #xp-vp-l-alone:not([hidden]){display:contents}
+#xp-cohort .vp-o-panel,#xp-cohort .vp-o-picker,#xp-cohort .vp-o-summary,#xp-cohort .vp-o-check{display:flex;flex-direction:column;gap:10px;min-width:0}
+#xp-cohort .vp-o-panel{gap:14px;--peer:#ffbf77}
+#xp-cohort #xp-vp-l-desc{color:#b4ece2}
+#xp-cohort .vp-o-picker{padding:11px 13px;gap:5px;border-radius:13px;border:1px solid #5b4f41;background:#1b2835}
+#xp-cohort #xp-vp-o-peer{color:var(--peer);font:650 14px ui-monospace,monospace;margin-inline:3px}
+#xp-cohort .vp-o-picker .xp-tools button{font-size:17px;line-height:1;min-width:30px}
+#xp-cohort .vp-o-picker input{accent-color:var(--peer)}
+#xp-cohort .vp-o-picker output{color:#ffcd96}
+#xp-cohort .vp-o-summary{background:#091e2d;border-radius:13px;padding:13px;border:1px solid #2f5361;gap:5px}
+#hwm-world #xp-shell #xp-cohort .vp-o-row{display:grid;grid-template-columns:1.6em 3.1em 3.1em minmax(2.6em,1fr) 4.6em;align-items:center;gap:8px;min-height:36px;padding:6px 8px;border-radius:7px;border:1px solid transparent;font-size:13px;font-variant-numeric:tabular-nums;line-height:1.3;text-align:right;background:transparent;color:#cfdeeb}
+#hwm-world #xp-shell #xp-cohort div.vp-o-row{min-height:17px;padding-block:2px;font-size:13px}
+#xp-cohort div.vp-o-row>span{color:#adbfcd;font-size:11px}
+#xp-cohort .vp-o-row>span:first-child{text-align:left}
+#xp-cohort .vp-o-row>span:nth-child(4){text-align:center}
+#hwm-world #xp-shell #xp-cohort button.vp-o-row:hover{background:#143847}
+#hwm-world #xp-shell #xp-cohort button.vp-o-row[aria-pressed=true]{background:#103942;border-color:#367975}
+#xp-cohort .vp-o-row>b:first-of-type,#xp-cohort #xp-vp-o-current{color:var(--teal)}
+#xp-cohort .vp-o-row>b:nth-of-type(2),#xp-cohort #xp-vp-o-compared{color:#ffbf77}
+#xp-cohort .vp-o-row i{position:relative;background:#e8a967;border-radius:3px;height:6px}
+#xp-cohort .vp-o-row i::after{content:"";position:absolute;background:#dfeaf1;left:50%;width:1px;height:14px;top:-4px;box-shadow:0 0 0 1px #0c2130}
+#xp-cohort .vp-o-row em{display:block;background:var(--teal);height:100%;border-radius:3px 0 0 3px}
+#xp-cohort .vp-o-row strong{color:#ebf6fc;font-weight:650}
+#xp-cohort .vp-o-focus{display:grid;grid-template-columns:1fr 1fr;align-items:center;padding-block:10px 4px;border-top:1px solid #254758;margin-top:5px;gap:10px}
+#xp-cohort .vp-o-focus div{display:flex;flex-direction:column;gap:3px}
+#xp-cohort .vp-o-focus div+div{text-align:right}
+#xp-cohort .vp-o-focus strong{color:var(--teal);font-size:clamp(22px,2.4cqw,31px);letter-spacing:-.04em;line-height:1.2}
+#xp-cohort .vp-o-focus b{font-size:19px;line-height:1.1}
+#xp-cohort #xp-vp-o-live:not([hidden]){display:flex;flex-wrap:wrap;gap:4px 18px;font-size:12px}
+#xp-cohort #xp-vp-o-live>*::before{content:"";display:inline-block;margin:0 6px 3px 1px;width:12px;height:2px;background:currentColor}
+#xp-cohort .vp-o-check{padding-top:14px;border-top:1px solid var(--vp-line)}
+#xp-cohort #xp-vp-o-results :is(td,th)+:is(th,td){text-align:right}
+#xp-cohort #xp-vp-o-results tbody tr:is(:nth-child(2),:nth-child(4)) td{color:#89ebdb}
+#xp-cohort .vp-o-check p{margin:0;color:#c3d5e4;line-height:1.56;font-size:13px}
+#xp-cohort .vp-o-check details p{margin-top:8px}
+@container trial (max-width:440px){
+ #xp-cohort .vp-o-picker,#xp-cohort .vp-o-summary{padding:9px}
+ #hwm-world #xp-shell #xp-cohort :is(div,button).vp-o-row{gap:3px;font-size:12px;padding-inline:3px}
+ #xp-cohort #xp-vp-o-results :is(th,td){font-size:11px;padding:6px 3px;white-space:normal}
+ #xp-cohort .vp-o-focus small{font-size:11px}
+}
+#xp-cohort #xp-vp-o-live #xp-vp-o-ref{color:#b6c6fd}
+#xp-cohort #xp-vp-o-live #xp-vp-o-ref::before{height:0;border-top:2px dashed;background:none}
+#xp-cohort #xp-vp-o-live #xp-vp-o-ref[hidden]{display:none}
+#xp-shell #xp-cohort .vp-o-picker .xp-row>button{flex:0 1 auto}
+#hwm-world #xp-shell #xp-cohort .vp-person-head .xp-tools{flex:none;flex-wrap:nowrap;white-space:nowrap}
+#xp-cohort .vp-person-head>span{min-width:0;overflow-wrap:anywhere}
+@container trial (max-width:440px){
+ #hwm-world #xp-shell #xp-cohort .vp-person-head .xp-tools{gap:5px}
+ #xp-cohort .vp-person-head strong{font-size:12px}
+ #xp-cohort .vp-person-head{gap:7px}
+ #xp-cohort .vp-o-picker .xp-row{flex-wrap:wrap}
+}

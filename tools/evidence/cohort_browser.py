@@ -11,6 +11,8 @@ from . import cohort_cells as cross
 from . import cohort_dispersion as spread
 from . import cohort_fasting_score as masked
 from . import cohort_glucose as glucose
+from . import cohort_local_order as local_scores
+from . import cohort_order as ordering_scores
 from . import cohort_pairing as pairing
 from . import cohort_paths as challenge
 from . import cohort_recalibration as cal
@@ -176,6 +178,32 @@ def levels():
     }
 
 
+def ordering():
+    """Only aggregate ordering and calibration checks from the public study."""
+    primary = ordering_scores.read()["analysis"]["primary"]
+    local = local_scores.read()
+
+    def columns(source, local_result, key):
+        return [source[k][key] for k in ("early", "scale6", "latest", "both")] + [
+            local_result["fixed"][key]
+        ]
+
+    def row(source, local_result):
+        return {k: columns(source, local_result, k) for k in ("brier", "concordance")}
+
+    return {
+        "all": row(primary["pooled"], local["pooled"]["all"]),
+        "hours": {
+            k: row(z, local["pooled"]["hours"][k])
+            for k, z in primary["by_hour"].items()
+        },
+        "periods": {
+            k: row(z, local["periods"][k]["all"]) for k, z in primary["periods"].items()
+        },
+        "high": primary["calibration"]["both"][-1],
+    }
+
+
 def cells():
     """Only supported cell flags and aggregate gaps, never observed cell means."""
     record = cross.read()
@@ -287,6 +315,7 @@ def build():
         "levels": levels(),
         "screening": screening(),
         "cells": cells(),
+        "ordering": ordering(),
         "within": {
             "rows": [{k: v for k, v in r.items() if k != "y"} for r in within["rows"]],
             "scores": within["all"],

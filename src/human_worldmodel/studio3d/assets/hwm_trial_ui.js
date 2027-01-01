@@ -184,6 +184,10 @@
       t,
       draw,
       seek,
+      choose,
+      context: () => ({ people, index, edited, design }),
+      order: !!initial.order,
+      signal,
       openStudy: () => {
         openPage('evidence');
         check('calibration');
@@ -694,7 +698,19 @@
       String(floor(m / 60)).padStart(2, '0') + ':' + String(floor(m % 60)).padStart(2, '0');
     let plasmaMarker;
     function plasmaChart(sample, resize = false) {
-      if (!resize && plasmaMarker?.curve === kinetic && plasmaMarker.move) {
+      const partner = sampling() ? trialLevels.other() : null;
+      show('o-live', !!partner);
+      if (partner) {
+        show('o-ref', !!originalCurve);
+        write('o-current', 'A · ' + num(sample.plasma) + ' ng/mL');
+        write('o-compared', 'B · ' + num(partner.read(sample.t).plasma) + ' ng/mL');
+      }
+      if (
+        !resize &&
+        plasmaMarker?.curve === kinetic &&
+        plasmaMarker.partner === partner &&
+        plasmaMarker.move
+      ) {
         plasmaMarker.move(sample.t, sample.plasma);
         return;
       }
@@ -705,13 +721,17 @@
       });
       const move = C.chart(
         node('hour-graph'),
-        [...(originalCurve ? [data(originalCurve, '#9db4fd', true)] : []), data(kinetic, palette[0])],
+        [
+          ...(originalCurve ? [data(originalCurve, '#9db4fd', true)] : []),
+          ...(partner ? [data(partner, palette[2])] : []),
+          data(kinetic, palette[0]),
+        ],
         24,
         { x: sample.t, y: sample.plasma },
         t,
         'plasma',
       );
-      plasmaMarker = { curve: kinetic, move };
+      plasmaMarker = { curve: kinetic, partner, move };
     }
     function paint() {
       if (!active || page === 'evidence' || !kinetic) return;
@@ -964,6 +984,7 @@
       active = false;
       cross.stop();
       plasmaMarker = null;
+      trialLevels.release();
       clearCase();
       stop();
       cancelAnimationFrame(frame);

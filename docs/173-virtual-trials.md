@@ -12,7 +12,7 @@
 [무작위 배정](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/randomized) ·
 [다시 모집](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/resampling) ·
 [개인 오차](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/paths) ·
-[모의 채혈](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/levels) · [혈장 실측 대조](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/calibration) ·
+[모의 채혈](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/levels) · [두 사람의 농도 비교](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/order) · [혈장 실측 대조](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/calibration) ·
 [연구 초안과 그림](https://yj-yu.github.io/human-worldmodel/research/virtual-trials.html)
 
 엠파글리플로진의 공개 모형으로 **누구를 모집했는지**, **같은 가상 인물에서
@@ -391,6 +391,70 @@ bank = levels.paths(levels.profile_bank(profile, n=4096, seed=1245))
 result = levels.condition(bank, reference[:2], source="both")
 print(result.point.round(2), result.reading_interval().round(2))
 ```
+
+## 두 사람 중 어느 쪽의 혈장 농도가 더 높을까?
+
+[두 사람 비교](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/order)를 열거나
+`가상 임상시험 두 사람 비교`를 입력한다. 현재 모집한 집단에서 A와 B를
+고른다. 한 명만 모집하면 한 사람의 농도만 표시한다. 두 사람의 첫
+10 mg 조건과 채혈 시점, 가정한 오차 폭은 같고 채혈값은 따로 움직인다.
+
+1. 기본 모집에서 A는 S0001, B는 S0002다. ‘24’ 행을 선택하면
+   A가 더 높을 모의 확률은 51.4%다. 표는 각 시점의 기하평균이다.
+   농도비 A/B의 기하평균은 1.02배이고 예측 범위 P10–90은 0.57~1.81배다.
+2. A의 6시간 채혈값만 130%로 바꾼다. 확률이 73.8%로 올라간다.
+   농도비는 1.33배, 범위는 0.75~2.37배다. 두 사람이 바뀔 가능성도 있다.
+   ‘A와 B 바꾸기’를 누르면 채혈값이 인물을 따라가며 확률은 26.2%다.
+3. 초기 상태로 돌아가서 A의 eGFR만 35로 설정하면 각 가상 원본과
+   채혈 기준이 함께 바뀐다. 100%를 유지한 상태에서 24시간 확률은
+   84.0%다. 인종·민족 분류만 바꾸면 예측은 그대로다.
+   A의 입력을 수정했다면 원본을 복원해야 순서를 바꿀 수 있다.
+4. 3D와 질량수지는 A의 경로다. 청록색은 A, 주황색은 B다. 추정 경로
+   보기의 파란 점선은 A의 원본이다. 표의 시점을 누르면 두 경로의
+   재생 시각과 혈관 색이 함께 바뀐다. 모의 채혈 결과는 집단 CSV에 들어가지 않는다.
+
+[계산](../src/human_worldmodel/trials/order.py)에는 각 사람의 가능한 경로와
+새 측정값의 오차가 모두 들어간다. 경로 번호가 우연히 같아도 두 사람의
+경로를 독립적으로 조합한다. 예를 들어 조건과 채혈값이 완전히 같을 때
+확률은 50%이고 농도비의 범위에는 여전히 폭이 있다. 위의 Python 예시에서
+두 명으로 늘리면 같은 계산을 재현할 수 있다.
+
+```python
+from human_worldmodel.trials import generator, levels, order, response
+
+q = generator.generate(n=2, seed=1245)
+c = levels.paths(response.parameters(q))
+visits = []
+for i in range(2):
+    prof = {k: q[k][i].item() for k in ("age", "female", "bmi", "egfr")}
+    paths = levels.paths(levels.profile_bank(prof, n=4096, seed=1245))
+    visits.append(levels.condition(paths, c[i, :2], source="both"))
+ratio = order.ratio(*visits)
+print({k: round(float(v[-1]), 4) for k, v in ratio.items()})
+```
+
+### 이 확률을 실측값에 대조한 결과
+
+[공개 연구](https://doi.org/10.12688/f1000research.51114.1)의
+[혈장 자료](https://doi.org/10.5061/dryad.brv15dv8j)에서 건강인 16명의
+같은 시기 120쌍을 8·10·12·24시간에 대조했다. 두 시기 합계 960개는
+같은 사람이 반복되는 비교 횟수다. 개인별 인구 특성은 쓰지 않았다.
+연구 평균과 개인별 농도 오차를 확인한 뒤에 정한 후향적 분석이다.
+
+| 방법 | 전체 브라이어 점수 ↓ | 순서 일치율 | 24시간 브라이어 점수 ↓ |
+|---|---:|---:|---:|
+| 항상 50% | 0.2500 | 50.00% | 0.2500 |
+| 6시간 농도비 유지 | 0.1456 | 78.75% | 0.2207 |
+| 2시간과 6시간으로 경로 갱신 | 0.1648 | 78.13% | 0.1885 |
+| 6시간 농도비 유지 후 연구 내 오차 보정 | 0.1373 | 78.75% | 0.2170 |
+
+[두 시점 모형](../tools/evidence/EXPOSURE_COHORT_ORDER.md)은 전체 기준에서
+단순 비례식에 뒤졌다. 24시간에서는 순서 예측이 나아져도 두 사람의
+절대 농도에는 공통 오차가 남을 수 있다. [연구 내 보정](../tools/evidence/EXPOSURE_COHORT_LOCAL_ORDER.md)은
+두 사람 모두를 제외한 같은 시기 14명의 실제 후속값으로 불확실성을
+학습했다. 순위는 같고 확률만 달라졌다. 다른 연구에서 확인할 필요가
+있어 이 보정값은 화면에 적용하지 않는다. 이 실험은 개인의 치료
+효과나 안전성, 권장 투여량을 추정할 수 없다.
 
 ## 명령행에서 재현하기
 

@@ -61,6 +61,7 @@
    <div class="xp-row"><small id="xp-vp-site"></small>${select('period', t('혈장 관찰 시기', 'Plasma window'), { repeat: t('반복 투여', 'Steady state'), first: t('첫 투여', 'First exposure') })}</div>
    <div class="vp-plasma"><b id="xp-vp-now"></b><span>ng/mL</span><span id="xp-vp-at"></span><small id="xp-vp-peak"></small></div>
    <div id="xp-vp-hour-graph" class="vp-plot" aria-hidden="true"></div>
+   <small id="xp-vp-o-live" hidden><b id="xp-vp-o-current"></b><span id="xp-vp-o-compared"></span><span id="xp-vp-o-ref">${t('A · 가상 원본', 'A · Reference')}</span></small>
    <div class="vp-seek">${btn('play', t('재생', 'Play'))}${range('minute', t('투여 후 분', 'Minutes from event'), 0, 1440, 1, 90)}<small>24 h</small></div>
    <small id="xp-vp-anatomy"></small>
    <details><summary>${t('흡수·분포·제거 수지', 'Absorption & mass balance')}</summary><div id="xp-vp-mass"></div>

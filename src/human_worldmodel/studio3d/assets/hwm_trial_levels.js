@@ -8,7 +8,7 @@
   const sources = { prior: [], early: [0], latest: [1], both: [0, 1] };
   const variance = 0.0281,
     alternative = 0.128;
-  const { exp, log, sqrt, max, min, abs } = Math;
+  const { exp, log, sqrt, max, min, abs, floor } = Math;
   const assert = (ok, k) => {
     if (!ok) throw RangeError(k);
   };
@@ -106,7 +106,78 @@
       }
     }
     const limits = logs.slice(2).map((row) => interval(row, weights, sqrt(v)));
-    return { point: center.slice(2).map(exp), limits, effective: 1 / moment, example: parameters[selected] };
+    const result = {
+      point: center.slice(2).map(exp),
+      limits,
+      effective: 1 / moment,
+      example: parameters[selected],
+    };
+    laws.set(result, { logs: logs.slice(2), weights, v });
+    return result;
   }
-  S.TrialLevels = Object.freeze({ bank, condition, hours, count, variance, alternative });
+  // Keep a predictive distribution only while the view keeps its forecast.
+  // The two synthetic participants use independent posterior draws even
+  // when both banks were generated with the same deterministic seed.
+  const laws = new WeakMap();
+  function ratio(forecastA, forecastB) {
+    const a = laws.get(forecastA),
+      b = laws.get(forecastB);
+    assert(a && b && a.v === b.v, 'matching noise models');
+    const step = sqrt(a.v) / 128;
+    const sigma = sqrt(2 * a.v);
+    function column(la, lb, k) {
+      let low = Infinity,
+        high = -Infinity;
+      for (const col of [la, lb])
+        for (const x of col) {
+          low = min(low, x);
+          high = max(high, x);
+        }
+      const n = 2 + Math.ceil((high - low) / step);
+      assert(n <= 65536, 'log range');
+      function deposit(values, weights) {
+        const mass = new Float64Array(n);
+        for (let i = 0; i < values.length; i++) {
+          const u = (values[i] - low) / step,
+            j = floor(u);
+          mass[j] += weights[i] * (1 - (u - j));
+          mass[j + 1] += weights[i] * (u - j);
+        }
+        const index = [];
+        for (let i = 0; i < n; i++) if (mass[i] > 0) index.push(i);
+        return { mass, index };
+      }
+      const A = deposit(la, a.weights),
+        B = deposit(lb, b.weights);
+      assert(A.index.length * B.index.length <= 1e8, 'pair grid');
+      // Discrete distribution of log(A) − log(B). No pairing by index.
+      const m = new Float64Array(2 * n - 1);
+      for (const i of A.index) {
+        const z = A.mass[i],
+          j = i + n - 1;
+        for (const l of B.index) m[j - l] += z * B.mass[l];
+      }
+      let p = 0.5;
+      const v = [],
+        w = [];
+      for (let i = 0; i < m.length; i++) {
+        if (!m[i]) continue;
+        const x = (i - n + 1) * step;
+        v.push(x);
+        w.push(m[i]);
+        if (x) p += m[i] * (normal(x / sigma) - 0.5);
+      }
+      const [p10, p90] = interval(v, w, sigma);
+      return { p: min(1, max(0, p)), p10, p90, center: forecastA.point[k] / forecastB.point[k] };
+    }
+    return a.logs.map((la, i) => column(la, b.logs[i], i));
+  }
+  function scaleChance(a, b, v = variance) {
+    assert(
+      [a, b, v].every((z) => Number.isFinite(z) && z > 0),
+      'positive readings',
+    );
+    return a === b ? 0.5 : normal((log(a) - log(b)) / (2 * sqrt(v)));
+  }
+  S.TrialLevels = Object.freeze({ bank, condition, hours, count, variance, alternative, ratio, scaleChance });
 })(globalThis.HWMStudio);

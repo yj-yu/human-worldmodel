@@ -19,15 +19,16 @@
   function markup(t) {
     const hdr = t('채혈 시점', 'Sample times');
     return `<section id="xp-vp-levels" class="vp-lab" hidden>
-   <div class="xp-row"><h4>${t('채혈하면 이후 농도를 더 잘 알 수 있을까?', 'Can an early sample improve a forecast?')}</h4>${V.link('COHORT_LEVELS', t('근거', 'Sources'))}</div>
+   ${S.TrialOrderUI.tabs(t)}
    <div class="vp-axes vp-l-tools">
     ${V.select(key('source'), hdr, { both: t('2시간 + 6시간', '2 h + 6 h'), latest: t('6시간만', '6 h only'), early: t('2시간만', '2 h only'), prior: t('채혈 전', 'Before sampling') })}
     ${V.select(key('noise'), t('가정한 로그 잔차 분산', 'Assumed log residual variance'), { main: t('기본 오차', 'Default noise'), wide: t('오차 크게', 'Larger noise') })}
     ${V.btn(key('reset'), t('초기화', 'Reset'))}
    </div>
-   <small>${t('가상 원본의 농도를 100%로 두고 채혈값을 바꿉니다. 단위는 ng/mL입니다.', 'Adjust the synthetic samples. 100% equals the simulated reference in ng/mL.')}</small>
+   <small id="xp-vp-l-desc"></small>
    <div class="vp-l-inputs">${draws.map((h) => `<label class="vp-adjust"><span>${h} h</span><input type="range" id="xp-vp-l-${h}" autocomplete="off" min="50" max="150" step="1" value="100" aria-label="${h} h · ${t('가상 채혈값 배율', 'Simulated sample scale')} (%)"><output id="xp-vp-l-out-${h}" for="xp-vp-l-${h}"></output></label>`).join('')}</div>
-   <section class="vp-l-box vp-ribbon">
+   ${S.TrialOrderUI.markup(t)}
+   <div id="xp-vp-l-alone"><section class="vp-l-box vp-ribbon">
     <div class="vp-ribbon-h"><div><small id="xp-vp-l-label"></small><strong id="xp-vp-l-point"></strong></div><div><small>${t('다음 측정값의 중앙 80%', 'Middle 80% of readings')}</small><b id="xp-vp-l-limit"></b></div></div>
     <div class="vp-l-lines">
     <div class="vp-l-line"><span>h</span><span>${t('예측 범위', 'Forecast range')}</span><span>${t('예측', 'Model')}</span><span>${t('가상 원본', 'Ref.')}</span></div>
@@ -35,7 +36,7 @@
     </div>
     <div class="vp-ribbon-key vp-l-key"><span>${t('예측', 'Forecast')}</span><span>P10–90</span><span>${t('가상 원본', 'Reference')}</span></div>
    </section>
-   <small id="xp-vp-l-detail"></small><small id="xp-vp-l-info"></small>
+   <small id="xp-vp-l-detail"></small><small id="xp-vp-l-info"></small></div>
    <div id="xp-vp-l-limit-alert" class="vp-alert" hidden>${t('소수의 경로에 가중치가 집중됐습니다. 이 조합에서는 난수에 따라 결과가 크게 달라질 수 있습니다.', 'A few paths carry most of the weight. Estimates can be very sensitive to the random seed here.')}</div>
    <div class="vp-alert" id="xp-vp-l-caution"></div>
    <details><summary>${t('예측값과 3D 경로가 왜 다른가요?', 'Why does the 3D example differ?')}</summary>
@@ -45,7 +46,9 @@
    </details>
    </section>`;
   }
-  function create({ node, bind, listen, toggle, mark, write, show, set, val, t, draw, seek, openStudy }) {
+  function create(api) {
+    const { node, bind, listen, toggle, mark, write, show, set, val, t, draw, seek, openStudy } = api;
+    const pair = S.TrialOrderUI.create(api);
     let cache,
       view = 'example',
       frame = 0,
@@ -58,8 +61,10 @@
       focus = 8;
       for (const h of draws) set('l-' + h, 100);
     }
+    api.signal.addEventListener('abort', () => cancelAnimationFrame(frame), { once: true });
     bind('l-reset', () => {
       clear();
+      pair.reset();
       set('l-source', 'both');
       set('l-noise', 'main');
       view = 'example';
@@ -80,7 +85,7 @@
       listen('l-' + h, 'input', () => {
         cancelAnimationFrame(frame);
         frame = requestAnimationFrame(() => {
-          if (!node('levels').hidden && !node('individual').hidden) draw();
+          if (!api.signal.aborted && !node('levels').hidden && !node('individual').hidden) draw();
         });
       });
     function clock(minute) {
@@ -88,6 +93,7 @@
       const h = times.reduce((a, b) => (Math.abs(minute - 60 * b) < Math.abs(minute - 60 * a) ? b : a));
       if (h === focus && display.active === h) return;
       focus = display.active = h;
+      pair.clock(h);
       const i = times.indexOf(h);
       mark('l-time', h);
       write('l-label', h + ' h · ' + t('예측 농도', 'Predicted concentration'));
@@ -98,7 +104,25 @@
         `${h} h · ${t('채혈 전 예측', 'Prior')} ${num(cache.prior.point[i], 2)} → ${t('현재', 'Current')} ${num(display.estimate.point[i], 2)} · ${t('3D 경로', '3D path')} ${num(display.curve.read(h).plasma, 2)} ng/mL`,
       );
     }
+    function readings(prefix, reference, mode) {
+      const levels = [];
+      for (const [i, h] of draws.entries()) {
+        const control = prefix + '-' + h,
+          enabled = mode === 'both' || mode === (i ? 'latest' : 'early');
+        const value = reference.read(h).plasma * (+val(control) / 100);
+        node(control).disabled = !enabled;
+        const caption = enabled ? `${num(value)} · ${val(control)}%` : t('제외', 'Omitted');
+        write(prefix + '-out-' + h, caption);
+        node(control).setAttribute(
+          'aria-valuetext',
+          enabled ? `${num(value, 2)} ng/mL · ${val(control)}%` : caption,
+        );
+        if (enabled) levels.push(value);
+      }
+      return levels;
+    }
     function timeline(q, p, cfg, seed, minute) {
+      pair.prepare();
       const { smoking, variable } = cfg;
       const fingerprint = [q.age, +q.female, q.bmi, q.egfr, smoking, seed].join('/');
       if (!cache || cache.key !== fingerprint) {
@@ -108,20 +132,7 @@
       const reference = T.kinetics(p, 10, false);
       const mode = source(),
         noise = val('l-noise') === 'main' ? L.variance : L.alternative;
-      const levels = [];
-      for (const [i, h] of draws.entries()) {
-        const control = 'l-' + h,
-          enabled = mode === 'both' || mode === (i ? 'latest' : 'early');
-        const value = reference.read(h).plasma * (+val(control) / 100);
-        node(control).disabled = !enabled;
-        const caption = enabled ? `${num(value)} · ${val(control)}%` : t('제외', 'Omitted');
-        write('l-out-' + h, caption);
-        node(control).setAttribute(
-          'aria-valuetext',
-          enabled ? `${num(value, 2)} ng/mL · ${val(control)}%` : caption,
-        );
-        if (enabled) levels.push(value);
-      }
+      const levels = readings('l', reference, mode);
       const experiment = [mode, noise, ...levels].join('/');
       if (experiment !== cache.last) {
         cache.estimate =
@@ -158,7 +169,7 @@
         'l-info',
         `${t('유효 경로', 'Effective paths')} ${num(a.effective, 1)} / ${L.count} · σ² ${noise} · ${smoke[smoking]}${variable ? '' : t(' · 가상 원본은 고정 효과만', ' · Fixed reference')}`,
       );
-      show('l-limit-alert', a.effective < 200);
+      show('l-limit-alert', !node('l-alone').hidden && a.effective < 200);
       const last = S.TrialData.levels.hours.at(-1);
       write(
         'l-caution',
@@ -167,10 +178,18 @@
           `Research only. In a separate healthy-adult study, the two-sample 24 h range covered only ${last.covered} of ${last.n} readings.`,
         ),
       );
+      pair.render(cfg, noise, mode, a, levels, view, readings);
       clock(minute);
       return { curve, original: view === 'example' ? reference : null };
     }
-    return { clear, timeline, clock, example: () => view === 'example' };
+    return {
+      clear,
+      timeline,
+      clock,
+      other: pair.other,
+      release: pair.release,
+      example: () => view === 'example',
+    };
   }
   S.TrialLevelsUI = Object.freeze({ create, markup, bar });
 })(globalThis.HWMStudio);

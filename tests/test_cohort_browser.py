@@ -639,3 +639,68 @@ def test_crossed_cells_match_all_metrics_decompositions_and_support(settings):
                 parts, np.array(ref["components_vs_all"])[:, j], rtol=0, atol=1e-8
             )
             assert parts.sum() == pytest.approx(float(row["gap"]), abs=1e-8)
+
+
+def test_comparing_independent_readings_matches_the_python_mixture_and_reverses():
+    from human_worldmodel.trials import levels as l
+    from human_worldmodel.trials import order
+
+    result = node("""
+        require('./hwm_trial_levels.js');
+        const L=HWMStudio.TrialLevels;
+        const [a,b]=T.generate({n:2});
+        const rows=[];
+        const request={tab:'cohort',trialPage:'individual',trialLens:'levels',order:true};
+        for(const query of ['가상 임상시험 두 사람 비교','가상 환자 농도 비교','virtual trial order'])
+          assert.deepEqual(T.request(query),request);
+        assert.equal(T.request('가상 임상시험 농도 비교 78.3').invalid,true);
+        const data=HWMStudio.TrialData.ordering;
+        assert.equal(data.hours[24].brier.length,5);
+        assert.ok(data.all.brier[1]<data.all.brier[3]);
+        assert.ok(data.hours[24].brier[1]>data.hours[24].brier[3]);
+        assert.equal(L.scaleChance(55,55),0.5);
+        assert.throws(()=>L.scaleChance(0,78));
+        assert.throws(()=>L.scaleChance(1,78,-1));
+        assert.throws(()=>L.ratio(null,{}));
+        const x=L.bank(a),y=L.bank(b);
+        const left=L.condition(x),right=L.condition(y,[],'prior',L.alternative);
+        assert.throws(()=>L.ratio(left,right));
+        for(const z of L.ratio(left,left)){
+           assert.ok(Math.abs(z.p-0.5)<1e-12);
+           assert.ok(z.center===1&&z.p10<1&&z.p90>1);
+        }
+        for(const [mode,s,t,v] of [
+           ['prior',[],[],L.variance],
+           ['both',[115,110],[117,83],L.variance],
+           ['early',[55],[233],L.variance],
+           ['latest',[99],[44],L.alternative]]){
+           const u=L.condition(x,s,mode,v),w=L.condition(y,t,mode,v);
+           const f=L.ratio(u,w),rev=L.ratio(w,u);
+           f.forEach(({p,p10,p90,center},i)=>{
+             assert.ok(Math.abs(p+rev[i].p-1)<1e-11);
+             assert.ok(Math.abs(center*rev[i].center-1)<1e-11);
+             assert.ok(Math.abs(p10*rev[i].p90-1)<1e-6);
+             assert.ok(p10<=p90&&p10>0&&p>=0&&p<=1);
+           });
+           rows.push({mode,s,t,v,f});
+        }
+        print({a,b,rows,scale:L.scaleChance(99,80)});
+    """)
+    a, b = (l.paths(l.profile_bank(result[k], n=4096)) for k in ("a", "b"))
+    for row in result["rows"]:
+        opts = {"source": row["mode"], "variance": row["v"]}
+        target = order.ratio(
+            l.condition(a, row["s"], **opts), l.condition(b, row["t"], **opts)
+        )
+        for js, py in [
+            ("center", "ratio"),
+            ("p", "p_above"),
+            ("p10", "p10"),
+            ("p90", "p90"),
+        ]:
+            y = [sample[js] for sample in row["f"]]
+            np.testing.assert_allclose(y, target[py], rtol=2e-7, atol=1e-10)
+    assert result["scale"] == pytest.approx(
+        l.normal(np.log(99 / 80) / (2 * np.sqrt(l.VARIANCE)))
+    )
+    assert assets.ordering()["high"]["n"] == 147

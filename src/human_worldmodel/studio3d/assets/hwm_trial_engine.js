@@ -562,6 +562,8 @@
       return { tab: 'cohort', trialPage: 'individual', trialLens: 'fasting' };
     if (/^(?:개인\s*오차|혈당\s*오차|paths|profile errors|glucose errors)$/.test(tail))
       return { tab: 'cohort', trialPage: 'evidence', paths: true };
+    if (/^(?:두\s*사람\s*비교|농도\s*비교|혈장\s*농도\s*비교|order|compare two|compare plasma)$/.test(tail))
+      return { tab: 'cohort', trialPage: 'individual', trialLens: 'levels', order: true };
     if (/^(?:모의\s*채혈|혈장\s*농도|채혈|levels|plasma samples)$/.test(tail))
       return { tab: 'cohort', trialPage: 'individual', trialLens: 'levels' };
     if (/^(?:방문\s*보정|채혈\s*예측|혈장\s*검증|calibration|plasma checks)$/.test(tail))

@@ -196,10 +196,12 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     assert sources["hwm_beat_data.js"].startswith("hwm_tables_")
     assert sources["hwm_collection_data.js"].startswith("hwm_tables_")
     assert sources["hwm_collection_fit.js"].startswith("hwm_pack_")
-    for suffix in ("data", "engine", "parallel"):
+    for suffix in ("data", "engine", "parallel", "cells", "levels"):
         assert sources[f"hwm_trial_{suffix}.js"] == "hwm_body_geometry.js"
     assert sources["hwm_dynamics.js"] == "hwm_body_geometry.js"
-    for suffix in ("charts", "evidence", "view", "ui", "parallel_ui", "variation", "variation_ui", "paths_ui"):
+    assert sources["hwm_skin_model.js"] == "hwm_body_geometry.js"
+    for suffix in ("charts", "evidence", "view", "ui", "parallel_ui", "variation", "variation_ui",
+                   "paths_ui", "cells_ui", "order_ui", "levels_ui", "screen_ui"):
         assert sources[f"hwm_trial_{suffix}.js"].startswith("hwm_pack_")
     for name in ("hwm_islet_data.js", "hwm_glomerulus_data.js", "hwm_sglt2_data.js", "hwm_exposure_routes_data.js"):
         assert sources[name] == "hwm_micro_geometry.js"
@@ -29673,6 +29675,76 @@ def test_synthetic_trial_uses_only_mock_early_draws_and_keeps_calibration_separa
     assert field("l-6").input_value() == "100"
     press("lens", "pair")
     assert field("period").input_value() == "repeat" and field("minute").input_value() == "90"
+    assert page.inner_text("#w-events") == before
+
+
+def test_synthetic_trial_compares_independent_visits_on_a_shared_plasma_clock(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1400, "height": 960})
+    page.goto(base + "?lang=ko#world/trial/order", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#xp-vp-order:visible")
+    page.context.set_offline(True)
+    before = page.inner_text("#w-events")
+
+    def field(k):
+        return page.locator("#xp-vp-" + k)
+
+    def read(k):
+        return field(k).inner_text()
+
+    def press(k, v):
+        page.click(f'[data-xp-vp-{k}="{v}"]')
+
+    def slide(k, v):
+        field(k).evaluate(
+            '(el, x) => { el.value = x; el.dispatchEvent(new Event("input")) }', v
+        )
+
+    assert read("id") == "S0001" and "S0002" in read("o-peer")
+    assert field("l-alone").is_hidden() and field("o-live").is_visible()
+    press("o-focus", "24")
+    assert read("at") == "24:00" and read("o-chance") == "51.4%"
+    assert read("o-ratio") == "1.02×" and read("o-interval") == "0.57 – 1.81"
+    assert "0.1456" in read("o-results") and "0.1648" in read("o-results")
+    field("o-study").select_option("h24")
+    assert "0.2207" in read("o-results") and "0.1885" in read("o-results")
+    slide("l-6", 130)
+    page.wait_for_function("document.querySelector('#xp-vp-o-chance').innerText==='73.8%'")
+    assert read("o-interval") == "0.75 – 2.37"
+    first, second = read("o-current")[1:], read("o-compared")[1:]
+    field("o-swap").click()
+    assert read("id") == "S0002" and read("o-chance") == "26.2%"
+    assert field("o-6").input_value() == "130" and field("l-6").input_value() == "100"
+    assert (second, first) == (read("o-current")[1:], read("o-compared")[1:])
+    field("l-source").select_option("early")
+    assert field("o-6").is_disabled() and field("o-baseline").is_hidden()
+    field("l-reset").click()
+    assert read("o-chance") == "48.6%" and field("o-6").input_value() == "100"
+    field("o-swap").click()
+    field("expand").click()
+    field("egfr").fill("35")
+    field("expand").click()
+    assert read("o-chance") == "84.0%" and field("o-swap").is_disabled()
+    field("restore").click()
+    assert read("o-chance") == "51.4%" and field("o-swap").is_enabled()
+    field("next").click()
+    assert read("id") == "S0002" and "S0003" in read("o-peer")
+    field("o-prev").click()
+    assert "S0001" in read("o-peer")
+    page.set_viewport_size({"width": 320, "height": 810})
+    assert page.eval_on_selector("#xp-cohort", "el=>el.scrollWidth<=el.clientWidth+2")
+    press("o-mode", "one")
+    assert field("l-point").is_visible() and field("o-live").is_hidden()
+    press("o-mode", "two")
+    press("page", "design")
+    field("n").fill("1")
+    field("apply").click()
+    press("page", "individual")
+    assert field("o-empty").is_visible() and field("order").is_hidden()
+    assert field("l-point").is_visible() and field("o-live").is_hidden()
     assert page.inner_text("#w-events") == before
 
 
