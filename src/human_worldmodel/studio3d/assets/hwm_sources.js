@@ -136,6 +136,7 @@
     const types = {
       article: 'JOUR',
       trial: 'DATA',
+      regulatory: 'RPRT',
       chapter: 'CHAP',
       correction: 'JOUR',
       supplement: 'DATA',

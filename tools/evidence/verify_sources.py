@@ -19,12 +19,12 @@ from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 
 if __package__:
-    from .source_index import UNRESOLVED, load, verify
+    from .source_index import DOCUMENTS, UNRESOLVED, load, verify
 else:
-    from source_index import UNRESOLVED, load, verify
+    from source_index import DOCUMENTS, UNRESOLVED, load, verify
 
 
-def fetch(url, *, binary=False):
+def fetch(url, *, binary=False, limit=12_000_000):
     request = Request(
         url,
         headers={
@@ -36,7 +36,7 @@ def fetch(url, *, binary=False):
             time.sleep(2**attempt)
         try:
             with urlopen(request, timeout=35) as response:
-                body = response.read(12_000_000)
+                body = response.read(limit)
             return body if binary else json.loads(body)
         except (OSError, ValueError) as e:
             if attempt == 2 or (isinstance(e, HTTPError) and e.code in (400, 403, 404)):
@@ -125,6 +125,11 @@ def check_other(row, by_id):
             or str(record["publicationYear"]) != row["year"]
         ):
             raise ValueError("dataset metadata changed")
+    elif row["kind"] == "regulatory":
+        site, digest = DOCUMENTS[row["id"]]
+        data = fetch("https://" + site, binary=True, limit=50_000_000)
+        if row["site"] != site or sha256(data).hexdigest() != digest:
+            raise ValueError("regulatory document version changed")
     elif row["kind"] == "trial":
         if not re.fullmatch(r"NCT\d{8}", row["id"]):
             raise ValueError("invalid trial ID")

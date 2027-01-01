@@ -92,6 +92,7 @@ ROLES = {
 KINDS = {
     "article": ("논문", "Article"),
     "trial": ("임상시험 등록 결과", "Trial results"),
+    "regulatory": ("규제기관 자료", "Regulatory document"),
     "chapter": ("책의 장", "Book chapter"),
     "dataset": ("데이터셋", "Dataset"),
     "software": ("소프트웨어", "Software"),
@@ -122,7 +123,22 @@ PMC = re.compile(r"\bPMC\d{5,9}(?:\b|(?=_))", re.IGNORECASE)
 ARXIV = re.compile(
     r"(?:arxiv\s*:\s*|arxiv\.org/(?:abs|pdf)/)(\d{4}\.\d{4,5})", re.IGNORECASE
 )
+DOCUMENTS = {
+    "FDA-204629": (
+        "www.accessdata.fda.gov/drugsatfda_docs/nda/2014/204629Orig1s000ClinPharmR.pdf",
+        "bd76285728edfc1a96e2f9dcbf29d8f0f7b1bb5fb05f5939ea1f70232d9df47d",
+    ),
+    "EMA-137741": (
+        "www.ema.europa.eu/en/documents/assessment-report/jardiance-epar-public-assessment-report_en.pdf",
+        "e3fc38c5fc9d4ed575e6395a9b4ad228e8de6b03f9a55848fd9d274dee36376a",
+    ),
+    "SPL-JARDIANCE-32": (
+        "dailymed.nlm.nih.gov/dailymed/services/v2/spls/faf3dd6a-9cd0-39c2-0d2e-232cb3f67565.xml",
+        "9e3acb82b92269c08ced31428d494950b168418319816f16981a4d4bb2a7111d",
+    ),
+}
 SITES = {
+    *(v[0].partition("/")[0] for v in DOCUMENTS.values()),
     "www.airkorea.or.kr",
     "clinicaltrials.gov",
     "www.cdc.gov",
@@ -234,6 +250,11 @@ def verify(entries):
             or ".." in site
         ):
             raise ValueError("untrusted source site " + k)
+        if r["kind"] == "regulatory" or site.partition("/")[0] in {
+            v[0].partition("/")[0] for v in DOCUMENTS.values()
+        }:
+            if r["kind"] != "regulatory" or k not in DOCUMENTS or site != DOCUMENTS[k][0]:
+                raise ValueError("unverified regulatory source " + k)
         if r["kind"] == "trial" or site.startswith("clinicaltrials.gov/"):
             if (
                 r["kind"] != "trial"
