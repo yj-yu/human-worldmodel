@@ -241,7 +241,7 @@
   }
   // Apparent oral-event equivalents and central plasma, including lag and
   // carryover from previous events at periodicity. No organ concentrations.
-  function kinetics(p, mg, steady = true) {
+  function interval(p, mg, steady = true) {
     area(p, mg);
     assert(typeof steady === 'boolean', 'interval');
     const { cl, vc, vp, ka } = p;
@@ -280,6 +280,10 @@
         eliminated = max(0, initial - state.mass);
       return { ...state, t, eliminated, auc: (1000 * eliminated) / cl };
     }
+    return { read, initial };
+  }
+  function kinetics(p, mg, steady = true) {
+    const { read, initial } = interval(p, mg, steady);
     // Locate the highest sampled peak before refining its neighborhood.
     const trace = Array.from({ length: 145 }, (_, i) => read(i / 6));
     const candidate = trace.reduce((a, b) => (a.plasma >= b.plasma ? a : b));
@@ -288,7 +292,7 @@
     for (let i = 0; i < 26; i++) {
       const a = l + (h - l) / 3,
         b = h - (h - l) / 3;
-      if (at(a).plasma > at(b).plasma) h = b;
+      if (read(a).plasma > read(b).plasma) h = b;
       else l = a;
     }
     const peak = read((l + h) / 2);
@@ -448,6 +452,10 @@
     if (/^(?:무작위\s*배정|배정|randomi[sz]ed|parallel)$/.test(tail))
       return { tab: 'cohort', trialPage: 'parallel' };
     if (/^(?:개인|한 사람|individual|profile)$/.test(tail)) return { tab: 'cohort', trialPage: 'individual' };
+    if (/^(?:개인차|반응\s*범위|variation|variability)$/.test(tail))
+      return { tab: 'cohort', trialPage: 'individual', trialLens: 'variation' };
+    if (/^(?:공복\s*혈당(?:\s*미상)?|혈당\s*미상|fasting|missing fpg)$/.test(tail))
+      return { tab: 'cohort', trialPage: 'individual', trialLens: 'fasting' };
     if (/^(?:재모집|시험 재현|resampling|resample)$/.test(tail))
       return { tab: 'cohort', trialPage: 'evidence', resampling: true };
     if (/^(?:하위집단|하위 집단|subgroups)$/.test(tail))
@@ -490,6 +498,8 @@
   S.Trial = Object.freeze({
     request,
     uniform,
+    draws,
+    interval,
     quantile,
     filtration,
     defaults,

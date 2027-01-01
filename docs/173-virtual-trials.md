@@ -3,6 +3,8 @@
 [가상 임상시험 열기](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial) ·
 [모집](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/design) ·
 [한 사람](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/individual) ·
+[같은 조건의 개인차](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/variation) ·
+[공복혈당 미상](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/fasting) ·
 [실측 대조](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/validation) ·
 [하위집단 차이](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/subgroups) ·
 [무작위 배정](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/randomized) ·
@@ -40,6 +42,74 @@
    표본 수, 변화량, 예측 잔차와 등록 자료를 볼 수 있다. 이 표에는
    [미리 고정한 예측](../tools/evidence/EXPOSURE_COHORT_LOCK.md)을 쓴다.
    위의 모집 조건이나 개인 입력을 바꿔도 역사적 검증 결과는 그대로 유지한다.
+
+## 같은 조건에서 개인차와 누락 검사를 따로 보기
+
+[개인차 그래프](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/variation)에서
+‘입력값 편집’으로 한 사람의 연령·성별·체격·검사값을 바꾼다. eGFR은
+바로 아래 슬라이더로도 바꿀 수 있다. 나머지 관측값을 고정한 채
+1,024쌍을 계산한다. 원본과 현재의 차이는 쌍마다 먼저 빼고 백분위를
+구한다. 시간별 중앙선이 한 사람의 경로를 뜻하지는 않는다. 왼쪽 3D와
+혈장 곡선은 계속 선택한 한 명을 따른다.
+
+- **약물 이동만** 바꾸면 청소율·말초 분포 용적·흡수 속도에 논문의 분산을
+  적용한다. 청소율과 말초 분포 용적의 상관을 유지한다.
+- **혈당 반응만** 바꾸면 기준 혈당·최대 반응·HbA1c 전환 속도의 차이를
+  반영한다. ‘입력값 그대로’를 선택하면 기준 혈당의 무작위 효과가 빠진다.
+- 요소를 고르는 메뉴는 이 그래프에만 적용된다. 모형 설정에서 개인차를
+  끄면 전체 집단과 이 그래프 모두 고정 효과만 남는다. 분산 요인 사이의
+  상호작용이 있으므로 두 폭을 더해 전체 폭으로 해석할 수 없다.
+- HbA1c·공복혈당은 주 단위 위약 대비 차이다. 혈장 농도와 누적 노출량은
+  첫날 또는 반복 투여 중 선택한 구간의 시간별 값이다. 누적 노출량은
+  0시점부터의 농도 적분이며, 반복 투여 24시간 적분은 1일 AUC와 일치한다.
+
+시드 1245, S0001, 10 mg, 24주, 기본 모형에서 eGFR만 약 99.9에서 35로
+낮추면 다음과 같다. 표의 원본과 현재는 1,024개 계산의 **중앙값**이다.
+
+| 모형 출력 | 원본 | 현재 | 쌍별 차이의 P10 / P50 / P90 |
+|---|---:|---:|---:|
+| 반복 투여 24시간 AUC (ng·h/mL) | 993.8 | 1409.2 | +259.0 / +415.5 / +668.9 |
+| 반복 투여 90분 혈장 (ng/mL) | 117.5 | 148.7 | +23.9 / +31.0 / +39.3 |
+| Δ HbA1c (%p) | −0.788 | −0.593 | +0.109 / +0.199 / +0.335 |
+| Δ 공복혈당 (mg/dL) | −30.8 | −23.0 | +4.3 / +7.9 / +13.3 |
+
+신장 기능이 낮아지면서 모형의 약물 노출은 늘지만 혈당 감소 폭은
+작아진다. 여기서 혈당 차이의 양수는 **감소 폭이 작아짐**을 뜻한다.
+이 범위는 공개된 모형 안의 개인차만 보여준다. 실제 유효성, 모형 오차,
+측정 오차와 불확실성을 모두 포함하는 개인 예측 구간은 아니다.
+
+### 공복혈당이 없을 때
+
+[공복혈당 미상](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/fasting)에서는
+기존 공복혈당을 가리고 HbA1c로 기초 공복혈당의 10·50·90백분위를 구한다.
+같은 가상 인물의 다른 입력과 무작위 효과는 고정한다. 각 행은 시작 혈당에
+대한 가정이다. 약효의 10·50·90백분위로 읽지 않는다. 예를 들어 초기 HbA1c가
+9%면 공복혈당을 125.1, 208.7, 278.6 mg/dL로 가정한다. 마지막 값은 모형
+범위를 벗어나므로 약효 계산을 비워 둔다. 원본과 비교 화면으로 돌아와도
+기존 공복혈당은 바뀌지 않는다. 직접 바꾼 다른 항목은 유지된다.
+
+미국 NHANES 2011년부터 2020년 3월까지의 공복 검사 764건으로 학습했다.
+학습과 다른 시기의 값을 숨겨 평가한 결과, 연령과 성별만 썼을 때보다
+HbA1c를 썼을 때 중앙값의 평균 절대오차가 작았다. 2021–23년에는
+42.08에서 30.83 mg/dL로, 2007–10년에는 38.21에서 31.27 mg/dL로
+줄었다. 일곱 개 항목을 모두 쓰면 각각 30.52와 31.47이었다. 두 시기
+모두에서 개선되지 않아 간단한 모형을 채택했다. 당시의 검사값을 가린
+평가이므로 미래 혈당이나 치료 효과의 정확도를 입증하지 않는다.
+집단 분류는 혈당 추정식에 넣지 않는다.
+
+[평가 계획](../tools/evidence/EXPOSURE_COHORT_FASTING_PLAN.md) ·
+[집단별 오차와 한계](../tools/evidence/EXPOSURE_COHORT_FASTING.md) ·
+[Python 코드](../src/human_worldmodel/trials/variation.py)
+
+```python
+from human_worldmodel.trials import generator, variation
+
+q = generator.generate(1, seed=1245)
+comparison = variation.compare(q, {**q, "egfr": [35]})
+print(comparison["metrics"]["delta_a1c"]["difference"])
+without_fpg = {k: v for k, v in q.items() if k != "fpg"}
+print(variation.scenarios({**without_fpg, "a1c": [9.0]}))
+```
 
 ## 개인 입력과 분류의 의미
 

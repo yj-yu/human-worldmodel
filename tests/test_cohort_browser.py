@@ -281,3 +281,79 @@ def test_randomized_csv_rebuilds_weighted_means_and_never_accepts_one_sided_stra
         assert np.dot(
             wt, [float(v["assigned_change_pp"]) for v in assigned]
         ) == pytest.approx(values["mean_change_pp"], abs=1e-7)
+
+
+def test_paired_profile_ranges_and_missing_assay_in_both_runtimes():
+    from human_worldmodel.trials import variation as v
+
+    cases = node("""
+      require('./hwm_trial_variation.js');
+      const V=HWMStudio.TrialVariation;
+      assert.equal(T.request('가상 환자 공복혈당 미상').trialLens,'fasting');
+      assert.equal(T.request('virtual trial variation').trialLens,'variation');
+      assert.equal(T.request('가상 임상시험 개인차').trialLens,'variation');
+      const q=T.generate({n:1})[0];
+      const v=V.compare(q,{...q,group:4,effects:Array(6).fill(1)});
+      assert.deepEqual(v.atWeek(24).deltaA1c.difference,[0,0,0]);
+      assert.throws(()=>V.compare(q,q,{n:0}),RangeError);
+      assert.throws(()=>V.compare(q,q,{seed:-1}),RangeError);
+      assert.throws(()=>V.compare(q,q,{source:'ancestry'}),RangeError);
+      assert.throws(()=>V.fasting('8'),RangeError);
+      assert.throws(()=>v.series('age'),RangeError);
+      assert.throws(()=>v.atHour(-1),RangeError);
+      const configs=[
+         [{}, {egfr:35}],
+         [{n:122,source:'pk',seed:0,mg:25,smoking:'former',background:'metformin+su',weeks:4,hour:24}, {female:true}],
+         [{n:31,source:'response',seed:4294967295,measured:true,weeks:52,steady:false,hour:0.49}, {bmi:23.8, fpg:221}],
+         [{n:1,source:'fixed',weeks:0,mg:0}, {a1c:9}],
+         [{n:13,variable:false,steady:false,mg:10,hour:24,background:'pioglitazone'}, {age:78,duration:0}]
+      ];
+      print(configs.map(([options,edit])=>{
+        const cfg={...T.standard,steady:true,hour:1.5,...options};
+        const a=T.edit(q,edit), b=V.compare(q,a,options);
+        const {flagged,...week}=b.atWeek(cfg.weeks), hour=b.atHour(cfg.hour);
+        const c={...a};
+        delete c.fpg;
+        assert.deepEqual(V.scenarios(c,options),V.scenarios(a,options));
+        if(b.n===13){
+          assert.equal(b.source,'fixed');
+          for(const name of ['plasma','cumulative','deltaA1c','deltaFpg']){
+            const ps=b.series(name);
+            assert(ps.slice(1).every((x,i)=>x.x>ps[i].x));
+            assert.deepEqual(ps.at(-1).current,(name in hour?hour:b.atWeek(52))[name].current);
+          }
+        }
+        return {edit,options,metrics:{...week,...hour},flagged,scenarios:V.scenarios(a,options)};
+      }));
+    """)
+    q = g.generate(1, seed=1245)
+    aliases = {"deltaA1c": "delta_a1c", "deltaFpg": "delta_fpg"}
+    for case in cases:
+        cfg = case["options"].copy()
+        a = {**q, **{k: [val] for k, val in case["edit"].items()}}
+        if not cfg.pop("variable", True):
+            cfg["source"] = "fixed"
+        result = v.compare(q, a, **cfg)
+        assert case["flagged"] == result["flagged"]
+        for k, d in case["metrics"].items():
+            for name, values in d.items():
+                np.testing.assert_allclose(
+                    values,
+                    result["metrics"][aliases.get(k, k)][name],
+                    atol=1e-9,
+                    rtol=1e-10,
+                )
+        settings = {
+            k: val
+            for k, val in case["options"].items()
+            if k in ("mg", "weeks", "variable", "background", "smoking", "measured")
+        }
+        for js, py in zip(case["scenarios"], v.scenarios(a, **settings), strict=True):
+            assert js["fpg"] == pytest.approx(py["fpg"])
+            assert js["quantile"] == py["quantile"]
+            if py["response"] is None:
+                assert js["response"] is None
+            else:
+                assert {
+                    aliases.get(k, k): val for k, val in js["response"].items()
+                } == pytest.approx(py["response"], abs=1e-9)

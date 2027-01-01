@@ -118,6 +118,8 @@
   function individual(t) {
     return `<section id="xp-vp-individual" class="xp-card vp-pane" hidden>
    <div class="xp-row"><h3 id="xp-vp-edit-title"></h3>${btn('restore', t('원본 복원', 'Restore profile'))}</div>
+   ${S.TrialVariationUI.intro(t)}
+   <div id="xp-vp-editor" class="vp-lab">
    <small>${t('가상 인물 한 명의 조건을 바꿔 비교합니다. 변경값은 이 창에서만 사용하며 집단 통계와 내보내기에는 포함하지 않습니다.', 'Edit one synthetic participant. Changes stay in this window, separate from cohort statistics and CSV export.')}</small>
    <div id="xp-vp-inputs" class="vp-fields">
    ${field('age', t('연령', 'Age'), t('세', 'y'), true)}
@@ -128,13 +130,16 @@
    ${field('duration', t('진단 후 기간', 'Since diagnosis'), t('년', 'y'))}
    ${field('a1c', t('초기 HbA1c', 'Initial HbA1c'), '%')}
    ${field('fpg', t('공복혈당', 'Fasting glucose'), 'mg/dL')}
+   <div id="xp-vp-f-masked" hidden><span>${t('공복혈당', 'Fasting glucose')}</span><b>${t('입력값 제외', 'Masked')}</b></div>
    ${field('egfr', 'eGFR', 'mL/min/1.73m²')}
    <label>${t('조사상 인종·민족', 'Survey group')}${select('category', t('개인의 조사 집단', 'Individual survey group'), groups(t))}</label>
    </div>
    <small>${t('조사상 인종·민족만 바꿔도 측정값은 유지됩니다. 이름표는 약효에 영향을 주지 않습니다.', 'Changing a survey label here keeps all measurements fixed. The label has no direct drug effect.')}</small>
    <details id="xp-vp-renal"><summary>${t('크레아티닌으로 eGFR 계산', 'Calculate eGFR from creatinine')}</summary><div class="xp-row">${field('creatinine', t('혈청 크레아티닌', 'Serum creatinine'), 'mg/dL', false, [0.2, 8])}${btn('calculate', t('추정치 적용', 'Use estimate'))}</div>
     <small>${t('현재 나이와 성별을 사용하는 인종 계수 없는 CKD-EPI 2021 식입니다. 다시 계산할 때만 적용됩니다.', 'CKD-EPI 2021 without race. Uses age and recorded sex at the time you press the button.')}</small></details>
+   </div>
    <div class="vp-alert" id="xp-vp-edit-error" role="alert" hidden></div>
+   <div id="xp-vp-pair" class="vp-lab">
    <div class="xp-row"><small id="xp-vp-edit-note" role="status"></small>${btn('typical', t('무작위 효과 끄기', 'Turn off random effects'))}</div>
    <div id="xp-vp-counter"></div>
    <small>${t('종료값은 초기값에 위약 대비 차이만 더한 값입니다. 자연 경과나 대조군 변화는 포함하지 않습니다.', 'The end value adds only the placebo-adjusted contrast to baseline. The model omits background drift and control-arm changes.')}</small>
@@ -146,6 +151,8 @@
    </section>
    <div class="vp-alert" id="xp-vp-edit-tail" hidden></div>
    <small>${t('체중과 키로 BMI를 구합니다. 이 모형에서 체격은 BMI로 반영됩니다. 혈중 노출은 신장 기능이 낮을수록 늘어도 혈당 반응은 줄어들 수 있습니다.', 'Height and weight determine BMI, the model’s size variable. Lower filtration can increase exposure while reducing the glucose response.')}</small>
+   </div>
+   ${S.TrialVariationUI.markup(t)}
   </section>`;
   }
   function evidence(t) {

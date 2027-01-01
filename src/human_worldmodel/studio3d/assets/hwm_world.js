@@ -4118,6 +4118,8 @@
       ['#world/trial/design', ['exposure', { tab: 'cohort', trialPage: 'design' }]],
       ['#world/trial/randomized', ['exposure', { tab: 'cohort', trialPage: 'parallel' }]],
       ['#world/trial/individual', ['exposure', { tab: 'cohort', trialPage: 'individual' }]],
+      ['#world/trial/variation', ['exposure', { tab: 'cohort', trialPage: 'individual', trialLens: 'variation' }]],
+      ['#world/trial/fasting', ['exposure', { tab: 'cohort', trialPage: 'individual', trialLens: 'fasting' }]],
       ['#world/trial/validation', ['exposure', { tab: 'cohort', trialPage: 'evidence' }]],
       ['#world/trial/subgroups', ['exposure', { tab: 'cohort', trialPage: 'evidence', within: true }]],
       ['#world/trial/resampling', ['exposure', { tab: 'cohort', trialPage: 'evidence', resampling: true }]],

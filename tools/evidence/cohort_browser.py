@@ -8,6 +8,7 @@ from pathlib import Path
 
 from . import cohort_cases as cases
 from . import cohort_dispersion as spread
+from . import cohort_fasting_score as masked
 from . import cohort_glucose as glucose
 from . import cohort_score as score
 from . import cohort_subgroup_score as subgroup
@@ -61,6 +62,36 @@ def dispersion():
     }
 
 
+def fasting():
+    """Package only the selected baseline scenarios and their transfer checks."""
+    study = masked.read()
+    q = masked.fit.model()
+    method = study["selected"]
+    if method != "a1c" or q["terms"][method] != ["a1c"]:
+        raise ValueError("Review baseline inputs before changing the scenario")
+
+    def stats(era):
+        block = study["evaluations"][era]["weighted"]
+        return {
+            "n": block["n"],
+            "coverage": block["scores"][method]["coverage"],
+            "mae": {
+                k: block["scores"][k]["mae"]
+                for k in ("constant", "demographic", method, "profile")
+            },
+        }
+
+    return {
+        "model": method,
+        "training": q["training"]["n"],
+        "scale": q["scale"][method],
+        "response": q["response"],
+        "weights": q["weights"][method],
+        "quantiles": q["quantiles"],
+        "checks": {era: stats(era) for era in masked.PERIODS},
+    }
+
+
 def build():
     generator = validation.verify()
     survey = validation.load()
@@ -106,6 +137,7 @@ def build():
         "generator": generator,
         "trials": studies,
         "dispersion": dispersion(),
+        "fasting": fasting(),
         "within": {
             "rows": [{k: v for k, v in r.items() if k != "y"} for r in within["rows"]],
             "scores": within["all"],

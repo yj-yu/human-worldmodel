@@ -87,6 +87,26 @@
     });
     bind('r-export', () => parallel.save(design, protocol));
     const isCase = () => page === 'individual';
+    const personal = S.TrialVariationUI.create({
+      node,
+      t,
+      on,
+      bind,
+      listen,
+      toggle,
+      mark,
+      write,
+      html,
+      show,
+      set,
+      val,
+      draw,
+      change,
+      updateEditor,
+      lens: initial.trialLens,
+      follow,
+      seek,
+    });
     const numField = (k) => node(k).valueAsNumber;
     function warning(k, s = '') {
       write(k, s);
@@ -168,6 +188,7 @@
         index = 0;
         edited = false;
         editor = null;
+        personal.clear();
         simulate();
         openPage(designReturn);
         node(designReturn === 'parallel' ? 'r-recruit' : 'design-open').focus({ preventScroll: true });
@@ -186,6 +207,7 @@
       if (i === index) return;
       index = i;
       editor = null;
+      personal.clear();
       edited = false;
       if (isCase()) loadEditor();
       draw();
@@ -317,6 +339,10 @@
         out = { female: val('female') === 'f', group: T.groups.indexOf(val('category')) };
       for (const k of fields) {
         if (k === (weightMode ? 'bmi' : 'weight')) continue;
+        if (k === 'fpg' && personal.masked()) {
+          out.fpg = editor.fpg;
+          continue;
+        }
         const value = read(k, false);
         out[k] = val(k) === untouched[k] ? p[k] : value;
       }
@@ -427,8 +453,20 @@
       );
     }
     function individual() {
-      contributions();
       write('edit-title', code(selected.q) + ' · ' + t('개인 조건', 'Individual profile'));
+      if (
+        !personal.render(
+          baselineRow.q,
+          selected.q,
+          protocol,
+          design.seed,
+          val('period') === 'repeat',
+          minute,
+          edited,
+        )
+      )
+        return;
+      contributions();
       write(
         'edit-note',
         protocol.variable
@@ -527,13 +565,18 @@
     }
     const clock = (m) =>
       String(floor(m / 60)).padStart(2, '0') + ':' + String(floor(m % 60)).padStart(2, '0');
-    function plasmaChart(sample) {
+    let plasmaMarker;
+    function plasmaChart(sample, resize = false) {
+      if (!resize && plasmaMarker?.curve === kinetic && plasmaMarker.move) {
+        plasmaMarker.move(sample.t, sample.plasma);
+        return;
+      }
       const data = (curve, color, dashed = false) => ({
         series: curve.trace.map((v) => ({ x: v.t, y: v.plasma })),
         color,
         dashed,
       });
-      C.chart(
+      const move = C.chart(
         node('hour-graph'),
         [...(originalCurve ? [data(originalCurve, '#9db4fd', true)] : []), data(kinetic, palette[0])],
         24,
@@ -541,12 +584,14 @@
         t,
         'plasma',
       );
+      plasmaMarker = { curve: kinetic, move };
     }
     function paint() {
       if (!active || page === 'evidence' || !kinetic) return;
       const s = kinetic.read(min(24, minute / 60)),
         p = selected.q;
       set('minute', floor(minute));
+      if (isCase()) personal.clock(minute);
       node('minute').setAttribute('aria-valuetext', clock(minute));
       write('now', num(s.plasma));
       write('at', clock(minute));
@@ -761,8 +806,8 @@
     listen('category', 'change', () => updateEditor('category'));
     const resize = new ResizeObserver(() => {
       if (!active || !kinetic || page === 'evidence') return;
-      plasmaChart(kinetic.read(minute / 60));
-      if (isCase()) trajectory();
+      plasmaChart(kinetic.read(minute / 60), true);
+      if (isCase() && personal.pair()) trajectory();
     });
     resize.observe(node('hour-graph'));
     resize.observe(node('track'));
@@ -775,6 +820,8 @@
     function close() {
       if (!active) return;
       active = false;
+      plasmaMarker = null;
+      personal.clear();
       stop();
       cancelAnimationFrame(frame);
       scene.set({}, false);
@@ -821,6 +868,7 @@
         close();
         resize.disconnect();
         parallel.dispose();
+        personal.dispose();
         editor = null;
         people = null;
         sim = null;

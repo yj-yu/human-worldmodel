@@ -257,6 +257,15 @@
     }
     s += `<line x1="${x(at.x)}" x2="${x(at.x)}" y1="${top}" y2="${base}" stroke="#c4edf7" stroke-dasharray="3 2"/><circle cx="${x(at.x)}" cy="${y(at.y)}" r="4" fill="#eafffe" stroke="#3cdec7" stroke-width="2"/>`;
     host.innerHTML = `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${s}</svg>`;
+    const line = host.querySelector('line'),
+      point = host.querySelector('circle');
+    return (a, b) => {
+      const left = x(a);
+      line.setAttribute('x1', left);
+      line.setAttribute('x2', left);
+      point.setAttribute('cx', left);
+      point.setAttribute('cy', y(b));
+    };
   }
   let sites;
   function overlay(t, q, sample) {

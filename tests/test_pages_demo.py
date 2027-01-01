@@ -198,7 +198,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     assert sources["hwm_collection_fit.js"].startswith("hwm_pack_")
     for suffix in ("data", "engine", "parallel"):
         assert sources[f"hwm_trial_{suffix}.js"] == "hwm_body_geometry.js"
-    for suffix in ("charts", "evidence", "view", "ui", "parallel_ui"):
+    for suffix in ("charts", "evidence", "view", "ui", "parallel_ui", "variation", "variation_ui"):
         assert sources[f"hwm_trial_{suffix}.js"].startswith("hwm_pack_")
     for name in ("hwm_islet_data.js", "hwm_glomerulus_data.js", "hwm_sglt2_data.js", "hwm_exposure_routes_data.js"):
         assert sources[name] == "hwm_micro_geometry.js"
@@ -29510,6 +29510,75 @@ def test_synthetic_trial_matches_profile_to_panel_without_exporting_edits(staged
     page.click('#w-dialog [data-w="dismiss"]')
     assert page.inner_text("#w-events") == timeline
     assert not any(event.is_set() for event in started.values())
+
+
+def test_synthetic_trial_uses_paired_variability_and_omits_a_masked_assay(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1400, "height": 950})
+    page.goto(base + "?lang=en#world/trial/variation", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#xp-vp-v-plot svg:visible")
+    page.context.set_offline(True)
+
+    def field(key):
+        return page.locator("#xp-vp-" + key)
+
+    def read(key):
+        return field(key).inner_text()
+
+    def lens(name):
+        page.click(f'[data-xp-vp-lens="{name}"]')
+
+    def slide(key, value):
+        field(key).evaluate(
+            '(el, v) => { el.value = v; el.dispatchEvent(new Event("input")) }', value
+        )
+
+    assert read("v-center") == "−0.788"
+    slide("v-renal", 35)
+    assert read("v-center") == "−0.593" and "+0.199" in read("v-table")
+    field("v-source").select_option("pk")
+    assert read("v-center") == "−0.605"
+    field("v-metric").select_option("plasma")
+    assert read("v-center") == "148.7"
+    field("period").select_option("first")
+    slide("v-time", 18)
+    assert read("v-center") == "0.0" and field("minute").input_value() == "18"
+    field("expand").click()
+    field("fpg").fill("136.901234")
+    field("a1c").fill("9")
+    lens("fasting")
+    assert field("fpg").is_disabled()
+    assert "278.6" in read("f-table") and "—" in read("f-table")
+    assert field("f-out").is_visible() and "30.8" in read("f-check")
+    before = read("f-table")
+    field("expand").click()
+    field("category").select_option("other")
+    assert read("f-table") == before
+    slide("f-a1c", 8)
+    assert "175.5" in read("f-level") and not field("f-out").is_visible()
+    lens("pair")
+    assert field("fpg").is_enabled() and field("fpg").input_value() == "136.901234"
+    assert field("a1c").input_value() == "8"
+    field("fpg").fill("")
+    assert field("edit-error").is_visible()
+    lens("fasting")
+    assert not field("edit-error").is_visible()
+    lens("pair")
+    assert field("edit-error").is_visible()
+    field("restore").click()
+    assert not field("edit-error").is_visible()
+    page.set_viewport_size({"width": 320, "height": 760})
+    for name in ("fasting", "variation"):
+        lens(name)
+        page.wait_for_selector(f"#xp-vp-{name} .vp-envelope svg:visible")
+        assert page.eval_on_selector("#xp-cohort", "el=>el.scrollWidth<=el.clientWidth+2")
+    page.click('[data-xp-vp-page="overview"]')
+    with page.expect_download() as download:
+        field("export").click()
+    assert "136.901234" not in download.value.path().read_text(encoding="utf-8-sig")
 
 
 def test_parallel_trial_preserves_assignments_and_exports_actual_arm_changes(staged_page):
