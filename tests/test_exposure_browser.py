@@ -175,3 +175,53 @@ def test_frozen_early_means_reproduced_and_future_excluded():
                 row["end"]["muscle_store"], abs=1e-8
             )
             assert got["end"]["fat"] == pytest.approx(row["end"]["fat_store"], abs=1e-8)
+
+
+def test_rendering_has_separate_scales_and_finite_frames():
+    node("""
+    for (const name of ['math','micro_mesh','gas_mesh','sglt2_data','sglt2_mesh',
+                        'micro_render','exposure_pose','exposure_micro','exposure_scene'])
+        require('./hwm_'+name+'.js');
+    const M=S.ExposureMicro,scenes={};
+    const checked=new Set();
+    function inspect(draws) {
+      for(const {mesh,pose} of draws) {
+        assert.ok(Number.isFinite(pose.scale)&&pose.scale>0);
+        for(const a of [pose.right,pose.up,pose.front])close(Math.hypot(...a),1,2e-6);
+        assert.ok(pose.center.every(Number.isFinite));
+        if (checked.has(mesh))continue;
+        checked.add(mesh);
+        assert.ok(mesh.indices.length>0);
+        for(const k of ['positions','normals','values'])assert.ok(mesh[k].every(Number.isFinite));
+        assert.ok(mesh.indices.every(i=>i*3<mesh.positions.length));
+      }
+    }
+    for (const low of [false,true]){
+      const sc={};
+      const v=M.initial('blood');
+      const sample={free:15,bound:93};
+      const a=M.layers(sc,v,{sample},low);
+      const b=M.layers(sc,v,{sample,filter:'none'},low);
+      assert.ok(a.length>b.length);
+      assert.equal(b.length,M.layers(sc,v,{sample:{free:0,bound:0}},low).length);
+      inspect(a);
+      const p=M.layers(sc,M.initial('pocket'),{},low);
+      const q=M.layers(sc,M.initial('complex'),{},low);
+      const r=M.layers(sc,M.initial('drug'),{},low);
+      assert.equal(p.length,2);
+      assert.equal(r.length,1);
+      assert.equal(r[0].mesh,p[1].mesh);
+      assert.equal(r[0].mesh,q[1].mesh);
+      assert.ok(p[0].pose.clipAt<0);
+      assert.equal(q[0].pose.clipAt,undefined);
+      inspect(p);
+      inspect(q);
+      const model=S.Sglt2Mesh.read(S.ExposurePose);
+      assert.deepEqual(model.paths.map(p=>p.length),[554,32,30]);
+      assert.equal(Object.keys(model.atoms).length,31);
+    }
+    assert.equal(S.ExposureScene.site({key:'FJ2564',group:'digestive'}),'stomach');
+    assert.equal(S.ExposureScene.site({key:'FJ2563',group:'digestive',name:'Esophagus'}),'');
+    assert.equal(S.ExposureScene.site({group:'bile'}),'');
+    assert.equal(S.ExposureScene.site({group:'portal'}),'portal');
+    """)
