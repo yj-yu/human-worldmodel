@@ -1,0 +1,218 @@
+{
+  "precommit": "024334c65c8b61b70b018334d68a5bf4ac1d1ff8",
+  "forecast": "dbe2b80d2a2a0993a82bf338cee74c9032d7744cdcc9d6ea6515f60b49459cc4",
+  "study": "NCT02863328",
+  "active": "Empagliflozin 25 mg",
+  "source_hashes": {
+    "NCT02863328.json": "843a549167de98a0db8acd17a453bcf737a512819d55510485a5df1f09a19a11",
+    "p9321749.xml": "e8ec4a28b5649266202b0b1b5252c5cbac2ae0deb7bc1a19b395faade7dc8e5f",
+    "Prot_000.pdf": "2353505113c885934e32b7507648f05fd7527a434cdf0826305a9d4676f06f96",
+    "SAP_001.pdf": "9a7d821eecee889bf14381628837f3dbe05565c62a0d85b284296835381ba546",
+    "PMC9321749.1.pdf": "578072a8fcc5b08759ffa3fa22443df31d81a4f2d715fa98ac3409191c4902e1",
+    "DOM-24-1338-s001.docx": "83cab0e228a6dbee3bc2e5a37e49052daec84904314563fa1707a092a058325f"
+  },
+  "registry": {
+    "a1c": {
+      "26": {
+        "outcome": 0,
+        "class": "In-trial",
+        "n": 395,
+        "mean": -0.9,
+        "digits": 1,
+        "sd": 0.9
+      },
+      "26_without_rescue": {
+        "outcome": 0,
+        "class": "On-treatment without rescue medication",
+        "n": 378,
+        "mean": -0.9,
+        "digits": 1,
+        "sd": 0.9
+      },
+      "52": {
+        "outcome": 2,
+        "class": null,
+        "n": 382,
+        "mean": -0.9,
+        "digits": 1,
+        "sd": 1.0,
+        "redundant_lowerLimit": "1.0"
+      }
+    },
+    "fpg": {
+      "26": {
+        "outcome": 4,
+        "class": "Week 26",
+        "n": 391,
+        "mean": -2.08,
+        "digits": 2,
+        "sd": 2.17
+      },
+      "52": {
+        "outcome": 4,
+        "class": "Week 52",
+        "n": 378,
+        "mean": -2.14,
+        "digits": 2,
+        "sd": 2.36
+      }
+    },
+    "targets": {
+      "26": {
+        "7.0": {
+          "outcome": 23,
+          "class": "Week 26",
+          "n": 395,
+          "yes": 158,
+          "no": 237
+        },
+        "6.5": {
+          "outcome": 24,
+          "class": "Week 26",
+          "n": 395,
+          "yes": 68,
+          "no": 327
+        }
+      },
+      "52": {
+        "7.0": {
+          "outcome": 23,
+          "class": "Week 52",
+          "n": 382,
+          "yes": 165,
+          "no": 217
+        },
+        "6.5": {
+          "outcome": 24,
+          "class": "Week 52",
+          "n": 382,
+          "yes": 83,
+          "no": 299
+        }
+      }
+    }
+  },
+  "week52_on_treatment": {
+    "age": {
+      "figure": "1A",
+      "rows": [
+        {
+          "baseline_n": 44,
+          "baseline_mean": 8.5,
+          "change": -0.5
+        },
+        {
+          "baseline_n": 256,
+          "baseline_mean": 8.2,
+          "change": -0.8
+        },
+        {
+          "baseline_n": 110,
+          "baseline_mean": 7.9,
+          "change": -0.8
+        }
+      ]
+    },
+    "race": {
+      "figure": "S3A",
+      "rows": [
+        {
+          "baseline_n": 353,
+          "baseline_mean": 8.1,
+          "change": -0.8
+        },
+        {
+          "baseline_n": 33,
+          "baseline_mean": 8.3,
+          "change": -0.5
+        },
+        {
+          "baseline_n": 21,
+          "baseline_mean": 8.2,
+          "change": -1.1
+        }
+      ]
+    },
+    "ethnicity": {
+      "figure": "S4A",
+      "rows": [
+        {
+          "baseline_n": 108,
+          "baseline_mean": 8.3,
+          "change": -0.9
+        },
+        {
+          "baseline_n": 302,
+          "baseline_mean": 8.1,
+          "change": -0.8
+        }
+      ]
+    },
+    "duration": {
+      "figure": "2A",
+      "rows": [
+        {
+          "baseline_n": 168,
+          "baseline_mean": 8.1,
+          "change": -0.8
+        },
+        {
+          "baseline_n": 130,
+          "baseline_mean": 8.2,
+          "change": -0.9
+        },
+        {
+          "baseline_n": 112,
+          "baseline_mean": 8.2,
+          "change": -0.6
+        }
+      ]
+    },
+    "bmi": {
+      "figure": "S11A",
+      "rows": [
+        {
+          "baseline_n": 23,
+          "baseline_mean": 8.3,
+          "change": -0.4
+        },
+        {
+          "baseline_n": 117,
+          "baseline_mean": 8.0,
+          "change": -0.6
+        },
+        {
+          "baseline_n": 139,
+          "baseline_mean": 8.1,
+          "change": -0.8
+        },
+        {
+          "baseline_n": 131,
+          "baseline_mean": 8.2,
+          "change": -1.0
+        }
+      ]
+    },
+    "a1c": {
+      "figure": "3A",
+      "rows": [
+        {
+          "baseline_n": 229,
+          "baseline_mean": 7.4,
+          "change": -0.5
+        },
+        {
+          "baseline_n": 105,
+          "baseline_mean": 8.5,
+          "change": -1.0
+        },
+        {
+          "baseline_n": 76,
+          "baseline_mean": 9.7,
+          "change": -1.4
+        }
+      ]
+    }
+  },
+  "targets_in_supplement": "No arm-specific percentages in the six odds ratio figures"
+}
