@@ -1,0 +1,1435 @@
+{
+  "spec": "89cb09b66d8b87a69f8b1cc16b69703ea3290d37e7bbf5835191a6269ea6ce87",
+  "model": "c01e7297722b7dd02654b7156c5b0fe0e1134f9ba7ad804d45f195ed7ed43cdb",
+  "replicates": 512,
+  "scales": {
+    "height": 10.423857,
+    "bmi": 6.060806,
+    "egfr": 20.998003,
+    "a1c": 1.045354,
+    "duration": 8.884535,
+    "fpg": 38.458854
+  },
+  "exam": {
+    "n": 383,
+    "metrics": [
+      "height",
+      "bmi",
+      "egfr",
+      "a1c",
+      "duration"
+    ],
+    "support": {
+      "age": {
+        "possible": 3,
+        "retained": [
+          "45-64/all/all",
+          "65-79/all/all"
+        ],
+        "weight": 0.885546184
+      },
+      "sex": {
+        "possible": 2,
+        "retained": [
+          "all/F/all",
+          "all/M/all"
+        ],
+        "weight": 1.0
+      },
+      "group": {
+        "possible": 5,
+        "retained": [
+          "all/all/hispanic",
+          "all/all/white",
+          "all/all/black",
+          "all/all/other"
+        ],
+        "weight": 0.959590592
+      },
+      "age_sex": {
+        "possible": 6,
+        "retained": [
+          "45-64/F/all",
+          "45-64/M/all",
+          "65-79/F/all",
+          "65-79/M/all"
+        ],
+        "weight": 0.885546184
+      },
+      "age_group": {
+        "possible": 15,
+        "retained": [
+          "45-64/all/hispanic",
+          "45-64/all/white",
+          "45-64/all/black",
+          "65-79/all/hispanic",
+          "65-79/all/white"
+        ],
+        "weight": 0.737820393
+      },
+      "sex_group": {
+        "possible": 10,
+        "retained": [
+          "all/F/hispanic",
+          "all/F/white",
+          "all/M/hispanic",
+          "all/M/white"
+        ],
+        "weight": 0.728249264
+      },
+      "age_sex_group": {
+        "possible": 30,
+        "retained": [
+          "45-64/F/white",
+          "45-64/M/white",
+          "65-79/F/white",
+          "65-79/M/white"
+        ],
+        "weight": 0.498687432
+      }
+    },
+    "seeds": {
+      "240401": {
+        "joint": {
+          "tables": {
+            "age": {
+              "means": {
+                "terms": 10,
+                "mae": 0.076534345
+              },
+              "contrasts": {
+                "terms": 5,
+                "mae": 0.097436436
+              }
+            },
+            "sex": {
+              "means": {
+                "terms": 10,
+                "mae": 0.073358256
+              },
+              "contrasts": {
+                "terms": 5,
+                "mae": 0.096650692
+              }
+            },
+            "group": {
+              "means": {
+                "terms": 20,
+                "mae": 0.085579186
+              },
+              "contrasts": {
+                "terms": 30,
+                "mae": 0.094742884
+              }
+            },
+            "age_sex": {
+              "means": {
+                "terms": 20,
+                "mae": 0.107861749
+              },
+              "contrasts": {
+                "terms": 30,
+                "mae": 0.155097101
+              }
+            },
+            "age_group": {
+              "means": {
+                "terms": 25,
+                "mae": 0.116820156
+              },
+              "contrasts": {
+                "terms": 50,
+                "mae": 0.160671531
+              }
+            },
+            "sex_group": {
+              "means": {
+                "terms": 20,
+                "mae": 0.115992652
+              },
+              "contrasts": {
+                "terms": 30,
+                "mae": 0.15480304
+              }
+            },
+            "age_sex_group": {
+              "means": {
+                "terms": 20,
+                "mae": 0.133753604
+              },
+              "contrasts": {
+                "terms": 30,
+                "mae": 0.18868244
+              }
+            }
+          },
+          "main": {
+            "terms": 140,
+            "mae": 0.164221814
+          },
+          "cross_means": {
+            "terms": 85,
+            "mae": 0.118501929
+          },
+          "category_only": {
+            "terms": 30,
+            "mae": 0.128721777
+          },
+          "one_way": {
+            "terms": 40,
+            "mae": 0.095318054
+          },
+          "one_way_means": {
+            "terms": 40,
+            "mae": 0.080262743
+          }
+        },
+        "pooled": {
+          "tables": {
+            "age": {
+              "means": {
+                "terms": 10,
+                "mae": 0.071730995
+              },
+              "contrasts": {
+                "terms": 5,
+                "mae": 0.082488278
+              }
+            },
+            "sex": {
+              "means": {
+                "terms": 10,
+                "mae": 0.079173893
+              },
+              "contrasts": {
+                "terms": 5,
+                "mae": 0.114838924
+              }
+            },
+            "group": {
+              "means": {
+                "terms": 20,
+                "mae": 0.150936893
+              },
+              "contrasts": {
+                "terms": 30,
+                "mae": 0.202203111
+              }
+            },
+            "age_sex": {
+              "means": {
+                "terms": 20,
+                "mae": 0.10983734
+              },
+              "contrasts": {
+                "terms": 30,
+                "mae": 0.151298584
+              }
+            },
+            "age_group": {
+              "means": {
+                "terms": 25,
+                "mae": 0.198941907
+              },
+              "contrasts": {
+                "terms": 50,
+                "mae": 0.282904768
+              }
+            },
+            "sex_group": {
+              "means": {
+                "terms": 20,
+                "mae": 0.198694964
+              },
+              "contrasts": {
+                "terms": 30,
+                "mae": 0.266103865
+              }
+            },
+            "age_sex_group": {
+              "means": {
+                "terms": 20,
+                "mae": 0.161248639
+              },
+              "contrasts": {
+                "terms": 30,
+                "mae": 0.193448518
+              }
+            }
+          },
+          "main": {
+            "terms": 140,
+            "mae": 0.231934053
+          },
+          "cross_means": {
+            "terms": 85,
+            "mae": 0.169049018
+          },
+          "category_only": {
+            "terms": 30,
+            "mae": 0.308691273
+          },
+          "one_way": {
+            "terms": 40,
+            "mae": 0.176318234
+          },
+          "one_way_means": {
+            "terms": 40,
+            "mae": 0.113194669
+          }
+        },
+        "independent": {
+          "tables": {
+            "age": {
+              "means": {
+                "terms": 10,
+                "mae": 0.152246141
+              },
+              "contrasts": {
+                "terms": 5,
+                "mae": 0.256173408
+              }
+            },
+            "sex": {
+              "means": {
+                "terms": 10,
+                "mae": 0.257670687
+              },
+              "contrasts": {
+                "terms": 5,
+                "mae": 0.475367334
+              }
+            },
+            "group": {
+              "means": {
+                "terms": 20,
+                "mae": 0.155628176
+              },
+              "contrasts": {
+                "terms": 30,
+                "mae": 0.222690887
+              }
+            },
+            "age_sex": {
+              "means": {
+                "terms": 20,
+                "mae": 0.32795182
+              },
+              "contrasts": {
+                "terms": 30,
+                "mae": 0.472432308
+              }
+            },
+            "age_group": {
+              "means": {
+                "terms": 25,
+                "mae": 0.242229385
+              },
+              "contrasts": {
+                "terms": 50,
+                "mae": 0.366029026
+              }
+            },
+            "sex_group": {
+              "means": {
+                "terms": 20,
+                "mae": 0.336719022
+              },
+              "contrasts": {
+                "terms": 30,
+                "mae": 0.480893534
+              }
+            },
+            "age_sex_group": {
+              "means": {
+                "terms": 20,
+                "mae": 0.356659346
+              },
+              "contrasts": {
+                "terms": 30,
+                "mae": 0.504032119
+              }
+            }
+          },
+          "main": {
+            "terms": 140,
+            "mae": 0.443015644
+          },
+          "cross_means": {
+            "terms": 85,
+            "mae": 0.311556922
+          },
+          "category_only": {
+            "terms": 30,
+            "mae": 0.321251885
+          },
+          "one_way": {
+            "terms": 40,
+            "mae": 0.258460758
+          },
+          "one_way_means": {
+            "terms": 40,
+            "mae": 0.180293295
+          }
+        }
+      },
+      "240402": {
+        "joint": {
+          "tables": {
+            "age": {
+              "means": {
+                "terms": 10,
+                "mae": 0.077398827
+              },
+              "contrasts": {
+                "terms": 5,
+                "mae": 0.097402931
+              }
+            },
+            "sex": {
+              "means": {
+                "terms": 10,
+                "mae": 0.073038205
+              },
+              "contrasts": {
+                "terms": 5,
+                "mae": 0.096321366
+              }
+            },
+            "group": {
+              "means": {
+                "terms": 20,
+                "mae": 0.087478789
+              },
+              "contrasts": {
+                "terms": 30,
+                "mae": 0.100518273
+              }
+            },
+            "age_sex": {
+              "means": {
+                "terms": 20,
+                "mae": 0.108015975
+              },
+              "contrasts": {
+                "terms": 30,
+                "mae": 0.153501225
+              }
+            },
+            "age_group": {
+              "means": {
+                "terms": 25,
+                "mae": 0.114264862
+              },
+              "contrasts": {
+                "terms": 50,
+                "mae": 0.159582498
+              }
+            },
+            "sex_group": {
+              "means": {
+                "terms": 20,
+                "mae": 0.11584677
+              },
+              "contrasts": {
+                "terms": 30,
+                "mae": 0.154628938
+              }
+            },
+            "age_sex_group": {
+              "means": {
+                "terms": 20,
+                "mae": 0.135427969
+              },
+              "contrasts": {
+                "terms": 30,
+                "mae": 0.189161952
+              }
+            }
+          },
+          "main": {
+            "terms": 140,
+            "mae": 0.163556346
+          },
+          "cross_means": {
+            "terms": 85,
+            "mae": 0.118146304
+          },
+          "category_only": {
+            "terms": 30,
+            "mae": 0.128290619
+          },
+          "one_way": {
+            "terms": 40,
+            "mae": 0.099604242
+          },
+          "one_way_means": {
+            "terms": 40,
+            "mae": 0.081348653
+          }
+        },
+        "pooled": {
+          "tables": {
+            "age": {
+              "means": {
+                "terms": 10,
+                "mae": 0.071605308
+              },
+              "contrasts": {
+                "terms": 5,
+                "mae": 0.082334003
+              }
+            },
+            "sex": {
+              "means": {
+                "terms": 10,
+                "mae": 0.07881913
+              },
+              "contrasts": {
+                "terms": 5,
+                "mae": 0.114404852
+              }
+            },
+            "group": {
+              "means": {
+                "terms": 20,
+                "mae": 0.152948661
+              },
+              "contrasts": {
+                "terms": 30,
+                "mae": 0.205438107
+              }
+            },
+            "age_sex": {
+              "means": {
+                "terms": 20,
+                "mae": 0.109744912
+              },
+              "contrasts": {
+                "terms": 30,
+                "mae": 0.149031117
+              }
+            },
+            "age_group": {
+              "means": {
+                "terms": 25,
+                "mae": 0.198312535
+              },
+              "contrasts": {
+                "terms": 50,
+                "mae": 0.281133985
+              }
+            },
+            "sex_group": {
+              "means": {
+                "terms": 20,
+                "mae": 0.199305335
+              },
+              "contrasts": {
+                "terms": 30,
+                "mae": 0.266491796
+              }
+            },
+            "age_sex_group": {
+              "means": {
+                "terms": 20,
+                "mae": 0.163417376
+              },
+              "contrasts": {
+                "terms": 30,
+                "mae": 0.194079669
+              }
+            }
+          },
+          "main": {
+            "terms": 140,
+            "mae": 0.23103412
+          },
+          "cross_means": {
+            "terms": 85,
+            "mae": 0.169496069
+          },
+          "category_only": {
+            "terms": 30,
+            "mae": 0.30573564
+          },
+          "one_way": {
+            "terms": 40,
+            "mae": 0.178670937
+          },
+          "one_way_means": {
+            "terms": 40,
+            "mae": 0.11408044
+          }
+        },
+        "independent": {
+          "tables": {
+            "age": {
+              "means": {
+                "terms": 10,
+                "mae": 0.150645096
+              },
+              "contrasts": {
+                "terms": 5,
+                "mae": 0.254831442
+              }
+            },
+            "sex": {
+              "means": {
+                "terms": 10,
+                "mae": 0.257456199
+              },
+              "contrasts": {
+                "terms": 5,
+                "mae": 0.475833482
+              }
+            },
+            "group": {
+              "means": {
+                "terms": 20,
+                "mae": 0.159437076
+              },
+              "contrasts": {
+                "terms": 30,
+                "mae": 0.228564707
+              }
+            },
+            "age_sex": {
+              "means": {
+                "terms": 20,
+                "mae": 0.32761493
+              },
+              "contrasts": {
+                "terms": 30,
+                "mae": 0.469818329
+              }
+            },
+            "age_group": {
+              "means": {
+                "terms": 25,
+                "mae": 0.241311967
+              },
+              "contrasts": {
+                "terms": 50,
+                "mae": 0.365034027
+              }
+            },
+            "sex_group": {
+              "means": {
+                "terms": 20,
+                "mae": 0.334658885
+              },
+              "contrasts": {
+                "terms": 30,
+                "mae": 0.480727035
+              }
+            },
+            "age_sex_group": {
+              "means": {
+                "terms": 20,
+                "mae": 0.354065715
+              },
+              "contrasts": {
+                "terms": 30,
+                "mae": 0.499705417
+              }
+            }
+          },
+          "main": {
+            "terms": 140,
+            "mae": 0.44113732
+          },
+          "cross_means": {
+            "terms": 85,
+            "mae": 0.310112821
+          },
+          "category_only": {
+            "terms": 30,
+            "mae": 0.321137424
+          },
+          "one_way": {
+            "terms": 40,
+            "mae": 0.262756645
+          },
+          "one_way_means": {
+            "terms": 40,
+            "mae": 0.181743861
+          }
+        }
+      }
+    }
+  },
+  "fasting": {
+    "n": 201,
+    "metrics": [
+      "fpg"
+    ],
+    "support": {
+      "age": {
+        "possible": 3,
+        "retained": [
+          "45-64/all/all",
+          "65-79/all/all"
+        ],
+        "weight": 0.921230857
+      },
+      "sex": {
+        "possible": 2,
+        "retained": [
+          "all/F/all",
+          "all/M/all"
+        ],
+        "weight": 1.0
+      },
+      "group": {
+        "possible": 5,
+        "retained": [
+          "all/all/hispanic",
+          "all/all/white"
+        ],
+        "weight": 0.725241172
+      },
+      "age_sex": {
+        "possible": 6,
+        "retained": [
+          "45-64/F/all",
+          "45-64/M/all",
+          "65-79/M/all"
+        ],
+        "weight": 0.819373119
+      },
+      "age_group": {
+        "possible": 15,
+        "retained": [
+          "45-64/all/white",
+          "65-79/all/white"
+        ],
+        "weight": 0.50398971
+      },
+      "sex_group": {
+        "possible": 10,
+        "retained": [
+          "all/F/white",
+          "all/M/white"
+        ],
+        "weight": 0.51748815
+      },
+      "age_sex_group": {
+        "possible": 30,
+        "retained": [
+          "65-79/M/white"
+        ],
+        "weight": 0.154927227
+      }
+    },
+    "seeds": {
+      "240401": {
+        "joint": {
+          "tables": {
+            "age": {
+              "means": {
+                "terms": 2,
+                "mae": 0.031906727
+              },
+              "contrasts": {
+                "terms": 1,
+                "mae": 0.060339621
+              }
+            },
+            "sex": {
+              "means": {
+                "terms": 2,
+                "mae": 0.084739235
+              },
+              "contrasts": {
+                "terms": 1,
+                "mae": 0.1558543
+              }
+            },
+            "group": {
+              "means": {
+                "terms": 2,
+                "mae": 0.048245269
+              },
+              "contrasts": {
+                "terms": 1,
+                "mae": 0.048993842
+              }
+            },
+            "age_sex": {
+              "means": {
+                "terms": 3,
+                "mae": 0.074942269
+              },
+              "contrasts": {
+                "terms": 3,
+                "mae": 0.146644404
+              }
+            },
+            "age_group": {
+              "means": {
+                "terms": 2,
+                "mae": 0.057677473
+              },
+              "contrasts": {
+                "terms": 1,
+                "mae": 0.115354947
+              }
+            },
+            "sex_group": {
+              "means": {
+                "terms": 2,
+                "mae": 0.021445824
+              },
+              "contrasts": {
+                "terms": 1,
+                "mae": 0.042891648
+              }
+            },
+            "age_sex_group": {
+              "means": {
+                "terms": 1,
+                "mae": 0.019067451
+              },
+              "contrasts": {
+                "terms": 0,
+                "mae": null
+              }
+            }
+          },
+          "main": {
+            "terms": 5,
+            "mae": 0.119635961
+          },
+          "cross_means": {
+            "terms": 8,
+            "mae": 0.050267607
+          },
+          "category_only": {
+            "terms": 0,
+            "mae": null
+          },
+          "one_way": {
+            "terms": 3,
+            "mae": 0.088395921
+          },
+          "one_way_means": {
+            "terms": 6,
+            "mae": 0.054963744
+          }
+        },
+        "pooled": {
+          "tables": {
+            "age": {
+              "means": {
+                "terms": 2,
+                "mae": 0.033752076
+              },
+              "contrasts": {
+                "terms": 1,
+                "mae": 0.067504152
+              }
+            },
+            "sex": {
+              "means": {
+                "terms": 2,
+                "mae": 0.080967782
+              },
+              "contrasts": {
+                "terms": 1,
+                "mae": 0.14464765
+              }
+            },
+            "group": {
+              "means": {
+                "terms": 2,
+                "mae": 0.103737393
+              },
+              "contrasts": {
+                "terms": 1,
+                "mae": 0.076768769
+              }
+            },
+            "age_sex": {
+              "means": {
+                "terms": 3,
+                "mae": 0.077432961
+              },
+              "contrasts": {
+                "terms": 3,
+                "mae": 0.138766294
+              }
+            },
+            "age_group": {
+              "means": {
+                "terms": 2,
+                "mae": 0.064245534
+              },
+              "contrasts": {
+                "terms": 1,
+                "mae": 0.128491068
+              }
+            },
+            "sex_group": {
+              "means": {
+                "terms": 2,
+                "mae": 0.058019601
+              },
+              "contrasts": {
+                "terms": 1,
+                "mae": 0.038507582
+              }
+            },
+            "age_sex_group": {
+              "means": {
+                "terms": 1,
+                "mae": 0.012960357
+              },
+              "contrasts": {
+                "terms": 0,
+                "mae": null
+              }
+            }
+          },
+          "main": {
+            "terms": 5,
+            "mae": 0.116659506
+          },
+          "cross_means": {
+            "terms": 8,
+            "mae": 0.061223689
+          },
+          "category_only": {
+            "terms": 0,
+            "mae": null
+          },
+          "one_way": {
+            "terms": 3,
+            "mae": 0.096306857
+          },
+          "one_way_means": {
+            "terms": 6,
+            "mae": 0.072819084
+          }
+        },
+        "independent": {
+          "tables": {
+            "age": {
+              "means": {
+                "terms": 2,
+                "mae": 0.08721986
+              },
+              "contrasts": {
+                "terms": 1,
+                "mae": 0.174439719
+              }
+            },
+            "sex": {
+              "means": {
+                "terms": 2,
+                "mae": 0.117594367
+              },
+              "contrasts": {
+                "terms": 1,
+                "mae": 0.07594694
+              }
+            },
+            "group": {
+              "means": {
+                "terms": 2,
+                "mae": 0.183290596
+              },
+              "contrasts": {
+                "terms": 1,
+                "mae": 0.11587224
+              }
+            },
+            "age_sex": {
+              "means": {
+                "terms": 3,
+                "mae": 0.111424923
+              },
+              "contrasts": {
+                "terms": 3,
+                "mae": 0.180610931
+              }
+            },
+            "age_group": {
+              "means": {
+                "terms": 2,
+                "mae": 0.130974879
+              },
+              "contrasts": {
+                "terms": 1,
+                "mae": 0.261949758
+              }
+            },
+            "sex_group": {
+              "means": {
+                "terms": 2,
+                "mae": 0.141079606
+              },
+              "contrasts": {
+                "terms": 1,
+                "mae": 0.282159211
+              }
+            },
+            "age_sex_group": {
+              "means": {
+                "terms": 1,
+                "mae": 0.059153813
+              },
+              "contrasts": {
+                "terms": 0,
+                "mae": null
+              }
+            }
+          },
+          "main": {
+            "terms": 5,
+            "mae": 0.217188352
+          },
+          "cross_means": {
+            "terms": 8,
+            "mae": 0.117192194
+          },
+          "category_only": {
+            "terms": 0,
+            "mae": null
+          },
+          "one_way": {
+            "terms": 3,
+            "mae": 0.1220863
+          },
+          "one_way_means": {
+            "terms": 6,
+            "mae": 0.129368274
+          }
+        }
+      },
+      "240402": {
+        "joint": {
+          "tables": {
+            "age": {
+              "means": {
+                "terms": 2,
+                "mae": 0.038554344
+              },
+              "contrasts": {
+                "terms": 1,
+                "mae": 0.077108688
+              }
+            },
+            "sex": {
+              "means": {
+                "terms": 2,
+                "mae": 0.084641577
+              },
+              "contrasts": {
+                "terms": 1,
+                "mae": 0.140032265
+              }
+            },
+            "group": {
+              "means": {
+                "terms": 2,
+                "mae": 0.048457841
+              },
+              "contrasts": {
+                "terms": 1,
+                "mae": 0.039787451
+              }
+            },
+            "age_sex": {
+              "means": {
+                "terms": 3,
+                "mae": 0.08160067
+              },
+              "contrasts": {
+                "terms": 3,
+                "mae": 0.146279056
+              }
+            },
+            "age_group": {
+              "means": {
+                "terms": 2,
+                "mae": 0.065338635
+              },
+              "contrasts": {
+                "terms": 1,
+                "mae": 0.13067727
+              }
+            },
+            "sex_group": {
+              "means": {
+                "terms": 2,
+                "mae": 0.030133259
+              },
+              "contrasts": {
+                "terms": 1,
+                "mae": 0.060266519
+              }
+            },
+            "age_sex_group": {
+              "means": {
+                "terms": 1,
+                "mae": 0.019023335
+              },
+              "contrasts": {
+                "terms": 0,
+                "mae": null
+              }
+            }
+          },
+          "main": {
+            "terms": 5,
+            "mae": 0.125956191
+          },
+          "cross_means": {
+            "terms": 8,
+            "mae": 0.056846142
+          },
+          "category_only": {
+            "terms": 0,
+            "mae": null
+          },
+          "one_way": {
+            "terms": 3,
+            "mae": 0.085642801
+          },
+          "one_way_means": {
+            "terms": 6,
+            "mae": 0.057217921
+          }
+        },
+        "pooled": {
+          "tables": {
+            "age": {
+              "means": {
+                "terms": 2,
+                "mae": 0.042200423
+              },
+              "contrasts": {
+                "terms": 1,
+                "mae": 0.084400847
+              }
+            },
+            "sex": {
+              "means": {
+                "terms": 2,
+                "mae": 0.081100879
+              },
+              "contrasts": {
+                "terms": 1,
+                "mae": 0.128850514
+              }
+            },
+            "group": {
+              "means": {
+                "terms": 2,
+                "mae": 0.103900691
+              },
+              "contrasts": {
+                "terms": 1,
+                "mae": 0.06744075
+              }
+            },
+            "age_sex": {
+              "means": {
+                "terms": 3,
+                "mae": 0.084208959
+              },
+              "contrasts": {
+                "terms": 3,
+                "mae": 0.138558222
+              }
+            },
+            "age_group": {
+              "means": {
+                "terms": 2,
+                "mae": 0.071873707
+              },
+              "contrasts": {
+                "terms": 1,
+                "mae": 0.143747414
+              }
+            },
+            "sex_group": {
+              "means": {
+                "terms": 2,
+                "mae": 0.05956014
+              },
+              "contrasts": {
+                "terms": 1,
+                "mae": 0.055766337
+              }
+            },
+            "age_sex_group": {
+              "means": {
+                "terms": 1,
+                "mae": 0.013136174
+              },
+              "contrasts": {
+                "terms": 0,
+                "mae": null
+              }
+            }
+          },
+          "main": {
+            "terms": 5,
+            "mae": 0.123037683
+          },
+          "cross_means": {
+            "terms": 8,
+            "mae": 0.066078843
+          },
+          "category_only": {
+            "terms": 0,
+            "mae": null
+          },
+          "one_way": {
+            "terms": 3,
+            "mae": 0.093564037
+          },
+          "one_way_means": {
+            "terms": 6,
+            "mae": 0.075733998
+          }
+        },
+        "independent": {
+          "tables": {
+            "age": {
+              "means": {
+                "terms": 2,
+                "mae": 0.093281023
+              },
+              "contrasts": {
+                "terms": 1,
+                "mae": 0.186562046
+              }
+            },
+            "sex": {
+              "means": {
+                "terms": 2,
+                "mae": 0.119545472
+              },
+              "contrasts": {
+                "terms": 1,
+                "mae": 0.090700243
+              }
+            },
+            "group": {
+              "means": {
+                "terms": 2,
+                "mae": 0.186297626
+              },
+              "contrasts": {
+                "terms": 1,
+                "mae": 0.106832961
+              }
+            },
+            "age_sex": {
+              "means": {
+                "terms": 3,
+                "mae": 0.116408619
+              },
+              "contrasts": {
+                "terms": 3,
+                "mae": 0.195369348
+              }
+            },
+            "age_group": {
+              "means": {
+                "terms": 2,
+                "mae": 0.135564213
+              },
+              "contrasts": {
+                "terms": 1,
+                "mae": 0.271128426
+              }
+            },
+            "sex_group": {
+              "means": {
+                "terms": 2,
+                "mae": 0.146954763
+              },
+              "contrasts": {
+                "terms": 1,
+                "mae": 0.293909526
+              }
+            },
+            "age_sex_group": {
+              "means": {
+                "terms": 1,
+                "mae": 0.06529907
+              },
+              "contrasts": {
+                "terms": 0,
+                "mae": null
+              }
+            }
+          },
+          "main": {
+            "terms": 5,
+            "mae": 0.230229199
+          },
+          "cross_means": {
+            "terms": 8,
+            "mae": 0.12244536
+          },
+          "category_only": {
+            "terms": 0,
+            "mae": null
+          },
+          "one_way": {
+            "terms": 3,
+            "mae": 0.12803175
+          },
+          "one_way_means": {
+            "terms": 6,
+            "mae": 0.133041374
+          }
+        }
+      }
+    }
+  },
+  "pooled_errors": {
+    "240401": {
+      "joint": {
+        "main": {
+          "terms": 145,
+          "mae": 0.162684371
+        },
+        "cross_means": {
+          "terms": 93,
+          "mae": 0.11263231
+        },
+        "category_only": {
+          "terms": 30,
+          "mae": 0.128721777
+        },
+        "one_way": {
+          "terms": 43,
+          "mae": 0.094835114
+        },
+        "one_way_means": {
+          "terms": 46,
+          "mae": 0.076962874
+        }
+      },
+      "pooled": {
+        "main": {
+          "terms": 145,
+          "mae": 0.227959069
+        },
+        "cross_means": {
+          "terms": 93,
+          "mae": 0.159773721
+        },
+        "category_only": {
+          "terms": 30,
+          "mae": 0.308691273
+        },
+        "one_way": {
+          "terms": 43,
+          "mae": 0.170736045
+        },
+        "one_way_means": {
+          "terms": 46,
+          "mae": 0.107928288
+        }
+      },
+      "independent": {
+        "main": {
+          "terms": 145,
+          "mae": 0.435228496
+        },
+        "cross_means": {
+          "terms": 93,
+          "mae": 0.294837376
+        },
+        "category_only": {
+          "terms": 30,
+          "mae": 0.321251885
+        },
+        "one_way": {
+          "terms": 43,
+          "mae": 0.248946261
+        },
+        "one_way_means": {
+          "terms": 46,
+          "mae": 0.173650901
+        }
+      }
+    },
+    "240402": {
+      "joint": {
+        "main": {
+          "terms": 145,
+          "mae": 0.162259789
+        },
+        "cross_means": {
+          "terms": 93,
+          "mae": 0.112873172
+        },
+        "category_only": {
+          "terms": 30,
+          "mae": 0.128290619
+        },
+        "one_way": {
+          "terms": 43,
+          "mae": 0.098630188
+        },
+        "one_way_means": {
+          "terms": 46,
+          "mae": 0.078201166
+        }
+      },
+      "pooled": {
+        "main": {
+          "terms": 145,
+          "mae": 0.227310104
+        },
+        "cross_means": {
+          "terms": 93,
+          "mae": 0.160599963
+        },
+        "category_only": {
+          "terms": 30,
+          "mae": 0.30573564
+        },
+        "one_way": {
+          "terms": 43,
+          "mae": 0.172733247
+        },
+        "one_way_means": {
+          "terms": 46,
+          "mae": 0.10907873
+        }
+      },
+      "independent": {
+        "main": {
+          "terms": 145,
+          "mae": 0.433864626
+        },
+        "cross_means": {
+          "terms": 93,
+          "mae": 0.293969383
+        },
+        "category_only": {
+          "terms": 30,
+          "mae": 0.321137424
+        },
+        "one_way": {
+          "terms": 43,
+          "mae": 0.253357234
+        },
+        "one_way_means": {
+          "terms": 46,
+          "mae": 0.175391363
+        }
+      }
+    }
+  },
+  "decision": "lower"
+}
