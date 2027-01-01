@@ -129,3 +129,41 @@ def cohort(n, *, seed, ages, female_share, laws, independent=False):
     data["duration"] = np.floor(0.5 + data["duration"] * (a - 20)).astype(int)
     data["weight"] = data["bmi"] * (data["height"] / 100) ** 2
     return data
+
+
+def quartiles(grid, cuts, *, uniform=False):
+    """Allocate one quarter of mass to each interval of a summary table.
+
+    Use a normal reference with the reported median and a robust scale,
+    or uniform mass on grid points. The edges of each bin are inclusive
+    on the left. This defines an explicit convention for rounded data.
+    """
+    raw = np.asarray(grid)
+    if (
+        raw.ndim != 1
+        or raw.dtype.kind not in "iuf"
+        or len(raw) < 4
+        or not np.isfinite(raw).all()
+        or np.any(raw[1:] <= raw[:-1])
+    ):
+        raise ValueError("Expected a strictly increasing finite grid")
+    x = np.array(raw, dtype=float, copy=True)
+    q = margins._vector(cuts, 3)
+    if np.any(q[1:] <= q[:-1]) or type(uniform) is not bool:
+        raise ValueError("Expected ordered, distinct cutoffs and a Boolean prior flag")
+    scale = (q[2] - q[0]) / 1.3489795003921634
+    score = np.zeros_like(x) if uniform else -0.5 * ((x - q[1]) / scale) ** 2
+    label = np.searchsorted(q, x, side="right")
+    w = np.zeros_like(x)
+    for j in range(4):
+        mask = label == j
+        if not mask.any():
+            raise ValueError("Each quartile interval needs support")
+        s = score[mask]
+        rel = np.exp(s - s.max())
+        w[mask] = 0.25 * rel / rel.sum()
+    cdf = np.cumsum(w)
+    cdf /= cdf[-1]
+    x.setflags(write=False)
+    cdf.setflags(write=False)
+    return Law(x, cdf)

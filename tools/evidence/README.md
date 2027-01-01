@@ -1,5 +1,7 @@
 # Public-data checks for the studio
 
+[Transferring response spread to other populations](EXPOSURE_COHORT_TRANSFER_PLAN.md) compares five fixed forecasts for two target rates. [Baseline reconstruction](cohort_transfer_people.py) · [Predictions fixed before reading primary results](cohort_transfer_lock.json) · [Replay](cohort_transfer.py)
+
 [Bilingual EFFISAEM research draft with two offline CSVs](../../docs/research/trial-contrast.html) · [Build the paper](cohort_effisaem_paper.py) · [Reproduce both downloads](cohort_effisaem_tables.py)
 
 [Sex and age contrasts in EFFISAEM](EXPOSURE_COHORT_EFFISAEM.md) compares [locked forecasts](EXPOSURE_COHORT_EFFISAEM_PLAN.md) with 12-week changes in Bangladesh. [Scores](cohort_effisaem_score.py) · [Dispersion and selection checks](cohort_effisaem_cases.py) · [Limits of the turnover equations](cohort_effisaem_bounds.py) · [Compare sex](https://yj-yu.github.io/human-worldmodel/?lang=en#world/trial/effisaem) · [Compare age](https://yj-yu.github.io/human-worldmodel/?lang=en#world/trial/age-gap) · [Browser inputs](cohort_effisaem_browser.py)
