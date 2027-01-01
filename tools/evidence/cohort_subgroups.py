@@ -170,6 +170,33 @@ def forecast(table):
     )
 
 
+def same_forecast(current, locked):
+    """Allow one last-place change in the large weighted reductions.
+
+    Dot-product order differs between BLAS versions and thread counts.
+    The archive has ten decimal places. Only effective sample size and
+    AUC, both of order thousands, varied in our platform checks. All
+    other fields, including HbA1c and FPG, must match exactly.
+    """
+
+    def compare(a, b, diagnostic=False):
+        if isinstance(b, dict):
+            return (
+                isinstance(a, dict)
+                and a.keys() == b.keys()
+                and all(
+                    compare(a[k], v, diagnostic or k in ("effective", "auc"))
+                    for k, v in b.items()
+                )
+            )
+        if diagnostic and isinstance(b, float):
+            # Half a decimal step of slack for binary representation.
+            return isinstance(a, float) and abs(a - b) <= 1.5e-10
+        return a == b
+
+    return compare(current, locked)
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--article", type=Path)
@@ -183,7 +210,7 @@ def main():
     d = forecast(data)
     if args.write:
         OUT.write_text(json.dumps(d, indent=2, allow_nan=False) + "\n")
-    if d != json.loads(OUT.read_bytes()):
+    if not same_forecast(d, json.loads(OUT.read_bytes())):
         raise ValueError("Subgroup lock changed")
     for k in ("registry", "expanded"):
         print(k, d[k]["balance"], d[k]["overall"])

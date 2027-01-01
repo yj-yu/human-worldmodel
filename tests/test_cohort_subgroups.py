@@ -11,7 +11,7 @@ from tools.evidence import cohort_subgroups as sg
 
 def test_rebuild_from_baselines_and_frozen_parameters():
     locked = s.frozen()
-    assert locked == sg.forecast(locked["table1"])
+    assert sg.same_forecast(sg.forecast(locked["table1"]), locked)
     for name in ("registry", "expanded"):
         v = locked[name]
         assert v["balance"]["max_gap"] < 1e-8
@@ -29,6 +29,24 @@ def test_rebuild_from_baselines_and_frozen_parameters():
         sg.forecast({**locked["table1"], "difference": -1.2})
     with pytest.raises(ValueError):
         sg.forecast({**locked["table1"], "age": 38.7})
+
+
+def test_platform_tolerance_is_limited_to_large_weighted_sums():
+    ref = {"group": {"effective": 6633.2437328815, "a1c": -0.412}}
+
+    def check(**kw):
+        return sg.same_forecast({"group": {**ref["group"], **kw}}, ref)
+
+    assert check(effective=6633.2437328814)
+    assert not check(effective=6633.2437328805)
+    assert not check(effective=float("nan"))
+    assert not check(a1c=-0.4120000001)
+    ref["group"]["auc"] = {"10": 1190.0924889237}
+    assert check(auc={"10": 1190.0924889236})
+    assert not check(auc={"10": 1190.0924889235})
+    assert not check(auc={"25": 1190.0924889237})
+    assert not check(extra=1)
+    assert not sg.same_forecast({"group": {}}, ref)
 
 
 def test_reject_transposed_or_corrupted_cells():

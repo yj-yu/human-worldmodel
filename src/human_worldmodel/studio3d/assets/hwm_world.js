@@ -3194,7 +3194,7 @@
       if (k === 'detail-heart') return command('heart-four');
       if (k === 'detail-depth') return command('dp-open');
       if (k === 'pulse-open-food' && node?.closest('#w-dialog')) panels.close();
-      if (k === 'trial-lab') return panels.open('exposure', { tab: 'cohort' });
+      if (k === 'cohort-lab') return panels.open('exposure', { tab: 'cohort' });
       if (k === 'load-forecast') return panels.open('urine-signal', { tab: 4 });
       if (k === 'urine-signal') return panels.open(k, node?.dataset.sample ? { tab: 2, end: Number(node.dataset.sample) } : {});
       if (k === 'meal-flow-study' || k === 'meal-heart' || k === 'tilt' || k === 'renal-mri' || k === 'exposure') return panels.open(k);

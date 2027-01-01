@@ -29514,6 +29514,13 @@ def test_synthetic_trial_matches_profile_to_panel_without_exporting_edits(staged
     page.wait_for_selector("#xp-visual #xp-stage:visible")
     page.click('#w-dialog [data-w="dismiss"]')
     assert page.inner_text("#w-events") == timeline
+    # The exercise trial has a different entry point in the same lab list.
+    page.keyboard.press("k")
+    page.locator('#w-labs [data-w="trial-lab"]').wait_for()
+    page.locator('#w-labs [data-w="cohort-lab"]').click()
+    page.wait_for_selector("#xp-vp-cloud canvas:visible")
+    page.click('#w-dialog [data-w="dismiss"]')
+    assert page.inner_text("#w-events") == timeline
     page.fill("#w-prompt", "가상 임상시험 65~79세 여성 200명")
     page.press("#w-prompt", "Enter")
     page.wait_for_selector("#xp-vp-cloud canvas:visible")
