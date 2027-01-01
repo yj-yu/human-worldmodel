@@ -1,0 +1,239 @@
+{
+  "plan": "d4a6304223888e48cfc357007421ad6900120456",
+  "training": "c4eee641737bbbfc283c64855f856968f08fc05891678b41dcec4f39a7f0220b",
+  "source": "Rates and group means adapted from Alejandro, Elias, Babaeva and König (2026), Zenodo 18480677, v0.6.0, CC BY-SA 4.0. Converted to 31 mass states per minute.",
+  "documents": {
+    "NCT00558571": [
+      "1245.4",
+      "3e204e96e5683dd528194b52ca691a57d1407930a169d9ad0efb5349c9856d56"
+    ],
+    "NCT00885118": [
+      "1245.15",
+      "0bea275ea41cda9c6416c8c6af164bc9007187d5a45af40d503d1ef712396d23"
+    ],
+    "NCT01924767": [
+      "1245.2",
+      "391e62d883053ebdb3153ca5548bdda16cb1a0e89b84b916d3b1cf5a9257b791"
+    ]
+  },
+  "network": "4ee6cd57227c41500ea0d29dedd341772f7cce5d896f608f73be05587fd1bb7d",
+  "conversion": 0.45091,
+  "template": {
+    "first": {
+      "area": 85.5904609448,
+      "renal": 22.0360681781,
+      "urine": 16.2361171461
+    },
+    "steady": {
+      "area": 103.0233525278,
+      "renal": 26.5254704241,
+      "urine": 19.5438969275
+    }
+  },
+  "entry": 0.4384406102,
+  "partition": {
+    "nominal": 0.7367973731,
+    "calibrated": 0.5623133766,
+    "duration": 0.5382637015
+  },
+  "studies": {
+    "NCT00558571": {
+      "10": {
+        "first": {
+          "auc_nmol_h_l": 1740.0,
+          "basis": "whole",
+          "scale": 0.761558793,
+          "entry": 0.3338983019,
+          "predicted": {
+            "constant": 16.4575646787,
+            "nominal": 16.2361171461,
+            "auc_nominal": 12.3647577765,
+            "calibrated": 12.3911759039,
+            "auc_calibrated": 9.436608965,
+            "duration": 11.8612156251,
+            "auc_duration": 9.0330130547
+          }
+        },
+        "steady": {
+          "auc_nmol_h_l": 1870.0,
+          "basis": "whole",
+          "scale": 0.8184568637,
+          "entry": 0.3588447268,
+          "predicted": {
+            "constant": 16.4575646787,
+            "nominal": 19.5438969275,
+            "auc_nominal": 15.9958365842,
+            "calibrated": 14.9156268397,
+            "auc_calibrated": 12.2077971636,
+            "duration": 14.2776978958,
+            "auc_duration": 11.6856798409
+          }
+        }
+      },
+      "25": {
+        "first": {
+          "auc_nmol_h_l": 4340.0,
+          "basis": "whole",
+          "scale": 0.7598080831,
+          "entry": 0.3331307196,
+          "predicted": {
+            "constant": 16.4575646787,
+            "nominal": 16.2361171461,
+            "auc_nominal": 12.3363330459,
+            "calibrated": 12.3911759039,
+            "auc_calibrated": 9.414915611,
+            "duration": 11.8612156251,
+            "auc_duration": 9.0122475075
+          }
+        },
+        "steady": {
+          "auc_nmol_h_l": 4740.0,
+          "basis": "whole",
+          "scale": 0.8298364779,
+          "entry": 0.3638340118,
+          "predicted": {
+            "constant": 16.4575646787,
+            "nominal": 19.5438969275,
+            "auc_nominal": 16.2182385902,
+            "calibrated": 14.9156268397,
+            "auc_calibrated": 12.3775312418,
+            "duration": 14.2776978958,
+            "auc_duration": 11.8481545339
+          }
+        }
+      }
+    },
+    "NCT00885118": {
+      "10": {
+        "first": {
+          "auc_nmol_h_l": 2040.0,
+          "basis": "day",
+          "scale": 1.0747183621,
+          "entry": 0.4712001745,
+          "predicted": {
+            "constant": 16.4575646787,
+            "nominal": 16.2361171461,
+            "auc_nominal": 17.4492532265,
+            "calibrated": 12.3911759039,
+            "auc_calibrated": 13.3170242722,
+            "duration": 11.8612156251,
+            "auc_duration": 12.7474662294
+          }
+        },
+        "steady": {
+          "auc_nmol_h_l": 2580.0,
+          "basis": "whole",
+          "scale": 1.1292078655,
+          "entry": 0.4950905856,
+          "predicted": {
+            "constant": 16.4575646787,
+            "nominal": 19.5438969275,
+            "auc_nominal": 22.0691221322,
+            "calibrated": 14.9156268397,
+            "auc_calibrated": 16.8428431455,
+            "duration": 14.2776978958,
+            "auc_duration": 16.1224887645
+          }
+        }
+      },
+      "25": {
+        "first": {
+          "auc_nmol_h_l": 5190.0,
+          "basis": "day",
+          "scale": 1.0936839803,
+          "entry": 0.4795154717,
+          "predicted": {
+            "constant": 16.4575646787,
+            "nominal": 16.2361171461,
+            "auc_nominal": 17.7571812246,
+            "calibrated": 12.3911759039,
+            "auc_calibrated": 13.5520305829,
+            "duration": 11.8612156251,
+            "auc_duration": 12.9724215158
+          }
+        },
+        "steady": {
+          "auc_nmol_h_l": 6330.0,
+          "basis": "whole",
+          "scale": 1.108199347,
+          "entry": 0.485879598,
+          "predicted": {
+            "constant": 16.4575646787,
+            "nominal": 19.5438969275,
+            "auc_nominal": 21.6585338135,
+            "calibrated": 14.9156268397,
+            "auc_calibrated": 16.5294879242,
+            "duration": 14.2776978958,
+            "auc_duration": 15.8225354852
+          }
+        }
+      }
+    },
+    "NCT01924767": {
+      "10": {
+        "first": {
+          "auc_nmol_h_l": 1620.0,
+          "basis": "day",
+          "scale": 0.853452817,
+          "entry": 0.3741883739,
+          "predicted": {
+            "constant": 16.4575646787,
+            "nominal": 16.2361171461,
+            "auc_nominal": 13.8567599151,
+            "calibrated": 12.3911759039,
+            "auc_calibrated": 10.5752839808,
+            "duration": 11.8612156251,
+            "auc_duration": 10.122987888
+          }
+        },
+        "steady": {
+          "auc_nmol_h_l": 2000.0,
+          "basis": "whole",
+          "scale": 0.8753549345,
+          "entry": 0.3837911516,
+          "predicted": {
+            "constant": 16.4575646787,
+            "nominal": 19.5438969275,
+            "auc_nominal": 17.1078466141,
+            "calibrated": 14.9156268397,
+            "auc_calibrated": 13.0564675547,
+            "duration": 14.2776978958,
+            "auc_duration": 12.4980533058
+          }
+        }
+      },
+      "25": {
+        "first": {
+          "auc_nmol_h_l": 4200.0,
+          "basis": "day",
+          "scale": 0.8850621806,
+          "entry": 0.3880472025,
+          "predicted": {
+            "constant": 16.4575646787,
+            "nominal": 16.2361171461,
+            "auc_nominal": 14.3699732453,
+            "calibrated": 12.3911759039,
+            "auc_calibrated": 10.9669611653,
+            "duration": 11.8612156251,
+            "auc_duration": 10.4979133654
+          }
+        },
+        "steady": {
+          "auc_nmol_h_l": 4890.0,
+          "basis": "whole",
+          "scale": 0.8560971259,
+          "entry": 0.3753477463,
+          "predicted": {
+            "constant": 16.4575646787,
+            "nominal": 19.5438969275,
+            "auc_nominal": 16.7314739886,
+            "calibrated": 14.9156268397,
+            "auc_calibrated": 12.7692252685,
+            "duration": 14.2776978958,
+            "auc_duration": 12.2230961331
+          }
+        }
+      }
+    }
+  }
+}
