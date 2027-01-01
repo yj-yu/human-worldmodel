@@ -133,7 +133,24 @@ def table_groups(scripts: list[tuple[str, bytes]], limit: int) -> dict[str, str]
     }
 
 
-def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, list]:
+def compact_spaces(source: bytes) -> bytes:
+    """Lossless four-space abbreviation for LF-wrapped controller sources.
+
+    The first byte of a Studio module is a newline. A leading tab in
+    transit marks a compact module. Literal tabs take the untouched path.
+    Expansion happens on the whole text before parsing, including string
+    literals and templates. There is no JavaScript token rewriting.
+    """
+    if not source.startswith(b"\n"):
+        raise ValueError("Expected a newline before the Studio module")
+    if b"\t" in source or b"    " not in source:
+        return source
+    return b"\t" + source.replace(b"    ", b"\t")
+
+
+def script_packs(
+    assets: Path, scripts: list[tuple[str, bytes]], *, compact: bool = False
+) -> tuple[list, list]:
     """Batch small scripts, preserving the bytes, names and order of all inline modules.
 
     Large data modules retain their own cache keys across UI edits. Modules
@@ -277,6 +294,15 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
     tables = table_groups([(n, data) for n, data in scripts if n not in fixed], limit)
     tables.update(fixed)
     isolated = {name for name, data in scripts if name not in tables and len(data) >= standalone}
+    if compact:
+        # Keep geometry and generated tables byte-identical across UI changes.
+        # The loader interprets the first byte only after digest verification.
+        if any(not data.startswith(b"\n") for _, data in scripts):
+            raise ValueError("Expected LF-wrapped Studio scripts")
+        scripts = [
+            (name, data if name in tables or name in isolated else compact_spaces(data))
+            for name, data in scripts
+        ]
     # Leave the compact packs alone for small builds. If a larger studio
     # spills out of its initial request budget, grow in 256 KiB increments.
     # Keep an upper bound on bytes to retry even when that budget is full.
@@ -698,7 +724,7 @@ def build(output: Path, revision: str, with_language: bool = False, pack: Path |
         scripts.append((name, data))
     if regional:
         raise ValueError("Missing regional anatomy script after atlas data")
-    manifest, modules = script_packs(assets, scripts)
+    manifest, modules = script_packs(assets, scripts, compact=True)
     if len(meshes) != len(GEOMETRY):
         raise ValueError("Missing reference geometry")
     if not cover or not cover.startswith("data:image/webp;base64,"):

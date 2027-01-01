@@ -185,6 +185,13 @@
     }
   }
 
+  // Only controller modules without a literal tab can use this marker.
+  // Expand the verified range before parsing, including any template text.
+  function moduleSource(bytes) {
+    const source = decoder.decode(bytes);
+    return source[0] === '\t' ? source.slice(1).replace(/\t/g, '    ') : source;
+  }
+
   async function initialScripts() {
     const sources = new Array(modules.length);
     const jobs = files.map((file, index) => async () => {
@@ -193,7 +200,7 @@
         const [name, slot, offset, size] = modules[i];
         if (slot !== index) continue;
         if (offset < 0 || size < 1 || offset + size > bytes.length) throw Error('Invalid range for ' + name);
-        sources[i] = decoder.decode(bytes.subarray(offset, offset + size));
+        sources[i] = moduleSource(bytes.subarray(offset, offset + size));
       }
     });
     for (const page of primary) jobs.push(async () => {

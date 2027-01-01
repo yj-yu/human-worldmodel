@@ -34,6 +34,31 @@ def demo(tmp_path_factory):
     return directory
 
 
+def test_controller_transport_preserves_templates_unicode_and_literal_tabs(tmp_path):
+    builder = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools/pages/build.py"))
+    scripts = [
+        ("first.js", "\n    const title = `가    γ\n         ${1} 🧬`;\n".encode()),
+        ("second.js", b"\n    const text = 'a\t    b';\r\n"),
+        ("tiny.js", b"\n1;\n"),
+    ]
+    files, order = builder["script_packs"](tmp_path, scripts, compact=True)
+    assert len(files) == 1
+    assert files[0][2] < sum(len(data) for _, data in scripts)
+    data = (tmp_path / (files[0][1] + ".js")).read_bytes()
+    assert data.startswith(b"\t\n\t")
+    for (name, slot, offset, size), (key, expected) in zip(order, scripts, strict=True):
+        assert name == key and slot == 0
+        chunk = data[offset:offset + size]
+        if key == "first.js":
+            assert chunk[0] == 9
+            chunk = chunk[1:].replace(b"\t", b"    ")
+        else:
+            assert chunk[0] == 10
+        assert chunk == expected
+    with pytest.raises(ValueError, match="LF-wrapped"):
+        builder["script_packs"](tmp_path, [("bad.js", b"\t\n")], compact=True)
+
+
 def test_pack_backfills_gaps_and_preserves_utf8_module_order(tmp_path):
     script_packs = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools/pages/build.py"))["script_packs"]
     large = b"g" * 1048576
@@ -367,9 +392,17 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         assert 0 <= slot < len(files) and start == offsets[slot] and size > 0
         chunk = resources[files[slot][0]][start:start + size]
         assert len(chunk) == size and chunk.decode("utf-8")
+        if chunk.startswith(b"\t"):
+            assert files[slot][0].startswith("hwm_pack_")
+            assert chunk[1:2] == b"\n"
+            chunk = chunk[1:].replace(b"\t", b"    ")
+        assert chunk.startswith(b"\n")
         resources[name] = chunk
         offsets[slot] += size
     assert offsets == [size for _, _, size, _ in files]
+    # Additional features must still fit the small-script retry budget.
+    assert all(size <= 2 * 1024 * 1024 for name, _, size, _ in files
+               if name.startswith(("hwm_tables_", "hwm_pack_")))
 
     # Reassemble every script in memory. The details asset shares two
     # streams so both placeholders must be restored before snapshotting.
