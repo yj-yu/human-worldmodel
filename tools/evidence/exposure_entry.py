@@ -118,6 +118,30 @@ def update(net, mg, panel, observed, spread=0.08, six=0.04, *, collection=None):
             raise ValueError("This comparison requires positive urinary recovery")
         r = np.column_stack([r, np.log(percent / delta)])
         precision = np.r_[precision, width**-2]
+    return condition(net, r, precision, spread)
+
+
+def condition(net, r, precision, spread):
+    """Integrate a common log entry multiplier given log residuals.
+
+    Column order matches the positive precision vector. Each row must
+    describe a complete trajectory with a physical prior entry fraction.
+    """
+    if (
+        precision.ndim != 1
+        or not len(precision)
+        or net.weights.ndim != 1
+        or net.absorbed.shape != net.weights.shape
+        or r.shape != (len(net.weights), len(precision))
+        or not np.isfinite(r).all()
+        or not np.isfinite(precision).all()
+        or np.any(precision <= 0)
+        or np.any(net.weights < 0)
+        or not np.isclose(net.weights.sum(), 1.0)
+        or not np.all((net.absorbed > 0) & (net.absorbed <= 1))
+        or not (spread == 0 or 0.001 <= spread <= 0.5)
+    ):
+        raise ValueError("Invalid entry likelihood")
     score = -0.5 * ((r * r) @ precision)
     if spread:
         variance = 1.0 / (1.0 / spread**2 + precision.sum())

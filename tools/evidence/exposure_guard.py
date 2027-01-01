@@ -30,10 +30,18 @@ def adjust(path, key):
     """Fix oral availability and renal share, change CL and exchange."""
     if key not in GRID:
         raise ValueError("Choose a planned grid cell")
-    k, m, r = key
+    return scale_disposition(path, *key)
+
+
+def scale_disposition(path, k, m, r):
+    """Keep each route feasible when rescaling clearance and exchange."""
+    if not all(np.isfinite(x) and x > 0 for x in (k, m, r)):
+        raise ValueError("Expected positive multipliers")
     d = path.disposition()
     cr, ch = d["renal_clearance"] * k, d["other_clearance"] * k
     qr, qh = path.delivery
+    if cr >= qr or ch >= qh:
+        raise ValueError("Proposed clearance exceeds delivery")
     # Invert the two local extraction equations to maintain systemic F.
     q = replace(
         path,
