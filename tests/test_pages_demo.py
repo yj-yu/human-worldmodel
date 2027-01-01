@@ -30690,3 +30690,103 @@ def test_parallel_trial_preserves_assignments_and_exports_actual_arm_changes(sta
     page.click('#w-dialog [data-w="dismiss"]')
     assert page.inner_text("#w-events") == before
     assert not any(event.is_set() for event in started.values())
+
+
+def test_synthetic_trial_anchors_edited_visits_to_separate_trial_audits_offline(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1390, "height": 944})
+    page.goto(base + "?lang=ko#world/trial/visits", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#xp-vp-rv-timeline svg:visible")
+    page.context.set_offline(True)
+    before = page.inner_text("#w-events")
+
+    def el(k):
+        return page.locator("#xp-vp-rv-" + k)
+
+    def text(k):
+        return el(k).inner_text()
+
+    def press(k, v):
+        page.click(f'[data-xp-vp-rv-{k}="{v}"]')
+
+    def slide(k, value):
+        el(k).evaluate(
+            '(e, n) => { e.value = n; e.dispatchEvent(new Event("input")) }', value
+        )
+
+    assert page.inner_text("#xp-vp-id") == "S0022"
+    assert page.is_hidden("#xp-vp-protocol") and page.is_hidden("#xp-vp-now")
+    assert text("result") == "8.08%" and "47/156" in text("quality")
+    assert [text("mae-" + k) for k in ("entry", "example", "update")] == [
+        "1.147", "1.138", "0.952"
+    ]
+    press("phase", 0)
+    assert text("assay") == "8.56%"
+    el("cell").click()
+    assert page.is_hidden("#xp-vp-mount") and el("disc").is_visible()
+    # The cell view remains interactive even when the body is not in view.
+    pixels = """e => {
+        const c=e.getContext('2d');
+        return Array.from(c.getImageData(e.width*.4,e.height*.39,16,16).data);
+    }"""
+    image = el("disc").evaluate(pixels)
+    assert any(image)
+    el("turn").click()
+    assert el("disc").evaluate(pixels) != image
+    el("cell").click()
+    page.wait_for_selector("#xp-vp-mount #xp-body canvas:visible")
+    el("profile").locator("summary").click()
+    el("example").click()
+    el("apply").click()
+    assert page.input_value("#xp-vp-age") == "58"
+    assert text("result") == "7.47%" and "60/156" in text("quality")
+    assert not el("prompt").input_value()
+    el("category").select_option("black")
+    assert text("result") == "7.47%"
+    assert "−0." in text("change-name")
+    el("prompt").fill("45세, 유병기간 40년, 중간 6.2%")
+    el("apply").click()
+    assert el("problem").is_visible()
+    assert page.input_value("#xp-vp-age") == "58" and el("mid").input_value() == "7.3"
+    el("profile").locator("summary").click()
+    press("phase", 1)
+    el("empty").click()
+    assert text("result") == "7.90%" and "46/156" in text("quality")
+    assert text("assay") == text("result")
+    slide("mid-slide", 7.3)
+    assert text("result") == "7.47%"
+    el("groups").click()
+    assert page.is_hidden("#xp-vp-view")
+    assert text("complete") == "156 / 221" and "−0.195" in text("difference")
+    el("report").select_option("latino_hispanic")
+    el("band").select_option("age_ge60")
+    assert text("complete") == "17 / 20" and "+0.029" in text("difference")
+    el("sex").select_option("female")
+    assert text("difference") == "—" and el("audit-stats").is_hidden()
+    el("clear-groups").click()
+    press("section", "oral")
+    page.click("#xp-vp-next")
+    page.click("#xp-vp-prev")
+    assert el("prompt").input_value() == ""
+    assert text("end") == "8.07%"
+    assert "113.28" in text("pk-value")
+    slide("day", 84)
+    el("trough").click()
+    assert text("assay") == text("pd-value") and "10.443" in el("mass").text_content()
+    el("calibrate").click()
+    assert "0.778" in text("expected")
+    press("outcome", "fpg")
+    assert el("model").input_value() == "baseline"
+    assert "18.3" in text("comparison")
+    page.set_viewport_size({"width": 320, "height": 750})
+    for part in ("visits", "oral", "equity", "pilot"):
+        press("section", part)
+        assert page.eval_on_selector("#xp-cohort", "e=>e.scrollWidth<=e.clientWidth+2")
+    page.click('[data-xp-vp-page="individual"]')
+    assert page.is_visible("#xp-vp-now") and el("side").is_hidden()
+    page.click('#w-dialog [data-w="dismiss"]')
+    assert page.inner_text("#w-events") == before
+    assert not any(event.is_set() for event in started.values())

@@ -61,6 +61,7 @@
   <div class="vp-scene-bar">${switcher('layer', { body: t('전신', 'Body'), trunk: t('혈관', 'Vessels'), abdomen: t('복부', 'Abdomen') })}
    <div class="xp-tools">${btn('zoom-out', '−', `aria-label="${t('축소', 'Zoom out')}"`)}${btn('zoom-in', '+', `aria-label="${t('확대', 'Zoom in')}"`)}${btn('home', S.WorldView.icon('undo', 15), `aria-label="${t('시점 복원', 'Reset view')}"`)}</div>
   </div>
+  ${S.TrialRecordView.side(t)}
   <div class="vp-detail">
    <div class="xp-row"><small id="xp-vp-site"></small>${select('period', t('혈장 관찰 시기', 'Plasma window'), { repeat: t('반복 투여', 'Steady state'), first: t('첫 투여', 'First exposure') })}</div>
    <div class="vp-plasma"><b id="xp-vp-now"></b><span>ng/mL</span><span id="xp-vp-at"></span><small id="xp-vp-peak"></small></div>
@@ -220,15 +221,16 @@
     return `<section id="xp-cohort" hidden>
    <div class="vp-top">
     <div>${btn('return', t('← 약물 실험실', '← Drug lab'))}<h3>${t('가상 임상시험', 'Virtual trial')}</h3><small>${t('합성 성인 · 혈장과 혈당', 'Synthetic adults · Plasma & glucose')}</small></div>
-    ${switcher('page', { overview: t('집단 탐색', 'Cohort'), design: t('모집 설정', 'Recruit'), screening: t('후보 선별', 'Screen'), individual: t('한 사람', 'Individual'), matching: t('두 집단 비교', 'Compare A/B'), joint: t('집단 오차', 'Group gaps'), parallel: t('무작위 배정', 'Randomize'), evidence: t('실측 대조', 'Validation') })}
+    ${switcher('page', { overview: t('집단 탐색', 'Cohort'), design: t('모집 설정', 'Recruit'), screening: t('후보 선별', 'Screen'), individual: t('한 사람', 'Individual'), records: t('경과 예측', 'Visits'), matching: t('두 집단 비교', 'Compare A/B'), joint: t('집단 오차', 'Group gaps'), parallel: t('무작위 배정', 'Randomize'), evidence: t('실측 대조', 'Validation') })}
    </div>
    ${protocol(t)}
    ${S.TrialLevelsUI.bar(t)}
    ${S.TrialFollowupUI.bar(t)}
    ${S.TrialPioneerUI.bar(t)}
    ${S.TrialTransferUI.bar(t)}
+   ${S.TrialRecordView.bar(t)}
    ${S.TrialScreenUI.banner(t)}
-   <div class="vp-jump">${btn('to-main', t('집단 결과 보기 ↓', 'View cohort ↓'))}${btn('to-scene', t('3D와 혈장 농도 보기 ↓', 'View 3D & plasma ↓'))}</div><div class="vp-layout">${body(t)}${summary(t)}${recruitment(t)}${S.TrialScreenUI.markup(t)}${individual(t)}${S.TrialMatchingUI.markup(t)}${S.TrialJointUI.markup(t)}${S.TrialParallelUI.markup(t)}${evidence(t)}</div>
+   <div class="vp-jump">${btn('to-main', t('집단 결과 보기 ↓', 'View cohort ↓'))}${btn('to-scene', t('3D와 혈장 농도 보기 ↓', 'View 3D & plasma ↓'))}</div><div class="vp-layout">${body(t)}${summary(t)}${recruitment(t)}${S.TrialScreenUI.markup(t)}${individual(t)}${S.TrialRecordView.markup(t)}${S.TrialMatchingUI.markup(t)}${S.TrialJointUI.markup(t)}${S.TrialParallelUI.markup(t)}${evidence(t)}</div>
    <small class="vp-caption">${t('실험용 가상 집단입니다. 개인 진단·약 선택·복용량 결정에 사용할 수 없습니다. 3D 형상은 공통 해부 모형입니다.', 'Research simulation only. Unsuitable for diagnosis, drug selection or dosing. The atlas geometry is shared.')}</small>
    </section>`;
   }

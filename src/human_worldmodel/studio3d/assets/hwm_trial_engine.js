@@ -615,6 +615,14 @@
     if (!m) return null;
     const tail = input.slice(m[0].length);
     if (!tail) return { tab: 'cohort' };
+    for (const [trialSection, pattern] of [
+      ['visits', /^(?:경과 예측|검사 기록|visits?|follow[- ]up records?)$/],
+      ['equity', /^(?:집단별 검증|집단 오차 검증|group audit|equity)$/],
+      ['oral', /^(?:다파글리플로진|약물 경로|dapagliflozin)$/],
+      ['pilot', /^(?:오차 보정|pilot|pilot calibration)$/],
+    ]) {
+      if (pattern.test(tail)) return { tab: 'cohort', trialPage: 'records', trialSection };
+    }
     if (/^(?:임상 비교|개인 조건|trial replay|replay)$/.test(tail))
       return { tab: 'cohort', trialPage: 'individual', trialLens: 'transfer', trialSection: 'person' };
     if (/^(?:연구 집단|모집 집단|study cohort|population)$/.test(tail))

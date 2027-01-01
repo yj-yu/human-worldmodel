@@ -1,0 +1,28 @@
+{
+  "source": "10.25417/uic.24002007.v1",
+  "usage": "Synthetic scenario input only. No assumed clinical accuracy.",
+  "months": 6,
+  "n": 195,
+  "model": "entry",
+  "columns": [
+    "constant",
+    "program",
+    "start",
+    "age",
+    "female",
+    "bmi",
+    "bmi_missing",
+    "duration"
+  ],
+  "penalty": 12.0,
+  "coef": [
+    8.9026497517,
+    -0.4547395332,
+    0.5130901937,
+    -0.0673830824,
+    -0.0187462639,
+    -0.0874157169,
+    -0.0910833022,
+    0.1666265643
+  ]
+}

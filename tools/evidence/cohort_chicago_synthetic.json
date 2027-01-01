@@ -1,0 +1,85 @@
+{
+  "status": "Exploratory. Simulated midpoint is a deterministic function of entry features.",
+  "source": "10.25417/uic.24002007.v1",
+  "credit": "Sharp et al., UIC INDIGO v1 (2023). Original records in copyright. New aggregate analysis under README reuse terms.",
+  "seed": 2990299,
+  "resamples": 5000,
+  "year1": {
+    "n": 174,
+    "error": {
+      "entry": {
+        "mae": 1.1491653,
+        "median": 0.9325837,
+        "p90": 2.3876364,
+        "within": 53
+      },
+      "example": {
+        "mae": 1.1477377,
+        "median": 0.9413614,
+        "p90": 2.3681281,
+        "within": 51
+      },
+      "update": {
+        "mae": 0.9038839,
+        "median": 0.7242129,
+        "p90": 1.9014723,
+        "within": 62
+      }
+    },
+    "contrasts": {
+      "example-entry": {
+        "difference": -0.0014276,
+        "low": -0.0116025,
+        "high": 0.0060809,
+        "better": 82,
+        "worse": 92
+      },
+      "update-example": {
+        "difference": -0.2438538,
+        "low": -0.3863815,
+        "high": -0.1139475,
+        "better": 107,
+        "worse": 67
+      }
+    }
+  },
+  "year2": {
+    "n": 156,
+    "error": {
+      "entry": {
+        "mae": 1.1469364,
+        "median": 0.855513,
+        "p90": 2.3323233,
+        "within": 46
+      },
+      "example": {
+        "mae": 1.1382324,
+        "median": 0.8441304,
+        "p90": 2.3727934,
+        "within": 47
+      },
+      "update": {
+        "mae": 0.9517565,
+        "median": 0.7771031,
+        "p90": 2.1951826,
+        "within": 60
+      }
+    },
+    "contrasts": {
+      "example-entry": {
+        "difference": -0.008704,
+        "low": -0.0270205,
+        "high": 0.0078409,
+        "better": 91,
+        "worse": 65
+      },
+      "update-example": {
+        "difference": -0.186476,
+        "low": -0.3099764,
+        "high": -0.0777781,
+        "better": 94,
+        "worse": 62
+      }
+    }
+  }
+}

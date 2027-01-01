@@ -1454,3 +1454,241 @@ def test_browser_replay_conditions_each_member_before_aggregation():
     """
     )
     assert out["wide"] == pytest.approx(49.30964, abs=1e-5)
+
+
+VISIT_ENGINE = (
+    REPLAY_ENGINE
+    + """
+for (const k of ['record_data','record']) require('./hwm_trial_'+k+'.js');
+const R=globalThis.HWMStudio.TrialRecord;
+const Z=globalThis.HWMStudio.TrialRecordData;
+"""
+)
+
+
+def test_new_record_routes_are_distinct_from_previous_protocols_and_text_is_local():
+    data = node(
+        VISIT_ENGINE
+        + r"""
+    for(const [s,k] of [
+      ['가상 환자 경과 예측','visits'],['가상 임상시험 집단별 검증','equity'],
+      ['virtual trial dapagliflozin','oral'],['Virtual clinical trial pilot calibration','pilot']])
+        assert.deepEqual(T.request(s),{tab:'cohort',trialPage:'records',trialSection:k});
+    for(const s of [
+      '', 'mid 9.2 mid 7.4', 'age 61, MID 14.1', 'mid -6', '운동 8일',
+      '58세 여성, 복약 75%, 복약 60%', 'age 76 mid 6.6 text', '환자번호 1 중간 7%',
+      'height 160 BMI 22 weight 56', 'mid 6.7% dose 15', 'drug name', '.'.repeat(257),
+      'adherence 101','diet nan', 'age 58, exercise -1','mid 5.4; <script>'
+    ])assert.throws(()=>R.parse(s),RangeError);
+    const q=R.parse('58세 여성, BMI 27, HbA1c 8.5%, 중간 7.3%, 진단 6년, 복약 90%, 식사 5.5일 운동 3일');
+    const en=R.parse('Female, age 58, BMI 27, HbA1c 8.5%, mid 7.3%, duration 6 years, adherence 90%, diet 5.5 days, exercise 3 days');
+    assert.deepEqual(q,en);
+    print(q);
+    """
+    )
+    assert data == {
+        "profile": {"female": True, "age": 58, "bmi": 27, "a1c": 8.5, "duration": 6},
+        "values": {"mid": 7.3, "adherence": 90, "diet": 5.5, "exercise": 3},
+    }
+
+
+def test_clinical_aggregates_are_reproducible_and_small_cells_stay_hidden():
+    from tools.evidence import cohort_record_browser as rec
+
+    assert rec.ASSET.read_text() == rec.render()
+    care = rec.build()["care"]
+    assert care["training"] == 174
+    assert care["example"] == 195
+    assert care["months18"] == 172
+    assert len(care["midpoint"]) == 8
+    for key, n in [("year1", 174), ("year2", 156)]:
+        d = care[key]
+        assert d["n"] == n
+        assert d["rows"]["all"][:2] == [221, n]
+        for vals in d["rows"].values():
+            assert len(vals) == 10 and 15 <= vals[1] <= vals[0]
+            assert vals[7] == pytest.approx(vals[3] - vals[2], abs=2e-5)
+            assert vals[8] < vals[9]
+    assert not any(
+        k in rec.render() for k in ["study_id", "h18", "h24", "participant_id"]
+    )
+    got = node(
+        VISIT_ENGINE
+        + """
+        let rows=[];
+        for(const y of [1,2])for(const g of ['all','african_american','latino_hispanic'])
+          for(const s of ['all','female','male'])for(const a of ['all','age_lt60','age_ge60']){
+             const r=R.stratum(y,g,s,a);
+             if (r) rows.push([y,r]);
+          }
+        assert.equal(R.stratum(2,'latino_hispanic','female','age_ge60'),null);
+        assert.throws(()=>R.stratum(0),RangeError);
+        for (const k of T.groups)assert.throws(()=>R.stratum(1,k),RangeError);
+        print(rows);
+    """
+    )
+    for year, row in got:
+        assert list(row.values())[1:] == care[f"year{year}"]["rows"][row["k"]]
+    assert len(got) == sum(
+        sum("_first" not in k for k in care[y]["rows"]) for y in ("year1", "year2")
+    )
+
+
+def test_record_projections_match_the_first_year_design_for_both_sequences():
+    from human_worldmodel.trials import landmark as lm
+    from tools.evidence import cohort_record_browser as rec
+
+    vals = node(
+        VISIT_ENGINE
+        + """
+    const rows=[];
+    for(let i=0;i<40;i++)for(const year of [1,2]){
+      const q=P[i];
+      const c={program:i%3===1,year,mid:5+i*.21,adherence:100-i,diet:i%8,exercise:(i+3)%8};
+      const base=R.visits(q,c);
+      assert.deepEqual(base,R.visits({...q,effects:null,group:(q.group+1)%5,egfr:0},c));
+      const blank=R.visits(q,{...c,mid:null});
+      assert.equal(blank.mid,null);assert.equal(blank.context,null);
+      assert.equal(blank.current,base.entry);
+      assert.equal(R.visits(q,{...c,mid:'example'}).mid,base.example);
+      assert.equal(base.current,base.update);
+      assert.equal(R.visits(q,{...c,adherence:50}).current,base.current);
+      rows.push({q,c,base});
+    }
+    for(const z of [{year:0},{year:1.01},{mid:NaN},{mid:22},{exercise:-1},{program:1}]){
+      assert.throws(()=>R.visits(P[0],z),RangeError);
+    }
+    print(rows);
+    """
+    )
+    d = rec.build()["care"]
+    for item in vals:
+        q, c, z = item["q"], item["c"], item["base"]
+        y = c["year"]
+        x = {k: [q[k]] for k in ("age", "female", "bmi", "duration")}
+        x.update({k: [c[k]] for k in ("adherence", "diet", "exercise")})
+        x.update(
+            {
+                "first": [c["program"] == (y == 1)],
+                f"h{12 * (y - 1)}": [q["a1c"]],
+                f"h{12 * y - 6}": [c["mid"]],
+            }
+        )
+        design = lm.period(x, y).design[0]
+        for k, idx in lm.FEATURES.items():
+            name = {"start_fit": "startFit", "two_labs": "twoLabs"}.get(k, k)
+            assert z[name] == pytest.approx(design[list(idx)] @ d["fit"][k], abs=1e-12)
+        assert z["example"] == pytest.approx(design[:8] @ d["midpoint"], abs=1e-12)
+
+
+def test_record_uses_daily_amounts_and_matches_python_cumulative_mass_auc_and_hba1c():
+    from human_worldmodel.trials import dapagliflozin as drug
+
+    times = [
+        (1, 0),
+        (1, 1 / 60),
+        (1, 0.55),
+        (1, 24),
+        (2, 0.001),
+        (7, 2.6),
+        (33, 1.51),
+        (34, 16),
+        (72, 11.7),
+        (84, 24),
+    ]
+    kg = [30, 49, 77, 108, 118, 240]
+    start = [5, 6.5, 7.44, 8.8, 10.5, 14]
+    rows = node(
+        VISIT_ENGINE
+        + f"const times={json.dumps(times)},kg={kg!r},starts={start!r};"
+        + """
+      const values=[];
+      for(const [i,weight]of kg.entries()){
+        const a1c=starts[i],p=R.oral({weight,a1c});
+        assert.equal(p.end,p.read(84,24).hba);
+        assert.equal(p.outside,i===0||i>3);
+        assert.throws(()=>p.read(0,0),RangeError);
+        assert.throws(()=>p.read(1,24.01),RangeError);
+        for(let j=1;j<=84;j++){
+            const h=p.days[j];
+            const y=p.read(j,0);
+            assert(Math.abs(y.hba-p.days[j-1].hba)<1e-12);
+            assert(Math.abs(y.central-(p.days[j-1].trough?.central??0))<1e-12);
+            assert(Math.abs(y.depot-(p.days[j-1].trough?.depot??0)-10)<1e-12);
+            assert(h.peak.plasma>h.read(h.peak.hour-.01).plasma);
+            assert(h.peak.plasma>h.read(h.peak.hour+.01).plasma);
+        }
+        values.push(times.map(([d,h])=>{
+            const s=p.read(d,h);
+            assert(Math.abs(s.depot+s.central+s.removed-s.initial)<1e-10);
+            assert(Math.abs(s.auc-24000*s.removed/p.clearance)<1e-10);
+            return [s.depot,s.central,s.plasma,s.hba,s.auc,s.removed];
+        }));
+      }
+      assert.throws(()=>R.oral({weight:29,a1c:7}),RangeError);
+      print(values);
+    """
+    )
+    t = np.array([(d - 1) * 24 + h for d, h in times])
+    trace = drug.simulate(kg, start, t)
+    earlier = drug.simulate(kg, start, [24 * (d - 1) for d, _ in times])
+    for col, py in enumerate(
+        [
+            trace.depot_mg,
+            trace.central_mg,
+            trace.plasma_ng_ml,
+            trace.hba1c_pct,
+            trace.auc_ng_h_ml - earlier.auc_ng_h_ml,
+            trace.removed_mg - earlier.removed_mg,
+        ]
+    ):
+        np.testing.assert_allclose(
+            np.asarray(rows)[:, :, col], py, rtol=1e-11, atol=2e-10
+        )
+
+
+def test_pilot_mse_at_one_and_all_other_donors_and_unavailable_models():
+    n = node(
+        VISIT_ENGINE
+        + """
+       let n=0;
+       for(const [key,outcome] of Object.entries(Z.drug.reference))
+         for(const [arm,a] of Object.entries(outcome))
+           for(const model of Object.keys(a.methods)){
+              assert.throws(()=>R.pilot(key,arm,model,0),RangeError);
+              assert.throws(()=>R.pilot(key,arm,model,a.n),RangeError);
+              const p=R.pilot(key,arm,model,1),last=R.pilot(key,arm,model,a.n-1);
+              assert(Math.abs(p.expected**2-2*p.variance)<1e-8);
+              assert(Math.abs(last.expected**2-(a.n/(a.n-1))*p.variance)<1e-8);
+              for(const size of [1,4,12,a.n-1]){
+                  const expected=R.pilot(key,arm,model,size).expected;
+                  assert(expected<=p.expected&&expected>=last.expected);
+              }
+              assert(Math.abs((last.rmse**2-(last.predicted-last.measured)**2)*a.n/(a.n-1)-last.variance)<.0002);
+              n++;
+           }
+       assert.throws(()=>R.pilot('fpg','dapagliflozin','kinetics',2),RangeError);
+       assert.throws(()=>R.pilot('a1c','glibenclamide','kinetics',3),RangeError);
+       print(n);
+    """
+    )
+    assert n >= 20
+
+
+def test_edits_sum_to_exact_forecast_change_and_group_labels_never_enter_model():
+    node(
+        VISIT_ENGINE
+        + """
+      for(let i=20;i<80;i++)for(const mid of [null,'example',6.5,9.7]){
+        const subject=P[i],base=P[1],params={program:i%2===0,year:i%2+1,mid};
+        const x=R.changes(subject,base,params);
+        const sum=Object.values(x.delta).reduce((a,b)=>a+b);
+        assert(Math.abs(sum-x.total)<1e-12);
+        assert.equal(x.total,R.visits(subject,params).current-x.ref.current);
+        assert(!('group' in x.delta));
+        if(mid===null)assert.equal(x.delta.midpoint,0);
+        assert.deepEqual(x,R.changes({...subject,group:(subject.group+2)%5},base,params));
+      }
+      print(true);
+    """
+    )

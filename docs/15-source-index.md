@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 872건 · 논문 635건 · 임상시험 등록 결과 43건 · 임상시험 등록 계획 10건 · 규제기관 자료 9건 · 책의 장 1건 · 데이터셋 119건 · 소프트웨어 4건 · 모형 13건 · 보충자료 8건 · 정정문 14건 · 표준 1건 · 사전 공개 15건
+전체 873건 · 논문 635건 · 임상시험 등록 결과 43건 · 임상시험 등록 계획 11건 · 규제기관 자료 9건 · 책의 장 1건 · 데이터셋 119건 · 소프트웨어 4건 · 모형 13건 · 보충자료 8건 · 정정문 14건 · 표준 1건 · 사전 공개 15건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -915,6 +915,7 @@
 | 2016 · 결과 비교 | Boehringer Ingelheim · [Demonstrate Bioequivalence of Two 12.5 mg Empagliflozin/500 mg Metformin Fixed Dose Combination Tablets With Free Combination of Empagliflozin 25 mg and Metformin 1000 mg in Healthy Male and Female Volunteers Under Fed Conditions](https://clinicaltrials.gov/study/NCT02577315) · ClinicalTrials.gov | 복합제 두 정 투여량을 합산해 개별 성분과 비교합니다. |
 | 2016 · 결과 비교 | Novo Nordisk A/S · [Efficacy and Safety of Oral Semaglutide Versus Empagliflozin in Subjects With Type 2 Diabetes Mellitus](https://clinicaltrials.gov/study/NCT02863328) · ClinicalTrials.gov | PIONEER 2의 엠파글리플로진군 인원과 투여 일정, 26주 및 52주 혈당 결과 대조에 사용합니다. |
 | 2016 · 배경 | University of Campinas · [Assessment of Dapagliflozin Effect on Diabetic Endothelial Dysfunction of Brachial Artery](https://clinicaltrials.gov/study/NCT02919345) · ClinicalTrials.gov | 혈류 매개 혈관확장이라는 원래 평가변수와 12주 약물 배정을 확인했습니다. |
+| 2016 · 배경 | University of Illinois Chicago · [mHealth for Diabetes Adherence Support](https://clinicaltrials.gov/study/NCT02990299) · ClinicalTrials.gov | 시카고의 약사·건강 코치 중재 연구 등록입니다. 예측 검증은 후향적 재분석입니다. |
 | 2016 · 계산 근거 | Mondick J · [Mixed-effects modelling to quantify the effect of empagliflozin on renal glucose reabsorption in patients with type 2 diabetes](https://doi.org/10.1111/dom.12597) · Diabetes Obes Metab · [PMID 26511213](https://pubmed.ncbi.nlm.nih.gov/26511213/) · `10.1111/dom.12597` | 2형 당뇨병 연구의 위약 역치를 매끄러운 포도당 재흡수 모형의 출발값으로 사용합니다. |
 | 2016 · 배경 | Rojas C · [Pharmacokinetics of fixed-dose combinations of empagliflozin/metformin compared with individual tablets in healthy subjects](https://doi.org/10.5414/cp202425) · Int J Clin Pharmacol Ther · [PMID 26932302](https://pubmed.ncbi.nlm.nih.gov/26932302/) · `10.5414/cp202425` | 세 가지 등록시험과 중복되는 복합제 결과입니다. 별도로 합산하지 않습니다. |
 | 2016 · 계산 근거 | Baron KT · [Population Pharmacokinetics and Exposure-Response (Efficacy and Safety/Tolerability) of Empagliflozin in Patients with Type 2 Diabetes](https://doi.org/10.1007/s13300-016-0174-y) · Diabetes Ther · [PMID 27312794](https://pubmed.ncbi.nlm.nih.gov/27312794/) · [PMC5014782](https://pmc.ncbi.nlm.nih.gov/articles/PMC5014782/) · `10.1007/s13300-016-0174-y` | 기존 인구 약동학 연구의 모형, 변이와 적용 범위를 검토합니다. |

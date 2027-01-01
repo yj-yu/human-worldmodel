@@ -151,6 +151,38 @@ are averaged evenly. This separate calculation uses outcomes. It does
 not supply coefficients or inputs to the forecast. In particular, site,
 insurance and ethnic group are absent from the prediction equations.
 
+### What if we impute the missing lab with the demo's example?
+
+We ran a separate exploratory check after scoring the measured visits.
+In the demo we generate a hypothetical midyear value from enrollment
+features, program and starting HbA1c using 195 first-year pairs. The
+forecast uses 174 complete first years. In evaluation, we remove the
+test person from **both** regressions. We repeat these fits for each
+of the same 5,000 participant resamples, excluding every copy of the
+held-out person. The forecast using the simulated value sees no test
+midpoint. Comparison on the same participants requires measured outcomes
+at all three visits.
+
+| Mean absolute error, pp | First year · 174 | Second year · 156 |
+|---|---:|---:|
+| Entry | 1.149 | 1.147 |
+| Generated lab | 1.148 | 1.138 |
+| Measured lab | 0.904 | 0.952 |
+
+Adding a generated lab to entry changed second-year error by −0.009 pp
+(95% interval −0.027 to +0.008). Replacing it with the measured lab
+changed error by −0.186 pp (−0.310 to −0.078). That change helped 94 and
+hurt 62. The 90th percentile of absolute error was 2.37 pp with a generated
+lab and 2.20 pp with a measured lab. These are empirical error distributions.
+They give no individual coverage guarantee.
+
+For each fit the generated midpoint is itself affine in the observed
+features. Substituting it into the second equation produces another linear
+forecast of the same inputs. Differences from entry can reflect additional
+training pairs, coefficients and regularization. A generated value cannot
+provide a new observation of the person. [Compare the results](cohort_chicago_synthetic.json)
+and [try the synthetic editor](https://yj-yu.github.io/human-worldmodel/?lang=en#world/trial/visits).
+
 ## Reproduction
 
 Use original sources outside this checkout. The scorer checks the
@@ -161,7 +193,10 @@ The second command verifies the first before running the post-hoc checks.
 ```bash
 python -m tools.evidence.cohort_chicago_score /data/JNO_data1.csv /data/JNO_data2.csv
 python -m tools.evidence.cohort_chicago_cases /data/JNO_data1.csv /data/JNO_data2.csv
-python -m pytest -q tests/test_cohort_chicago*.py
+python -m tools.evidence.cohort_chicago_example /data/JNO_data1.csv /data/JNO_data2.csv
+python -m tools.evidence.cohort_chicago_synthetic /data/JNO_data1.csv /data/JNO_data2.csv
+python -m tools.evidence.cohort_record_browser
+python -m pytest -q tests/test_cohort_chicago*.py tests/test_cohort_browser.py
 ```
 
 Sources are Lisa Sharp and colleagues, [UIC INDIGO v1, 2023](https://doi.org/10.25417/uic.24002007.v1)

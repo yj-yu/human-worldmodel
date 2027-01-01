@@ -267,6 +267,13 @@
         draw();
       },
     });
+    const records = S.TrialRecordUI.create({
+      ...replayControls,
+      section: initial.trialSection,
+      on,
+      patch: patchEditor,
+      restore,
+    });
     const transferLab = S.TrialTransferUI.create({
       ...replayControls,
       section: initial.trialSection,
@@ -331,6 +338,7 @@
       personal.switchLens('levels');
     });
     function clearCase() {
+      records.clear();
       transferLab.clear();
       kidneyView = null;
       pioneerLab.clear();
@@ -815,7 +823,11 @@
       const visit = isVisit(),
         pioneer = isPioneer(),
         transfer = isTransfer();
-      show('protocol', !evidence && !levels && !visit && !pioneer && !transfer && !isJoint());
+      const record = page === 'records';
+      if (!record) records.leave();
+      show('rv-bar', record);
+      show('rv-side', record);
+      show('protocol', !evidence && !levels && !visit && !pioneer && !transfer && !isJoint() && !record);
       show('tr-bar', transfer);
       show('tr-scene', transfer);
       show('pn-bar', pioneer);
@@ -831,6 +843,7 @@
         'screening',
         'overview',
         'individual',
+        'records',
         'matching',
         'joint',
         'parallel',
@@ -843,7 +856,7 @@
       show('z-empty', false);
       show('z-live', false);
       node('view').classList.remove('vp-z-outside');
-      show('s-flag', !!design.screen && !isScreen() && !isMatched() && !evidence && !kidney);
+      show('s-flag', !!design.screen && !isScreen() && !isMatched() && !evidence && !kidney && !record);
       show('m-scene', page === 'matching');
       show('j-scene', isJoint());
       pairedCurve = null;
@@ -894,7 +907,11 @@
       for (const k of ['prev', 'next', 'index']) node(k).disabled = size === 1;
       baselineRow = preview?.row ?? sim.rows[index];
       selected = baselineRow;
-      if (isCase()) {
+      if (record) {
+        if (!editor) loadEditor();
+        selected = { q: editor };
+        records.render(editor, people[index]);
+      } else if (isCase()) {
         if (!editor) loadEditor();
         if (transfer) {
           selected = transferLab.render(
@@ -918,7 +935,7 @@
         }
       }
       const person = selected.q;
-      const changed = isCase() && edited;
+      const changed = (isCase() || record) && edited;
       const displayed = isMatched() ? preview.id + ' · ' + pairedSide.toUpperCase() : code(person);
       write('id', displayed + (changed ? ' *' : '') + (kidney ? ' · ' + kidneyView.tag : ''));
       write(
@@ -930,6 +947,12 @@
         'aria-valuetext',
         isJoint() ? 'P' + preview.rank + ' · ' + displayed : displayed,
       );
+      if (record) {
+        kinetic = originalCurve = plasmaMarker = null;
+        cross.stop();
+        paint();
+        return;
+      }
       if (kidney) {
         kinetic = kidneyView.row.curve;
         originalCurve = null;
@@ -1024,7 +1047,15 @@
       plasmaMarker = { curve: kinetic, partner, move };
     }
     function paint() {
-      if (!active || page === 'evidence' || !kinetic) return;
+      if (!active || page === 'evidence') return;
+      if (page === 'records') {
+        const view = records.paint(visible, selection);
+        if (!view) return scene.set({}, false);
+        const { overlay, stamp, minute, focus } = view;
+        q('stamp').textContent = stamp;
+        return scene.set({ model: overlay, row: { overlay, minute }, focus, moving: false, filter: 'all' });
+      }
+      if (!kinetic) return;
       const s = kinetic.read(min(24, minute / 60)),
         p = selected.q;
       set('minute', floor(minute));
@@ -1128,6 +1159,7 @@
         ![
           'overview',
           'individual',
+          'records',
           'design',
           'screening',
           'matching',
@@ -1170,6 +1202,7 @@
       choose((index + delta + people.length) % people.length);
     }
     function restore() {
+      records.clear();
       transferLab.clear();
       pioneerLab.clear();
       study.clear();
@@ -1311,6 +1344,7 @@
     function close() {
       if (!active) return;
       active = false;
+      records.leave();
       cross.stop();
       targets.clear();
       matched.clear();
@@ -1333,6 +1367,13 @@
         active = true;
         if (!started) {
           simulate();
+          if (page === 'records') {
+            // Choose a demonstrator inside the observed drug-model ranges.
+            const first = people.findIndex(
+              (q) => q.age >= 35 && q.age <= 68 && q.a1c >= 8 && q.a1c <= 8.8 && q.weight >= 49 && q.weight <= 118,
+            );
+            if (first >= 0) index = first;
+          }
           if (isVisit() || isPioneer() || isTransfer()) {
             const first = people.findIndex((q) => !studyOutside(q).length);
             if (first >= 0) index = first;
@@ -1380,6 +1421,7 @@
         renal.dispose();
         pioneerLab.dispose();
         transferLab.dispose();
+        records.dispose();
         study.dispose();
         editor = null;
         people = null;

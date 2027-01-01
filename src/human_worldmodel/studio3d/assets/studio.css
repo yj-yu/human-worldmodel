@@ -94400,3 +94400,172 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #xp-cohort #xp-vp-transfer .tr-plot text{font-size:18px}
  #xp-cohort #xp-vp-transfer .tr-values strong{font-size:clamp(13px,4.85cqi,17px)}
 }
+
+/* Visit records. The portrait is only shown for synthetic profiles. */
+#xp-cohort[data-page=records] .vp-detail>:not(.vp-person-select),
+#xp-cohort #xp-vp-view[data-cell=zoom]>:is(#xp-vp-mount,.vp-scene-bar),
+#xp-cohort #xp-vp-records .rv-mobile {display:none}
+#xp-cohort[data-page=records] .vp-detail{padding:6px 13px 9px}
+#xp-cohort #xp-vp-rv-bar{display:flex;justify-content:space-between;align-items:center;gap:11px;flex-wrap:wrap}
+#xp-cohort .rv-lockup{display:flex;gap:12px;align-items:baseline}
+#xp-cohort .rv-lockup b{color:#a6f2e9;font-size:16px}
+#xp-cohort :is(#xp-vp-records,#xp-vp-rv-side){
+ --rv-mint:#68ebcf;--rv-blue:#91c3ff;--rv-peach:#ffc586;--rv-lilac:#cbb7ff;
+ font-variant-numeric:tabular-nums;line-height:1.45;font-size:13px;word-break:keep-all;overflow-wrap:anywhere
+}
+#xp-shell #xp-cohort #xp-vp-records{container:vpRecord / inline-size;background:linear-gradient(145deg,#10293a,#0c1e2f 40%);min-width:0}
+#xp-cohort #xp-vp-records:is([data-kind=equity],[data-kind=pilot]){grid-column:1/-1}
+#xp-cohort :is(#xp-vp-records,#xp-vp-rv-side) small{display:block;color:#a7c2d4;font-size:12px;line-height:1.55}
+#xp-cohort .rv-stack,#xp-cohort .rv-inside,#xp-cohort .rv-controls,#xp-cohort .rv-anchor,#xp-cohort .rv-entry,#xp-cohort .rv-tray{display:flex;flex-direction:column;gap:11px;min-width:0}
+#xp-cohort .rv-inline,#xp-cohort .rv-legend,#xp-cohort .rv-credit{display:flex;gap:7px 11px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+#xp-cohort .rv-inline{color:#cce3f2}
+#xp-cohort .rv-credit{justify-content:flex-start}
+#xp-shell #xp-cohort #xp-vp-records h4{font-size:19px;letter-spacing:-.025em;margin:2px 0 0;color:#f3fbff}
+#xp-cohort .rv-eyebrow{color:var(--rv-mint);font-size:11px;letter-spacing:.12em;font-weight:650}
+#xp-cohort .rv-wide{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+#xp-cohort .rv-anchor,#xp-cohort .rv-controls,#xp-cohort .rv-chart{background:#091c2b;border:1px solid #264459;border-radius:13px;padding:13px 15px}
+#xp-cohort .rv-controls{background:#102b3d;gap:8px}
+#xp-cohort .rv-anchor>b,#xp-cohort .rv-inline>b{font-size:14px;letter-spacing:-.01em;color:#e0f6ff}
+#xp-cohort .rv-anchor p,#xp-cohort #xp-vp-records details p{margin:4px 0;font-size:13px;line-height:1.6;color:#b6d0e1}
+#xp-cohort .rv-hero{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;padding:1px 3px 0;color:#c8dfe9;font-size:13px}
+#xp-cohort .rv-hero>div{display:flex;flex-direction:column;gap:3px}
+#xp-cohort .rv-hero strong{font-size:clamp(32px,7.6cqi,44px);line-height:1.05;font-weight:660;letter-spacing:-.042em;color:var(--rv-mint)}
+#xp-cohort .rv-compare{text-align:right}
+#xp-cohort .rv-compare b{font-size:17px;color:var(--rv-lilac)}
+#xp-cohort .rv-plot{width:100%;min-width:0}
+#xp-cohort .rv-plot svg{display:block;height:auto;width:100%;font-family:inherit}
+#xp-cohort .rv-chart{padding:8px 13px 12px}
+#xp-cohort #xp-vp-rv-oral .rv-chart>.rv-inline{padding:8px 4px 0}
+#xp-cohort .rv-legend{justify-content:center;gap:9px 17px;font-size:12px;padding:6px 0 0}
+#xp-cohort .rv-key{display:inline-flex;align-items:center;color:var(--rv-mint);gap:6px;font-weight:600}
+#xp-cohort .rv-key:before{content:"";width:8px;height:8px;display:inline-block;border-radius:50%;background:currentColor}
+#xp-cohort #xp-vp-records .blue{color:var(--rv-blue)}
+#xp-cohort #xp-vp-records .peach{color:var(--rv-peach)}
+#xp-cohort #xp-vp-records .lilac{color:var(--rv-lilac)}
+#xp-cohort .rv-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#xp-cohort .rv-stat{display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:10px;border:1px solid #27475a;border-radius:9px;background:#10293b;color:var(--rv-mint)}
+#xp-cohort .rv-stat span{color:#becfdf;line-height:1.25;font-size:12px}
+#xp-cohort .rv-stat b{font-size:clamp(15px,3cqi,19px);font-weight:660;letter-spacing:-.018em}
+#xp-cohort #xp-vp-records :is(.xp-pair,.xp-pair b){font-size:13px;white-space:normal;flex-wrap:wrap}
+#xp-cohort #xp-vp-records .xp-pair{gap:3px 8px;padding-block:6px}
+#xp-cohort #xp-vp-records .xp-pair b{margin-left:auto}
+#xp-cohort .rv-field,#xp-cohort .rv-select{display:flex;flex-direction:column;gap:5px;color:#c7deee;font-size:12px;font-weight:600;min-width:0}
+#xp-cohort .rv-field>span+span{display:flex;align-items:center;gap:4px;padding-right:7px;background:#051a2a;border:1px solid #375b70;border-radius:9px}
+#xp-shell #xp-cohort .rv-field input{font-size:15px;color:#edf9ff;border:none;background:transparent;font-variant-numeric:tabular-nums;font-weight:600;width:100%;min-width:0;padding:7px;min-height:36px;border-radius:8px}
+#xp-shell #xp-cohort .rv-field input:invalid{color:#ffbc8c}
+#xp-shell #xp-cohort .rv-select select{width:100%;min-height:38px}
+#xp-cohort .rv-base,#xp-cohort .rv-pair{display:grid;grid-template-columns:minmax(105px,25%) 1fr;gap:17px;align-items:center}
+#xp-cohort .rv-base{padding:0 2px}
+#xp-cohort .rv-base .rv-extent{padding-top:14px}
+#xp-cohort .rv-pair{border-top:1px solid var(--vp-line);padding-top:8px}
+#xp-cohort .rv-pair .rv-inline>b{font-size:12px;color:var(--rv-blue)}
+#xp-cohort .rv-extent{display:flex;gap:10px;align-items:center;min-width:0;font-size:12px;line-height:1.4;color:#c2ddec}
+#xp-cohort .rv-extent span{min-width:56px;flex:none}
+#xp-cohort .rv-extent b{color:#d8f4ff;text-align:right;font-size:14px;white-space:nowrap;min-width:53px}
+#xp-cohort .rv-extent input[type=range]{min-width:0;width:60px;accent-color:#62d7c8}
+#xp-cohort .rv-compact{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#xp-cohort .rv-compact>label:last-child{grid-column:span 2}
+#xp-cohort .rv-selects{display:flex;align-items:end;gap:10px;flex-wrap:wrap;padding:12px;background:#0b1b2c;border:1px solid #254359;border-radius:11px}
+#xp-cohort .rv-selects>label{flex:1 1 146px}
+#xp-cohort .rv-selects>button{min-height:38px}
+#xp-cohort #xp-vp-records .rv-profile{border:1px solid #34586d;border-radius:11px;background:#122f41;padding:0 12px}
+#xp-cohort .rv-profile summary{display:flex;gap:8px;align-items:center;justify-content:space-between;min-height:40px;line-height:1.5;cursor:pointer;font-weight:580;font-size:13px}
+#xp-cohort .rv-profile summary span{color:#def5ff}
+#xp-cohort .rv-profile summary b{white-space:nowrap;color:var(--rv-mint);font-size:12px}
+#xp-cohort .rv-profile summary b:after{content:" ＋"}
+#xp-cohort .rv-profile[open] summary b:after{content:" −"}
+#xp-cohort .rv-inside{padding:0 2px 12px}
+#xp-cohort .rv-entry{border-top:1px solid #315268;padding-top:11px;gap:7px}
+#xp-cohort .rv-entry small{flex:1 1 170px}
+#xp-shell #xp-cohort #xp-vp-rv-prompt{flex:1 1 190px;font:inherit;line-height:1.45;color:#e0f6ff;padding:8px 10px;min-height:59px;max-width:100%;border:1px solid #42647a;border-radius:10px;resize:vertical;background:#081b2a}
+#xp-cohort #xp-vp-rv-prompt::placeholder{color:#8eaabb}
+#xp-cohort .rv-entry #xp-vp-rv-status{flex:none;color:#ffe0a9}
+#xp-cohort .rv-entry #xp-vp-rv-status:empty{display:none}
+#xp-shell #xp-cohort :is(#xp-vp-rv-problem,#xp-vp-rv-outside){background:#392d29;color:#ffe0ba;border-radius:8px;padding:8px 11px}
+#xp-cohort .rv-blood{height:109px;position:relative;isolation:isolate;background:#270b20;display:flex;align-items:center;justify-content:space-between;padding:10px 15px;gap:11px}
+#xp-cohort .rv-blood canvas,#xp-cohort .rv-blood:after{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+#xp-cohort .rv-blood:after{content:"";z-index:-1;background:linear-gradient(95deg,#160e22ef,#1f0d1db3 22%,transparent 66%)}
+#xp-cohort .rv-caption{display:flex;flex-direction:column;align-items:flex-start;font-size:12px;color:#f5c8d5;gap:3px;text-shadow:0 2px 7px #18000b}
+#xp-cohort #xp-vp-rv-side .rv-caption small{font-size:12px;color:#ffd8df}
+#xp-cohort .rv-caption strong{font-size:27px;letter-spacing:-.025em;font-weight:660;color:#fff;line-height:1.11}
+#xp-cohort .rv-blood-nav{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+#xp-shell #xp-cohort .rv-blood-nav button{background:#151224d9;border-color:#f2c1d580;color:#fff;backdrop-filter:blur(6px)}
+#xp-shell #xp-cohort .rv-blood-nav button:hover{background:#5f243c}
+#xp-cohort #xp-vp-view[data-cell=zoom] .rv-blood{height:clamp(340px,51dvh,590px);align-items:flex-end;padding-bottom:16px}
+#xp-cohort #xp-vp-view[data-cell=zoom] .rv-blood:after{background:linear-gradient(0deg,#140f21f5,transparent 42%)}
+#xp-cohort .rv-tray{padding:10px 14px 4px;gap:7px}
+#xp-cohort #xp-vp-rv-phases .xp-switch{display:flex}
+#xp-cohort #xp-vp-rv-phases button{flex:1}
+#xp-cohort #xp-vp-rv-time{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#xp-cohort #xp-vp-rv-ng{color:var(--rv-peach)}
+#xp-cohort #xp-vp-rv-cell-nav{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end}
+#xp-shell #xp-cohort :is(#xp-vp-rv-bar,#xp-vp-records,#xp-vp-rv-side) .xp-switch{flex-wrap:wrap}
+@container trial (max-width:812px){
+ #xp-cohort #xp-vp-records{order:-1}
+ #xp-cohort #xp-vp-records .rv-mobile{display:flex}
+ #xp-cohort .rv-mobile button{width:100%}
+ #xp-cohort #xp-vp-rv-bar{gap:6px}
+ #xp-cohort #xp-vp-rv-bar .xp-switch{width:100%;display:flex}
+ #xp-cohort #xp-vp-rv-bar button{flex:1 1 18%;white-space:normal}
+}
+@container trial (max-width:510px){
+ #xp-shell #xp-cohort .vp-top .xp-switch button:nth-child(n+7){grid-column:span 2}
+ #hwm-world #xp-shell #xp-cohort #xp-vp-rv-bar button{font-size:12px;padding:6px 2px}
+ #xp-cohort .rv-lockup b{font-size:14px}
+}
+@container vpRecord (max-width:745px){
+ #xp-cohort .rv-wide{grid-template-columns:1fr;gap:11px}
+}
+@container vpRecord (max-width:465px){
+ #xp-cohort .rv-anchor,#xp-cohort .rv-controls,#xp-cohort .rv-chart{padding:9px}
+ #xp-cohort .rv-chart{padding-inline:5px}
+ #xp-cohort .rv-controls .rv-inline>.xp-switch{display:flex;flex:1 1 175px}
+ #xp-cohort .rv-controls .rv-inline>.xp-switch>button{flex:1 1 auto}
+ #xp-cohort .rv-stats{gap:5px}
+ #xp-cohort .rv-stat{padding:8px 6px}
+ #xp-cohort .rv-compact{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #xp-cohort .rv-legend{font-size:11px;gap:6px 10px}
+ #xp-cohort .rv-base,#xp-cohort .rv-pair{grid-template-columns:101px minmax(0,1fr);gap:10px}
+ #xp-cohort .rv-extent{gap:5px}
+ #xp-cohort .rv-extent span{min-width:39px}
+ #xp-cohort .rv-extent b{min-width:45px;font-size:13px}
+ #xp-cohort :is(.rv-base,.rv-pair) .rv-extent b{display:none}
+ #xp-cohort .rv-pair .rv-inline{gap:3px}
+ #xp-cohort #xp-vp-rv-gaps .xp-pair{flex-direction:column;align-items:flex-start}
+ #xp-cohort .rv-hero{font-size:12px}
+ #xp-cohort .rv-compare b{font-size:15px}
+ #xp-cohort .rv-base .rv-extent{padding-top:10px}
+ #xp-cohort .rv-compact input[type=number]::-webkit-inner-spin-button{appearance:none}
+ #xp-cohort .rv-profile summary,#xp-cohort .rv-selects label{font-size:12px}
+ #xp-cohort .rv-selects label{flex:1 1 104px}
+ #xp-cohort #xp-vp-rv-equity .rv-selects label:first-child{flex:1 1 100%}
+ #xp-cohort #xp-vp-rv-pilot .rv-selects label{flex:1 1 198px}
+ #xp-cohort .rv-selects select{padding-inline:6px}
+ #xp-cohort #xp-vp-rv-audit-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #xp-shell #xp-cohort #xp-vp-rv-prompt{font-size:15px;min-height:90px}
+}
+#xp-cohort .rv-blood:after{pointer-events:none}
+#xp-cohort #xp-vp-view[data-cell=zoom] .rv-blood canvas{cursor:grab;touch-action:pan-y}
+#xp-cohort #xp-vp-view[data-cell=zoom] .rv-blood canvas:active{cursor:grabbing}
+#xp-cohort .rv-profile summary b{flex:none}
+#xp-shell #xp-cohort .rv-profile summary:before{display:none}
+#xp-cohort #xp-vp-records .rv-extent input[type=range]{min-height:32px}
+@container vpRecord (max-width:385px){
+ #xp-shell #xp-cohort .rv-profile summary{min-height:50px}
+ #xp-cohort .rv-profile summary b:after{content:""}
+ #xp-cohort .rv-profile summary span{font-size:11.5px}
+ #xp-cohort .rv-hero>div{flex:0 1 auto}
+}
+#xp-shell #xp-cohort #xp-vp-rv-quality{margin:-2px 3px 0;color:#b6cee1}
+#xp-cohort #xp-vp-records .rv-stat.rv-current{background:#123b47;border-color:#3c9f9d}
+#xp-cohort .rv-term{display:grid;grid-template-columns:1fr 1.8fr 1fr;align-items:center;gap:12px;color:#c1d7e7;font-size:13px;line-height:2}
+#xp-cohort .rv-term i{position:relative;height:9px;background:#0b1c2b;border-radius:4px}
+#xp-cohort .rv-term i:before{position:absolute;content:"";inset:-4px 50%;border-right:1px solid #5e8191}
+#xp-cohort .rv-term i span{position:absolute;display:block;height:9px;border-radius:3px}
+#xp-cohort .rv-term .pos{left:50%;background:var(--rv-peach)}
+#xp-cohort .rv-term .neg{right:50%;background:var(--rv-blue)}
+#xp-cohort .rv-term b{color:#e3f4ff;text-align:right;white-space:nowrap}
+#xp-cohort #xp-vp-rv-changeset small{margin-top:6px}
+@container vpRecord (max-width:376px){
+ #xp-cohort .rv-term{font-size:12px;grid-template-columns:1fr 1fr auto;gap:7px;line-height:1.55;margin-block:7px}
+}
