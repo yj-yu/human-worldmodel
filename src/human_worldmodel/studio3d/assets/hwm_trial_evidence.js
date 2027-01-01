@@ -48,8 +48,9 @@
       ${row(t('두 오차의 차이', 'Difference of the errors'), pair(summary.between))}
       <small>${t('각 용량의 위약 대비 오차를 먼저 구한 뒤 평균과 차이를 각각 계산했습니다. 위약 오차는 두 값을 빼면 상쇄됩니다.', 'First compute an error against placebo at each amount. Subtraction cancels the shared placebo error.')}</small>`;
   }
-  function subgroups({ node, t, on, toggle, mark, within, resampling, paths, signal }, pp) {
+  function subgroups({ node, t, on, toggle, mark, within, resampling, paths, calibration, signal }, pp) {
     const audit = S.TrialPathsUI.create({ node, t, on, signal });
+    const visits = S.TrialCalibrationUI.create({ node, t, on });
     const { rows, scores, sensitivity } = S.TrialData.within;
     const names = {
       age: { '20-49': '20–49', '50-64': '50–64', '65-74': '65–74' },
@@ -110,6 +111,8 @@
     }
     function show(name) {
       mark('check', name);
+      node('calibration').hidden = name !== 'calibration';
+      if (name === 'calibration') visits();
       node('paths').hidden = name !== 'paths';
       if (name === 'paths') audit();
       node('within').hidden = name !== 'within';
@@ -122,13 +125,16 @@
     on(node('stratum'), 'change', draw);
     on(node('spec'), 'change', draw);
     for (const k of ['repeat-sd', 'repeat-pair']) on(node(k), 'change', () => repeats({ node, t }, pp));
-    show(paths ? 'paths' : resampling ? 'repeat' : within ? 'within' : 'overall');
+    show(
+      calibration ? 'calibration' : paths ? 'paths' : resampling ? 'repeat' : within ? 'within' : 'overall',
+    );
+    return show;
   }
   function create(api) {
     const { node, t, on } = api;
     const pp = t('%p', 'pp'),
       week = t('주', 'w');
-    subgroups(api, pp);
+    const check = subgroups(api, pp);
     const paper = C.scores.matched;
     const name = (i) => i.study + ' · ' + i.weeks + week + ' · ' + (i.step ? '10→25' : i.mg) + ' mg';
     const visible = trials
@@ -209,6 +215,7 @@
      ]),
    )}
    <small>${t('HbA1c와 공복혈당의 상관은 실제', 'HbA1c–FPG correlation, observed')} ${num(b.association[0], 3)}, ${t('생성', 'synthetic')} ${num(b.association[1], 3)}. ${t('20~44세와 아시아계 성인은 실제 표본이 30명 미만이라 해당 집단 비교를 생략했습니다. 개인별 효과나 집단 간 약효 차이는 검증되지 않았습니다.', 'The 20–44 and NH Asian strata had fewer than 30 observations and were omitted from subgroup checks. Individual and between-group effects are unvalidated.')}</small>`;
+    return check;
   }
   S.TrialEvidence = Object.freeze({ create });
 })(globalThis.HWMStudio);

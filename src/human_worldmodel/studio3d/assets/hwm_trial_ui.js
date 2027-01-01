@@ -107,6 +107,35 @@
       follow,
       seek,
     });
+    let check,
+      previousMinute = null;
+    const sampling = () => isCase() && personal.levels();
+    const trialLevels = S.TrialLevelsUI.create({
+      node,
+      bind,
+      listen,
+      toggle,
+      mark,
+      write,
+      show,
+      set,
+      val,
+      t,
+      draw,
+      seek,
+      openStudy: () => {
+        openPage('evidence');
+        check('calibration');
+      },
+    });
+    bind('cal-lab', () => {
+      openPage('individual');
+      personal.switchLens('levels');
+    });
+    function clearCase() {
+      trialLevels.clear();
+      personal.clear();
+    }
     const numField = (k) => node(k).valueAsNumber;
     function warning(k, s = '') {
       write(k, s);
@@ -188,7 +217,7 @@
         index = 0;
         edited = false;
         editor = null;
-        personal.clear();
+        clearCase();
         simulate();
         openPage(designReturn);
         node(designReturn === 'parallel' ? 'r-recruit' : 'design-open').focus({ preventScroll: true });
@@ -207,7 +236,7 @@
       if (i === index) return;
       index = i;
       editor = null;
-      personal.clear();
+      clearCase();
       edited = false;
       if (isCase()) loadEditor();
       draw();
@@ -522,7 +551,19 @@
       control();
       const evidence = page === 'evidence';
       show('view', !evidence);
-      show('protocol', !evidence);
+      const levels = sampling();
+      if (levels && previousMinute === null) {
+        stop();
+        previousMinute = minute;
+        minute = 480;
+      } else if (!levels && previousMinute !== null) {
+        stop();
+        minute = previousMinute;
+        previousMinute = null;
+      }
+      show('protocol', !evidence && !levels);
+      show('l-bar', levels);
+      show('period', !levels);
       const multi = page === 'parallel' && parallel.three();
       show('dose-controls', !multi);
       show('r-schedule', multi);
@@ -556,9 +597,15 @@
       );
       set('index', index + 1);
       node('index').setAttribute('aria-valuetext', code(person));
-      const steady = val('period') === 'repeat';
-      kinetic = T.kinetics(selected.p, allocation?.amount ?? protocol.mg, steady);
-      originalCurve = changed ? T.kinetics(baselineRow.p, protocol.mg, steady) : null;
+      if (levels) {
+        const view = trialLevels.timeline(person, selected.p, protocol, design.seed, minute);
+        kinetic = view.curve;
+        originalCurve = view.original;
+      } else {
+        const steady = val('period') === 'repeat';
+        kinetic = T.kinetics(selected.p, allocation?.amount ?? protocol.mg, steady);
+        originalCurve = changed ? T.kinetics(baselineRow.p, protocol.mg, steady) : null;
+      }
       if (page === 'overview') overview();
       if (isCase()) individual();
       paint();
@@ -591,7 +638,8 @@
       const s = kinetic.read(min(24, minute / 60)),
         p = selected.q;
       set('minute', floor(minute));
-      if (isCase()) personal.clock(minute);
+      if (sampling()) trialLevels.clock(minute);
+      else if (isCase()) personal.clock(minute);
       node('minute').setAttribute('aria-valuetext', clock(minute));
       write('now', num(s.plasma));
       write('at', clock(minute));
@@ -599,7 +647,14 @@
         'peak',
         `${t('최고', 'Peak')} ${num(kinetic.peak.plasma)} · ${clock(round(kinetic.peak.t * 60))}`,
       );
-      write('site', t('혈장 농도', 'Plasma concentration'));
+      write(
+        'site',
+        sampling()
+          ? trialLevels.example()
+            ? t('혈장 농도 · 추정 경로 예시', 'Plasma · Estimated example')
+            : t('혈장 농도 · 가상 원본', 'Plasma · Simulated reference')
+          : t('혈장 농도', 'Plasma concentration'),
+      );
       const info = {
         vein: t(
           '혈관 색은 전신 혈장 농도입니다. 파랑에서 주황으로 갈수록 높습니다.',
@@ -633,7 +688,8 @@
         return;
       }
       const overlay = C.overlay(t, p, s);
-      q('stamp').textContent = val('period') === 'first' ? t('첫날', 'DAY 1') : t('반복', 'STEADY');
+      q('stamp').textContent =
+        sampling() || val('period') === 'first' ? t('첫날', 'DAY 1') : t('반복', 'STEADY');
       scene.set({
         model: overlay,
         row: { overlay, minute },
@@ -690,6 +746,7 @@
       choose((index + delta + people.length) % people.length);
     }
     function restore() {
+      trialLevels.clear();
       loadEditor();
       draw();
     }
@@ -821,7 +878,7 @@
       if (!active) return;
       active = false;
       plasmaMarker = null;
-      personal.clear();
+      clearCase();
       stop();
       cancelAnimationFrame(frame);
       scene.set({}, false);
@@ -837,7 +894,7 @@
         if (!started) {
           simulate();
           loadDesign(design);
-          S.TrialEvidence.create({
+          check = S.TrialEvidence.create({
             node,
             t,
             on,
@@ -846,6 +903,7 @@
             within: initial.within,
             resampling: initial.resampling,
             paths: initial.paths,
+            calibration: initial.calibration,
             signal,
           });
           started = true;

@@ -12,8 +12,10 @@ from . import cohort_fasting_score as masked
 from . import cohort_glucose as glucose
 from . import cohort_pairing as pairing
 from . import cohort_paths as challenge
+from . import cohort_recalibration as cal
 from . import cohort_score as score
 from . import cohort_subgroup_score as subgroup
+from . import cohort_urine_audit as urine
 from . import cohort_validation as validation
 
 ASSET = (
@@ -127,6 +129,51 @@ def paths():
     }
 
 
+def levels():
+    """Only aggregate errors and diagnostics. No forecasts, offsets or records."""
+    primary = cal.archive()
+    follow = cal.read()
+    wet = urine.read()
+    book = [i for q in wet["periods"].values() for i in q["intervals"].values()]
+    c = follow["pooled"]
+
+    def series(split):
+        keys = ("constant", "anchor", "both")
+        return {
+            "curves": {k: split["rms_curve"][k] for k in keys},
+            "mae": {k: split["all"][k]["mae"] for k in keys},
+            "swap": split["another_input"],
+        }
+
+    return {
+        "passes": primary["passes"],
+        "hours": [
+            {
+                "hour": int(h),
+                **{k: a["readings"]["both"][k] for k in ("n", "covered", "below")},
+                "ratio": a["point"]["both"]["ratio"],
+                "before": a["point"]["prior"]["mae"],
+                "after": a["point"]["both"]["mae"],
+            }
+            for h, a in primary["by_hour"].items()
+        ],
+        "models": {
+            k: [primary["point"][k][q] for q in ("rms_log", "mae")]
+            for k in ("prior", "early", "latest", "both", "scale6", "healthy6")
+        },
+        "share": c["last_share"],
+        "local": {
+            k: series(split) for k, split in {"all": c, **follow["periods"]}.items()
+        },
+        "urine": {
+            "usable": wet["eligible_for_mass_validation"],
+            "pairs": sum(q["n"] - 1 for q in book),
+            "row": sum(q["row_matches"] for q in book),
+            "formulas": sum(q["formula_count"] for q in book),
+        },
+    }
+
+
 def build():
     generator = validation.verify()
     survey = validation.load()
@@ -174,6 +221,7 @@ def build():
         "dispersion": dispersion(),
         "fasting": fasting(),
         "paths": paths(),
+        "levels": levels(),
         "within": {
             "rows": [{k: v for k, v in r.items() if k != "y"} for r in within["rows"]],
             "scores": within["all"],

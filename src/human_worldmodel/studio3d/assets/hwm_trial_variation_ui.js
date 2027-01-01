@@ -21,7 +21,7 @@
   const units = (m, t) => (kinetic(m) ? (m === 'plasma' ? 'ng/mL' : 'ng·h/mL') : C.units(m, t));
   const digits = (m) => (m === 'deltaA1c' ? 3 : 1);
   function intro(t) {
-    return `<div class="vp-lens">${V.group(k('lens'), { pair: t('원본과 비교', 'Compare'), variation: t('같은 조건의 개인차', 'Variability'), fasting: t('공복혈당 미상', 'Missing FPG') })}</div>
+    return `<div class="vp-lens">${V.group(k('lens'), { pair: t('원본과 비교', 'Compare'), variation: t('같은 조건의 개인차', 'Variability'), fasting: t('공복혈당 미상', 'Missing FPG'), levels: t('모의 채혈', 'Plasma samples') })}</div>
      <div id="xp-vp-compact" hidden><span id="xp-vp-profile"></span>${btn('expand', t('입력값 편집', 'Edit inputs'), 'aria-controls="xp-vp-editor" aria-expanded="false"')}</div>`;
   }
   function markup(t) {
@@ -192,7 +192,7 @@
       series = null;
       minute = -1;
     }
-    toggle('lens', (value) => {
+    function switchLens(value) {
       if (mode === value) return;
       clear();
       mode = value;
@@ -202,7 +202,8 @@
       if (!node('edit-error').hidden || !assay.validity.valid || !Number.isFinite(assay.valueAsNumber))
         updateEditor('lens');
       draw();
-    });
+    }
+    toggle('lens', switchLens);
     for (const [control, field] of [
       ['v-renal', 'egfr'],
       ['f-a1c', 'a1c'],
@@ -491,7 +492,7 @@
       mark('lens', mode);
       show('compact', mode !== 'pair');
       fold(expanded || !node('edit-error').hidden);
-      for (const key of ['pair', 'variation', 'fasting']) show(key, mode === key);
+      for (const key of ['pair', 'variation', 'fasting', 'levels']) show(key, mode === key);
       node('fpg').disabled = mode === 'fasting';
       node('fpg').closest('label').hidden = mode === 'fasting';
       show('f-masked', mode === 'fasting');
@@ -504,7 +505,7 @@
       );
       latest = [base, q, cfg, seed, steady, m, changed];
       if (mode === 'variation') variation(...latest);
-      else fasting(q, cfg);
+      else if (mode === 'fasting') fasting(q, cfg);
       return false;
     }
     const resize = new ResizeObserver(() => {
@@ -522,6 +523,8 @@
       render,
       clock,
       clear,
+      switchLens,
+      levels: () => mode === 'levels',
       pair: () => mode === 'pair',
       masked: () => mode === 'fasting',
       dispose() {

@@ -236,6 +236,12 @@
         'pmid:39433865',
         ...new Set(S.TrialData.trials.map((v) => v.study)),
       ],
+      COHORT_LEVELS: ['pmid:34123370', '10.5061/dryad.brv15dv8j', 'pmid:27312794', 'pmid:38675482'],
+      COHORT_RECALIBRATION: [
+        '10.5061/dryad.brv15dv8j', 'pmid:32498113', 'pmid:32799565',
+        'pmid:23497760', 'pmid:24491572', 'pmid:27121669',
+      ],
+      COHORT_URINE_AUDIT: ['pmid:34123370', '10.5061/dryad.k0p2ngf7b'],
       COHORT_PATHS: ['pmid:42014686', '10.6084/m9.figshare.28761836.v1', 'NCT03790787'],
       COHORT_FIT: [
         'NCHS-P-DEMO',

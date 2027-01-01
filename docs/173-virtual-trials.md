@@ -10,6 +10,7 @@
 [무작위 배정](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/randomized) ·
 [다시 모집](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/resampling) ·
 [개인 오차](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/paths) ·
+[모의 채혈](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/levels) · [혈장 실측 대조](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/calibration) ·
 [연구 초안과 그림](https://yj-yu.github.io/human-worldmodel/research/virtual-trials.html)
 
 엠파글리플로진의 공개 모형으로 **누구를 모집했는지**, **같은 가상 인물에서
@@ -213,6 +214,69 @@ print(variation.scenarios({**without_fpg, "a1c": [9.0]}))
 생긴다는 뜻이다. 실제 순서가 틀렸거나 같은 환자의 기록임을 확인할 수 없다.
 [방법·재현·한계](../tools/evidence/EXPOSURE_COHORT_PATHS.md)에
 시기별 결과와 같은 순서에서 두 예측식을 비교하는 방법을 기록했다.
+
+## 두 번 채혈하면 나머지 하루를 예측할 수 있을까?
+
+[모의 채혈](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/levels)은
+첫 10 mg 단회 조건만 다룬다. ‘한 사람’에서 모의 채혈을 열거나
+`가상 임상시험 모의 채혈`이라고 입력한다. 채혈 전, 2시간, 6시간, 두 시점
+중 하나를 고른다. 100%는 이 가상 인물의 모의 농도다. 50~150%로
+바꿀 수 있다. 측정치를 직접 입력하거나 저장하지 않는다. 다른 인물을
+선택하면 배율이 100%로 돌아간다. 이전 투여 조건과 주차는 유지된다.
+
+처음 모집한 S0001의 두 시점을 모두 반영하면 24시간 농도 예측은
+15.96 ng/mL다. 6시간만 135%로 두면 21.75다. 배율을 초기화하고
+입력값 편집에서 eGFR을 35로 바꾸면 24.53이다. 모형 안의 예시다.
+8·10·12·24시간 행을 누르면 혈관 색과 약물 수지가 그 시점으로 이동한다.
+파란 점과 점선으로 표시한 가상 원본의 이후 농도는 비교에만 쓴다.
+
+* 선택한 사람의 연령, 기록 성별, BMI, eGFR, 흡연 이력을 고정하고
+  별도 난수로 청소율·흡수 속도·말초 용적이 다른 4,096개 경로를 만든다.
+  인종·민족 표지는 약동학식에 쓰이지 않는다. 집단 설정에서 미관측
+  개인차를 끄면 원본은 고정 효과만 사용한다. 채혈을 해석하는 후보
+  경로는 계속 개인차를 포함한다.
+* 고른 시점의 로그 농도 차이에 정규 오차를 가정해 경로 전체에
+  가중치를 준다. 로그 분산 0.0281과 0.128을 비교할 수 있다. 유효
+  경로 수는 정규화한 가중치 제곱합의 역수다. 200 미만 경고는 수치
+  안정성 점검용이다. 이 기준을 넘어도 결과의 정확성을 보장하지 않는다.
+* 표의 각 예측은 가중 기하평균이다. P10–90은 시점별 모의 측정값의
+  가운데 80%다. 3D 추정 예시는 여섯 시점에서 평균 로그 농도들과
+  제곱 거리가 가장 작은 **하나의 온전한 후보 경로**다. 표의 수치를
+  이어 붙이면 한 사람의 물질수지가 보장되지 않는다. 모의 경로의
+  흡수 전·중심·말초·제거량 합계는 경구량 환산 10 mg이다.
+* 채혈 후 예측을 고르는 과정은 약물의 작용을 바꾸지 않는다.
+  가상 원본의 경로와 장기 혈당 반응, 모집 결과와 CSV는 그대로다.
+  임상 치료, 검체 채취 일정, 용량 결정에 쓰지 않는다.
+
+[실측 대조 → 채혈 예측](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/calibration)은
+별도의 후향적 확인이다. 건강인 16명이 저녁과 7일 뒤 아침에 각각
+복용한 공개 연구의 두 시기를 따로 검사했다. [첫 예측](../tools/evidence/EXPOSURE_COHORT_LEVELS.md)은
+목표에 미달했다. 나중에 측정한 128개 농도의 평균 절대오차가
+6.72에서 4.27 ng/mL로 줄어도 로그 RMSE는 0.4381에서 0.4415로
+커졌다. 24시간 측정값 32개 중 8개만 모형의 중앙 80%에 들었다.
+
+[사후 보정](../tools/evidence/EXPOSURE_COHORT_RECALIBRATION.md)에서는
+한 방문을 모두 빼고 같은 시기 다른 15명의 시점별 로그 오차를
+학습했다. 다른 사람들의 기하평균만 쓰면 평균 절대오차가
+5.66 ng/mL였고, 본인의 6시간 농도를 함께 쓰면 2.64였다.
+다른 사람의 6시간 값으로 바꿔 주면 로그 RMSE가 0.220에서 0.381로
+커진다. 같은 시험에서 다시 평가한 탐색적 결과다. 이 데이터로 학습한
+보정값은 배포하지 않는다. [요당 표](../tools/evidence/EXPOSURE_COHORT_URINE_AUDIT.md)는
+한 채취 구간 안에서 표본 순서에 따라 누적량이 달라져 제외했다.
+
+[Python](../src/human_worldmodel/trials/levels.py)으로 같은 조건을 재현할 수 있다.
+
+```python
+from human_worldmodel.trials import generator, response, levels
+
+q = generator.generate(n=1, seed=1245)
+pk = response.parameters(q)
+reference = levels.paths(pk)[0]
+profile = {k: v[0].item() for k, v in q.items() if k in ("age", "female", "bmi", "egfr")}
+bank = levels.paths(levels.profile_bank(profile, n=4096, seed=1245))
+result = levels.condition(bank, reference[:2], source="both")
+print(result.point.round(2), result.reading_interval().round(2))
+```
 
 ## 명령행에서 재현하기
 

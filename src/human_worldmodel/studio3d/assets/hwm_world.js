@@ -4121,6 +4121,8 @@
       ['#world/trial/variation', ['exposure', { tab: 'cohort', trialPage: 'individual', trialLens: 'variation' }]],
       ['#world/trial/fasting', ['exposure', { tab: 'cohort', trialPage: 'individual', trialLens: 'fasting' }]],
       ['#world/trial/validation', ['exposure', { tab: 'cohort', trialPage: 'evidence' }]],
+      ['#world/trial/levels', ['exposure', { tab: 'cohort', trialPage: 'individual', trialLens: 'levels' }]],
+      ['#world/trial/calibration', ['exposure', { tab: 'cohort', trialPage: 'evidence', calibration: true }]],
       ['#world/trial/paths', ['exposure', { tab: 'cohort', trialPage: 'evidence', paths: true }]],
       ['#world/trial/subgroups', ['exposure', { tab: 'cohort', trialPage: 'evidence', within: true }]],
       ['#world/trial/resampling', ['exposure', { tab: 'cohort', trialPage: 'evidence', resampling: true }]],

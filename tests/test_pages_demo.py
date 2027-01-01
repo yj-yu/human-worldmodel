@@ -29606,6 +29606,76 @@ def test_synthetic_trial_uses_paired_variability_and_omits_a_masked_assay(staged
     assert "136.901234" not in download.value.path().read_text(encoding="utf-8-sig")
 
 
+def test_synthetic_trial_uses_only_mock_early_draws_and_keeps_calibration_separate(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1400, "height": 960})
+    page.goto(base + "?lang=ko#world/trial/levels", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#xp-vp-l-point:visible")
+    page.context.set_offline(True)
+    before = page.inner_text("#w-events")
+
+    def field(k):
+        return page.locator("#xp-vp-" + k)
+
+    def read(k):
+        return field(k).inner_text()
+
+    def press(k, v):
+        page.click(f'[data-xp-vp-{k}="{v}"]')
+
+    def slide(k, v):
+        field(k).evaluate(
+            '(el, x) => { el.value = x; el.dispatchEvent(new Event("input")) }', v
+        )
+
+    assert not field("period").is_visible() and not field("protocol").is_visible()
+    assert read("l-point") == "57.75 ng/mL" and field("minute").input_value() == "480"
+    press("l-time", "24")
+    assert read("l-point") == "15.96 ng/mL" and read("now") == "15.9"
+    assert field("minute").input_value() == "1440"
+    press("l-display", "reference")
+    assert read("now") == read("l-ref-24")
+    press("l-display", "example")
+    slide("l-6", 135)
+    page.wait_for_function("document.querySelector('#xp-vp-l-point').innerText==='21.75 ng/mL'")
+    assert "370.1" in read("l-info") and read("now") == "21.6"
+    field("l-source").select_option("prior")
+    assert field("l-2").is_disabled() and field("l-6").is_disabled()
+    field("l-source").select_option("latest")
+    assert field("l-2").is_disabled() and field("l-6").is_enabled()
+    limits = read("l-limit")
+    field("l-noise").select_option("wide")
+    assert limits != read("l-limit")
+    field("l-reset").click()
+    assert read("l-point") == "15.96 ng/mL" and field("l-6").input_value() == "100"
+    field("expand").click()
+    field("egfr").fill("35")
+    field("expand").click()
+    assert read("l-point") == "24.53 ng/mL"
+    field("l-study").click()
+    assert "0.2200" in read("cal-list") and "2.64" in read("cal-swap")
+    assert "8 / 32" in read("calibration") and "0.4415" in read("calibration")
+    slide("cal-n", 1)
+    assert "0.3013" in read("cal-list")
+    field("cal-period").select_option("evening")
+    assert "0.2492" in read("cal-list")
+    page.set_viewport_size({"width": 320, "height": 810})
+    for k in ("calibration", "levels"):
+        assert field(k).is_visible()
+        assert page.eval_on_selector("#xp-cohort", "el=>el.scrollWidth<=el.clientWidth+2")
+        if k == "calibration":
+            field("cal-lab").click()
+    slide("l-6", 121)
+    field("next").click()
+    assert field("l-6").input_value() == "100"
+    press("lens", "pair")
+    assert field("period").input_value() == "repeat" and field("minute").input_value() == "90"
+    assert page.inner_text("#w-events") == before
+
+
 def test_parallel_trial_preserves_assignments_and_exports_actual_arm_changes(staged_page):
     page, base, hold, started = staged_page
     for release in hold.values():

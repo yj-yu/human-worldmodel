@@ -153,13 +153,15 @@
    <small>${t('체중과 키로 BMI를 구합니다. 이 모형에서 체격은 BMI로 반영됩니다. 혈중 노출은 신장 기능이 낮을수록 늘어도 혈당 반응은 줄어들 수 있습니다.', 'Height and weight determine BMI, the model’s size variable. Lower filtration can increase exposure while reducing the glucose response.')}</small>
    </div>
    ${S.TrialVariationUI.markup(t)}
+   ${S.TrialLevelsUI.markup(t)}
   </section>`;
   }
   function evidence(t) {
     return `<section id="xp-vp-evidence" class="xp-card vp-pane" hidden>
    <div class="xp-row"><h3>${t('실제 임상시험과 비교', 'Registered trial comparison')}</h3><div class="xp-links-row">${S.WorldView.research(t, 'virtualTrials')}${V.link('COHORT', t('논문·근거', 'Sources'))}</div></div>
-   ${switcher('check', { overall: t('시험 평균', 'Trial means'), within: t('하위집단', 'Subgroups'), repeat: t('다시 모집', 'Resample'), paths: t('개인 오차', 'Profile errors') })}
+   ${switcher('check', { overall: t('시험 평균', 'Trial means'), within: t('하위집단', 'Subgroups'), repeat: t('다시 모집', 'Resample'), paths: t('개인 오차', 'Profile errors'), calibration: t('채혈 예측', 'Plasma checks') })}
    ${S.TrialPathsUI.markup(t)}
+   ${S.TrialCalibrationUI.markup(t)}
    <div id="xp-vp-repeat" hidden>
     <div class="xp-row"><h4>${t('시험을 다시 하면 얼마나 달라질까?', 'How far could new trial results move?')}</h4>${V.link('COHORT_DISPERSION', t('사후 분석', 'Post hoc'))}</div>
     <p>${t('10건의 공개 시험과 같은 군별 인원으로 가상 인물을 매번 새로 모집했습니다. 막대는 2만 회 모의 결과의 중앙 95%입니다. 점은 등록 자료의 군별 평균을 뺀 값입니다.', 'We recruited new synthetic participants for each of 20,000 repeats using reported arm sizes from ten trials. Bars span the middle 95% of repeats. Dots mark differences between registered arm means.')}</p>
@@ -199,6 +201,7 @@
     ${switcher('page', { overview: t('집단 탐색', 'Cohort'), design: t('모집 설정', 'Recruit'), individual: t('한 사람', 'Individual'), parallel: t('무작위 배정', 'Randomize'), evidence: t('실측 대조', 'Validation') })}
    </div>
    ${protocol(t)}
+   ${S.TrialLevelsUI.bar(t)}
    <div class="vp-jump">${btn('to-main', t('집단 결과 보기 ↓', 'View cohort ↓'))}${btn('to-scene', t('3D와 혈장 농도 보기 ↓', 'View 3D & plasma ↓'))}</div><div class="vp-layout">${body(t)}${summary(t)}${recruitment(t)}${individual(t)}${S.TrialParallelUI.markup(t)}${evidence(t)}</div>
    <small class="vp-caption">${t('실험용 가상 집단입니다. 개인 진단·약 선택·복용량 결정에 사용할 수 없습니다. 3D 형상은 공통 해부 모형입니다.', 'Research simulation only. Unsuitable for diagnosis, drug selection or dosing. The atlas geometry is shared.')}</small>
    </section>`;

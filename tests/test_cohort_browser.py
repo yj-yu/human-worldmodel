@@ -383,3 +383,71 @@ def test_inline_ogtt_example_matches_the_frozen_python_formula_and_plan():
         assert set(predictions) == {"offset", "straight", "hold", "restart"}
         for k, v in predictions.items():
             np.testing.assert_allclose(v, gold[k])
+
+
+def test_plasma_sampling_weights_all_paths_and_matches_the_python_visit_model():
+    from human_worldmodel.trials import levels as l
+
+    result = node("""
+       require('./hwm_trial_levels.js');
+       const L=HWMStudio.TrialLevels;
+       const q=T.generate({n:1})[0];
+       const before=JSON.stringify(q);
+       const test=L.bank(q,{n:30});
+       for(const invalid of [[1],[6,8,9],[null,1],['20',1],[0,1],[1,-1],[2,NaN],[2,Infinity]])assert.throws(()=>L.condition(test,invalid,'both'));
+       for(const source of ['bothx','__proto__','toString',9])assert.throws(()=>L.condition(test,[],source));
+       assert.throws(()=>L.condition(test,[1,2],'latest'));
+       assert.throws(()=>L.condition(test,[1],'prior'));
+       assert.throws(()=>L.condition(test,[],'prior',0));
+       assert.throws(()=>L.bank(q,{n:65537}));
+       const a=L.condition(test,[1e-21,1e-31],'both');
+       assert.ok(a.effective>=1&&a.point.every(y=>y>0));
+       const unchanged=L.bank({...q,group:(q.group+1)%5, fpg:170,a1c:9.5,effects:q.effects.map(x=>-x)},{n:30});
+       assert.deepEqual(unchanged,test);
+       assert.equal(JSON.stringify(q),before);
+       assert.equal(T.request('가상 임상시험 모의 채혈').trialLens,'levels');
+       assert.equal(T.request('virtual trial plasma checks').calibration,true);
+       assert.equal(T.request('가상 임상시험 채혈 157.4').invalid,true);
+       const combinations=[[q,4096,1245,"never"],[{...q,age:70,female:true,egfr:33,bmi:29.7,duration:1},377,4294967295,'current']];
+       print(combinations.map(([profile,n,seed,smoking])=>{
+          const grid=L.bank(profile,{n,seed,smoking});
+          const runs=[];
+          for(const [mode,vals]of Object.entries({prior:[],early:[98],latest:[47],both:[98,47]})){
+            for(const v of [L.variance,L.alternative]){
+              const y=L.condition(grid,vals,mode,v);
+              const path=T.kinetics(y.example,10,false);
+              for(const state of path.trace){
+                assert.ok(Math.abs(state.central+state.peripheral+state.depot+state.eliminated-10)<1e-11);
+              }
+              runs.push({mode,vals,v,...y});
+            }
+          }
+          return {profile,n,seed,smoking,runs};
+       }));
+    """)
+    for entry in result:
+        pk = l.profile_bank(
+            entry["profile"], **{k: entry[k] for k in ("n", "seed", "smoking")}
+        )
+        paths = l.paths(pk)
+        for run in entry["runs"]:
+            z = l.condition(paths, run["vals"], source=run["mode"], variance=run["v"])
+            np.testing.assert_allclose(run["point"], z.point, rtol=1e-11)
+            np.testing.assert_allclose(run["limits"], z.reading_interval().T, rtol=1e-7)
+            assert run["effective"] == pytest.approx(z.effective, rel=1e-11)
+            x = np.log(paths)
+            i = np.argmin(np.sum((x - z.weights @ x) ** 2, axis=1))
+            for k in pk:
+                assert run["example"][k] == pytest.approx(pk[k][i], rel=1e-11)
+
+
+def test_visit_evidence_in_browser_is_aggregate_and_preserves_the_failed_test():
+    d = assets.levels()
+    assert set(d) == {"passes", "local", "hours", "models", "share", "urine"}
+    assert not d["passes"] and d["models"]["prior"][0] < d["models"]["both"][0]
+    assert [i["covered"] for i in d["hours"]] == [29, 29, 29, 8]
+    assert d["urine"] == {"usable": False, "row": 120, "pairs": 120, "formulas": 105}
+    assert d["local"]["all"]["mae"]["anchor"] == pytest.approx(2.63687)
+    for split in d["local"].values():
+        assert set(split) == {"swap", "curves", "mae"}
+        assert all(len(line) == 15 for line in split["curves"].values())
