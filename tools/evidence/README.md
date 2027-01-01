@@ -2,6 +2,8 @@
 
 [Generating synthetic adults and comparing trial means](EXPOSURE_COHORT.md) covers ten historical fixed-dose studies and one separate stepped study. [Study plan](EXPOSURE_COHORT_PLAN.md) · [Survey fit](EXPOSURE_COHORT_FIT.md) · [Locked predictions and later survey](EXPOSURE_COHORT_LOCK.md)
 
+[Why can a group contrast reverse?](EXPOSURE_COHORT_MATCHING.md) Set age, recorded sex and survey stratum separately. Compare 1,024 pairs with shared random effects and fix any subset of six measurements in the [interactive comparison](https://yj-yu.github.io/human-worldmodel/?lang=en#world/trial/matched).
+
 [Bilingual manuscript on response rates](../../docs/research/trial-response.html) · [Rebuild from locked summaries](cohort_rates_paper.py) · [Check 13 numeric tables](cohort_rates_tables.py)
 
 Run `python -m tools.evidence.cohort_rates_paper --check` and `python -m tools.evidence.cohort_rates_tables` offline from the repository root. Use `--write` with each module after reviewing the results. This keeps the manuscript, dashboard and numeric tables on the same precision without rounding intermediate values.

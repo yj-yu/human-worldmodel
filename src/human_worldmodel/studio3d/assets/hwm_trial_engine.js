@@ -171,6 +171,19 @@
       ],
     };
   }
+  // A deterministic draw, shared by ordinary enrollment and paired designs.
+  function condition(id, age, female, group, z, mode) {
+    const a = (age - 60) / 15;
+    const x = [1, a, a * a, +female - 0.5, ...groups.map((_, j) => +(j === group))];
+    const q = { id, age, female, group, effects: z.slice(6) };
+    D.traits.forEach((k, j) => {
+      const v = mode === 'independent' ? z[j] : dot(D[mode].mean[j], x) + dot(D[mode].scale[j], z);
+      q[k] = curve(D.grid, D.curves[j], v);
+    });
+    q.duration = floor(0.5 + q.duration * (age - 20));
+    q.weight = q.bmi * (q.height / 100) ** 2;
+    return q;
+  }
   function generate(settings = {}) {
     const { n, seed, low, high, femaleShare: f, mix, mode } = { ...defaults, ...settings };
     assert(number(n, 1, 5000, true), 'n');
@@ -204,17 +217,8 @@
       const { u, z } = draws(seed, i),
         group = pick(proportions, u[0]),
         female = u[1] >= male[group],
-        age = low + pick(ages[group][+female], u[2]),
-        a = (age - 60) / 15;
-      const x = [1, a, a * a, +female - 0.5, ...groups.map((_, j) => +(j === group))];
-      const q = { id: i + 1, age, female, group, effects: z.slice(6) };
-      D.traits.forEach((k, j) => {
-        const v = mode === 'independent' ? z[j] : dot(D[mode].mean[j], x) + dot(D[mode].scale[j], z);
-        q[k] = curve(D.grid, D.curves[j], v);
-      });
-      q.duration = floor(0.5 + q.duration * (age - 20));
-      q.weight = q.bmi * (q.height / 100) ** 2;
-      people.push(q);
+        age = low + pick(ages[group][+female], u[2]);
+      people.push(condition(i + 1, age, female, group, z, mode));
     }
     return settings.screen == null ? people : screening(people, settings.screen).enrolled;
   }
@@ -551,6 +555,22 @@
     if (!m) return null;
     const tail = input.slice(m[0].length);
     if (!tail) return { tab: 'cohort' };
+    if (
+      /^(?:두\s*집단(?:\s*비교)?|조건\s*비교|모집\s*비교|짝\s*비교|matched|compare groups|paired recruitment)$/.test(
+        tail,
+      )
+    )
+      return { tab: 'cohort', trialPage: 'matching' };
+    const two =
+      /^(?:비교\s*|compare )?(\d{2})(?:\s*세|\s*y(?:ears?)?)?\s*(남성|여성|남자|여자|남|여|male|female|man|woman)\s*(?:과|와|대|vs\.?|and|↔)\s*(\d{2})(?:\s*세|\s*y(?:ears?)?)?\s*(남성|여성|남자|여자|남|여|male|female|man|woman)(?:\s*비교)?$/.exec(
+        tail,
+      );
+    if (two) {
+      const pair = [1, 3].map((i) => ({ age: +two[i], female: /^(?:여|female|woman)/.test(two[i + 1]) }));
+      return pair.some((x) => x.age < 20 || x.age > 79)
+        ? { invalid: true }
+        : { tab: 'cohort', trialPage: 'matching', trialStrata: pair };
+    }
     if (/^(?:무작위\s*배정|배정|randomi[sz]ed|parallel)$/.test(tail))
       return { tab: 'cohort', trialPage: 'parallel' };
     if (/^(?:교차|교차\s*비교|교차표|교차\s*집단|intersections?|cross groups)$/.test(tail))
@@ -640,6 +660,7 @@
     groups,
     limits,
     generate,
+    condition,
     parameters,
     area,
     response,

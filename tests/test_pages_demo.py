@@ -196,12 +196,13 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     assert sources["hwm_beat_data.js"].startswith("hwm_tables_")
     assert sources["hwm_collection_data.js"].startswith("hwm_tables_")
     assert sources["hwm_collection_fit.js"].startswith("hwm_pack_")
-    for suffix in ("data", "engine", "parallel", "cells", "levels", "targets", "variation"):
+    for suffix in ("data", "engine", "parallel", "cells", "levels", "targets", "variation", "matching"):
         assert sources[f"hwm_trial_{suffix}.js"] == "hwm_body_geometry.js"
     assert sources["hwm_dynamics.js"] == "hwm_body_geometry.js"
+    assert sources["hwm_thermal_network.js"] == "hwm_body_geometry.js"
     assert sources["hwm_skin_model.js"] == "hwm_body_geometry.js"
     for suffix in ("charts", "evidence", "view", "ui", "parallel_ui", "variation_ui",
-                   "paths_ui", "cells_ui", "order_ui", "levels_ui", "screen_ui", "targets_ui", "responder_ui"):
+                   "paths_ui", "cells_ui", "order_ui", "levels_ui", "screen_ui", "targets_ui", "responder_ui", "matching_ui"):
         assert sources[f"hwm_trial_{suffix}.js"].startswith("hwm_pack_")
     for name in ("hwm_islet_data.js", "hwm_glomerulus_data.js", "hwm_sglt2_data.js", "hwm_exposure_routes_data.js"):
         assert sources[name] == "hwm_micro_geometry.js"
@@ -29679,6 +29680,92 @@ def test_synthetic_trial_uses_only_mock_early_draws_and_keeps_calibration_separa
     assert page.inner_text("#w-events") == before
 
 
+def test_synthetic_trial_compares_age_sex_and_assay_controls_without_changing_enrollment(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1400, "height": 960})
+    page.goto(base + "?lang=ko#world/trial/matched", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#xp-vp-matching:visible #xp-vp-m-values strong:visible")
+    page.context.set_offline(True)
+    before = page.inner_text("#w-events")
+
+    def field(k):
+        return page.locator("#xp-vp-" + k)
+
+    def read(k):
+        return field(k).inner_text()
+
+    def press(k, v):
+        page.click(f'[data-xp-vp-{k}="{v}"]')
+
+    def slide(k, v):
+        field(k).evaluate(
+            '(el, x) => { el.value = x; el.dispatchEvent(new Event("input")) }', v
+        )
+
+    original = read("m-values")
+    assert "1147.9" in original and "1043.5" in original and "−104.4" in original
+    assert "+40.5" in read("m-effects") and "−144.8" in read("m-effects")
+    assert read("id") == "P0001 · A"
+    plasma_b = read("o-compared")
+    press("m-side", "b")
+    assert read("id") == "P0001 · B" and read("o-current") == plasma_b
+    field("m-p90").click()
+    assert read("id") != "P0001 · B"
+    field("m-keep").click()
+    assert "+39.8" in read("m-values")
+    field("m-swap").click()
+    assert "−39.8" in read("m-values")
+    field("m-swap").click()
+    field("m-auto").click()
+    assert read("m-values") == original
+    field("m-mirror").click()
+    assert read("m-values").endswith("0.0")
+    field("m-b-group").select_option("white")
+    assert "−37.5" in read("m-values") and read("m-effects").splitlines()[1] == "0.0"
+    field("m-mode").select_option("pooled")
+    assert read("m-values").endswith("0.0")
+    field("m-reset").click()
+    field("m-metric").select_option("deltaA1c")
+    assert "−0.084" in read("m-values") and field("m-limit").is_disabled()
+    field("m-metric").select_option("rate")
+    field("m-limit").select_option("6.5")
+    field("m-inputs").locator("summary").click()
+    for key, value in [("egfr", 35), ("a1c", 8.7)]:
+        field("m-lock-" + key).check()
+        slide("m-value-" + key, value)
+    rates = read("m-values")
+    assert "0.81" in rates and "1.01" in rates and "+0.20" in rates
+    slide("m-b-age", 19)
+    assert field("m-warning").is_visible() and read("m-values") == rates
+    slide("m-b-age", 27)
+    field("m-lock-duration").check()
+    slide("m-value-duration", 8)
+    assert field("m-warning").is_visible()
+    slide("m-value-duration", 5)
+    assert field("m-warning").is_hidden()
+    press("page", "overview")
+    assert read("id") == "S0001" and field("m-scene").is_hidden()
+    press("page", "individual")
+    slide("egfr", 999)
+    assert field("compare-inputs").is_disabled()
+    slide("egfr", 40)
+    field("compare-inputs").click()
+    assert field("m-value-egfr").input_value() == "40" and field("m-lock-egfr").is_checked()
+    assert field("m-a-age").input_value() == field("m-b-age").input_value() == "68"
+    assert field("m-a-sex").input_value() == "m" and field("m-b-sex").input_value() == "f"
+    assert "6 / 6" in read("m-count")
+    assert read("m-effects").splitlines()[3] == "0.0"
+    page.set_viewport_size({"width": 320, "height": 820})
+    field("m-all").locator("summary").click()
+    field("m-method").locator("summary").click()
+    assert field("m-method").locator('a[href="./research/trial-response.html"]').is_visible()
+    assert page.eval_on_selector("#xp-cohort", "el=>el.scrollWidth<=el.clientWidth+2")
+    assert page.inner_text("#w-events") == before
+
+
 def test_synthetic_trial_shows_locked_response_errors_and_keeps_edited_assays_separate(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():
@@ -29707,7 +29794,7 @@ def test_synthetic_trial_shows_locked_response_errors_and_keeps_edited_assays_se
     def select(k, v):
         field("k-" + k).select_option(v)
 
-    assert page.is_visible('a[href="./research/trial-response.html"]')
+    assert field("korea").locator('a[href="./research/trial-response.html"]').is_visible()
     assert field("k-study").input_value() == "NCT07076056"
     assert "55.41%" in read("k-table") and "50.31%" in read("k-table")
     assert "41.90%" in read("k-bands") and "21.46%" in read("k-bands")

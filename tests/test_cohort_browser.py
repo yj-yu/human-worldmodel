@@ -811,3 +811,67 @@ def test_six_study_responder_panel_keeps_study_specific_designs_and_scales():
     """)
         == d
     )
+
+
+def test_paired_recruitment_matches_python_with_fixed_assays_and_shared_response_innovations():
+    from human_worldmodel.trials import matching as m
+
+    rows = node(r"""
+    for(const k of ['variation','levels','targets','matching'])require('./hwm_trial_'+k+'.js');
+    const X=HWMStudio.TrialMatching;
+    const match={tab:'cohort',trialPage:'matching'};
+    assert.deepEqual(T.request("가상 임상시험 두 집단 비교"),match);
+    for (const s of ["virtual trial 68 male vs 48 female","가상 임상시험 68세 남성과 48세 여성 비교"])
+      assert.deepEqual(T.request(s),{...match,trialStrata:[{age:68,female:false},{age:48,female:true}]});
+    assert.equal(T.request("가상 임상시험 19세 여성과 51세 남성 비교").invalid,true);
+    assert.equal(T.request("virtual trial 72 male vs 80 female").invalid,true);
+    const a=T.generate({n:1})[0];
+    const b={age:48,female:true,group:3}, c={age:68,female:false,group:1};
+    const fixed=Object.fromEntries(HWMStudio.TrialData.generator.traits.map(k=>[k,a[k]]));
+    const seq=[
+      [b,{}], [b,{fixed}], [c,{}], [c,{mode:'pooled'}], [c,{fixed}],
+      [{age:20,female:true,group:1},{sd:0,limit:7.5,mg:25,smoking:'former',weeks:49,n:513}],
+      [{age:78,female:true,group:4},{mg:0,mode:'independent',n:48,seed:4294967295}],
+      [b,{mode:'pooled',fixed:{fpg:139.3,a1c:8.6,egfr:44},n:31,mg:25,background:'metformin+su',variable:false,measured:true,sd:.49,drift:-.3}],
+      [b,{fixed:{a1c:7},weeks:0,drift:-.1}],
+    ];
+    for (const options of [{fixed:{duration:29}},{fixed:{weight:95}},{fixed:{egfr:NaN}},{mode:'custom'},{n:0},{sd:0.02},{limit:9.1}])
+        assert.throws(()=>X.compare(a,b,options),RangeError);
+    for(const v of [{age:20.5},{female:0},{group:5}])
+        assert.throws(()=>X.compare(a,{...b,...v}),RangeError);
+    const initial=JSON.stringify(seq);
+    const list=seq.map(([setting,options])=>{
+      const result=X.compare(a,setting,options);
+      const {rows,...stats}=result;
+      assert.equal(rows.length,stats.n);
+      assert.ok(rows.every(({a,b})=>a.q.id===b.q.id && a.q.effects.every((v,i)=>v===b.q.effects[i])));
+      if(setting===c)assert.ok(Object.values(stats.endpoints).every(v=>v.direct===0));
+      return {setting,options,stats,first:rows[0].b.q};
+    });
+    assert.equal(initial,JSON.stringify(seq));
+    print(list)
+    """)
+    for item in rows:
+        a = m.Stratum(68, False, "asian")
+        obj = item["setting"]
+        b = m.Stratum(obj["age"], obj["female"], g.GROUPS[obj["group"]])
+        opts = item["options"]
+        expected = m.compare(a, b, **opts)
+        q = m.pairs(
+            a,
+            b,
+            **{k: v for k, v in opts.items() if k in ("seed", "n", "mode", "fixed")},
+        )[1]
+        for key, values in q.items():
+            np.testing.assert_allclose(values[0], item["first"][key], atol=1e-9)
+        result = item["stats"]
+        for key in ("n", "mode", "fixed", "one_order", "below_four"):
+            assert result[key] == expected[key]
+        for kind in ("endpoints", "inputs"):
+            for k, stats in result[kind].items():
+                column = {"deltaA1c": "delta_a1c", "deltaFpg": "delta_fpg"}.get(k, k)
+                assert stats.keys() == expected[kind][column].keys()
+                for key, v in stats.items():
+                    np.testing.assert_allclose(
+                        v, expected[kind][column][key], rtol=2e-10, atol=2e-9
+                    )

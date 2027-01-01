@@ -6,7 +6,7 @@
 [교차 비교](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/intersections) ·
 [목표 도달률](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/response) · [개인별 도달률](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/response/individual) ·
 [시험 6건 대조](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/korea) ·
-[한 사람](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/individual) ·
+[두 집단 비교](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/matched) · [한 사람](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/individual) ·
 [같은 조건의 개인차](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/variation) ·
 [공복혈당 미상](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/fasting) ·
 [실측 대조](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/validation) ·
@@ -48,6 +48,54 @@
    표본 수, 변화량, 예측 잔차와 등록 자료를 볼 수 있다. 이 표에는
    [미리 고정한 예측](../tools/evidence/EXPOSURE_COHORT_LOCK.md)을 쓴다.
    위의 모집 조건이나 개인 입력을 바꿔도 역사적 검증 결과는 그대로 유지한다.
+
+## 두 집단을 같은 조건에서 비교하기
+
+[두 집단 비교](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/matched)를
+열거나 `가상 임상시험 68세 남성과 48세 여성 비교`를 입력한다.
+두 쪽의 연령, 기록된 성별, 미국 조사상 인종·민족을 각각 설정할 수 있다.
+기본값은 현재 선택한 가상 인물과 같은 조사 집단에서 연령과 성별을 바꾼
+조합이다. 1,024쌍을 별도 생성하며 각 쌍은 동일한 난수를 사용한다.
+기존 모집, 후보 선별, 무작위 배정, 내보내기는 그대로 유지된다.
+
+**검사값을 바꾸면 차이의 방향도 바뀔까?** 기본 시드 1245에서 S0001을
+선택하고 엠파글리플로진 모의 시험의 10 mg 군과 24주를 확인한다.
+A는 68세 남성, B는 48세 여성이다. 두 쪽 모두 미국 조사에서 비히스패닉
+아시아계로 분류된 성인을 바탕으로 생성한다. 한국인만을 대표하지 않는다.
+
+| 양쪽의 공통 고정값 | A의 평균 AUC | B의 평균 AUC | B − A |
+|---|---:|---:|---:|
+| 없음 | 1147.9 | 1043.5 | −104.4 |
+| S0001의 BMI | 1142.7 | 1086.0 | −56.8 |
+| S0001의 eGFR | 1058.3 | 1050.6 | −7.8 |
+| 같은 BMI와 eGFR | 1053.3 | 1093.1 | +39.8 |
+
+AUC는 반복 투여 상태에서 24시간 동안의 혈장 농도 곡선 아래 면적이며
+단위는 ng·h/mL다. 원래 차이 −104.4를 나누면 식에 직접 들어간 연령과
+성별 항이 +40.5, 체격·검사값 등의 차이가 −144.8이다. 반올림 전 수치로
+합산한다. BMI와 eGFR을 같게 두면 이 약의 청소율 식에서 남은 두 항에
+의해 방향이 뒤집힌다. 고정값 하나만 바꿔도 그 외 검사값을 새로 추정하지
+않는다. 모형에서 수치가 민감한 입력을 찾기 위한 실험이다.
+
+- **한 사람**에서 값을 수정하고 ‘이 값으로 성별만 달리해 비교’를 누르면
+  그 인물의 연령과 조사 범주, 키, BMI, eGFR, HbA1c, 공복혈당, 진단 후
+  기간을 양쪽에 적용하고 기록된 성별만 바꾼다. 이후 한 항목씩 풀거나
+  직접 수치를 바꿀 수 있다. 연령을 바꿀 때 진단 시점은 만 20세 이후여야
+  한다. 입력이 잘못되면 직전 결과를 유지하고 경고한다.
+- ‘B를 A와 같게’로 차이가 사라지는지 확인한다. 조사 분류만 바꾸면 그에
+  따른 **모집 시 측정값 분포**가 달라질 수 있다. ‘연령과 성별만 반영’을
+  고르거나 여섯 항목을 모두 고정하면 이 차이도 사라진다.
+- 지표를 위약 대비 HbA1c 변화, 공복혈당 변화, 목표 도달률로 바꾸고
+  차이 순위에서 한 쌍을 선택한다. A와 B의 혈장 곡선을 같은 시각에 놓고
+  전신·혈관·복부에서 번갈아 볼 수 있다. 선택한 한 쌍은 집단 평균과 다르다.
+  P10·P50·P90은 합성 쌍의 차이 분포다. 실제 사람을 이렇게 짝지어
+  관찰한 자료는 없고 노화나 인구집단별 인과효과를 입증할 수 없다.
+- 위 표의 마지막 행에서 나머지 네 값도 모두 S0001에 고정하면 노출량은
+  그대로지만 초기 HbA1c에 모의 변화량을 더한 값이 4% 미만인 사례가
+  A 2건, B 5건 생긴다. 모형의 극단값을 숨기거나 임상 확률로 해석하지
+  않는다. 목표 도달률의 배경 산포 가정에도 [실측과 큰 오차](../tools/evidence/EXPOSURE_COHORT_KOREA.md)가 있다.
+
+[계산식·파이썬 재현 예제](../tools/evidence/EXPOSURE_COHORT_MATCHING.md)
 
 ## 같은 조건에서 개인차와 누락 검사를 따로 보기
 

@@ -53,6 +53,7 @@
    <span id="xp-vp-demographic"></span>
   </div>
   ${S.TrialScreenUI.person(t)}
+  ${S.TrialMatchingUI.scene()}
   <div id="xp-vp-mount"></div>
   <div class="vp-scene-bar">${switcher('layer', { body: t('전신', 'Body'), trunk: t('혈관', 'Vessels'), abdomen: t('복부', 'Abdomen') })}
    <div class="xp-tools">${btn('zoom-out', '−', `aria-label="${t('축소', 'Zoom out')}"`)}${btn('zoom-in', '+', `aria-label="${t('확대', 'Zoom in')}"`)}${btn('home', S.WorldView.icon('undo', 15), `aria-label="${t('시점 복원', 'Reset view')}"`)}</div>
@@ -150,6 +151,7 @@
    <div id="xp-vp-pair" class="vp-lab">
    <div class="xp-row"><small id="xp-vp-edit-note" role="status"></small>${btn('typical', t('무작위 효과 끄기', 'Turn off random effects'))}</div>
    <div id="xp-vp-counter"></div>
+   ${btn('compare-inputs', t('이 값으로 성별만 달리해 비교 →', 'Hold these values and vary recorded sex →'))}
    <small>${t('종료값은 초기값에 위약 대비 차이만 더한 값입니다. 자연 경과나 대조군 변화는 포함하지 않습니다.', 'The end value adds only the placebo-adjusted contrast to baseline. The model omits background drift and control-arm changes.')}</small>
    <div class="xp-row">${switcher('trajectory', { deltaA1c: 'Δ HbA1c', deltaFpg: t('Δ 공복혈당', 'Δ FPG') })}<small id="xp-vp-track-note"></small></div>
    <div id="xp-vp-track" class="vp-plot"></div>
@@ -208,12 +210,12 @@
     return `<section id="xp-cohort" hidden>
    <div class="vp-top">
     <div>${btn('return', t('← 약물 실험실', '← Drug lab'))}<h3>${t('가상 임상시험', 'Virtual trial')}</h3><small>${t('합성 성인 · 혈장과 혈당', 'Synthetic adults · Plasma & glucose')}</small></div>
-    ${switcher('page', { overview: t('집단 탐색', 'Cohort'), design: t('모집 설정', 'Recruit'), screening: t('후보 선별', 'Screen'), individual: t('한 사람', 'Individual'), parallel: t('무작위 배정', 'Randomize'), evidence: t('실측 대조', 'Validation') })}
+    ${switcher('page', { overview: t('집단 탐색', 'Cohort'), design: t('모집 설정', 'Recruit'), screening: t('후보 선별', 'Screen'), individual: t('한 사람', 'Individual'), matching: t('두 집단 비교', 'Compare A/B'), parallel: t('무작위 배정', 'Randomize'), evidence: t('실측 대조', 'Validation') })}
    </div>
    ${protocol(t)}
    ${S.TrialLevelsUI.bar(t)}
    ${S.TrialScreenUI.banner(t)}
-   <div class="vp-jump">${btn('to-main', t('집단 결과 보기 ↓', 'View cohort ↓'))}${btn('to-scene', t('3D와 혈장 농도 보기 ↓', 'View 3D & plasma ↓'))}</div><div class="vp-layout">${body(t)}${summary(t)}${recruitment(t)}${S.TrialScreenUI.markup(t)}${individual(t)}${S.TrialParallelUI.markup(t)}${evidence(t)}</div>
+   <div class="vp-jump">${btn('to-main', t('집단 결과 보기 ↓', 'View cohort ↓'))}${btn('to-scene', t('3D와 혈장 농도 보기 ↓', 'View 3D & plasma ↓'))}</div><div class="vp-layout">${body(t)}${summary(t)}${recruitment(t)}${S.TrialScreenUI.markup(t)}${individual(t)}${S.TrialMatchingUI.markup(t)}${S.TrialParallelUI.markup(t)}${evidence(t)}</div>
    <small class="vp-caption">${t('실험용 가상 집단입니다. 개인 진단·약 선택·복용량 결정에 사용할 수 없습니다. 3D 형상은 공통 해부 모형입니다.', 'Research simulation only. Unsuitable for diagnosis, drug selection or dosing. The atlas geometry is shared.')}</small>
    </section>`;
   }

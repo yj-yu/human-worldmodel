@@ -156,12 +156,13 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
         # calculations with the other whole-body models, separate from UI.
         "hwm_trial_data.js", "hwm_trial_engine.js", "hwm_trial_parallel.js", "hwm_trial_cells.js",
         "hwm_trial_levels.js", "hwm_trial_targets.js", "hwm_trial_variation.js",
+        "hwm_trial_matching.js",
         # Keep the parametric skin geometry with the body atlas and
         # leave the frequently changed trial controls in the code packs.
         "hwm_skin_model.js",
         # Cache the intraday physiology kernel with its body models.
         # Trial views can then change without overflowing the small packs.
-        "hwm_dynamics.js",
+        "hwm_dynamics.js", "hwm_thermal_network.js",
         # Fitted glucose curves and uncertainty bands are paired snapshots.
         "hwm_blood_curve_data.js", "hwm_blood_bands_data.js",
         # Cache the apartment avatar's parametric surfaces with the atlas.

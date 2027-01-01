@@ -166,5 +166,5 @@
     const steps = () => [ref.slice().sort(), end.slice().sort()];
     return { rates, compare, n, sd, drift, flagged, steps };
   }
-  S.TrialTargets = Object.freeze({ cohort, profile, draws, evaluate, background });
+  S.TrialTargets = Object.freeze({ cohort, profile, draws, evaluate, background, below });
 })(globalThis.HWMStudio);

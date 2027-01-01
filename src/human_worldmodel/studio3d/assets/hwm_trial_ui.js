@@ -124,6 +124,25 @@
     }
     let designReturn = 'overview';
     const isScreen = () => page === 'screening';
+    const isMatched = () => page === 'matching';
+    let pairedCurve = null,
+      pairedSide = 'a';
+    const matched = S.TrialMatchingUI.create({
+      node,
+      bind,
+      listen,
+      toggle,
+      mark,
+      t,
+      draw,
+      initial: initial.trialStrata,
+      reference: editPerson,
+    });
+    bind('compare-inputs', () => {
+      if (!node('edit-error').hidden) return;
+      matched.useProfile(editor, design);
+      openPage('matching');
+    });
     const eligibility = S.TrialScreenUI.create({
       node,
       t,
@@ -247,6 +266,7 @@
     function warning(k, s = '') {
       write(k, s);
       show(k, !!s);
+      if (k === 'edit-error') node('compare-inputs').disabled = !!s;
     }
     function read(k, focus = true) {
       const el = node(k);
@@ -694,10 +714,12 @@
       const multi = page === 'parallel' && parallel.three();
       show('dose-controls', !multi);
       show('r-schedule', multi);
-      for (const k of ['design', 'screening', 'overview', 'individual', 'parallel', 'evidence'])
+      for (const k of ['design', 'screening', 'overview', 'individual', 'matching', 'parallel', 'evidence'])
         show(k, k === page);
       show('s-person', isScreen());
-      show('s-flag', !!design.screen && !isScreen() && !evidence);
+      show('s-flag', !!design.screen && !isScreen() && !isMatched() && !evidence);
+      show('m-scene', isMatched());
+      pairedCurve = null;
       show('s-redraw', !!design.screen);
       write('s-active', eligibility.note(design, people.length, isCase() && edited ? editor : null));
       q('cohort').dataset.page = page;
@@ -714,7 +736,15 @@
         scene.set({}, false);
         return;
       }
-      const preview = isScreen() ? eligibility.preview(protocol) : null;
+      const preview = isScreen()
+        ? eligibility.preview(protocol)
+        : isMatched()
+          ? matched.render(editor || people[index], protocol, design)
+          : null;
+      pairedSide = preview?.side || 'a';
+      const tag = isMatched() ? t('가상 인물 쌍', 'Virtual pair') : t('가상 인물', 'Virtual participant');
+      node('index').previousElementSibling.textContent = tag;
+      node('index').setAttribute('aria-label', tag);
       const size = preview?.n ?? people.length;
       node('index').max = size;
       for (const k of ['prev', 'next', 'index']) node(k).disabled = size === 1;
@@ -727,13 +757,14 @@
       }
       const person = selected.q;
       const changed = isCase() && edited;
-      write('id', code(person) + (changed ? ' *' : ''));
+      const displayed = isMatched() ? preview.id + ' · ' + pairedSide.toUpperCase() : code(person);
+      write('id', displayed + (changed ? ' *' : ''));
       write(
         'demographic',
         `${person.age}${yr} · ${sex(person.female)} · ${allocation?.label ?? names[T.groups[person.group]]}`,
       );
       set('index', (preview?.position ?? index) + 1);
-      node('index').setAttribute('aria-valuetext', code(person));
+      node('index').setAttribute('aria-valuetext', displayed);
       if (levels) {
         const view = trialLevels.timeline(person, selected.p, protocol, design.seed, minute);
         kinetic = view.curve;
@@ -742,6 +773,7 @@
         const steady = val('period') === 'repeat';
         kinetic = T.kinetics(selected.p, allocation?.amount ?? protocol.mg, steady);
         originalCurve = changed ? T.kinetics(baselineRow.p, protocol.mg, steady) : null;
+        if (isMatched()) pairedCurve = T.kinetics(preview.other.p, protocol.mg, steady);
       }
       if (page === 'overview') overview();
       else cross.stop();
@@ -752,12 +784,14 @@
       String(floor(m / 60)).padStart(2, '0') + ':' + String(floor(m % 60)).padStart(2, '0');
     let plasmaMarker;
     function plasmaChart(sample, resize = false) {
-      const partner = sampling() ? trialLevels.other() : null;
+      const partner = sampling() ? trialLevels.other() : pairedCurve;
+      const flip = isMatched() && pairedSide === 'b';
       show('o-live', !!partner);
+      node('o-live').classList.toggle('vp-b-first', flip);
       if (partner) {
         show('o-ref', !!originalCurve);
-        write('o-current', 'A · ' + num(sample.plasma) + ' ng/mL');
-        write('o-compared', 'B · ' + num(partner.read(sample.t).plasma) + ' ng/mL');
+        write('o-current', (flip ? 'B' : 'A') + ' · ' + num(sample.plasma) + ' ng/mL');
+        write('o-compared', (flip ? 'A' : 'B') + ' · ' + num(partner.read(sample.t).plasma) + ' ng/mL');
       }
       if (
         !resize &&
@@ -777,11 +811,11 @@
         node('hour-graph'),
         [
           ...(originalCurve ? [data(originalCurve, '#9db4fd', true)] : []),
-          ...(partner ? [data(partner, palette[2])] : []),
-          data(kinetic, palette[0]),
+          ...(partner ? [data(partner, palette[flip ? 0 : 2])] : []),
+          data(kinetic, palette[flip ? 2 : 0]),
         ],
         24,
-        { x: sample.t, y: sample.plasma },
+        { x: sample.t, y: sample.plasma, color: flip ? palette[2] : undefined },
         t,
         'plasma',
       );
@@ -870,7 +904,8 @@
       if (playing) playId = requestAnimationFrame(tick);
     }
     function openPage(k) {
-      if (!['overview', 'individual', 'design', 'screening', 'parallel', 'evidence'].includes(k)) return;
+      if (!['overview', 'individual', 'design', 'screening', 'matching', 'parallel', 'evidence'].includes(k))
+        return;
       stop();
       if (isScreen() && k !== 'screening') eligibility.leave();
       if (!isScreen() && k === 'screening') eligibility.startPool(design, people[index].id);
@@ -899,6 +934,7 @@
       paint();
     }
     function personNav(delta) {
+      if (isMatched()) return matched.move(delta);
       if (isScreen()) return eligibility.move(delta);
       choose((index + delta + people.length) % people.length);
     }
@@ -973,7 +1009,11 @@
     listen('minute', 'input', seek);
     listen('period', 'change', draw);
     listen('index', 'input', () =>
-      isScreen() ? eligibility.select(+val('index') - 1) : choose(+val('index') - 1),
+      isMatched()
+        ? matched.select(+val('index') - 1)
+        : isScreen()
+          ? eligibility.select(+val('index') - 1)
+          : choose(+val('index') - 1),
     );
     listen('weeks', 'input', follow);
     listen('background', 'change', () => change({ background: val('background') }));
@@ -1038,6 +1078,8 @@
       active = false;
       cross.stop();
       targets.clear();
+      matched.clear();
+      pairedCurve = null;
       plasmaMarker = null;
       trialLevels.release();
       clearCase();

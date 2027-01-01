@@ -255,7 +255,7 @@
       if (px && !dashed) s += `<path d="${d}L${R} ${base}H${L}Z" fill="${color}" opacity=".11"/>`;
       s += `<path stroke="${color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none" d="${d}" ${dashed ? 'stroke-dasharray="4 4"' : ''}/>`;
     }
-    s += `<line x1="${x(at.x)}" x2="${x(at.x)}" y1="${top}" y2="${base}" stroke="#c4edf7" stroke-dasharray="3 2"/><circle cx="${x(at.x)}" cy="${y(at.y)}" r="4" fill="#eafffe" stroke="#3cdec7" stroke-width="2"/>`;
+    s += `<line x1="${x(at.x)}" x2="${x(at.x)}" y1="${top}" y2="${base}" stroke="#c4edf7" stroke-dasharray="3 2"/><circle cx="${x(at.x)}" cy="${y(at.y)}" r="4" fill="#eafffe" stroke="${at.color || '#3cdec7'}" stroke-width="2"/>`;
     host.innerHTML = `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${s}</svg>`;
     const line = host.querySelector('line'),
       point = host.querySelector('circle');
