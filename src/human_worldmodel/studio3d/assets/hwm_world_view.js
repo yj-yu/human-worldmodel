@@ -1211,6 +1211,7 @@
       tracer: ['tracer.html', t('혈장 표식 연구', 'Plasma tracer study')],
       visits: ['visits.html', t('실측 자료로 개인별 예측 비교', 'Compare predictions on measured visits')],
       clamp: ['clamp.html', t('요당 보정 연구', 'Excretion study')],
+      virtualTrials: ['virtual-trials.html', t('가상 임상 연구 초안', 'Virtual trial report')],
       plasmaRecovery: ['plasma-recovery.html', t('혈장과 배출량 연구 초안', 'Plasma and recovery report')],
       tracerPet: ['tracer-pet.html', t('PET 오차 분석 초안', 'PET error report')],
       glucoseUpdate: ['glucose-update.html', t('혈당 예측 검증 초안', 'Glucose forecast report')],

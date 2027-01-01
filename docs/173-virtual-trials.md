@@ -5,7 +5,9 @@
 [한 사람](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/individual) ·
 [실측 대조](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/validation) ·
 [하위집단 차이](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/subgroups) ·
-[무작위 배정](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/randomized)
+[무작위 배정](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/randomized) ·
+[다시 모집](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/resampling) ·
+[연구 초안과 그림](https://yj-yu.github.io/human-worldmodel/research/virtual-trials.html)
 
 엠파글리플로진의 공개 모형으로 **누구를 모집했는지**, **같은 가상 인물에서
 어떤 값을 바꿨는지**, **과거 임상시험 평균을 얼마나 맞혔는지**를 따로 살펴본다.

@@ -295,7 +295,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "rolling-effort.html", reports / "activity-change.html",
         reports / "motion-forecast.html", reports / "joint-power.html", reports / "glucose-update.html",
         reports / "tracer-pet.html",
-        reports / "plasma-recovery.html",
+        reports / "plasma-recovery.html", reports / "virtual-trials.html",
         reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
@@ -29473,6 +29473,7 @@ def test_synthetic_trial_matches_profile_to_panel_without_exporting_edits(staged
     assert read("counter") == previous and not field("effects").is_visible()
     tab("evidence")
     assert "0.181" in read("scores") and "NCT02453555" in read("explain")
+    assert page.is_visible('a[href="./research/virtual-trials.html"]')
     page.click('[data-vp-case="0"]')
     assert "NCT01193218" in read("explain")
     page.click('[data-xp-vp-check="within"]')

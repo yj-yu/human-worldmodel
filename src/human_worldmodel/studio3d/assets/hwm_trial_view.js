@@ -150,7 +150,7 @@
   }
   function evidence(t) {
     return `<section id="xp-vp-evidence" class="xp-card vp-pane" hidden>
-   <div class="xp-row"><h3>${t('실제 임상시험과 비교', 'Registered trial comparison')}</h3>${V.link('COHORT', t('논문·근거', 'Sources'))}</div>
+   <div class="xp-row"><h3>${t('실제 임상시험과 비교', 'Registered trial comparison')}</h3><div class="xp-links-row">${S.WorldView.research(t, 'virtualTrials')}${V.link('COHORT', t('논문·근거', 'Sources'))}</div></div>
    ${switcher('check', { overall: t('시험 평균', 'Trial means'), within: t('하위집단', 'Subgroups'), repeat: t('다시 모집', 'Resample') })}
    <div id="xp-vp-repeat" hidden>
     <div class="xp-row"><h4>${t('시험을 다시 하면 얼마나 달라질까?', 'How far could new trial results move?')}</h4>${V.link('COHORT_DISPERSION', t('사후 분석', 'Post hoc'))}</div>
