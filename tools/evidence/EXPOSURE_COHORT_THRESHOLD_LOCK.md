@@ -2,7 +2,7 @@
 
 [Plan in 139274d8](EXPOSURE_COHORT_THRESHOLD_PLAN.md) ·
 [Calculator](../../src/human_worldmodel/trials/threshold.py) · [Study wrapper](cohort_threshold.py) ·
-[All scenarios](cohort_threshold.json)
+[All scenarios](cohort_threshold.json) · [Observed comparison](EXPOSURE_COHORT_THRESHOLD.md)
 
 The predictions below are for the proportion with HbA1c strictly below
 7.0% at the original trial endpoint. We used the archived design and
