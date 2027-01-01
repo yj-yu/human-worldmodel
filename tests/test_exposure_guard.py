@@ -78,3 +78,51 @@ def test_frozen_weights_for_additional_publications():
         v = method["weights"]
         assert min(v.values()) > 0 and sum(v.values()) == pytest.approx(1.0)
         assert set(v).issubset({a.code(x) for x in a.subset(key)})
+
+
+def test_fitted_publication_weights_and_locked_transfer_agree():
+    fit = json.loads(a.OUT.read_text())
+    assert fit["plan"] == a.PLAN
+    older = json.loads(a.t.OUT.read_text())
+    frozen = json.loads(a.OUT.with_name("exposure_tail_test_weights.json").read_text())
+    assert set(frozen) == {"exchange", "fixed_clearance"}
+    for key, method in frozen.items():
+        assert method == fit["pooled"][key]
+    for omitted, model in fit["folds"].items():
+        assert set(model["training"]) == set(a.t.STUDIES) - {omitted}
+        for name in a.TRAINED:
+            weights = model[name]["weights"]
+            assert sum(weights.values()) == pytest.approx(1.0)
+            assert min(weights.values()) > 0
+            assert set(weights).issubset({a.code(x) for x in a.subset(name)})
+        for other, info in fit["drop"][omitted]["folds"].items():
+            assert other != omitted
+            assert set(info["training"]) == set(a.t.STUDIES) - {omitted, other}
+    assert len(fit["groups"]) == 17
+    for k, v in fit["groups"].items():
+        for method, ref in (("base", "base"), ("double", "exchange")):
+            assert v["fit"][method]["later"] == pytest.approx(
+                older["groups"][k]["fit"][ref]["later"]
+            )
+
+
+def test_internal_gains_do_not_mask_failures():
+    for path in (a.OUT, a.OUT.with_name("exposure_guard_refined.json")):
+        fit = json.loads(path.read_text())
+        assert fit["plan"] == a.PLAN
+        summaries = a.outcomes(fit["groups"], tuple(fit["overall"]))
+        assert summaries["verdict"] == fit["verdict"]
+        for method, v in fit["overall"].items():
+            assert summaries["overall"][method] == pytest.approx(v, abs=1e-8)
+        assert fit["verdict"]["passed"] and fit["verdict"]["wins"] == 4
+        seman = fit["trials"]["Seman2013"]
+        assert seman["exchange"]["mae"] > seman["base"]["mae"]
+    trial = json.loads(a.OUT.read_text())
+    k = trial["impaired"]
+    assert k["exchange"]["recovery"] > k["base"]["recovery"]
+    o = trial["overall"]
+    assert o["fixed_clearance"]["mae"] < o["exchange"]["mae"]
+    assert (
+        trial["by_time"]["36"]["exchange"]["mae"]
+        > trial["by_time"]["36"]["base"]["mae"]
+    )
