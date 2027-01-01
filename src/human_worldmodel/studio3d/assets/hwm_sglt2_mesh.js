@@ -243,6 +243,8 @@
     };
   }
   S.Sglt2Mesh = Object.freeze({
+    read,
+    ribbon,
     structure,
     build,
     kind,
