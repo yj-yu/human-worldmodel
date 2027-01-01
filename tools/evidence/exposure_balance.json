@@ -1,0 +1,893 @@
+{
+  "blood": {
+    "mass": {
+      "0.35": {
+        "plasma": 100.0,
+        "free": 13.8,
+        "bound": 86.2,
+        "cells": 71.167369902,
+        "whole": 89.908579466,
+        "plasma_contribution": 65.0,
+        "cell_contribution": 24.908579466
+      },
+      "0.45": {
+        "plasma": 100.0,
+        "free": 13.8,
+        "bound": 86.2,
+        "cells": 71.167369902,
+        "whole": 87.025316456,
+        "plasma_contribution": 55.0,
+        "cell_contribution": 32.025316456
+      },
+      "0.55": {
+        "plasma": 100.0,
+        "free": 13.8,
+        "bound": 86.2,
+        "cells": 71.167369902,
+        "whole": 84.142053446,
+        "plasma_contribution": 45.0,
+        "cell_contribution": 39.142053446
+      }
+    },
+    "whole_ratio": {
+      "0.35": {
+        "plasma": 100.0,
+        "free": 13.8,
+        "bound": 86.2,
+        "cells": 24.444444444,
+        "whole": 73.555555556,
+        "plasma_contribution": 65.0,
+        "cell_contribution": 8.555555556
+      },
+      "0.45": {
+        "plasma": 100.0,
+        "free": 13.8,
+        "bound": 86.2,
+        "cells": 24.444444444,
+        "whole": 66.0,
+        "plasma_contribution": 55.0,
+        "cell_contribution": 11.0
+      },
+      "0.55": {
+        "plasma": 100.0,
+        "free": 13.8,
+        "bound": 86.2,
+        "cells": 24.444444444,
+        "whole": 58.444444444,
+        "plasma_contribution": 45.0,
+        "cell_contribution": 13.444444444
+      }
+    },
+    "concentration": {
+      "0.35": {
+        "plasma": 100.0,
+        "free": 13.8,
+        "bound": 86.2,
+        "cells": 37.0,
+        "whole": 77.95,
+        "plasma_contribution": 65.0,
+        "cell_contribution": 12.95
+      },
+      "0.45": {
+        "plasma": 100.0,
+        "free": 13.8,
+        "bound": 86.2,
+        "cells": 37.0,
+        "whole": 71.65,
+        "plasma_contribution": 55.0,
+        "cell_contribution": 16.65
+      },
+      "0.55": {
+        "plasma": 100.0,
+        "free": 13.8,
+        "bound": 86.2,
+        "cells": 37.0,
+        "whole": 65.35,
+        "plasma_contribution": 45.0,
+        "cell_contribution": 20.35
+      }
+    }
+  },
+  "limits": {
+    "gemfibrozil": {
+      "exchange": {
+        "max_F": 0.912318284,
+        "optimistic_max_F": 1.0,
+        "by_F": {
+          "0.55": {
+            "ceiling": 1.780205963,
+            "optimistic": 1.792493349,
+            "all_at_once": 2.41636562
+          },
+          "0.75": {
+            "ceiling": 1.365728841,
+            "optimistic": 1.373395252,
+            "all_at_once": 1.772001454
+          },
+          "1.0": {
+            "ceiling": 1.059870467,
+            "optimistic": 1.064728567,
+            "all_at_once": 1.329001091
+          }
+        }
+      },
+      "alternate": {
+        "max_F": 1.0,
+        "optimistic_max_F": 1.0,
+        "by_F": {
+          "0.55": {
+            "ceiling": 1.683895262,
+            "optimistic": 1.72600028,
+            "all_at_once": 17.499777615
+          },
+          "0.75": {
+            "ceiling": 1.460138489,
+            "optimistic": 1.492283394,
+            "all_at_once": 12.833170251
+          },
+          "1.0": {
+            "ceiling": 1.255432599,
+            "optimistic": 1.279558713,
+            "all_at_once": 9.624877688
+          }
+        }
+      },
+      "single": {
+        "max_F": 0.889558217,
+        "optimistic_max_F": 0.970788342,
+        "by_F": {
+          "0.55": {
+            "ceiling": 1.798822561,
+            "optimistic": 1.805118165,
+            "all_at_once": 2.007302538
+          },
+          "0.75": {
+            "ceiling": 1.349594201,
+            "optimistic": 1.353405638,
+            "all_at_once": 1.472021862
+          },
+          "1.0": {
+            "ceiling": 1.029733367,
+            "optimistic": 1.03210361,
+            "all_at_once": 1.104016396
+          }
+        }
+      }
+    },
+    "rifampicin": {
+      "exchange": {
+        "max_F": 0.542966704,
+        "optimistic_max_F": 0.610151001,
+        "by_F": {
+          "0.55": {
+            "ceiling": 1.732977734,
+            "optimistic": 1.745919906,
+            "all_at_once": 2.41636562
+          },
+          "0.75": {
+            "ceiling": 1.336048559,
+            "optimistic": 1.344215365,
+            "all_at_once": 1.772001454
+          },
+          "1.0": {
+            "ceiling": 1.040944657,
+            "optimistic": 1.046170721,
+            "all_at_once": 1.329001091
+          }
+        }
+      },
+      "alternate": {
+        "max_F": 0.378104791,
+        "optimistic_max_F": 0.525515534,
+        "by_F": {
+          "0.55": {
+            "ceiling": 1.533001566,
+            "optimistic": 1.572706665,
+            "all_at_once": 17.499777615
+          },
+          "0.75": {
+            "ceiling": 1.343432338,
+            "optimistic": 1.374372383,
+            "all_at_once": 12.833170251
+          },
+          "1.0": {
+            "ceiling": 1.166740236,
+            "optimistic": 1.190422913,
+            "all_at_once": 9.624877688
+          }
+        }
+      },
+      "single": {
+        "max_F": 0.557920744,
+        "optimistic_max_F": 0.61778735,
+        "by_F": {
+          "0.55": {
+            "ceiling": 1.774325335,
+            "optimistic": 1.781087002,
+            "all_at_once": 2.007302538
+          },
+          "0.75": {
+            "ceiling": 1.334706351,
+            "optimistic": 1.33882464,
+            "all_at_once": 1.472021862
+          },
+          "1.0": {
+            "ceiling": 1.020445801,
+            "optimistic": 1.023019537,
+            "all_at_once": 1.104016396
+          }
+        }
+      }
+    },
+    "probenecid": {
+      "exchange": {
+        "max_F": 0.82172861,
+        "optimistic_max_F": 0.926120468,
+        "by_F": {
+          "0.55": {
+            "ceiling": 1.770907313,
+            "optimistic": 1.784455028,
+            "all_at_once": 2.41636562
+          },
+          "0.75": {
+            "ceiling": 1.359911822,
+            "optimistic": 1.368382561,
+            "all_at_once": 1.772001454
+          },
+          "1.0": {
+            "ceiling": 1.05617588,
+            "optimistic": 1.061553526,
+            "all_at_once": 1.329001091
+          }
+        }
+      },
+      "alternate": {
+        "max_F": 0.973172982,
+        "optimistic_max_F": 1.0,
+        "by_F": {
+          "0.55": {
+            "ceiling": 1.652844278,
+            "optimistic": 1.698315211,
+            "all_at_once": 17.499777615
+          },
+          "0.75": {
+            "ceiling": 1.436316135,
+            "optimistic": 1.471167773,
+            "all_at_once": 12.833170251
+          },
+          "1.0": {
+            "ceiling": 1.237469092,
+            "optimistic": 1.263725149,
+            "all_at_once": 9.624877688
+          }
+        }
+      },
+      "single": {
+        "max_F": 0.808111388,
+        "optimistic_max_F": 0.90143592,
+        "by_F": {
+          "0.55": {
+            "ceiling": 1.79403741,
+            "optimistic": 1.801003144,
+            "all_at_once": 2.007302538
+          },
+          "0.75": {
+            "ceiling": 1.346693183,
+            "optimistic": 1.350915036,
+            "all_at_once": 1.472021862
+          },
+          "1.0": {
+            "ceiling": 1.027927235,
+            "optimistic": 1.030555112,
+            "all_at_once": 1.104016396
+          }
+        }
+      }
+    },
+    "simvastatin": {
+      "exchange": {
+        "max_F": 0.901959889,
+        "optimistic_max_F": 1.0,
+        "by_F": {
+          "0.55": {
+            "ceiling": 1.641042049,
+            "optimistic": 1.651774423,
+            "all_at_once": 2.41636562
+          },
+          "0.75": {
+            "ceiling": 1.277326061,
+            "optimistic": 1.284244452,
+            "all_at_once": 1.772001454
+          },
+          "1.0": {
+            "ceiling": 1.002967483,
+            "optimistic": 1.007477561,
+            "all_at_once": 1.329001091
+          }
+        }
+      },
+      "alternate": {
+        "max_F": 0.834623828,
+        "optimistic_max_F": 1.0,
+        "by_F": {
+          "0.55": {
+            "ceiling": 1.28207331,
+            "optimistic": 1.308803064,
+            "all_at_once": 17.499777615
+          },
+          "0.75": {
+            "ceiling": 1.143973091,
+            "optimistic": 1.165549137,
+            "all_at_once": 12.833170251
+          },
+          "1.0": {
+            "ceiling": 1.011060403,
+            "optimistic": 1.028156092,
+            "all_at_once": 9.624877688
+          }
+        }
+      },
+      "single": {
+        "max_F": 0.908027102,
+        "optimistic_max_F": 1.0,
+        "by_F": {
+          "0.55": {
+            "ceiling": 1.725157445,
+            "optimistic": 1.731004529,
+            "all_at_once": 2.007302538
+          },
+          "0.75": {
+            "ceiling": 1.304558147,
+            "optimistic": 1.308161762,
+            "all_at_once": 1.472021862
+          },
+          "1.0": {
+            "ceiling": 1.001500099,
+            "optimistic": 1.003774209,
+            "all_at_once": 1.104016396
+          }
+        }
+      }
+    },
+    "verapamil": {
+      "exchange": {
+        "max_F": 1.0,
+        "optimistic_max_F": 1.0,
+        "by_F": {
+          "0.55": {
+            "ceiling": 1.644069833,
+            "optimistic": 1.657320177,
+            "all_at_once": 2.41636562
+          },
+          "0.75": {
+            "ceiling": 1.279279531,
+            "optimistic": 1.287812911,
+            "all_at_once": 1.772001454
+          },
+          "1.0": {
+            "ceiling": 1.004241898,
+            "optimistic": 1.009800141,
+            "all_at_once": 1.329001091
+          }
+        }
+      },
+      "alternate": {
+        "max_F": 1.0,
+        "optimistic_max_F": 1.0,
+        "by_F": {
+          "0.55": {
+            "ceiling": 1.289551351,
+            "optimistic": 1.322861561,
+            "all_at_once": 17.499777615
+          },
+          "0.75": {
+            "ceiling": 1.150017361,
+            "optimistic": 1.176865051,
+            "all_at_once": 12.833170251
+          },
+          "1.0": {
+            "ceiling": 1.015855905,
+            "optimistic": 1.037097092,
+            "all_at_once": 9.624877688
+          }
+        }
+      },
+      "single": {
+        "max_F": 1.0,
+        "optimistic_max_F": 1.0,
+        "by_F": {
+          "0.55": {
+            "ceiling": 1.726809994,
+            "optimistic": 1.734014406,
+            "all_at_once": 2.007302538
+          },
+          "0.75": {
+            "ceiling": 1.305577127,
+            "optimistic": 1.310014862,
+            "all_at_once": 1.472021862
+          },
+          "1.0": {
+            "ceiling": 1.002143399,
+            "optimistic": 1.004942636,
+            "all_at_once": 1.104016396
+          }
+        }
+      }
+    }
+  },
+  "impairment": [
+    {
+      "0.55": {
+        "renal_share": 0.283636364,
+        "renal_only": 1.0,
+        "renal_shutdown": 1.395939086,
+        "required_F_other_fixed": 0.55,
+        "required_other_ratio_F_fixed": 1.0
+      },
+      "0.75": {
+        "renal_share": 0.208,
+        "renal_only": 1.0,
+        "renal_shutdown": 1.262626263,
+        "required_F_other_fixed": 0.75,
+        "required_other_ratio_F_fixed": 1.0
+      },
+      "1.0": {
+        "renal_share": 0.156,
+        "renal_only": 1.0,
+        "renal_shutdown": 1.184834123,
+        "required_F_other_fixed": 1.0,
+        "required_other_ratio_F_fixed": 1.0
+      }
+    },
+    {
+      "0.55": {
+        "renal_share": 0.283636364,
+        "renal_only": 1.129264072,
+        "renal_shutdown": 1.395939086,
+        "required_F_other_fixed": 0.575174421,
+        "required_other_ratio_F_fixed": 0.945895812
+      },
+      "0.75": {
+        "renal_share": 0.208,
+        "renal_only": 1.091634958,
+        "renal_shutdown": 1.262626263,
+        "required_F_other_fixed": 0.811364897,
+        "required_other_ratio_F_fixed": 0.91252153
+      },
+      "1.0": {
+        "renal_share": 0.156,
+        "renal_only": 1.067187048,
+        "renal_shutdown": 1.184834123,
+        "required_F_other_fixed": 1.106602992,
+        "required_other_ratio_F_fixed": 0.893046608
+      }
+    },
+    {
+      "0.55": {
+        "renal_share": 0.283636364,
+        "renal_only": 1.23231153,
+        "renal_shutdown": 1.395939086,
+        "required_F_other_fixed": 0.535578857,
+        "required_other_ratio_F_fixed": 1.030501572
+      },
+      "0.75": {
+        "renal_share": 0.208,
+        "renal_only": 1.160423589,
+        "renal_shutdown": 1.262626263,
+        "required_F_other_fixed": 0.775578857,
+        "required_other_ratio_F_fixed": 0.96411496
+      },
+      "1.0": {
+        "renal_share": 0.156,
+        "renal_only": 1.115678309,
+        "renal_shutdown": 1.184834123,
+        "required_F_other_fixed": 1.075578857,
+        "required_other_ratio_F_fixed": 0.925376326
+      }
+    },
+    {
+      "0.55": {
+        "renal_share": 0.283636364,
+        "renal_only": 1.326534127,
+        "renal_shutdown": 1.395939086,
+        "required_F_other_fixed": 0.691023812,
+        "required_other_ratio_F_fixed": 0.785242927
+      },
+      "0.75": {
+        "renal_share": 0.208,
+        "renal_only": 1.220277525,
+        "renal_shutdown": 1.262626263,
+        "required_F_other_fixed": 1.024357146,
+        "required_other_ratio_F_fixed": 0.722871571
+      },
+      "1.0": {
+        "renal_share": 0.156,
+        "renal_only": 1.156585099,
+        "renal_shutdown": 1.184834123,
+        "required_F_other_fixed": 1.441023813,
+        "required_other_ratio_F_fixed": 0.686475963
+      }
+    }
+  ],
+  "probenecid": {
+    "report": {
+      "mg": 10.0,
+      "clearance_ml_min": [
+        32.7,
+        15.2
+      ],
+      "parent_oral": [
+        0.197,
+        0.138
+      ],
+      "uge_g24": [
+        50.7,
+        49.7
+      ],
+      "uge_cv_pct": [
+        16.8,
+        18.0
+      ]
+    },
+    "auc_ratio": 1.5347,
+    "peak_ratio": 1.256,
+    "renal_ratio": 0.464831804,
+    "parent_ratio": 0.700507614,
+    "closure_ratio": 0.71337737,
+    "closure_dose_pp": 0.25353419,
+    "excretion_ratio": 0.980276134,
+    "scenarios": {
+      "0.55": {
+        "renal_share": 0.358181818,
+        "renal_only": 1.237145314,
+        "renal_shutdown": 1.558073654,
+        "required_F_other_fixed": 0.682284442,
+        "required_other_ratio_F_fixed": 0.755819729
+      },
+      "0.75": {
+        "renal_share": 0.262666667,
+        "renal_only": 1.163563041,
+        "renal_shutdown": 1.356238698,
+        "required_F_other_fixed": 0.989224442,
+        "required_other_ratio_F_fixed": 0.718124762
+      },
+      "1.0": {
+        "renal_share": 0.197,
+        "renal_only": 1.117853175,
+        "renal_shutdown": 1.245330012,
+        "required_F_other_fixed": 1.372899442,
+        "required_other_ratio_F_fixed": 0.697411307
+      }
+    },
+    "site": {
+      "exchange": {
+        "80/0.138": {
+          "net_ml_min": [
+            21.66,
+            4.16
+          ],
+          "control": 40.01762399,
+          "scenarios": {
+            "0.0": {
+              "rate_factor": 1.0,
+              "amount": 46.258226356,
+              "delta": 6.240602366,
+              "residual": 7.240602366
+            },
+            "0.25": {
+              "rate_factor": 0.734123367,
+              "amount": 42.659357302,
+              "delta": 2.641733312,
+              "residual": 3.641733312
+            },
+            "0.5": {
+              "rate_factor": 0.599908551,
+              "amount": 40.154567202,
+              "delta": 0.136943212,
+              "residual": 1.136943212
+            },
+            "0.75": {
+              "rate_factor": 0.518966465,
+              "amount": 38.298536331,
+              "delta": -1.719087659,
+              "residual": -0.719087659
+            },
+            "1.0": {
+              "rate_factor": 0.464831804,
+              "amount": 36.863117838,
+              "delta": -3.154506152,
+              "residual": -2.154506152
+            }
+          }
+        },
+        "80/0.168": {
+          "net_ml_min": [
+            19.26,
+            1.76
+          ],
+          "control": 40.01762399,
+          "scenarios": {
+            "0.0": {
+              "rate_factor": 1.0,
+              "amount": 46.258226356,
+              "delta": 6.240602366,
+              "residual": 7.240602366
+            },
+            "0.25": {
+              "rate_factor": 0.760339633,
+              "amount": 43.083337831,
+              "delta": 3.065713841,
+              "residual": 4.065713841
+            },
+            "0.5": {
+              "rate_factor": 0.620719549,
+              "amount": 40.584819751,
+              "delta": 0.567195761,
+              "residual": 1.567195761
+            },
+            "0.75": {
+              "rate_factor": 0.529316837,
+              "amount": 38.553795992,
+              "delta": -1.463827998,
+              "residual": -0.463827998
+            },
+            "1.0": {
+              "rate_factor": 0.464831804,
+              "amount": 36.863117838,
+              "delta": -3.154506152,
+              "residual": -2.154506152
+            }
+          }
+        },
+        "100/0.138": {
+          "net_ml_min": [
+            18.9,
+            1.4
+          ],
+          "control": 50.014675328,
+          "scenarios": {
+            "0.0": {
+              "rate_factor": 1.0,
+              "amount": 57.816009102,
+              "delta": 7.801333774,
+              "residual": 8.801333774
+            },
+            "0.25": {
+              "rate_factor": 0.763832659,
+              "amount": 53.916000639,
+              "delta": 3.901325311,
+              "residual": 4.901325311
+            },
+            "0.5": {
+              "rate_factor": 0.623655914,
+              "amount": 50.797890537,
+              "delta": 0.783215209,
+              "residual": 1.783215209
+            },
+            "0.75": {
+              "rate_factor": 0.530831099,
+              "amount": 48.230842904,
+              "delta": -1.783832425,
+              "residual": -0.783832425
+            },
+            "1.0": {
+              "rate_factor": 0.464831804,
+              "amount": 46.071249047,
+              "delta": -3.943426281,
+              "residual": -2.943426281
+            }
+          }
+        },
+        "100/0.168": {
+          "net_ml_min": [
+            15.9,
+            -1.6
+          ],
+          "control": 50.014675328,
+          "scenarios": {
+            "0.0": {
+              "rate_factor": 1.0,
+              "amount": 57.816009102,
+              "delta": 7.801333774,
+              "residual": 8.801333774
+            }
+          }
+        },
+        "120/0.138": {
+          "net_ml_min": [
+            16.14,
+            -1.36
+          ],
+          "control": 60.011726667,
+          "scenarios": {
+            "0.0": {
+              "rate_factor": 1.0,
+              "amount": 69.373791849,
+              "delta": 9.362065182,
+              "residual": 10.362065182
+            }
+          }
+        },
+        "120/0.168": {
+          "net_ml_min": [
+            12.54,
+            -4.96
+          ],
+          "control": 60.011726667,
+          "scenarios": {
+            "0.0": {
+              "rate_factor": 1.0,
+              "amount": 69.373791849,
+              "delta": 9.362065182,
+              "residual": 10.362065182
+            }
+          }
+        }
+      },
+      "alternate": {
+        "80/0.138": {
+          "net_ml_min": [
+            21.66,
+            4.16
+          ],
+          "control": 40.017623991,
+          "scenarios": {
+            "0.0": {
+              "rate_factor": 1.0,
+              "amount": 45.703854908,
+              "delta": 5.686230917,
+              "residual": 6.686230917
+            },
+            "0.25": {
+              "rate_factor": 0.734123367,
+              "amount": 42.121545391,
+              "delta": 2.1039214,
+              "residual": 3.1039214
+            },
+            "0.5": {
+              "rate_factor": 0.599908551,
+              "amount": 39.64408569,
+              "delta": -0.373538301,
+              "residual": 0.626461699
+            },
+            "0.75": {
+              "rate_factor": 0.518966465,
+              "amount": 37.81544566,
+              "delta": -2.202178331,
+              "residual": -1.202178331
+            },
+            "1.0": {
+              "rate_factor": 0.464831804,
+              "amount": 36.40485268,
+              "delta": -3.612771311,
+              "residual": -2.612771311
+            }
+          }
+        },
+        "80/0.168": {
+          "net_ml_min": [
+            19.26,
+            1.76
+          ],
+          "control": 40.017623991,
+          "scenarios": {
+            "0.0": {
+              "rate_factor": 1.0,
+              "amount": 45.703854908,
+              "delta": 5.686230917,
+              "residual": 6.686230917
+            },
+            "0.25": {
+              "rate_factor": 0.760339633,
+              "amount": 42.542108431,
+              "delta": 2.52448444,
+              "residual": 3.52448444
+            },
+            "0.5": {
+              "rate_factor": 0.620719549,
+              "amount": 40.068817336,
+              "delta": 0.051193345,
+              "residual": 1.051193345
+            },
+            "0.75": {
+              "rate_factor": 0.529316837,
+              "amount": 38.066609967,
+              "delta": -1.951014023,
+              "residual": -0.951014023
+            },
+            "1.0": {
+              "rate_factor": 0.464831804,
+              "amount": 36.40485268,
+              "delta": -3.612771311,
+              "residual": -2.612771311
+            }
+          }
+        },
+        "100/0.138": {
+          "net_ml_min": [
+            18.9,
+            1.4
+          ],
+          "control": 50.014675329,
+          "scenarios": {
+            "0.0": {
+              "rate_factor": 1.0,
+              "amount": 57.122993197,
+              "delta": 7.108317868,
+              "residual": 8.108317868
+            },
+            "0.25": {
+              "rate_factor": 0.763832659,
+              "amount": 53.238892172,
+              "delta": 3.224216843,
+              "residual": 4.224216843
+            },
+            "0.5": {
+              "rate_factor": 0.623655914,
+              "amount": 50.15192001,
+              "delta": 0.137244681,
+              "residual": 1.137244681
+            },
+            "0.75": {
+              "rate_factor": 0.530831099,
+              "amount": 47.621086,
+              "delta": -2.393589329,
+              "residual": -1.393589329
+            },
+            "1.0": {
+              "rate_factor": 0.464831804,
+              "amount": 45.498374948,
+              "delta": -4.516300381,
+              "residual": -3.516300381
+            }
+          }
+        },
+        "100/0.168": {
+          "net_ml_min": [
+            15.9,
+            -1.6
+          ],
+          "control": 50.014675329,
+          "scenarios": {
+            "0.0": {
+              "rate_factor": 1.0,
+              "amount": 57.122993197,
+              "delta": 7.108317868,
+              "residual": 8.108317868
+            }
+          }
+        },
+        "120/0.138": {
+          "net_ml_min": [
+            16.14,
+            -1.36
+          ],
+          "control": 60.011726668,
+          "scenarios": {
+            "0.0": {
+              "rate_factor": 1.0,
+              "amount": 68.542131486,
+              "delta": 8.530404818,
+              "residual": 9.530404818
+            }
+          }
+        },
+        "120/0.168": {
+          "net_ml_min": [
+            12.54,
+            -4.96
+          ],
+          "control": 60.011726668,
+          "scenarios": {
+            "0.0": {
+              "rate_factor": 1.0,
+              "amount": 68.542131486,
+              "delta": 8.530404818,
+              "residual": 9.530404818
+            }
+          }
+        }
+      }
+    }
+  }
+}
