@@ -68,6 +68,7 @@
         </details>
         <div class="xp-links-row">${V.link('PAIRED', t('연구와 계산', 'Studies & methods'))}${V.link('10.5281/zenodo.18480677', 'Alejandro et al. · CC BY-SA 4.0')}</div>
       </section>
+      ${S.ExposureOffsets.markup(t)}
      </div>
     </div>
    </div>`;
@@ -109,6 +110,7 @@
       active = false,
       visible = true;
     const graph = G.graph(node('plot'), signal, (i) => seek(hours[i]));
+    const offsets = S.ExposureOffsets.create(api);
     function layerKey() {
       text('stamp', layer === 'blood' ? 'Ø 21 µm' : 'BodyParts3D');
       html(
@@ -342,6 +344,7 @@
       ].sort((a, b) => a - b);
       rows = hours.map(trial.at);
       timing();
+      offsets(trial);
       plot();
       paint();
     }

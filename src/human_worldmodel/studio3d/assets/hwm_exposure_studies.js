@@ -190,6 +190,7 @@
   // studio. Study titles and metadata remain selectable without a network.
   function sources({ q, signal, on, click, t }) {
     const sets = {
+      INFLUENCE: ['10.5281/zenodo.18480677', 'pmid:24491572', 'pmid:23497760'],
       PAIRED: [
         '10.5281/zenodo.18480677',
         'pmid:24491572',

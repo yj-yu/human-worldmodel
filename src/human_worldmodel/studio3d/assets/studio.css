@@ -92828,3 +92828,36 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #xp-shell #xp-p-read>div{font-size:11.5px}
  #xp-p-layout .xp-scene-key{font-size:10px}
 }
+
+/* Perturb one historical group mean. Each bar uses the same centered
+   scale for the two arms and all the draws shown in one panel. */
+#hwm-world #xp-shell #xp-o-save{flex:none;width:auto;padding:4px 8px;font-size:12px}
+#xp-o-lab .xp-o-controls label{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:#cfe3ec}
+#xp-shell #xp-o-lab .xp-o-controls select{font-size:13px;color:#e7f6ff}
+#xp-o-lab strong{font-size:14px}
+#xp-o-lab :is(#xp-o-limit,#xp-o-read,#xp-o-grid){font-variant-numeric:tabular-nums}
+#xp-o-grid{display:grid;gap:5px}
+#xp-o-items{display:grid;gap:4px}
+#xp-o-lab .xp-o-row{display:grid;align-items:center;grid-template-columns:42px repeat(2,minmax(0,1fr));gap:6px;text-align:center;font-size:12px;color:#b8d2e6}
+#xp-o-lab .xp-o-row>span:first-child{text-align:left}
+#hwm-world #xp-shell #xp-o-items button{
+ position:relative;display:grid;grid-template-columns:minmax(0,1fr);place-items:stretch;align-content:space-between;
+ padding:3px 5px 6px;border-radius:6px;gap:4px;line-height:1.2;
+ font-size:12px;min-height:35px;width:100%;background:#0b1e2d;color:var(--bar);border-color:#314b60
+}
+#xp-o-items .xp-o-up{--bar:#71e8d1}
+#xp-o-items .xp-o-down{--bar:#ffb198}
+#xp-o-items button>span{position:relative;display:block;height:5px;background:#20374a;border-radius:3px}
+#xp-o-items button>span::after{content:"";background:#91a6b8;width:1px;position:absolute;left:50%;top:-2px;bottom:-2px}
+#xp-o-items i{position:absolute;top:0;height:100%;border-radius:3px;background:var(--bar)}
+#hwm-world #xp-shell #xp-o-items button[aria-pressed=true]{border-color:var(--bar);background:#1c3448}
+#hwm-world #xp-shell #xp-o-items button:hover{background:#1d3c51}
+#xp-o-read{display:grid;gap:5px;margin-top:3px}
+#xp-o-read>.xp-pair{padding-block:3px;gap:3px 10px;line-height:1.4;border-top:1px solid #2b4558;font-size:13px}
+@media(max-width:515px){
+ #xp-o-lab .xp-o-row{grid-template-columns:33px repeat(2,minmax(0,1fr));gap:4px;font-size:11.5px}
+ #xp-o-lab .xp-o-controls label{gap:3px}
+ #hwm-world #xp-shell #xp-o-lab select{font-size:12px;padding-inline:5px}
+ #xp-o-read>.xp-pair{font-size:12px}
+ #hwm-world #xp-shell #xp-o-save{font-size:11.5px;padding-inline:4px}
+}

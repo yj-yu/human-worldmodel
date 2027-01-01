@@ -28712,6 +28712,17 @@ def test_drug_distribution_does_not_dose_the_body_and_replays_held_out_groups(st
     page.wait_for_selector("#xp-p-plot svg:visible")
     page.wait_for_selector("#xp-p-canvas #xp-body canvas:visible")
     assert page.input_value("#xp-p-drug") == "probenecid"
+    page.select_option("#xp-p-drug", "rifampicin")
+    page.select_option("#xp-o-time", "1")
+    assert "3.27%" in text("o-items") and "2.93%" in text("o-items")
+    page.select_option("#xp-o-value", "5")
+    page.click('[data-o-row="5"]')
+    assert "16.57%" in text("o-read")
+    page.click('[data-o-row="7"]')
+    assert "13.35%" in text("o-read")
+    with page.expect_download() as out:
+        page.click("#xp-o-save")
+    assert len(out.value.path().read_text().splitlines()) == 81
     page.select_option("#xp-p-drug", "gemfibrozil")
     assert "3.01" in text("p-y") and "2.42" in text("p-fit")
     assert "1.40" in text("p-read") and "0.45" in text("p-read")

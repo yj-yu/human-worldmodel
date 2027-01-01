@@ -227,6 +227,7 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
         # Stable renal transport paths and sampling kernels accompany
         # the urinary surfaces. Keep the interactive controls in code packs.
         "hwm_exposure_routes_data.js", "hwm_exposure_paired_data.js",
+        "hwm_exposure_offsets_data.js",
         "hwm_exposure_flow.js", "hwm_exposure_routes.js",
         "hwm_exposure_pose.js", "hwm_exposure_micro.js", "hwm_exposure_tract.js",
         "hwm_exposure_bank.js", "hwm_exposure_cases.js",
