@@ -12,6 +12,9 @@ explicitly conditional use of paired AUC in the interaction analysis.
 The results concern short-term exposure and urine collection. They do
 not support clinical dosing, health decisions or equivalence claims.
 
+The subsequent [urine audit](EXPOSURE_COHORT_URINE_AUDIT.md) rules out
+using the Egyptian urinary glucose comparison as a reliable mass endpoint.
+
 ## What to fix first
 
 1. **The early rise and the peak.** In a 10 mg Chinese study, mean
@@ -106,6 +109,11 @@ and 0.92. No training on either report. The trial order is fixed and
 the two periods cannot isolate circadian effects.
 
 ## Urinary glucose
+
+**Later source check.** The [worksheet audit](EXPOSURE_COHORT_URINE_AUDIT.md)
+found that the cumulative column changes with sample order within
+intervals. Exclude the Egypt column and the two-study summary below
+from mass validation. They remain here to document the original test.
 
 Compare **grams collected in 24 h**. Seman et al. (PMID 27121669)
 is one separate study. Read the six eligible 0.5–100 mg bars from
