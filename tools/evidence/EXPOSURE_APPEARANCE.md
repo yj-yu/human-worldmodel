@@ -189,3 +189,15 @@ The modified trajectories are provided on those terms. Sheng et al.
 is a separate publication under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/).
 We cite numerical observations for research and comparison. No article
 figures or participant records are distributed.
+
+## Interactive comparison
+
+[Single oral event in 3D](https://yj-yu.github.io/human-worldmodel/?lang=en#world/exposure/early) ·
+[Korean guide](../../docs/171-exposure-course.md) · [Export to the browser](exposure_course.py)
+
+The viewer recalculates plasma profiles and residuals from frozen
+coefficients locally. Its CSV supplies the selected group trajectory
+at every draw, even when the anatomical view isolates a contribution.
+Check the embedded archive and the two numerical implementations with
+`python -m tools.evidence.exposure_course` and
+`python -m pytest -q tests/test_exposure_course.py`.

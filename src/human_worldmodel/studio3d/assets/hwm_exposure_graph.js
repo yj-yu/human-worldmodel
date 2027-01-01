@@ -57,6 +57,13 @@
         low = Math.floor(((a + b) / 2 - 2 * step) * 2) / 2;
         high = low + 4 * step;
       }
+      if (source.ratios && vals.length) {
+        // Ratios close to 1 need room for both a baseline and nearby markers.
+        const step = limit([max(0.05, (max(...vals) - min(...vals)) / 3.4)]);
+        low = max(0, Math.floor((min(...vals) - step * 0.06) / step) * step);
+        high = low + 4 * step;
+        if (high < max(...vals) + 0.01) high += step;
+      }
       // A labeled, optional log(1 + h) axis keeps time zero and the long
       // renal tail in view. The inverse is also used for pointer input.
       const early = source.early === true,
@@ -149,6 +156,20 @@
           );
         }
       const path = (v, indices) => indices.map((i) => set(x(hours[i])) + ',' + set(y(v[i]))).join(' ');
+      if (source.previous) {
+        const ids = hours.map((_, i) => i);
+        const back = ids.slice().reverse();
+        const old = source.previous;
+        const zero = hours.map(() => 0);
+        for (const [top, base, fill] of [
+          [old, zero, palette[3]],
+          [lines[0].y, old, palette[0]],
+        ]) {
+          parts.push(
+            `<polygon points="${path(top, ids)} ${path(base, back)}" fill="${fill}" opacity="${top === old ? 0.52 : 0.16}"/>`,
+          );
+        }
+      }
       if (band) {
         const ids = hours.map((_, i) => i).filter((i) => hours[i] >= origin && Number.isFinite(band.low[i]));
         parts.push(

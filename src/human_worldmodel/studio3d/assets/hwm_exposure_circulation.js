@@ -16,7 +16,8 @@
     absorb = edgeId('lumen', 'gut'),
     exclude = edgeId('lumen', 'gut0'),
     dissolve = edgeId('input', 'lumen'),
-    deep = edgeId('deep', 'rest');
+    deep = edgeId('deep', 'rest'),
+    influx = edgeId('rest', 'other');
   const steps = 32;
   function probe(h) {
     const { h: times, c } = D.probe;
@@ -40,6 +41,7 @@
       entry: rates[absorb] / total,
       speed: 1,
       storage: 1,
+      partition: 1,
       renal: 1,
     };
     if (Object.keys(input).some((k) => !Object.hasOwn(defaults, k)))
@@ -55,6 +57,7 @@
     F.valid(p.entry, 0.1, 0.95);
     F.valid(p.speed, 0.25, 4);
     F.valid(p.storage, 0.25, 4);
+    F.valid(p.partition, 0.25, 3.5);
     F.valid(p.renal, 0.25, 3);
     const a =
       p.mode === 'control' ? 1 : p.mode === 'zero' ? 0 : p.mode === 'fixed' ? p.activity : arm.activity;
@@ -66,6 +69,7 @@
     rates[absorb] = total * p.speed * p.entry;
     rates[exclude] = total * p.speed * (1 - p.entry);
     rates[deep] /= p.storage;
+    rates[influx] *= p.partition;
     return { key, arm, p, defaults, rates, activity, dynamic };
   }
   // Time is in minutes in the archive. The shared uniformization routine
@@ -101,10 +105,20 @@
       }
     };
   }
-  function run(key, input = {}) {
-    const m = setup(key, input),
-      { arm } = m;
-    const horizon = Object.hasOwn(arm, 'recovery') ? 96 : key.startsWith('gem') ? 47 : 48;
+  // These extra clocks describe fixed published protocols only. A fifth-day
+  // calculation needs the single-event response through 5 × 24 hours.
+  const run = (key, input = {}) => integrate(key, input);
+  function experiment(protocol, input = {}) {
+    if (protocol === 'repeat') return integrate('rif0', input, 25, 120);
+    if (protocol === 'repeatFed') return integrate('gem0', input, 25, 120);
+    if (protocol === 'standardMeal') return integrate('gem0', input, 10, 72);
+    throw new RangeError('Unknown protocol');
+  }
+  function integrate(key, input, mass, duration) {
+    const m = setup(key, input);
+    if (duration) m.arm = { mg: mass, volumes: m.arm.volumes, unbound: m.arm.unbound, meal: m.arm.meal };
+    const { arm } = m;
+    const horizon = duration ?? (Object.hasOwn(arm, 'recovery') ? 96 : key.startsWith('gem') ? 47 : 48);
     const end = horizon * 60;
     let row = new Float64Array(N),
       next = new Float64Array(N);
@@ -144,7 +158,7 @@
     }
     interval(0, 120, m.dynamic ? 0.05 : 0.2);
     interval(120, end, 0.5);
-    if (key === 'rif' || key === 'rif0') interval(end, 240 * 60, 4);
+    if (!duration && (key === 'rif' || key === 'rif0')) interval(end, 240 * 60, 4);
     if (!(defect < 1e-7 && floorMass >= 0 && rows.length === end + 481))
       throw new RangeError('Mass or clock');
     function vector(h) {
@@ -176,6 +190,7 @@
         portal_fraction: m.p.entry,
         input_speed_factor: m.p.speed,
         deep_capacity_factor: m.p.storage,
+        tissue_influx_factor: m.p.partition,
         urinary_rate_factor: m.p.renal,
         hepatic_activity: m.activity(h),
         apparent_k_uM: m.dynamic ? m.p.k : null,
@@ -185,8 +200,29 @@
       }));
     }
     function at(h) {
-      const r = vector(h),
-        z = m.activity(h);
+      return summarize(h, vector(h), arm.mg);
+    }
+    // Sum contributions of distinct administrations. Do not reintroduce
+    // mass already accounted for in the irreversible exit compartments.
+    function repeated(h, offsets) {
+      if (
+        duration !== 120 ||
+        !Array.isArray(offsets) ||
+        !offsets.length ||
+        new Set(offsets).size !== offsets.length ||
+        [...offsets].some((j) => !Number.isInteger(j) || j < 0 || j > 4)
+      )
+        throw new RangeError('Unknown historical event');
+      F.valid(h, 0, 24);
+      const r = new Float64Array(N);
+      for (const j of offsets) {
+        const w = vector(h + j * 24);
+        for (let i = 0; i < N; i++) r[i] += w[i];
+      }
+      return summarize(h, r, arm.mg * offsets.length);
+    }
+    function summarize(h, r, totalMg) {
+      const z = m.activity(h);
       const sites = {},
         amounts = {};
       for (const [name, v] of Object.entries(arm.volumes)) sites[name] = (1000 * r[idx[name]]) / v;
@@ -218,7 +254,7 @@
         activity: z,
         probe: m.dynamic ? probe(h) : null,
         plasma: sites.vein,
-        percent: (100 * amounts.urine) / arm.mg,
+        percent: (100 * amounts.urine) / totalMg,
       };
     }
     // Fluxes are instantaneous rates. Material may cross the same boundary
@@ -246,16 +282,18 @@
         net,
       };
     }
-    const sampled =
-      key === 'rif' || key === 'rif0'
+    const sampled = duration
+      ? []
+      : key === 'rif' || key === 'rif0'
         ? [1 / 3, 2 / 3, ...D.cases.rif.hours.slice(2)]
         : arm.hours.filter((h) => h <= horizon);
-    const samplePeak = max(...sampled.map(plasma), sample72 ?? 0),
-      sampleTime = sampled.find((h) => plasma(h) === samplePeak) ?? 72;
+    const samplePeak = duration ? null : max(...sampled.map(plasma), sample72 ?? 0),
+      sampleTime = duration ? null : (sampled.find((h) => plasma(h) === samplePeak) ?? 72);
     return {
       ...m,
       vector,
       at,
+      repeated,
       exchange,
       transfers,
       plasma,
@@ -385,6 +423,7 @@
         portal_fraction: entry,
         input_speed_factor: speed,
         deep_capacity_factor: storage,
+        tissue_influx_factor: fit.p.partition,
         urinary_rate_factor: renal,
         apparent_k_uM: fit.dynamic ? k : null,
         activity_setting: mode === 'fixed' ? activity : null,
@@ -431,5 +470,16 @@
     );
   }
   const fluxCsv = (model, h) => csvText(model.transfers(h));
-  S.ExposureCirculation = Object.freeze({ run, idx, probe, setup, partners, study, csv, score, fluxCsv });
+  S.ExposureCirculation = Object.freeze({
+    run,
+    experiment,
+    idx,
+    probe,
+    setup,
+    partners,
+    study,
+    csv,
+    score,
+    fluxCsv,
+  });
 })(globalThis.HWMStudio);

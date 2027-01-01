@@ -28743,6 +28743,115 @@ def test_circulation_links_early_residuals_late_recovery_and_mass_without_dosing
     assert not any(event.is_set() for event in started.values())
 
 
+def test_fifth_dose_and_early_pairs_keep_time_mass_and_held_out_data_separate(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1300, "height": 880})
+    page.goto(base + "?lang=ko#world/exposure/carryover", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#xp-co-mount #xp-body canvas:visible")
+    page.wait_for_selector("#xp-co-plot svg:visible")
+    page.context.set_offline(True)
+    timeline = page.text_content("#w-events")
+
+    def read(k):
+        return page.inner_text("#xp-co-" + k)
+
+    def click(k):
+        page.click("#xp-co-" + k)
+
+    def choose(k, v):
+        page.select_option("#xp-co-" + k, v)
+
+    def export():
+        with page.expect_download() as download:
+            click("export")
+        return list(csv.DictReader(io.StringIO(download.value.path().read_text(encoding="utf-8-sig"))))
+
+    assert page.eval_on_selector(
+        "#xp-shell", """e=>{
+        const ids=[...e.querySelectorAll('[id]')].map(n=>n.id);
+        return ids.length===new Set(ids).size;
+    }""",
+    )
+    assert "422.5" in read("pred") and "7.9%" in read("prior")
+    assert "22.83" in read("score") and "8.83" in read("score")
+    assert "125.00 / 125 mg" in read("total")
+    click("worst")
+    assert read("clock").startswith("4 h")
+    page.press("#xp-co-plot", "Home")
+    assert "100.0%" in read("prior")
+    choose("part", "day5")
+    assert float(read("level")) == 0 and float(read("pred")) > 0
+    assert "25.00 / 25 mg" in read("total")
+    choose("part", "earlier")
+    assert "100.00 / 100 mg" in read("total") and float(read("level")) > 0
+    choose("metric", "previous")
+    assert "100.0%" in read("error")
+    page.click('[data-co-hour="24"]')
+    assert page.input_value("#xp-co-metric") == "plasma"
+    assert page.is_disabled("#xp-co-next")
+    click("origin")
+    click("sensitivity summary")
+    data = export()
+    assert len(data) == 14 and [d["hour"] for d in data if d["phase"] == "input"] == ["0", "1", "2"]
+    assert all(float(d["total_administered_mg"]) == 125 for d in data)
+    choose("s3", "-1")
+    later = export()
+    assert [r["forecast"] for r in later] == [r["forecast"] for r in data]
+    assert later[-1]["observed"] != data[-1]["observed"] and later[1]["observed"] == data[1]["observed"]
+    choose("s0", "1")
+    assert export()[-1]["forecast"] != data[-1]["forecast"]
+    choose("case", "triple")
+    click("meal")
+    assert page.is_disabled("#xp-co-s1") and "식후 가정" in read("meta")
+    click("clear")
+    assert page.is_enabled("#xp-co-s1")
+    choose("case", "evo")
+    assert read("score").endswith("7.54")
+    page.click('[data-xp-co-kind="paired"]')
+    assert "1.048" in read("score") and "1.111" in read("score")
+    assert "상쇄" in read("pair")
+    click("worst")
+    assert read("clock").startswith("72 h")
+    pair = export()
+    assert len(pair) == 14 and pair[-1]["target_unit"] == "ratio"
+    assert float(pair[-1]["observed"]) > 1 > float(pair[-1]["forecast"])
+    choose("case", "rif")
+    choose("method", "reference")
+    choose("metric", "alone")
+    choose("part", "alone")
+    page.click('[data-xp-co-layer="blood"]')
+    assert "입자" in read("guide")
+    page.click('[data-xp-source="COURSE"]')
+    assert "42148367" in page.inner_text("#xp-bibliography")
+    page.click("#xp-source-close")
+    page.set_viewport_size({"width": 320, "height": 680})
+    click("jump")
+    assert page.evaluate("document.activeElement.id") == "xp-co-plot"
+    click("up")
+    assert page.evaluate("document.activeElement.id") == "xp-co-part"
+    click("audit summary")
+    for k in ("#xp-shell", "#xp-course", "#xp-co-data .xp-scroll"):
+        assert page.eval_on_selector(k, "e=>e.scrollWidth<=e.clientWidth+1")
+    click("back")
+    page.wait_for_selector("#xp-c-mount #xp-body canvas:visible")
+    page.click("#xp-c-course")
+    page.wait_for_selector('#xp-co-mount #xp-stage[data-layer="blood"] canvas:visible')
+    assert page.input_value("#xp-co-case") == "rif"
+    page.click('[data-xp-co-layer="body"]')
+    page.wait_for_selector("#xp-co-mount #xp-body canvas:visible")
+    page.click('#w-dialog [data-w="dismiss"]')
+    page.fill("#w-prompt", "약물 실험실 단회 병용")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#xp-co-mount #xp-body canvas:visible")
+    assert page.input_value("#xp-co-case") == "sheng"
+    page.click('#w-dialog [data-w="dismiss"]')
+    assert timeline == page.text_content("#w-events")
+    assert not any(event.is_set() for event in started.values())
+
+
 def test_pet_comparison_holds_out_volunteers_and_masks_blood_input(staged_page):
     page, base, hold, started = staged_page
     for release in hold.values():

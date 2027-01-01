@@ -2,6 +2,8 @@
 
 [리팜피신 단회 병용](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/circulation) · [프로베네시드](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/circulation/probenecid) · [겜피브로질](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/circulation/gemfibrozil) · [베라파밀](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/circulation/verapamil) · [일본 신장 연구](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/circulation/renal) · [Macha 신장 연구](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/circulation/macha)
 
+[5일째 남은 약과 단회 병용의 예측 오차](171-exposure-course.md)는 **예측 검증**에서, [간과 혈액의 실제 신호 비교](170-tracer-pet.md)는 **PET**에서 열립니다.
+
 입력창에 `약물 실험실 혈중 이동`이나 `약물 실험실 전신 순환 신장`을 넣어도 열립니다.
 엠파글리플로진을 연구한 성인 집단의 공개 평균과, 혈류와 조직 사이의 물질 이동을 계산한 모형을 대조합니다.
 과거 실험의 투입량은 고정됩니다. 시뮬레이터 속 인물의 일정이나 건강 상태는 바뀌지 않습니다.

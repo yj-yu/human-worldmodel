@@ -4125,6 +4125,11 @@
         '#world/exposure/response/' + response,
         ['exposure', { tab: 'response', response }],
       ]),
+      ...Object.entries({
+        carryover: 'daily', 'carryover/triple': 'triple', 'carryover/evogliptin': 'evo',
+        early: 'sheng', 'early/rifampicin': 'rif', 'early/gemfibrozil': 'gem',
+        'early/probenecid': 'prob', 'early/verapamil': 'vera',
+      }).map(([sub, course]) => ['#world/exposure/' + sub, ['exposure', { tab: 'course', course }]]),
       ['#world/exposure/pet', ['exposure', { tab: 'pet' }]],
       ['#world/exposure/pet/blood', ['exposure', { tab: 'pet', given: true }]],
       ['#world/exposure/circulation', ['exposure', { tab: 'circulation' }]],

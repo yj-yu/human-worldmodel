@@ -202,3 +202,15 @@ The adapted model trajectories use the rate network of Alejandro,
 Elias, Babaeva and König (2026), [Zenodo](https://doi.org/10.5281/zenodo.18480677)
 under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 No participant records or source figures are included.
+
+## Interactive comparison
+
+[Day five in 3D](https://yj-yu.github.io/human-worldmodel/?lang=en#world/exposure/carryover) ·
+[Korean guide](../../docs/171-exposure-course.md) · [Export to the browser](exposure_course.py)
+
+The viewer recalculates plasma profiles and residuals from frozen
+coefficients locally. Its CSV supplies the selected group trajectory
+at every draw, even when the anatomical view isolates a contribution.
+Check the embedded archive and the two numerical implementations with
+`python -m tools.evidence.exposure_course` and
+`python -m pytest -q tests/test_exposure_course.py`.

@@ -93171,3 +93171,107 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 #xp-pet #xp-pet-impact .xp-content{padding-top:8px;gap:8px}
 #xp-pet #xp-pet-impact-meter{height:7px;overflow:hidden;background:#f99767;border-radius:3px}
 #xp-pet #xp-pet-impact-meter i{display:block;height:100%;background:#65d9c2}
+
+/* The 3D selection can isolate a single day. Trial comparisons always
+   refer to the full group and time course. */
+#xp-course,#xp-co-right{display:grid;grid-template-columns:minmax(0,1fr);gap:11px}
+#xp-course #xp-co-bar{justify-content:flex-start}
+#xp-co-bar>.xp-tools:last-child{margin-left:auto}
+#xp-co-top h3{font-size:18px;line-height:1.45}
+#xp-co-top small{display:block;margin-top:3px}
+#xp-course :is(#xp-co-up,#xp-co-jump){display:none}
+#xp-co-main,#xp-co-bottom{display:grid;grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr);gap:12px;align-items:start}
+#xp-co-body{position:sticky;top:8px}
+#hwm-world #xp-shell #xp-co-mount #xp-stage{height:clamp(336px,min(50dvh,535px),540px);background:radial-gradient(ellipse at 52% 43%,#1c3850,#081622 76%)}
+#hwm-world #xp-shell #xp-co-body .xp-switch button{width:auto;font-size:12.5px;padding:5px 9px}
+#hwm-world #xp-shell #xp-course .xp-inset{gap:9px;padding:12px 15px}
+#xp-co-scale{display:flex;align-items:center;gap:6px;color:#b7ccdc;font-size:11.5px}
+#xp-co-scale i{width:58px}
+#xp-course :is(.xp-co-numbers,#xp-co-choice,#xp-co-adjust){display:grid;align-items:stretch;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#xp-course :is(.xp-co-numbers,#xp-co-choice)>div,#xp-course label{display:flex;flex-direction:column;gap:3px;justify-content:space-between}
+#xp-course .xp-co-numbers{padding:9px 12px;border:1px solid #294356;border-radius:10px;background:#091a28}
+#xp-course .xp-co-numbers strong{color:#dceefb;font-size:18px;line-height:1.2;letter-spacing:-.015em;font-weight:675}
+#xp-course .xp-co-numbers>div:first-child strong,#xp-co-now,#xp-course .co-win{color:var(--teal)}
+#xp-co-sites>div:last-child strong,#xp-co-chartvalues>div:nth-child(2) strong,#xp-course .co-loss{color:var(--amber)}
+#xp-course #xp-co-choice{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px}
+#xp-course label{color:var(--dim);font-size:12px}
+#xp-course label select{width:100%}
+#xp-co-choice span{display:flex;align-items:center;gap:6px;color:#accfff;min-height:33px;font-size:12.5px}
+#xp-co-other:before{content:"";flex:none;width:15px;border-top:2px dashed #91bafa}
+#xp-course #xp-co-plot{height:clamp(168px,22vh,240px)}
+#xp-co-graphbox{padding:3px 4px 7px 0;border-radius:9px;background:linear-gradient(160deg,#0c202d,#091926)}
+#xp-co-legend{display:flex;align-items:center;gap:4px 12px;justify-content:space-between;padding:3px 6px 0 10px;flex-wrap:wrap}
+#xp-co-legend small,#xp-co-legend .xp-legend{font-size:11.5px}
+#xp-co-player{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}
+#xp-co-clock{min-width:67px;text-align:right;font-size:14px;color:#e8f6ff}
+#xp-course #xp-co-time{cursor:ew-resize;min-height:28px;width:100%;accent-color:var(--teal)}
+#hwm-world #xp-course #xp-co-steps{gap:4px}
+#xp-course #xp-co-steps button{flex:auto;font-size:12px;padding-inline:6px}
+#xp-co-pair small{display:block;color:#ffcc94;padding:4px}
+#xp-course #xp-co-pair td,#xp-course #xp-co-pair th{padding-block:3px}
+#xp-co-split,#xp-co-strip{display:flex;height:8px;overflow:hidden;border-radius:5px;background:#192e3d}
+#xp-co-age{display:grid;gap:5px;color:#cdbeff;font-size:12px;font-weight:560}
+#xp-co-score{display:grid;gap:6px}
+#xp-co-score>div{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);align-items:center;gap:3px;background:#0a1a26;border-radius:7px;padding:8px 10px;font-size:12.5px}
+#xp-co-score>div b{font-weight:540;color:#a7c6ec}
+#xp-co-score>div :is(b,strong){text-align:right}
+#xp-co-errors{display:flex;align-items:stretch;gap:3px}
+#hwm-world #xp-co-errors button{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;text-align:center;padding:4px 0;gap:3px;font-size:11.5px;font-weight:510;flex:1;border-radius:7px}
+#xp-co-errors button small{font-size:11px;font-variant-numeric:tabular-nums}
+#xp-co-errors button i{height:53px;position:relative;background:linear-gradient(0deg,transparent 49%,#5a7a91 49% 51%,transparent 51%)}
+#xp-co-errors button b{width:46%;position:absolute;left:27%;min-height:1px;border-radius:2px}
+#xp-course #xp-co-adjust{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#xp-course #xp-co-adjust select{padding-inline:4px;font-size:12px}
+#xp-co-storage .xp-pair span{display:flex;gap:8px;align-items:center}
+#xp-co-storage .xp-pair i{display:inline-block;width:8px;height:8px;border-radius:3px}
+#xp-co-check{display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}
+#xp-course #xp-co-interpret,#xp-course #xp-co-assume p{font-size:12.5px;color:#bfd4e4}
+#xp-co-guide,#xp-co-info{line-height:1.45}
+#xp-co-errkey,#xp-co-info,#xp-co-guide{font-size:11.6px}
+#xp-co-sensitivity .xp-content{gap:8px}
+@media(max-width:1020px){
+ #hwm-world #xp-shell #xp-course .xp-inset{padding:10px}
+ #xp-course .xp-co-numbers{gap:5px;padding:8px}
+ #hwm-world #xp-shell #xp-co-body .xp-switch button{font-size:11.5px;padding-inline:5px}
+}
+@media(max-width:850px){
+ #xp-co-main,#xp-co-bottom{grid-template-columns:minmax(0,1fr)}
+ #xp-co-body{position:static}
+ #hwm-world #xp-shell #xp-course :is(#xp-co-up,#xp-co-jump){display:inline-block;flex:0 0 auto;margin-left:auto;width:auto}
+ #hwm-world #xp-shell #xp-co-mount #xp-stage{height:clamp(290px,46dvh,452px)}
+ #xp-co-top{align-items:flex-start}
+ #xp-co-top>div{flex:1}
+}
+@media(max-width:560px){
+ #xp-course #xp-co-bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+ #xp-co-bar>.xp-tools:first-child{grid-column:1/-1}
+ #xp-co-bar>.xp-tools:first-child .xp-switch{flex:1}
+ #xp-co-bar .xp-tools,#xp-co-bar .xp-switch{flex-wrap:nowrap}
+ #hwm-world #xp-shell #xp-course :is(select,button){font-size:12px;padding-inline:7px}
+ #xp-course #xp-co-top h3{font-size:15px}
+ #xp-course :is(.xp-co-numbers small,#xp-co-score>div,#xp-co-steps button){font-size:11.5px}
+ #xp-course .xp-co-numbers strong{font-size:16px}
+ #hwm-world #xp-shell #xp-co-body .xp-header{padding:7px;gap:6px}
+ #hwm-world #xp-shell #xp-co-body .xp-header .xp-tools button{width:29px;height:32px;padding:3px}
+ #hwm-world #xp-shell #xp-co-body .xp-header .xp-switch button{padding-inline:4px}
+ #hwm-world #xp-shell #xp-course #xp-co-errors{gap:2px}
+ #hwm-world #xp-shell #xp-course #xp-co-errors button{padding-inline:0;font-size:11px}
+ #xp-course #xp-co-errors button small{font-size:10.5px}
+ #xp-co-adjust label{font-size:11px}
+ #xp-co-choice span{font-size:11.5px}
+ #hwm-world #xp-shell #xp-course #xp-co-adjust select{padding-inline:2px;font-size:11.5px}
+ #hwm-world #xp-shell #xp-co-steps button{font-size:11.5px;padding-inline:4px}
+ #xp-co-score>div{padding-inline:6px}
+ #xp-course #xp-co-steps{display:grid;grid-template-columns:1fr auto 1.35fr 1fr;align-items:stretch}
+ #xp-course #xp-co-bar select{width:100%}
+}
+@media(max-width:435px){
+ #xp-course #xp-co-adjust{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #xp-co-errors button small{display:none}
+ #xp-course #xp-co-steps{grid-template-columns:1fr 1fr}
+ #xp-course #xp-co-score>div{font-size:11.5px}
+ #xp-course .xp-co-numbers{gap:3px;padding:7px}
+ #xp-course table{font-size:11.5px}
+ #xp-course :is(th,td){padding-inline:4px}
+ #xp-course #xp-co-data :is(th,td){padding-inline:2px}
+}
