@@ -1,5 +1,7 @@
 # Public-data checks for the studio
 
+[One or two daily peaks](EXPOSURE_COHORT_SPLIT_PLAN.md) compares [two historical plasma profiles](../../src/human_worldmodel/trials/split.py) and an [empirical transfer](cohort_split.py) before reading the second series.
+
 [External results and failure analysis](EXPOSURE_COHORT_TRANSFER.md) · [Read the reports](cohort_transfer_outcomes.py) · [Score the forecasts](cohort_transfer_score.py) · [Reproduce the error analysis](cohort_transfer_cases.py)
 
 [Transferring response spread to other populations](EXPOSURE_COHORT_TRANSFER_PLAN.md) compares five fixed forecasts for two target rates. [Baseline reconstruction](cohort_transfer_people.py) · [Predictions fixed before reading primary results](cohort_transfer_lock.json) · [Replay](cohort_transfer.py)
