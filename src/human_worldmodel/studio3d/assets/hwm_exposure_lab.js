@@ -60,6 +60,14 @@
     }
     if (o) tail = tail.replace(/^(?:엠파글리플로진|empagliflozin)(?:\s+|$)/, '');
     const start = clean(tail);
+    for (const [response, pattern] of [
+      ['median', /^(?:혈당\s*(?:반응|예측)|임상\s*예측|glucose (?:response|forecast))$/],
+      ['external', /^(?:외부\s*(?:검증|연구)|external (?:validation|trial))$/],
+      ['ogtt', /^(?:당부하(?:\s*검사)?|경구\s*당부하|병용\s*효과|ogtt|oral challenge)$/],
+      ['clamp', /^(?:요당\s*(?:검증|실험)|신장\s*여과|glucose clamp|clamp)$/],
+      ['visit', /^(?:14일째|장기\s*요당|day 14|glucose visits)$/],
+    ])
+      if (pattern.test(start)) return { tab: 'response', response };
     if (/^(?:배출\s*경로|배설\s*경로|신장\s*배출|excretion|routes?)$/.test(start)) return { tab: 'routes' };
     if (/^(?:소변\s*채취|채취\s*시점|urine collection)$/.test(start))
       return { tab: 'routes', routePreset: 'early' };
@@ -139,6 +147,11 @@
       scene,
       initial,
     );
+    const response = S.ExposureResponseUI.create(
+      { q, click, signal, group, press, text, on, download, t },
+      scene,
+      initial,
+    );
     const routes = S.ExposureRoutesUI.create(
       { q, click, signal, group, press, text, on, download, t },
       scene,
@@ -178,7 +191,7 @@
     }
     q('sugar').options[1].disabled = !available;
     q('speed').value = '30';
-    const studies = ['interactions', 'paired', 'forecast', 'cases', 'routes', 'evidence'];
+    const studies = ['interactions', 'paired', 'response', 'forecast', 'cases', 'routes', 'evidence'];
     const inStudy = () => studies.includes(tab);
     function series() {
       const p = model.rows;
@@ -453,6 +466,7 @@
       );
     }
     function pick(k) {
+      if (tab === 'response') return response.focus(k);
       if (tab === 'paired') return paired.focus(k);
       if (tab === 'routes') {
         routes.focus(k);
@@ -555,8 +569,10 @@
       q('pairing').hidden = research;
       for (const name of studies) q(name).hidden = name !== k;
       if (k !== 'paired') paired.set(false);
+      if (k !== 'response') response.set(false);
       routes.set(k === 'routes');
       if (k === 'paired') paired.set(true, aim);
+      if (k === 'response') response.set(true);
       for (const name of ['blood', 'kidney', 'tracer']) q(name).hidden = name !== k;
       q('sites').hidden = k !== 'map';
       lab.set(k === 'forecast');
@@ -717,6 +733,7 @@
     });
     const observer = new IntersectionObserver((entries) => {
       validScene = entries.at(-1).isIntersecting;
+      if (tab === 'response') return response.visible(validScene);
       if (tab === 'paired') return paired.visible(validScene);
       if (tab === 'routes') {
         routes.visible(validScene);
@@ -737,6 +754,7 @@
         cancelAnimationFrame(frame);
         observer.disconnect();
         paired.dispose();
+        response.dispose();
         routes.dispose();
         scene.dispose();
         lab.dispose();

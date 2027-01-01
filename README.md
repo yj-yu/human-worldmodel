@@ -6,6 +6,8 @@
 
 **[약물 분포와 반응](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure)** · `약물 실험` · [혈관](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/blood) · [결합 구조](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/target) · [상호작용](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/interactions) · [오차 분석](docs/164-drug-distribution.md)
 
+**[약물과 4시간 혈당](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/response)** · `약물 실험실 혈당 반응` · [다른 연구로 검증](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/response/external) · [3D 신장 여과](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/response/clamp) · [오차 사례와 가정](docs/167-glucose-response.md)
+
 **[단독·병용 혈장 비교](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/paired)** · `약물 실험 병용 비교 겜피브로질` · [리팜피신 1회](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/paired/rifampicin) · [농도비가 빗나간 원인과 예측에 쓴 채혈값](docs/166-paired-plasma.md)
 
 **[혈장에서 소변까지 추적](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/routes)** · `약물 실험 배출 경로` · [악화 사례](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/routes/miss) · [소변 채취](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/routes/collection) · [19개 집단의 관측과 모의 채취 읽는 법](docs/165-drug-recovery.md)

@@ -190,6 +190,11 @@
   // studio. Study titles and metadata remain selectable without a network.
   function sources({ q, signal, on, click, t }) {
     const sets = {
+      OGTT: ['pmid:42014686', 'NCT03790787'],
+      DELAY: ['pmid:42014686', 'NCT03790787'],
+      MIXTURE: ['pmid:36918550', 'NCT03790839', 'pmid:42014686'],
+      CLAMP: ['pmid:40608360', 'NCT05417646','pmid:28428225'],
+      SHAPE: ['pmid:28428225'],
       INFLUENCE: ['10.5281/zenodo.18480677', 'pmid:24491572', 'pmid:23497760'],
       PAIRED: [
         '10.5281/zenodo.18480677',

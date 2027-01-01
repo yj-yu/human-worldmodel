@@ -248,6 +248,9 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     assert sources["hwm_daily_track.js"].startswith("hwm_pack_")
     assert sources["hwm_joint_power.js"].startswith("hwm_pack_")
     assert sources["hwm_stairs_lab.js"].startswith("hwm_pack_")
+    for k in ("response_data", "response", "scene"):
+        assert sources[f"hwm_exposure_{k}.js"] == "hwm_micro_geometry.js"
+    assert sources["hwm_exposure_response_ui.js"].startswith("hwm_pack_")
     assert sources["hwm_oral_view.js"] != "hwm_micro_geometry.js"
     for name in ("hwm_studies.js", "hwm_meal_sample.js", "hwm_dynamics_example.js", "hwm_lab_art.js",
                  "hwm_sole_data.js", "hwm_sole_predict_data.js", "hwm_sway_tasks.js"):
@@ -28750,6 +28753,32 @@ def test_drug_distribution_does_not_dose_the_body_and_replays_held_out_groups(st
     choose("tab", "paired")
     assert page.input_value("#xp-p-drug") == "gemfibrozil"
     choose("p-layer", "body")
+    choose("tab", "response")
+    page.wait_for_selector("#xp-y-plot svg:visible")
+    assert "37.52" in text("y-matrix") and "20.78" in text("y-result")
+    page.select_option("#xp-y-arm", "partner")
+    page.click("#xp-y-worst")
+    assert "180" in text("y-time") and "−53.3" in text("y-read")
+    choose("y-mode", "external")
+    assert page.input_value("#xp-y-arm") == "square" and "S3a" in text("y-warning")
+    assert "17.11" in text("y-matrix") and "14.61" in text("y-matrix")
+    with page.expect_download() as out:
+        page.click("#xp-y-save")
+    rows = out.value.path().read_text().splitlines()
+    assert len(rows) == 57 and rows[-1].startswith("external,square,hold,240,later,")
+    choose("y-mode", "ogtt")
+    assert "34.60" in text("y-detail") and "290.30" in text("y-result")
+    choose("y-mode", "visit")
+    assert "23.00" in text("y-read") and "12.70" in text("y-matrix")
+    choose("y-mode", "clamp")
+    page.wait_for_selector("#xp-y-canvas #xp-body canvas:visible")
+    assert "25.56" in text("y-matrix") and "24.5" in text("y-matrix")
+    page.press("#xp-y-gfr", "ArrowLeft")
+    assert "숨겼습니다" in text("y-warning") and "24.5" not in text("y-matrix")
+    page.click("#xp-y-restore")
+    assert page.is_hidden("#xp-y-warning")
+    choose("y-layer", "blood")
+    page.wait_for_selector("#xp-y-canvas #xp-inset canvas:visible")
     choose("tab", "forecast")
     page.wait_for_selector("#xp-predict svg:visible", timeout=60000)
     assert "32.9" in text("pred") and "47.1" in text("obs")
@@ -28846,11 +28875,16 @@ def test_drug_distribution_does_not_dose_the_body_and_replays_held_out_groups(st
     assert page.input_value("#xp-time") == "120"
     page.set_viewport_size({"width": 356, "height": 756})
     for tab in (
-        "map", "blood", "kidney", "tracer", "interactions", "paired",
+        "map", "blood", "kidney", "tracer", "interactions", "paired", "response",
         "forecast", "cases", "routes", "evidence",
     ):
         choose("tab", tab)
         assert page.eval_on_selector("#xp-shell", "e=>e.scrollWidth<=e.clientWidth+1")
+    page.click('#w-dialog [data-w="dismiss"]')
+    page.fill("#w-prompt", "약물 실험실 혈당 반응")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#xp-y-plot svg:visible")
+    assert page.input_value("#xp-y-method") == "sustained_delay"
     page.click('#w-dialog [data-w="dismiss"]')
     page.fill("#w-prompt", "약물 실험 병용 비교 리팜피신")
     page.press("#w-prompt", "Enter")

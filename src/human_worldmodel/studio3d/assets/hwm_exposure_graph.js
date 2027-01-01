@@ -39,7 +39,9 @@
         h = max(130, node.clientHeight);
       const width = w - x0 - xPad,
         height = h - y0 - bottom;
-      const end = max(24, hours.at(-1));
+      const axis = source.axis,
+        start = axis ? hours[0] : 0,
+        end = axis ? hours.at(-1) : max(24, hours.at(-1));
       const vals = lines.flatMap((l) => l.y).filter(Number.isFinite);
       if (band) vals.push(...band.high.filter(Number.isFinite));
       if (marks) vals.push(...marks.map((p) => p.y));
@@ -48,9 +50,9 @@
       // A labeled, optional log(1 + h) axis keeps time zero and the long
       // renal tail in view. The inverse is also used for pointer input.
       const early = source.early === true,
-        scaledEnd = early ? Math.log1p(end) : end;
-      const timeAt = (fraction) => (early ? Math.expm1(fraction * scaledEnd) : fraction * end);
-      const x = (t) => x0 + (width * (early ? Math.log1p(t) : t)) / scaledEnd,
+        scaledEnd = early ? Math.log1p(end) : end - start;
+      const timeAt = (fraction) => (early ? Math.expm1(fraction * scaledEnd) : start + fraction * scaledEnd);
+      const x = (t) => x0 + (width * (early ? Math.log1p(t) : t - start)) / scaledEnd,
         y = (v) => y0 + height * (1 - v / high);
       const tickFormat = (v) =>
         v === 0
@@ -94,9 +96,11 @@
                 : w < 421
                   ? [0, 4, 8, 12, 18, 24]
                   : [0, 2, 4, 8, 12, 16, 20, 24];
-      for (const a of steps) {
+      for (const a of axis ? (w < 460 ? axis.small : axis.ticks) : steps) {
         const b = set(x(a));
-        parts.push(`<text text-anchor="middle" x="${b}" y="${h - 6}">${a}${a === end ? 'h' : ''}</text>`);
+        parts.push(
+          `<text text-anchor="middle" x="${b}" y="${h - 6}">${a}${a === end ? (axis ? axis.suffix : 'h') : ''}</text>`,
+        );
       }
       if (origin != null && origin > 0) {
         parts.push(
@@ -126,6 +130,14 @@
         list.push(hours.length - 1);
         return list;
       }
+      if (source.residuals)
+        for (const p of marks || []) {
+          const residual = lines[0].y[closest(hours, p.t)];
+          if (!Number.isFinite(residual) || p.known) continue;
+          parts.push(
+            `<path d="M${x(p.t)},${y(p.y)}V${y(residual)}" stroke="${palette[1]}" opacity=".76" stroke-dasharray="2 2"/>`,
+          );
+        }
       const path = (v, indices) => indices.map((i) => set(x(hours[i])) + ',' + set(y(v[i]))).join(' ');
       if (band) {
         const ids = hours.map((_, i) => i).filter((i) => hours[i] >= origin && Number.isFinite(band.low[i]));
@@ -186,7 +198,7 @@
       node.setAttribute(
         'aria-valuetext',
         Number(time.toFixed(3)) +
-          ' h · ' +
+          (source.axis ? ' ' + source.axis.unit + ' · ' : ' h · ') +
           lines
             .map((l) => (Number.isFinite(l.y[i]) ? l.label + ' ' + compact(l.y[i]) : ''))
             .filter(Boolean)
