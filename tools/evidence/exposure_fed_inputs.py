@@ -103,15 +103,24 @@ def resources():
 
 
 def fetch(folder):
+    c.fetch(folder, (r for r in resources() if r[0].endswith(".tsv")))
+    fetch_pdfs(folder, (r for r in resources() if r[0].endswith(".pdf")))
+
+
+def fetch_pdfs(folder, inventory):
     from urllib.request import Request, urlopen
 
     folder = folder.resolve()
     if folder.is_relative_to(c.ROOT):
         raise ValueError("External folder only")
-    c.fetch(folder, (r for r in resources() if r[0].endswith(".tsv")))
-    for f, url, sha in resources():
-        if not f.endswith(".pdf"):
-            continue
+    folder.mkdir(exist_ok=True, parents=True, mode=0o700)
+    for f, url, sha in inventory:
+        if (
+            not f.endswith(".pdf")
+            or Path(f).name != f
+            or not url.startswith("https://www.accessdata.fda.gov/")
+        ):
+            raise ValueError("Require FDA review")
         path = folder / f
         if path.is_symlink():
             raise ValueError("Refusing symbolic link")
@@ -131,10 +140,16 @@ def fetch(folder):
 
 
 def graphic(folder, nda):
+    _, page, obj, width, height, digest = NDA[nda]
+    return figure(
+        folder / (nda + "Orig1s000ClinPharmR.pdf"), digest, page, obj, width, height
+    )
+
+
+def figure(path, digest, page, obj, width, height):
     import pymupdf
 
-    _, page, obj, width, height, digest = NDA[nda]
-    b = (folder / (nda + "Orig1s000ClinPharmR.pdf")).read_bytes()
+    b = path.read_bytes()
     c.check(b, digest)
     with pymupdf.open(stream=b, filetype="pdf") as document:
         if obj not in [v[0] for v in document[page - 1].get_images()]:
