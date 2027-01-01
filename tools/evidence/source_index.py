@@ -113,6 +113,7 @@ TEXT_CHECKED = {
     "pmid:38636956",
     "pmid:40168307",
     "pmid:40367996",
+    "pmid:43008110",
 }
 UNRESOLVED = "10.15620/cdc:117142"
 DOI = re.compile(r"(?<![.\d])10\.\d{4,9}/[a-z0-9\-._:+/()]+", re.IGNORECASE)
