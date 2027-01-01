@@ -3,7 +3,8 @@
 [Plan](EXPOSURE_COHORT_PLAN.md) · [Training](EXPOSURE_COHORT_FIT.md) ·
 [Predictions frozen in 1d7167a7](EXPOSURE_COHORT_LOCK.md) ·
 [Outcome reader](cohort_score.py) · [Scores and all study omissions](cohort_score.json) ·
-[Paired glucose checks and case investigations](EXPOSURE_COHORT_GLUCOSE.md)
+[Paired glucose checks and case investigations](EXPOSURE_COHORT_GLUCOSE.md) ·
+[Withheld fasting measurements](EXPOSURE_COHORT_FASTING.md)
 
 **Matching the trial design reduced average error on these ten historical
 studies. The differences are uncertain.** A single calibration offset
