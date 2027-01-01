@@ -2,6 +2,7 @@
 
 [가상 임상시험 열기](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial) ·
 [모집](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/design) ·
+[후보 선별](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/screening) ·
 [한 사람](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/individual) ·
 [같은 조건의 개인차](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/variation) ·
 [공복혈당 미상](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/fasting) ·
@@ -141,6 +142,44 @@ print(variation.scenarios({**without_fpg, "a1c": [9.0]}))
 모든 순서에서 평균한다. 진단 시 나이가 20세 미만이 되는 중간 조합을 피하기
 위해 연령과 기간을 함께 움직인다. 반올림 전 기여분 합계는 원본과 수정본의
 모형 차이와 같다. 이 분해로 임상적인 인과관계를 확인할 수는 없다.
+
+## 조건을 바꿔 누가 시험에 남는지 보기
+
+[후보 선별](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/screening)에서
+`NCT01734785`를 선택하고 ‘다음 통과자’로 이동한다. 기본 후보 500명
+(시드 1245)에서 첫 통과자는 `S0006`이다. 나이, BMI, eGFR, HbA1c, 공복혈당,
+진단 후 기간의 범위를 직접 수정해도 같은 500명에서 다시 계산한다.
+`가상 임상시험 선별 NCT02589639`처럼 입력해 다른 예로 시작할 수 있다.
+
+| 기본 조건, 10 mg, 24주 | 인원 | 위약 대비 HbA1c 차이 (%p) | 공복혈당 차이 (mg/dL) | 정상상태 24시간 AUC (ng·h/mL) |
+|---|---:|---:|---:|---:|
+| 전체 후보 | 500 | −0.633 | −24.6 | 1136.1 |
+| 통과 | 154 | −0.746 | −29.0 | 1065.1 |
+| 제외 | 346 | −0.583 | −22.7 | 1167.7 |
+
+* HbA1c 범위(8~10.5%)를 벗어난 342명 중 320명은 다른 조건을 모두
+  통과했다. 여러 조건을 벗어난 22명을 중복으로 세면 제외자 수를
+  과대평가한다. ‘단독’ 열은 해당 조건만 없애면 추가로 통과할 인원이다.
+* 검사값 반올림을 선택하면 BMI와 HbA1c는 소수점 한 자리, 공복혈당은
+  정수로 판정한다. 예시의 통과자는 156명으로 늘어난다. 약효와 AUC
+  계산에는 원래 값을 쓴다. `NCT02589639`는 BMI 22 **초과**가 하한이다.
+* ‘통과자만 적용’을 누르면 원래 합성 번호와 개인차를 유지한 채 이들만
+  비교하고 배정하고 CSV로 내보낸다. 탈락자를 새 사람으로 채우지 않는다.
+  너무 작아 비교군을 채울 수 없는 경우에는 배정 조건을 조정해야 한다.
+  개인 입력이 선별 기준을 벗어나면 해당 항목을 표시한다. 편집은 원래
+  명단과 CSV에 영향을 주지 않는다. ‘전체 복원’으로 후보 전체로 돌아간다.
+* [열 가지 기준](../src/human_worldmodel/trials/screening.py)은 등록된
+  수치 조건의 일부를 생성 범위 안에서 근사한다. eGFR 하한은 45 또는
+  60 mL/min/1.73 m²로 단순화했다. 기간이나 병용약은 별도로 설정한다.
+  집단별 통과율은 합성 표본의 구성에 따라 변하며 실제 참여 자격, 동의,
+  중도 이탈이나 어떤 집단의 약효를 보장하지 않는다.
+
+[후기 미국 건강조사와 대조](../tools/evidence/EXPOSURE_COHORT_SCREENING.md)한
+공복검사 표본 201명에서 열 가지 기준의 통과율 평균 절대오차는
+3.03%p였다. 반올림하면 1.86%p였다. 공복혈당 추가 제한이 없는 여섯
+기준을 더 넓은 표본 383명에 적용한 경우에는 과거 조사 비율을 그대로
+쓴 경우(1.47%p)가 결합 모형(2.04%p)보다 오차가 작았다. 같은 조사에서
+여러 조건을 시험한 결과이므로 독립적인 임상시험 검증으로 볼 수 없다.
 
 ## 배정만 바꿔 같은 사람들로 다시 시험하기
 
@@ -283,6 +322,9 @@ print(result.point.round(2), result.reading_interval().round(2))
 ```sh
 python -m pip install -e '.[forecast]'
 hwm cohort --arms 3 --n 500 --seed 1245 --weeks 24
+hwm cohort --screen NCT01734785 --arms 3 --scheme age-sex --n 500 --seed 1245 --weeks 24
+hwm cohort --screen NCT02589639 --reported --n 500 --seed 1245 --json
+hwm cohort --screen-egfr 60 135 --screen-a1c 7.5 10 --n 500 --seed 1245
 hwm cohort --n 200 --min-age 65 --max-age 79 --female-share 1 --mix 1 1 1 1 1 --arms 3 --scheme age-sex --draw 2
 hwm cohort --arms 2 --mg 25 --scheme renal-glucose --sd 0.75 --draw 400 --json
 ```

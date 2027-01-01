@@ -14,6 +14,7 @@ from . import cohort_pairing as pairing
 from . import cohort_paths as challenge
 from . import cohort_recalibration as cal
 from . import cohort_score as score
+from . import cohort_screening as selection
 from . import cohort_subgroup_score as subgroup
 from . import cohort_urine_audit as urine
 from . import cohort_validation as validation
@@ -174,6 +175,40 @@ def levels():
     }
 
 
+def screening():
+    """Protocol clauses and aggregate survey contrasts, with no person rows."""
+    result = selection.read()
+
+    def checks(branch):
+        table = result[branch]
+        first = table[str(selection.SEEDS[0])]
+        return {
+            "n": table["n"],
+            "rates": {
+                k: [
+                    v["observed_pct"],
+                    v["models"]["joint"]["pass_pct"],
+                    v["models"]["rounded"]["pass_pct"],
+                    v["models"]["joint"]["lo"],
+                    v["models"]["joint"]["hi"],
+                ]
+                for k, v in first["studies"].items()
+            },
+            "mae": {
+                k: [table[str(seed)]["scores"][k]["mae"] for seed in selection.SEEDS]
+                for k in ("joint", "rounded", "empirical")
+            },
+        }
+
+    return {
+        "presets": {
+            k: {"bounds": v, "open_bmi": k in selection.s.OPEN}
+            for k, v in selection.s.PRESETS.items()
+        },
+        "checks": {k: checks(k) for k in ("fasting", "exam")},
+    }
+
+
 def build():
     generator = validation.verify()
     survey = validation.load()
@@ -222,6 +257,7 @@ def build():
         "fasting": fasting(),
         "paths": paths(),
         "levels": levels(),
+        "screening": screening(),
         "within": {
             "rows": [{k: v for k, v in r.items() if k != "y"} for r in within["rows"]],
             "scores": within["all"],

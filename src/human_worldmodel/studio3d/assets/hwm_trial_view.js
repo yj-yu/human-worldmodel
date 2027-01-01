@@ -52,6 +52,7 @@
    <div class="xp-tools">${btn('prev', '‹', `aria-label="${t('이전 가상 인물', 'Previous participant')}"`)}<strong id="xp-vp-id"></strong>${btn('next', '›', `aria-label="${t('다음 가상 인물', 'Next participant')}"`)}</div>
    <span id="xp-vp-demographic"></span>
   </div>
+  ${S.TrialScreenUI.person(t)}
   <div id="xp-vp-mount"></div>
   <div class="vp-scene-bar">${switcher('layer', { body: t('전신', 'Body'), trunk: t('혈관', 'Vessels'), abdomen: t('복부', 'Abdomen') })}
    <div class="xp-tools">${btn('zoom-out', '−', `aria-label="${t('축소', 'Zoom out')}"`)}${btn('zoom-in', '+', `aria-label="${t('확대', 'Zoom in')}"`)}${btn('home', S.WorldView.icon('undo', 15), `aria-label="${t('시점 복원', 'Reset view')}"`)}</div>
@@ -87,6 +88,7 @@
    <label>${t('검사값 생성', 'Generate measurements')}${select('model', t('생성 모형', 'Sampling model'), { joint: t('공동 분포 · 조사 집단 반영', 'Joint distribution by survey group'), pooled: t('연령·성별만 반영', 'Age and sex only'), independent: t('각 검사값 독립 추출', 'Independent marginals') })}</label>
    <small>${t('20세 이후 당뇨 진단을 보고한 20~79세 성인 자료입니다. 입력 비중은 표집 확률이며 실제 인원은 달라집니다. 두 연령을 같게 하면 한 나이로 고정됩니다.', 'Adults aged 20–79 reporting diabetes diagnosed at 20 or later. Shares are probabilities. Set both ages equal to fix age.')}</small>
    <small>${groupInfo(t)}</small>
+   <small id="xp-vp-s-redraw" hidden>${t('새 집단을 만들면 기존 선별이 해제됩니다.', 'Generating a new pool clears the current screen.')}</small>
    <div class="vp-alert" id="xp-vp-design-error" role="alert" hidden></div>
    <div class="xp-row">${btn('shuffle', t('새 시드', 'New seed'))}<div class="xp-tools">${btn('cancel', t('취소', 'Cancel'))}${btn('apply', t('집단 생성', 'Generate cohort'), 'class="xp-fill"')}</div></div>
   </section>`;
@@ -198,11 +200,12 @@
     return `<section id="xp-cohort" hidden>
    <div class="vp-top">
     <div>${btn('return', t('← 약물 실험실', '← Drug lab'))}<h3>${t('가상 임상시험', 'Virtual trial')}</h3><small>${t('합성 성인 · 혈장과 혈당', 'Synthetic adults · Plasma & glucose')}</small></div>
-    ${switcher('page', { overview: t('집단 탐색', 'Cohort'), design: t('모집 설정', 'Recruit'), individual: t('한 사람', 'Individual'), parallel: t('무작위 배정', 'Randomize'), evidence: t('실측 대조', 'Validation') })}
+    ${switcher('page', { overview: t('집단 탐색', 'Cohort'), design: t('모집 설정', 'Recruit'), screening: t('후보 선별', 'Screen'), individual: t('한 사람', 'Individual'), parallel: t('무작위 배정', 'Randomize'), evidence: t('실측 대조', 'Validation') })}
    </div>
    ${protocol(t)}
    ${S.TrialLevelsUI.bar(t)}
-   <div class="vp-jump">${btn('to-main', t('집단 결과 보기 ↓', 'View cohort ↓'))}${btn('to-scene', t('3D와 혈장 농도 보기 ↓', 'View 3D & plasma ↓'))}</div><div class="vp-layout">${body(t)}${summary(t)}${recruitment(t)}${individual(t)}${S.TrialParallelUI.markup(t)}${evidence(t)}</div>
+   ${S.TrialScreenUI.banner(t)}
+   <div class="vp-jump">${btn('to-main', t('집단 결과 보기 ↓', 'View cohort ↓'))}${btn('to-scene', t('3D와 혈장 농도 보기 ↓', 'View 3D & plasma ↓'))}</div><div class="vp-layout">${body(t)}${summary(t)}${recruitment(t)}${S.TrialScreenUI.markup(t)}${individual(t)}${S.TrialParallelUI.markup(t)}${evidence(t)}</div>
    <small class="vp-caption">${t('실험용 가상 집단입니다. 개인 진단·약 선택·복용량 결정에 사용할 수 없습니다. 3D 형상은 공통 해부 모형입니다.', 'Research simulation only. Unsuitable for diagnosis, drug selection or dosing. The atlas geometry is shared.')}</small>
    </section>`;
   }

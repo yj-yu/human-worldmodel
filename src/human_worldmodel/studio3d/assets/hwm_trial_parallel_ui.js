@@ -258,7 +258,13 @@
       );
       write(
         'r-person',
-        id(index + 1) + ' · ' + dose(amount) + ' · Δ HbA1c ' + signed(trial.y[assigned][index]) + ' ' + pp,
+        id(people[index].id) +
+          ' · ' +
+          dose(amount) +
+          ' · Δ HbA1c ' +
+          signed(trial.y[assigned][index]) +
+          ' ' +
+          pp,
       );
       const note =
         scheme === 'simple'

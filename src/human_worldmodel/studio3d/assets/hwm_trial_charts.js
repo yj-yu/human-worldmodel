@@ -139,7 +139,7 @@
     function label(i) {
       const { rows, metric, axis } = current;
       return (
-        id(i + 1) +
+        id(rows[i].q.id) +
         ' · ' +
         [axis, metric].map((k) => num(value(rows[i], k), digits(k)) + ' ' + units(k, t)).join('  /  ')
       );

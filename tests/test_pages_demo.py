@@ -29676,6 +29676,80 @@ def test_synthetic_trial_uses_only_mock_early_draws_and_keeps_calibration_separa
     assert page.inner_text("#w-events") == before
 
 
+def test_synthetic_trial_screens_candidates_before_allocation_and_retains_candidate_ids(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1400, "height": 960})
+    page.goto(base + "?lang=ko#world/trial/screening", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#xp-vp-s-count:visible")
+    page.context.set_offline(True)
+    before = page.inner_text("#w-events")
+
+    def field(k):
+        return page.locator("#xp-vp-" + k)
+
+    def read(k):
+        return field(k).inner_text()
+
+    def press(k, v):
+        page.click(f'[data-xp-vp-{k}="{v}"]')
+
+    def export(k):
+        with page.expect_download() as download:
+            field(k).click()
+        return list(csv.DictReader(io.StringIO(download.value.path().read_text(encoding="utf-8-sig"))))
+
+    assert read("s-count") == "154 / 500" and read("s-rate") == "30.8%"
+    assert "−0.746" in read("s-comparison") and read("s-only-a1c") == "320"
+    assert read("s-overlap") == "346 · 22" and "HbA1c" in read("s-match")
+    field("s-pass").click()
+    assert read("id") == "S0006"
+    field("s-precision").select_option("rounded")
+    assert read("s-count") == "156 / 500"
+    field("s-preset").select_option("NCT02589639")
+    assert read("s-count") == "160 / 500" and field("s-strict").is_checked()
+    field("s-precision").select_option("raw")
+    assert read("s-count") == "151 / 500"
+    field("s-egfr-0").fill("136")
+    assert field("s-error").is_visible() and field("s-apply").is_disabled()
+    assert "eGFR" in read("s-error") and not field("s-results").is_visible()
+    field("s-egfr-0").fill("135")
+    assert read("s-count") == "0 / 500" and field("s-apply").is_disabled()
+    field("s-all").click()
+    assert read("s-count") == "500 / 500"
+    field("s-preset").select_option("NCT01734785")
+    field("s-apply").click()
+    assert field("s-flag").is_visible() and field("index").get_attribute("max") == "154"
+    assert read("id") == "S0006"
+    enrolled = export("export")
+    assert len(enrolled) == 154 and enrolled[0]["synthetic_id"] == "S0006"
+    assert all(row["screen"] == "NCT01734785" and float(row["baseline_hba1c_pct"]) >= 8 for row in enrolled)
+    press("page", "parallel")
+    random = export("r-export")
+    assert [r["synthetic_id"] for r in random] == [r["synthetic_id"] for r in enrolled]
+    press("page", "individual")
+    field("a1c").fill("6.5")
+    assert "*" in read("id") and "HbA1c" in read("s-active")
+    field("s-open").click()
+    assert read("id") == "S0006" and "6.50" not in read("s-traits")
+    field("s-fail").click()
+    assert read("id") != "S0006"
+    press("page", "overview")
+    assert export("export") == enrolled
+    field("s-clear").click()
+    assert read("id") == "S0006" and len(export("export")) == 500
+    press("page", "screening")
+    field("s-preset").select_option("NCT02589639")
+    field("s-split").select_option("group")
+    page.locator("#xp-vp-s-results details:last-of-type summary").click()
+    assert "36.6%" in read("s-proof")
+    page.set_viewport_size({"width": 320, "height": 869})
+    assert page.eval_on_selector("#xp-cohort", "e => e.scrollWidth <= e.clientWidth + 2")
+    assert page.inner_text("#w-events") == before
+
+
 def test_parallel_trial_preserves_assignments_and_exports_actual_arm_changes(staged_page):
     page, base, hold, started = staged_page
     for release in hold.values():

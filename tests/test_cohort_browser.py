@@ -451,3 +451,73 @@ def test_visit_evidence_in_browser_is_aggregate_and_preserves_the_failed_test():
     for split in d["local"].values():
         assert set(split) == {"swap", "curves", "mae"}
         assert all(len(line) == 15 for line in split["curves"].values())
+
+
+def test_screening_does_not_renumber_survivors_or_reassign_background_noise():
+    from human_worldmodel.trials import parallel, screening
+
+    report = node("""
+       require('./hwm_trial_parallel.js');
+       const P=HWMStudio.TrialParallel;
+       const d={...T.defaults}, q=T.generate(d), all=P.layout(q,d.seed);
+       const protocol={...T.standard};
+       for(const bad of [{reported:2},{preset:'bad'},{preset:'__proto__'},{ranges:{group:[1,2]}},{ranges:{a1c:[8,7]}},{ranges:{duration:[1,3.5]}},{ranges:{egfr:[30,null]}},{ranges:{bmi:[NaN,40]}}])assert.throws(()=>T.screening(q,bad));
+       assert.throws(()=>P.layout([q[1],q[2],q[1]],d.seed));
+       assert.equal(T.request("가상 임상시험 선별 NCT01734785").preset,"NCT01734785");
+       assert.equal(T.request("virtual trial screen nct00000000").invalid,true);
+       const settings=[...Object.keys(HWMStudio.TrialData.screening.presets).flatMap(preset=>[false,true].map(reported=>({preset,reported}))),
+         {ranges:{age:[49,77],bmi:[20,41],egfr:[45,111],fpg:[75,220],a1c:[7,10],duration:[1,45]},open_bmi:true}];
+       const cuts=settings.map(config=>{
+          const {enrolled,report}=T.screening(q,config);
+          const selected=T.generate({...d,screen:config});
+          assert.deepEqual(selected,enrolled);
+          assert.deepEqual(selected.map(person=>T.parameters(person)),selected.map(person=>T.parameters(q[person.id-1])));
+          return {config,report,ids:selected.map(p=>p.id)};
+       });
+       const screen={preset:"NCT01734785"},design={...d,screen},eligible=T.generate(design);
+       const plan=P.layout(eligible,d.seed);
+       const trial=P.evaluate(plan,T.simulate(eligible).rows,protocol,.6);
+       assert.deepEqual(Array.from(plan.normal),eligible.map(person=>all.normal[person.id-1]));
+       const arms=trial.sample(1).arms;
+       const csv=P.csv(design,protocol,{count:3,scheme:"simple",sd:.6,draw:1});
+       const paired=T.csv(design,protocol);
+       eligible[0].fpg=121.334567;
+       assert.equal(paired,T.csv({...design,edited:eligible[0]},protocol));
+       assert.deepEqual(T.generate(d),q);
+       print({cuts,paired,csv,arms});
+    """)
+    q = g.generate(500, seed=1245)
+    for cut in report["cuts"]:
+        cfg = cut["config"]
+        rule = screening.make(
+            cfg.get("preset"),
+            cfg.get("ranges"),
+            reported=cfg.get("reported", False),
+            open_bmi=cfg.get("open_bmi"),
+        )
+        keep, result = screening.audit(rule, q)
+        np.testing.assert_array_equal(np.flatnonzero(keep) + 1, cut["ids"])
+        found = cut["report"]
+        for k, v in result["reasons"].items():
+            assert found["reasons"][k] == pytest.approx(v)
+        assert {k: v for k, v in found.items() if k != "reasons"} == {
+            k: v for k, v in result.items() if k != "reasons"
+        }
+    keep = screening.make("NCT01734785").keep(q)
+    take = np.flatnonzero(keep)
+    e = {k: v[keep] for k, v in q.items()}
+    original = r.parameters(e)
+    trial = parallel.run(e, original, seed=1245, candidates=take)
+    for k, v in report["arms"].items():
+        assert v == pytest.approx(trial["arms"][k], abs=1e-9)
+    for key in ("csv", "paired"):
+        rows = list(csv.DictReader(io.StringIO(report[key])))
+        assert [row["synthetic_id"] for row in rows] == [f"S{i + 1:04d}" for i in take]
+        assert len(rows) == 154
+        assert all(
+            row["screen"] == "NCT01734785"
+            and row["candidate_count"] == "500"
+            and row["min_a1c"] == "8"
+            for row in rows
+        )
+        assert "121.334567" not in report[key]

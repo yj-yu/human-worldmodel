@@ -72,6 +72,105 @@
     }
     return { u: [unit(0), unit(1), unit(2)], z };
   }
+  // Eligibility uses only baseline values. Do not round measurements in
+  // the PK or response equations, re-number candidates, or replace exclusions.
+  const screenKeys = Object.freeze(['age', 'bmi', 'egfr', 'a1c', 'fpg', 'duration']);
+  const presets = S.TrialData.screening.presets;
+  function screenRule(config = {}) {
+    assert(
+      config &&
+        typeof config === 'object' &&
+        !Array.isArray(config) &&
+        Object.keys(config).every((k) => ['preset', 'ranges', 'reported', 'open_bmi'].includes(k)),
+      'screen',
+    );
+    const { preset = null, ranges = {}, reported = false } = config;
+    assert(preset === null || (typeof preset === 'string' && Object.hasOwn(presets, preset)), 'preset');
+    assert(
+      ranges &&
+        typeof ranges === 'object' &&
+        !Array.isArray(ranges) &&
+        Object.keys(ranges).every((k) => screenKeys.includes(k)),
+      'ranges',
+    );
+    const base = presets[preset] || { bounds: {}, open_bmi: false };
+    const { open_bmi = base.open_bmi } = config;
+    assert(typeof reported === 'boolean' && typeof open_bmi === 'boolean', 'precision');
+    const parts = {};
+    let exact = base.open_bmi === open_bmi;
+    for (const k of screenKeys) {
+      const reference = base.bounds[k] ?? limits[k];
+      const pair = Object.hasOwn(ranges, k) ? ranges[k] : reference;
+      const integer = k === 'age' || k === 'duration';
+      assert(
+        Array.isArray(pair) &&
+          pair.length === 2 &&
+          Array.from(pair).every((x) => number(x, ...limits[k], integer)) &&
+          pair[0] <= pair[1],
+        k,
+      );
+      parts[k] = [...pair];
+      if (pair.some((x, i) => x !== reference[i])) exact = false;
+    }
+    return { ranges: parts, open_bmi, reported, preset: exact ? preset : null };
+  }
+  function screenValue(k, x, reported) {
+    const unit = reported ? { bmi: 10, a1c: 10, fpg: 1 }[k] : 0;
+    return unit ? floor(x * unit + 0.5) / unit : x;
+  }
+  function screening(people, config) {
+    const rule = screenRule(config);
+    const reasons = Object.fromEntries(screenKeys.map((k) => [k, { any: 0, only: 0, share: 0 }]));
+    const enrolled = [],
+      misses = [];
+    let overlap = 0;
+    for (const q of people) {
+      const failed = screenKeys.filter((k) => {
+        const [lo, hi] = rule.ranges[k];
+        assert(Number.isFinite(q[k]), k);
+        const x = screenValue(k, q[k], rule.reported);
+        return (k === 'bmi' && rule.open_bmi ? x <= lo : x < lo) || x > hi;
+      });
+      misses.push(failed);
+      if (!failed.length) enrolled.push(q);
+      if (failed.length > 1) overlap++;
+      for (const k of failed) {
+        reasons[k].any++;
+        reasons[k].only += +(failed.length === 1);
+        reasons[k].share += 1 / failed.length;
+      }
+    }
+    const candidates = people.length,
+      eligible = enrolled.length;
+    return {
+      enrolled,
+      misses,
+      report: {
+        ...rule,
+        candidates,
+        eligible,
+        fraction: candidates ? eligible / candidates : null,
+        overlap,
+        reasons,
+      },
+    };
+  }
+  function screenMeta(design) {
+    if (design.screen == null) return { keys: '', values: [] };
+    const s = screenRule(design.screen);
+    return {
+      keys:
+        ',candidate_count,screen,screen_rounded,strict_bmi_min,' +
+        screenKeys.map((k) => 'min_' + k + ',max_' + k).join(','),
+      values: [
+        design.n ?? defaults.n,
+        s.preset || 'custom',
+        +s.reported,
+        +s.open_bmi,
+        ...screenKeys.flatMap((k) => s.ranges[k]),
+      ],
+    };
+  }
   function generate(settings = {}) {
     const { n, seed, low, high, femaleShare: f, mix, mode } = { ...defaults, ...settings };
     assert(number(n, 1, 5000, true), 'n');
@@ -117,7 +216,7 @@
       q.weight = q.bmi * (q.height / 100) ** 2;
       people.push(q);
     }
-    return people;
+    return settings.screen == null ? people : screening(people, settings.screen).enrolled;
   }
   function validate(q) {
     for (const [k, [lo, hi]] of Object.entries(limits)) assert(number(q[k], lo, hi, k === 'age'), k);
@@ -391,8 +490,10 @@
     const cfg = { ...standard, ...protocol },
       opts = { ...defaults, ...design };
     const sim = simulate(generate(opts), cfg);
+    const filter = screenMeta(opts);
     const head =
-      'synthetic_id,seed,age_years,recorded_sex,us_survey_group,height_cm,mass_kg,bmi,egfr_ml_min_1_73m2,years_since_diagnosis,baseline_fpg_mg_dl,baseline_hba1c_pct,study_mg,weeks,background,smoking,random_effects,baseline_mode,auc_ss_ng_h_ml,delta_fpg_mg_dl,delta_hba1c_pp,flag_below_4';
+      'synthetic_id,seed,age_years,recorded_sex,us_survey_group,height_cm,mass_kg,bmi,egfr_ml_min_1_73m2,years_since_diagnosis,baseline_fpg_mg_dl,baseline_hba1c_pct,study_mg,weeks,background,smoking,random_effects,baseline_mode,auc_ss_ng_h_ml,delta_fpg_mg_dl,delta_hba1c_pp,flag_below_4' +
+      filter.keys;
     const lines = sim.rows.map(({ q, y }) =>
       [
         'S' + String(q.id).padStart(4, '0'),
@@ -417,6 +518,7 @@
         y.deltaFpg,
         y.deltaA1c,
         +(y.a1c < 4),
+        ...filter.values,
       ]
         .map((x) => (typeof x === 'number' ? +x.toFixed(6) : x))
         .join(','),
@@ -462,6 +564,12 @@
       return { tab: 'cohort', trialPage: 'individual', trialLens: 'levels' };
     if (/^(?:방문\s*보정|채혈\s*예측|혈장\s*검증|calibration|plasma checks)$/.test(tail))
       return { tab: 'cohort', trialPage: 'evidence', calibration: true };
+    const screening = /^(?:선별|모집\s*기준|스크리닝|screening|screen)(?:\s+(nct\d{8}))?$/.exec(tail);
+    if (screening) {
+      const preset = screening[1]?.toUpperCase();
+      if (preset && !Object.hasOwn(presets, preset)) return { invalid: true };
+      return { tab: 'cohort', trialPage: 'screening', ...(preset ? { preset } : {}) };
+    }
     if (/^(?:재모집|시험 재현|resampling|resample)$/.test(tail))
       return { tab: 'cohort', trialPage: 'evidence', resampling: true };
     if (/^(?:하위집단|하위 집단|subgroups)$/.test(tail))
@@ -503,6 +611,11 @@
   }
   S.Trial = Object.freeze({
     request,
+    screenKeys,
+    screenRule,
+    screening,
+    screenValue,
+    screenMeta,
     uniform,
     draws,
     interval,

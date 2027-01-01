@@ -70,6 +70,38 @@
       signal,
     );
     let designReturn = 'overview';
+    const isScreen = () => page === 'screening';
+    const eligibility = S.TrialScreenUI.create({
+      node,
+      t,
+      bind,
+      listen,
+      show,
+      val,
+      set,
+      write,
+      html,
+      draw,
+      enroll,
+    });
+    function enroll(screen, personId) {
+      const next = { ...design, screen };
+      const fresh = T.generate(next);
+      if (!fresh.length) return;
+      design = next;
+      people = fresh;
+      index = Math.max(
+        0,
+        fresh.findIndex((q) => q.id === personId),
+      );
+      editor = null;
+      edited = false;
+      clearCase();
+      simulate();
+      openPage('overview');
+    }
+    bind('s-open', () => openPage('screening'));
+    bind('s-clear', () => enroll(null, people[index].id));
     const parallel = S.TrialParallelUI.create({
       node,
       t,
@@ -229,8 +261,6 @@
     function simulate() {
       if (!people) people = T.generate(design);
       sim = T.simulate(people, protocol);
-      node('index').max = people.length;
-      for (const k of ['prev', 'next', 'index']) node(k).disabled = people.length === 1;
     }
     function choose(i) {
       if (i === index) return;
@@ -567,7 +597,12 @@
       const multi = page === 'parallel' && parallel.three();
       show('dose-controls', !multi);
       show('r-schedule', multi);
-      for (const k of ['design', 'overview', 'individual', 'parallel', 'evidence']) show(k, k === page);
+      for (const k of ['design', 'screening', 'overview', 'individual', 'parallel', 'evidence'])
+        show(k, k === page);
+      show('s-person', isScreen());
+      show('s-flag', !!design.screen && !isScreen() && !evidence);
+      show('s-redraw', !!design.screen);
+      write('s-active', eligibility.note(design, people.length, isCase() && edited ? editor : null));
       q('cohort').dataset.page = page;
       if (evidence) {
         scene.set({}, false);
@@ -581,7 +616,11 @@
         scene.set({}, false);
         return;
       }
-      baselineRow = sim.rows[index];
+      const preview = isScreen() ? eligibility.preview(protocol) : null;
+      const size = preview?.n ?? people.length;
+      node('index').max = size;
+      for (const k of ['prev', 'next', 'index']) node(k).disabled = size === 1;
+      baselineRow = preview?.row ?? sim.rows[index];
       selected = baselineRow;
       if (isCase()) {
         if (!editor) loadEditor();
@@ -595,7 +634,7 @@
         'demographic',
         `${person.age}${yr} · ${sex(person.female)} · ${allocation?.label ?? names[T.groups[person.group]]}`,
       );
-      set('index', index + 1);
+      set('index', (preview?.position ?? index) + 1);
       node('index').setAttribute('aria-valuetext', code(person));
       if (levels) {
         const view = trialLevels.timeline(person, selected.p, protocol, design.seed, minute);
@@ -716,8 +755,10 @@
       if (playing) playId = requestAnimationFrame(tick);
     }
     function openPage(k) {
-      if (!['overview', 'individual', 'design', 'parallel', 'evidence'].includes(k)) return;
+      if (!['overview', 'individual', 'design', 'screening', 'parallel', 'evidence'].includes(k)) return;
       stop();
+      if (isScreen() && k !== 'screening') eligibility.leave();
+      if (!isScreen() && k === 'screening') eligibility.startPool(design, people[index].id);
       if (k === 'individual' && !editor) loadEditor();
       if (k === 'design') {
         if (page !== 'design') designReturn = page === 'parallel' ? 'parallel' : 'overview';
@@ -743,6 +784,7 @@
       paint();
     }
     function personNav(delta) {
+      if (isScreen()) return eligibility.move(delta);
       choose((index + delta + people.length) % people.length);
     }
     function restore() {
@@ -815,7 +857,9 @@
     scrub('track', 'weeks', 52, 38, follow);
     listen('minute', 'input', seek);
     listen('period', 'change', draw);
-    listen('index', 'input', () => choose(+val('index') - 1));
+    listen('index', 'input', () =>
+      isScreen() ? eligibility.select(+val('index') - 1) : choose(+val('index') - 1),
+    );
     listen('weeks', 'input', follow);
     listen('background', 'change', () => change({ background: val('background') }));
     listen('smoking', 'change', () => change({ smoking: val('smoking') }));
@@ -834,7 +878,7 @@
         ? null
         : {
             a: sim.summary,
-            info: `n=${design.n} · ${node('design-note').textContent} · ${protocol.mg} mg · ${protocol.weeks}${wk}`,
+            info: `n=${people.length} · ${design.screen ? eligibility.note(design, people.length) + ' · ' : ''}${node('design-note').textContent} · ${protocol.mg} mg · ${protocol.weeks}${wk}`,
           };
       overview();
     });
@@ -893,6 +937,7 @@
         active = true;
         if (!started) {
           simulate();
+          if (isScreen()) eligibility.startPool(design, people[index].id, initial.preset);
           loadDesign(design);
           check = S.TrialEvidence.create({
             node,
@@ -927,6 +972,7 @@
       dispose() {
         close();
         resize.disconnect();
+        eligibility.leave();
         parallel.dispose();
         personal.dispose();
         editor = null;

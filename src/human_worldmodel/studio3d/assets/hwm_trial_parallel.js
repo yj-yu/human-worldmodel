@@ -3,7 +3,7 @@
 (function (S) {
   'use strict';
   const T = S.Trial;
-  const { sqrt, PI, cos, log, floor, min, max } = Math;
+  const { sqrt, PI, cos, log, floor, max } = Math;
   const draws = 400,
     schemes = ['simple', 'age-sex', 'renal-glucose'];
   const check = (ok, key) => {
@@ -22,6 +22,11 @@
     check(Number.isInteger(seed) && seed >= 0 && seed <= 4294967295, 'seed');
     check(n <= 5000 && n >= count, 'size');
     const byGroup = indices(6, () => []);
+    const slots = people.map((q) => q.id - 1);
+    check(
+      slots.every((i) => Number.isInteger(i) && i >= 0 && i < 5000) && new Set(slots).size === n,
+      'candidate',
+    );
     const normal = new Float64Array(n);
     people.forEach((q, i) => {
       const block =
@@ -31,7 +36,7 @@
             ? (q.age < 45 ? 0 : q.age < 65 ? 2 : 4) + +q.female
             : 2 * (q.egfr < 60) + (q.a1c >= 8.5);
       byGroup[block].push(i);
-      normal[i] = sqrt(-2 * log(T.uniform(seed, i, 16))) * cos(2 * PI * T.uniform(seed, i, 17));
+      normal[i] = sqrt(-2 * log(T.uniform(seed, slots[i], 16))) * cos(2 * PI * T.uniform(seed, slots[i], 17));
     });
     const parts = byGroup.filter((v) => v.length);
     check(
@@ -52,7 +57,7 @@
         // a double. Sorting typed numbers avoids per-draw object arrays.
         for (let k = 0; k < m; k++) {
           const i = ids[k];
-          const rank = floor(T.uniform(seed, 8192 * j + i, 19) * 4294967296);
+          const rank = floor(T.uniform(seed, 8192 * j + slots[i], 19) * 4294967296);
           keys[k] = rank * 8192 + i;
         }
         keys.sort();
@@ -132,8 +137,10 @@
     const plan = layout(people, design.seed, count, scheme);
     const trial = evaluate(plan, rows, protocol, sd);
     const { assigned } = trial.sample(draw);
+    const filter = T.screenMeta(design);
     const head =
-      'synthetic_id,seed,arm_count,scheme,draw,background_sd_pp,weeks,assigned_mg,assigned_change_pp,stratum_weight,age_years,recorded_sex,us_survey_group,baseline_hba1c_pct,egfr_ml_min_1_73m2,bmi,baseline_fpg_mg_dl,background,smoking,random_effects,baseline_mode';
+      'synthetic_id,seed,arm_count,scheme,draw,background_sd_pp,weeks,assigned_mg,assigned_change_pp,stratum_weight,age_years,recorded_sex,us_survey_group,baseline_hba1c_pct,egfr_ml_min_1_73m2,bmi,baseline_fpg_mg_dl,background,smoking,random_effects,baseline_mode' +
+      filter.keys;
     const lines = people.map((q, i) => {
       const j = assigned[i];
       return [
@@ -158,6 +165,7 @@
         protocol.smoking,
         +protocol.variable,
         protocol.measured ? 'direct' : 'latent',
+        ...filter.values,
       ]
         .map((x) => (typeof x === 'number' ? +x.toFixed(10) : x))
         .join(',');
