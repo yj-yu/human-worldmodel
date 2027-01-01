@@ -1,0 +1,99 @@
+"""Constrained urinary glucose loss at a prescribed plasma glucose.
+
+Effective recovery bends gradually around a concentration threshold.
+Conditional scenarios only. This is not a measured tubule parameter,
+a glucose regulator, or an individual treatment prediction.
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+
+from .exposure import GlucoseLoss, _check
+
+
+def _soft(x: float) -> float:
+    return max(x, 0.0) + math.log1p(math.exp(-abs(x)))
+
+
+def loss_concentration(glucose: float, threshold: float, width: float) -> float:
+    """Glucose lost per dL filtrate in mg, bounded by the input glucose."""
+    _check(glucose, 0, 1000, "glucose")
+    _check(threshold, -1e6, 1e6, "threshold")
+    _check(width, 1e-9, 1e6, "width")
+    # Avoid subtracting two large softplus terms when recovery is low.
+    if threshold < 0:
+        recovered = width * (
+            _soft(threshold / width) - _soft((threshold - glucose) / width)
+        )
+        return min(glucose, max(0.0, glucose - recovered))
+    return min(
+        glucose,
+        max(
+            0.0,
+            width * (_soft((glucose - threshold) / width) - _soft(-threshold / width)),
+        ),
+    )
+
+
+@dataclass(frozen=True)
+class GlucoseTransport:
+    """A threshold shift preserving the reference response at each concentration.
+
+    Concentrations in mg/dL except drug in ng/mL. Reference loss in mg
+    per dL filtered. Require a subthreshold reference with a small strictly
+    positive background. The inferred width and threshold are hypotheses.
+    """
+
+    response: GlucoseLoss
+    threshold: float
+    reference: float
+    background: float
+    width: float = field(init=False)
+
+    def __post_init__(self):
+        if not isinstance(self.response, GlucoseLoss):
+            raise TypeError("Missing response")
+        _check(self.reference, 1.0, 500.0, "reference glucose")
+        _check(self.threshold, self.reference, 1000.0, "threshold")
+        _check(self.background, 1e-6, self.reference * 0.49, "background")
+        low, high = 1e-9, 1e6
+        for _ in range(85):
+            mid = (low + high) / 2
+            if (
+                loss_concentration(self.reference, self.threshold, mid)
+                < self.background
+            ):
+                low = mid
+            else:
+                high = mid
+        object.__setattr__(self, "width", (low + high) / 2)
+
+    def shifted(self, plasma: float) -> float:
+        """Invert the smooth loss at the reference glucose."""
+        h = min(self.response.fraction(plasma), math.nextafter(1.0, 0.0))
+        if not h:
+            return self.threshold
+        s = self.width
+        recovery = (self.reference - self.background) * (1 - h)
+        lost = self.reference - recovery
+        return recovery + s * (
+            math.log(-math.expm1(-recovery / s)) - math.log(-math.expm1(-lost / s))
+        )
+
+    def glucose(
+        self, plasma: float, glucose: float, filtration: float
+    ) -> dict[str, float]:
+        """Glucose mass rates in g/h for absolute filtration in mL/min."""
+        _check(filtration, 0.0, 300.0, "absolute filtration")
+        factor = filtration * 0.0006
+        basal = loss_concentration(glucose, self.threshold, self.width) * factor
+        filtered = glucose * factor
+        total = loss_concentration(glucose, self.shifted(plasma), self.width) * factor
+        return {
+            "filtered": filtered,
+            "additional": total - basal,
+            "excreted": total,
+            "recovered": filtered - total,
+        }
