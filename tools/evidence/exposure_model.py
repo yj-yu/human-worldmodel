@@ -13,6 +13,7 @@ from pathlib import Path
 import numpy as np
 
 from human_worldmodel.biology.exposure import GlucoseLoss, OralPK
+from human_worldmodel.biology.kinetic_flow import TransitPK
 
 from .exposure_sources import DOSE, TIME
 
@@ -24,8 +25,54 @@ REFERENCE_FILTRATION = 100.0  # absolute mL/min, not measured for each person
 STEPS = 60  # samples/h for integrating glucose loss
 
 
+def transit_concentration(pk, time, dose=1.0):
+    """Batched plasma ng/mL. Use the positive integral at coincident rates."""
+    try:
+        from scipy.special import hyp1f1
+    except ImportError:
+        # The research accelerator is optional for simulation and CI.
+        grid = np.asarray(time)
+        unit = np.array([pk.concentration(max(0.0, float(t)), 1.0) for t in grid.flat])
+        return dose * unit.reshape(grid.shape)
+
+    t = np.maximum(np.asarray(time) - pk.lag, 0.0)
+    r = pk.transit
+    ka = pk.ka
+
+    def surviving(rate):
+        # Integral of r² s exp(-r s) exp(-rate*(t-s)) for s in [0,t].
+        return (
+            0.5
+            * (r * t) ** 2
+            * np.exp(-min(rate, r) * t)
+            * hyp1f1(2 if r >= rate else 1, 3, -abs(rate - r) * t)
+        )
+
+    remaining = surviving(ka)
+
+    def received(rate):
+        # Divided difference of the surviving fractions.
+        if abs(ka - rate) <= 1e-6 * max(ka, rate):
+            # Symmetric derivative at the midpoint, O((ka-rate)^2).
+            k = (ka + rate) * 0.5
+            return (
+                ka
+                * t
+                * (r * t) ** 2
+                / 6
+                * np.exp(-min(k, r) * t)
+                * hyp1f1(2, 4, -abs(k - r) * t)
+            )
+        return ka * (surviving(rate) - remaining) / (ka - rate)
+
+    a, b, w, _ = pk.modes()
+    return 1000.0 * dose / pk.central * (w * received(a) + (1.0 - w) * received(b))
+
+
 def concentration(pk, t, dose=1.0):
     """Vectorized closed-form transfer function. Units h, mg and ng/mL."""
+    if isinstance(pk, TransitPK):
+        return transit_concentration(pk, t, dose)
     t = np.maximum(0.0, np.asarray(t) - pk.lag)
 
     def part(k):
@@ -277,7 +324,7 @@ def swap(pk):
     if k12 <= 0:
         raise ValueError("No positive alternative for these rates")
     q = k12 * vc
-    return OralPK(a, pk.lag, vc, pk.clearance, q / k21, q)
+    return replace(pk, ka=a, central=vc, peripheral=q / k21, exchange=q)
 
 
 def ordered(pk):
