@@ -68,23 +68,32 @@
           `<path class="xp-rule" d="M${x0} ${b}h${width}"/><text text-anchor="end" x="${x0 - 7}" y="${Number(b) + 4}">${tickFormat(v)}</text>`,
         );
       }
-      const steps = early
-        ? end === 96
-          ? w < 421
-            ? [0, 1, 3, 8, 24, 96]
-            : [0, 0.5, 1, 2, 4, 8, 12, 24, 48, 96]
-          : w < 421
-            ? [0, 1, 2, 4, 8, 12, 24]
-            : [0, 0.5, 1, 2, 4, 6, 8, 12, 18, 24]
-        : end === 96
-          ? w < 421
-            ? [0, 24, 48, 72, 96]
-            : [0, 12, 24, 36, 48, 60, 72, 84, 96]
-          : end === 72
-            ? [0, 12, 24, 36, 48, 60, 72]
-            : w < 421
-              ? [0, 4, 8, 12, 18, 24]
-              : [0, 2, 4, 8, 12, 16, 20, 24];
+      const steps =
+        end === 47 || end === 48
+          ? early
+            ? w < 410
+              ? [0, 1, 4, 12, 24, end]
+              : [0, 0.5, 1, 2, 4, 8, 12, 24, end]
+            : w < 410
+              ? [0, 12, 24, 36, end]
+              : [0, 6, 12, 18, 24, 30, 36, 42, end]
+          : early
+            ? end === 96
+              ? w < 421
+                ? [0, 1, 3, 8, 24, 96]
+                : [0, 0.5, 1, 2, 4, 8, 12, 24, 48, 96]
+              : w < 421
+                ? [0, 1, 2, 4, 8, 12, 24]
+                : [0, 0.5, 1, 2, 4, 6, 8, 12, 18, 24]
+            : end === 96
+              ? w < 421
+                ? [0, 24, 48, 72, 96]
+                : [0, 12, 24, 36, 48, 60, 72, 84, 96]
+              : end === 72
+                ? [0, 12, 24, 36, 48, 60, 72]
+                : w < 421
+                  ? [0, 4, 8, 12, 18, 24]
+                  : [0, 2, 4, 8, 12, 16, 20, 24];
       for (const a of steps) {
         const b = set(x(a));
         parts.push(`<text text-anchor="middle" x="${b}" y="${h - 6}">${a}${a === end ? 'h' : ''}</text>`);
@@ -141,8 +150,8 @@
           b = set(y(p.y));
         parts.push(
           p.known
-            ? `<path d="M${a},${b}l-4,0 4,-4 4,4 -4,4 -4,-4Z" fill="${palette[2]}"/>`
-            : `<circle cx="${a}" cy="${b}" r="3.65" fill="#112638" stroke="#ffbf6b" stroke-width="1.9"/>`,
+            ? `<path d="M${a},${b}l-4,0 4,-4 4,4 -4,4 -4,-4Z" fill="${palette[p.color] || palette[2]}"/>`
+            : `<circle cx="${a}" cy="${b}" r="3.65" fill="#112638" stroke="${palette[p.color] || '#ffbf6b'}" stroke-width="1.9"/>`,
         );
       }
       node.innerHTML = `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">${parts.join('')}<path class="xp-guide" d="M0,${y0}v${height}" stroke="#e6f6ff" opacity=".75"/>${lines.map((l) => `<circle class="xp-dot" r="4" fill="${palette[l.c]}" stroke="#0a1927" stroke-width="1.6"/>`).join('')}</svg>`;

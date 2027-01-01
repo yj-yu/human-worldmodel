@@ -4120,6 +4120,11 @@
       ['#world/exposure/day', ['exposure', { tab: 'kidney', day: true }]],
       ['#world/exposure/tracer', ['exposure', { tab: 'tracer' }]],
       ['#world/exposure/interactions', ['exposure', { tab: 'interactions' }]],
+      ['#world/exposure/paired', ['exposure', { tab: 'paired' }]],
+      ...['rifampicin', 'gemfibrozil', 'verapamil', 'probenecid'].map((pair) => [
+        '#world/exposure/paired/' + pair,
+        ['exposure', { tab: 'paired', pair }],
+      ]),
       ['#world/exposure/forecast', ['exposure', { tab: 'forecast' }]],
       ['#world/exposure/cases', ['exposure', { tab: 'cases' }]],
       ['#world/exposure/cases/fed', ['exposure', { tab: 'cases', studyGroup: 'li_fed' }]],

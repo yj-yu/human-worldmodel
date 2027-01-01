@@ -72,7 +72,7 @@
     );
     paint(2);
   }
-  function interaction({ q, signal, on, click, text, download, t }, initial) {
+  function interaction({ q, signal, on, click, text, download, t, go }, initial) {
     const p = q('pair');
     p.value = Object.hasOwn(D.pairs, initial) ? initial : 'rifampicin';
     const g = graph(q('ddi'), signal, show);
@@ -105,7 +105,7 @@
       g.cursor(i);
       const a = d.observed_ratio[i],
         b = d.regional[i];
-      text('paired', f(a, 3));
+      text('pair-observed', f(a, 3));
       text('computed', f(b, 3));
       text('diff', (b > a ? '+' : '') + f(b - a, 3));
       text('pair-hour', d.time[i] + ' h');
@@ -121,6 +121,7 @@
     }
     function paint() {
       const k = p.value;
+      q('pair-next-study').hidden = k === 'warfarin';
       d = D.pairs[k];
       const cv = ([v, l, h]) => `${mult(v)} <small>[${f(l, 3)}, ${f(h, 3)}]</small>`;
       q('pair-study').innerHTML =
@@ -158,6 +159,7 @@
       );
       show(worst());
     }
+    click('pair-next-study', () => go('paired', p.value));
     click('pair-prev', () => show(i - 1));
     click('pair-next', () => show(i + 1));
     click('pair-worst', () => show(worst()));
@@ -188,6 +190,15 @@
   // studio. Study titles and metadata remain selectable without a network.
   function sources({ q, signal, on, click, t }) {
     const sets = {
+      PAIRED: [
+        '10.5281/zenodo.18480677',
+        'pmid:24491572',
+        'pmid:23497760',
+        'NCT01634100',
+        'NCT01301742',
+        'NCT01276301',
+        '10.1371/journal.pone.0249594.s002',
+      ],
       CURATED: [
         '10.5281/zenodo.18480677',
         'pmid:32799565',

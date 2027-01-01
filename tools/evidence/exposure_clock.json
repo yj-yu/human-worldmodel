@@ -1,0 +1,3902 @@
+{
+  "gemfibrozil/narrow_six": {
+    "minutes": 2821,
+    "ratio": {
+      "max": 0.000136983797,
+      "minute": 1564
+    },
+    "alone": {
+      "artery": {
+        "max": 2.543521e-06,
+        "minute": 1558
+      },
+      "vein": {
+        "max": 7.474042e-06,
+        "minute": 1558
+      },
+      "portal": {
+        "max": 9.4795e-07,
+        "minute": 390
+      },
+      "lungs": {
+        "max": 1.160738e-06,
+        "minute": 1559
+      },
+      "brain": {
+        "max": 3.095785e-06,
+        "minute": 1558
+      },
+      "heart": {
+        "max": 7.39422e-07,
+        "minute": 1559
+      },
+      "gut": {
+        "max": 1.53112e-06,
+        "minute": 1558
+      },
+      "stomach": {
+        "max": 3.04495e-07,
+        "minute": 1553
+      },
+      "liver": {
+        "max": 7.289784e-06,
+        "minute": 390
+      },
+      "kidney": {
+        "max": 6.74776e-07,
+        "minute": 1557
+      },
+      "other": {
+        "max": 4.5041325e-05,
+        "minute": 255
+      },
+      "muscle": {
+        "max": 0.000121866982,
+        "minute": 390
+      },
+      "fat": {
+        "max": 7.12168e-05,
+        "minute": 390
+      },
+      "excluded": {
+        "max": 0.000108566541,
+        "minute": 390
+      },
+      "first_loss": {
+        "max": 2.2060931e-05,
+        "minute": 390
+      },
+      "urine": {
+        "max": 2.5894155e-05,
+        "minute": 1558
+      },
+      "other_loss": {
+        "max": 8.6228031e-05,
+        "minute": 1558
+      },
+      "oral": {
+        "max": 0.000350139973,
+        "minute": 390
+      },
+      "renal_in": {
+        "max": 0.00010950119,
+        "minute": 1558
+      },
+      "renal_out": {
+        "max": 0.000104267941,
+        "minute": 1558
+      },
+      "renal_loss": {
+        "max": 5.360887e-06,
+        "minute": 1558
+      },
+      "other_rate": {
+        "max": 2.3466065e-05,
+        "minute": 390
+      },
+      "plasma": {
+        "max": 0.002616095734,
+        "minute": 1558
+      }
+    },
+    "together": {
+      "artery": {
+        "max": 7.779473e-06,
+        "minute": 390
+      },
+      "vein": {
+        "max": 2.3397608e-05,
+        "minute": 390
+      },
+      "portal": {
+        "max": 6.91524e-07,
+        "minute": 1557
+      },
+      "lungs": {
+        "max": 2.18705e-06,
+        "minute": 390
+      },
+      "brain": {
+        "max": 6.097868e-06,
+        "minute": 389
+      },
+      "heart": {
+        "max": 1.514257e-06,
+        "minute": 389
+      },
+      "gut": {
+        "max": 3.086143e-06,
+        "minute": 390
+      },
+      "stomach": {
+        "max": 6.04572e-07,
+        "minute": 389
+      },
+      "liver": {
+        "max": 4.326608e-06,
+        "minute": 1558
+      },
+      "kidney": {
+        "max": 1.285389e-06,
+        "minute": 390
+      },
+      "other": {
+        "max": 8.4133595e-05,
+        "minute": 390
+      },
+      "muscle": {
+        "max": 0.000192852635,
+        "minute": 390
+      },
+      "fat": {
+        "max": 8.6446347e-05,
+        "minute": 390
+      },
+      "excluded": {
+        "max": 0.000199095523,
+        "minute": 390
+      },
+      "first_loss": {
+        "max": 3.0550603e-05,
+        "minute": 390
+      },
+      "urine": {
+        "max": 3.362511e-05,
+        "minute": 1558
+      },
+      "other_loss": {
+        "max": 0.000114266111,
+        "minute": 1558
+      },
+      "oral": {
+        "max": 0.000609163427,
+        "minute": 390
+      },
+      "renal_in": {
+        "max": 0.000333282571,
+        "minute": 390
+      },
+      "renal_out": {
+        "max": 0.000320743071,
+        "minute": 390
+      },
+      "renal_loss": {
+        "max": 1.3828126e-05,
+        "minute": 390
+      },
+      "other_rate": {
+        "max": 1.9447707e-05,
+        "minute": 1558
+      },
+      "plasma": {
+        "max": 0.008189731313,
+        "minute": 390
+      }
+    }
+  },
+  "gemfibrozil/wide_six": {
+    "minutes": 2821,
+    "ratio": {
+      "max": 0.000137465527,
+      "minute": 1565
+    },
+    "alone": {
+      "artery": {
+        "max": 2.403939e-06,
+        "minute": 1559
+      },
+      "vein": {
+        "max": 7.181478e-06,
+        "minute": 1558
+      },
+      "portal": {
+        "max": 9.5638e-07,
+        "minute": 389
+      },
+      "lungs": {
+        "max": 1.103222e-06,
+        "minute": 1558
+      },
+      "brain": {
+        "max": 2.859204e-06,
+        "minute": 1558
+      },
+      "heart": {
+        "max": 7.37123e-07,
+        "minute": 1556
+      },
+      "gut": {
+        "max": 1.41586e-06,
+        "minute": 1559
+      },
+      "stomach": {
+        "max": 2.42623e-07,
+        "minute": 1557
+      },
+      "liver": {
+        "max": 6.933183e-06,
+        "minute": 390
+      },
+      "kidney": {
+        "max": 5.33551e-07,
+        "minute": 255
+      },
+      "other": {
+        "max": 4.4577036e-05,
+        "minute": 255
+      },
+      "muscle": {
+        "max": 0.000125593519,
+        "minute": 390
+      },
+      "fat": {
+        "max": 7.2150088e-05,
+        "minute": 390
+      },
+      "excluded": {
+        "max": 0.000112661883,
+        "minute": 390
+      },
+      "first_loss": {
+        "max": 2.3394232e-05,
+        "minute": 390
+      },
+      "urine": {
+        "max": 2.4636171e-05,
+        "minute": 1558
+      },
+      "other_loss": {
+        "max": 8.2034513e-05,
+        "minute": 1558
+      },
+      "oral": {
+        "max": 0.00036406939,
+        "minute": 390
+      },
+      "renal_in": {
+        "max": 0.000103915316,
+        "minute": 1558
+      },
+      "renal_out": {
+        "max": 9.8831988e-05,
+        "minute": 1558
+      },
+      "renal_loss": {
+        "max": 5.229837e-06,
+        "minute": 1558
+      },
+      "other_rate": {
+        "max": 2.2264782e-05,
+        "minute": 390
+      },
+      "plasma": {
+        "max": 0.002513691404,
+        "minute": 1558
+      }
+    },
+    "together": {
+      "artery": {
+        "max": 8.712736e-06,
+        "minute": 390
+      },
+      "vein": {
+        "max": 2.5999059e-05,
+        "minute": 390
+      },
+      "portal": {
+        "max": 6.68548e-07,
+        "minute": 1560
+      },
+      "lungs": {
+        "max": 2.373683e-06,
+        "minute": 390
+      },
+      "brain": {
+        "max": 6.420085e-06,
+        "minute": 390
+      },
+      "heart": {
+        "max": 1.529172e-06,
+        "minute": 390
+      },
+      "gut": {
+        "max": 3.184006e-06,
+        "minute": 390
+      },
+      "stomach": {
+        "max": 6.69206e-07,
+        "minute": 389
+      },
+      "liver": {
+        "max": 3.996164e-06,
+        "minute": 1558
+      },
+      "kidney": {
+        "max": 1.355371e-06,
+        "minute": 389
+      },
+      "other": {
+        "max": 8.7672789e-05,
+        "minute": 390
+      },
+      "muscle": {
+        "max": 0.000196885047,
+        "minute": 390
+      },
+      "fat": {
+        "max": 8.8168522e-05,
+        "minute": 390
+      },
+      "excluded": {
+        "max": 0.000199649955,
+        "minute": 390
+      },
+      "first_loss": {
+        "max": 3.2529138e-05,
+        "minute": 390
+      },
+      "urine": {
+        "max": 3.1892292e-05,
+        "minute": 1558
+      },
+      "other_loss": {
+        "max": 0.000108732139,
+        "minute": 1558
+      },
+      "oral": {
+        "max": 0.000622147481,
+        "minute": 390
+      },
+      "renal_in": {
+        "max": 0.000370596658,
+        "minute": 390
+      },
+      "renal_out": {
+        "max": 0.000355805618,
+        "minute": 390
+      },
+      "renal_loss": {
+        "max": 1.5983901e-05,
+        "minute": 390
+      },
+      "other_rate": {
+        "max": 1.9595264e-05,
+        "minute": 1558
+      },
+      "plasma": {
+        "max": 0.00910030209,
+        "minute": 390
+      }
+    }
+  },
+  "gemfibrozil/wide_noon": {
+    "minutes": 2821,
+    "ratio": {
+      "max": 6.6338486e-05,
+      "minute": 1564
+    },
+    "alone": {
+      "artery": {
+        "max": 2.955692e-06,
+        "minute": 1558
+      },
+      "vein": {
+        "max": 8.65179e-06,
+        "minute": 1558
+      },
+      "portal": {
+        "max": 9.39771e-07,
+        "minute": 390
+      },
+      "lungs": {
+        "max": 1.213807e-06,
+        "minute": 1557
+      },
+      "brain": {
+        "max": 3.293367e-06,
+        "minute": 1558
+      },
+      "heart": {
+        "max": 8.52696e-07,
+        "minute": 1558
+      },
+      "gut": {
+        "max": 1.643059e-06,
+        "minute": 1558
+      },
+      "stomach": {
+        "max": 2.68359e-07,
+        "minute": 1559
+      },
+      "liver": {
+        "max": 6.168051e-06,
+        "minute": 390
+      },
+      "kidney": {
+        "max": 6.58492e-07,
+        "minute": 1555
+      },
+      "other": {
+        "max": 4.4411069e-05,
+        "minute": 255
+      },
+      "muscle": {
+        "max": 0.000134624814,
+        "minute": 390
+      },
+      "fat": {
+        "max": 7.4687667e-05,
+        "minute": 390
+      },
+      "excluded": {
+        "max": 0.00012171468,
+        "minute": 390
+      },
+      "first_loss": {
+        "max": 2.7991724e-05,
+        "minute": 390
+      },
+      "urine": {
+        "max": 2.889299e-05,
+        "minute": 1558
+      },
+      "other_loss": {
+        "max": 9.7294608e-05,
+        "minute": 1558
+      },
+      "oral": {
+        "max": 0.000402071485,
+        "minute": 390
+      },
+      "renal_in": {
+        "max": 0.000125260013,
+        "minute": 1558
+      },
+      "renal_out": {
+        "max": 0.000118658672,
+        "minute": 1558
+      },
+      "renal_loss": {
+        "max": 6.753466e-06,
+        "minute": 1558
+      },
+      "other_rate": {
+        "max": 2.4150235e-05,
+        "minute": 390
+      },
+      "plasma": {
+        "max": 0.003028335944,
+        "minute": 1558
+      }
+    },
+    "together": {
+      "artery": {
+        "max": 6.31381e-06,
+        "minute": 390
+      },
+      "vein": {
+        "max": 1.8866282e-05,
+        "minute": 390
+      },
+      "portal": {
+        "max": 6.44801e-07,
+        "minute": 1557
+      },
+      "lungs": {
+        "max": 1.972391e-06,
+        "minute": 390
+      },
+      "brain": {
+        "max": 5.311971e-06,
+        "minute": 390
+      },
+      "heart": {
+        "max": 1.377704e-06,
+        "minute": 390
+      },
+      "gut": {
+        "max": 2.742312e-06,
+        "minute": 390
+      },
+      "stomach": {
+        "max": 5.78577e-07,
+        "minute": 389
+      },
+      "liver": {
+        "max": 3.89154e-06,
+        "minute": 1558
+      },
+      "kidney": {
+        "max": 1.107403e-06,
+        "minute": 389
+      },
+      "other": {
+        "max": 7.6225725e-05,
+        "minute": 390
+      },
+      "muscle": {
+        "max": 0.000182018393,
+        "minute": 390
+      },
+      "fat": {
+        "max": 8.4683014e-05,
+        "minute": 390
+      },
+      "excluded": {
+        "max": 0.00018406916,
+        "minute": 390
+      },
+      "first_loss": {
+        "max": 2.6630686e-05,
+        "minute": 390
+      },
+      "urine": {
+        "max": 2.9527717e-05,
+        "minute": 1558
+      },
+      "other_loss": {
+        "max": 9.8561658e-05,
+        "minute": 1558
+      },
+      "oral": {
+        "max": 0.000568159071,
+        "minute": 390
+      },
+      "renal_in": {
+        "max": 0.000268402734,
+        "minute": 390
+      },
+      "renal_out": {
+        "max": 0.000259154346,
+        "minute": 390
+      },
+      "renal_loss": {
+        "max": 1.0301352e-05,
+        "minute": 390
+      },
+      "other_rate": {
+        "max": 1.479861e-05,
+        "minute": 1558
+      },
+      "plasma": {
+        "max": 0.006603657197,
+        "minute": 390
+      }
+    }
+  },
+  "gemfibrozil/wide_last": {
+    "minutes": 2821,
+    "ratio": {
+      "max": 0.000267351853,
+      "minute": 1566
+    },
+    "alone": {
+      "artery": {
+        "max": 2.826435e-06,
+        "minute": 1558
+      },
+      "vein": {
+        "max": 8.581364e-06,
+        "minute": 1558
+      },
+      "portal": {
+        "max": 9.53307e-07,
+        "minute": 389
+      },
+      "lungs": {
+        "max": 1.246864e-06,
+        "minute": 1558
+      },
+      "brain": {
+        "max": 3.292729e-06,
+        "minute": 1558
+      },
+      "heart": {
+        "max": 7.77369e-07,
+        "minute": 1560
+      },
+      "gut": {
+        "max": 1.654249e-06,
+        "minute": 1557
+      },
+      "stomach": {
+        "max": 3.94336e-07,
+        "minute": 1553
+      },
+      "liver": {
+        "max": 6.471485e-06,
+        "minute": 390
+      },
+      "kidney": {
+        "max": 7.06777e-07,
+        "minute": 1558
+      },
+      "other": {
+        "max": 4.4510279e-05,
+        "minute": 255
+      },
+      "muscle": {
+        "max": 0.000134186013,
+        "minute": 390
+      },
+      "fat": {
+        "max": 7.3744495e-05,
+        "minute": 390
+      },
+      "excluded": {
+        "max": 0.000118333634,
+        "minute": 390
+      },
+      "first_loss": {
+        "max": 2.7625707e-05,
+        "minute": 390
+      },
+      "urine": {
+        "max": 3.0067705e-05,
+        "minute": 1558
+      },
+      "other_loss": {
+        "max": 0.00010080504,
+        "minute": 1558
+      },
+      "oral": {
+        "max": 0.000393996761,
+        "minute": 390
+      },
+      "renal_in": {
+        "max": 0.000124583064,
+        "minute": 1558
+      },
+      "renal_out": {
+        "max": 0.000117971798,
+        "minute": 1558
+      },
+      "renal_loss": {
+        "max": 6.753681e-06,
+        "minute": 1558
+      },
+      "other_rate": {
+        "max": 2.5156088e-05,
+        "minute": 390
+      },
+      "plasma": {
+        "max": 0.003003685403,
+        "minute": 1558
+      }
+    },
+    "together": {
+      "artery": {
+        "max": 4.46681e-06,
+        "minute": 390
+      },
+      "vein": {
+        "max": 1.3273302e-05,
+        "minute": 390
+      },
+      "portal": {
+        "max": 6.59559e-07,
+        "minute": 390
+      },
+      "lungs": {
+        "max": 1.585358e-06,
+        "minute": 390
+      },
+      "brain": {
+        "max": 4.235702e-06,
+        "minute": 390
+      },
+      "heart": {
+        "max": 1.043701e-06,
+        "minute": 390
+      },
+      "gut": {
+        "max": 2.108178e-06,
+        "minute": 390
+      },
+      "stomach": {
+        "max": 4.23795e-07,
+        "minute": 389
+      },
+      "liver": {
+        "max": 3.438776e-06,
+        "minute": 1558
+      },
+      "kidney": {
+        "max": 7.83608e-07,
+        "minute": 390
+      },
+      "other": {
+        "max": 6.3750825e-05,
+        "minute": 390
+      },
+      "muscle": {
+        "max": 0.000169776613,
+        "minute": 390
+      },
+      "fat": {
+        "max": 8.3553297e-05,
+        "minute": 390
+      },
+      "excluded": {
+        "max": 0.000162508825,
+        "minute": 390
+      },
+      "first_loss": {
+        "max": 2.2585633e-05,
+        "minute": 390
+      },
+      "urine": {
+        "max": 2.4457327e-05,
+        "minute": 1558
+      },
+      "other_loss": {
+        "max": 8.0509065e-05,
+        "minute": 1558
+      },
+      "oral": {
+        "max": 0.00051533886,
+        "minute": 390
+      },
+      "renal_in": {
+        "max": 0.00018901359,
+        "minute": 390
+      },
+      "renal_out": {
+        "max": 0.000183368249,
+        "minute": 390
+      },
+      "renal_loss": {
+        "max": 6.654754e-06,
+        "minute": 390
+      },
+      "other_rate": {
+        "max": 1.0926935e-05,
+        "minute": 1558
+      },
+      "plasma": {
+        "max": 0.004645978795,
+        "minute": 390
+      }
+    }
+  },
+  "gemfibrozil/wide_both": {
+    "minutes": 2821,
+    "ratio": {
+      "max": 0.000265574254,
+      "minute": 1566
+    },
+    "alone": {
+      "artery": {
+        "max": 2.84506e-06,
+        "minute": 1559
+      },
+      "vein": {
+        "max": 8.716181e-06,
+        "minute": 1558
+      },
+      "portal": {
+        "max": 9.1001e-07,
+        "minute": 390
+      },
+      "lungs": {
+        "max": 1.245684e-06,
+        "minute": 1559
+      },
+      "brain": {
+        "max": 3.265739e-06,
+        "minute": 1558
+      },
+      "heart": {
+        "max": 8.99882e-07,
+        "minute": 1557
+      },
+      "gut": {
+        "max": 1.699379e-06,
+        "minute": 1559
+      },
+      "stomach": {
+        "max": 2.92756e-07,
+        "minute": 1560
+      },
+      "liver": {
+        "max": 6.202063e-06,
+        "minute": 390
+      },
+      "kidney": {
+        "max": 6.79823e-07,
+        "minute": 1560
+      },
+      "other": {
+        "max": 4.4609813e-05,
+        "minute": 255
+      },
+      "muscle": {
+        "max": 0.000136070125,
+        "minute": 390
+      },
+      "fat": {
+        "max": 7.4713655e-05,
+        "minute": 390
+      },
+      "excluded": {
+        "max": 0.000120916132,
+        "minute": 390
+      },
+      "first_loss": {
+        "max": 2.8606354e-05,
+        "minute": 390
+      },
+      "urine": {
+        "max": 2.9938182e-05,
+        "minute": 1558
+      },
+      "other_loss": {
+        "max": 0.000100695102,
+        "minute": 1558
+      },
+      "oral": {
+        "max": 0.000403999686,
+        "minute": 390
+      },
+      "renal_in": {
+        "max": 0.000127343686,
+        "minute": 1558
+      },
+      "renal_out": {
+        "max": 0.000120617259,
+        "minute": 1558
+      },
+      "renal_loss": {
+        "max": 6.844147e-06,
+        "minute": 1558
+      },
+      "other_rate": {
+        "max": 2.5058855e-05,
+        "minute": 390
+      },
+      "plasma": {
+        "max": 0.003050874383,
+        "minute": 1558
+      }
+    },
+    "together": {
+      "artery": {
+        "max": 4.851634e-06,
+        "minute": 390
+      },
+      "vein": {
+        "max": 1.447518e-05,
+        "minute": 390
+      },
+      "portal": {
+        "max": 5.92389e-07,
+        "minute": 390
+      },
+      "lungs": {
+        "max": 1.554174e-06,
+        "minute": 390
+      },
+      "brain": {
+        "max": 4.441352e-06,
+        "minute": 390
+      },
+      "heart": {
+        "max": 1.139054e-06,
+        "minute": 390
+      },
+      "gut": {
+        "max": 2.257588e-06,
+        "minute": 390
+      },
+      "stomach": {
+        "max": 4.65359e-07,
+        "minute": 389
+      },
+      "liver": {
+        "max": 3.473828e-06,
+        "minute": 1558
+      },
+      "kidney": {
+        "max": 9.41597e-07,
+        "minute": 389
+      },
+      "other": {
+        "max": 6.690079e-05,
+        "minute": 390
+      },
+      "muscle": {
+        "max": 0.000171990096,
+        "minute": 390
+      },
+      "fat": {
+        "max": 8.4545429e-05,
+        "minute": 390
+      },
+      "excluded": {
+        "max": 0.000167671989,
+        "minute": 390
+      },
+      "first_loss": {
+        "max": 2.3390243e-05,
+        "minute": 390
+      },
+      "urine": {
+        "max": 2.4601346e-05,
+        "minute": 1558
+      },
+      "other_loss": {
+        "max": 8.1300203e-05,
+        "minute": 1558
+      },
+      "oral": {
+        "max": 0.000529058388,
+        "minute": 390
+      },
+      "renal_in": {
+        "max": 0.00020552068,
+        "minute": 390
+      },
+      "renal_out": {
+        "max": 0.000199360984,
+        "minute": 390
+      },
+      "renal_loss": {
+        "max": 7.27535e-06,
+        "minute": 390
+      },
+      "other_rate": {
+        "max": 1.1531989e-05,
+        "minute": 1558
+      },
+      "plasma": {
+        "max": 0.005066665083,
+        "minute": 390
+      }
+    }
+  },
+  "rifampicin/narrow_six": {
+    "minutes": 2881,
+    "ratio": {
+      "max": 1.9561753e-05,
+      "minute": 1571
+    },
+    "alone": {
+      "artery": {
+        "max": 4.524669e-06,
+        "minute": 27
+      },
+      "vein": {
+        "max": 1.288647e-05,
+        "minute": 27
+      },
+      "portal": {
+        "max": 1.214969e-06,
+        "minute": 27
+      },
+      "lungs": {
+        "max": 1.605369e-06,
+        "minute": 27
+      },
+      "brain": {
+        "max": 5.555309e-06,
+        "minute": 27
+      },
+      "heart": {
+        "max": 1.340988e-06,
+        "minute": 27
+      },
+      "gut": {
+        "max": 2.537003e-06,
+        "minute": 27
+      },
+      "stomach": {
+        "max": 6.05023e-07,
+        "minute": 27
+      },
+      "liver": {
+        "max": 1.1028985e-05,
+        "minute": 27
+      },
+      "kidney": {
+        "max": 8.9651e-07,
+        "minute": 27
+      },
+      "other": {
+        "max": 2.2654569e-05,
+        "minute": 33
+      },
+      "muscle": {
+        "max": 1.7214437e-05,
+        "minute": 33
+      },
+      "fat": {
+        "max": 1.0919039e-05,
+        "minute": 1559
+      },
+      "excluded": {
+        "max": 1.3985767e-05,
+        "minute": 27
+      },
+      "first_loss": {
+        "max": 5.752226e-06,
+        "minute": 33
+      },
+      "urine": {
+        "max": 1.0180532e-05,
+        "minute": 1558
+      },
+      "other_loss": {
+        "max": 3.5023571e-05,
+        "minute": 1558
+      },
+      "oral": {
+        "max": 7.2830005e-05,
+        "minute": 27
+      },
+      "renal_in": {
+        "max": 0.000188403339,
+        "minute": 27
+      },
+      "renal_out": {
+        "max": 0.000184333181,
+        "minute": 27
+      },
+      "renal_loss": {
+        "max": 1.064477e-05,
+        "minute": 27
+      },
+      "other_rate": {
+        "max": 5.1156342e-05,
+        "minute": 27
+      },
+      "plasma": {
+        "max": 0.004510576527,
+        "minute": 27
+      }
+    },
+    "together": {
+      "artery": {
+        "max": 6.777433e-06,
+        "minute": 27
+      },
+      "vein": {
+        "max": 1.9529591e-05,
+        "minute": 27
+      },
+      "portal": {
+        "max": 2.173475e-06,
+        "minute": 7
+      },
+      "lungs": {
+        "max": 1.671089e-06,
+        "minute": 27
+      },
+      "brain": {
+        "max": 5.61989e-06,
+        "minute": 27
+      },
+      "heart": {
+        "max": 1.28787e-06,
+        "minute": 27
+      },
+      "gut": {
+        "max": 2.530737e-06,
+        "minute": 27
+      },
+      "stomach": {
+        "max": 6.13711e-07,
+        "minute": 27
+      },
+      "liver": {
+        "max": 7.940625e-06,
+        "minute": 7
+      },
+      "kidney": {
+        "max": 9.91319e-07,
+        "minute": 27
+      },
+      "other": {
+        "max": 5.1335552e-05,
+        "minute": 27
+      },
+      "muscle": {
+        "max": 3.8491998e-05,
+        "minute": 33
+      },
+      "fat": {
+        "max": 9.979195e-06,
+        "minute": 33
+      },
+      "excluded": {
+        "max": 3.0108146e-05,
+        "minute": 27
+      },
+      "first_loss": {
+        "max": 1.0124965e-05,
+        "minute": 27
+      },
+      "urine": {
+        "max": 9.24079e-06,
+        "minute": 1558
+      },
+      "other_loss": {
+        "max": 3.1796465e-05,
+        "minute": 1558
+      },
+      "oral": {
+        "max": 0.00016995884,
+        "minute": 27
+      },
+      "renal_in": {
+        "max": 0.000286705759,
+        "minute": 27
+      },
+      "renal_out": {
+        "max": 0.00028321191,
+        "minute": 27
+      },
+      "renal_loss": {
+        "max": 1.195268e-05,
+        "minute": 27
+      },
+      "other_rate": {
+        "max": 4.0171093e-05,
+        "minute": 7
+      },
+      "plasma": {
+        "max": 0.006835829572,
+        "minute": 27
+      }
+    }
+  },
+  "rifampicin/wide_six": {
+    "minutes": 2881,
+    "ratio": {
+      "max": 2.3864478e-05,
+      "minute": 1564
+    },
+    "alone": {
+      "artery": {
+        "max": 4.210275e-06,
+        "minute": 27
+      },
+      "vein": {
+        "max": 1.2154648e-05,
+        "minute": 27
+      },
+      "portal": {
+        "max": 1.237858e-06,
+        "minute": 27
+      },
+      "lungs": {
+        "max": 1.47107e-06,
+        "minute": 27
+      },
+      "brain": {
+        "max": 5.101273e-06,
+        "minute": 27
+      },
+      "heart": {
+        "max": 1.203055e-06,
+        "minute": 27
+      },
+      "gut": {
+        "max": 2.32868e-06,
+        "minute": 27
+      },
+      "stomach": {
+        "max": 4.92852e-07,
+        "minute": 27
+      },
+      "liver": {
+        "max": 1.0411334e-05,
+        "minute": 27
+      },
+      "kidney": {
+        "max": 8.77705e-07,
+        "minute": 27
+      },
+      "other": {
+        "max": 2.0892912e-05,
+        "minute": 33
+      },
+      "muscle": {
+        "max": 1.5471469e-05,
+        "minute": 33
+      },
+      "fat": {
+        "max": 1.0128948e-05,
+        "minute": 1559
+      },
+      "excluded": {
+        "max": 1.2378891e-05,
+        "minute": 27
+      },
+      "first_loss": {
+        "max": 5.363475e-06,
+        "minute": 33
+      },
+      "urine": {
+        "max": 1.052951e-05,
+        "minute": 1558
+      },
+      "other_loss": {
+        "max": 3.5709551e-05,
+        "minute": 1558
+      },
+      "oral": {
+        "max": 6.4881321e-05,
+        "minute": 33
+      },
+      "renal_in": {
+        "max": 0.000177093759,
+        "minute": 27
+      },
+      "renal_out": {
+        "max": 0.000172822209,
+        "minute": 27
+      },
+      "renal_loss": {
+        "max": 1.0075887e-05,
+        "minute": 27
+      },
+      "other_rate": {
+        "max": 5.0545688e-05,
+        "minute": 27
+      },
+      "plasma": {
+        "max": 0.004254420913,
+        "minute": 27
+      }
+    },
+    "together": {
+      "artery": {
+        "max": 6.573959e-06,
+        "minute": 27
+      },
+      "vein": {
+        "max": 1.90596e-05,
+        "minute": 27
+      },
+      "portal": {
+        "max": 2.070236e-06,
+        "minute": 7
+      },
+      "lungs": {
+        "max": 1.57511e-06,
+        "minute": 27
+      },
+      "brain": {
+        "max": 5.387779e-06,
+        "minute": 27
+      },
+      "heart": {
+        "max": 1.248975e-06,
+        "minute": 27
+      },
+      "gut": {
+        "max": 2.534913e-06,
+        "minute": 27
+      },
+      "stomach": {
+        "max": 5.77605e-07,
+        "minute": 27
+      },
+      "liver": {
+        "max": 7.747193e-06,
+        "minute": 7
+      },
+      "kidney": {
+        "max": 9.04119e-07,
+        "minute": 27
+      },
+      "other": {
+        "max": 4.9338164e-05,
+        "minute": 27
+      },
+      "muscle": {
+        "max": 3.7070112e-05,
+        "minute": 33
+      },
+      "fat": {
+        "max": 9.579947e-06,
+        "minute": 33
+      },
+      "excluded": {
+        "max": 2.9176185e-05,
+        "minute": 27
+      },
+      "first_loss": {
+        "max": 9.676937e-06,
+        "minute": 27
+      },
+      "urine": {
+        "max": 9.951985e-06,
+        "minute": 1558
+      },
+      "other_loss": {
+        "max": 3.385756e-05,
+        "minute": 1558
+      },
+      "oral": {
+        "max": 0.000163349277,
+        "minute": 27
+      },
+      "renal_in": {
+        "max": 0.000278954609,
+        "minute": 27
+      },
+      "renal_out": {
+        "max": 0.00027530691,
+        "minute": 27
+      },
+      "renal_loss": {
+        "max": 1.1713752e-05,
+        "minute": 27
+      },
+      "other_rate": {
+        "max": 3.9607103e-05,
+        "minute": 7
+      },
+      "plasma": {
+        "max": 0.006671321004,
+        "minute": 27
+      }
+    }
+  },
+  "rifampicin/wide_noon": {
+    "minutes": 2881,
+    "ratio": {
+      "max": 4.6527183e-05,
+      "minute": 1562
+    },
+    "alone": {
+      "artery": {
+        "max": 4.309758e-06,
+        "minute": 27
+      },
+      "vein": {
+        "max": 1.2498094e-05,
+        "minute": 27
+      },
+      "portal": {
+        "max": 1.223551e-06,
+        "minute": 27
+      },
+      "lungs": {
+        "max": 1.53586e-06,
+        "minute": 27
+      },
+      "brain": {
+        "max": 5.439383e-06,
+        "minute": 27
+      },
+      "heart": {
+        "max": 1.280545e-06,
+        "minute": 27
+      },
+      "gut": {
+        "max": 2.479065e-06,
+        "minute": 27
+      },
+      "stomach": {
+        "max": 5.786e-07,
+        "minute": 27
+      },
+      "liver": {
+        "max": 1.1022342e-05,
+        "minute": 27
+      },
+      "kidney": {
+        "max": 8.90656e-07,
+        "minute": 27
+      },
+      "other": {
+        "max": 2.1641434e-05,
+        "minute": 33
+      },
+      "muscle": {
+        "max": 1.6026004e-05,
+        "minute": 33
+      },
+      "fat": {
+        "max": 9.894241e-06,
+        "minute": 1558
+      },
+      "excluded": {
+        "max": 1.3140315e-05,
+        "minute": 27
+      },
+      "first_loss": {
+        "max": 5.390638e-06,
+        "minute": 33
+      },
+      "urine": {
+        "max": 1.0168462e-05,
+        "minute": 1558
+      },
+      "other_loss": {
+        "max": 3.4342301e-05,
+        "minute": 1558
+      },
+      "oral": {
+        "max": 6.7709697e-05,
+        "minute": 27
+      },
+      "renal_in": {
+        "max": 0.000182835587,
+        "minute": 27
+      },
+      "renal_out": {
+        "max": 0.000179011618,
+        "minute": 27
+      },
+      "renal_loss": {
+        "max": 1.0190875e-05,
+        "minute": 27
+      },
+      "other_rate": {
+        "max": 5.0364085e-05,
+        "minute": 27
+      },
+      "plasma": {
+        "max": 0.004374635344,
+        "minute": 27
+      }
+    },
+    "together": {
+      "artery": {
+        "max": 6.564003e-06,
+        "minute": 27
+      },
+      "vein": {
+        "max": 1.8852076e-05,
+        "minute": 27
+      },
+      "portal": {
+        "max": 2.184734e-06,
+        "minute": 7
+      },
+      "lungs": {
+        "max": 1.619378e-06,
+        "minute": 27
+      },
+      "brain": {
+        "max": 5.642401e-06,
+        "minute": 27
+      },
+      "heart": {
+        "max": 1.282594e-06,
+        "minute": 27
+      },
+      "gut": {
+        "max": 2.538349e-06,
+        "minute": 27
+      },
+      "stomach": {
+        "max": 6.02611e-07,
+        "minute": 27
+      },
+      "liver": {
+        "max": 8.067156e-06,
+        "minute": 7
+      },
+      "kidney": {
+        "max": 1.006134e-06,
+        "minute": 27
+      },
+      "other": {
+        "max": 5.0333508e-05,
+        "minute": 27
+      },
+      "muscle": {
+        "max": 3.7330347e-05,
+        "minute": 33
+      },
+      "fat": {
+        "max": 9.739134e-06,
+        "minute": 33
+      },
+      "excluded": {
+        "max": 2.9794513e-05,
+        "minute": 27
+      },
+      "first_loss": {
+        "max": 9.612461e-06,
+        "minute": 27
+      },
+      "urine": {
+        "max": 9.43677e-06,
+        "minute": 1558
+      },
+      "other_loss": {
+        "max": 3.1656651e-05,
+        "minute": 1558
+      },
+      "oral": {
+        "max": 0.00016584784,
+        "minute": 27
+      },
+      "renal_in": {
+        "max": 0.000277610122,
+        "minute": 27
+      },
+      "renal_out": {
+        "max": 0.000274864878,
+        "minute": 27
+      },
+      "renal_loss": {
+        "max": 1.1361595e-05,
+        "minute": 27
+      },
+      "other_rate": {
+        "max": 3.9014431e-05,
+        "minute": 7
+      },
+      "plasma": {
+        "max": 0.006598682607,
+        "minute": 27
+      }
+    }
+  },
+  "rifampicin/wide_last": {
+    "minutes": 2881,
+    "ratio": {
+      "max": 9.2251962e-05,
+      "minute": 1565
+    },
+    "alone": {
+      "artery": {
+        "max": 4.427024e-06,
+        "minute": 27
+      },
+      "vein": {
+        "max": 1.2657944e-05,
+        "minute": 27
+      },
+      "portal": {
+        "max": 1.228848e-06,
+        "minute": 27
+      },
+      "lungs": {
+        "max": 1.590812e-06,
+        "minute": 27
+      },
+      "brain": {
+        "max": 5.473615e-06,
+        "minute": 27
+      },
+      "heart": {
+        "max": 1.284372e-06,
+        "minute": 27
+      },
+      "gut": {
+        "max": 2.589329e-06,
+        "minute": 27
+      },
+      "stomach": {
+        "max": 5.93963e-07,
+        "minute": 27
+      },
+      "liver": {
+        "max": 1.1310159e-05,
+        "minute": 27
+      },
+      "kidney": {
+        "max": 9.80312e-07,
+        "minute": 27
+      },
+      "other": {
+        "max": 2.177172e-05,
+        "minute": 33
+      },
+      "muscle": {
+        "max": 1.5999677e-05,
+        "minute": 33
+      },
+      "fat": {
+        "max": 9.164699e-06,
+        "minute": 1559
+      },
+      "excluded": {
+        "max": 1.2901317e-05,
+        "minute": 27
+      },
+      "first_loss": {
+        "max": 5.221228e-06,
+        "minute": 33
+      },
+      "urine": {
+        "max": 8.978769e-06,
+        "minute": 1558
+      },
+      "other_loss": {
+        "max": 3.0243837e-05,
+        "minute": 1558
+      },
+      "oral": {
+        "max": 6.699954e-05,
+        "minute": 27
+      },
+      "renal_in": {
+        "max": 0.000184689512,
+        "minute": 27
+      },
+      "renal_out": {
+        "max": 0.000180868356,
+        "minute": 27
+      },
+      "renal_loss": {
+        "max": 1.004312e-05,
+        "minute": 27
+      },
+      "other_rate": {
+        "max": 5.0111005e-05,
+        "minute": 27
+      },
+      "plasma": {
+        "max": 0.004430586848,
+        "minute": 27
+      }
+    },
+    "together": {
+      "artery": {
+        "max": 6.722708e-06,
+        "minute": 27
+      },
+      "vein": {
+        "max": 1.9388056e-05,
+        "minute": 27
+      },
+      "portal": {
+        "max": 2.084456e-06,
+        "minute": 7
+      },
+      "lungs": {
+        "max": 1.60077e-06,
+        "minute": 27
+      },
+      "brain": {
+        "max": 5.368865e-06,
+        "minute": 27
+      },
+      "heart": {
+        "max": 1.277463e-06,
+        "minute": 27
+      },
+      "gut": {
+        "max": 2.523285e-06,
+        "minute": 27
+      },
+      "stomach": {
+        "max": 5.69917e-07,
+        "minute": 27
+      },
+      "liver": {
+        "max": 7.650312e-06,
+        "minute": 7
+      },
+      "kidney": {
+        "max": 9.62908e-07,
+        "minute": 27
+      },
+      "other": {
+        "max": 5.01884e-05,
+        "minute": 27
+      },
+      "muscle": {
+        "max": 3.7777663e-05,
+        "minute": 33
+      },
+      "fat": {
+        "max": 9.774536e-06,
+        "minute": 33
+      },
+      "excluded": {
+        "max": 2.8720067e-05,
+        "minute": 27
+      },
+      "first_loss": {
+        "max": 1.0071507e-05,
+        "minute": 27
+      },
+      "urine": {
+        "max": 1.0451209e-05,
+        "minute": 1558
+      },
+      "other_loss": {
+        "max": 3.5557177e-05,
+        "minute": 1558
+      },
+      "oral": {
+        "max": 0.000165367555,
+        "minute": 27
+      },
+      "renal_in": {
+        "max": 0.000283751018,
+        "minute": 27
+      },
+      "renal_out": {
+        "max": 0.000279881945,
+        "minute": 27
+      },
+      "renal_loss": {
+        "max": 1.1993388e-05,
+        "minute": 27
+      },
+      "other_rate": {
+        "max": 4.0250642e-05,
+        "minute": 7
+      },
+      "plasma": {
+        "max": 0.006786288789,
+        "minute": 27
+      }
+    }
+  },
+  "rifampicin/wide_both": {
+    "minutes": 2881,
+    "ratio": {
+      "max": 7.5306253e-05,
+      "minute": 1565
+    },
+    "alone": {
+      "artery": {
+        "max": 4.36512e-06,
+        "minute": 27
+      },
+      "vein": {
+        "max": 1.2586965e-05,
+        "minute": 27
+      },
+      "portal": {
+        "max": 1.252961e-06,
+        "minute": 27
+      },
+      "lungs": {
+        "max": 1.60376e-06,
+        "minute": 27
+      },
+      "brain": {
+        "max": 5.423895e-06,
+        "minute": 27
+      },
+      "heart": {
+        "max": 1.305818e-06,
+        "minute": 27
+      },
+      "gut": {
+        "max": 2.503721e-06,
+        "minute": 27
+      },
+      "stomach": {
+        "max": 5.75046e-07,
+        "minute": 27
+      },
+      "liver": {
+        "max": 1.1190761e-05,
+        "minute": 27
+      },
+      "kidney": {
+        "max": 9.04551e-07,
+        "minute": 27
+      },
+      "other": {
+        "max": 2.1703937e-05,
+        "minute": 33
+      },
+      "muscle": {
+        "max": 1.5998024e-05,
+        "minute": 33
+      },
+      "fat": {
+        "max": 9.291622e-06,
+        "minute": 1558
+      },
+      "excluded": {
+        "max": 1.3142235e-05,
+        "minute": 27
+      },
+      "first_loss": {
+        "max": 5.285995e-06,
+        "minute": 33
+      },
+      "urine": {
+        "max": 8.970515e-06,
+        "minute": 1558
+      },
+      "other_loss": {
+        "max": 3.0357068e-05,
+        "minute": 1558
+      },
+      "oral": {
+        "max": 6.7479403e-05,
+        "minute": 27
+      },
+      "renal_in": {
+        "max": 0.000183775052,
+        "minute": 27
+      },
+      "renal_out": {
+        "max": 0.000180062832,
+        "minute": 27
+      },
+      "renal_loss": {
+        "max": 1.0025357e-05,
+        "minute": 27
+      },
+      "other_rate": {
+        "max": 4.9420874e-05,
+        "minute": 27
+      },
+      "plasma": {
+        "max": 0.004405742522,
+        "minute": 27
+      }
+    },
+    "together": {
+      "artery": {
+        "max": 6.669353e-06,
+        "minute": 27
+      },
+      "vein": {
+        "max": 1.9043237e-05,
+        "minute": 27
+      },
+      "portal": {
+        "max": 2.122408e-06,
+        "minute": 7
+      },
+      "lungs": {
+        "max": 1.638776e-06,
+        "minute": 27
+      },
+      "brain": {
+        "max": 5.698195e-06,
+        "minute": 27
+      },
+      "heart": {
+        "max": 1.305219e-06,
+        "minute": 27
+      },
+      "gut": {
+        "max": 2.555391e-06,
+        "minute": 27
+      },
+      "stomach": {
+        "max": 5.87107e-07,
+        "minute": 27
+      },
+      "liver": {
+        "max": 8.149891e-06,
+        "minute": 7
+      },
+      "kidney": {
+        "max": 9.36813e-07,
+        "minute": 27
+      },
+      "other": {
+        "max": 5.1043573e-05,
+        "minute": 27
+      },
+      "muscle": {
+        "max": 3.8020958e-05,
+        "minute": 33
+      },
+      "fat": {
+        "max": 9.883628e-06,
+        "minute": 33
+      },
+      "excluded": {
+        "max": 3.0309247e-05,
+        "minute": 27
+      },
+      "first_loss": {
+        "max": 1.0322005e-05,
+        "minute": 27
+      },
+      "urine": {
+        "max": 1.1315678e-05,
+        "minute": 1558
+      },
+      "other_loss": {
+        "max": 3.8005325e-05,
+        "minute": 1558
+      },
+      "oral": {
+        "max": 0.000169120643,
+        "minute": 27
+      },
+      "renal_in": {
+        "max": 0.000280430546,
+        "minute": 27
+      },
+      "renal_out": {
+        "max": 0.000277080521,
+        "minute": 27
+      },
+      "renal_loss": {
+        "max": 1.1937333e-05,
+        "minute": 27
+      },
+      "other_rate": {
+        "max": 4.1704629e-05,
+        "minute": 7
+      },
+      "plasma": {
+        "max": 0.006665593756,
+        "minute": 27
+      }
+    }
+  },
+  "probenecid/narrow_six": {
+    "minutes": 2881,
+    "ratio": {
+      "max": 2.0506566e-05,
+      "minute": 1566
+    },
+    "alone": {
+      "artery": {
+        "max": 4.437434e-06,
+        "minute": 27
+      },
+      "vein": {
+        "max": 1.2809354e-05,
+        "minute": 27
+      },
+      "portal": {
+        "max": 1.244545e-06,
+        "minute": 27
+      },
+      "lungs": {
+        "max": 1.572753e-06,
+        "minute": 27
+      },
+      "brain": {
+        "max": 5.53253e-06,
+        "minute": 27
+      },
+      "heart": {
+        "max": 1.314691e-06,
+        "minute": 27
+      },
+      "gut": {
+        "max": 2.459169e-06,
+        "minute": 27
+      },
+      "stomach": {
+        "max": 6.21685e-07,
+        "minute": 27
+      },
+      "liver": {
+        "max": 1.0968634e-05,
+        "minute": 27
+      },
+      "kidney": {
+        "max": 9.46605e-07,
+        "minute": 27
+      },
+      "other": {
+        "max": 2.2403637e-05,
+        "minute": 33
+      },
+      "muscle": {
+        "max": 1.6860022e-05,
+        "minute": 33
+      },
+      "fat": {
+        "max": 1.114197e-05,
+        "minute": 1558
+      },
+      "excluded": {
+        "max": 1.377474e-05,
+        "minute": 27
+      },
+      "first_loss": {
+        "max": 5.672142e-06,
+        "minute": 33
+      },
+      "urine": {
+        "max": 1.0228858e-05,
+        "minute": 1558
+      },
+      "other_loss": {
+        "max": 3.5306832e-05,
+        "minute": 1558
+      },
+      "oral": {
+        "max": 7.1570976e-05,
+        "minute": 27
+      },
+      "renal_in": {
+        "max": 0.000186866686,
+        "minute": 27
+      },
+      "renal_out": {
+        "max": 0.00018281685,
+        "minute": 27
+      },
+      "renal_loss": {
+        "max": 1.042173e-05,
+        "minute": 27
+      },
+      "other_rate": {
+        "max": 5.0728665e-05,
+        "minute": 27
+      },
+      "plasma": {
+        "max": 0.004483583864,
+        "minute": 27
+      }
+    },
+    "together": {
+      "artery": {
+        "max": 3.163286e-06,
+        "minute": 27
+      },
+      "vein": {
+        "max": 9.240912e-06,
+        "minute": 27
+      },
+      "portal": {
+        "max": 1.25527e-06,
+        "minute": 27
+      },
+      "lungs": {
+        "max": 8.81454e-07,
+        "minute": 27
+      },
+      "brain": {
+        "max": 2.770623e-06,
+        "minute": 27
+      },
+      "heart": {
+        "max": 6.27345e-07,
+        "minute": 27
+      },
+      "gut": {
+        "max": 1.294878e-06,
+        "minute": 27
+      },
+      "stomach": {
+        "max": 3.48874e-07,
+        "minute": 27
+      },
+      "liver": {
+        "max": 7.526187e-06,
+        "minute": 27
+      },
+      "kidney": {
+        "max": 5.19029e-07,
+        "minute": 27
+      },
+      "other": {
+        "max": 1.6023478e-05,
+        "minute": 1558
+      },
+      "muscle": {
+        "max": 1.7148319e-05,
+        "minute": 255
+      },
+      "fat": {
+        "max": 1.1829084e-05,
+        "minute": 1559
+      },
+      "excluded": {
+        "max": 7.822602e-06,
+        "minute": 33
+      },
+      "first_loss": {
+        "max": 2.633016e-06,
+        "minute": 255
+      },
+      "urine": {
+        "max": 1.1536233e-05,
+        "minute": 1558
+      },
+      "other_loss": {
+        "max": 3.9477115e-05,
+        "minute": 1558
+      },
+      "oral": {
+        "max": 4.3464503e-05,
+        "minute": 33
+      },
+      "renal_in": {
+        "max": 0.000132638771,
+        "minute": 27
+      },
+      "renal_out": {
+        "max": 0.000129661138,
+        "minute": 27
+      },
+      "renal_loss": {
+        "max": 5.509222e-06,
+        "minute": 27
+      },
+      "other_rate": {
+        "max": 3.2150369e-05,
+        "minute": 27
+      },
+      "plasma": {
+        "max": 0.003234542673,
+        "minute": 27
+      }
+    }
+  },
+  "probenecid/wide_six": {
+    "minutes": 2881,
+    "ratio": {
+      "max": 8.9396688e-05,
+      "minute": 1568
+    },
+    "alone": {
+      "artery": {
+        "max": 4.219942e-06,
+        "minute": 27
+      },
+      "vein": {
+        "max": 1.2010979e-05,
+        "minute": 27
+      },
+      "portal": {
+        "max": 1.244209e-06,
+        "minute": 27
+      },
+      "lungs": {
+        "max": 1.460163e-06,
+        "minute": 27
+      },
+      "brain": {
+        "max": 5.09852e-06,
+        "minute": 27
+      },
+      "heart": {
+        "max": 1.140348e-06,
+        "minute": 27
+      },
+      "gut": {
+        "max": 2.358638e-06,
+        "minute": 27
+      },
+      "stomach": {
+        "max": 5.23934e-07,
+        "minute": 27
+      },
+      "liver": {
+        "max": 1.0435977e-05,
+        "minute": 27
+      },
+      "kidney": {
+        "max": 8.63072e-07,
+        "minute": 27
+      },
+      "other": {
+        "max": 2.0712294e-05,
+        "minute": 33
+      },
+      "muscle": {
+        "max": 1.5187826e-05,
+        "minute": 33
+      },
+      "fat": {
+        "max": 1.0271624e-05,
+        "minute": 1558
+      },
+      "excluded": {
+        "max": 1.1793329e-05,
+        "minute": 33
+      },
+      "first_loss": {
+        "max": 5.310103e-06,
+        "minute": 33
+      },
+      "urine": {
+        "max": 1.0549741e-05,
+        "minute": 1558
+      },
+      "other_loss": {
+        "max": 3.5916996e-05,
+        "minute": 1558
+      },
+      "oral": {
+        "max": 6.3711786e-05,
+        "minute": 33
+      },
+      "renal_in": {
+        "max": 0.000175660423,
+        "minute": 27
+      },
+      "renal_out": {
+        "max": 0.000171519628,
+        "minute": 27
+      },
+      "renal_loss": {
+        "max": 9.930046e-06,
+        "minute": 27
+      },
+      "other_rate": {
+        "max": 4.9939217e-05,
+        "minute": 27
+      },
+      "plasma": {
+        "max": 0.004204133173,
+        "minute": 27
+      }
+    },
+    "together": {
+      "artery": {
+        "max": 3.501672e-06,
+        "minute": 27
+      },
+      "vein": {
+        "max": 1.0159546e-05,
+        "minute": 27
+      },
+      "portal": {
+        "max": 1.244745e-06,
+        "minute": 27
+      },
+      "lungs": {
+        "max": 1.046207e-06,
+        "minute": 27
+      },
+      "brain": {
+        "max": 3.223637e-06,
+        "minute": 27
+      },
+      "heart": {
+        "max": 7.85857e-07,
+        "minute": 27
+      },
+      "gut": {
+        "max": 1.52155e-06,
+        "minute": 27
+      },
+      "stomach": {
+        "max": 3.71663e-07,
+        "minute": 27
+      },
+      "liver": {
+        "max": 8.111116e-06,
+        "minute": 27
+      },
+      "kidney": {
+        "max": 5.65731e-07,
+        "minute": 27
+      },
+      "other": {
+        "max": 1.6102622e-05,
+        "minute": 33
+      },
+      "muscle": {
+        "max": 1.5410425e-05,
+        "minute": 255
+      },
+      "fat": {
+        "max": 1.1004087e-05,
+        "minute": 1558
+      },
+      "excluded": {
+        "max": 9.541849e-06,
+        "minute": 33
+      },
+      "first_loss": {
+        "max": 2.869763e-06,
+        "minute": 33
+      },
+      "urine": {
+        "max": 1.1458093e-05,
+        "minute": 1558
+      },
+      "other_loss": {
+        "max": 3.8554322e-05,
+        "minute": 1558
+      },
+      "oral": {
+        "max": 4.9729756e-05,
+        "minute": 33
+      },
+      "renal_in": {
+        "max": 0.000146743378,
+        "minute": 27
+      },
+      "renal_out": {
+        "max": 0.000144191332,
+        "minute": 27
+      },
+      "renal_loss": {
+        "max": 5.901246e-06,
+        "minute": 27
+      },
+      "other_rate": {
+        "max": 3.2453523e-05,
+        "minute": 27
+      },
+      "plasma": {
+        "max": 0.00355608692,
+        "minute": 27
+      }
+    }
+  },
+  "probenecid/wide_noon": {
+    "minutes": 2881,
+    "ratio": {
+      "max": 0.000108531592,
+      "minute": 1567
+    },
+    "alone": {
+      "artery": {
+        "max": 4.282242e-06,
+        "minute": 27
+      },
+      "vein": {
+        "max": 1.2378434e-05,
+        "minute": 27
+      },
+      "portal": {
+        "max": 1.244668e-06,
+        "minute": 27
+      },
+      "lungs": {
+        "max": 1.540791e-06,
+        "minute": 27
+      },
+      "brain": {
+        "max": 5.393759e-06,
+        "minute": 27
+      },
+      "heart": {
+        "max": 1.245985e-06,
+        "minute": 27
+      },
+      "gut": {
+        "max": 2.486248e-06,
+        "minute": 27
+      },
+      "stomach": {
+        "max": 5.69925e-07,
+        "minute": 27
+      },
+      "liver": {
+        "max": 1.0928552e-05,
+        "minute": 27
+      },
+      "kidney": {
+        "max": 9.5819e-07,
+        "minute": 27
+      },
+      "other": {
+        "max": 2.1455211e-05,
+        "minute": 33
+      },
+      "muscle": {
+        "max": 1.5736881e-05,
+        "minute": 33
+      },
+      "fat": {
+        "max": 1.0127534e-05,
+        "minute": 1558
+      },
+      "excluded": {
+        "max": 1.274784e-05,
+        "minute": 27
+      },
+      "first_loss": {
+        "max": 5.323556e-06,
+        "minute": 33
+      },
+      "urine": {
+        "max": 1.0343783e-05,
+        "minute": 1558
+      },
+      "other_loss": {
+        "max": 3.4892774e-05,
+        "minute": 1558
+      },
+      "oral": {
+        "max": 6.6252739e-05,
+        "minute": 27
+      },
+      "renal_in": {
+        "max": 0.000181009748,
+        "minute": 27
+      },
+      "renal_out": {
+        "max": 0.00017712067,
+        "minute": 27
+      },
+      "renal_loss": {
+        "max": 1.0080394e-05,
+        "minute": 27
+      },
+      "other_rate": {
+        "max": 5.0095217e-05,
+        "minute": 27
+      },
+      "plasma": {
+        "max": 0.004332751343,
+        "minute": 27
+      }
+    },
+    "together": {
+      "artery": {
+        "max": 3.729409e-06,
+        "minute": 27
+      },
+      "vein": {
+        "max": 1.0889714e-05,
+        "minute": 27
+      },
+      "portal": {
+        "max": 1.230815e-06,
+        "minute": 27
+      },
+      "lungs": {
+        "max": 1.183425e-06,
+        "minute": 27
+      },
+      "brain": {
+        "max": 3.714271e-06,
+        "minute": 27
+      },
+      "heart": {
+        "max": 9.16379e-07,
+        "minute": 27
+      },
+      "gut": {
+        "max": 1.759358e-06,
+        "minute": 27
+      },
+      "stomach": {
+        "max": 3.84973e-07,
+        "minute": 27
+      },
+      "liver": {
+        "max": 8.917558e-06,
+        "minute": 27
+      },
+      "kidney": {
+        "max": 6.5928e-07,
+        "minute": 27
+      },
+      "other": {
+        "max": 1.7446744e-05,
+        "minute": 33
+      },
+      "muscle": {
+        "max": 1.4338786e-05,
+        "minute": 255
+      },
+      "fat": {
+        "max": 1.0206944e-05,
+        "minute": 1558
+      },
+      "excluded": {
+        "max": 1.0357052e-05,
+        "minute": 33
+      },
+      "first_loss": {
+        "max": 2.956374e-06,
+        "minute": 33
+      },
+      "urine": {
+        "max": 1.0639337e-05,
+        "minute": 1558
+      },
+      "other_loss": {
+        "max": 3.5156178e-05,
+        "minute": 1558
+      },
+      "oral": {
+        "max": 5.3773311e-05,
+        "minute": 33
+      },
+      "renal_in": {
+        "max": 0.000157248154,
+        "minute": 27
+      },
+      "renal_out": {
+        "max": 0.000155039846,
+        "minute": 27
+      },
+      "renal_loss": {
+        "max": 6.074637e-06,
+        "minute": 27
+      },
+      "other_rate": {
+        "max": 3.2825515e-05,
+        "minute": 27
+      },
+      "plasma": {
+        "max": 0.003811663465,
+        "minute": 27
+      }
+    }
+  },
+  "probenecid/wide_last": {
+    "minutes": 2881,
+    "ratio": {
+      "max": 0.000157567287,
+      "minute": 1565
+    },
+    "alone": {
+      "artery": {
+        "max": 4.327619e-06,
+        "minute": 27
+      },
+      "vein": {
+        "max": 1.2479224e-05,
+        "minute": 27
+      },
+      "portal": {
+        "max": 1.258244e-06,
+        "minute": 27
+      },
+      "lungs": {
+        "max": 1.590271e-06,
+        "minute": 27
+      },
+      "brain": {
+        "max": 5.391634e-06,
+        "minute": 27
+      },
+      "heart": {
+        "max": 1.248879e-06,
+        "minute": 27
+      },
+      "gut": {
+        "max": 2.502275e-06,
+        "minute": 27
+      },
+      "stomach": {
+        "max": 6.01237e-07,
+        "minute": 27
+      },
+      "liver": {
+        "max": 1.1058797e-05,
+        "minute": 27
+      },
+      "kidney": {
+        "max": 9.02821e-07,
+        "minute": 27
+      },
+      "other": {
+        "max": 2.1476169e-05,
+        "minute": 33
+      },
+      "muscle": {
+        "max": 1.5737784e-05,
+        "minute": 33
+      },
+      "fat": {
+        "max": 9.511283e-06,
+        "minute": 1559
+      },
+      "excluded": {
+        "max": 1.2863417e-05,
+        "minute": 27
+      },
+      "first_loss": {
+        "max": 5.270719e-06,
+        "minute": 33
+      },
+      "urine": {
+        "max": 9.562568e-06,
+        "minute": 1558
+      },
+      "other_loss": {
+        "max": 3.2246843e-05,
+        "minute": 1558
+      },
+      "oral": {
+        "max": 6.6584245e-05,
+        "minute": 33
+      },
+      "renal_in": {
+        "max": 0.00018214825,
+        "minute": 27
+      },
+      "renal_out": {
+        "max": 0.00017834112,
+        "minute": 27
+      },
+      "renal_loss": {
+        "max": 9.987691e-06,
+        "minute": 27
+      },
+      "other_rate": {
+        "max": 4.9789872e-05,
+        "minute": 27
+      },
+      "plasma": {
+        "max": 0.00436803042,
+        "minute": 27
+      }
+    },
+    "together": {
+      "artery": {
+        "max": 3.729384e-06,
+        "minute": 27
+      },
+      "vein": {
+        "max": 1.0967612e-05,
+        "minute": 27
+      },
+      "portal": {
+        "max": 1.236625e-06,
+        "minute": 27
+      },
+      "lungs": {
+        "max": 1.158015e-06,
+        "minute": 27
+      },
+      "brain": {
+        "max": 3.736489e-06,
+        "minute": 27
+      },
+      "heart": {
+        "max": 8.51958e-07,
+        "minute": 27
+      },
+      "gut": {
+        "max": 1.740584e-06,
+        "minute": 27
+      },
+      "stomach": {
+        "max": 4.16553e-07,
+        "minute": 27
+      },
+      "liver": {
+        "max": 9.002075e-06,
+        "minute": 27
+      },
+      "kidney": {
+        "max": 6.6455e-07,
+        "minute": 27
+      },
+      "other": {
+        "max": 1.7550269e-05,
+        "minute": 33
+      },
+      "muscle": {
+        "max": 1.3581621e-05,
+        "minute": 255
+      },
+      "fat": {
+        "max": 9.083943e-06,
+        "minute": 1558
+      },
+      "excluded": {
+        "max": 1.0864325e-05,
+        "minute": 33
+      },
+      "first_loss": {
+        "max": 2.897067e-06,
+        "minute": 33
+      },
+      "urine": {
+        "max": 8.732251e-06,
+        "minute": 1558
+      },
+      "other_loss": {
+        "max": 2.8954214e-05,
+        "minute": 1558
+      },
+      "oral": {
+        "max": 5.4687579e-05,
+        "minute": 33
+      },
+      "renal_in": {
+        "max": 0.00015871718,
+        "minute": 27
+      },
+      "renal_out": {
+        "max": 0.000156722829,
+        "minute": 27
+      },
+      "renal_loss": {
+        "max": 5.861138e-06,
+        "minute": 27
+      },
+      "other_rate": {
+        "max": 3.1461041e-05,
+        "minute": 27
+      },
+      "plasma": {
+        "max": 0.003838929438,
+        "minute": 27
+      }
+    }
+  },
+  "probenecid/wide_both": {
+    "minutes": 2881,
+    "ratio": {
+      "max": 0.000140814991,
+      "minute": 1565
+    },
+    "alone": {
+      "artery": {
+        "max": 4.414661e-06,
+        "minute": 27
+      },
+      "vein": {
+        "max": 1.2616791e-05,
+        "minute": 27
+      },
+      "portal": {
+        "max": 1.239696e-06,
+        "minute": 27
+      },
+      "lungs": {
+        "max": 1.591224e-06,
+        "minute": 27
+      },
+      "brain": {
+        "max": 5.457462e-06,
+        "minute": 27
+      },
+      "heart": {
+        "max": 1.288733e-06,
+        "minute": 27
+      },
+      "gut": {
+        "max": 2.548175e-06,
+        "minute": 27
+      },
+      "stomach": {
+        "max": 5.55927e-07,
+        "minute": 27
+      },
+      "liver": {
+        "max": 1.1231085e-05,
+        "minute": 27
+      },
+      "kidney": {
+        "max": 9.39766e-07,
+        "minute": 27
+      },
+      "other": {
+        "max": 2.1689842e-05,
+        "minute": 33
+      },
+      "muscle": {
+        "max": 1.5951166e-05,
+        "minute": 33
+      },
+      "fat": {
+        "max": 9.710075e-06,
+        "minute": 1558
+      },
+      "excluded": {
+        "max": 1.279866e-05,
+        "minute": 27
+      },
+      "first_loss": {
+        "max": 5.384251e-06,
+        "minute": 33
+      },
+      "urine": {
+        "max": 9.581657e-06,
+        "minute": 1558
+      },
+      "other_loss": {
+        "max": 3.2347814e-05,
+        "minute": 1558
+      },
+      "oral": {
+        "max": 6.7339047e-05,
+        "minute": 33
+      },
+      "renal_in": {
+        "max": 0.000184576076,
+        "minute": 27
+      },
+      "renal_out": {
+        "max": 0.000180656748,
+        "minute": 27
+      },
+      "renal_loss": {
+        "max": 1.0087407e-05,
+        "minute": 27
+      },
+      "other_rate": {
+        "max": 5.055042e-05,
+        "minute": 27
+      },
+      "plasma": {
+        "max": 0.004416182293,
+        "minute": 27
+      }
+    },
+    "together": {
+      "artery": {
+        "max": 3.820733e-06,
+        "minute": 27
+      },
+      "vein": {
+        "max": 1.1019403e-05,
+        "minute": 27
+      },
+      "portal": {
+        "max": 1.287914e-06,
+        "minute": 27
+      },
+      "lungs": {
+        "max": 1.161854e-06,
+        "minute": 27
+      },
+      "brain": {
+        "max": 3.841225e-06,
+        "minute": 27
+      },
+      "heart": {
+        "max": 9.17875e-07,
+        "minute": 27
+      },
+      "gut": {
+        "max": 1.80436e-06,
+        "minute": 27
+      },
+      "stomach": {
+        "max": 4.07257e-07,
+        "minute": 27
+      },
+      "liver": {
+        "max": 9.157604e-06,
+        "minute": 27
+      },
+      "kidney": {
+        "max": 6.94471e-07,
+        "minute": 27
+      },
+      "other": {
+        "max": 1.7701488e-05,
+        "minute": 33
+      },
+      "muscle": {
+        "max": 1.3341851e-05,
+        "minute": 255
+      },
+      "fat": {
+        "max": 9.223962e-06,
+        "minute": 1558
+      },
+      "excluded": {
+        "max": 1.0997945e-05,
+        "minute": 33
+      },
+      "first_loss": {
+        "max": 2.874658e-06,
+        "minute": 33
+      },
+      "urine": {
+        "max": 8.780333e-06,
+        "minute": 1558
+      },
+      "other_loss": {
+        "max": 2.9132669e-05,
+        "minute": 1558
+      },
+      "oral": {
+        "max": 5.5118105e-05,
+        "minute": 33
+      },
+      "renal_in": {
+        "max": 0.000159904828,
+        "minute": 27
+      },
+      "renal_out": {
+        "max": 0.000157986459,
+        "minute": 27
+      },
+      "renal_loss": {
+        "max": 5.847031e-06,
+        "minute": 27
+      },
+      "other_rate": {
+        "max": 3.1706778e-05,
+        "minute": 27
+      },
+      "plasma": {
+        "max": 0.00385705752,
+        "minute": 27
+      }
+    }
+  },
+  "verapamil/narrow_six": {
+    "minutes": 2881,
+    "ratio": {
+      "max": 1.158148e-05,
+      "minute": 1813
+    },
+    "alone": {
+      "artery": {
+        "max": 1.0847029e-05,
+        "minute": 27
+      },
+      "vein": {
+        "max": 3.1327546e-05,
+        "minute": 27
+      },
+      "portal": {
+        "max": 3.137185e-06,
+        "minute": 27
+      },
+      "lungs": {
+        "max": 3.943431e-06,
+        "minute": 27
+      },
+      "brain": {
+        "max": 1.3718375e-05,
+        "minute": 27
+      },
+      "heart": {
+        "max": 3.205084e-06,
+        "minute": 27
+      },
+      "gut": {
+        "max": 6.308089e-06,
+        "minute": 27
+      },
+      "stomach": {
+        "max": 1.479286e-06,
+        "minute": 27
+      },
+      "liver": {
+        "max": 2.7961288e-05,
+        "minute": 27
+      },
+      "kidney": {
+        "max": 2.27106e-06,
+        "minute": 27
+      },
+      "other": {
+        "max": 5.4425578e-05,
+        "minute": 33
+      },
+      "muscle": {
+        "max": 4.0249098e-05,
+        "minute": 33
+      },
+      "fat": {
+        "max": 2.706205e-05,
+        "minute": 1559
+      },
+      "excluded": {
+        "max": 3.2943642e-05,
+        "minute": 27
+      },
+      "first_loss": {
+        "max": 1.4399885e-05,
+        "minute": 33
+      },
+      "urine": {
+        "max": 2.5183762e-05,
+        "minute": 1558
+      },
+      "other_loss": {
+        "max": 8.6418901e-05,
+        "minute": 1558
+      },
+      "oral": {
+        "max": 0.000170418519,
+        "minute": 27
+      },
+      "renal_in": {
+        "max": 0.000457947442,
+        "minute": 27
+      },
+      "renal_out": {
+        "max": 0.000447091264,
+        "minute": 27
+      },
+      "renal_loss": {
+        "max": 2.6619414e-05,
+        "minute": 27
+      },
+      "other_rate": {
+        "max": 0.000132481909,
+        "minute": 27
+      },
+      "plasma": {
+        "max": 0.010965399276,
+        "minute": 27
+      }
+    },
+    "together": {
+      "artery": {
+        "max": 8.46617e-06,
+        "minute": 27
+      },
+      "vein": {
+        "max": 2.4501432e-05,
+        "minute": 27
+      },
+      "portal": {
+        "max": 3.045832e-06,
+        "minute": 27
+      },
+      "lungs": {
+        "max": 3.24634e-06,
+        "minute": 27
+      },
+      "brain": {
+        "max": 1.051854e-05,
+        "minute": 27
+      },
+      "heart": {
+        "max": 2.496788e-06,
+        "minute": 27
+      },
+      "gut": {
+        "max": 4.9144e-06,
+        "minute": 27
+      },
+      "stomach": {
+        "max": 1.156712e-06,
+        "minute": 27
+      },
+      "liver": {
+        "max": 2.6197162e-05,
+        "minute": 27
+      },
+      "kidney": {
+        "max": 1.795942e-06,
+        "minute": 27
+      },
+      "other": {
+        "max": 3.8944546e-05,
+        "minute": 1558
+      },
+      "muscle": {
+        "max": 4.3241234e-05,
+        "minute": 255
+      },
+      "fat": {
+        "max": 2.9655915e-05,
+        "minute": 1558
+      },
+      "excluded": {
+        "max": 2.2699073e-05,
+        "minute": 33
+      },
+      "first_loss": {
+        "max": 9.642845e-06,
+        "minute": 33
+      },
+      "urine": {
+        "max": 2.7566539e-05,
+        "minute": 1558
+      },
+      "other_loss": {
+        "max": 9.4431257e-05,
+        "minute": 1558
+      },
+      "oral": {
+        "max": 0.000119875784,
+        "minute": 33
+      },
+      "renal_in": {
+        "max": 0.000355060351,
+        "minute": 27
+      },
+      "renal_out": {
+        "max": 0.000345396265,
+        "minute": 27
+      },
+      "renal_loss": {
+        "max": 2.0061675e-05,
+        "minute": 27
+      },
+      "other_rate": {
+        "max": 0.000117517424,
+        "minute": 27
+      },
+      "plasma": {
+        "max": 0.008576094254,
+        "minute": 27
+      }
+    }
+  },
+  "verapamil/wide_six": {
+    "minutes": 2881,
+    "ratio": {
+      "max": 2.4283528e-05,
+      "minute": 1561
+    },
+    "alone": {
+      "artery": {
+        "max": 9.737341e-06,
+        "minute": 27
+      },
+      "vein": {
+        "max": 2.8073368e-05,
+        "minute": 27
+      },
+      "portal": {
+        "max": 3.091231e-06,
+        "minute": 27
+      },
+      "lungs": {
+        "max": 3.453576e-06,
+        "minute": 27
+      },
+      "brain": {
+        "max": 1.1544472e-05,
+        "minute": 27
+      },
+      "heart": {
+        "max": 2.766947e-06,
+        "minute": 27
+      },
+      "gut": {
+        "max": 5.352447e-06,
+        "minute": 27
+      },
+      "stomach": {
+        "max": 1.239066e-06,
+        "minute": 27
+      },
+      "liver": {
+        "max": 2.5460148e-05,
+        "minute": 27
+      },
+      "kidney": {
+        "max": 1.92717e-06,
+        "minute": 27
+      },
+      "other": {
+        "max": 4.6832757e-05,
+        "minute": 33
+      },
+      "muscle": {
+        "max": 3.4525548e-05,
+        "minute": 1557
+      },
+      "fat": {
+        "max": 2.4992573e-05,
+        "minute": 1558
+      },
+      "excluded": {
+        "max": 2.6867921e-05,
+        "minute": 33
+      },
+      "first_loss": {
+        "max": 1.2716336e-05,
+        "minute": 33
+      },
+      "urine": {
+        "max": 2.5643104e-05,
+        "minute": 1558
+      },
+      "other_loss": {
+        "max": 8.7924494e-05,
+        "minute": 1558
+      },
+      "oral": {
+        "max": 0.00014648581,
+        "minute": 33
+      },
+      "renal_in": {
+        "max": 0.000408173597,
+        "minute": 27
+      },
+      "renal_out": {
+        "max": 0.00039631273,
+        "minute": 27
+      },
+      "renal_loss": {
+        "max": 2.4230078e-05,
+        "minute": 27
+      },
+      "other_rate": {
+        "max": 0.000129274061,
+        "minute": 27
+      },
+      "plasma": {
+        "max": 0.00982635834,
+        "minute": 27
+      }
+    },
+    "together": {
+      "artery": {
+        "max": 7.897822e-06,
+        "minute": 27
+      },
+      "vein": {
+        "max": 2.2899081e-05,
+        "minute": 27
+      },
+      "portal": {
+        "max": 2.970721e-06,
+        "minute": 27
+      },
+      "lungs": {
+        "max": 2.953526e-06,
+        "minute": 27
+      },
+      "brain": {
+        "max": 9.667651e-06,
+        "minute": 27
+      },
+      "heart": {
+        "max": 2.289156e-06,
+        "minute": 27
+      },
+      "gut": {
+        "max": 4.558348e-06,
+        "minute": 27
+      },
+      "stomach": {
+        "max": 1.020387e-06,
+        "minute": 27
+      },
+      "liver": {
+        "max": 2.4507831e-05,
+        "minute": 27
+      },
+      "kidney": {
+        "max": 1.717625e-06,
+        "minute": 27
+      },
+      "other": {
+        "max": 3.6271485e-05,
+        "minute": 1558
+      },
+      "muscle": {
+        "max": 4.650661e-05,
+        "minute": 255
+      },
+      "fat": {
+        "max": 2.7531728e-05,
+        "minute": 1558
+      },
+      "excluded": {
+        "max": 2.057099e-05,
+        "minute": 33
+      },
+      "first_loss": {
+        "max": 9.620805e-06,
+        "minute": 255
+      },
+      "urine": {
+        "max": 2.7892442e-05,
+        "minute": 1558
+      },
+      "other_loss": {
+        "max": 9.4782291e-05,
+        "minute": 1558
+      },
+      "oral": {
+        "max": 0.000110286607,
+        "minute": 33
+      },
+      "renal_in": {
+        "max": 0.000331834079,
+        "minute": 27
+      },
+      "renal_out": {
+        "max": 0.000322322548,
+        "minute": 27
+      },
+      "renal_loss": {
+        "max": 1.9014828e-05,
+        "minute": 27
+      },
+      "other_rate": {
+        "max": 0.000113501057,
+        "minute": 27
+      },
+      "plasma": {
+        "max": 0.008015232313,
+        "minute": 27
+      }
+    }
+  },
+  "verapamil/wide_noon": {
+    "minutes": 2881,
+    "ratio": {
+      "max": 1.1559154e-05,
+      "minute": 1802
+    },
+    "alone": {
+      "artery": {
+        "max": 9.481027e-06,
+        "minute": 27
+      },
+      "vein": {
+        "max": 2.7340735e-05,
+        "minute": 27
+      },
+      "portal": {
+        "max": 3.207071e-06,
+        "minute": 27
+      },
+      "lungs": {
+        "max": 3.216111e-06,
+        "minute": 27
+      },
+      "brain": {
+        "max": 1.0729742e-05,
+        "minute": 27
+      },
+      "heart": {
+        "max": 2.576504e-06,
+        "minute": 27
+      },
+      "gut": {
+        "max": 4.989785e-06,
+        "minute": 27
+      },
+      "stomach": {
+        "max": 1.111584e-06,
+        "minute": 27
+      },
+      "liver": {
+        "max": 2.4133039e-05,
+        "minute": 27
+      },
+      "kidney": {
+        "max": 1.827449e-06,
+        "minute": 27
+      },
+      "other": {
+        "max": 4.5369336e-05,
+        "minute": 33
+      },
+      "muscle": {
+        "max": 3.6283291e-05,
+        "minute": 1557
+      },
+      "fat": {
+        "max": 2.6242331e-05,
+        "minute": 1559
+      },
+      "excluded": {
+        "max": 2.5124402e-05,
+        "minute": 33
+      },
+      "first_loss": {
+        "max": 1.2652299e-05,
+        "minute": 33
+      },
+      "urine": {
+        "max": 2.6908414e-05,
+        "minute": 1558
+      },
+      "other_loss": {
+        "max": 9.2825107e-05,
+        "minute": 1558
+      },
+      "oral": {
+        "max": 0.000141575763,
+        "minute": 33
+      },
+      "renal_in": {
+        "max": 0.000397584201,
+        "minute": 27
+      },
+      "renal_out": {
+        "max": 0.000384788773,
+        "minute": 27
+      },
+      "renal_loss": {
+        "max": 2.4176021e-05,
+        "minute": 27
+      },
+      "other_rate": {
+        "max": 0.000131388409,
+        "minute": 27
+      },
+      "plasma": {
+        "max": 0.009569918828,
+        "minute": 27
+      }
+    },
+    "together": {
+      "artery": {
+        "max": 7.488604e-06,
+        "minute": 27
+      },
+      "vein": {
+        "max": 2.1655378e-05,
+        "minute": 27
+      },
+      "portal": {
+        "max": 2.913286e-06,
+        "minute": 27
+      },
+      "lungs": {
+        "max": 2.657404e-06,
+        "minute": 27
+      },
+      "brain": {
+        "max": 8.556634e-06,
+        "minute": 27
+      },
+      "heart": {
+        "max": 2.092467e-06,
+        "minute": 27
+      },
+      "gut": {
+        "max": 4.032704e-06,
+        "minute": 27
+      },
+      "stomach": {
+        "max": 8.81139e-07,
+        "minute": 27
+      },
+      "liver": {
+        "max": 2.2223812e-05,
+        "minute": 27
+      },
+      "kidney": {
+        "max": 1.484731e-06,
+        "minute": 27
+      },
+      "other": {
+        "max": 3.8315619e-05,
+        "minute": 1558
+      },
+      "muscle": {
+        "max": 4.8806532e-05,
+        "minute": 255
+      },
+      "fat": {
+        "max": 2.907741e-05,
+        "minute": 1558
+      },
+      "excluded": {
+        "max": 1.8897158e-05,
+        "minute": 255
+      },
+      "first_loss": {
+        "max": 1.0695338e-05,
+        "minute": 255
+      },
+      "urine": {
+        "max": 2.9610422e-05,
+        "minute": 1558
+      },
+      "other_loss": {
+        "max": 0.000101797454,
+        "minute": 1558
+      },
+      "oral": {
+        "max": 0.000114641317,
+        "minute": 255
+      },
+      "renal_in": {
+        "max": 0.00031330259,
+        "minute": 27
+      },
+      "renal_out": {
+        "max": 0.000302982125,
+        "minute": 27
+      },
+      "renal_loss": {
+        "max": 1.8592889e-05,
+        "minute": 27
+      },
+      "other_rate": {
+        "max": 0.00011336811,
+        "minute": 27
+      },
+      "plasma": {
+        "max": 0.00757990645,
+        "minute": 27
+      }
+    }
+  },
+  "verapamil/wide_last": {
+    "minutes": 2881,
+    "ratio": {
+      "max": 2.5090638e-05,
+      "minute": 1568
+    },
+    "alone": {
+      "artery": {
+        "max": 9.744659e-06,
+        "minute": 27
+      },
+      "vein": {
+        "max": 2.8214524e-05,
+        "minute": 27
+      },
+      "portal": {
+        "max": 3.105927e-06,
+        "minute": 27
+      },
+      "lungs": {
+        "max": 3.418114e-06,
+        "minute": 27
+      },
+      "brain": {
+        "max": 1.1651096e-05,
+        "minute": 27
+      },
+      "heart": {
+        "max": 2.716878e-06,
+        "minute": 27
+      },
+      "gut": {
+        "max": 5.353926e-06,
+        "minute": 27
+      },
+      "stomach": {
+        "max": 1.237838e-06,
+        "minute": 27
+      },
+      "liver": {
+        "max": 2.5275739e-05,
+        "minute": 27
+      },
+      "kidney": {
+        "max": 1.986437e-06,
+        "minute": 27
+      },
+      "other": {
+        "max": 4.7377306e-05,
+        "minute": 33
+      },
+      "muscle": {
+        "max": 3.607105e-05,
+        "minute": 1557
+      },
+      "fat": {
+        "max": 2.5337958e-05,
+        "minute": 1558
+      },
+      "excluded": {
+        "max": 2.6864845e-05,
+        "minute": 33
+      },
+      "first_loss": {
+        "max": 1.28227e-05,
+        "minute": 33
+      },
+      "urine": {
+        "max": 2.638872e-05,
+        "minute": 1558
+      },
+      "other_loss": {
+        "max": 9.0148157e-05,
+        "minute": 1558
+      },
+      "oral": {
+        "max": 0.000147387375,
+        "minute": 33
+      },
+      "renal_in": {
+        "max": 0.000410460891,
+        "minute": 27
+      },
+      "renal_out": {
+        "max": 0.000398556662,
+        "minute": 27
+      },
+      "renal_loss": {
+        "max": 2.4558375e-05,
+        "minute": 27
+      },
+      "other_rate": {
+        "max": 0.000130402002,
+        "minute": 27
+      },
+      "plasma": {
+        "max": 0.009875766209,
+        "minute": 27
+      }
+    },
+    "together": {
+      "artery": {
+        "max": 7.736292e-06,
+        "minute": 27
+      },
+      "vein": {
+        "max": 2.2375731e-05,
+        "minute": 27
+      },
+      "portal": {
+        "max": 2.906343e-06,
+        "minute": 27
+      },
+      "lungs": {
+        "max": 2.880673e-06,
+        "minute": 27
+      },
+      "brain": {
+        "max": 9.348303e-06,
+        "minute": 27
+      },
+      "heart": {
+        "max": 2.248815e-06,
+        "minute": 27
+      },
+      "gut": {
+        "max": 4.34716e-06,
+        "minute": 27
+      },
+      "stomach": {
+        "max": 1.046592e-06,
+        "minute": 27
+      },
+      "liver": {
+        "max": 2.3727016e-05,
+        "minute": 27
+      },
+      "kidney": {
+        "max": 1.619299e-06,
+        "minute": 27
+      },
+      "other": {
+        "max": 3.8323869e-05,
+        "minute": 1558
+      },
+      "muscle": {
+        "max": 4.7903368e-05,
+        "minute": 255
+      },
+      "fat": {
+        "max": 2.908681e-05,
+        "minute": 1558
+      },
+      "excluded": {
+        "max": 1.9486415e-05,
+        "minute": 33
+      },
+      "first_loss": {
+        "max": 1.0123551e-05,
+        "minute": 255
+      },
+      "urine": {
+        "max": 3.0148077e-05,
+        "minute": 1558
+      },
+      "other_loss": {
+        "max": 0.000102879311,
+        "minute": 1558
+      },
+      "oral": {
+        "max": 0.000110415481,
+        "minute": 255
+      },
+      "renal_in": {
+        "max": 0.000324752133,
+        "minute": 27
+      },
+      "renal_out": {
+        "max": 0.000314692553,
+        "minute": 27
+      },
+      "renal_loss": {
+        "max": 1.9172745e-05,
+        "minute": 27
+      },
+      "other_rate": {
+        "max": 0.000115285678,
+        "minute": 27
+      },
+      "plasma": {
+        "max": 0.007832047292,
+        "minute": 27
+      }
+    }
+  },
+  "verapamil/wide_both": {
+    "minutes": 2881,
+    "ratio": {
+      "max": 2.7670527e-05,
+      "minute": 1568
+    },
+    "alone": {
+      "artery": {
+        "max": 9.633007e-06,
+        "minute": 27
+      },
+      "vein": {
+        "max": 2.787488e-05,
+        "minute": 27
+      },
+      "portal": {
+        "max": 3.146605e-06,
+        "minute": 27
+      },
+      "lungs": {
+        "max": 3.301093e-06,
+        "minute": 27
+      },
+      "brain": {
+        "max": 1.0934648e-05,
+        "minute": 27
+      },
+      "heart": {
+        "max": 2.58355e-06,
+        "minute": 27
+      },
+      "gut": {
+        "max": 5.047343e-06,
+        "minute": 27
+      },
+      "stomach": {
+        "max": 1.121969e-06,
+        "minute": 27
+      },
+      "liver": {
+        "max": 2.4228373e-05,
+        "minute": 27
+      },
+      "kidney": {
+        "max": 1.90807e-06,
+        "minute": 27
+      },
+      "other": {
+        "max": 4.6732318e-05,
+        "minute": 33
+      },
+      "muscle": {
+        "max": 3.3024871e-05,
+        "minute": 33
+      },
+      "fat": {
+        "max": 2.5152367e-05,
+        "minute": 1559
+      },
+      "excluded": {
+        "max": 2.6634391e-05,
+        "minute": 33
+      },
+      "first_loss": {
+        "max": 1.2653297e-05,
+        "minute": 33
+      },
+      "urine": {
+        "max": 2.4980985e-05,
+        "minute": 1558
+      },
+      "other_loss": {
+        "max": 8.6045495e-05,
+        "minute": 1558
+      },
+      "oral": {
+        "max": 0.000146123887,
+        "minute": 33
+      },
+      "renal_in": {
+        "max": 0.000405184323,
+        "minute": 27
+      },
+      "renal_out": {
+        "max": 0.000392815797,
+        "minute": 27
+      },
+      "renal_loss": {
+        "max": 2.4126672e-05,
+        "minute": 27
+      },
+      "other_rate": {
+        "max": 0.000128984647,
+        "minute": 27
+      },
+      "plasma": {
+        "max": 0.009756882533,
+        "minute": 27
+      }
+    },
+    "together": {
+      "artery": {
+        "max": 7.542011e-06,
+        "minute": 27
+      },
+      "vein": {
+        "max": 2.2017409e-05,
+        "minute": 27
+      },
+      "portal": {
+        "max": 2.940197e-06,
+        "minute": 27
+      },
+      "lungs": {
+        "max": 2.739229e-06,
+        "minute": 27
+      },
+      "brain": {
+        "max": 8.818113e-06,
+        "minute": 27
+      },
+      "heart": {
+        "max": 2.138207e-06,
+        "minute": 27
+      },
+      "gut": {
+        "max": 4.093706e-06,
+        "minute": 27
+      },
+      "stomach": {
+        "max": 9.20135e-07,
+        "minute": 27
+      },
+      "liver": {
+        "max": 2.2774776e-05,
+        "minute": 27
+      },
+      "kidney": {
+        "max": 1.53593e-06,
+        "minute": 27
+      },
+      "other": {
+        "max": 3.7808937e-05,
+        "minute": 1558
+      },
+      "muscle": {
+        "max": 4.7713967e-05,
+        "minute": 255
+      },
+      "fat": {
+        "max": 2.8702661e-05,
+        "minute": 1558
+      },
+      "excluded": {
+        "max": 1.9250291e-05,
+        "minute": 33
+      },
+      "first_loss": {
+        "max": 1.0247665e-05,
+        "minute": 255
+      },
+      "urine": {
+        "max": 2.9063893e-05,
+        "minute": 1558
+      },
+      "other_loss": {
+        "max": 9.9500625e-05,
+        "minute": 1558
+      },
+      "oral": {
+        "max": 0.000111840072,
+        "minute": 255
+      },
+      "renal_in": {
+        "max": 0.000319219884,
+        "minute": 27
+      },
+      "renal_out": {
+        "max": 0.000308888299,
+        "minute": 27
+      },
+      "renal_loss": {
+        "max": 1.8782467e-05,
+        "minute": 27
+      },
+      "other_rate": {
+        "max": 0.000114452799,
+        "minute": 27
+      },
+      "plasma": {
+        "max": 0.007706626018,
+        "minute": 27
+      }
+    }
+  }
+}

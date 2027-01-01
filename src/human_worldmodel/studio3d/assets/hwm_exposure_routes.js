@@ -20,11 +20,24 @@
   }
   function measure(key, mode) {
     check(Object.hasOwn(profiles, key));
-    const group = profiles[key];
+    return trajectory(key, mode, profiles[key], clock);
+  }
+  function paired(key, arm, mode) {
+    const d = S.ExposurePairedData;
+    check(Object.hasOwn(d.pairs, key) && ['alone', 'together'].includes(arm));
+    check(
+      d.scale === scale && fields.length === d.fields.length && fields.every((k, j) => d.fields[j] === k),
+    );
+    // Unlike an excretion trial, a pair has no observed urinary series
+    // in this dataset. Only the paired analysis defines its error clock.
+    const { group, model, at, hours, plasma, percent } = trajectory(key, mode, d.pairs[key][arm], d.clock);
+    return { key, arm, mode, group, model, at, hours, plasma, percent };
+  }
+  function trajectory(key, mode, group, grid) {
     check(Object.hasOwn(group.models, mode));
     const frozen = group.models[mode],
       rows = frozen.trajectory,
-      hours = clock.slice(0, rows.length);
+      hours = grid.slice(0, rows.length);
     check(hours.at(-1) === group.through);
     const params = S.ExposureData.fast;
     const model = { flow: { B: 1 - params.hct + params.hct * params.cells }, p: params, mw: 450.91 };
@@ -367,5 +380,15 @@
     });
     return [header, ...rows].join('\n') + '\n';
   }
-  S.ExposureRoutes = Object.freeze({ measure, compare, collect, profiles, cut, defaults, csv, urineCsv });
+  S.ExposureRoutes = Object.freeze({
+    measure,
+    paired,
+    compare,
+    collect,
+    profiles,
+    cut,
+    defaults,
+    csv,
+    urineCsv,
+  });
 })(globalThis.HWMStudio);

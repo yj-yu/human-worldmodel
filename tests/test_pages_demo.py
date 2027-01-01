@@ -28703,11 +28703,42 @@ def test_drug_distribution_does_not_dose_the_body_and_replays_held_out_groups(st
     assert "glucose" not in lines[0]
     assert float(lines[1].split(",")[lines[0].split(",").index("oral_mg")]) == 41
     choose("tab", "interactions")
-    assert "2.380" in text("paired")
+    assert "2.380" in text("pair-observed")
     page.press("#xp-ddi", "End")
-    assert "0.989" in text("paired") and "1.872" in text("computed")
+    assert "0.989" in text("pair-observed") and "1.872" in text("computed")
     page.select_option("#xp-pair", "probenecid")
     assert "32.7" in text("explain")
+    page.click("#xp-pair-next-study")
+    page.wait_for_selector("#xp-p-plot svg:visible")
+    page.wait_for_selector("#xp-p-canvas #xp-body canvas:visible")
+    assert page.input_value("#xp-p-drug") == "probenecid"
+    page.select_option("#xp-p-drug", "gemfibrozil")
+    assert "3.01" in text("p-y") and "2.42" in text("p-fit")
+    assert "1.40" in text("p-read") and "0.45" in text("p-read")
+    page.select_option("#xp-p-panel", "narrow_six")
+    assert "0.84" in text("p-fit")
+    page.click("#xp-p-last")
+    assert "23" in text("p-time") and "예측 후" in text("p-role")
+    page.select_option("#xp-p-panel", "wide_last")
+    assert "입력" in text("p-role")
+    page.click("#xp-p-early")
+    choose("p-metric", "plasma")
+    choose("p-arm", "alone")
+    choose("p-layer", "blood")
+    page.wait_for_selector("#xp-p-canvas #xp-inset canvas:visible")
+    page.click("#xp-p-mass summary")
+    assert "비결합" in text("p-ledger")
+    with page.expect_download() as out:
+        page.click("#xp-p-csv")
+    rows = out.value.path().read_text().splitlines()
+    assert len(rows) == 15
+    assert rows[-1].startswith("gemfibrozil,NCT01301742,25,fed,wide_last,1+2+6+23,47,future,1,")
+    page.click("#xp-p-mass summary")
+    choose("tab", "routes")
+    page.wait_for_selector("#xp-r-mount #xp-stage")
+    choose("tab", "paired")
+    assert page.input_value("#xp-p-drug") == "gemfibrozil"
+    choose("p-layer", "body")
     choose("tab", "forecast")
     page.wait_for_selector("#xp-predict svg:visible", timeout=60000)
     assert "32.9" in text("pred") and "47.1" in text("obs")
@@ -28803,9 +28834,21 @@ def test_drug_distribution_does_not_dose_the_body_and_replays_held_out_groups(st
     assert page.locator("#xp-r-mount #xp-stage").count() == 0
     assert page.input_value("#xp-time") == "120"
     page.set_viewport_size({"width": 356, "height": 756})
-    for tab in ("map", "blood", "kidney", "tracer", "interactions", "forecast", "cases", "routes", "evidence"):
+    for tab in (
+        "map", "blood", "kidney", "tracer", "interactions", "paired",
+        "forecast", "cases", "routes", "evidence",
+    ):
         choose("tab", tab)
         assert page.eval_on_selector("#xp-shell", "e=>e.scrollWidth<=e.clientWidth+1")
+    page.click('#w-dialog [data-w="dismiss"]')
+    page.fill("#w-prompt", "약물 실험 병용 비교 리팜피신")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#xp-p-plot svg:visible")
+    assert page.input_value("#xp-p-drug") == "rifampicin"
+    page.click("#xp-p-compare")
+    assert page.evaluate("document.activeElement.id") == "xp-p-plot"
+    page.click("#xp-p-back")
+    assert page.evaluate("document.activeElement.id") == "xp-p-drug"
     page.click('#w-dialog [data-w="dismiss"]')
     page.fill("#w-prompt", "약물 실험 악화 사례")
     page.press("#w-prompt", "Enter")

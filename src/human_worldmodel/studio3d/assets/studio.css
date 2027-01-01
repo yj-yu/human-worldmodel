@@ -92561,8 +92561,8 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #xp-shell :is(.xp-switch,.xp-tools,.xp-row){gap:5px}
  #xp-shell nav .xp-switch button{padding:5px;min-height:33px}
  #xp-shell nav .xp-switch{display:grid;grid-template-columns:repeat(12,minmax(0,1fr))}
- #xp-shell nav button{grid-column:span 3}
- #xp-shell nav button:nth-child(n+5){grid-column:span 3}
+ #xp-shell nav button{grid-column:span 4}
+ #xp-shell nav button:nth-child(n+7){grid-column:span 3}
  #xp-shell .xp-stat strong{font-size:21px}
  #xp-shell #xp-stage{height:clamp(303px,47dvh,413px)}
  #xp-shell .xp-header{padding:8px 11px}
@@ -92705,7 +92705,6 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #xp-shell #xp-routes .xp-r-curves .xp-graph{height:201px}
 }
 @media(max-width:650px){
- #hwm-world #xp-shell nav .xp-switch button:nth-child(n){grid-column:span 4}
  #hwm-world #xp-shell .xp-only{display:none}
  #hwm-world #xp-r-bar .xp-tools{display:grid;grid-template-columns:minmax(0,1.37fr) minmax(0,1fr);width:100%}
  #hwm-world #xp-shell #xp-r-bar select{width:100%;font-size:11.8px;padding:3px 4px;text-overflow:ellipsis}
@@ -92744,3 +92743,88 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 #hwm-world #xp-shell #xp-r-layout #xp-r-worst{color:#ffd593;border-color:#94693e}
 #xp-r-layout #xp-r-read small{flex:1 0 60%}
 #xp-r-layout #xp-r-read>div>span:first-of-type{flex:1 0 auto}
+
+/* Paired historical plasma observations. Keep the clock next to the
+   anatomy on wide screens, then put the two cards in reading order. */
+#xp-p-bar{display:flex;gap:8px 15px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+#xp-p-bar .xp-tools>span{font-size:12px;color:#b1c8d9}
+#xp-p-bar .xp-tools{min-width:0}
+#xp-p-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);align-items:start;gap:12px}
+#xp-p-view{position:sticky;top:9px;min-width:0}
+#xp-p-view:has(details[open]){position:static}
+#xp-p-results{display:grid;gap:10px;min-width:0}
+#xp-p-results section{min-width:0}
+#hwm-world #xp-shell #xp-paired .xp-inset{padding:12px 15px;gap:9px}
+#hwm-world #xp-shell #xp-p-view #xp-stage{height:clamp(319px,calc(95dvh - 421px),575px)}
+#hwm-world #xp-shell #xp-p-view .xp-header .xp-switch{min-width:0;flex-wrap:nowrap}
+#hwm-world #xp-shell #xp-p-view .xp-header .xp-switch button{display:inline-flex;min-width:0;width:auto;font-size:13px;padding:6px 10px;justify-content:center;align-items:center}
+#hwm-world #xp-shell #xp-p-view .xp-header .xp-tools button{width:34px}
+#hwm-world #xp-shell :is(#xp-p-scale,#xp-p-csv,#xp-p-back){width:auto;flex:none;padding:4px 8px;font-size:12px}
+#hwm-world #xp-shell :is(#xp-p-compare,#xp-p-back){display:none}
+#hwm-world #xp-shell #xp-paired #xp-p-worst{color:#ffd596;border-color:#8e6a44}
+#hwm-world #xp-shell #xp-p-bar .xp-tools{padding:0}
+#hwm-world #xp-shell #xp-p-view .xp-p-timebar .xp-tools{padding:0}
+#xp-p-bar,#xp-p-results{scroll-margin-top:9px}
+#xp-shell #xp-paired #xp-p-plot{height:clamp(170px,24dvh,289px)}
+#xp-p-layout .xp-p-timebar strong{font-variant-numeric:tabular-nums;font-size:18px;letter-spacing:-.02em}
+#xp-p-site{font-size:13px;font-variant-numeric:tabular-nums;color:var(--teal)}
+#xp-p-at{font-size:16px;font-weight:660}
+#xp-p-role{color:#bcd4eb;font-size:12px;padding:3px 10px;border-radius:20px;border:1px solid #47617b}
+#xp-p-role[data-kind=input]{background:#22385e;color:#b2d2ff}
+#xp-p-role[data-kind=future]{background:#2e2b24;color:#ffd297;border-color:#756347}
+#xp-p-results .xp-stat{padding:7px 11px}
+#xp-p-results .xp-stats{font-variant-numeric:tabular-nums}
+#xp-p-read>div{display:grid;grid-template-columns:1.05fr repeat(3,1fr);padding:4px 0;gap:4px;font-size:13px;align-items:baseline;text-align:right;border-top:1px solid #2c4358;font-variant-numeric:tabular-nums}
+#xp-p-read>div:first-child{border-top:none;color:#9fbacc;font-size:12px}
+#xp-p-read>div>*:first-child{text-align:left}
+#xp-shell #xp-p-results #xp-p-note{min-height:2.7em;line-height:1.44;font-size:12.5px}
+#xp-p-legend small{display:block;margin-top:3px}
+#xp-p-ledger{padding-top:9px}
+#xp-p-layout .xp-scene-key{min-height:18px}
+#xp-shell #xp-p-later button{min-height:25px;padding:3px 10px}
+#xp-p-later td:nth-child(2){color:var(--amber)}
+#xp-p-later td:nth-child(3){color:var(--teal)}
+@media(max-width:1090px){
+ #xp-shell #xp-p-layout .xp-inset{gap:7px}
+ #hwm-world #xp-shell #xp-paired .xp-inset{padding:10px}
+ #xp-shell #xp-paired button{font-size:12px}
+}
+@media(max-width:930px){
+ #xp-p-layout{grid-template-columns:minmax(0,1fr)}
+ #hwm-world #xp-shell :is(#xp-p-compare,#xp-p-back){display:block;color:#97f6de}
+ #hwm-world #xp-shell #xp-p-compare{width:100%;margin-bottom:8px;background:#123238;border-color:#427374;font-variant-numeric:tabular-nums}
+ #xp-p-view{position:static}
+ #hwm-world #xp-shell #xp-p-view #xp-stage{height:clamp(268px,43dvh,445px)}
+}
+@media(max-width:650px){
+ #xp-shell #xp-p-bar{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+ #xp-shell #xp-p-bar .xp-tools{justify-content:space-between;flex-wrap:nowrap}
+ #xp-shell #xp-p-bar .xp-tools>select{min-width:0;max-width:64%}
+ #xp-shell #xp-p-study{order:3}
+ #xp-p-layout .xp-pair{flex-wrap:wrap}
+ #xp-p-layout .xp-stat{padding:6px 7px}
+ #hwm-world #xp-shell #xp-p-view .xp-header{min-height:49px;padding:7px}
+ #xp-shell #xp-paired :is(.xp-header,.xp-times) button{padding-inline:5px}
+ #hwm-world #xp-shell #xp-p-view .xp-header .xp-switch button{font-size:12px;padding-inline:6px}
+ #hwm-world #xp-shell #xp-p-view .xp-header .xp-tools button{width:29px}
+ #xp-shell #xp-p-layout .xp-p-timebar strong{font-size:15px}
+ #xp-shell #xp-p-read>div{font-size:12px}
+ #xp-p-layout .xp-scene-key{font-size:11px;gap:4px}
+ #xp-p-layout .xp-scene-key i{width:38px}
+ #hwm-world #xp-shell #xp-paired #xp-p-plot{height:192px}
+ #xp-shell #xp-paired .xp-p-timebar select{width:87px}
+}
+@media(max-width:400px){
+ #hwm-world #xp-shell #xp-paired .xp-inset{padding:8px}
+ #hwm-world #xp-shell #xp-paired :is(.xp-times,.xp-tools,.xp-switch) button{padding:4px;font-size:11.5px}
+ #hwm-world #xp-shell #xp-paired .xp-times{gap:3px}
+ #xp-p-site{font-size:11.5px}
+ #xp-shell #xp-paired .xp-stat{padding:5px}
+ #xp-p-layout #xp-p-later :is(td,th){padding-inline:4px}
+ #hwm-world #xp-shell #xp-p-view .xp-header .xp-switch button{font-size:11.5px;padding-inline:4px}
+ #hwm-world #xp-shell #xp-p-results :is(#xp-p-back,#xp-p-scale){font-size:11px;padding-inline:4px}
+ #hwm-world #xp-shell #xp-p-compare{font-size:11.5px;padding-inline:2px}
+ #xp-p-layout .xp-p-timebar{flex-wrap:nowrap}
+ #xp-shell #xp-p-read>div{font-size:11.5px}
+ #xp-p-layout .xp-scene-key{font-size:10px}
+}

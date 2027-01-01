@@ -12,6 +12,7 @@
     kidney: t('신장과 표적', 'Kidney & target'),
     tracer: t('가상 물질', 'Tracer'),
     interactions: t('약물 상호작용', 'Interactions'),
+    paired: t('단독·병용', 'Paired studies'),
     forecast: t('관측값 보정', 'Forecast'),
     cases: t('사례 비교', 'Cases'),
     routes: t('배출 경로', 'Excretion'),
@@ -210,8 +211,8 @@
  <section class="xp-card xp-inset">
  <div class="xp-row"><h3>${t('병용 시점별 농도비', 'Concentration ratio over time')}</h3>
  ${select('pair', t('엠파글리플로진과 함께 사용된 물질', 'Co-exposure in the study'), pairs(t))}</div>
- <small id="xp-pair-study"></small>
- <div class="xp-stats">${readout('paired', t('관측 비', 'Observed'), '×', 'xp-gold')}${readout('computed', t('청소율 모형', 'Clearance model'), '×', 'xp-mint')}${readout('diff', t('모형 − 관측', 'Model − observation'), '×')}</div>
+ <div class="xp-row"><small id="xp-pair-study"></small>${btn('pair-next-study', t('단독·병용 3D 비교 →', 'Compare in 3D →'))}</div>
+ <div class="xp-stats">${readout('pair-observed', t('관측 비', 'Observed'), '×', 'xp-gold')}${readout('computed', t('청소율 모형', 'Clearance model'), '×', 'xp-mint')}${readout('diff', t('모형 − 관측', 'Model − observation'), '×')}</div>
  <div class="xp-row"><b id="xp-pair-hour"></b> <small>${t('병용 / 단독 · 점을 누르면 이동', 'Combined / alone · Select a point')}</small></div>
  ${graph('ddi', t('연구의 채혈 시간', 'Study sampling time'))}
  ${legend([
@@ -302,7 +303,7 @@
  <div id="xp-panel">${trace(t)}${sitePanel(t)}${blood(t)}${renal(t)}${tracer(t)}
  <div id="xp-actions" class="xp-row"><small id="xp-check"></small><div class="xp-tools">${btn('reset', t('실험 초기화', 'Reset lab'))}${btn('save', 'CSV')}</div></div>
  </div></div>
- ${interactions(t)}${forecasts(t)}${S.ExposureReview.markup(t)}${S.ExposureRoutesUI.markup(t)}${evidence(t)}
+ ${interactions(t)}${S.ExposurePairedUI.markup(t)}${forecasts(t)}${S.ExposureReview.markup(t)}${S.ExposureRoutesUI.markup(t)}${evidence(t)}
  <small id="xp-caution">${t('연구용 시뮬레이션입니다. 개인의 진단, 투약, 병용 판단에 사용할 수 없습니다.', 'Research simulation. Unsuitable for diagnosis, dosing or decisions about combining medicines.')}</small>
  </div>`;
   }
@@ -311,6 +312,10 @@
     tabs,
     organs,
     layers,
+    btn,
+    group,
+    select,
+    graph,
     pairs,
     tracerFields,
     flowFields,
