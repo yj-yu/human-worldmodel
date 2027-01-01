@@ -1,0 +1,1722 @@
+{
+  "forecast": "a26a0989de8baa780a7bc2f829cb3ce2010cfe14736133f1d198c07a35fc86f9",
+  "score": "8347607f39d7e651b0fae49fbc3c93e40eda527f01d97cfbac62c23ce53a6168",
+  "draws": 20000,
+  "seed": 1245109,
+  "sigma": [
+    0.0,
+    0.6,
+    1.0
+  ],
+  "summaries": {
+    "0.0": {
+      "control": {
+        "n": 17,
+        "outside": 12,
+        "largest_mean_gap": 0.000590519,
+        "largest_sd_gap": 0.000359421,
+        "sd_scale_count": 16,
+        "median_sd_scale_ratio": 0.408211659,
+        "smaller_than_report": 16
+      },
+      "active": {
+        "n": 7,
+        "outside": 2,
+        "largest_mean_gap": 0.000624661,
+        "largest_sd_gap": 0.000364037,
+        "sd_scale_count": 0,
+        "median_sd_scale_ratio": null,
+        "smaller_than_report": 0
+      },
+      "pairs": {
+        "studies": 7,
+        "same_direction": 5,
+        "common": {
+          "observed": 0.175316979,
+          "root_mean_variance": 0.028041588,
+          "mc_rms": 0.02806748,
+          "mc_q": [
+            0.013101391,
+            0.026185328,
+            0.044501785
+          ]
+        },
+        "between": {
+          "observed": 0.102622049,
+          "root_mean_variance": 0.056083176,
+          "mc_rms": 0.055971579,
+          "mc_q": [
+            0.025951228,
+            0.052202409,
+            0.088089294
+          ]
+        }
+      }
+    },
+    "0.6": {
+      "control": {
+        "n": 17,
+        "outside": 8,
+        "largest_mean_gap": 0.00100742,
+        "largest_sd_gap": 0.001212051,
+        "sd_scale_count": 16,
+        "median_sd_scale_ratio": 0.918765564,
+        "smaller_than_report": 9
+      },
+      "active": {
+        "n": 7,
+        "outside": 0,
+        "largest_mean_gap": 0.000831425,
+        "largest_sd_gap": 0.000689303,
+        "sd_scale_count": 0,
+        "median_sd_scale_ratio": null,
+        "smaller_than_report": 0
+      },
+      "pairs": {
+        "studies": 7,
+        "same_direction": 5,
+        "common": {
+          "observed": 0.175316979,
+          "root_mean_variance": 0.073700706,
+          "mc_rms": 0.073713259,
+          "mc_q": [
+            0.034994865,
+            0.06949491,
+            0.114768788
+          ]
+        },
+        "between": {
+          "observed": 0.102622049,
+          "root_mean_variance": 0.094971516,
+          "mc_rms": 0.095108368,
+          "mc_q": [
+            0.044797302,
+            0.089297091,
+            0.148416793
+          ]
+        }
+      }
+    },
+    "1.0": {
+      "control": {
+        "n": 17,
+        "outside": 4,
+        "largest_mean_gap": 0.00141659,
+        "largest_sd_gap": 0.001704486,
+        "sd_scale_count": 16,
+        "median_sd_scale_ratio": 1.424556239,
+        "smaller_than_report": 0
+      },
+      "active": {
+        "n": 7,
+        "outside": 0,
+        "largest_mean_gap": 0.001067102,
+        "largest_sd_gap": 0.000769317,
+        "sd_scale_count": 0,
+        "median_sd_scale_ratio": null,
+        "smaller_than_report": 0
+      },
+      "pairs": {
+        "studies": 7,
+        "same_direction": 5,
+        "common": {
+          "observed": 0.175316979,
+          "root_mean_variance": 0.117005965,
+          "mc_rms": 0.1170173,
+          "mc_q": [
+            0.055107829,
+            0.110390934,
+            0.182324043
+          ]
+        },
+        "between": {
+          "observed": 0.102622049,
+          "root_mean_variance": 0.139508883,
+          "mc_rms": 0.139688186,
+          "mc_q": [
+            0.065832589,
+            0.131163846,
+            0.218048181
+          ]
+        }
+      }
+    }
+  },
+  "studies": {
+    "NCT01193218": {
+      "n": {
+        "0": 109,
+        "10": 109,
+        "25": 109
+      },
+      "contrasts": {
+        "10-0": {
+          "observed": -0.7,
+          "paired": -0.665964558,
+          "error": 0.034035442,
+          "reference_scale": 0.076532019,
+          "scenarios": {
+            "0.0": {
+              "variance": {
+                "recruitment": 0.000485991,
+                "allocation": 0.000971982,
+                "total": 0.001457973
+              },
+              "sd": 0.038183419,
+              "mc_sd": 0.038426199,
+              "mean": -0.665930416,
+              "q": [
+                -0.743903702,
+                -0.664984095,
+                -0.593393785
+              ],
+              "above_zero": 0,
+              "at_least_observed": 16220,
+              "outside": false
+            },
+            "0.6": {
+              "variance": {
+                "recruitment": 0.000485991,
+                "allocation": 0.007577487,
+                "total": 0.008063478
+              },
+              "sd": 0.089796871,
+              "mc_sd": 0.089899303,
+              "mean": -0.666605305,
+              "q": [
+                -0.843874546,
+                -0.666655371,
+                -0.490456683
+              ],
+              "above_zero": 0,
+              "at_least_observed": 12875,
+              "outside": false
+            },
+            "1.0": {
+              "variance": {
+                "recruitment": 0.000485991,
+                "allocation": 0.019320606,
+                "total": 0.019806597
+              },
+              "sd": 0.140735913,
+              "mc_sd": 0.14061366,
+              "mean": -0.667055231,
+              "q": [
+                -0.945732375,
+                -0.666385345,
+                -0.389932876
+              ],
+              "above_zero": 0,
+              "at_least_observed": 11859,
+              "outside": false
+            }
+          }
+        },
+        "25-0": {
+          "observed": -0.95,
+          "paired": -0.759862777,
+          "error": 0.190137223,
+          "reference_scale": 0.076532019,
+          "scenarios": {
+            "0.0": {
+              "variance": {
+                "recruitment": 0.000593276,
+                "allocation": 0.001186552,
+                "total": 0.001779828
+              },
+              "sd": 0.042188009,
+              "mc_sd": 0.042421283,
+              "mean": -0.760453296,
+              "q": [
+                -0.845824761,
+                -0.759719931,
+                -0.680131038
+              ],
+              "above_zero": 0,
+              "at_least_observed": 19998,
+              "outside": true
+            },
+            "0.6": {
+              "variance": {
+                "recruitment": 0.000593276,
+                "allocation": 0.007792057,
+                "total": 0.008385333
+              },
+              "sd": 0.091571462,
+              "mc_sd": 0.091322982,
+              "mean": -0.760539627,
+              "q": [
+                -0.941176253,
+                -0.760900816,
+                -0.583349188
+              ],
+              "above_zero": 0,
+              "at_least_observed": 19599,
+              "outside": true
+            },
+            "1.0": {
+              "variance": {
+                "recruitment": 0.000593276,
+                "allocation": 0.019535176,
+                "total": 0.020128452
+              },
+              "sd": 0.141874776,
+              "mc_sd": 0.141340505,
+              "mean": -0.76059718,
+              "q": [
+                -1.036115913,
+                -0.761700564,
+                -0.485607021
+              ],
+              "above_zero": 0,
+              "at_least_observed": 18226,
+              "outside": false
+            }
+          }
+        },
+        "25-10": {
+          "observed": -0.25,
+          "paired": -0.093898219,
+          "error": 0.156101781,
+          "reference_scale": null,
+          "scenarios": {
+            "0.0": {
+              "variance": {
+                "recruitment": 8.825e-06,
+                "allocation": 0.003228976,
+                "total": 0.003237802
+              },
+              "sd": 0.056901683,
+              "mc_sd": 0.05726572,
+              "mean": -0.09452288,
+              "q": [
+                -0.206354866,
+                -0.095201335,
+                0.017278323
+              ],
+              "above_zero": 1011,
+              "at_least_observed": 19923,
+              "outside": true
+            },
+            "0.6": {
+              "variance": {
+                "recruitment": 8.825e-06,
+                "allocation": 0.009834481,
+                "total": 0.009843306
+              },
+              "sd": 0.099213437,
+              "mc_sd": 0.099665118,
+              "mean": -0.093934322,
+              "q": [
+                -0.288668336,
+                -0.093975891,
+                0.100717882
+              ],
+              "above_zero": 3478,
+              "at_least_observed": 18864,
+              "outside": false
+            },
+            "1.0": {
+              "variance": {
+                "recruitment": 8.825e-06,
+                "allocation": 0.0215776,
+                "total": 0.021586425
+              },
+              "sd": 0.146923196,
+              "mc_sd": 0.147395441,
+              "mean": -0.093541949,
+              "q": [
+                -0.381246057,
+                -0.093873011,
+                0.19541543
+              ],
+              "above_zero": 5318,
+              "at_least_observed": 17109,
+              "outside": false
+            }
+          }
+        }
+      }
+    },
+    "NCT01306214": {
+      "n": {
+        "0": 188,
+        "10": 186,
+        "25": 189
+      },
+      "contrasts": {
+        "10-0": {
+          "observed": -0.44,
+          "paired": -0.691946424,
+          "error": -0.251946424,
+          "reference_scale": 0.075845361,
+          "scenarios": {
+            "0.0": {
+              "variance": {
+                "recruitment": 0.000306837,
+                "allocation": 0.000621923,
+                "total": 0.00092876
+              },
+              "sd": 0.030475569,
+              "mc_sd": 0.030283953,
+              "mean": -0.691978445,
+              "q": [
+                -0.753193794,
+                -0.691230755,
+                -0.634935064
+              ],
+              "above_zero": 0,
+              "at_least_observed": 0,
+              "outside": true
+            },
+            "0.6": {
+              "variance": {
+                "recruitment": 0.000306837,
+                "allocation": 0.0044723,
+                "total": 0.004779138
+              },
+              "sd": 0.069131308,
+              "mc_sd": 0.069340574,
+              "mean": -0.692177812,
+              "q": [
+                -0.828090855,
+                -0.691617718,
+                -0.556922477
+              ],
+              "above_zero": 0,
+              "at_least_observed": 2,
+              "outside": true
+            },
+            "1.0": {
+              "variance": {
+                "recruitment": 0.000306837,
+                "allocation": 0.011317416,
+                "total": 0.011624253
+              },
+              "sd": 0.107815831,
+              "mc_sd": 0.108267991,
+              "mean": -0.692310723,
+              "q": [
+                -0.905821426,
+                -0.691860962,
+                -0.481098334
+              ],
+              "above_zero": 0,
+              "at_least_observed": 201,
+              "outside": true
+            }
+          }
+        },
+        "25-0": {
+          "observed": -0.52,
+          "paired": -0.787381439,
+          "error": -0.267381439,
+          "reference_scale": 0.075845361,
+          "scenarios": {
+            "0.0": {
+              "variance": {
+                "recruitment": 0.000373826,
+                "allocation": 0.000739741,
+                "total": 0.001113567
+              },
+              "sd": 0.033370154,
+              "mc_sd": 0.033332795,
+              "mean": -0.787356948,
+              "q": [
+                -0.854285888,
+                -0.787001997,
+                -0.72366186
+              ],
+              "above_zero": 0,
+              "at_least_observed": 0,
+              "outside": true
+            },
+            "0.6": {
+              "variance": {
+                "recruitment": 0.000373826,
+                "allocation": 0.004559396,
+                "total": 0.004933223
+              },
+              "sd": 0.070236904,
+              "mc_sd": 0.069918998,
+              "mean": -0.787031445,
+              "q": [
+                -0.923563407,
+                -0.78712768,
+                -0.650023724
+              ],
+              "above_zero": 0,
+              "at_least_observed": 4,
+              "outside": true
+            },
+            "1.0": {
+              "variance": {
+                "recruitment": 0.000373826,
+                "allocation": 0.011349895,
+                "total": 0.011723721
+              },
+              "sd": 0.108276135,
+              "mc_sd": 0.107915859,
+              "mean": -0.786814443,
+              "q": [
+                -0.998671332,
+                -0.787623537,
+                -0.574228623
+              ],
+              "above_zero": 0,
+              "at_least_observed": 121,
+              "outside": true
+            }
+          }
+        },
+        "25-10": {
+          "observed": -0.08,
+          "paired": -0.095435016,
+          "error": -0.015435016,
+          "reference_scale": null,
+          "scenarios": {
+            "0.0": {
+              "variance": {
+                "recruitment": 5.451e-06,
+                "allocation": 0.002036877,
+                "total": 0.002042327
+              },
+              "sd": 0.045192118,
+              "mc_sd": 0.044860019,
+              "mean": -0.095378502,
+              "q": [
+                -0.183427683,
+                -0.095249226,
+                -0.007301301
+              ],
+              "above_zero": 334,
+              "at_least_observed": 7353,
+              "outside": false
+            },
+            "0.6": {
+              "variance": {
+                "recruitment": 5.451e-06,
+                "allocation": 0.005877122,
+                "total": 0.005882573
+              },
+              "sd": 0.076697935,
+              "mc_sd": 0.076122313,
+              "mean": -0.094853633,
+              "q": [
+                -0.244045176,
+                -0.094957396,
+                0.055490373
+              ],
+              "above_zero": 2149,
+              "at_least_observed": 8431,
+              "outside": false
+            },
+            "1.0": {
+              "variance": {
+                "recruitment": 5.451e-06,
+                "allocation": 0.012704226,
+                "total": 0.012709677
+              },
+              "sd": 0.112737203,
+              "mc_sd": 0.112197057,
+              "mean": -0.094503721,
+              "q": [
+                -0.312467625,
+                -0.094495252,
+                0.125486966
+              ],
+              "above_zero": 3929,
+              "at_least_observed": 8887,
+              "outside": false
+            }
+          }
+        }
+      }
+    },
+    "NCT01370005": {
+      "n": {
+        "0": 271,
+        "10": 276,
+        "25": 276
+      },
+      "contrasts": {
+        "10-0": {
+          "observed": -0.62,
+          "paired": -0.619763862,
+          "error": 0.000236138,
+          "reference_scale": 0.051021346,
+          "scenarios": {
+            "0.0": {
+              "variance": {
+                "recruitment": 0.000174697,
+                "allocation": 0.000346229,
+                "total": 0.000520926
+              },
+              "sd": 0.022823805,
+              "mc_sd": 0.022787013,
+              "mean": -0.619826529,
+              "q": [
+                -0.664823233,
+                -0.619451305,
+                -0.57590593
+              ],
+              "above_zero": 0,
+              "at_least_observed": 10183,
+              "outside": false
+            },
+            "0.6": {
+              "variance": {
+                "recruitment": 0.000174697,
+                "allocation": 0.00297899,
+                "total": 0.003153687
+              },
+              "sd": 0.056157699,
+              "mc_sd": 0.055883729,
+              "mean": -0.620089445,
+              "q": [
+                -0.729519674,
+                -0.620309207,
+                -0.510959604
+              ],
+              "above_zero": 0,
+              "at_least_observed": 9953,
+              "outside": false
+            },
+            "1.0": {
+              "variance": {
+                "recruitment": 0.000174697,
+                "allocation": 0.007659454,
+                "total": 0.007834151
+              },
+              "sd": 0.088510742,
+              "mc_sd": 0.088110435,
+              "mean": -0.620264722,
+              "q": [
+                -0.791866862,
+                -0.620602015,
+                -0.448372873
+              ],
+              "above_zero": 0,
+              "at_least_observed": 9945,
+              "outside": false
+            }
+          }
+        },
+        "25-0": {
+          "observed": -0.66,
+          "paired": -0.704861481,
+          "error": -0.044861481,
+          "reference_scale": 0.051021346,
+          "scenarios": {
+            "0.0": {
+              "variance": {
+                "recruitment": 0.000213549,
+                "allocation": 0.000423229,
+                "total": 0.000636777
+              },
+              "sd": 0.025234449,
+              "mc_sd": 0.02527004,
+              "mean": -0.704988584,
+              "q": [
+                -0.755383132,
+                -0.704756942,
+                -0.657085866
+              ],
+              "above_zero": 0,
+              "at_least_observed": 692,
+              "outside": false
+            },
+            "0.6": {
+              "variance": {
+                "recruitment": 0.000213549,
+                "allocation": 0.00305599,
+                "total": 0.003269539
+              },
+              "sd": 0.057179879,
+              "mc_sd": 0.057204224,
+              "mean": -0.705649809,
+              "q": [
+                -0.816645278,
+                -0.705811083,
+                -0.594204452
+              ],
+              "above_zero": 0,
+              "at_least_observed": 4277,
+              "outside": false
+            },
+            "1.0": {
+              "variance": {
+                "recruitment": 0.000213549,
+                "allocation": 0.007736454,
+                "total": 0.007950003
+              },
+              "sd": 0.089162788,
+              "mc_sd": 0.088972504,
+              "mean": -0.706090626,
+              "q": [
+                -0.880016296,
+                -0.706404416,
+                -0.532927684
+              ],
+              "above_zero": 0,
+              "at_least_observed": 6105,
+              "outside": false
+            }
+          }
+        },
+        "25-10": {
+          "observed": -0.04,
+          "paired": -0.085097619,
+          "error": -0.045097619,
+          "reference_scale": null,
+          "scenarios": {
+            "0.0": {
+              "variance": {
+                "recruitment": 3.136e-06,
+                "allocation": 0.001154567,
+                "total": 0.001157704
+              },
+              "sd": 0.034025043,
+              "mc_sd": 0.033772338,
+              "mean": -0.085162055,
+              "q": [
+                -0.151354765,
+                -0.085016785,
+                -0.018099777
+              ],
+              "above_zero": 113,
+              "at_least_observed": 1823,
+              "outside": false
+            },
+            "0.6": {
+              "variance": {
+                "recruitment": 3.136e-06,
+                "allocation": 0.003763263,
+                "total": 0.003766399
+              },
+              "sd": 0.061370996,
+              "mc_sd": 0.061382772,
+              "mean": -0.085560364,
+              "q": [
+                -0.206171341,
+                -0.085103593,
+                0.033139308
+              ],
+              "above_zero": 1633,
+              "at_least_observed": 4565,
+              "outside": false
+            },
+            "1.0": {
+              "variance": {
+                "recruitment": 3.136e-06,
+                "allocation": 0.008400944,
+                "total": 0.00840408
+              },
+              "sd": 0.091673771,
+              "mc_sd": 0.09173735,
+              "mean": -0.085825903,
+              "q": [
+                -0.265556058,
+                -0.085052371,
+                0.092274747
+              ],
+              "above_zero": 3471,
+              "at_least_observed": 6136,
+              "outside": false
+            }
+          }
+        }
+      }
+    },
+    "NCT01649297": {
+      "n": {
+        "0": 107,
+        "10": 213,
+        "25": 214
+      },
+      "contrasts": {
+        "10-0": {
+          "observed": -0.42,
+          "paired": -0.630412442,
+          "error": -0.210412442,
+          "reference_scale": 0.089287355,
+          "scenarios": {
+            "0.0": {
+              "variance": {
+                "recruitment": 0.000282911,
+                "allocation": 0.000426358,
+                "total": 0.000709269
+              },
+              "sd": 0.026632098,
+              "mc_sd": 0.02667116,
+              "mean": -0.630421879,
+              "q": [
+                -0.684044509,
+                -0.630100565,
+                -0.579553383
+              ],
+              "above_zero": 0,
+              "at_least_observed": 0,
+              "outside": true
+            },
+            "0.6": {
+              "variance": {
+                "recruitment": 0.000282911,
+                "allocation": 0.005480985,
+                "total": 0.005763895
+              },
+              "sd": 0.075920323,
+              "mc_sd": 0.07598529,
+              "mean": -0.630352726,
+              "q": [
+                -0.780671923,
+                -0.630101347,
+                -0.480625459
+              ],
+              "above_zero": 0,
+              "at_least_observed": 57,
+              "outside": true
+            },
+            "1.0": {
+              "variance": {
+                "recruitment": 0.000282911,
+                "allocation": 0.014466988,
+                "total": 0.014749899
+              },
+              "sd": 0.121449161,
+              "mc_sd": 0.121712948,
+              "mean": -0.630306625,
+              "q": [
+                -0.870239384,
+                -0.629577478,
+                -0.39029568
+              ],
+              "above_zero": 0,
+              "at_least_observed": 823,
+              "outside": false
+            }
+          }
+        },
+        "25-0": {
+          "observed": -0.5,
+          "paired": -0.71859966,
+          "error": -0.21859966,
+          "reference_scale": 0.091838422,
+          "scenarios": {
+            "0.0": {
+              "variance": {
+                "recruitment": 0.000347309,
+                "allocation": 0.000519341,
+                "total": 0.00086665
+              },
+              "sd": 0.029438912,
+              "mc_sd": 0.029604046,
+              "mean": -0.718810808,
+              "q": [
+                -0.777631738,
+                -0.71840035,
+                -0.662109645
+              ],
+              "above_zero": 0,
+              "at_least_observed": 0,
+              "outside": true
+            },
+            "0.6": {
+              "variance": {
+                "recruitment": 0.000347309,
+                "allocation": 0.00556607,
+                "total": 0.005913379
+              },
+              "sd": 0.076898495,
+              "mc_sd": 0.077436227,
+              "mean": -0.719179952,
+              "q": [
+                -0.874805851,
+                -0.719073823,
+                -0.567779113
+              ],
+              "above_zero": 0,
+              "at_least_observed": 39,
+              "outside": true
+            },
+            "1.0": {
+              "variance": {
+                "recruitment": 0.000347309,
+                "allocation": 0.014538032,
+                "total": 0.014885341
+              },
+              "sd": 0.122005496,
+              "mc_sd": 0.122843967,
+              "mean": -0.719426047,
+              "q": [
+                -0.965322479,
+                -0.718897397,
+                -0.480433189
+              ],
+              "above_zero": 0,
+              "at_least_observed": 722,
+              "outside": false
+            }
+          }
+        },
+        "25-10": {
+          "observed": -0.08,
+          "paired": -0.088187217,
+          "error": -0.008187217,
+          "reference_scale": null,
+          "scenarios": {
+            "0.0": {
+              "variance": {
+                "recruitment": 5.262e-06,
+                "allocation": 0.001570656,
+                "total": 0.001575918
+              },
+              "sd": 0.039697836,
+              "mc_sd": 0.039680594,
+              "mean": -0.08838893,
+              "q": [
+                -0.166602875,
+                -0.088373921,
+                -0.010562767
+              ],
+              "above_zero": 239,
+              "at_least_observed": 8398,
+              "outside": false
+            },
+            "0.6": {
+              "variance": {
+                "recruitment": 5.262e-06,
+                "allocation": 0.00494304,
+                "total": 0.004948302
+              },
+              "sd": 0.070344168,
+              "mc_sd": 0.070366422,
+              "mean": -0.088827225,
+              "q": [
+                -0.22700732,
+                -0.089072549,
+                0.048938103
+              ],
+              "above_zero": 2121,
+              "at_least_observed": 8950,
+              "outside": false
+            },
+            "1.0": {
+              "variance": {
+                "recruitment": 5.262e-06,
+                "allocation": 0.010938389,
+                "total": 0.010943651
+              },
+              "sd": 0.104611907,
+              "mc_sd": 0.104566784,
+              "mean": -0.089119422,
+              "q": [
+                -0.293085988,
+                -0.088598014,
+                0.115571737
+              ],
+              "above_zero": 3913,
+              "at_least_observed": 9312,
+              "outside": false
+            }
+          }
+        }
+      }
+    },
+    "NCT01734785": {
+      "n": {
+        "0": 106,
+        "10": 109,
+        "25": 110
+      },
+      "contrasts": {
+        "10-0": {
+          "observed": -0.79,
+          "paired": -0.735423356,
+          "error": 0.054576644,
+          "reference_scale": 0.119900162,
+          "scenarios": {
+            "0.0": {
+              "variance": {
+                "recruitment": 0.00059431,
+                "allocation": 0.001177716,
+                "total": 0.001772026
+              },
+              "sd": 0.042095442,
+              "mc_sd": 0.042033723,
+              "mean": -0.735460852,
+              "q": [
+                -0.819968604,
+                -0.734696793,
+                -0.655053192
+              ],
+              "above_zero": 0,
+              "at_least_observed": 18036,
+              "outside": false
+            },
+            "0.6": {
+              "variance": {
+                "recruitment": 0.00059431,
+                "allocation": 0.007876695,
+                "total": 0.008471005
+              },
+              "sd": 0.092038062,
+              "mc_sd": 0.092129022,
+              "mean": -0.735126024,
+              "q": [
+                -0.917572279,
+                -0.735389401,
+                -0.554810984
+              ],
+              "above_zero": 0,
+              "at_least_observed": 14512,
+              "outside": false
+            },
+            "1.0": {
+              "variance": {
+                "recruitment": 0.00059431,
+                "allocation": 0.01978599,
+                "total": 0.0203803
+              },
+              "sd": 0.14275959,
+              "mc_sd": 0.142915041,
+              "mean": -0.734902805,
+              "q": [
+                -1.016514875,
+                -0.735853941,
+                -0.457870645
+              ],
+              "above_zero": 0,
+              "at_least_observed": 12994,
+              "outside": false
+            }
+          }
+        },
+        "25-0": {
+          "observed": -0.7,
+          "paired": -0.838917304,
+          "error": -0.138917304,
+          "reference_scale": 0.119900162,
+          "scenarios": {
+            "0.0": {
+              "variance": {
+                "recruitment": 0.000727261,
+                "allocation": 0.001421464,
+                "total": 0.002148725
+              },
+              "sd": 0.04635434,
+              "mc_sd": 0.046039747,
+              "mean": -0.838787532,
+              "q": [
+                -0.93122176,
+                -0.837959319,
+                -0.75201219
+              ],
+              "above_zero": 0,
+              "at_least_observed": 7,
+              "outside": true
+            },
+            "0.6": {
+              "variance": {
+                "recruitment": 0.000727261,
+                "allocation": 0.008090418,
+                "total": 0.008817678
+              },
+              "sd": 0.093902495,
+              "mc_sd": 0.093380994,
+              "mean": -0.83874175,
+              "q": [
+                -1.023309058,
+                -0.838310582,
+                -0.656898827
+              ],
+              "above_zero": 0,
+              "at_least_observed": 1370,
+              "outside": false
+            },
+            "1.0": {
+              "variance": {
+                "recruitment": 0.000727261,
+                "allocation": 0.019946335,
+                "total": 0.020673596
+              },
+              "sd": 0.143783157,
+              "mc_sd": 0.143063032,
+              "mean": -0.838711228,
+              "q": [
+                -1.117867934,
+                -0.838098335,
+                -0.560601043
+              ],
+              "above_zero": 0,
+              "at_least_observed": 3394,
+              "outside": false
+            }
+          }
+        },
+        "25-10": {
+          "observed": 0.09,
+          "paired": -0.103493948,
+          "error": -0.193493948,
+          "reference_scale": null,
+          "scenarios": {
+            "0.0": {
+              "variance": {
+                "recruitment": 1.0962e-05,
+                "allocation": 0.003909789,
+                "total": 0.003920751
+              },
+              "sd": 0.062615901,
+              "mc_sd": 0.062397009,
+              "mean": -0.103326681,
+              "q": [
+                -0.227279671,
+                -0.102887951,
+                0.017805152
+              ],
+              "above_zero": 939,
+              "at_least_observed": 20,
+              "outside": true
+            },
+            "0.6": {
+              "variance": {
+                "recruitment": 1.0962e-05,
+                "allocation": 0.010485269,
+                "total": 0.010496231
+              },
+              "sd": 0.102451113,
+              "mc_sd": 0.102416289,
+              "mean": -0.103615726,
+              "q": [
+                -0.304603048,
+                -0.104025425,
+                0.098861261
+              ],
+              "above_zero": 3105,
+              "at_least_observed": 613,
+              "outside": false
+            },
+            "1.0": {
+              "variance": {
+                "recruitment": 1.0962e-05,
+                "allocation": 0.02217501,
+                "total": 0.022185972
+              },
+              "sd": 0.148949562,
+              "mc_sd": 0.148963913,
+              "mean": -0.103808423,
+              "q": [
+                -0.396059196,
+                -0.104160163,
+                0.191661906
+              ],
+              "above_zero": 4804,
+              "at_least_observed": 1953,
+              "outside": false
+            }
+          }
+        }
+      }
+    },
+    "NCT02453555": {
+      "n": {
+        "0": 93,
+        "10": 182
+      },
+      "contrasts": {
+        "10-0": {
+          "observed": -1.14,
+          "paired": -0.731363744,
+          "error": 0.408636256,
+          "reference_scale": 0.114798028,
+          "scenarios": {
+            "0.0": {
+              "variance": {
+                "recruitment": 0.000687474,
+                "allocation": 0.000351292,
+                "total": 0.001038766
+              },
+              "sd": 0.032229886,
+              "mc_sd": 0.032099892,
+              "mean": -0.731582826,
+              "q": [
+                -0.796262268,
+                -0.730939731,
+                -0.670488938
+              ],
+              "above_zero": 0,
+              "at_least_observed": 20000,
+              "outside": true
+            },
+            "0.6": {
+              "variance": {
+                "recruitment": 0.000687474,
+                "allocation": 0.006200281,
+                "total": 0.006887755
+              },
+              "sd": 0.082992501,
+              "mc_sd": 0.083011374,
+              "mean": -0.731455496,
+              "q": [
+                -0.896230815,
+                -0.731344803,
+                -0.568161849
+              ],
+              "above_zero": 0,
+              "at_least_observed": 20000,
+              "outside": true
+            },
+            "1.0": {
+              "variance": {
+                "recruitment": 0.000687474,
+                "allocation": 0.016598485,
+                "total": 0.017285959
+              },
+              "sd": 0.131476079,
+              "mc_sd": 0.131651496,
+              "mean": -0.731370609,
+              "q": [
+                -0.995666035,
+                -0.731119153,
+                -0.474151589
+              ],
+              "above_zero": 0,
+              "at_least_observed": 19982,
+              "outside": true
+            }
+          }
+        }
+      }
+    },
+    "NCT02589639": {
+      "n": {
+        "0": 90,
+        "10": 86,
+        "25": 90
+      },
+      "contrasts": {
+        "10-0": {
+          "observed": -0.92,
+          "paired": -0.727556104,
+          "error": 0.192443896,
+          "reference_scale": 0.096940557,
+          "scenarios": {
+            "0.0": {
+              "variance": {
+                "recruitment": 0.000687448,
+                "allocation": 0.001438845,
+                "total": 0.002126293
+              },
+              "sd": 0.046111742,
+              "mc_sd": 0.046132243,
+              "mean": -0.7275224,
+              "q": [
+                -0.820535265,
+                -0.726862495,
+                -0.640022979
+              ],
+              "above_zero": 0,
+              "at_least_observed": 19997,
+              "outside": true
+            },
+            "0.6": {
+              "variance": {
+                "recruitment": 0.000687448,
+                "allocation": 0.009624891,
+                "total": 0.010312339
+              },
+              "sd": 0.101549688,
+              "mc_sd": 0.101514847,
+              "mean": -0.72733293,
+              "q": [
+                -0.92804589,
+                -0.726649618,
+                -0.528615064
+              ],
+              "above_zero": 0,
+              "at_least_observed": 19391,
+              "outside": false
+            },
+            "1.0": {
+              "variance": {
+                "recruitment": 0.000687448,
+                "allocation": 0.024177863,
+                "total": 0.024865311
+              },
+              "sd": 0.157687383,
+              "mc_sd": 0.157780084,
+              "mean": -0.727206616,
+              "q": [
+                -1.036986392,
+                -0.725583978,
+                -0.417599239
+              ],
+              "above_zero": 0,
+              "at_least_observed": 17754,
+              "outside": false
+            }
+          }
+        },
+        "25-0": {
+          "observed": -1.0,
+          "paired": -0.826752658,
+          "error": 0.173247342,
+          "reference_scale": 0.091838422,
+          "scenarios": {
+            "0.0": {
+              "variance": {
+                "recruitment": 0.000835248,
+                "allocation": 0.001633375,
+                "total": 0.002468623
+              },
+              "sd": 0.049685238,
+              "mc_sd": 0.049468519,
+              "mean": -0.826358993,
+              "q": [
+                -0.927567859,
+                -0.825013487,
+                -0.73288308
+              ],
+              "above_zero": 0,
+              "at_least_observed": 19996,
+              "outside": true
+            },
+            "0.6": {
+              "variance": {
+                "recruitment": 0.000835248,
+                "allocation": 0.009633375,
+                "total": 0.010468623
+              },
+              "sd": 0.102316288,
+              "mc_sd": 0.101928582,
+              "mean": -0.825745239,
+              "q": [
+                -1.025704377,
+                -0.8254821,
+                -0.62706903
+              ],
+              "above_zero": 0,
+              "at_least_observed": 19091,
+              "outside": false
+            },
+            "1.0": {
+              "variance": {
+                "recruitment": 0.000835248,
+                "allocation": 0.023855597,
+                "total": 0.024690845
+              },
+              "sd": 0.157133208,
+              "mc_sd": 0.156555654,
+              "mean": -0.825336069,
+              "q": [
+                -1.131829192,
+                -0.82578758,
+                -0.518334513
+              ],
+              "above_zero": 0,
+              "at_least_observed": 17343,
+              "outside": false
+            }
+          }
+        },
+        "25-10": {
+          "observed": -0.08,
+          "paired": -0.099196554,
+          "error": -0.019196554,
+          "reference_scale": null,
+          "scenarios": {
+            "0.0": {
+              "variance": {
+                "recruitment": 1.1932e-05,
+                "allocation": 0.004582984,
+                "total": 0.004594916
+              },
+              "sd": 0.067785807,
+              "mc_sd": 0.067429971,
+              "mean": -0.098836594,
+              "q": [
+                -0.231518619,
+                -0.098639169,
+                0.032685286
+              ],
+              "above_zero": 1410,
+              "at_least_observed": 7806,
+              "outside": false
+            },
+            "0.6": {
+              "variance": {
+                "recruitment": 1.1932e-05,
+                "allocation": 0.01276903,
+                "total": 0.012780962
+              },
+              "sd": 0.113052917,
+              "mc_sd": 0.11310599,
+              "mean": -0.098412309,
+              "q": [
+                -0.31929456,
+                -0.098811794,
+                0.123551754
+              ],
+              "above_zero": 3883,
+              "at_least_observed": 8726,
+              "outside": false
+            },
+            "1.0": {
+              "variance": {
+                "recruitment": 1.1932e-05,
+                "allocation": 0.027322002,
+                "total": 0.027333934
+              },
+              "sd": 0.165329772,
+              "mc_sd": 0.165475111,
+              "mean": -0.098129453,
+              "q": [
+                -0.416633508,
+                -0.09874338,
+                0.229559472
+              ],
+              "above_zero": 5551,
+              "at_least_observed": 9072,
+              "outside": false
+            }
+          }
+        }
+      }
+    },
+    "NCT03351478": {
+      "n": {
+        "0": 154,
+        "25": 309
+      },
+      "contrasts": {
+        "25-0": {
+          "observed": -0.5,
+          "paired": -0.78215665,
+          "error": -0.28215665,
+          "reference_scale": null,
+          "scenarios": {
+            "0.0": {
+              "variance": {
+                "recruitment": 0.000470552,
+                "allocation": 0.000234514,
+                "total": 0.000705066
+              },
+              "sd": 0.026553081,
+              "mc_sd": 0.026591351,
+              "mean": -0.782227915,
+              "q": [
+                -0.835513539,
+                -0.78180918,
+                -0.731493699
+              ],
+              "above_zero": 0,
+              "at_least_observed": 0,
+              "outside": true
+            },
+            "0.6": {
+              "variance": {
+                "recruitment": 0.000470552,
+                "allocation": 0.003737225,
+                "total": 0.004207777
+              },
+              "sd": 0.06486738,
+              "mc_sd": 0.064674423,
+              "mean": -0.781923818,
+              "q": [
+                -0.908685432,
+                -0.781825462,
+                -0.655282051
+              ],
+              "above_zero": 0,
+              "at_least_observed": 0,
+              "outside": true
+            },
+            "1.0": {
+              "variance": {
+                "recruitment": 0.000470552,
+                "allocation": 0.009964267,
+                "total": 0.010434819
+              },
+              "sd": 0.10215096,
+              "mc_sd": 0.101817824,
+              "mean": -0.781721086,
+              "q": [
+                -0.982042462,
+                -0.781531985,
+                -0.584361974
+              ],
+              "above_zero": 0,
+              "at_least_observed": 57,
+              "outside": true
+            }
+          }
+        }
+      }
+    },
+    "NCT04233801": {
+      "n": {
+        "0": 73,
+        "10": 72,
+        "25": 73
+      },
+      "contrasts": {
+        "10-0": {
+          "observed": -0.99,
+          "paired": -0.710856572,
+          "error": 0.279143428,
+          "reference_scale": 0.145410835,
+          "scenarios": {
+            "0.0": {
+              "variance": {
+                "recruitment": 0.000824317,
+                "allocation": 0.001671532,
+                "total": 0.002495849
+              },
+              "sd": 0.049958471,
+              "mc_sd": 0.04959905,
+              "mean": -0.710349352,
+              "q": [
+                -0.810954882,
+                -0.70900006,
+                -0.617446654
+              ],
+              "above_zero": 0,
+              "at_least_observed": 20000,
+              "outside": true
+            },
+            "0.6": {
+              "variance": {
+                "recruitment": 0.000824317,
+                "allocation": 0.011603039,
+                "total": 0.012427356
+              },
+              "sd": 0.11147805,
+              "mc_sd": 0.112690101,
+              "mean": -0.710354726,
+              "q": [
+                -0.929670852,
+                -0.709329762,
+                -0.48848221
+              ],
+              "above_zero": 0,
+              "at_least_observed": 19884,
+              "outside": true
+            },
+            "1.0": {
+              "variance": {
+                "recruitment": 0.000824317,
+                "allocation": 0.029259051,
+                "total": 0.030083368
+              },
+              "sd": 0.173445576,
+              "mc_sd": 0.175150062,
+              "mean": -0.710358308,
+              "q": [
+                -1.050474098,
+                -0.709849771,
+                -0.365135442
+              ],
+              "above_zero": 0,
+              "at_least_observed": 18921,
+              "outside": false
+            }
+          }
+        },
+        "25-0": {
+          "observed": -0.99,
+          "paired": -0.806792737,
+          "error": 0.183207263,
+          "reference_scale": 0.142859768,
+          "scenarios": {
+            "0.0": {
+              "variance": {
+                "recruitment": 0.001001906,
+                "allocation": 0.001990087,
+                "total": 0.002991992
+              },
+              "sd": 0.054699108,
+              "mc_sd": 0.054975451,
+              "mean": -0.806764733,
+              "q": [
+                -0.918445424,
+                -0.805046632,
+                -0.704242493
+              ],
+              "above_zero": 0,
+              "at_least_observed": 19979,
+              "outside": true
+            },
+            "0.6": {
+              "variance": {
+                "recruitment": 0.001001906,
+                "allocation": 0.0118531,
+                "total": 0.012855006
+              },
+              "sd": 0.11337992,
+              "mc_sd": 0.113343871,
+              "mean": -0.807122316,
+              "q": [
+                -1.031647797,
+                -0.807035651,
+                -0.588444124
+              ],
+              "above_zero": 0,
+              "at_least_observed": 18910,
+              "outside": false
+            },
+            "1.0": {
+              "variance": {
+                "recruitment": 0.001001906,
+                "allocation": 0.029387347,
+                "total": 0.030389253
+              },
+              "sd": 0.174325135,
+              "mc_sd": 0.174149102,
+              "mean": -0.807360704,
+              "q": [
+                -1.147212975,
+                -0.807454351,
+                -0.469623898
+              ],
+              "above_zero": 0,
+              "at_least_observed": 17090,
+              "outside": false
+            }
+          }
+        },
+        "25-10": {
+          "observed": 0.0,
+          "paired": -0.095936165,
+          "error": -0.095936165,
+          "reference_scale": null,
+          "scenarios": {
+            "0.0": {
+              "variance": {
+                "recruitment": 1.4174e-05,
+                "allocation": 0.005473667,
+                "total": 0.005487841
+              },
+              "sd": 0.074079965,
+              "mc_sd": 0.074046623,
+              "mean": -0.096415382,
+              "q": [
+                -0.243042582,
+                -0.096041593,
+                0.048054094
+              ],
+              "above_zero": 1910,
+              "at_least_observed": 1910,
+              "outside": false
+            },
+            "0.6": {
+              "variance": {
+                "recruitment": 1.4174e-05,
+                "allocation": 0.015405174,
+                "total": 0.015419348
+              },
+              "sd": 0.124174668,
+              "mc_sd": 0.124863971,
+              "mean": -0.09676759,
+              "q": [
+                -0.344283482,
+                -0.096767238,
+                0.150213789
+              ],
+              "above_zero": 4348,
+              "at_least_observed": 4348,
+              "outside": false
+            },
+            "1.0": {
+              "variance": {
+                "recruitment": 1.4174e-05,
+                "allocation": 0.033061186,
+                "total": 0.03307536
+              },
+              "sd": 0.181866325,
+              "mc_sd": 0.182635643,
+              "mean": -0.097002396,
+              "q": [
+                -0.455233376,
+                -0.099062377,
+                0.261543085
+              ],
+              "above_zero": 5933,
+              "at_least_observed": 5933,
+              "outside": false
+            }
+          }
+        }
+      }
+    },
+    "NCT04531462": {
+      "n": {
+        "0": 62,
+        "10": 64
+      },
+      "contrasts": {
+        "10-0": {
+          "observed": -0.57,
+          "paired": -0.571367439,
+          "error": -0.001367439,
+          "reference_scale": 0.107144826,
+          "scenarios": {
+            "0.0": {
+              "variance": {
+                "recruitment": 0.001002384,
+                "allocation": 0.00097106,
+                "total": 0.001973444
+              },
+              "sd": 0.044423468,
+              "mc_sd": 0.044362063,
+              "mean": -0.570870257,
+              "q": [
+                -0.661659385,
+                -0.569236666,
+                -0.487664621
+              ],
+              "above_zero": 0,
+              "at_least_observed": 10139,
+              "outside": false
+            },
+            "0.6": {
+              "variance": {
+                "recruitment": 0.001002384,
+                "allocation": 0.012402512,
+                "total": 0.013404896
+              },
+              "sd": 0.115779515,
+              "mc_sd": 0.11530267,
+              "mean": -0.570566638,
+              "q": [
+                -0.799859666,
+                -0.569438125,
+                -0.347615528
+              ],
+              "above_zero": 0,
+              "at_least_observed": 10030,
+              "outside": false
+            },
+            "1.0": {
+              "variance": {
+                "recruitment": 0.001002384,
+                "allocation": 0.032725092,
+                "total": 0.033727477
+              },
+              "sd": 0.18365042,
+              "mc_sd": 0.183103907,
+              "mean": -0.570364225,
+              "q": [
+                -0.933702138,
+                -0.569522429,
+                -0.216474816
+              ],
+              "above_zero": 26,
+              "at_least_observed": 10026,
+              "outside": false
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -151,7 +151,18 @@
   function evidence(t) {
     return `<section id="xp-vp-evidence" class="xp-card vp-pane" hidden>
    <div class="xp-row"><h3>${t('실제 임상시험과 비교', 'Registered trial comparison')}</h3>${V.link('COHORT', t('논문·근거', 'Sources'))}</div>
-   ${switcher('check', { overall: t('시험 평균', 'Trial means'), within: t('하위집단', 'Subgroups') })}
+   ${switcher('check', { overall: t('시험 평균', 'Trial means'), within: t('하위집단', 'Subgroups'), repeat: t('다시 모집', 'Resample') })}
+   <div id="xp-vp-repeat" hidden>
+    <div class="xp-row"><h4>${t('시험을 다시 하면 얼마나 달라질까?', 'How far could new trial results move?')}</h4>${V.link('COHORT_DISPERSION', t('사후 분석', 'Post hoc'))}</div>
+    <p>${t('10건의 공개 시험과 같은 군별 인원으로 가상 인물을 매번 새로 모집했습니다. 막대는 2만 회 모의 결과의 중앙 95%입니다. 점은 등록 자료의 군별 평균을 뺀 값입니다.', 'We recruited new synthetic participants for each of 20,000 repeats using reported arm sizes from ten trials. Bars span the middle 95% of repeats. Dots mark differences between registered arm means.')}</p>
+    <div class="vp-axes">
+      ${select('repeat-pair', t('비교할 군', 'Contrast'), { '25-10': '25 mg − 10 mg', '10-0': t('10 mg − 위약', '10 mg − placebo'), '25-0': t('25 mg − 위약', '25 mg − placebo') })}
+      ${select('repeat-sd', t('개인별 배경 표준편차', 'Background change SD'), { base: t('배경 SD 0.60%p', 'Background SD 0.60 pp'), zero: t('배경 SD 0', 'Background SD 0'), wide: t('배경 SD 1.00%p', 'Background SD 1.00 pp') })}
+    </div>
+    <div id="xp-vp-repeat-plot"></div>
+    <div id="xp-vp-repeat-note" class="vp-note"></div>
+    <small>${t('위약군 271명의 12주 표준편차 0.60%p를 기본값으로 두었습니다. 이 범위는 단순 군 평균, 완전 추적, 독립 모집을 가정합니다. 실제 공변량 보정과 결측, 모형 자체의 오차를 반영하지 않으며 임상 신뢰구간이나 성공 확률로 해석할 수 없습니다.', 'Default 0.60 pp comes from 271 placebo participants at week 12. Ranges assume unadjusted means, complete follow-up and independent recruitment. They omit covariate adjustment, missingness and model error. They cannot establish clinical confidence limits or probabilities of success.')}</small>
+   </div>
    <div id="xp-vp-within" hidden>
      <div class="xp-row"><h4>${t('하위집단 차이도 맞을까?', 'Do subgroup differences agree?')}</h4>${V.link('pmid:31692244', t('Sone 외 · 그림 S2', 'Sone et al. · Fig S2'))}</div>
      <p>${t('NCT02589639 · 일본 인슐린 병용 시험의 16주 HbA1c를 다시 살펴봅니다. 전체 결과를 본 뒤 하위집단 예측을 고정하고 논문의 수치와 비교했습니다.', 'NCT02589639 · Week 16 HbA1c, add-on to insulin in Japan. We knew the overall results before locking the subgroup forecasts and reading the numerical estimates.')}</p>

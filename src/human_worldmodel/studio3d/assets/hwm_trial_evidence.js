@@ -4,7 +4,51 @@
   const { num, signed } = S.TrialCharts;
   const { trials, checks: C } = S.TrialData;
   const { row, table, link } = S.ExposureView;
-  function subgroups({ node, t, on, toggle, mark, within }, pp) {
+  function repeats({ node, t }, pp) {
+    const { contrasts, stats, draws } = S.TrialData.dispersion;
+    const key = node('repeat-pair').value;
+    const i = { zero: 0, base: 1, wide: 2 }[node('repeat-sd').value];
+    const data = contrasts[key],
+      summary = stats[i];
+    const active = key === '25-10';
+    const left = active ? -0.5 : -1.25;
+    const ticks = active ? [-0.5, -0.25, 0, 0.25, 0.5] : [-1.25, -1, -0.75, -0.5, -0.25, 0];
+    const pos = (x) => (100 * (x - left)) / (ticks.at(-1) - left);
+    const axis = `<div class="vp-forest-axes">${ticks.map((x) => `<span style="left:${pos(x)}%">${num(x, x ? 2 : 0)}</span>`).join('')}</div>`;
+    const plot = (v) => {
+      const r = v.repeat[i];
+      return `<div class="vp-forest-row"><div>${link(v.study, v.study)}<small>n = ${v.n.join(' / ')}</small></div>
+      <div class="vp-forest-scale" aria-hidden="true"><i style="left:${pos(r.low)}%;width:${pos(r.high) - pos(r.low)}%"></i><em style="left:${pos(v.paired)}%"></em><b class="${r.outside ? 'vp-miss' : ''}" style="left:${pos(v.actual)}%"></b></div>
+      <div>${num(v.paired, 3)}<small>[${num(r.low, 2)}, ${num(r.high, 2)}]</small></div>
+      <strong class="${r.outside ? 'vp-warm' : ''}">${num(v.actual, 2)}${r.outside ? ' *' : ''}</strong></div>`;
+    };
+    const outside = data.filter((v) => v.repeat[i].outside).length;
+    node('repeat-plot').style.setProperty('--spacing', active ? '25%' : '20%');
+    node('repeat-plot').innerHTML =
+      `<div class="vp-forest-row vp-head"><span>${t('시험 · 인원', 'Study · n')}</span>${axis}<span>${t('모형 [중앙 95%]', 'Model [95% span]')}</span><span>${t('실측', 'Study')}</span></div>
+      ${data.map(plot).join('')}
+      <small>Δ HbA1c · ${pp}　<span class="vp-key-model">◆</span> ${t('모형 평균', 'Model mean')}　<span class="vp-key-observed">●</span> ${t('실측', 'Observed')}　<span class="vp-warm">*</span> ${t('범위 밖', 'Outside')} ${outside} / ${data.length}</small>`;
+    const pair = (v) => v.map((x) => num(x, 3)).join(' / ') + ' ' + pp;
+    const flip = contrasts['25-10'].find((x) => x.study === 'NCT01734785');
+    const example = flip.repeat[i];
+    const threshold = signed(flip.actual, 2) + ' ' + pp;
+    const count = (n) => n.toLocaleString(t('ko-KR', 'en-US'));
+    const note = active
+      ? t(
+          `NCT01734785에서는 25 mg군의 평균 감소폭이 10 mg군보다 작았습니다. ${count(draws)}회 중 ${count(example.positive)}회는 순서가 뒤집혔고, ${count(example.tail)}회는 차이가 실측값 ${threshold} 이상이었습니다.`,
+          `In NCT01734785, mean lowering was smaller with 25 than 10 mg. Of ${count(draws)} repeats, ${count(example.positive)} reversed the order and ${count(example.tail)} reached or exceeded the observed ${threshold}.`,
+        )
+      : t(
+          `두 용량을 합쳐 위약과 비교한 17개 결과 중 ${summary.outside}개가 범위 밖입니다. 같은 시험의 두 비교는 위약군을 공유합니다.`,
+          `Across both amounts, ${summary.outside} of 17 placebo comparisons fall outside the ranges. Comparisons within a trial share a placebo arm.`,
+        );
+    node('repeat-note').innerHTML = `<b>${note}</b>
+      <p>${t('두 용량이 있는 7개 시험에서 오차의 크기를 비교했습니다. 왼쪽은 실제 평균제곱근오차, 오른쪽은 모형이 맞고 모집·배정만 바뀐다고 가정한 값입니다.', 'Root mean squared errors across seven trials with both amounts. Left shows observed errors. Right assumes the model is correct and only enrollment and allocation vary.')}</p>
+      ${row(t('두 오차의 평균', 'Average of the two errors'), pair(summary.common))}
+      ${row(t('두 오차의 차이', 'Difference of the errors'), pair(summary.between))}
+      <small>${t('각 용량의 위약 대비 오차를 먼저 구한 뒤 평균과 차이를 각각 계산했습니다. 위약 오차는 두 값을 빼면 상쇄됩니다.', 'First compute an error against placebo at each amount. Subtraction cancels the shared placebo error.')}</small>`;
+  }
+  function subgroups({ node, t, on, toggle, mark, within, resampling }, pp) {
     const { rows, scores, sensitivity } = S.TrialData.within;
     const names = {
       age: { '20-49': '20–49', '50-64': '50–64', '65-74': '65–74' },
@@ -66,13 +110,16 @@
     function show(name) {
       mark('check', name);
       node('within').hidden = name !== 'within';
-      node('overall').hidden = name === 'within';
+      node('overall').hidden = name !== 'overall';
+      node('repeat').hidden = name !== 'repeat';
+      if (name === 'repeat') repeats({ node, t }, pp);
       if (name === 'within') draw();
     }
     toggle('check', show);
     on(node('stratum'), 'change', draw);
     on(node('spec'), 'change', draw);
-    show(within ? 'within' : 'overall');
+    for (const k of ['repeat-sd', 'repeat-pair']) on(node(k), 'change', () => repeats({ node, t }, pp));
+    show(resampling ? 'repeat' : within ? 'within' : 'overall');
   }
   function create(api) {
     const { node, t, on } = api;

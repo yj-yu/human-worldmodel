@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 from . import cohort_cases as cases
+from . import cohort_dispersion as spread
 from . import cohort_glucose as glucose
 from . import cohort_score as score
 from . import cohort_subgroup_score as subgroup
@@ -16,6 +17,48 @@ ASSET = (
     Path(__file__).resolve().parents[2]
     / "src/human_worldmodel/studio3d/assets/hwm_trial_data.js"
 )
+
+
+def dispersion():
+    """Post hoc simulations, kept separate from trial confidence limits."""
+    study = spread.read()
+    groups = {}
+    for k, m in study["studies"].items():
+        for key, contrast in m["contrasts"].items():
+            a, b = key.split("-")
+            groups.setdefault(key, []).append(
+                {
+                    "study": k,
+                    "n": [m["n"][a], m["n"][b]],
+                    "actual": contrast["observed"],
+                    "paired": contrast["paired"],
+                    "repeat": [
+                        {
+                            "low": v["q"][0],
+                            "high": v["q"][2],
+                            "outside": v["outside"],
+                            "positive": v["above_zero"],
+                            "tail": v["at_least_observed"],
+                        }
+                        for v in contrast["scenarios"].values()
+                    ],
+                }
+            )
+    return {
+        "contrasts": groups,
+        "draws": study["draws"],
+        "sigma": study["sigma"],
+        "stats": [
+            {
+                "outside": r["control"]["outside"],
+                **{
+                    k: [r["pairs"][k]["observed"], r["pairs"][k]["root_mean_variance"]]
+                    for k in ["common", "between"]
+                },
+            }
+            for r in study["summaries"].values()
+        ],
+    }
 
 
 def build():
@@ -62,6 +105,7 @@ def build():
     return {
         "generator": generator,
         "trials": studies,
+        "dispersion": dispersion(),
         "within": {
             "rows": [{k: v for k, v in r.items() if k != "y"} for r in within["rows"]],
             "scores": within["all"],

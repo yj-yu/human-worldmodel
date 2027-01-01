@@ -93460,8 +93460,8 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #xp-cohort .vp-plasma b{font-size:20px}
  #xp-vp-cloud{height:211px}
 }
-#xp-cohort :is(#xp-vp-overall,#xp-vp-within){display:grid;gap:14px}
-#xp-cohort #xp-vp-within-plot{padding:11px 15px;background:#091b29;border:1px solid var(--vp-line);border-radius:13px;display:grid;gap:4px}
+#xp-cohort :is(#xp-vp-overall,#xp-vp-within,#xp-vp-repeat){display:grid;gap:14px}
+#xp-cohort :is(#xp-vp-within-plot,#xp-vp-repeat-plot){padding:11px 15px;background:#091b29;border:1px solid var(--vp-line);border-radius:13px;display:grid;gap:4px}
 #xp-cohort .vp-forest-row{display:grid;grid-template-columns:136px minmax(0,1fr) 140px 80px;align-items:center;gap:15px;min-height:46px;font-variant-numeric:tabular-nums;font-size:13px;text-align:right;border-bottom:1px solid var(--vp-line)}
 #xp-cohort .vp-forest-row.vp-head{min-height:29px;font-size:12px}
 #xp-cohort .vp-forest-row>:first-child{text-align:left}
@@ -93470,7 +93470,7 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 #xp-cohort .vp-forest-axes{position:relative;height:17px}
 #xp-cohort .vp-forest-axes span{position:absolute;transform:translateX(-50%);font-size:11px;white-space:nowrap}
 #xp-cohort .vp-forest-axes span:last-child{transform:translateX(-100%)}
-#xp-cohort #xp-vp-within .xp-row>button{flex:0 1 auto}
+#xp-cohort :is(#xp-vp-within,#xp-vp-repeat) .xp-row>button{flex:0 1 auto}
 #xp-cohort .vp-forest-scale :is(i,b,em){position:absolute;top:50%;transform:translate(-50%,-50%)}
 #xp-cohort .vp-forest-scale i{height:3px;border-radius:2px;background:#91bfec;transform:translateY(-50%)}
 #xp-cohort .vp-forest-scale b{height:10px;width:10px;background:#99c6fc;border-radius:50%}
@@ -93479,7 +93479,7 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 #xp-cohort .vp-key-model{color:var(--teal)}
 #xp-cohort .vp-forest-row:last-of-type{margin-bottom:6px}
 @container trial (max-width:706px){
- #xp-cohort #xp-vp-within-plot{padding:9px}
+ #xp-cohort :is(#xp-vp-within-plot,#xp-vp-repeat-plot){padding:9px}
  #xp-cohort .vp-forest-row{grid-template-columns:100px minmax(0,1fr) 105px 48px;gap:8px;font-size:12px}
  #xp-cohort .vp-forest-row.vp-head{font-size:11px}
 }
@@ -93519,4 +93519,23 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #xp-cohort .vp-top .xp-switch button{grid-column:span 2}
  #xp-cohort .vp-top .xp-switch button:nth-child(n+4){grid-column:span 3}
  #xp-cohort .vp-r-switch{flex-wrap:wrap;font-size:13px}
+}
+
+/* Empirical repeat ranges use a different mark from published confidence intervals. */
+#xp-cohort #xp-vp-repeat-plot .vp-forest-scale{background:repeating-linear-gradient(to right,#294153 0 1px,transparent 1px var(--spacing))}
+#xp-cohort #xp-vp-repeat-plot .vp-forest-scale i{background:#44aa9d;height:7px;border-radius:4px}
+#xp-cohort #xp-vp-repeat-plot .vp-forest-scale b{border:1px solid #173046;width:11px;height:11px}
+#xp-cohort #xp-vp-repeat-plot .vp-forest-scale b.vp-miss{background:#ffbc81}
+#xp-cohort #xp-vp-repeat-plot .xp-cite{font-size:12px;padding:0;display:block;min-height:24px}
+#xp-cohort #xp-vp-repeat-plot .vp-forest-row{min-height:39px}
+#xp-cohort #xp-vp-repeat-plot .vp-forest-row.vp-head{min-height:22px}
+#xp-cohort #xp-vp-repeat-plot .vp-forest-axes span:first-child{transform:none}
+#xp-cohort #xp-vp-repeat-plot .vp-forest-axes span{font-size:10px}
+#xp-cohort #xp-vp-repeat-note{font-variant-numeric:tabular-nums}
+@container trial (max-width:706px){
+ #xp-cohort #xp-vp-repeat-plot .xp-cite{font-size:10px}
+ #xp-cohort #xp-vp-repeat .vp-axes select{flex:1 1 155px}
+}
+@container trial (max-width:340px){
+ #xp-cohort #xp-vp-repeat-plot .vp-forest-axes span:nth-child(2n):not(:last-child){display:none}
 }

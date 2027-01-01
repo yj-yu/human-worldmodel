@@ -266,6 +266,8 @@ def test_randomized_csv_rebuilds_weighted_means_and_never_accepts_one_sided_stra
         q[0].a1c=9.712345;
         assert.equal(text,P.csv(d,protocol,{...opts,edited:q[0]}));
         assert.equal(T.request("가상 임상시험 무작위 배정").trialPage,"parallel");
+        assert.equal(T.request("가상 임상시험 재모집").resampling,true);
+        assert.equal(T.request("virtual trial resampling").resampling,true);
         print({text,arms:result.sample(opts.draw).arms});
     """)
     rows = list(csv.DictReader(io.StringIO(d["text"])))

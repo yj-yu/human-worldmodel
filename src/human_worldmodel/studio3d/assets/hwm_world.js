@@ -4120,6 +4120,7 @@
       ['#world/trial/individual', ['exposure', { tab: 'cohort', trialPage: 'individual' }]],
       ['#world/trial/validation', ['exposure', { tab: 'cohort', trialPage: 'evidence' }]],
       ['#world/trial/subgroups', ['exposure', { tab: 'cohort', trialPage: 'evidence', within: true }]],
+      ['#world/trial/resampling', ['exposure', { tab: 'cohort', trialPage: 'evidence', resampling: true }]],
       ['#world/exposure/cohort', ['exposure', { tab: 'cohort' }]],
       ['#world/exposure/patients', ['exposure', { tab: 'cohort' }]],
       ['#world/exposure', ['exposure']],

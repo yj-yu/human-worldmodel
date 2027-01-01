@@ -448,6 +448,8 @@
     if (/^(?:무작위\s*배정|배정|randomi[sz]ed|parallel)$/.test(tail))
       return { tab: 'cohort', trialPage: 'parallel' };
     if (/^(?:개인|한 사람|individual|profile)$/.test(tail)) return { tab: 'cohort', trialPage: 'individual' };
+    if (/^(?:재모집|시험 재현|resampling|resample)$/.test(tail))
+      return { tab: 'cohort', trialPage: 'evidence', resampling: true };
     if (/^(?:하위집단|하위 집단|subgroups)$/.test(tail))
       return { tab: 'cohort', trialPage: 'evidence', within: true };
     if (/^(?:검증|실측 대조|validation|results)$/.test(tail)) return { tab: 'cohort', trialPage: 'evidence' };
