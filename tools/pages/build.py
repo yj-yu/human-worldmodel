@@ -156,7 +156,7 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
         # calculations with the other whole-body models, separate from UI.
         "hwm_trial_data.js", "hwm_trial_engine.js", "hwm_trial_parallel.js", "hwm_trial_cells.js",
         "hwm_trial_levels.js", "hwm_trial_targets.js", "hwm_trial_variation.js",
-        "hwm_trial_matching.js",
+        "hwm_trial_matching.js", "hwm_trial_renal.js",
         # Keep the parametric skin geometry with the body atlas and
         # leave the frequently changed trial controls in the code packs.
         "hwm_skin_model.js",
@@ -202,7 +202,7 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
         # the largest geometry request or mixing data with controls.
         "hwm_atlas_renderer.js", "hwm_home_light.js", "hwm_home_floor.js",
         "hwm_home_mesh.js", "hwm_home_materials.js",
-        "hwm_islet_data.js", "hwm_glomerulus_data.js", "hwm_sglt2_data.js",
+        "hwm_islet_network.js", "hwm_islet_data.js", "hwm_glomerulus_data.js", "hwm_sglt2_data.js",
         "hwm_gas_mesh.js", "hwm_tubule_mesh.js", "hwm_sglt2_mesh.js", "hwm_micro_mesh.js",
         "hwm_void_mesh.js", "hwm_liver_mesh.js", "hwm_liver_detail.js", "hwm_glycogen_mesh.js", "hwm_liver_lens.js",
         "hwm_epithelium.js", "hwm_villus_geometry.js", "hwm_renal_surfaces.js",

@@ -93550,8 +93550,8 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 #xp-cohort .vp-lab h4{margin:0;font-size:16px;color:#ddf2fc;line-height:1.35;letter-spacing:-.015em}
 #xp-cohort .vp-lab summary{color:#b3d9e0}
 #xp-cohort .vp-lab details p{font-size:12px;line-height:1.6;color:#bcd4e4;margin:7px 0 0}
-#xp-cohort #xp-vp-f-masked{display:flex;flex-direction:column;justify-content:space-between;gap:5px;color:#bdd4e1;font-size:12px;font-weight:600}
-#xp-cohort #xp-vp-f-masked b{display:flex;align-items:center;min-height:38px;padding-inline:10px;font-weight:500;color:#afc4d5;border:1px dashed #436077;border-radius:9px}
+#xp-cohort :is(#xp-vp-f-masked,#xp-vp-z-masked){display:flex;flex-direction:column;justify-content:space-between;gap:5px;color:#bdd4e1;font-size:12px;font-weight:600}
+#xp-cohort :is(#xp-vp-f-masked,#xp-vp-z-masked) b{display:flex;align-items:center;min-height:38px;padding-inline:10px;font-weight:500;color:#afc4d5;border:1px dashed #436077;border-radius:9px}
 #xp-cohort .vp-lab .vp-adjust{display:grid;grid-template-columns:auto minmax(60px,1fr) auto;align-items:center;gap:14px;font-size:13px;color:#cee3ee}
 #xp-cohort .vp-adjust output{font-size:14px;min-width:52px;font-weight:650;text-align:right;color:#7bf0de;font-variant-numeric:tabular-nums}
 #xp-cohort .vp-ribbon{padding:13px 14px 11px;border:1px solid #294a5e;border-radius:14px;background:linear-gradient(132deg,#0a202e,#081723 78%);font-variant-numeric:tabular-nums}
@@ -94105,3 +94105,50 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #xp-cohort #xp-vp-m-effects>div{font-size:11px}
  #xp-cohort #xp-vp-m-values small{font-size:10px}
 }
+
+/* Missing baseline eGFR and linked concentration traces. */
+#xp-cohort #xp-vp-view.vp-z-outside>:is(#xp-vp-mount,.vp-scene-bar,.vp-detail){display:none}
+#xp-cohort #xp-vp-z-empty{margin:16px}
+#xp-cohort #xp-vp-kidney{container:vpKidney / inline-size;font-variant-numeric:tabular-nums}
+#xp-cohort #xp-vp-kidney .xp-row{gap:6px;flex-wrap:wrap}
+#xp-cohort #xp-vp-kidney small{font-size:12px;line-height:1.5;display:block}
+#xp-cohort #xp-vp-kidney p{font-size:13px;line-height:1.52;margin:8px 0;color:#bdd4e5}
+#xp-cohort #xp-vp-kidney .vp-z-input{display:grid;grid-template-columns:max-content minmax(0,1fr) 80px max-content;gap:12px;align-items:center}
+#xp-cohort .vp-z-input label{color:#d8ecfc;font-weight:650;font-size:14px}
+#xp-cohort #xp-vp-z-bun{width:100%;min-width:0;background:#081c2b;border:1px solid #4a697d;font-size:16px;padding:5px 8px;border-radius:8px;box-sizing:border-box;text-align:center;color:#b5f5e4}
+#xp-cohort #xp-vp-z-bun:invalid{border-color:#e8956c}
+#xp-cohort #xp-vp-z-live:not([hidden]){display:flex;flex-wrap:wrap;font-size:12px;gap:4px 14px;font-variant-numeric:tabular-nums}
+#xp-cohort #xp-vp-z-live span{color:var(--case)}
+#xp-cohort #xp-vp-z-live span:before{content:"";display:inline-block;background:currentColor;border-radius:100%;width:6px;height:6px;margin:0 5px 1px 0}
+#xp-cohort .vp-z-main{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;background:#0a1c2a;border:1px solid var(--vp-line);padding:12px 14px;border-radius:12px}
+#xp-cohort .vp-z-main .xp-row{font-size:15px;color:#ebf5fe}
+#xp-cohort #xp-vp-z-cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#xp-cohort #xp-vp-z-cases button{--ink:#ffc079;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 10px;min-width:0;padding:6px;color:var(--ink);border:1px solid #345164;background:#112735;font-size:13px;line-height:1.18;height:auto}
+#xp-cohort #xp-vp-z-cases button:nth-child(2){--ink:#62e5cc}
+#xp-cohort #xp-vp-z-cases button:nth-child(3){--ink:#9dbafe}
+#xp-cohort #xp-vp-z-cases button[aria-pressed="true"]{border-color:var(--ink);background:color-mix(in srgb,var(--ink) 14%,#102330)}
+#xp-cohort #xp-vp-z-cases button b{font-size:22px;letter-spacing:-.02em}
+#xp-cohort #xp-vp-z-cases button small{width:100%;font-size:11px;color:#bacfdb}
+#xp-cohort #xp-vp-z-plot{height:136px;cursor:crosshair;touch-action:pan-y}
+#xp-cohort #xp-vp-z-plot svg{display:block;width:100%;height:100%}
+#xp-cohort .vp-z-context{border-radius:9px;border:1px solid #635347;padding:12px 14px;background:#252729;font-size:13px}
+#xp-cohort .vp-z-context>b{color:#ffc886}
+#xp-cohort #xp-vp-kidney .vp-z-context p{color:#ece0d3}
+#xp-cohort #xp-vp-kidney :is(th,td){font-size:12px;padding:7px 9px}
+#xp-cohort #xp-vp-kidney tr.vp-z-active td{background:#1f3849;color:#f2fbff;font-weight:650}
+#xp-cohort #xp-vp-z-rows tbody tr:nth-child(1) td:first-child{color:#ffc079}
+#xp-cohort #xp-vp-z-rows tbody tr:nth-child(2) td:first-child{color:#62e5cc}
+#xp-cohort #xp-vp-z-rows tbody tr:nth-child(3) td:first-child{color:#9dbafe}
+#xp-cohort #xp-vp-z-audit{margin:9px 0}
+#xp-cohort #xp-vp-z-audit td:first-child{white-space:normal}
+@container vpKidney (max-width:420px){
+ #xp-cohort #xp-vp-kidney .vp-z-input{grid-template-columns:max-content minmax(0,1fr) 66px max-content;gap:7px}
+ #xp-cohort .vp-z-main{padding:10px 8px}
+ #xp-cohort #xp-vp-z-cases{gap:6px}
+ #xp-cohort #xp-vp-z-cases button{flex-direction:column;gap:3px;padding:5px}
+ #xp-cohort #xp-vp-z-cases button b{font-size:19px}
+ #xp-cohort #xp-vp-kidney :is(th,td){padding:6px 4px;font-size:11px}
+ #xp-cohort #xp-vp-z-plot{height:120px}
+}
+#xp-cohort #xp-vp-z-band{color:#a6ded5}
+#xp-cohort #xp-vp-z-band.vp-z-sparse{color:#ffc381}

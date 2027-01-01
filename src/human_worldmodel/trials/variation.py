@@ -139,3 +139,64 @@ def scenarios(
             }
         rows.append(row)
     return rows
+
+
+def renal_scenarios(
+    q,
+    bun,
+    *,
+    mg=10,
+    weeks=24,
+    hour=1.5,
+    steady=True,
+    variable=True,
+    background="none",
+    smoking="never",
+    measured=False,
+):
+    """Hold all effects fixed and vary the missing filtration input.
+
+    q is a one-row synthetic cohort dictionary. Serum creatinine, the
+    original eGFR and survey labels are never read. bun is an assumed
+    LBXSBU in mg/dL on the reference instrument scale. The 10/50/90
+    probabilities apply to the baseline alone. Do not interpret the three
+    outputs as quantiles of response or as treatment advice.
+    """
+    from . import renal
+
+    bun = r.number(bun, 2, 75, "BUN")
+    r.protocol(mg)
+    r.number(weeks, 0, 52, "follow-up")
+    r.number(hour, 0, 24, "hour")
+    if not all(isinstance(option, bool) for option in (variable, measured, steady)):
+        raise TypeError("Expected boolean model options")
+    if background not in r.BACKGROUNDS or smoking not in r.SMOKING:
+        raise ValueError("Unsupported protocol context")
+    known = {key: _one(q, key) for key in renal.SCALE}
+    levels = renal.quantiles({**known, "bun": [bun]})[0]
+    z = np.asarray(q["effects"]) if variable else np.zeros((1, 6))
+    if z.shape != (1, 6) or z.dtype.kind not in "iuf" or not np.all(np.abs(z) <= 8):
+        raise ValueError("Expected one set of random effects")
+    fpg = r.number(_one(q, "fpg")[0], *r.LIMITS["fpg"], "fpg")
+    common = {**known, "effects": z, "fpg": np.array([fpg])}
+    rows = []
+    for u, level in zip(renal.PROBS, levels, strict=True):
+        row = {"quantile": u, "egfr": float(level), "response": None}
+        if r.LIMITS["egfr"][0] <= level <= r.LIMITS["egfr"][1]:
+            p = r.parameters(
+                {**common, "egfr": np.array([level])},
+                variable=variable,
+                background=background,
+                smoking=smoking,
+                measured=measured,
+            )
+            response = r.response(p, mg, weeks)
+            pk = r.plasma(p, mg, [hour], steady=steady)
+            row["response"] = {
+                **{key: float(value[0]) for key, value in response.items()},
+                "plasma": float(pk["plasma"][0, 0]),
+                "cumulative": float(pk["auc"][0, 0]),
+                "cl": float(p["cl"][0]),
+            }
+        rows.append(row)
+    return rows

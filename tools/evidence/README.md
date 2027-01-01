@@ -2,6 +2,8 @@
 
 [Generating synthetic adults and comparing trial means](EXPOSURE_COHORT.md) covers ten historical fixed-dose studies and one separate stepped study. [Study plan](EXPOSURE_COHORT_PLAN.md) · [Survey fit](EXPOSURE_COHORT_FIT.md) · [Locked predictions and later survey](EXPOSURE_COHORT_LOCK.md)
 
+[How much can a second assay narrow kidney scenarios?](EXPOSURE_COHORT_RENAL.md) A [locked](EXPOSURE_COHORT_RENAL_PLAN.md) quantile model tested in 392 later and 619 earlier US survey participants. [Explore missing eGFR](https://yj-yu.github.io/human-worldmodel/?lang=en#world/trial/renal) and inspect how errors propagate through the synthetic plasma and response calculations.
+
 [Why can a group contrast reverse?](EXPOSURE_COHORT_MATCHING.md) Set age, recorded sex and survey stratum separately. Compare 1,024 pairs with shared random effects and fix any subset of six measurements in the [interactive comparison](https://yj-yu.github.io/human-worldmodel/?lang=en#world/trial/matched).
 
 [Bilingual manuscript on response rates](../../docs/research/trial-response.html) · [Rebuild from locked summaries](cohort_rates_paper.py) · [Check 13 numeric tables](cohort_rates_tables.py)

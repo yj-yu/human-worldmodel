@@ -1,4 +1,4 @@
-"""Study-only quantiles for masked same-visit creatinine-based eGFR.
+"""Scenario quantiles for masked same-visit creatinine-based eGFR.
 
 Never use eGFR, serum creatinine, survey category, treatment or a hidden
 random effect as input. Not a filtration test or a treatment prediction.

@@ -18,6 +18,8 @@ from . import cohort_order as ordering_scores
 from . import cohort_pairing as pairing
 from . import cohort_paths as challenge
 from . import cohort_recalibration as cal
+from . import cohort_renal_impact as kidney_impact
+from . import cohort_renal_score as kidney
 from . import cohort_score as score
 from . import cohort_screening as selection
 from . import cohort_subgroup_score as subgroup
@@ -100,6 +102,73 @@ def fasting():
         "weights": q["weights"][method],
         "quantiles": q["quantiles"],
         "checks": {era: stats(era) for era in masked.PERIODS},
+    }
+
+
+def renal():
+    """Publish full quantile weights and supported aggregate error summaries."""
+    results = kidney.read()
+    impact = kidney_impact.read()
+    model = kidney.model.model()
+    if not results["qualifies"] or model["terms"]["full"] != [
+        "age",
+        "age2",
+        "female",
+        "height",
+        "bmi",
+        "a1c",
+        "duration",
+        "log_bun",
+        "positive_log_bun",
+    ]:
+        raise ValueError("Review masked renal scenarios before deployment")
+
+    def period(era):
+        meta = results["evaluations"][era]
+        whole = meta["weighted"]
+        check = whole["scores"]
+
+        def values(block):
+            data = block["scores"]["full"]
+            return {
+                "n": block["n"],
+                **{k: data[k] for k in ("mae", "bias", "coverage", "width")},
+            }
+
+        return {
+            "profile": check["profile"]["mae"],
+            "bands": [
+                {k: v[k] for k in ("n", "mae", "coverage")} if v else None
+                for v in impact[era]["bands"]
+            ],
+            "propagation": {
+                label: {
+                    "n": a["n"],
+                    "profile": a["profile"]["mae"],
+                    "full": a["full"]["mae"],
+                    "bias": a["full"]["bias"],
+                }
+                for label, a in (
+                    ("overall", impact[era]["propagation"]["auc_relative_percent"]),
+                    ("low", impact[era]["propagation"]["by_reference"]["below_60"]),
+                )
+            },
+            "demographic": check["demographic"]["mae"],
+            "groups": {
+                k: values(v) for k, v in {"all": whole, **meta["groups"]}.items()
+            },
+        }
+
+    return {
+        "lower": impact["lower"],
+        "response": model["response"],
+        "scale": model["scale"],
+        "reference": model["bun_reference"],
+        "quantiles": model["quantiles"],
+        "weights": model["weights"]["full"],
+        "training": model["training"]["n"],
+        "later": period("later"),
+        "earlier": period("earlier"),
     }
 
 
@@ -449,6 +518,7 @@ def build():
         "responders": responders(),
         "dispersion": dispersion(),
         "fasting": fasting(),
+        "renal": renal(),
         "paths": paths(),
         "levels": levels(),
         "screening": screening(),

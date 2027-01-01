@@ -12,9 +12,9 @@ from pathlib import Path
 import numpy as np
 
 from human_worldmodel.trials import generator as g
+from human_worldmodel.trials import renal as model
 
 from . import cohort_quantiles as q
-from . import cohort_renal_model as model
 from . import cohort_sources as source
 from .exposure_train import simplify
 

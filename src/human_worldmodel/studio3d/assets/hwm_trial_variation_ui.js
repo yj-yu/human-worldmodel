@@ -21,7 +21,7 @@
   const units = (m, t) => (kinetic(m) ? (m === 'plasma' ? 'ng/mL' : 'ng·h/mL') : C.units(m, t));
   const digits = (m) => (m === 'deltaA1c' ? 3 : 1);
   function intro(t) {
-    return `<div class="vp-lens">${V.group(k('lens'), { pair: t('원본과 비교', 'Compare'), targets: t('도달률', 'Rates'), variation: t('같은 조건의 개인차', 'Variability'), fasting: t('공복혈당 미상', 'Missing FPG'), levels: t('모의 채혈', 'Plasma samples') })}</div>
+    return `<div class="vp-lens">${V.group(k('lens'), { pair: t('원본과 비교', 'Compare'), targets: t('도달률', 'Rates'), variation: t('같은 조건의 개인차', 'Variability'), fasting: t('공복혈당 미상', 'Missing FPG'), kidney: t('eGFR 미상', 'Missing eGFR'), levels: t('모의 채혈', 'Plasma samples') })}</div>
      <div id="xp-vp-compact" hidden><span id="xp-vp-profile"></span>${btn('expand', t('입력값 편집', 'Edit inputs'), 'aria-controls="xp-vp-editor" aria-expanded="false"')}</div>`;
   }
   function markup(t) {
@@ -197,9 +197,14 @@
       clear();
       mode = value;
       expanded = false;
-      const assay = node('fpg');
-      assay.disabled = mode === 'fasting';
-      if (!node('edit-error').hidden || !assay.validity.valid || !Number.isFinite(assay.valueAsNumber))
+      const fpg = node('fpg'),
+        egfr = node('egfr');
+      fpg.disabled = mode === 'fasting';
+      egfr.disabled = mode === 'kidney';
+      if (
+        !node('edit-error').hidden ||
+        [fpg, egfr].some((el) => !el.validity.valid || !Number.isFinite(el.valueAsNumber))
+      )
         updateEditor('lens');
       draw();
     }
@@ -492,16 +497,22 @@
       mark('lens', mode);
       show('compact', mode !== 'pair');
       fold(expanded || !node('edit-error').hidden);
-      for (const key of ['pair', 'variation', 'fasting', 'levels', 'targets']) show(key, mode === key);
+      for (const key of ['pair', 'variation', 'fasting', 'kidney', 'levels', 'targets'])
+        show(key, mode === key);
       node('fpg').disabled = mode === 'fasting';
       node('fpg').closest('label').hidden = mode === 'fasting';
       show('f-masked', mode === 'fasting');
+      node('egfr').disabled = mode === 'kidney';
+      node('egfr').closest('label').hidden = mode === 'kidney';
+      show('z-masked', mode === 'kidney');
+      show('renal', mode !== 'kidney');
       if (mode === 'pair') return true;
       const sex = q.female ? t('여', 'F') : t('남', 'M');
+      const kidney = mode === 'kidney' ? t('미상', 'masked') : num(q.egfr);
       const suffix = mode === 'fasting' ? '' : ` · FPG ${num(q.fpg)}`;
       write(
         'profile',
-        `${q.age}${t('세', 'y')} · ${sex} · BMI ${num(q.bmi)} · eGFR ${num(q.egfr)} · HbA1c ${num(q.a1c, 2)}%${suffix}`,
+        `${q.age}${t('세', 'y')} · ${sex} · BMI ${num(q.bmi)} · eGFR ${kidney} · HbA1c ${num(q.a1c, 2)}%${suffix}`,
       );
       latest = [base, q, cfg, seed, steady, m, changed];
       if (mode === 'variation') variation(...latest);
@@ -528,6 +539,7 @@
       levels: () => mode === 'levels',
       pair: () => mode === 'pair',
       masked: () => mode === 'fasting',
+      kidney: () => mode === 'kidney',
       dispose() {
         resize.disconnect();
         clear();

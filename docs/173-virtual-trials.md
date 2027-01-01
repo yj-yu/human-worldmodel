@@ -8,7 +8,7 @@
 [시험 6건 대조](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/korea) ·
 [두 집단 비교](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/matched) · [한 사람](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/individual) ·
 [같은 조건의 개인차](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/variation) ·
-[공복혈당 미상](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/fasting) ·
+[공복혈당 미상](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/fasting) · [eGFR 미상](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/renal) ·
 [실측 대조](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/validation) ·
 [하위집단 차이](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/subgroups) ·
 [무작위 배정](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/randomized) ·
@@ -164,6 +164,51 @@ print(comparison["metrics"]["delta_a1c"]["difference"])
 without_fpg = {k: v for k, v in q.items() if k != "fpg"}
 print(variation.scenarios({**without_fpg, "a1c": [9.0]}))
 ```
+
+### eGFR을 모를 때
+
+[신장 기능 가정 실험](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/renal) 또는
+`가상 임상시험 eGFR 미상`으로 연다. 여기에 표시되는 세 가정은 **입력할
+eGFR의 10·50·90백분위**다. 약물 반응의 예측구간을 뜻하지 않는다. eGFR과
+혈청 크레아티닌이 이미 있으면 원래 값을 쓰는 ‘원본과 비교’에서 확인한다.
+
+1. ‘입력값 편집’에서 합성 인물의 연령, 기록된 성별, 키, BMI, HbA1c와
+   진단 후 기간을 정한다. 원래 eGFR은 가리고 혈중요소질소(BUN)는 미국
+   조사 기준의 mg/dL 단위로 가정한다. 초기 BUN 15는 실험용 입력이다.
+   공복혈당은 약물 반응 계산에만 쓴다.
+2. BUN을 바꾸거나 그래프 위를 눌러 가정값을 정한다. 그래프 아래에는
+   해당 BUN 구간에서 두 시기별 표본 수와 평균 절대오차가 나온다.
+   ‘표본 부족’은 관측 30명과 가중치 기준 유효 20명을 모두 충족하지
+   못했다는 뜻이다. 다른 개인 조건까지 같을 때의 오차는 알 수 없다.
+3. P10·P50·P90 중 하나를 선택한다. 3D에 표시하는 혈장 곡선은 실선이고
+   다른 가정은 점선이다. 모든 가정에서 미관측 개인차는 같게 둔다.
+   eGFR이 약물 모형의 30~135 범위를 벗어나면 해당 곡선과 반응은 표시하지
+   않는다. ‘원본과 비교’로 돌아오면 기존 eGFR을 다시 쓸 수 있다.
+
+기본 가상 인물 S0001, BUN 25 mg/dL, 엠파글리플로진 모의 시험 10 mg 군,
+반복 투여 후 90분, 24주 설정의 예다. 낮은 여과율에서 혈장 노출이
+늘어도 모의 혈당 감소폭은 작아진다.
+
+| eGFR 가정 | mL/min/1.73 m² | 혈장 ng/mL | 하루 AUC ng·h/mL | Δ HbA1c %p | Δ 공복혈당 mg/dL |
+|---|---:|---:|---:|---:|---:|
+| P10 | 46.3 | 162.7 | 2158.1 | −0.687 | −26.7 |
+| P50 | 66.6 | 150.8 | 1911.9 | −0.768 | −29.8 |
+| P90 | 92.0 | 140.8 | 1716.4 | −0.844 | −32.8 |
+
+**검증 범위.** 미국 NHANES 2011년~2020년 3월의 1,598명으로 조건부
+분위수 회귀를 학습했다. 시기를 분리하고 다른 성인의 크레아티닌 값을 가린 뒤
+같은 날 크레아티닌으로 계산한 eGFR과 대조했다. BUN을 사용하자 중앙값의
+평균 절대오차가 2021~23년 392명에서 15.00 → 11.82, 2007~10년
+619명에서 13.07 → 11.48로 줄었다. 10~90백분위 안에 기준값이 든 비율은
+각각 76.9%, 83.6%였다. 기준 eGFR이 60 미만인 사람만 보면 62.0%와
+50.2%로 떨어졌다. 이 구간에서 여과율을 과대 추정하면 모의 혈장 노출을
+과소 추정할 수 있다. 조사상 인종·민족은 오차 점검에만 쓴다.
+
+이 자료로 확인한 대상은 같은 시점의 검사 추정값이다. 실제 여과율,
+약물 농도나 개인의 임상 반응을 검증할 수 없다. 식사와 수분 상태 등도
+BUN에 영향을 준다. [평가 계획](../tools/evidence/EXPOSURE_COHORT_RENAL_PLAN.md)과
+[두 시기 오차·집단별 편향·약물 모형에 전달된 오차](../tools/evidence/EXPOSURE_COHORT_RENAL.md)를
+별도로 공개했다.
 
 ## 개인 입력과 분류의 의미
 

@@ -9,13 +9,18 @@ from . import cohort_sources as source
 from . import cohort_survey as survey
 
 
-def period(folder, cycles, *, harmonize=True):
+def period(folder, cycles, *, harmonize=True, keep_fasting=False):
     if cycles not in (source.TRAIN, source.EARLIER, ("L",)):
         raise ValueError("Unsupported renal period")
     study, units = zip(
         *(
             survey.cycle_block(
-                folder, k, design=True, harmonize=harmonize, mask_egfr=True
+                folder,
+                k,
+                design=True,
+                harmonize=harmonize,
+                mask_egfr=True,
+                keep_fasting=keep_fasting,
             )
             for k in cycles
         ),

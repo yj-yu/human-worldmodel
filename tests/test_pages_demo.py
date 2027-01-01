@@ -196,14 +196,15 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     assert sources["hwm_beat_data.js"].startswith("hwm_tables_")
     assert sources["hwm_collection_data.js"].startswith("hwm_tables_")
     assert sources["hwm_collection_fit.js"].startswith("hwm_pack_")
-    for suffix in ("data", "engine", "parallel", "cells", "levels", "targets", "variation", "matching"):
+    for suffix in ("data", "engine", "parallel", "cells", "levels", "targets", "variation", "matching", "renal"):
         assert sources[f"hwm_trial_{suffix}.js"] == "hwm_body_geometry.js"
     assert sources["hwm_dynamics.js"] == "hwm_body_geometry.js"
     assert sources["hwm_thermal_network.js"] == "hwm_body_geometry.js"
     assert sources["hwm_skin_model.js"] == "hwm_body_geometry.js"
     for suffix in ("charts", "evidence", "view", "ui", "parallel_ui", "variation_ui",
-                   "paths_ui", "cells_ui", "order_ui", "levels_ui", "screen_ui", "targets_ui", "responder_ui", "matching_ui"):
+                   "paths_ui", "cells_ui", "order_ui", "levels_ui", "screen_ui", "targets_ui", "responder_ui", "matching_ui", "renal_ui"):
         assert sources[f"hwm_trial_{suffix}.js"].startswith("hwm_pack_")
+    assert sources["hwm_islet_network.js"] == "hwm_micro_geometry.js"
     for name in ("hwm_islet_data.js", "hwm_glomerulus_data.js", "hwm_sglt2_data.js", "hwm_exposure_routes_data.js"):
         assert sources[name] == "hwm_micro_geometry.js"
     for name in ("hwm_liver_mesh.js", "hwm_liver_detail.js", "hwm_glycogen_mesh.js",
@@ -29763,6 +29764,84 @@ def test_synthetic_trial_compares_age_sex_and_assay_controls_without_changing_en
     field("m-method").locator("summary").click()
     assert field("m-method").locator('a[href="./research/trial-response.html"]').is_visible()
     assert page.eval_on_selector("#xp-cohort", "el=>el.scrollWidth<=el.clientWidth+2")
+    assert page.inner_text("#w-events") == before
+
+
+def test_synthetic_trial_masks_filtration_and_switches_three_plasma_paths(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1400, "height": 960})
+    page.goto(base + "?lang=ko#world/trial/renal", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#xp-vp-kidney:visible #xp-vp-z-plot svg:visible")
+    page.context.set_offline(True)
+    before = page.inner_text("#w-events")
+
+    def field(k):
+        return page.locator("#xp-vp-" + k)
+
+    def read(k):
+        return field(k).inner_text()
+
+    def press(k, v):
+        page.click(f'[data-xp-vp-{k}="{v}"]')
+
+    def slide(k, v):
+        field(k).evaluate(
+            '(el, x) => { el.value = x; el.dispatchEvent(new Event("input")) }', v
+        )
+
+    assert field("egfr").is_disabled() and field("renal").is_hidden()
+    assert [read("z-case-" + str(i)) for i in range(3)] == ["65.9", "89.1", "100.3"]
+    assert read("now") == "141.8" and read("id") == "S0001 · P50"
+    assert "99.9" not in read("profile")
+    assert field("hour-graph").locator("path[stroke]").count() == 3
+    assert "1734.9" in read("z-rows")
+    assert "114" in read("z-band") and "13.4" in read("z-band")
+    field("expand").click()
+    assert field("z-masked").is_visible() and field("egfr").is_hidden()
+    slide("z-bun", 25)
+    press("z-level", 0)
+    assert read("now") == "162.7" and "P10" in read("id")
+    reference = read("z-rows")
+    slide("z-bun", 99)
+    assert field("z-error").is_visible() and read("z-rows") == reference
+    slide("z-slider", 40)
+    assert field("z-error").is_hidden()
+    assert read("z-case-0") == "28.2" and field("z-empty").is_visible()
+    assert "표본 부족" in read("z-band")
+    assert field("mount").is_hidden() and field("hour-graph").is_hidden()
+    assert read("now") == "" and field("z-flag").is_visible()
+    press("z-level", 2)
+    assert field("mount").is_visible()
+    assert field("hour-graph").locator("path[stroke]").count() == 2
+    slide("z-bun", 25)
+    press("z-level", 0)
+    press("lens", "pair")
+    slide("egfr", 39)
+    press("lens", "kidney")
+    assert read("z-rows") == reference and read("now") == "162.7"
+    assert "39.0" not in read("profile")
+    field("z-downstream").locator("summary").click()
+    assert "4.85%" in read("z-impact")
+    field("z-study").locator("summary").click()
+    assert "−7.18" in read("z-audit") and "+8.41" in read("z-audit")
+    field("z-period").select_option("earlier")
+    assert "20.07" in read("z-audit") and "−7.18" not in read("z-audit")
+    page.set_viewport_size({"width": 320, "height": 820})
+    assert page.eval_on_selector("#xp-cohort", "el=>el.scrollWidth<=el.clientWidth+2")
+    press("lens", "pair")
+    assert field("egfr").input_value() == "39" and field("egfr").is_enabled()
+    slide("egfr", "")
+    assert field("edit-error").is_visible()
+    press("lens", "kidney")
+    assert field("edit-error").is_hidden()
+    press("lens", "fasting")
+    assert field("edit-error").is_visible()
+    press("lens", "kidney")
+    field("next").click()
+    assert field("z-bun").input_value() == "15" and read("id") == "S0002 · P50"
     assert page.inner_text("#w-events") == before
 
 

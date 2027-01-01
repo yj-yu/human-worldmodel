@@ -47,7 +47,9 @@ def bun_bridge(cycle, bun):
     return 0.9992 * bun - 0.4484
 
 
-def cycle_block(folder, cycle, *, design=False, harmonize=True, mask_egfr=False):
+def cycle_block(
+    folder, cycle, *, design=False, harmonize=True, mask_egfr=False, keep_fasting=False
+):
     """The masked kidney task retains all targets outside the PK model range."""
     if mask_egfr and not design:
         raise ValueError("The renal task requires survey design fields")
@@ -143,6 +145,8 @@ def cycle_block(folder, cycle, *, design=False, harmonize=True, mask_egfr=False)
         if harmonize:
             data["bun"] = bun_bridge(cycle, data.bun)
         columns = [k for k in columns if k not in ("fast", "fpg", "fraction")] + ["bun"]
+        if keep_fasting:
+            columns += ["fast", "fpg"]
     else:
         data = data.loc[data.egfr.between(30, 135)]
     selected = data[columns].reset_index(drop=True)

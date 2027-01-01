@@ -214,6 +214,9 @@
     let check,
       previousMinute = null;
     const sampling = () => isCase() && personal.levels();
+    const renal = S.TrialRenalUI.create({ node, t, listen, toggle, mark, draw, write, show, html, set, val });
+    const maskedKidney = () => isCase() && personal.kidney();
+    let kidneyView = null;
     const trialLevels = S.TrialLevelsUI.create({
       node,
       bind,
@@ -259,6 +262,8 @@
       personal.switchLens('levels');
     });
     function clearCase() {
+      kidneyView = null;
+      renal.clear();
       trialLevels.clear();
       personal.clear();
     }
@@ -513,8 +518,8 @@
         out = { female: val('female') === 'f', group: T.groups.indexOf(val('category')) };
       for (const k of fields) {
         if (k === (weightMode ? 'bmi' : 'weight')) continue;
-        if (k === 'fpg' && personal.masked()) {
-          out.fpg = editor.fpg;
+        if ((k === 'fpg' && personal.masked()) || (k === 'egfr' && personal.kidney())) {
+          out[k] = editor[k];
           continue;
         }
         const value = read(k, false);
@@ -717,11 +722,19 @@
       for (const k of ['design', 'screening', 'overview', 'individual', 'matching', 'parallel', 'evidence'])
         show(k, k === page);
       show('s-person', isScreen());
-      show('s-flag', !!design.screen && !isScreen() && !isMatched() && !evidence);
+      const kidney = maskedKidney();
+      kidneyView = null;
+      show('z-empty', false);
+      show('z-live', false);
+      node('view').classList.remove('vp-z-outside');
+      show('s-flag', !!design.screen && !isScreen() && !isMatched() && !evidence && !kidney);
       show('m-scene', isMatched());
       pairedCurve = null;
       show('s-redraw', !!design.screen);
-      write('s-active', eligibility.note(design, people.length, isCase() && edited ? editor : null));
+      write(
+        's-active',
+        kidney ? '' : eligibility.note(design, people.length, isCase() && edited ? editor : null),
+      );
       q('cohort').dataset.page = page;
       if (page !== 'overview' && !(isCase() && personal.targets())) targets.clear();
       if (evidence) {
@@ -752,20 +765,43 @@
       selected = baselineRow;
       if (isCase()) {
         if (!editor) loadEditor();
-        const p = T.parameters(editor, protocol);
-        selected = { q: editor, p, y: T.response(p, protocol.mg, protocol.weeks) };
+        if (kidney) {
+          kidneyView = renal.render(editor, protocol, val('period') === 'repeat');
+          selected = kidneyView.row.y ? kidneyView.row : { q: editor };
+        } else {
+          const p = T.parameters(editor, protocol);
+          selected = { q: editor, p, y: T.response(p, protocol.mg, protocol.weeks) };
+        }
       }
       const person = selected.q;
       const changed = isCase() && edited;
       const displayed = isMatched() ? preview.id + ' · ' + pairedSide.toUpperCase() : code(person);
-      write('id', displayed + (changed ? ' *' : ''));
+      write('id', displayed + (changed ? ' *' : '') + (kidney ? ' · ' + kidneyView.tag : ''));
       write(
         'demographic',
         `${person.age}${yr} · ${sex(person.female)} · ${allocation?.label ?? names[T.groups[person.group]]}`,
       );
       set('index', (preview?.position ?? index) + 1);
       node('index').setAttribute('aria-valuetext', displayed);
-      if (levels) {
+      if (kidney) {
+        kinetic = kidneyView.row.curve;
+        originalCurve = null;
+        if (!kinetic) {
+          stop();
+          cross.stop();
+          plasmaMarker = null;
+          node('view').classList.add('vp-z-outside');
+          show('z-empty', true);
+          show('o-live', false);
+          write('hour-graph', '');
+          write('mass', '');
+          write('now', '');
+          individual();
+          scene.set({}, false);
+          return;
+        }
+        show('z-live', true);
+      } else if (levels) {
         const view = trialLevels.timeline(person, selected.p, protocol, design.seed, minute);
         kinetic = view.curve;
         originalCurve = view.original;
@@ -786,6 +822,7 @@
     function plasmaChart(sample, resize = false) {
       const partner = sampling() ? trialLevels.other() : pairedCurve;
       const flip = isMatched() && pairedSide === 'b';
+      if (kidneyView) renal.clock(sample.t);
       show('o-live', !!partner);
       node('o-live').classList.toggle('vp-b-first', flip);
       if (partner) {
@@ -809,13 +846,23 @@
       });
       const move = C.chart(
         node('hour-graph'),
-        [
-          ...(originalCurve ? [data(originalCurve, '#9db4fd', true)] : []),
-          ...(partner ? [data(partner, palette[flip ? 0 : 2])] : []),
-          data(kinetic, palette[flip ? 2 : 0]),
-        ],
+        kidneyView
+          ? kidneyView.rows
+              .flatMap(({ curve }, i) =>
+                curve && i !== kidneyView.index ? [data(curve, kidneyView.colors[i], true)] : [],
+              )
+              .concat(data(kinetic, kidneyView.colors[kidneyView.index]))
+          : [
+              ...(originalCurve ? [data(originalCurve, '#9db4fd', true)] : []),
+              ...(partner ? [data(partner, palette[flip ? 0 : 2])] : []),
+              data(kinetic, palette[flip ? 2 : 0]),
+            ],
         24,
-        { x: sample.t, y: sample.plasma, color: flip ? palette[2] : undefined },
+        {
+          x: sample.t,
+          y: sample.plasma,
+          color: kidneyView ? kidneyView.colors[kidneyView.index] : flip ? palette[2] : undefined,
+        },
         t,
         'plasma',
       );
@@ -841,7 +888,9 @@
           ? trialLevels.example()
             ? t('혈장 농도 · 추정 경로 예시', 'Plasma · Estimated example')
             : t('혈장 농도 · 가상 원본', 'Plasma · Simulated reference')
-          : t('혈장 농도', 'Plasma concentration'),
+          : kidneyView
+            ? t('혈장 농도', 'Plasma') + ' · eGFR ' + kidneyView.tag
+            : t('혈장 농도', 'Plasma concentration'),
       );
       const info = {
         vein: t(
@@ -939,6 +988,7 @@
       choose((index + delta + people.length) % people.length);
     }
     function restore() {
+      renal.clear();
       trialLevels.clear();
       loadEditor();
       draw();
@@ -1137,6 +1187,7 @@
         parallel.dispose();
         cross.reset();
         personal.dispose();
+        renal.dispose();
         editor = null;
         people = null;
         sim = null;

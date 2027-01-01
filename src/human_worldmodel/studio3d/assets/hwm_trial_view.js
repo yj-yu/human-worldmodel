@@ -54,6 +54,7 @@
   </div>
   ${S.TrialScreenUI.person(t)}
   ${S.TrialMatchingUI.scene()}
+  ${S.TrialRenalUI.scene(t)}
   <div id="xp-vp-mount"></div>
   <div class="vp-scene-bar">${switcher('layer', { body: t('전신', 'Body'), trunk: t('혈관', 'Vessels'), abdomen: t('복부', 'Abdomen') })}
    <div class="xp-tools">${btn('zoom-out', '−', `aria-label="${t('축소', 'Zoom out')}"`)}${btn('zoom-in', '+', `aria-label="${t('확대', 'Zoom in')}"`)}${btn('home', S.WorldView.icon('undo', 15), `aria-label="${t('시점 복원', 'Reset view')}"`)}</div>
@@ -63,6 +64,7 @@
    <div class="vp-plasma"><b id="xp-vp-now"></b><span>ng/mL</span><span id="xp-vp-at"></span><small id="xp-vp-peak"></small></div>
    <div id="xp-vp-hour-graph" class="vp-plot" aria-hidden="true"></div>
    <small id="xp-vp-o-live" hidden><b id="xp-vp-o-current"></b><span id="xp-vp-o-compared"></span><span id="xp-vp-o-ref">${t('A · 가상 원본', 'A · Reference')}</span></small>
+   ${S.TrialRenalUI.live()}
    <div class="vp-seek">${btn('play', t('재생', 'Play'))}${range('minute', t('투여 후 분', 'Minutes from event'), 0, 1440, 1, 90)}<small>24 h</small></div>
    <small id="xp-vp-anatomy"></small>
    <details><summary>${t('흡수·분포·제거 수지', 'Absorption & mass balance')}</summary><div id="xp-vp-mass"></div>
@@ -141,6 +143,7 @@
    ${field('fpg', t('공복혈당', 'Fasting glucose'), 'mg/dL')}
    <div id="xp-vp-f-masked" hidden><span>${t('공복혈당', 'Fasting glucose')}</span><b>${t('입력값 제외', 'Masked')}</b></div>
    ${field('egfr', 'eGFR', 'mL/min/1.73m²')}
+   <div id="xp-vp-z-masked" hidden><span>eGFR</span><b>${t('입력값 제외', 'Masked')}</b></div>
    <label>${t('조사상 인종·민족', 'Survey group')}${select('category', t('개인의 조사 집단', 'Individual survey group'), groups(t))}</label>
    </div>
    <small>${t('조사상 인종·민족만 바꿔도 측정값은 유지됩니다. 이름표는 약효에 영향을 주지 않습니다.', 'Changing a survey label here keeps all measurements fixed. The label has no direct drug effect.')}</small>
@@ -164,6 +167,7 @@
    </div>
    <div id="xp-vp-targets" hidden></div>
    ${S.TrialVariationUI.markup(t)}
+   ${S.TrialRenalUI.markup(t)}
    ${S.TrialLevelsUI.markup(t)}
   </section>`;
   }

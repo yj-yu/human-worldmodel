@@ -590,6 +590,12 @@
       return { tab: 'cohort', trialPage: 'individual', trialLens: 'variation' };
     if (/^(?:공복\s*혈당(?:\s*미상)?|혈당\s*미상|fasting|missing fpg)$/.test(tail))
       return { tab: 'cohort', trialPage: 'individual', trialLens: 'fasting' };
+    if (
+      /^(?:신장\s*기능\s*미상|egfr(?:\s*미상)?|혈중\s*요소\s*질소|bun|missing egfr|renal scenarios)$/.test(
+        tail,
+      )
+    )
+      return { tab: 'cohort', trialPage: 'individual', trialLens: 'kidney' };
     if (/^(?:개인\s*오차|혈당\s*오차|paths|profile errors|glucose errors)$/.test(tail))
       return { tab: 'cohort', trialPage: 'evidence', paths: true };
     if (/^(?:두\s*사람\s*비교|농도\s*비교|혈장\s*농도\s*비교|order|compare two|compare plasma)$/.test(tail))

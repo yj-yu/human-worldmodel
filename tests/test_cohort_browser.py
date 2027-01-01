@@ -875,3 +875,63 @@ def test_paired_recruitment_matches_python_with_fixed_assays_and_shared_response
                     np.testing.assert_allclose(
                         v, expected[kind][column][key], rtol=2e-10, atol=2e-9
                     )
+
+
+def test_renal_input_never_reads_original_filtration_and_matches_all_scenarios():
+    from human_worldmodel.trials import variation
+
+    cases = node(r"""
+    require('./hwm_trial_renal.js');
+    const R=HWMStudio.TrialRenal;
+    const spec={tab:'cohort',trialPage:'individual',trialLens:'kidney'};
+    for (const cmd of ['가상 임상시험 eGFR 미상','virtual patients missing egfr','가상 환자 신장 기능 미상'])
+        assert.deepEqual(T.request(cmd),spec);
+    assert.equal(T.request("virtual trial bun 25").invalid,true);
+    const people=T.generate({n:11});
+    const q=people[0];
+    for(const b of [0,1,Infinity,NaN,"15",76,null]) assert.throws(()=>R.levels(q,b),RangeError);
+    for(const x of [{age:40.5},{female:1},{height:null},{duration:49},{bmi:10},{a1c:12}]){
+        assert.throws(()=>R.levels({...q,...x},15),RangeError);
+    }
+    const specs=[
+        [0,15,{}],
+        [1,30,{mg:25,weeks:0,hour:0.2,background:'metformin',smoking:'former',steady:false}],
+        [3,8.4,{mg:0,weeks:18,measured:true}],
+        [8,41,{weeks:3.5,variable:false,smoking:'current',hour:19.45}],
+        [10,2,{mg:25,hour:24,background:'pioglitazone'}],
+        [0,75,{mg:10,background:'metformin+su',hour:8}],
+    ];
+    print(specs.map(([i,bun,options])=>{
+        const original=people[i];
+        const masked=new Proxy(original,{
+           get(target,key){
+             if(['egfr','scr','creatinine'].includes(key))throw Error('read a masked lab');
+             return target[key];
+           },set(){throw Error('modified the source profile');}
+        });
+        const other={...original,egfr:35,group:(original.group+1)%5};
+        const x=R.scenarios(masked,bun,options);
+        const extract=({egfr,p,y,curve,quantile})=>{
+          if(!y)return {quantile,egfr,response:null};
+          const at=curve.read(options.hour??1.5);
+          return {quantile,egfr,response:{auc:y.auc,a1c:y.a1c,delta_a1c:y.deltaA1c,
+                  delta_fpg:y.deltaFpg,cl:p.cl,plasma:at.plasma,cumulative:at.auc}};
+        };
+        assert.deepEqual(R.scenarios(other,bun,options).map(extract),x.map(extract));
+        return {i,bun,options,rows:x.map(extract)};
+    }));
+    """)
+    people = g.generate(n=11, seed=1245)
+    for case in cases:
+        i = case["i"]
+        profile = {
+            k: v[i : i + 1] for k, v in people.items() if k not in ("egfr", "group")
+        }
+        py = variation.renal_scenarios(profile, case["bun"], **case["options"])
+        for a, b in zip(case["rows"], py, strict=True):
+            assert a["quantile"] == b["quantile"]
+            assert a["egfr"] == pytest.approx(b["egfr"], abs=1e-10)
+            if b["response"] is None:
+                assert a["response"] is None
+            else:
+                assert a["response"] == pytest.approx(b["response"], abs=1e-7)

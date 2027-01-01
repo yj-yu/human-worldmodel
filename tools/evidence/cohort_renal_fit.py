@@ -9,8 +9,9 @@ from pathlib import Path
 
 import numpy as np
 
+from human_worldmodel.trials import renal as fit
+
 from . import cohort_quantiles as q
-from . import cohort_renal_model as fit
 from . import cohort_sources as source
 from . import cohort_survey as survey
 from .cohort_renal_survey import period

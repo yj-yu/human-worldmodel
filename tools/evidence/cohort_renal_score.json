@@ -1,0 +1,1311 @@
+{
+  "model": "d7110ee970c532ab20cf4b43883f0797ba3c1549cf5c4cd4aabbb065794a652c",
+  "qualifies": true,
+  "evaluations": {
+    "later": {
+      "missing_bun": 0,
+      "weighted": {
+        "n": 392,
+        "effective": 258.1444857,
+        "outside": 9,
+        "share_outside": 0.0152054,
+        "max_weight": 0.0122774,
+        "scores": {
+          "constant": {
+            "mae": 18.3301939,
+            "mql": 5.6227377,
+            "bias": 1.2625718,
+            "coverage": 0.7809364,
+            "lower_miss": 0.1021241,
+            "upper_miss": 0.1169395,
+            "width": 57.7086079,
+            "interval_score": 77.0311617,
+            "crossing": 0.0,
+            "scenario_outside": 0.0,
+            "rmse": 22.8426667
+          },
+          "demographic": {
+            "mae": 14.9810063,
+            "mql": 4.5478624,
+            "bias": 2.9026881,
+            "coverage": 0.7684644,
+            "lower_miss": 0.100997,
+            "upper_miss": 0.1305386,
+            "width": 44.4180574,
+            "interval_score": 61.5308418,
+            "crossing": 0.0,
+            "scenario_outside": 0.0,
+            "rmse": 19.4380831
+          },
+          "profile": {
+            "mae": 14.9990561,
+            "mql": 4.5807612,
+            "bias": 2.5410594,
+            "coverage": 0.7497099,
+            "lower_miss": 0.1073255,
+            "upper_miss": 0.1429645,
+            "width": 45.3487542,
+            "interval_score": 62.4275567,
+            "crossing": 0.0,
+            "scenario_outside": 0.0203944,
+            "rmse": 19.4076231
+          },
+          "bun": {
+            "mae": 11.918228,
+            "mql": 3.6175286,
+            "bias": -0.0680631,
+            "coverage": 0.7711501,
+            "lower_miss": 0.0812965,
+            "upper_miss": 0.1475534,
+            "width": 40.530856,
+            "interval_score": 48.9347193,
+            "crossing": 0.0,
+            "scenario_outside": 0.0285906,
+            "rmse": 14.7988634
+          },
+          "full": {
+            "mae": 11.8247027,
+            "mql": 3.6293309,
+            "bias": -0.0325359,
+            "coverage": 0.7689645,
+            "lower_miss": 0.0850735,
+            "upper_miss": 0.145962,
+            "width": 40.6739147,
+            "interval_score": 49.756415,
+            "crossing": 0.0,
+            "scenario_outside": 0.0376765,
+            "rmse": 14.7420636
+          }
+        }
+      },
+      "comparisons": {
+        "full-profile": {
+          "mae": {
+            "delta": -3.1743535,
+            "se": 0.7438737,
+            "df": 15,
+            "lo": -4.7598828,
+            "hi": -1.5888241
+          },
+          "mql": {
+            "delta": -0.9514303,
+            "se": 0.2021067,
+            "df": 15,
+            "lo": -1.3822105,
+            "hi": -0.5206501
+          }
+        },
+        "full-demographic": {
+          "mae": {
+            "delta": -3.1563036,
+            "se": 0.717334,
+            "df": 15,
+            "lo": -4.6852649,
+            "hi": -1.6273423
+          },
+          "mql": {
+            "delta": -0.9185315,
+            "se": 0.2051526,
+            "df": 15,
+            "lo": -1.355804,
+            "hi": -0.481259
+          }
+        },
+        "bun-demographic": {
+          "mae": {
+            "delta": -3.0627783,
+            "se": 0.7067189,
+            "df": 15,
+            "lo": -4.5691139,
+            "hi": -1.5564427
+          },
+          "mql": {
+            "delta": -0.9303338,
+            "se": 0.2051723,
+            "df": 15,
+            "lo": -1.3676481,
+            "hi": -0.4930194
+          }
+        },
+        "full-bun": {
+          "mae": {
+            "delta": -0.0935253,
+            "se": 0.1186229,
+            "df": 15,
+            "lo": -0.346364,
+            "hi": 0.1593133
+          },
+          "mql": {
+            "delta": 0.0118023,
+            "se": 0.0228956,
+            "df": 15,
+            "lo": -0.0369984,
+            "hi": 0.0606031
+          }
+        }
+      },
+      "groups": {
+        "45-64": {
+          "n": 183,
+          "effective": 122.73188,
+          "scores": {
+            "constant": {
+              "mae": 16.1701665,
+              "mql": 4.8749303,
+              "bias": -3.2333684,
+              "rmse": 19.4297622,
+              "coverage": 0.8472358,
+              "width": 57.7086079,
+              "interval_score": 65.3970759
+            },
+            "demographic": {
+              "mae": 14.3040959,
+              "mql": 4.4823508,
+              "bias": 3.6397294,
+              "rmse": 19.4347406,
+              "coverage": 0.7520817,
+              "width": 44.2349744,
+              "interval_score": 62.950043
+            },
+            "profile": {
+              "mae": 14.2593757,
+              "mql": 4.5229758,
+              "bias": 2.9680386,
+              "rmse": 19.3209425,
+              "coverage": 0.7360062,
+              "width": 44.4534342,
+              "interval_score": 64.3923961
+            },
+            "bun": {
+              "mae": 12.0343224,
+              "mql": 3.6279148,
+              "bias": 0.5636364,
+              "rmse": 14.9714306,
+              "coverage": 0.7724958,
+              "width": 40.9054146,
+              "interval_score": 48.6658328
+            },
+            "full": {
+              "mae": 12.0448109,
+              "mql": 3.6411567,
+              "bias": 0.2089739,
+              "rmse": 14.9065791,
+              "coverage": 0.7649357,
+              "width": 40.434595,
+              "interval_score": 49.0106453
+            }
+          }
+        },
+        "65-79": {
+          "n": 185,
+          "effective": 145.1048494,
+          "scores": {
+            "constant": {
+              "mae": 19.207939,
+              "mql": 5.7200455,
+              "bias": 15.0318642,
+              "rmse": 25.0891405,
+              "coverage": 0.8170021,
+              "width": 57.7086079,
+              "interval_score": 75.5616687
+            },
+            "demographic": {
+              "mae": 16.9483734,
+              "mql": 4.8382419,
+              "bias": 1.1929078,
+              "rmse": 19.856536,
+              "coverage": 0.7904758,
+              "width": 46.418334,
+              "interval_score": 60.4053891
+            },
+            "profile": {
+              "mae": 16.7574001,
+              "mql": 4.810354,
+              "bias": 1.0314132,
+              "rmse": 19.6850174,
+              "coverage": 0.7484705,
+              "width": 47.8871145,
+              "interval_score": 60.5236195
+            },
+            "bun": {
+              "mae": 12.4843186,
+              "mql": 3.7648871,
+              "bias": -0.681982,
+              "rmse": 15.2832892,
+              "coverage": 0.7613403,
+              "width": 40.6022212,
+              "interval_score": 50.5250195
+            },
+            "full": {
+              "mae": 12.3725032,
+              "mql": 3.7797297,
+              "bias": -0.3435339,
+              "rmse": 15.2086485,
+              "coverage": 0.739394,
+              "width": 40.726829,
+              "interval_score": 51.5293758
+            }
+          }
+        },
+        "F": {
+          "n": 178,
+          "effective": 120.0181997,
+          "scores": {
+            "constant": {
+              "mae": 19.1236313,
+              "mql": 5.6785078,
+              "bias": 1.7727065,
+              "rmse": 22.8926498,
+              "coverage": 0.7901015,
+              "width": 57.7086079,
+              "interval_score": 74.7370772
+            },
+            "demographic": {
+              "mae": 15.5330842,
+              "mql": 4.6585959,
+              "bias": 3.0781296,
+              "rmse": 19.6887899,
+              "coverage": 0.8048606,
+              "width": 47.8962312,
+              "interval_score": 62.0924554
+            },
+            "profile": {
+              "mae": 15.6685595,
+              "mql": 4.7012322,
+              "bias": 1.5608285,
+              "rmse": 19.6815931,
+              "coverage": 0.7810838,
+              "width": 50.2623162,
+              "interval_score": 62.6941699
+            },
+            "bun": {
+              "mae": 12.1867507,
+              "mql": 3.6506003,
+              "bias": 0.49907,
+              "rmse": 15.0788446,
+              "coverage": 0.8505255,
+              "width": 43.0099711,
+              "interval_score": 48.5842555
+            },
+            "full": {
+              "mae": 12.043887,
+              "mql": 3.6430789,
+              "bias": 0.2361764,
+              "rmse": 14.9128761,
+              "coverage": 0.7935333,
+              "width": 43.3004045,
+              "interval_score": 49.0729308
+            }
+          }
+        },
+        "M": {
+          "n": 214,
+          "effective": 139.681638,
+          "scores": {
+            "constant": {
+              "mae": 17.7474677,
+              "mql": 5.5817783,
+              "bias": 0.8879122,
+              "rmse": 22.8058877,
+              "coverage": 0.7742052,
+              "width": 57.7086079,
+              "interval_score": 78.716012
+            },
+            "demographic": {
+              "mae": 14.5755423,
+              "mql": 4.4665362,
+              "bias": 2.7738381,
+              "rmse": 19.2518766,
+              "coverage": 0.7417339,
+              "width": 41.8635731,
+              "interval_score": 61.1183744
+            },
+            "profile": {
+              "mae": 14.5073511,
+              "mql": 4.4922834,
+              "bias": 3.2609729,
+              "rmse": 19.2039214,
+              "coverage": 0.726668,
+              "width": 41.7400741,
+              "interval_score": 62.2317474
+            },
+            "bun": {
+              "mae": 11.7210161,
+              "mql": 3.5932397,
+              "bias": -0.4845841,
+              "rmse": 14.5898144,
+              "coverage": 0.7128542,
+              "width": 38.7101131,
+              "interval_score": 49.1921113
+            },
+            "full": {
+              "mae": 11.6637266,
+              "mql": 3.619234,
+              "bias": -0.229887,
+              "rmse": 14.6153419,
+              "coverage": 0.7509203,
+              "width": 38.7449351,
+              "interval_score": 50.2583881
+            }
+          }
+        },
+        "below_60": {
+          "n": 78,
+          "effective": 54.8959871,
+          "scores": {
+            "constant": {
+              "mae": 39.8824593,
+              "mql": 10.4445937,
+              "bias": 39.8824593,
+              "rmse": 41.1384098,
+              "coverage": 0.374452,
+              "width": 57.7086079,
+              "interval_score": 113.9255138
+            },
+            "demographic": {
+              "mae": 30.8928682,
+              "mql": 8.9692087,
+              "bias": 30.8928682,
+              "rmse": 34.6716911,
+              "coverage": 0.4882299,
+              "width": 46.102158,
+              "interval_score": 114.6119192
+            },
+            "profile": {
+              "mae": 30.075651,
+              "mql": 8.7439815,
+              "bias": 30.075651,
+              "rmse": 33.9001237,
+              "coverage": 0.4494651,
+              "width": 48.2251933,
+              "interval_score": 111.9411905
+            },
+            "bun": {
+              "mae": 17.8639982,
+              "mql": 5.2539251,
+              "bias": 16.9403771,
+              "rmse": 20.801573,
+              "coverage": 0.6427777,
+              "width": 47.8810513,
+              "interval_score": 68.2977617
+            },
+            "full": {
+              "mae": 17.5031675,
+              "mql": 5.3330515,
+              "bias": 16.6759053,
+              "rmse": 20.4794578,
+              "coverage": 0.6196426,
+              "width": 48.5885677,
+              "interval_score": 72.4757068
+            }
+          }
+        },
+        "at_least_60": {
+          "n": 314,
+          "effective": 206.6354293,
+          "scores": {
+            "constant": {
+              "mae": 14.1251783,
+              "mql": 4.6819559,
+              "bias": -6.2724705,
+              "rmse": 17.12886,
+              "coverage": 0.8602447,
+              "width": 57.7086079,
+              "interval_score": 69.8327849
+            },
+            "demographic": {
+              "mae": 11.8764775,
+              "mql": 3.6852232,
+              "bias": -2.5584151,
+              "rmse": 14.7314024,
+              "coverage": 0.8231404,
+              "width": 44.0894761,
+              "interval_score": 51.1743083
+            },
+            "profile": {
+              "mae": 12.0574945,
+              "mql": 3.7684844,
+              "bias": -2.8311548,
+              "rmse": 15.0307298,
+              "coverage": 0.8082901,
+              "width": 44.7875384,
+              "interval_score": 52.7670594
+            },
+            "bun": {
+              "mae": 10.7581617,
+              "mql": 3.2982549,
+              "bias": -3.3865429,
+              "rmse": 13.3158551,
+              "coverage": 0.7961965,
+              "width": 39.0967754,
+              "interval_score": 45.1568382
+            },
+            "full": {
+              "mae": 10.7167898,
+              "mql": 3.2969217,
+              "bias": -3.2924835,
+              "rmse": 13.337957,
+              "coverage": 0.7980984,
+              "width": 39.129704,
+              "interval_score": 45.3237034
+            }
+          }
+        },
+        "hispanic": {
+          "n": 75,
+          "effective": 45.957355,
+          "scores": {
+            "constant": {
+              "mae": 18.922253,
+              "mql": 6.008902,
+              "bias": -7.2362487,
+              "rmse": 22.8303174,
+              "coverage": 0.7322063,
+              "width": 57.7086079,
+              "interval_score": 85.6557943
+            },
+            "demographic": {
+              "mae": 12.5011582,
+              "mql": 4.0600996,
+              "bias": -3.3892347,
+              "rmse": 16.5365638,
+              "coverage": 0.736915,
+              "width": 43.95206,
+              "interval_score": 59.2971958
+            },
+            "profile": {
+              "mae": 12.7973267,
+              "mql": 4.1429633,
+              "bias": -3.0826602,
+              "rmse": 16.9953917,
+              "coverage": 0.7542558,
+              "width": 46.7704872,
+              "interval_score": 60.3022661
+            },
+            "bun": {
+              "mae": 12.5493834,
+              "mql": 3.8268253,
+              "bias": -8.0565494,
+              "rmse": 15.2917832,
+              "coverage": 0.7398606,
+              "width": 41.5773933,
+              "interval_score": 52.0578419
+            },
+            "full": {
+              "mae": 12.4898505,
+              "mql": 3.7973616,
+              "bias": -7.1826741,
+              "rmse": 15.1829773,
+              "coverage": 0.7257783,
+              "width": 42.469379,
+              "interval_score": 51.4715958
+            }
+          }
+        },
+        "white": {
+          "n": 205,
+          "effective": 137.2122396,
+          "scores": {
+            "constant": {
+              "mae": 17.8476683,
+              "mql": 5.3880294,
+              "bias": 2.1605334,
+              "rmse": 22.0664758,
+              "coverage": 0.7893378,
+              "width": 57.7086079,
+              "interval_score": 72.402541
+            },
+            "demographic": {
+              "mae": 15.2450672,
+              "mql": 4.5336237,
+              "bias": 2.659817,
+              "rmse": 19.0960408,
+              "coverage": 0.7555189,
+              "width": 44.5969554,
+              "interval_score": 59.7833746
+            },
+            "profile": {
+              "mae": 15.4038344,
+              "mql": 4.6202127,
+              "bias": 1.9532932,
+              "rmse": 19.1627468,
+              "coverage": 0.7247084,
+              "width": 45.1055977,
+              "interval_score": 61.5872077
+            },
+            "bun": {
+              "mae": 11.4489419,
+              "mql": 3.4562328,
+              "bias": -0.0773485,
+              "rmse": 14.0097358,
+              "coverage": 0.7812299,
+              "width": 40.591613,
+              "interval_score": 46.4422751
+            },
+            "full": {
+              "mae": 11.6216198,
+              "mql": 3.5250635,
+              "bias": -0.3953981,
+              "rmse": 14.2088161,
+              "coverage": 0.7781561,
+              "width": 40.6281881,
+              "interval_score": 47.6438051
+            }
+          }
+        },
+        "black": {
+          "n": 57,
+          "effective": 37.3913668,
+          "scores": {
+            "constant": {
+              "mae": 19.9790517,
+              "mql": 6.1592829,
+              "bias": 4.4824195,
+              "rmse": 25.2612252,
+              "coverage": 0.7598427,
+              "width": 57.7086079,
+              "interval_score": 84.8832292
+            },
+            "demographic": {
+              "mae": 16.1509707,
+              "mql": 4.7997964,
+              "bias": 11.3337606,
+              "rmse": 21.7137996,
+              "coverage": 0.8261768,
+              "width": 44.0466278,
+              "interval_score": 63.2390381
+            },
+            "profile": {
+              "mae": 15.9359386,
+              "mql": 4.7948616,
+              "bias": 10.6130663,
+              "rmse": 21.3979089,
+              "coverage": 0.8042629,
+              "width": 44.7243124,
+              "interval_score": 64.166156
+            },
+            "bun": {
+              "mae": 13.0012068,
+              "mql": 3.8861138,
+              "bias": 8.7094655,
+              "rmse": 16.8030334,
+              "coverage": 0.8232883,
+              "width": 39.8276343,
+              "interval_score": 51.5773799
+            },
+            "full": {
+              "mae": 12.4687289,
+              "mql": 3.8535023,
+              "bias": 8.4100839,
+              "rmse": 16.299082,
+              "coverage": 0.7858746,
+              "width": 39.997856,
+              "interval_score": 53.2614249
+            }
+          }
+        },
+        "other": {
+          "n": 33,
+          "effective": 24.9961951,
+          "scores": {
+            "constant": {
+              "mae": 17.0965111,
+              "mql": 5.4866671,
+              "bias": 4.9992665,
+              "rmse": 22.7486819,
+              "coverage": 0.8768859,
+              "width": 57.7086079,
+              "interval_score": 79.1174579
+            },
+            "demographic": {
+              "mae": 16.8366999,
+              "mql": 5.3053502,
+              "bias": 2.3035295,
+              "rmse": 22.5180344,
+              "coverage": 0.7518183,
+              "width": 44.5274594,
+              "interval_score": 74.9770067
+            },
+            "profile": {
+              "mae": 15.7937374,
+              "mql": 4.9017392,
+              "bias": 2.0754978,
+              "rmse": 21.3895756,
+              "coverage": 0.7648101,
+              "width": 45.750854,
+              "interval_score": 68.0834901
+            },
+            "bun": {
+              "mae": 12.7533142,
+              "mql": 3.8579316,
+              "bias": 0.3487003,
+              "rmse": 15.4915821,
+              "coverage": 0.6708174,
+              "width": 39.0613839,
+              "interval_score": 51.9713781
+            },
+            "full": {
+              "mae": 12.0223736,
+              "mql": 3.6939611,
+              "bias": 0.6313913,
+              "rmse": 15.0611886,
+              "coverage": 0.7393594,
+              "width": 39.2957911,
+              "interval_score": 50.706964
+            }
+          }
+        }
+      },
+      "unbridged": {
+        "n": 392,
+        "effective": 258.1444857,
+        "outside": 9,
+        "share_outside": 0.0152054,
+        "max_weight": 0.0122774,
+        "scores": {
+          "constant": {
+            "mae": 18.3301939,
+            "mql": 5.6227377,
+            "bias": 1.2625718,
+            "coverage": 0.7809364,
+            "lower_miss": 0.1021241,
+            "upper_miss": 0.1169395,
+            "width": 57.7086079,
+            "interval_score": 77.0311617,
+            "crossing": 0.0,
+            "scenario_outside": 0.0,
+            "rmse": 22.8426667
+          },
+          "demographic": {
+            "mae": 14.9810063,
+            "mql": 4.5478624,
+            "bias": 2.9026881,
+            "coverage": 0.7684644,
+            "lower_miss": 0.100997,
+            "upper_miss": 0.1305386,
+            "width": 44.4180574,
+            "interval_score": 61.5308418,
+            "crossing": 0.0,
+            "scenario_outside": 0.0,
+            "rmse": 19.4380831
+          },
+          "profile": {
+            "mae": 14.9990561,
+            "mql": 4.5807612,
+            "bias": 2.5410594,
+            "coverage": 0.7497099,
+            "lower_miss": 0.1073255,
+            "upper_miss": 0.1429645,
+            "width": 45.3487542,
+            "interval_score": 62.4275567,
+            "crossing": 0.0,
+            "scenario_outside": 0.0203944,
+            "rmse": 19.4076231
+          },
+          "bun": {
+            "mae": 11.8233102,
+            "mql": 3.5964258,
+            "bias": 0.6702242,
+            "coverage": 0.7810084,
+            "lower_miss": 0.0829189,
+            "upper_miss": 0.1360727,
+            "width": 39.976948,
+            "interval_score": 48.7762232,
+            "crossing": 0.0,
+            "scenario_outside": 0.0278132,
+            "rmse": 14.8153476
+          },
+          "full": {
+            "mae": 11.7503936,
+            "mql": 3.6134145,
+            "bias": 0.721137,
+            "coverage": 0.7785195,
+            "lower_miss": 0.0850735,
+            "upper_miss": 0.136407,
+            "width": 40.11721,
+            "interval_score": 49.6504673,
+            "crossing": 0.0,
+            "scenario_outside": 0.036714,
+            "rmse": 14.7634615
+          }
+        }
+      }
+    },
+    "earlier": {
+      "missing_bun": 0,
+      "weighted": {
+        "n": 619,
+        "effective": 342.2625886,
+        "outside": 15,
+        "share_outside": 0.0153337,
+        "max_weight": 0.0086374,
+        "scores": {
+          "constant": {
+            "mae": 17.8460833,
+            "mql": 5.4802981,
+            "bias": 4.1335603,
+            "coverage": 0.8091722,
+            "lower_miss": 0.0981938,
+            "upper_miss": 0.092634,
+            "width": 57.7086079,
+            "interval_score": 75.1785273,
+            "crossing": 0.0,
+            "scenario_outside": 0.0,
+            "rmse": 22.4411481
+          },
+          "demographic": {
+            "mae": 13.570371,
+            "mql": 4.1946874,
+            "bias": 5.240538,
+            "coverage": 0.8396025,
+            "lower_miss": 0.0990578,
+            "upper_miss": 0.0613397,
+            "width": 44.8204472,
+            "interval_score": 57.9887677,
+            "crossing": 0.0,
+            "scenario_outside": 0.0071802,
+            "rmse": 18.5844464
+          },
+          "profile": {
+            "mae": 13.0745806,
+            "mql": 4.0462884,
+            "bias": 5.0797575,
+            "coverage": 0.850768,
+            "lower_miss": 0.093219,
+            "upper_miss": 0.056013,
+            "width": 44.757218,
+            "interval_score": 56.0157485,
+            "crossing": 0.0,
+            "scenario_outside": 0.0227017,
+            "rmse": 17.9883057
+          },
+          "bun": {
+            "mae": 11.7484208,
+            "mql": 3.6105581,
+            "bias": 5.5780619,
+            "coverage": 0.8255098,
+            "lower_miss": 0.1182511,
+            "upper_miss": 0.0562392,
+            "width": 37.8890196,
+            "interval_score": 49.5746395,
+            "crossing": 0.0021539,
+            "scenario_outside": 0.0322067,
+            "rmse": 15.6064544
+          },
+          "full": {
+            "mae": 11.4806121,
+            "mql": 3.5350967,
+            "bias": 5.5008089,
+            "coverage": 0.8362908,
+            "lower_miss": 0.1202443,
+            "upper_miss": 0.0434649,
+            "width": 37.4219087,
+            "interval_score": 48.6498393,
+            "crossing": 0.0,
+            "scenario_outside": 0.0393727,
+            "rmse": 15.3707244
+          }
+        }
+      },
+      "comparisons": {
+        "full-profile": {
+          "mae": {
+            "delta": -1.5939684,
+            "se": 0.4067077,
+            "df": 32,
+            "lo": -2.4224049,
+            "hi": -0.765532
+          },
+          "mql": {
+            "delta": -0.5111917,
+            "se": 0.1136839,
+            "df": 32,
+            "lo": -0.7427582,
+            "hi": -0.2796253
+          }
+        },
+        "full-demographic": {
+          "mae": {
+            "delta": -2.0897588,
+            "se": 0.442061,
+            "df": 32,
+            "lo": -2.9902075,
+            "hi": -1.1893101
+          },
+          "mql": {
+            "delta": -0.6595908,
+            "se": 0.1288688,
+            "df": 32,
+            "lo": -0.9220879,
+            "hi": -0.3970936
+          }
+        },
+        "bun-demographic": {
+          "mae": {
+            "delta": -1.8219502,
+            "se": 0.4270492,
+            "df": 32,
+            "lo": -2.691821,
+            "hi": -0.9520794
+          },
+          "mql": {
+            "delta": -0.5841293,
+            "se": 0.126223,
+            "df": 32,
+            "lo": -0.8412372,
+            "hi": -0.3270214
+          }
+        },
+        "full-bun": {
+          "mae": {
+            "delta": -0.2678086,
+            "se": 0.0803502,
+            "df": 32,
+            "lo": -0.4314766,
+            "hi": -0.1041406
+          },
+          "mql": {
+            "delta": -0.0754614,
+            "se": 0.0280885,
+            "df": 32,
+            "lo": -0.1326758,
+            "hi": -0.0182471
+          }
+        }
+      },
+      "groups": {
+        "20-44": {
+          "n": 37,
+          "effective": 25.4968703,
+          "scores": {
+            "constant": {
+              "mae": 22.8552361,
+              "mql": 7.3504723,
+              "bias": -21.5056882,
+              "rmse": 25.0169851,
+              "coverage": 0.4721849,
+              "width": 57.7086079,
+              "interval_score": 106.23799
+            },
+            "demographic": {
+              "mae": 9.0027793,
+              "mql": 2.9840913,
+              "bias": 4.5559957,
+              "rmse": 13.1601527,
+              "coverage": 0.9181975,
+              "width": 40.3106274,
+              "interval_score": 44.5088436
+            },
+            "profile": {
+              "mae": 9.2485976,
+              "mql": 3.0740753,
+              "bias": 5.186921,
+              "rmse": 13.3742374,
+              "coverage": 0.9719979,
+              "width": 42.4359456,
+              "interval_score": 45.9792701
+            },
+            "bun": {
+              "mae": 7.9432531,
+              "mql": 2.6963546,
+              "bias": 3.0616171,
+              "rmse": 11.3460533,
+              "coverage": 0.8795334,
+              "width": 34.4730517,
+              "interval_score": 41.1743721
+            },
+            "full": {
+              "mae": 8.4077279,
+              "mql": 2.7087541,
+              "bias": 4.062831,
+              "rmse": 11.6702487,
+              "coverage": 0.9731816,
+              "width": 36.960513,
+              "interval_score": 39.2239838
+            }
+          }
+        },
+        "45-64": {
+          "n": 305,
+          "effective": 153.7816505,
+          "scores": {
+            "constant": {
+              "mae": 15.2433624,
+              "mql": 4.7857372,
+              "bias": -1.7809129,
+              "rmse": 19.0465617,
+              "coverage": 0.8663344,
+              "width": 57.7086079,
+              "interval_score": 67.3553043
+            },
+            "demographic": {
+              "mae": 13.6357592,
+              "mql": 4.2498321,
+              "bias": 6.6864076,
+              "rmse": 19.7068156,
+              "coverage": 0.8476179,
+              "width": 43.8661417,
+              "interval_score": 59.3161677
+            },
+            "profile": {
+              "mae": 12.9345156,
+              "mql": 4.0533541,
+              "bias": 6.250528,
+              "rmse": 19.0432038,
+              "coverage": 0.8418877,
+              "width": 43.4377416,
+              "interval_score": 56.9280462
+            },
+            "bun": {
+              "mae": 11.8811109,
+              "mql": 3.6339467,
+              "bias": 6.1419799,
+              "rmse": 16.3735387,
+              "coverage": 0.8392672,
+              "width": 38.1910905,
+              "interval_score": 49.6128454
+            },
+            "full": {
+              "mae": 11.5832467,
+              "mql": 3.565383,
+              "bias": 5.7542052,
+              "rmse": 16.1125898,
+              "coverage": 0.8639838,
+              "width": 37.4933817,
+              "interval_score": 49.0452574
+            }
+          }
+        },
+        "65-79": {
+          "n": 277,
+          "effective": 175.5043502,
+          "scores": {
+            "constant": {
+              "mae": 20.1017694,
+              "mql": 5.9657248,
+              "bias": 17.3466388,
+              "rmse": 25.6547314,
+              "coverage": 0.8092124,
+              "width": 57.7086079,
+              "interval_score": 78.4628961
+            },
+            "demographic": {
+              "mae": 14.483968,
+              "mql": 4.3881578,
+              "bias": 3.5291277,
+              "rmse": 18.1019656,
+              "coverage": 0.8121177,
+              "width": 47.0338475,
+              "interval_score": 59.2248936
+            },
+            "profile": {
+              "mae": 14.0906125,
+              "mql": 4.249567,
+              "bias": 3.5494782,
+              "rmse": 17.4616955,
+              "coverage": 0.835716,
+              "width": 46.9625486,
+              "interval_score": 57.0339471
+            },
+            "bun": {
+              "mae": 12.4088493,
+              "mql": 3.7801563,
+              "bias": 5.4019556,
+              "rmse": 15.3971151,
+              "coverage": 0.7960018,
+              "width": 38.2464245,
+              "interval_score": 51.3604421
+            },
+            "full": {
+              "mae": 12.0197626,
+              "mql": 3.6766243,
+              "bias": 5.4887843,
+              "rmse": 15.1015257,
+              "coverage": 0.7707451,
+              "width": 37.4307062,
+              "interval_score": 50.1999148
+            }
+          }
+        },
+        "F": {
+          "n": 300,
+          "effective": 164.8567821,
+          "scores": {
+            "constant": {
+              "mae": 20.2222507,
+              "mql": 6.1177626,
+              "bias": 6.5625001,
+              "rmse": 25.3056269,
+              "coverage": 0.7616785,
+              "width": 57.7086079,
+              "interval_score": 82.4216234
+            },
+            "demographic": {
+              "mae": 14.9304405,
+              "mql": 4.6127106,
+              "bias": 6.2215038,
+              "rmse": 20.210867,
+              "coverage": 0.8267721,
+              "width": 48.0679807,
+              "interval_score": 63.7291152
+            },
+            "profile": {
+              "mae": 14.1842122,
+              "mql": 4.3927466,
+              "bias": 5.1853405,
+              "rmse": 19.2741169,
+              "coverage": 0.8488532,
+              "width": 48.7005977,
+              "interval_score": 60.8613361
+            },
+            "bun": {
+              "mae": 12.9033006,
+              "mql": 3.9245646,
+              "bias": 6.223034,
+              "rmse": 16.6962862,
+              "coverage": 0.8100249,
+              "width": 40.4555809,
+              "interval_score": 53.2204345
+            },
+            "full": {
+              "mae": 12.5677546,
+              "mql": 3.8053794,
+              "bias": 5.8549579,
+              "rmse": 16.4325586,
+              "coverage": 0.8356295,
+              "width": 39.9306244,
+              "interval_score": 51.3226099
+            }
+          }
+        },
+        "M": {
+          "n": 319,
+          "effective": 177.4280846,
+          "scores": {
+            "constant": {
+              "mae": 15.673648,
+              "mql": 4.8974898,
+              "bias": 1.9128772,
+              "rmse": 19.4566723,
+              "coverage": 0.8525937,
+              "width": 57.7086079,
+              "interval_score": 68.5564526
+            },
+            "demographic": {
+              "mae": 12.3269135,
+              "mql": 3.8125055,
+              "bias": 4.34368,
+              "rmse": 16.9615481,
+              "coverage": 0.8513329,
+              "width": 41.8513566,
+              "interval_score": 52.7405965
+            },
+            "profile": {
+              "mae": 12.0600886,
+              "mql": 3.7295354,
+              "bias": 4.9832271,
+              "rmse": 16.7264672,
+              "coverage": 0.8525188,
+              "width": 41.1519427,
+              "interval_score": 51.5856206
+            },
+            "bun": {
+              "mae": 10.6925601,
+              "mql": 3.3234745,
+              "bias": 4.9883895,
+              "rmse": 14.5387515,
+              "coverage": 0.8396669,
+              "width": 35.5425147,
+              "interval_score": 46.2414342
+            },
+            "full": {
+              "mae": 10.4866811,
+              "mql": 3.2879879,
+              "bias": 5.1770245,
+              "rmse": 14.3312515,
+              "coverage": 0.8368954,
+              "width": 35.1282898,
+              "interval_score": 46.2062314
+            }
+          }
+        },
+        "below_60": {
+          "n": 109,
+          "effective": 69.9543253,
+          "scores": {
+            "constant": {
+              "mae": 42.4991634,
+              "mql": 11.7338245,
+              "bias": 42.4991634,
+              "rmse": 44.1862844,
+              "coverage": 0.328743,
+              "width": 57.7086079,
+              "interval_score": 139.518917
+            },
+            "demographic": {
+              "mae": 30.3597774,
+              "mql": 8.9095038,
+              "bias": 30.3597774,
+              "rmse": 35.186503,
+              "coverage": 0.5028917,
+              "width": 47.4889571,
+              "interval_score": 115.4862275
+            },
+            "profile": {
+              "mae": 29.3335413,
+              "mql": 8.4025329,
+              "bias": 29.3335413,
+              "rmse": 33.8814413,
+              "coverage": 0.5680691,
+              "width": 50.2862799,
+              "interval_score": 105.4082803
+            },
+            "bun": {
+              "mae": 21.9386507,
+              "mql": 6.79914,
+              "bias": 20.3252999,
+              "rmse": 26.1666886,
+              "coverage": 0.4745969,
+              "width": 46.2694381,
+              "interval_score": 94.2809456
+            },
+            "full": {
+              "mae": 21.8443091,
+              "mql": 6.7401255,
+              "bias": 20.0708528,
+              "rmse": 25.9428406,
+              "coverage": 0.5022752,
+              "width": 46.9945035,
+              "interval_score": 92.9822193
+            }
+          }
+        },
+        "at_least_60": {
+          "n": 510,
+          "effective": 278.6229618,
+          "scores": {
+            "constant": {
+              "mae": 13.6218029,
+              "mql": 4.4087627,
+              "bias": -2.4403472,
+              "rmse": 15.9797007,
+              "coverage": 0.8914932,
+              "width": 57.7086079,
+              "interval_score": 64.1538663
+            },
+            "demographic": {
+              "mae": 10.6935231,
+              "mql": 3.3868084,
+              "bias": 0.9363816,
+              "rmse": 13.8714444,
+              "coverage": 0.8972976,
+              "width": 44.3632008,
+              "interval_score": 48.1366359
+            },
+            "profile": {
+              "mae": 10.288624,
+              "mql": 3.2998503,
+              "bias": 0.9238961,
+              "rmse": 13.5027283,
+              "coverage": 0.8992082,
+              "width": 43.8098188,
+              "interval_score": 47.552388
+            },
+            "bun": {
+              "mae": 10.0023351,
+              "mql": 3.0641978,
+              "bias": 3.0511375,
+              "rmse": 12.9604599,
+              "coverage": 0.8856383,
+              "width": 36.4530434,
+              "interval_score": 41.914259
+            },
+            "full": {
+              "mae": 9.7048031,
+              "mql": 2.9859182,
+              "bias": 3.0042465,
+              "rmse": 12.7050682,
+              "coverage": 0.893524,
+              "width": 35.7816543,
+              "interval_score": 41.0535306
+            }
+          }
+        }
+      },
+      "unbridged": {
+        "n": 619,
+        "effective": 342.2625886,
+        "outside": 15,
+        "share_outside": 0.0153337,
+        "max_weight": 0.0086374,
+        "scores": {
+          "constant": {
+            "mae": 18.2742171,
+            "mql": 5.620934,
+            "bias": 2.4163165,
+            "coverage": 0.7894195,
+            "lower_miss": 0.0961089,
+            "upper_miss": 0.1144716,
+            "width": 57.7086079,
+            "interval_score": 77.2569339,
+            "crossing": 0.0,
+            "scenario_outside": 0.0,
+            "rmse": 22.8155942
+          },
+          "demographic": {
+            "mae": 13.726678,
+            "mql": 4.274557,
+            "bias": 3.5232942,
+            "coverage": 0.7991142,
+            "lower_miss": 0.0979906,
+            "upper_miss": 0.1028952,
+            "width": 44.8204472,
+            "interval_score": 59.6033204,
+            "crossing": 0.0,
+            "scenario_outside": 0.0071802,
+            "rmse": 18.6988591
+          },
+          "profile": {
+            "mae": 13.2540592,
+            "mql": 4.1206197,
+            "bias": 3.3625137,
+            "coverage": 0.8165061,
+            "lower_miss": 0.0890455,
+            "upper_miss": 0.0944485,
+            "width": 44.757218,
+            "interval_score": 57.3482936,
+            "crossing": 0.0,
+            "scenario_outside": 0.0227017,
+            "rmse": 18.1369596
+          },
+          "bun": {
+            "mae": 11.6502638,
+            "mql": 3.6144593,
+            "bias": 3.2176404,
+            "coverage": 0.8094479,
+            "lower_miss": 0.1077088,
+            "upper_miss": 0.0828433,
+            "width": 38.5937794,
+            "interval_score": 50.1824614,
+            "crossing": 0.0,
+            "scenario_outside": 0.0322067,
+            "rmse": 15.3133108
+          },
+          "full": {
+            "mae": 11.3581631,
+            "mql": 3.5296394,
+            "bias": 3.1340564,
+            "coverage": 0.8239269,
+            "lower_miss": 0.0979917,
+            "upper_miss": 0.0780814,
+            "width": 38.1172217,
+            "interval_score": 49.0983662,
+            "crossing": 0.0,
+            "scenario_outside": 0.0393727,
+            "rmse": 15.0935317
+          }
+        }
+      }
+    }
+  }
+}
