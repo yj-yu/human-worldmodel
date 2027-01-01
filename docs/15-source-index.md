@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 833건 · 논문 608건 · 임상시험 등록 결과 41건 · 임상시험 등록 계획 6건 · 규제기관 자료 9건 · 책의 장 1건 · 데이터셋 113건 · 소프트웨어 4건 · 모형 13건 · 보충자료 8건 · 정정문 14건 · 표준 1건 · 사전 공개 15건
+전체 834건 · 논문 608건 · 임상시험 등록 결과 41건 · 임상시험 등록 계획 6건 · 규제기관 자료 9건 · 책의 장 1건 · 데이터셋 114건 · 소프트웨어 4건 · 모형 13건 · 보충자료 8건 · 정정문 14건 · 표준 1건 · 사전 공개 15건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -771,6 +771,7 @@
 | --- | --- | --- |
 | 2026 · 배경 | Alejandro J · [A Digital Twin of Empagliflozin Pharmacokinetics and Pharmacodynamics](https://doi.org/10.20944/preprints202603.1559.v1) · Preprints.org · `10.20944/preprints202603.1559.v1` | 27개 연구를 다룬 3월 사전 공개 논문입니다. 재실행에는 10월 모형 0.6.0의 식과 자료 구분을 사용했습니다. |
 | 2026 · 결과 비교 | Alejandro · [Physiologically based pharmacokinetic/pharmacodynamic (PBPK/PD) model of empagliflozin](https://doi.org/10.5281/zenodo.18480677) · Zenodo · `10.5281/zenodo.18480677` | 별도 연구팀이 정리한 출판 논문의 집단별 농도 자료로 새 예측과 상호작용을 검토합니다. |
+| 2026 · 원자료 | Liu · [A pharmacokinetic and pharmacodynamic drug-drug interaction study of dorzagliatin and empagliflozin in patients with type 2 diabetes and obesity: an open-label phase I trial](https://doi.org/10.6084/m9.figshare.28761836.v1) · figshare · `10.6084/m9.figshare.28761836.v1` | 공개 그림의 혈당 관측값과 요약 통계로 시간 순서와 후기 오차를 점검합니다. |
 | 2026 · 계산 근거 | DailyMed · [Jardiance (empagliflozin) film-coated tablets, US label v32](https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/faf3dd6a-9cd0-39c2-0d2e-232cb3f67565.xml) · DailyMed | 분자량, 단백질 결합, 적혈구 분배와 수송체를 확인합니다. |
 | 2026 · 배경 | Yee KM · [Pharmacokinetics and Bioequivalence of two Empagliflozin Tablet Formulations: Results From a Randomized, Open-Label, Crossover Study in Fasting Healthy Volunteers](https://doi.org/10.1002/cpdd.1614) · Clin Pharmacol Drug Dev · [PMID 41077870](https://pubmed.ncbi.nlm.nih.gov/41077870/) · `10.1002/cpdd.1614` | 25 mg 공복 생물학적 동등성 연구로 공개 초록에서 확인 가능한 범위만 인용합니다. |
 | 2026 · 계산 근거 | Berrah R · [Better Dosing Through Better Error: Residual Error as a Hidden Lever in Model-Informed Precision Dosing](https://doi.org/10.1097/ftd.0000000000001413) · Ther Drug Monit · [PMID 41358610](https://pubmed.ncbi.nlm.nih.gov/41358610/) · `10.1097/ftd.0000000000001413` | 다른 약물의 희소 채혈 추정에서 오차 가정에 따른 결과 차이를 살펴봅니다. |
