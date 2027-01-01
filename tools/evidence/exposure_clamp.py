@@ -18,7 +18,7 @@ from statistics import mean
 import numpy as np
 
 from human_worldmodel.biology.exposure import GlucoseLoss
-from human_worldmodel.biology.glycosuria import GlucoseTransport
+from human_worldmodel.biology.glycosuria import GlucoseTransport, GradedRecovery
 from human_worldmodel.biology.regional import INDEX, STATES, Circulation
 
 from . import exposure_browser as browser
@@ -55,6 +55,8 @@ def setup():
 
 def rates(rule, plasma, glucose, flow):
     """Absolute glucose mass per hour. Supply total venous plasma in ng/mL."""
+    if isinstance(rule, GradedRecovery):
+        return rule.glucose(plasma, glucose, flow)
     _, (main, low), healthy = setup()
     if rule == "capacity":
         return main.glucose(plasma, glucose, flow)

@@ -72,7 +72,12 @@ class GlucoseTransport:
 
     def shifted(self, plasma: float) -> float:
         """Invert the smooth loss at the reference glucose."""
-        h = min(self.response.fraction(plasma), math.nextafter(1.0, 0.0))
+        return self.for_fraction(self.response.fraction(plasma))
+
+    def for_fraction(self, h: float) -> float:
+        """Effective threshold for a specified fractional reduction."""
+        _check(h, 0.0, 1.0, "effective inhibition")
+        h = min(h, math.nextafter(1.0, 0.0))
         if not h:
             return self.threshold
         s = self.width
@@ -96,4 +101,63 @@ class GlucoseTransport:
             "additional": total - basal,
             "excreted": total,
             "recovered": filtered - total,
+        }
+
+
+def graded_recovery(
+    untreated: float, reference: float, inhibited: float, power: float
+) -> float:
+    """Recovered mg per dL filtered at a given effective inhibition.
+
+    Match the specified fractional reduction at the reference. The
+    derivative with respect to untreated recovery stays in [0, 1].
+    A smooth hypothesis about remaining transport capacity, without
+    identifying specific transporters or nephron populations.
+    """
+    _check(untreated, 0.0, 1000.0, "untreated recovery")
+    _check(reference, 1e-9, 1000.0, "reference recovery")
+    _check(inhibited, 0.0, 1.0, "effective inhibition")
+    _check(power, 0.0, 4.0, "curvature")
+    if not inhibited or not untreated:
+        return untreated
+    if inhibited == 1.0:
+        return 0.0
+    if not power or untreated == reference:
+        return untreated * (1.0 - inhibited)
+    u = -math.log1p(-inhibited)
+    weight = math.expm1(power * u)
+    log_factor = math.log1p(weight * (untreated / reference) ** power) / power
+    return untreated * math.exp(-log_factor)
+
+
+@dataclass(frozen=True)
+class GradedRecovery:
+    """Smooth load dependence while preserving the healthy response."""
+
+    model: GlucoseTransport
+    power: float
+
+    def __post_init__(self):
+        if not isinstance(self.model, GlucoseTransport):
+            raise TypeError("Expected glucose transport")
+        _check(self.power, 0.0, 4.0, "curvature")
+
+    def glucose(
+        self, plasma: float, glucose: float, filtration: float
+    ) -> dict[str, float]:
+        _check(filtration, 0.0, 300.0, "absolute filtration")
+        p = self.model
+        untreated = glucose - loss_concentration(glucose, p.threshold, p.width)
+        recovered = graded_recovery(
+            untreated,
+            p.reference - p.background,
+            p.response.fraction(plasma),
+            self.power,
+        )
+        scale = filtration * 0.0006
+        return {
+            "filtered": glucose * scale,
+            "additional": (untreated - recovered) * scale,
+            "excreted": (glucose - recovered) * scale,
+            "recovered": recovered * scale,
         }
