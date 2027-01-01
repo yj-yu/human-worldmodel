@@ -2,7 +2,7 @@
 
 [Plan at 8448eadb](EXPOSURE_COHORT_ORDER_PLAN.md) · [Scoring](cohort_order.py) ·
 [Probability calculation](../../src/human_worldmodel/trials/order.py) ·
-[Aggregate results](cohort_order.json) · [Absolute errors](EXPOSURE_COHORT_LEVELS.md)
+[Aggregate results](cohort_order.json) · [Absolute errors](EXPOSURE_COHORT_LEVELS.md) · [Leave-pair-out calibration](EXPOSURE_COHORT_LOCAL_ORDER.md)
 
 **The two-sample update failed the comparison.** A simple forecast based
 on the 6 h measurement had lower mean probability error in both periods.

@@ -1,0 +1,780 @@
+{
+  "hashes": {
+    "order": "54adb630c122050b152992a6bfa6bcf2d44d00c3c42d4f5ea42a321cf3863233",
+    "plan": "ff23743241dbd0803457f65bc25f86ab07dcfc1b5037aab93beef278824acd61",
+    "response": "96a97602dba9c491fcdad863d524fedae3eba6f9ff494fdda2968a961b3dfdaa",
+    "generator": "d819cf5096b61b5a11ec41602e9bb848cf3d35e12be5e6370bc899534aa8cdc0",
+    "levels": "1c76019e180884e0fe0d1f0be163dfe7c40a5c20679bc127fb9bb3216c9c1f0d",
+    "evening": "a33353ccc38815fbd75deefc07018cf0c55306498859b0cd2ddec53a403ce322",
+    "morning": "351752f1a5b2fc712cf1bde6f5acf26d96f8908f6a2465e01201fe2c095e778f",
+    "local": "b47e72c951df09582e23b219842f9fc25471b2e428a4e1af8aa690a9991dfff2"
+  },
+  "periods": {
+    "evening": {
+      "all": {
+        "fixed": {
+          "brier": 0.11900964,
+          "concordance": 0.825,
+          "log_rmse": 0.24923697,
+          "coverage": 0.8,
+          "log_width": 0.53546912
+        },
+        "latest": {
+          "brier": 0.1225135,
+          "concordance": 0.825,
+          "log_rmse": 0.27110953,
+          "coverage": 0.8,
+          "log_width": 0.56707701
+        },
+        "shape": {
+          "brier": 0.13099717,
+          "concordance": 0.79791667,
+          "log_rmse": 0.2949541,
+          "coverage": 0.76875,
+          "log_width": 0.55324427
+        },
+        "both": {
+          "brier": 0.13909032,
+          "concordance": 0.78125,
+          "log_rmse": 0.32502781,
+          "coverage": 0.77708333,
+          "log_width": 0.59997417
+        },
+        "mechanistic": {
+          "brier": 0.15528896,
+          "concordance": 0.78125,
+          "log_rmse": 0.29549683,
+          "coverage": 0.80625,
+          "log_width": 0.7326781
+        },
+        "scale6": {
+          "brier": 0.13032953,
+          "concordance": 0.825,
+          "log_rmse": 0.24923697
+        },
+        "update": {
+          "brier": 0.15924294,
+          "concordance": 0.78125,
+          "log_rmse": 0.29549683
+        }
+      },
+      "hours": {
+        "8": {
+          "fixed": {
+            "brier": 0.0707839,
+            "concordance": 0.9,
+            "log_rmse": 0.08056299,
+            "coverage": 0.75,
+            "log_width": 0.21660795
+          },
+          "latest": {
+            "brier": 0.07041758,
+            "concordance": 0.9,
+            "log_rmse": 0.08529839,
+            "coverage": 0.78333333,
+            "log_width": 0.23499622
+          },
+          "shape": {
+            "brier": 0.06914196,
+            "concordance": 0.9,
+            "log_rmse": 0.09346302,
+            "coverage": 0.70833333,
+            "log_width": 0.23338221
+          },
+          "both": {
+            "brier": 0.06896233,
+            "concordance": 0.9,
+            "log_rmse": 0.09519224,
+            "coverage": 0.75,
+            "log_width": 0.25594603
+          },
+          "mechanistic": {
+            "brier": 0.14713835,
+            "concordance": 0.825,
+            "log_rmse": 0.25156365,
+            "coverage": 0.825,
+            "log_width": 0.67175063
+          },
+          "scale6": {
+            "brier": 0.09261652,
+            "concordance": 0.9,
+            "log_rmse": 0.08056299
+          },
+          "update": {
+            "brier": 0.14619828,
+            "concordance": 0.825,
+            "log_rmse": 0.25156365
+          }
+        },
+        "10": {
+          "fixed": {
+            "brier": 0.08930836,
+            "concordance": 0.85833333,
+            "log_rmse": 0.11752647,
+            "coverage": 0.80833333,
+            "log_width": 0.31667264
+          },
+          "latest": {
+            "brier": 0.08867478,
+            "concordance": 0.85833333,
+            "log_rmse": 0.12009703,
+            "coverage": 0.8,
+            "log_width": 0.33129845
+          },
+          "shape": {
+            "brier": 0.08950337,
+            "concordance": 0.86666667,
+            "log_rmse": 0.11509332,
+            "coverage": 0.825,
+            "log_width": 0.32359602
+          },
+          "both": {
+            "brier": 0.0924557,
+            "concordance": 0.85833333,
+            "log_rmse": 0.12555648,
+            "coverage": 0.81666667,
+            "log_width": 0.35209804
+          },
+          "mechanistic": {
+            "brier": 0.13141945,
+            "concordance": 0.80833333,
+            "log_rmse": 0.19787135,
+            "coverage": 0.8,
+            "log_width": 0.53256219
+          },
+          "scale6": {
+            "brier": 0.10180695,
+            "concordance": 0.85833333,
+            "log_rmse": 0.11752647
+          },
+          "update": {
+            "brier": 0.14191193,
+            "concordance": 0.80833333,
+            "log_rmse": 0.19787135
+          }
+        },
+        "12": {
+          "fixed": {
+            "brier": 0.09977059,
+            "concordance": 0.83333333,
+            "log_rmse": 0.14105961,
+            "coverage": 0.825,
+            "log_width": 0.37981396
+          },
+          "latest": {
+            "brier": 0.09948138,
+            "concordance": 0.83333333,
+            "log_rmse": 0.13787374,
+            "coverage": 0.80833333,
+            "log_width": 0.38442654
+          },
+          "shape": {
+            "brier": 0.1068824,
+            "concordance": 0.84166667,
+            "log_rmse": 0.13418054,
+            "coverage": 0.79166667,
+            "log_width": 0.37512205
+          },
+          "both": {
+            "brier": 0.11057542,
+            "concordance": 0.84166667,
+            "log_rmse": 0.14618335,
+            "coverage": 0.8,
+            "log_width": 0.40539854
+          },
+          "mechanistic": {
+            "brier": 0.12945772,
+            "concordance": 0.81666667,
+            "log_rmse": 0.17639306,
+            "coverage": 0.78333333,
+            "log_width": 0.47490664
+          },
+          "scale6": {
+            "brier": 0.10807161,
+            "concordance": 0.83333333,
+            "log_rmse": 0.14105961
+          },
+          "update": {
+            "brier": 0.14050345,
+            "concordance": 0.81666667,
+            "log_rmse": 0.17639306
+          }
+        },
+        "24": {
+          "fixed": {
+            "brier": 0.21617572,
+            "concordance": 0.70833333,
+            "log_rmse": 0.45637221,
+            "coverage": 0.81666667,
+            "log_width": 1.22878195
+          },
+          "latest": {
+            "brier": 0.23148024,
+            "concordance": 0.70833333,
+            "log_rmse": 0.50328245,
+            "coverage": 0.80833333,
+            "log_width": 1.31758683
+          },
+          "shape": {
+            "brier": 0.25846094,
+            "concordance": 0.58333333,
+            "log_rmse": 0.55498239,
+            "coverage": 0.75,
+            "log_width": 1.28087679
+          },
+          "both": {
+            "brier": 0.28436782,
+            "concordance": 0.525,
+            "log_rmse": 0.61349551,
+            "coverage": 0.74166667,
+            "log_width": 1.38645404
+          },
+          "mechanistic": {
+            "brier": 0.21314032,
+            "concordance": 0.675,
+            "log_rmse": 0.46445846,
+            "coverage": 0.81666667,
+            "log_width": 1.25149294
+          },
+          "scale6": {
+            "brier": 0.21882302,
+            "concordance": 0.70833333,
+            "log_rmse": 0.45637221
+          },
+          "update": {
+            "brier": 0.20835811,
+            "concordance": 0.675,
+            "log_rmse": 0.46445846
+          }
+        }
+      },
+      "delete_one": {
+        "overall": [
+          -0.01949125,
+          -0.00707059
+        ],
+        "by_hour": [
+          [
+            -0.03345622,
+            -0.01450479
+          ],
+          [
+            -0.02287825,
+            -0.00604224
+          ],
+          [
+            -0.01950723,
+            -0.00392881
+          ],
+          [
+            -0.00538254,
+            0.00348031
+          ]
+        ]
+      }
+    },
+    "morning": {
+      "all": {
+        "fixed": {
+          "brier": 0.15551128,
+          "concordance": 0.75,
+          "log_rmse": 0.34560513,
+          "coverage": 0.8,
+          "log_width": 0.82218372
+        },
+        "latest": {
+          "brier": 0.16325635,
+          "concordance": 0.75,
+          "log_rmse": 0.37305508,
+          "coverage": 0.79791667,
+          "log_width": 0.88025205
+        },
+        "shape": {
+          "brier": 0.14935268,
+          "concordance": 0.79375,
+          "log_rmse": 0.36108366,
+          "coverage": 0.79166667,
+          "log_width": 0.88776961
+        },
+        "both": {
+          "brier": 0.15306788,
+          "concordance": 0.79375,
+          "log_rmse": 0.38263548,
+          "coverage": 0.78958333,
+          "log_width": 0.92875331
+        },
+        "mechanistic": {
+          "brier": 0.17777168,
+          "concordance": 0.78125,
+          "log_rmse": 0.39634716,
+          "coverage": 0.83541667,
+          "log_width": 1.04911943
+        },
+        "scale6": {
+          "brier": 0.1608746,
+          "concordance": 0.75,
+          "log_rmse": 0.34560513
+        },
+        "update": {
+          "brier": 0.17034306,
+          "concordance": 0.78125,
+          "log_rmse": 0.39634716
+        }
+      },
+      "hours": {
+        "8": {
+          "fixed": {
+            "brier": 0.1090256,
+            "concordance": 0.81666667,
+            "log_rmse": 0.14309583,
+            "coverage": 0.8,
+            "log_width": 0.38577787
+          },
+          "latest": {
+            "brier": 0.10883239,
+            "concordance": 0.81666667,
+            "log_rmse": 0.15922665,
+            "coverage": 0.79166667,
+            "log_width": 0.41588631
+          },
+          "shape": {
+            "brier": 0.11367307,
+            "concordance": 0.81666667,
+            "log_rmse": 0.15187507,
+            "coverage": 0.8,
+            "log_width": 0.42808043
+          },
+          "both": {
+            "brier": 0.11528233,
+            "concordance": 0.81666667,
+            "log_rmse": 0.17127318,
+            "coverage": 0.78333333,
+            "log_width": 0.4589707
+          },
+          "mechanistic": {
+            "brier": 0.18918852,
+            "concordance": 0.78333333,
+            "log_rmse": 0.34810685,
+            "coverage": 0.875,
+            "log_width": 0.92142144
+          },
+          "scale6": {
+            "brier": 0.12124159,
+            "concordance": 0.81666667,
+            "log_rmse": 0.14309583
+          },
+          "update": {
+            "brier": 0.1792772,
+            "concordance": 0.78333333,
+            "log_rmse": 0.34810685
+          }
+        },
+        "10": {
+          "fixed": {
+            "brier": 0.11526677,
+            "concordance": 0.81666667,
+            "log_rmse": 0.19968777,
+            "coverage": 0.79166667,
+            "log_width": 0.53849818
+          },
+          "latest": {
+            "brier": 0.11607438,
+            "concordance": 0.81666667,
+            "log_rmse": 0.19913002,
+            "coverage": 0.8,
+            "log_width": 0.55594375
+          },
+          "shape": {
+            "brier": 0.1108872,
+            "concordance": 0.85,
+            "log_rmse": 0.19699432,
+            "coverage": 0.81666667,
+            "log_width": 0.61000568
+          },
+          "both": {
+            "brier": 0.10713587,
+            "concordance": 0.85833333,
+            "log_rmse": 0.19224141,
+            "coverage": 0.83333333,
+            "log_width": 0.5991605
+          },
+          "mechanistic": {
+            "brier": 0.16591585,
+            "concordance": 0.83333333,
+            "log_rmse": 0.34405121,
+            "coverage": 0.86666667,
+            "log_width": 0.91860564
+          },
+          "scale6": {
+            "brier": 0.12761487,
+            "concordance": 0.81666667,
+            "log_rmse": 0.19968777
+          },
+          "update": {
+            "brier": 0.15834033,
+            "concordance": 0.83333333,
+            "log_rmse": 0.34405121
+          }
+        },
+        "12": {
+          "fixed": {
+            "brier": 0.1799114,
+            "concordance": 0.725,
+            "log_rmse": 0.3124899,
+            "coverage": 0.81666667,
+            "log_width": 0.83983091
+          },
+          "latest": {
+            "brier": 0.19060333,
+            "concordance": 0.725,
+            "log_rmse": 0.33948446,
+            "coverage": 0.81666667,
+            "log_width": 0.90493065
+          },
+          "shape": {
+            "brier": 0.18877332,
+            "concordance": 0.74166667,
+            "log_rmse": 0.43693903,
+            "coverage": 0.74166667,
+            "log_width": 0.9245204
+          },
+          "both": {
+            "brier": 0.19491703,
+            "concordance": 0.74166667,
+            "log_rmse": 0.46449596,
+            "coverage": 0.73333333,
+            "log_width": 0.98655937
+          },
+          "mechanistic": {
+            "brier": 0.18281224,
+            "concordance": 0.75833333,
+            "log_rmse": 0.3890653,
+            "coverage": 0.79166667,
+            "log_width": 1.04369639
+          },
+          "scale6": {
+            "brier": 0.17214302,
+            "concordance": 0.725,
+            "log_rmse": 0.3124899
+          },
+          "update": {
+            "brier": 0.17514042,
+            "concordance": 0.75833333,
+            "log_rmse": 0.3890653
+          }
+        },
+        "24": {
+          "fixed": {
+            "brier": 0.21784133,
+            "concordance": 0.64166667,
+            "log_rmse": 0.56548215,
+            "coverage": 0.79166667,
+            "log_width": 1.52462792
+          },
+          "latest": {
+            "brier": 0.2375153,
+            "concordance": 0.64166667,
+            "log_rmse": 0.61353466,
+            "coverage": 0.78333333,
+            "log_width": 1.64424748
+          },
+          "shape": {
+            "brier": 0.18407712,
+            "concordance": 0.76666667,
+            "log_rmse": 0.51839862,
+            "coverage": 0.80833333,
+            "log_width": 1.58847192
+          },
+          "both": {
+            "brier": 0.19493628,
+            "concordance": 0.75833333,
+            "log_rmse": 0.55099172,
+            "coverage": 0.80833333,
+            "log_width": 1.67032266
+          },
+          "mechanistic": {
+            "brier": 0.1731701,
+            "concordance": 0.75,
+            "log_rmse": 0.4872811,
+            "coverage": 0.80833333,
+            "log_width": 1.31275426
+          },
+          "scale6": {
+            "brier": 0.22249891,
+            "concordance": 0.64166667,
+            "log_rmse": 0.56548215
+          },
+          "update": {
+            "brier": 0.16861429,
+            "concordance": 0.75,
+            "log_rmse": 0.4872811
+          }
+        }
+      },
+      "delete_one": {
+        "overall": [
+          -0.01021194,
+          -0.00102602
+        ],
+        "by_hour": [
+          [
+            -0.01871099,
+            -0.00696859
+          ],
+          [
+            -0.01600681,
+            -0.0092951
+          ],
+          [
+            -0.00809756,
+            0.01436077
+          ],
+          [
+            -0.01055619,
+            0.00495516
+          ]
+        ]
+      }
+    }
+  },
+  "pooled": {
+    "all": {
+      "fixed": {
+        "brier": 0.13726046,
+        "concordance": 0.7875,
+        "log_rmse": 0.30129883,
+        "coverage": 0.8,
+        "log_width": 0.67882642
+      },
+      "latest": {
+        "brier": 0.14288492,
+        "concordance": 0.7875,
+        "log_rmse": 0.32609084,
+        "coverage": 0.79895833,
+        "log_width": 0.72366453
+      },
+      "shape": {
+        "brier": 0.14017492,
+        "concordance": 0.79583333,
+        "log_rmse": 0.32968116,
+        "coverage": 0.78020833,
+        "log_width": 0.72050694
+      },
+      "both": {
+        "brier": 0.1460791,
+        "concordance": 0.7875,
+        "log_rmse": 0.3550021,
+        "coverage": 0.78333333,
+        "log_width": 0.76436374
+      },
+      "mechanistic": {
+        "brier": 0.16653032,
+        "concordance": 0.78125,
+        "log_rmse": 0.34957793,
+        "coverage": 0.82083333,
+        "log_width": 0.89089877
+      },
+      "scale6": {
+        "brier": 0.14560206,
+        "concordance": 0.7875,
+        "log_rmse": 0.30129883
+      },
+      "update": {
+        "brier": 0.164793,
+        "concordance": 0.78125,
+        "log_rmse": 0.34957793
+      }
+    },
+    "hours": {
+      "8": {
+        "fixed": {
+          "brier": 0.08990475,
+          "concordance": 0.85833333,
+          "log_rmse": 0.11611807,
+          "coverage": 0.775,
+          "log_width": 0.30119291
+        },
+        "latest": {
+          "brier": 0.08962499,
+          "concordance": 0.85833333,
+          "log_rmse": 0.12772811,
+          "coverage": 0.7875,
+          "log_width": 0.32544127
+        },
+        "shape": {
+          "brier": 0.09140752,
+          "concordance": 0.85833333,
+          "log_rmse": 0.12609793,
+          "coverage": 0.75416667,
+          "log_width": 0.33073132
+        },
+        "both": {
+          "brier": 0.09212233,
+          "concordance": 0.85833333,
+          "log_rmse": 0.13855696,
+          "coverage": 0.76666667,
+          "log_width": 0.35745837
+        },
+        "mechanistic": {
+          "brier": 0.16816343,
+          "concordance": 0.80416667,
+          "log_rmse": 0.30369611,
+          "coverage": 0.85,
+          "log_width": 0.79658604
+        },
+        "scale6": {
+          "brier": 0.10692905,
+          "concordance": 0.85833333,
+          "log_rmse": 0.11611807
+        },
+        "update": {
+          "brier": 0.16273774,
+          "concordance": 0.80416667,
+          "log_rmse": 0.30369611
+        }
+      },
+      "10": {
+        "fixed": {
+          "brier": 0.10228756,
+          "concordance": 0.8375,
+          "log_rmse": 0.16384089,
+          "coverage": 0.8,
+          "log_width": 0.42758541
+        },
+        "latest": {
+          "brier": 0.10237458,
+          "concordance": 0.8375,
+          "log_rmse": 0.16443245,
+          "coverage": 0.8,
+          "log_width": 0.4436211
+        },
+        "shape": {
+          "brier": 0.10019528,
+          "concordance": 0.85833333,
+          "log_rmse": 0.16132767,
+          "coverage": 0.82083333,
+          "log_width": 0.46680085
+        },
+        "both": {
+          "brier": 0.09979578,
+          "concordance": 0.85833333,
+          "log_rmse": 0.16235946,
+          "coverage": 0.825,
+          "log_width": 0.47562927
+        },
+        "mechanistic": {
+          "brier": 0.14866765,
+          "concordance": 0.82083333,
+          "log_rmse": 0.28064596,
+          "coverage": 0.83333333,
+          "log_width": 0.72558392
+        },
+        "scale6": {
+          "brier": 0.11471091,
+          "concordance": 0.8375,
+          "log_rmse": 0.16384089
+        },
+        "update": {
+          "brier": 0.15012613,
+          "concordance": 0.82083333,
+          "log_rmse": 0.28064596
+        }
+      },
+      "12": {
+        "fixed": {
+          "brier": 0.139841,
+          "concordance": 0.77916667,
+          "log_rmse": 0.24243324,
+          "coverage": 0.82083333,
+          "log_width": 0.60982243
+        },
+        "latest": {
+          "brier": 0.14504235,
+          "concordance": 0.77916667,
+          "log_rmse": 0.25909348,
+          "coverage": 0.8125,
+          "log_width": 0.64467859
+        },
+        "shape": {
+          "brier": 0.14782786,
+          "concordance": 0.79166667,
+          "log_rmse": 0.32320283,
+          "coverage": 0.76666667,
+          "log_width": 0.64982122
+        },
+        "both": {
+          "brier": 0.15274622,
+          "concordance": 0.79166667,
+          "log_rmse": 0.34432984,
+          "coverage": 0.76666667,
+          "log_width": 0.69597895
+        },
+        "mechanistic": {
+          "brier": 0.15613498,
+          "concordance": 0.7875,
+          "log_rmse": 0.30206483,
+          "coverage": 0.7875,
+          "log_width": 0.75930151
+        },
+        "scale6": {
+          "brier": 0.14010731,
+          "concordance": 0.77916667,
+          "log_rmse": 0.24243324
+        },
+        "update": {
+          "brier": 0.15782194,
+          "concordance": 0.7875,
+          "log_rmse": 0.30206483
+        }
+      },
+      "24": {
+        "fixed": {
+          "brier": 0.21700853,
+          "concordance": 0.675,
+          "log_rmse": 0.51383152,
+          "coverage": 0.80416667,
+          "log_width": 1.37670494
+        },
+        "latest": {
+          "brier": 0.23449777,
+          "concordance": 0.675,
+          "log_rmse": 0.56112298,
+          "coverage": 0.79583333,
+          "log_width": 1.48091715
+        },
+        "shape": {
+          "brier": 0.22126903,
+          "concordance": 0.675,
+          "log_rmse": 0.53700214,
+          "coverage": 0.77916667,
+          "log_width": 1.43467436
+        },
+        "both": {
+          "brier": 0.23965205,
+          "concordance": 0.64166667,
+          "log_rmse": 0.58308173,
+          "coverage": 0.775,
+          "log_width": 1.52838835
+        },
+        "mechanistic": {
+          "brier": 0.19315521,
+          "concordance": 0.7125,
+          "log_rmse": 0.47600658,
+          "coverage": 0.8125,
+          "log_width": 1.2821236
+        },
+        "scale6": {
+          "brier": 0.22066096,
+          "concordance": 0.675,
+          "log_rmse": 0.51383152
+        },
+        "update": {
+          "brier": 0.1884862,
+          "concordance": 0.7125,
+          "log_rmse": 0.47600658
+        }
+      }
+    }
+  },
+  "passes": true
+}
