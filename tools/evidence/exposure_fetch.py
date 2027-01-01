@@ -10,8 +10,8 @@ import argparse
 import hashlib
 import json
 import time
-from urllib.error import HTTPError
 from pathlib import Path
+from urllib.error import HTTPError
 from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
@@ -53,12 +53,22 @@ def check(name, body, digest):
     return value
 
 
-def fetch(directory):
+def combination_requests():
+    from .exposure_combination import MEXICO, TRIALS
+
+    for name, (url, sha) in MEXICO.items():
+        yield name, url, sha
+    for k in TRIALS:
+        name = "NCT" + k
+        yield name + ".json", CLINICAL + name, None
+
+
+def fetch(directory, combination=False):
     folder = Path(directory).resolve()
     if folder.is_relative_to(ROOT):
         raise ValueError("Use a directory outside the repository")
     folder.mkdir(exist_ok=True, parents=True, mode=0o700)
-    for name, url, digest in requests():
+    for name, url, digest in combination_requests() if combination else requests():
         path = folder / name
         if path.is_symlink():
             raise ValueError("Refusing symbolic link")
@@ -96,4 +106,8 @@ def fetch(directory):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("directory")
-    fetch(p.parse_args().directory)
+    p.add_argument(
+        "--combination", action="store_true", help="Only the second transfer check"
+    )
+    args = p.parse_args()
+    fetch(args.directory, args.combination)

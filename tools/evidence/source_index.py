@@ -124,6 +124,14 @@ ARXIV = re.compile(
     r"(?:arxiv\s*:\s*|arxiv\.org/(?:abs|pdf)/)(\d{4}\.\d{4,5})", re.IGNORECASE
 )
 DOCUMENTS = {
+    "FDA-206111": (
+        "www.accessdata.fda.gov/drugsatfda_docs/nda/2015/206111Orig1s000ClinPharmR.pdf",
+        "762947c0952b15bc0fc980d67d4f5e4c0c5d17f655177976ff45af4647d787a0",
+    ),
+    "EMA-238334": (
+        "www.ema.europa.eu/en/documents/assessment-report/synjardy-epar-public-assessment-report_en.pdf",
+        "3e4a104b85c2fd294131f06f2529f0bc2784eb8651a23f91ae7c50970c2b5bfb",
+    ),
     "FDA-204629": (
         "www.accessdata.fda.gov/drugsatfda_docs/nda/2014/204629Orig1s000ClinPharmR.pdf",
         "bd76285728edfc1a96e2f9dcbf29d8f0f7b1bb5fb05f5939ea1f70232d9df47d",
