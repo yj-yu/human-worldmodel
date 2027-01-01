@@ -7,6 +7,7 @@ from hashlib import sha256
 import numpy as np
 
 from . import generator as g
+from . import intersections as cross
 from . import parallel as trial
 from . import response as r
 from . import screening as screen
@@ -60,6 +61,7 @@ def cohort(
     filters=None,
     reported=False,
     open_bmi=None,
+    intersections=False,
 ):
     """Compare matched effects and optionally randomized arms. No store input.
 
@@ -68,6 +70,8 @@ def cohort(
     separate parallel trial to the paired report. With a screen, n counts
     candidates. Each passing candidate keeps all their original innovations.
     """
+    if not isinstance(intersections, bool):
+        raise TypeError("Expected boolean intersections")
     if arms is not None:
         g.integer(arms, 2, 3, "arms")
         g.integer(n, arms, trial.MAX_N, "n")
@@ -154,6 +158,16 @@ def cohort(
                 for level, bands in masks.items()
             },
         }
+    if intersections:
+        record["intersections"] = cross.summarize(
+            {k: col[keep] for k, col in q.items()} if restricted else q,
+            mg=mg,
+            weeks=weeks,
+            background=background,
+            smoking=smoking,
+            variable=variable,
+            measured=measured,
+        )
     if arms is not None:
         if int(keep.sum()) < arms:
             record["parallel_unavailable"] = (
@@ -233,6 +247,8 @@ def describe(report):
                     if v["candidates"]
                 )
             )
+    if "intersections" in report:
+        lines.extend(cross.describe(report["intersections"]))
     if "parallel_unavailable" in report:
         lines.append(report["parallel_unavailable"])
     if report["paired"].get("below_4"):

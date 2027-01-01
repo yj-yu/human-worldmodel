@@ -755,6 +755,7 @@ def cmd_cohort(args: argparse.Namespace) -> int:
             variable=not args.fixed_effects, measured=args.direct_fpg, arms=args.arms,
             scheme=args.scheme, sd=args.sd, draw=args.draw,
             preset=args.screen, reported=args.reported, open_bmi=args.open_bmi,
+            intersections=args.intersections,
             filters={
                 k: v for k in ("age", "bmi", "egfr", "a1c", "fpg", "duration")
                 if (v := getattr(args, "screen_" + k)) is not None
@@ -1669,6 +1670,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_cohort.add_argument("--smoking", choices=("never", "former", "current"), default="never")
     p_cohort.add_argument("--fixed-effects", action="store_true", help="Disable latent PK and response effects")
     p_cohort.add_argument("--direct-fpg", action="store_true", help="Use simulated FPG directly")
+    p_cohort.add_argument("--intersections", action="store_true",
+                          help="Compare joint subgroups and decompose modeled mean differences")
     p_cohort.add_argument("--arms", type=int, choices=(2, 3), help="Also assign placebo and one or both study arms")
     p_cohort.add_argument("--scheme", choices=("simple", "age-sex", "renal-glucose"), default="simple")
     p_cohort.add_argument("--sd", type=float, default=0.6, help="Background HbA1c change SD in pp, 0–2")
