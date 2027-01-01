@@ -481,6 +481,7 @@
       ${['glucose', 'insulin', 'gut'].includes(k) ? btn('hv-open', t('간소엽의 단백질 분포와 글리코겐 변화', 'Liver proteins and glycogen changes'), icon('lens', 16) + '<span>' + t('간소엽', 'Liver') + '</span><b>' + t('간세포 · 당 저장', 'Cells · Glycogen') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['glucose', 'bladder', 'voided', 'glucoseLoss'].includes(k) ? btn('tu-open', t('근위세뇨관과 포도당 재흡수', 'Proximal tubule and glucose return'), icon('lens', 16) + '<span>' + t('세뇨관', 'Renal tubule') + '</span><b>' + t('재흡수 · SGLT2', 'SGLT2') + '</b>' + icon('more', 14), 'w-lv-open') : ''}
       ${['glucose', 'insulin', 'gut', 'bladder', 'voided', 'glucoseLoss'].includes(k) ? btn('pathway-lab', t('포도당의 이동 (F)', 'Glucose pathways (F)'), icon('pulse', 16) + '<span>' + t('포도당 경로', 'Glucose pathways') + '</span><b>' + t('식사 → 요당', 'Meal → urine') + '</b>' + icon('more', 14), 'w-lv-open w-path-open') : ''}
+      ${['flow', 'glucose', 'glucoseLoss'].includes(k) ? btn('exposure',t('약물 분포와 상호작용 실험','Drug distribution and interaction lab'),icon('vessels',16)+'<span>'+t('약물 분포','Drug distribution')+'</span>','w-inline') : ''}
       ${['flow', 'diuresis', 'glucoseLoss'].includes(k) ? btn('renal-mri', t('신동맥 MRI 재촬영 예측', 'Predict a repeat renal MRI'), icon('vessels',16) + '<span>' + t('신동맥 MRI', 'Renal MRI') + '</span>', 'w-inline') : ''}
       ${['water', 'diuresis', 'bladder', 'voided', 'glucoseLoss'].includes(k) ? btn('kidney', t('신동맥의 혈류와 여과 한계', 'Renal flow and filtration limits'), icon('vessels',16) + '<span>' + t('신장 혈류', 'Renal flow') + '</span>', 'w-inline') : ''}
       ${['glucose', 'glucoseLoss', 'bladder', 'voided'].includes(k) ? btn('urine-signal',t('혈당과 4시간 뒤 소변 검사','Plasma glucose and a urine sample four hours later'),icon('void',16)+'<span>'+t('요당 실측','Urine study')+'</span><b>HuMet</b>'+icon('more',14),'w-lv-open') : ''}
@@ -2108,6 +2109,15 @@
       // its numbers or pass them to an optional local planner.
       const standalone = !useDemo && !compare;
       // Existing regional flow and pulse commands keep their time and point of view.
+      const exposure = standalone && S.ExposureLab.request(text);
+      if (exposure?.invalid)
+        return message(t('“약물 분포”, “약물 실험 공복 10mg 2시간 뒤 혈중 농도”, “약물 상호작용 리팜피신”처럼 입력하세요.', 'Try “drug lab”, “drug lab fasted 10 mg 2 h plasma” or “drug interaction rifampicin”.'));
+      if (exposure) {
+        if (updateTimer) compute(false, true);
+        message('');
+        $('prompt').value = '';
+        return panels.open('exposure', exposure);
+      }
       const renalScan = standalone && S.RenalMRI.request(text);
       if (renalScan?.invalid)
         return message(t('“신동맥 MRI 왼쪽 110%”처럼 입력하세요. 예시 첫 측정은 65~135% 범위입니다.', 'Try “renal MRI left 110%”. Use 65–135% for the example first scan.'));
@@ -3186,7 +3196,7 @@
       if (k === 'pulse-open-food' && node?.closest('#w-dialog')) panels.close();
       if (k === 'load-forecast') return panels.open('urine-signal', { tab: 4 });
       if (k === 'urine-signal') return panels.open(k, node?.dataset.sample ? { tab: 2, end: Number(node.dataset.sample) } : {});
-      if (k === 'meal-flow-study' || k === 'meal-heart' || k === 'tilt' || k === 'renal-mri') return panels.open(k);
+      if (k === 'meal-flow-study' || k === 'meal-heart' || k === 'tilt' || k === 'renal-mri' || k === 'exposure') return panels.open(k);
       if (k === 'kidney' && node?.id === 'wpf-kidney') {
         return panels.open(k, { tab: 'body', adapt: stage.info().perfusion?.enabled !== false });
       }
@@ -4103,6 +4113,15 @@
       ['#world/meal-heart/record', ['meal-heart', { tab: 1 }]],
       ['#world/meal-heart/neural', ['meal-heart', { model: 'neural' }]],
       ['#world/kidney', ['kidney']],
+      ['#world/exposure', ['exposure']],
+      ['#world/exposure/blood', ['exposure', { tab: 'blood', layer: 'blood' }]],
+      ['#world/exposure/target', ['exposure', { tab: 'kidney', layer: 'pocket' }]],
+      ['#world/exposure/kidney', ['exposure', { tab: 'kidney', layer: 'abdomen' }]],
+      ['#world/exposure/day', ['exposure', { tab: 'kidney', day: true }]],
+      ['#world/exposure/tracer', ['exposure', { tab: 'tracer' }]],
+      ['#world/exposure/interactions', ['exposure', { tab: 'interactions' }]],
+      ['#world/exposure/forecast', ['exposure', { tab: 'forecast' }]],
+      ['#world/exposure/evidence', ['exposure', { tab: 'evidence' }]],
       ['#world/kidney/mri', ['renal-mri']],
       ['#world/kidney/mri/left', ['renal-mri', { side: 1 }]],
       ['#world/kidney/mri/input', ['renal-mri', { view: 'input' }]],

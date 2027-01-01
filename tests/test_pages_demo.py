@@ -28621,3 +28621,120 @@ def test_glucose_forecast_keeps_the_endpoint_blind_and_preserves_body(staged_pag
     page.click('#w-dialog [data-w="dismiss"]')
     assert before == page.inner_text("#w-events")
     assert not any(event.is_set() for event in started.values())
+
+
+def test_drug_distribution_does_not_dose_the_body_and_replays_held_out_groups(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1350, "height": 890})
+    page.goto(base + "?lang=ko#world/exposure", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#xp-body canvas:visible")
+    page.context.set_offline(True)
+    before = page.inner_text("#w-events")
+
+    def choose(key, name):
+        page.click(f'[data-xp-{key}="{name}"]')
+
+    def text(key):
+        return page.inner_text("#xp-" + key)
+
+    assert page.eval_on_selector(
+        "#xp-shell", """el=>{
+        const ids=[...el.querySelectorAll('[id]')].map(n=>n.id);
+        return ids.length===new Set(ids).size;
+    }""",
+    )
+    assert page.input_value("#xp-time") == "120"
+    assert float(text("plasma")) == pytest.approx(107, abs=0.05)
+    assert "0.777" in text("split") and "0.824" in text("split")
+    choose("site", "fat")
+    assert float(text("plasma")) == 107
+    page.click("#xp-flows summary")
+    page.fill("#xp-work", "2")
+    page.click("#xp-flow-apply")
+    assert float(text("plasma")) == pytest.approx(105.71, abs=0.06)
+    choose("site", "muscle")
+    assert float(text("plasma")) == pytest.approx(104.82, abs=0.06)
+    page.click("#xp-reset")
+    choose("layer", "blood")
+    page.wait_for_selector('#xp-stage[data-engine="cpu"] #xp-inset canvas:visible')
+    assert "78.5" in text("vial-data")
+    choose("filter", "free")
+    page.select_option("#xp-vial", "portal")
+    page.click("#xp-specimen summary")
+    page.select_option("#xp-ratio", "mass")
+    page.click("#xp-sample-apply")
+    assert "36.8%" in text("vial-data")
+    page.click("#xp-reset")
+    choose("layer", "pocket")
+    assert "7VSI" in text("scene-title")
+    page.click('#xp-key [data-xp-source="POSE"]')
+    assert "10.2210/pdb7vsi/pdb" in text("bibliography")
+    page.click("#xp-source-close")
+    choose("layer", "drug")
+    page.wait_for_selector('#xp-stage[data-layer="drug"] #xp-inset canvas:visible')
+    assert "nm" in text("scale")
+    page.click("#xp-pd-settings summary")
+    page.select_option("#xp-sugar", "day")
+    page.click("#xp-pd-apply")
+    assert "전신 모형" in text("renal-data")
+    assert page.locator('#xp-hours option[value="72"]').is_disabled()
+    with page.expect_download() as out:
+        page.click("#xp-save")
+    lines = out.value.path().read_text().splitlines()
+    assert len(lines) == 1442 and "additional_glucose_g" in lines[0]
+    assert float(lines[121].split(",")[1]) == pytest.approx(107.00235776)
+    choose("tab", "tracer")
+    assert not page.locator('[data-xp-layer="pocket"]').is_visible()
+    page.fill("#xp-tr-mg", "41")
+    page.fill("#xp-tr-renal", "0")
+    page.fill("#xp-tr-hepatic", "0")
+    page.click("#xp-tracer-apply")
+    assert page.locator("#xp-alert").is_visible()
+    page.fill("#xp-tr-renal", "5")
+    page.click("#xp-tracer-apply")
+    assert not page.locator("#xp-alert").is_visible()
+    assert "41" in text("history")
+    with page.expect_download() as out:
+        page.click("#xp-save")
+    lines = out.value.path().read_text().splitlines()
+    assert "glucose" not in lines[0]
+    assert float(lines[1].split(",")[lines[0].split(",").index("oral_mg")]) == 41
+    choose("tab", "interactions")
+    assert "2.380" in text("paired")
+    page.press("#xp-ddi", "End")
+    assert "0.989" in text("paired") and "1.872" in text("computed")
+    page.select_option("#xp-pair", "probenecid")
+    assert "32.7" in text("explain")
+    choose("tab", "forecast")
+    page.wait_for_selector("#xp-predict svg:visible", timeout=60000)
+    assert "32.9" in text("pred") and "47.1" in text("obs")
+    assert "8 / 8" in text("scoring")
+    page.fill("#xp-in0", "72.5")
+    assert page.locator("#xp-pr-save").is_disabled()
+    page.click("#xp-condition")
+    assert "8 / 8" not in text("scoring") and "숨겼습니다" in text("custom-warn")
+    assert text("obs") == "—"
+    page.click("#xp-restore")
+    assert "47.1" in text("obs")
+    choose("count", 3)
+    with page.expect_download() as out:
+        page.click("#xp-pr-save")
+    assert float(out.value.path().read_text().splitlines()[1].split(",")[0]) == 4
+    page.click("#xp-results")
+    assert "6.41%" in text("external") and "9.84%" in text("external")
+    assert "7.08%" in text("retake")
+    page.set_viewport_size({"width": 356, "height": 756})
+    for tab in ("map", "blood", "kidney", "tracer", "interactions", "forecast", "evidence"):
+        choose("tab", tab)
+        assert page.eval_on_selector("#xp-shell", "e=>e.scrollWidth<=e.clientWidth+1")
+    page.click('#w-dialog [data-w="dismiss"]')
+    page.fill("#w-prompt", "엠파글리플로진 10mg 2시간 뒤 혈중 농도")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector('#xp-stage[data-layer="blood"]')
+    assert page.input_value("#xp-time") == "120"
+    page.click('#w-dialog [data-w="dismiss"]')
+    assert page.inner_text("#w-events") == before
+    assert not any(event.is_set() for event in started.values())

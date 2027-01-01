@@ -1,0 +1,222 @@
+/* Shared SVG axes. The cursor follows actual sampling times on sparse
+ * study curves, and the one-minute grid in the flow experiment. */
+(function (S) {
+  'use strict';
+  const { max, min, round, floor, abs } = Math;
+  const palette = ['#68eddd', '#ffc071', '#91bafa', '#e6a7fd', '#f18f9a'];
+  const number = (x, d = 1) => (abs(x) >= 1e5 ? x.toExponential(2) : x.toFixed(d));
+  const compact = (x) => number(x, x >= 1000 ? 0 : x >= 10 ? 1 : x >= 1 ? 2 : 3);
+  function limit(values) {
+    const bound = max(...values, 1e-4);
+    const n = 10 ** floor(Math.log10(bound));
+    return ([1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find((x) => x * n >= bound) || 10) * n;
+  }
+  function closest(xs, t) {
+    let a = 0,
+      b = xs.length - 1;
+    while (b - a > 1) {
+      const m = (a + b) >> 1;
+      if (xs[m] > t) b = m;
+      else a = m;
+    }
+    return abs(xs[a] - t) <= abs(xs[b] - t) ? a : b;
+  }
+  function graph(node, signal, seek) {
+    const on = (k, fn) => node.addEventListener(k, fn, { signal });
+    let source,
+      index = 0,
+      drag = null,
+      project;
+    const set = (x) => Number(x).toFixed(2);
+    const x0 = 46,
+      xPad = 16,
+      y0 = 14,
+      bottom = 26;
+    function redraw() {
+      if (!source || node.clientWidth < 2 || node.clientHeight < 2) return;
+      const { hours, lines, band, marks, origin, ref } = source;
+      const w = max(256, node.clientWidth),
+        h = max(130, node.clientHeight);
+      const width = w - x0 - xPad,
+        height = h - y0 - bottom;
+      const end = hours.at(-1);
+      const vals = lines.flatMap((l) => l.y).filter(Number.isFinite);
+      if (band) vals.push(...band.high);
+      if (marks) vals.push(...marks.map((p) => p.y));
+      if (ref != null) vals.push(ref);
+      const high = limit(vals);
+      const x = (t) => x0 + (width * t) / end,
+        y = (v) => y0 + height * (1 - v / high);
+      const tickFormat = (v) =>
+        v === 0
+          ? '0'
+          : v >= 10
+            ? String(+v.toFixed(1))
+            : v < 0.01
+              ? v.toExponential(0)
+              : String(+v.toFixed(3));
+      const parts = [];
+      for (let i = 0; i <= 4; i++) {
+        const v = (high * i) / 4,
+          b = set(y(v));
+        parts.push(
+          `<path class="xp-rule" d="M${x0} ${b}h${width}"/><text text-anchor="end" x="${x0 - 7}" y="${Number(b) + 4}">${tickFormat(v)}</text>`,
+        );
+      }
+      const steps =
+        end === 72
+          ? [0, 12, 24, 36, 48, 60, 72]
+          : w < 421
+            ? [0, 4, 8, 12, 18, 24]
+            : [0, 2, 4, 8, 12, 16, 20, 24];
+      for (const a of steps) {
+        const b = set(x(a));
+        parts.push(`<text text-anchor="middle" x="${b}" y="${h - 6}">${a}${a === end ? 'h' : ''}</text>`);
+      }
+      if (origin != null && origin > 0) {
+        parts.push(
+          `<rect x="${x0}" y="${y0}" width="${x(origin) - x0}" height="${height}" fill="#9abaff" opacity=".08"/><path stroke="#9abaff" opacity=".57" d="M${x(origin)},${y0}v${height}"/>`,
+        );
+      }
+      if (ref != null)
+        parts.push(
+          `<path stroke="#e4f2ff" stroke-dasharray="4 4" opacity=".73" d="M${x0},${y(ref)}h${width}"/>`,
+        );
+      // Decimate dense lines only for display. Keep both extrema and
+      // endpoints of every pixel bucket, in order.
+      function keyPoints(series) {
+        const step = Math.ceil(hours.length / (1.5 * width));
+        if (step <= 1) return hours.map((_, i) => i);
+        const list = [0];
+        for (let i = 1; i < hours.length - 1; i += step) {
+          let lo = i,
+            hi = i;
+          for (let j = i + 1; j < min(hours.length - 1, i + step); j++) {
+            if (series[j] < series[lo]) lo = j;
+            if (series[j] > series[hi]) hi = j;
+          }
+          list.push(min(lo, hi));
+          if (lo !== hi) list.push(max(lo, hi));
+        }
+        list.push(hours.length - 1);
+        return list;
+      }
+      const path = (v, indices) => indices.map((i) => set(x(hours[i])) + ',' + set(y(v[i]))).join(' ');
+      if (band) {
+        const ids = hours.map((_, i) => i).filter((i) => hours[i] >= origin);
+        parts.push(
+          `<polygon fill="${palette[0]}" opacity=".14" points="${path(band.high, ids)} ${path(band.low, ids.reverse())}"/>`,
+        );
+      }
+      for (const l of [...lines].reverse()) {
+        const ids = keyPoints(l.y).filter((i) => Number.isFinite(l.y[i]));
+        if (ids.length)
+          parts.push(
+            `<polyline points="${path(l.y, ids)}" fill="none" stroke="${palette[l.c]}" stroke-linejoin="round" stroke-width="${l.c === 0 ? 2.5 : 1.85}" ${l.dash ? 'stroke-dasharray="4 4"' : ''}/>`,
+          );
+        if (l.points)
+          for (const i of ids)
+            parts.push(
+              `<circle cx="${x(hours[i])}" cy="${y(l.y[i])}" r="3.1" fill="${palette[l.c]}" stroke="#0e2031"/>`,
+            );
+      }
+      for (const p of marks || []) {
+        const a = set(x(p.t)),
+          b = set(y(p.y));
+        parts.push(
+          p.known
+            ? `<path d="M${a},${b}l-4,0 4,-4 4,4 -4,4 -4,-4Z" fill="${palette[2]}"/>`
+            : `<circle cx="${a}" cy="${b}" r="3.65" fill="#112638" stroke="#ffbf6b" stroke-width="1.9"/>`,
+        );
+      }
+      node.innerHTML = `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">${parts.join('')}<path class="xp-guide" d="M0,${y0}v${height}" stroke="#e6f6ff" opacity=".75"/>${lines.map((l) => `<circle class="xp-dot" r="4" fill="${palette[l.c]}" stroke="#0a1927" stroke-width="1.6"/>`).join('')}</svg>`;
+      project = {
+        x,
+        y,
+        width,
+        w,
+        end,
+        line: node.querySelector('.xp-guide'),
+        dots: node.querySelectorAll('.xp-dot'),
+      };
+      cursor(index);
+    }
+    function cursor(i) {
+      index = i;
+      if (!project || !source) return;
+      const { hours, lines } = source,
+        { x, y, line, dots } = project;
+      const time = hours[i];
+      line.setAttribute('transform', 'translate(' + x(time) + ',0)');
+      dots.forEach((e, j) => {
+        const v = lines[j].y[i];
+        e.style.display = Number.isFinite(v) ? '' : 'none';
+        if (Number.isFinite(v)) {
+          e.setAttribute('cx', x(time));
+          e.setAttribute('cy', y(v));
+        }
+      });
+      node.setAttribute('aria-valuenow', time.toFixed(3));
+      node.setAttribute(
+        'aria-valuetext',
+        Number(time.toFixed(3)) +
+          ' h · ' +
+          lines
+            .map((l) => (Number.isFinite(l.y[i]) ? l.label + ' ' + compact(l.y[i]) : ''))
+            .filter(Boolean)
+            .join(' · '),
+      );
+    }
+    function move(e) {
+      if (!source || !project) return;
+      const r = node.getBoundingClientRect();
+      const t = ((((e.clientX - r.left) / r.width) * project.w - x0) * project.end) / project.width;
+      seek(closest(source.hours, t));
+    }
+    on('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      drag = e.pointerId;
+      node.setPointerCapture(e.pointerId);
+      move(e);
+    });
+    on('pointermove', (e) => {
+      if (drag === e.pointerId) move(e);
+    });
+    on('lostpointercapture', () => (drag = null));
+    on('keydown', (e) => {
+      if (!source) return;
+      const inc = e.shiftKey ? 10 : 1;
+      const maxIndex = source.hours.length - 1;
+      const j = {
+        Home: 0,
+        End: maxIndex,
+        ArrowRight: index + inc,
+        ArrowUp: index + inc,
+        ArrowDown: index - inc,
+        ArrowLeft: index - inc,
+      }[e.key];
+      if (!Number.isFinite(j)) return;
+      e.preventDefault();
+      seek(max(0, min(j, maxIndex)));
+    });
+    const size = new ResizeObserver(redraw);
+    size.observe(node);
+    node.setAttribute('role', 'slider');
+    return {
+      set(s, i = 0) {
+        source = s;
+        index = i;
+        node.setAttribute('aria-valuemin', s.hours[0]);
+        node.setAttribute('aria-valuemax', s.hours.at(-1));
+        project = null;
+        redraw();
+      },
+      cursor,
+      dispose() {
+        size.disconnect();
+        source = project = null;
+      },
+    };
+  }
+  S.ExposureGraph = Object.freeze({ graph, closest, palette, number, compact });
+})(globalThis.HWMStudio);

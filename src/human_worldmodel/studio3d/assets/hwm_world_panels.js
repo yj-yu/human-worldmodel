@@ -129,7 +129,7 @@
       active = k;
       if (!dialog.open) priorFocus = document.activeElement;
       dialog.className = wide ? 'w-wide' : '';
-      const labs = S.WorldLabs.lab(k) || k === 'cycle-breath' || k === 'meal-ride' || k === 'sensor-trend' || k === 'exercise-step' || k === 'cooldown' || k === 'stairs' || k === 'effort' || k === 'daily' || k === 'joint-power' || k === 'kidney' || k === 'renal-mri' || k === 'meal-flow-study' || k === 'meal-heart' || k === 'tilt' || k === 'urine-signal'
+      const labs = S.WorldLabs.lab(k) || k === 'cycle-breath' || k === 'meal-ride' || k === 'sensor-trend' || k === 'exercise-step' || k === 'cooldown' || k === 'stairs' || k === 'effort' || k === 'daily' || k === 'joint-power' || k === 'kidney' || k === 'renal-mri' || k === 'exposure' || k === 'meal-flow-study' || k === 'meal-heart' || k === 'tilt' || k === 'urine-signal'
         ? tool('lab-list', t('3D 실험실 목록', 'All 3D labs'), 'labs', 'w-lab-home')
         : '';
       dialog.innerHTML = `<div class="w-dialog-head">${labs}<h2 id="w-title">${title}</h2>${tool('dismiss', t('닫기', 'Close'), 'close')}</div>
@@ -1040,6 +1040,10 @@
         show(k, t('소변 포도당 비교', 'Urine glucose comparison'), S.UrineSignalLab.markup(l), '', true);
         dialog.classList.add('ys-dialog','u4h-dialog');
         studyViewer = S.UrineSignalLab.create(dialog,l,st,data || {},save);
+      } else if (k === 'exposure') {
+        show(k, t('약물의 이동과 반응', 'Drug distribution and response'), S.ExposureLab.markup(l), '', true);
+        dialog.classList.add('ys-dialog','xp-dialog');
+        studyViewer = S.ExposureLab.create(dialog,l,st,data || {},save,a.stageInfo()?.backend !== 'WebGL 2');
       } else if (k === 'renal-mri') {
         show(k, t('신동맥 유속', 'Renal artery velocity'), S.RenalMRILab.markup(l), '', true);
         dialog.classList.add('ys-dialog','rm-dialog');
