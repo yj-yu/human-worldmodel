@@ -1,0 +1,221 @@
+{
+  "registry": "NCT02863328",
+  "article": "10.1111/dom.14710",
+  "primary": "10.2337/dc19-0883",
+  "protocol": "Table 5-1, section 5.3. Empagliflozin 10 mg daily, increase after week 8 to 25 mg if tolerated and eGFR >=60. Possible reduction and re-escalation.",
+  "sha256": {
+    "NCT02863328.json": "843a549167de98a0db8acd17a453bcf737a512819d55510485a5df1f09a19a11",
+    "p9321749.xml": "e8ec4a28b5649266202b0b1b5252c5cbac2ae0deb7bc1a19b395faade7dc8e5f",
+    "Prot_000.pdf": "2353505113c885934e32b7507648f05fd7527a434cdf0826305a9d4676f06f96",
+    "SAP_001.pdf": "9a7d821eecee889bf14381628837f3dbe05565c62a0d85b284296835381ba546",
+    "PMC9321749.1.pdf": "578072a8fcc5b08759ffa3fa22443df31d81a4f2d715fa98ac3409191c4902e1",
+    "DOM-24-1338-s001.docx": "83cab0e228a6dbee3bc2e5a37e49052daec84904314563fa1707a092a058325f"
+  },
+  "active": {
+    "n": 410,
+    "female": 201,
+    "age": {
+      "mean": 58.0,
+      "sd": 10.0
+    },
+    "a1c": {
+      "mean": 8.1,
+      "sd": 0.9
+    }
+  },
+  "pooled_n": 821,
+  "pooled": {
+    "age": [
+      {
+        "label": "<45 years",
+        "n": 94,
+        "means": {
+          "age": 40.0,
+          "duration": 4.1,
+          "a1c": 8.4,
+          "weight": 101.1
+        }
+      },
+      {
+        "label": "≥45–<65 years",
+        "n": 512,
+        "means": {
+          "age": 56.0,
+          "duration": 6.6,
+          "a1c": 8.2,
+          "weight": 92.3
+        }
+      },
+      {
+        "label": "≥65 years",
+        "n": 215,
+        "means": {
+          "age": 69.0,
+          "duration": 10.8,
+          "a1c": 7.9,
+          "weight": 85.9
+        }
+      }
+    ],
+    "race": [
+      {
+        "label": "White",
+        "n": 708,
+        "means": {
+          "age": 58.0,
+          "duration": 7.5,
+          "a1c": 8.1,
+          "weight": 92.1
+        }
+      },
+      {
+        "label": "Black/AA",
+        "n": 59,
+        "means": {
+          "age": 55.0,
+          "duration": 6.9,
+          "a1c": 8.4,
+          "weight": 97.0
+        }
+      },
+      {
+        "label": "Asian",
+        "n": 49,
+        "means": {
+          "age": 54.0,
+          "duration": 7.3,
+          "a1c": 8.2,
+          "weight": 77.4
+        }
+      }
+    ],
+    "ethnicity": [
+      {
+        "label": "Hispanic/Latino",
+        "n": 199,
+        "means": {
+          "age": 56.0,
+          "duration": 7.9,
+          "a1c": 8.3,
+          "weight": 85.9
+        }
+      },
+      {
+        "label": "Non‐Hispanic/Latino",
+        "n": 622,
+        "means": {
+          "age": 58.0,
+          "duration": 7.3,
+          "a1c": 8.1,
+          "weight": 93.4
+        }
+      }
+    ],
+    "duration": [
+      {
+        "label": "<5 years",
+        "n": 347,
+        "means": {
+          "age": 54.0,
+          "duration": 2.6,
+          "a1c": 8.1,
+          "weight": 96.3
+        }
+      },
+      {
+        "label": "≥5–<10 years",
+        "n": 274,
+        "means": {
+          "age": 58.0,
+          "duration": 7.4,
+          "a1c": 8.1,
+          "weight": 90.3
+        }
+      },
+      {
+        "label": "≥10 years",
+        "n": 200,
+        "means": {
+          "age": 63.0,
+          "duration": 15.8,
+          "a1c": 8.2,
+          "weight": 85.3
+        }
+      }
+    ],
+    "bmi": [
+      {
+        "label": "<25 kg/m 2",
+        "n": 52,
+        "means": {
+          "age": 58.0,
+          "duration": 9.6,
+          "a1c": 8.2,
+          "weight": 68.0
+        }
+      },
+      {
+        "label": "≥25–<30 kg/m 2",
+        "n": 241,
+        "means": {
+          "age": 60.0,
+          "duration": 8.6,
+          "a1c": 8.1,
+          "weight": 76.6
+        }
+      },
+      {
+        "label": "≥30–<35 kg/m 2",
+        "n": 265,
+        "means": {
+          "age": 58.0,
+          "duration": 7.2,
+          "a1c": 8.2,
+          "weight": 90.6
+        }
+      },
+      {
+        "label": "≥35 kg/m 2",
+        "n": 262,
+        "means": {
+          "age": 56.0,
+          "duration": 6.2,
+          "a1c": 8.2,
+          "weight": 111.0
+        }
+      }
+    ],
+    "a1c": [
+      {
+        "label": "≤8%",
+        "n": 457,
+        "means": {
+          "age": 59.0,
+          "duration": 7.2,
+          "a1c": 7.4,
+          "weight": 91.3
+        }
+      },
+      {
+        "label": ">8–≤9%",
+        "n": 211,
+        "means": {
+          "age": 57.0,
+          "duration": 7.9,
+          "a1c": 8.5,
+          "weight": 92.9
+        }
+      },
+      {
+        "label": ">9%",
+        "n": 153,
+        "means": {
+          "age": 55.0,
+          "duration": 7.4,
+          "a1c": 9.7,
+          "weight": 90.9
+        }
+      }
+    ]
+  }
+}
