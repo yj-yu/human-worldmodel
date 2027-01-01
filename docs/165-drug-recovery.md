@@ -36,3 +36,5 @@
 일본 중증군의 24시간 농도는 관측 74.67, 외부 모형 74.22 ng/mL로 가까웠습니다. 36시간에는 관측 34.31, 외부 모형 48.31 ng/mL로 벌어졌습니다. 초기 높이, 감소 속도, 소변으로 배출된 양을 따로 확인하는 이유입니다. 이미 두 연구를 보며 모형을 개발했으므로 새로운 임상 시험에서의 성능은 따로 검증해야 합니다.
 
 [모형별 오차와 병용약 비교](../tools/evidence/EXPOSURE_EXTERNAL.md) · [계산과 수치 검증](../tools/evidence/EXPOSURE_ROUTES.md) · [연구별 오차](../tools/evidence/EXPOSURE_RATE.md) · [관측 단위와 표본 확인](../tools/evidence/EXPOSURE_ROUTE.md) · [정리 자료와 이용 조건](../tools/evidence/EXPOSURE_CURATED.md#attribution-and-files) · [약물 분포](164-drug-distribution.md)
+
+[혈중 이동에서 같은 집단의 공개 전신 모형, 부위별 유입과 유출, 실제 채혈 오차를 비교할 수 있습니다.](169-drug-circulation.md)

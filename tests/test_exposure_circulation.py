@@ -55,6 +55,46 @@ for(const n of ['data','flow','circulation_data','circulation'])require('./hwm_e
 const S=globalThis.HWMStudio, C=S.ExposureCirculation,D=S.ExposureCirculationData;
 const [ext,tr,summary,r]=process.argv.slice(1).map(file=>require(file));
 const close=(a,b,e=1e-7)=>A.ok(Math.abs(a-b)<=e,[a,b,e].join(' / '));
+function checkRates(op,h) {
+  const v=op.at(h), raw=op.vector(h), routes=op.transfers(h);
+  A.equal(routes.length,42);
+  A.equal(new Set(routes.map(o=>o.from_state+'-'+o.to_state)).size,42);
+  A.equal(C.fluxCsv(op,h).trim().split('\n').length,43);
+  const balance=Object.fromEntries(D.states.map(s=>[s,0]));
+  for(const {from_state:a,to_state:b,transfer_mg_equiv_h:f,from_amount_mg_equiv:x,to_amount_mg_equiv:y} of routes){
+    A.ok(f>=0 && Number.isFinite(f));
+    close(x,raw[C.idx[a]]);
+    close(y,raw[C.idx[b]]);
+    balance[a]-=f;
+    balance[b]+=f;
+  }
+  close(Object.values(balance).reduce((a,b)=>a+b,0),0);
+  let net=0, systemic=0;
+  for(const s of Object.keys(op.arm.volumes)){
+    for(const eg of [true,false]){
+      const w = op.exchange(h,s,eg), tag=s+(eg?'EG':'');
+      close(w.mg,raw[C.idx[tag]]);
+      close(w.net,balance[tag]);
+      if(!eg)close(w.concentration,v.sites[s]);
+      for(const leg of w.outgoing){
+        A.ok(leg.rate>=0 && Number.isFinite(leg.rate));
+        const target=leg.space.replace(/EG$/,'');
+        if(!Object.hasOwn(op.arm.volumes,target))continue;
+        const reverse=op.exchange(h,target,leg.space.endsWith('EG')).incoming;
+        close(leg.rate,reverse.find(x=>x.space===tag).rate);
+      }
+      const rate=q=>q.reduce((sum,x)=>sum+x.rate,0);
+      close(w.net,rate(w.incoming)-rate(w.outgoing));
+      net+=w.net;
+      if(!eg)systemic+=w.net;
+    }
+  }
+  const f=op.exchange(h,'liver'),r=op.exchange(h,'kidney');
+  close(f.outgoing.find(k=>k.space==='liverEG').rate,v.rate.liver);
+  close(r.outgoing.find(k=>k.space==='urine').rate,v.rate.urine);
+  const renalEG=op.exchange(h,'kidney',true).outgoing.find(k=>k.space==='urineEG').rate;
+  close(net-systemic,v.rate.liver+v.rate.kidney-renalEG);
+}
 let cases=0,draws=0,exported=0;
 for(let [k,arm] of Object.entries(D.cases)){
   const op=C.run(k), ref=ext.groups[k];
@@ -62,6 +102,7 @@ for(let [k,arm] of Object.entries(D.cases)){
   ref.times.forEach((h,i)=>{
     if(h>op.horizon)return;
     draws++;
+    checkRates(op,h);
     let v=op.at(h);
     close(v.percent,ref.released.parent[i],.00001);
     close(v.plasma,ref.released.plasma[i],.00001);
@@ -127,6 +168,8 @@ for(const [label,suffix] of [['mean','mean'],['other','prob0']]){
 }
 let opts={mode:'transient',speed:2.5,entry:.78,storage:.45,k:1.4,renal:2.2};
 const one=a.compare(opts),v=a.arm.observed;
+for(const h of [0,.2,1,2,6,21.5,48])checkRates(one.fit,h);
+A.throws(()=>one.fit.exchange(1,'gut0'),RangeError);
 A.ok(one.fit.defect<1e-8 && one.registry.peak>1.4);
 v[v.length-1]*=2;
 let two=a.compare(opts);

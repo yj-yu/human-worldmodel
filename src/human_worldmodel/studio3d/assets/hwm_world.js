@@ -4125,6 +4125,19 @@
         '#world/exposure/response/' + response,
         ['exposure', { tab: 'response', response }],
       ]),
+      ['#world/exposure/circulation', ['exposure', { tab: 'circulation' }]],
+      ...Object.entries({
+        rifampicin: 'rif',
+        probenecid: 'prob',
+        gemfibrozil: 'gem',
+        verapamil: 'vera',
+        renal: 'jp_severe',
+        japan: 'jp_severe',
+        macha: 'ckd_severe',
+      }).map(([label, circulation]) => [
+        '#world/exposure/circulation/' + label,
+        ['exposure', { tab: 'circulation', circulation }],
+      ]),
       ['#world/exposure/paired', ['exposure', { tab: 'paired' }]],
       ...['rifampicin', 'gemfibrozil', 'verapamil', 'probenecid'].map((pair) => [
         '#world/exposure/paired/' + pair,

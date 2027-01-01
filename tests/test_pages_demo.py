@@ -28627,6 +28627,121 @@ def test_glucose_forecast_keeps_the_endpoint_blind_and_preserves_body(staged_pag
     assert not any(event.is_set() for event in started.values())
 
 
+def test_circulation_links_early_residuals_late_recovery_and_mass_without_dosing(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1270, "height": 896})
+    page.goto(base + "?lang=ko#world/exposure/circulation", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#xp-c-mount #xp-body canvas:visible")
+    page.context.set_offline(True)
+    before = page.inner_text("#w-events")
+
+    def read(key):
+        return page.inner_text("#xp-c-" + key)
+
+    def choose(key, value):
+        page.click(f'[data-xp-c-{key}="{value}"]')
+
+    def select(key, value):
+        page.select_option("#xp-c-" + key, value)
+
+    def click(key):
+        page.click("#xp-c-" + key)
+
+    assert read("actual") == "1.82" and read("sim") == "1.07"
+    assert "1.105" in read("endpoint") and "1.283" in read("endpoint")
+    assert "1.396" in read("scores") and "1.020" in read("scores")
+    click("worst")
+    assert read("title").startswith("0.3 h")
+    choose("metric", "plasma")
+    click("worst")
+    assert read("title").startswith("0.6 h")
+    choose("metric", "ratio")
+    page.press("#xp-c-plot", "End")
+    assert read("actual") == "0.96" and read("sim") == "1.37"
+    select("read", "other")
+    assert read("actual") != "0.96" and read("sim") == "1.37"
+    select("window", "late")
+    page.press("#xp-c-plot", "Home")
+    assert page.is_disabled("#xp-c-prev") and read("title").startswith("24 h")
+    page.click('#xp-c-times [data-xp-c-h="1"]')
+    select("mode", "zero")
+    assert read("sim") == "1.09"
+    click("reset")
+    page.eval_on_selector(
+        "#xp-c-speed",
+        """e => {e.value = 2; e.dispatchEvent(new Event("input")); e.dispatchEvent(new Event("change"))}""",
+    )
+    assert read("sim") != "1.07" and read("actual") == "1.82"
+    with page.expect_download() as download:
+        click("csv")
+    rows = list(csv.DictReader(io.StringIO(download.value.path().read_text())))
+    assert len(rows) == 14 and rows[2]["input_speed_factor"] == "2"
+    assert float(rows[2]["simulated"]) == pytest.approx(float(read("sim")), abs=0.005)
+    click("reset")
+    choose("metric", "sites")
+    page.click('#xp-c-mount [data-xp-pin="gut"]')
+    assert read("sim-tag") == "장" and read("site").startswith("장")
+    estimate = read("sim")
+    choose("scene", "plain")
+    assert estimate != read("sim") and not page.is_visible("#xp-c-worst")
+    choose("layer", "blood")
+    page.wait_for_selector("#xp-c-mount #xp-inset canvas:visible")
+    assert "14.0%" in read("guide")
+    choose("layer", "trunk")
+    page.click("#xp-c-flow summary")
+    select("location", "vein")
+    page.click('[data-xp-c-space="hepatic"]')
+    page.click('[data-xp-c-space="liver"]')
+    assert page.input_value("#xp-c-location") == "liver"
+    select("solute", "eg")
+    assert "대사체" in read("balance") or "환산" in read("balance")
+    assert "원약 전환" in read("channels")
+    with page.expect_download() as flux_file:
+        click("flows-csv")
+    rates = list(csv.DictReader(io.StringIO(flux_file.value.path().read_text())))
+    assert len(rates) == 42
+    assert all(row["case_id"] == "rif0" and row["hour"] == "1" for row in rates)
+    page.click("#xp-c-flow summary")
+    page.click("#xp-c-ledger summary")
+    page.wait_for_function("document.querySelector('#xp-c-amounts').innerText.includes('10.0000 mg')")
+    page.click("#xp-c-ledger summary")
+    select("case", "gem")
+    click("related")
+    assert page.input_value("#xp-p-drug") == "gemfibrozil"
+    page.click("#xp-p-circulation")
+    assert page.input_value("#xp-c-case") == "gem"
+
+    choose("kind", "renal")
+    assert read("actual") == "34.31" and read("sim") == "48.31"
+    assert "1.824" in read("scores") and "8.251" in read("scores")
+    select("case", "jp_mild")
+    page.press("#xp-c-plot", "End")
+    assert read("actual") == "—"
+    choose("metric", "loss")
+    assert read("actual") == "16.80" and read("sim") == "17.24"
+    click("related")
+    assert page.input_value("#xp-r-study") == "jp_mild"
+    page.click("#xp-r-circulation")
+    assert page.input_value("#xp-c-case") == "jp_mild"
+    assert read("title").startswith("96 h")
+
+    page.set_viewport_size({"width": 320, "height": 668})
+    click("jump")
+    assert page.evaluate("document.activeElement.id") == "xp-c-plot"
+    assert page.eval_on_selector("#xp-shell", "e => e.scrollWidth <= e.clientWidth")
+    page.click('#w-dialog [data-w="dismiss"]')
+    page.fill("#w-prompt", "약물 실험실 전신 순환 프로베네시드")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#xp-c-plot svg:visible")
+    assert page.input_value("#xp-c-case") == "prob"
+    page.click('#w-dialog [data-w="dismiss"]')
+    assert before == page.inner_text("#w-events")
+    assert not any(event.is_set() for event in started.values())
+
+
 def test_drug_distribution_does_not_dose_the_body_and_replays_held_out_groups(staged_page):
     page, base, hold, started = staged_page
     for release in hold.values():
@@ -28742,6 +28857,8 @@ def test_drug_distribution_does_not_dose_the_body_and_replays_held_out_groups(st
     choose("p-layer", "blood")
     page.wait_for_selector("#xp-p-canvas #xp-inset canvas:visible")
     page.click("#xp-p-mass summary")
+    # The native details toggle fires asynchronously, after the click.
+    page.wait_for_selector("#xp-p-ledger .xp-pair:visible")
     assert "비결합" in text("p-ledger")
     with page.expect_download() as out:
         page.click("#xp-p-csv")

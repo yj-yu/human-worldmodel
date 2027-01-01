@@ -157,6 +157,33 @@
       return rows[a].map((v, k) => v + (j - a) * (b[k] - v));
     }
     const plasma = (h) => vector(h)[vein] * unit;
+    function through(r, i, j, h) {
+      const id = i * N + j;
+      return r[i] * 60 * m.rates[id] * (id === change ? m.activity(h) : 1);
+    }
+    function transfers(h) {
+      const r = vector(h);
+      return D.edges.map(([i, j]) => ({
+        case_id: key,
+        mode: m.p.mode,
+        hour: h,
+        oral_event_mg: arm.mg,
+        from_state: D.states[i],
+        to_state: D.states[j],
+        from_amount_mg_equiv: r[i],
+        to_amount_mg_equiv: r[j],
+        transfer_mg_equiv_h: through(r, i, j, h),
+        portal_fraction: m.p.entry,
+        input_speed_factor: m.p.speed,
+        deep_capacity_factor: m.p.storage,
+        urinary_rate_factor: m.p.renal,
+        hepatic_activity: m.activity(h),
+        apparent_k_uM: m.dynamic ? m.p.k : null,
+        probe_uM: m.dynamic ? probe(h) : null,
+        source: '10.5281/zenodo.18480677',
+        license: 'CC BY-SA 4.0',
+      }));
+    }
     function at(h) {
       const r = vector(h),
         z = m.activity(h);
@@ -174,10 +201,10 @@
       amounts.urine = r[idx.urine];
       amounts.urineEG = r[idx.urineEG];
       amounts.feces = r[idx.feces];
-      const flux = (a, b) => r[idx[a]] * m.rates[edgeId(a, b)] * 60;
+      const flux = (a, b) => through(r, idx[a], idx[b], h);
       const rate = {
         entry: flux('lumen', 'gut'),
-        liver: z * flux('liver', 'liverEG'),
+        liver: flux('liver', 'liverEG'),
         kidney: flux('kidney', 'kidneyEG'),
         urine: flux('kidney', 'urine'),
         deposit: flux('rest', 'deep'),
@@ -194,13 +221,52 @@
         percent: (100 * amounts.urine) / arm.mg,
       };
     }
+    // Fluxes are instantaneous rates. Material may cross the same boundary
+    // repeatedly. Never accumulate throughflow as a fraction of input.
+    function exchange(h, site, conjugate = false) {
+      if (!Object.hasOwn(arm.volumes, site)) throw new RangeError('Unknown plasma space');
+      const r = vector(h);
+      const k = idx[site + (conjugate ? 'EG' : '')];
+      const incoming = [],
+        outgoing = [];
+      let net = 0;
+      for (const [i, j] of D.edges) {
+        if (i !== k && j !== k) continue;
+        const rate = through(r, i, j, h);
+        if (j === k) incoming.push({ space: D.states[i], rate });
+        else outgoing.push({ space: D.states[j], rate });
+        net += j === k ? rate : -rate;
+      }
+      return {
+        mg: r[k],
+        volume: arm.volumes[site],
+        concentration: (1000 * r[k]) / arm.volumes[site],
+        incoming,
+        outgoing,
+        net,
+      };
+    }
     const sampled =
       key === 'rif' || key === 'rif0'
         ? [1 / 3, 2 / 3, ...D.cases.rif.hours.slice(2)]
         : arm.hours.filter((h) => h <= horizon);
     const samplePeak = max(...sampled.map(plasma), sample72 ?? 0),
       sampleTime = sampled.find((h) => plasma(h) === samplePeak) ?? 72;
-    return { ...m, vector, at, plasma, auc, peak, atPeak, samplePeak, sampleTime, defect, horizon };
+    return {
+      ...m,
+      vector,
+      at,
+      exchange,
+      transfers,
+      plasma,
+      auc,
+      peak,
+      atPeak,
+      samplePeak,
+      sampleTime,
+      defect,
+      horizon,
+    };
   }
   function score(pairs) {
     if (!pairs.length || !pairs.every(([u, v]) => Number.isFinite(u + v) && min(u, v) > 0))
@@ -357,9 +423,13 @@
         license: 'CC BY-SA 4.0',
       });
     }
+    return csvText(rows);
+  }
+  function csvText(rows) {
     return (
       [Object.keys(rows[0]), ...rows.map((r) => Object.values(r))].map((a) => a.join(',')).join('\n') + '\n'
     );
   }
-  S.ExposureCirculation = Object.freeze({ run, idx, probe, setup, partners, study, csv, score });
+  const fluxCsv = (model, h) => csvText(model.transfers(h));
+  S.ExposureCirculation = Object.freeze({ run, idx, probe, setup, partners, study, csv, score, fluxCsv });
 })(globalThis.HWMStudio);

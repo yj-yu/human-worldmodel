@@ -60,6 +60,27 @@
     }
     if (o) tail = tail.replace(/^(?:엠파글리플로진|empagliflozin)(?:\s+|$)/, '');
     const start = clean(tail);
+    const flow = /^(?:혈중\s*(?:이동|분포)|전신\s*(?:모형|순환)|pbpk|circulation)(?:\s+|$)/.exec(start);
+    if (flow) {
+      const opt = start.slice(flow[0].length);
+      const targets = {
+        '': 'rif',
+        리팜피신: 'rif',
+        리팜핀: 'rif',
+        프로베네시드: 'prob',
+        겜피브로질: 'gem',
+        젬피브로질: 'gem',
+        베라파밀: 'vera',
+        신장: 'jp_severe',
+        '신기능 저하': 'jp_severe',
+        renal: 'jp_severe',
+        kidney: 'jp_severe',
+        ...Object.fromEntries(Object.entries(S.ExposureCirculation.partners).map(([k, v]) => [v, k])),
+      };
+      return Object.hasOwn(targets, opt)
+        ? { tab: 'circulation', circulation: targets[opt] }
+        : { invalid: true };
+    }
     for (const [response, pattern] of [
       ['median', /^(?:혈당\s*(?:반응|예측)|임상\s*예측|glucose (?:response|forecast))$/],
       ['change', /^(?:전후\s*(?:변화|비교)|혈당\s*차이|visit changes|glucose change)$/],
@@ -144,8 +165,13 @@
       { q, click, signal, group, press, text, on, go, save, download, t },
       initial,
     );
+    const circulation = S.ExposureCirculationUI.create(
+      { q, click, signal, group, press, text, on, go, download, t },
+      scene,
+      initial,
+    );
     const paired = S.ExposurePairedUI.create(
-      { q, click, signal, group, press, text, on, download, t },
+      { q, click, signal, group, press, text, on, go, download, t },
       scene,
       initial,
     );
@@ -155,7 +181,7 @@
       initial,
     );
     const routes = S.ExposureRoutesUI.create(
-      { q, click, signal, group, press, text, on, download, t },
+      { q, click, signal, group, press, text, on, go, download, t },
       scene,
       initial,
     );
@@ -193,7 +219,16 @@
     }
     q('sugar').options[1].disabled = !available;
     q('speed').value = '30';
-    const studies = ['interactions', 'paired', 'response', 'forecast', 'cases', 'routes', 'evidence'];
+    const studies = [
+      'interactions',
+      'circulation',
+      'paired',
+      'response',
+      'forecast',
+      'cases',
+      'routes',
+      'evidence',
+    ];
     const inStudy = () => studies.includes(tab);
     function series() {
       const p = model.rows;
@@ -469,6 +504,7 @@
     }
     function pick(k) {
       if (tab === 'response') return response.focus(k);
+      if (tab === 'circulation') return circulation.focus(k);
       if (tab === 'paired') return paired.focus(k);
       if (tab === 'routes') {
         routes.focus(k);
@@ -570,9 +606,11 @@
       const research = inStudy();
       q('pairing').hidden = research;
       for (const name of studies) q(name).hidden = name !== k;
+      if (k !== 'circulation') circulation.set(false);
       if (k !== 'paired') paired.set(false);
       if (k !== 'response') response.set(false);
-      routes.set(k === 'routes');
+      routes.set(k === 'routes', aim);
+      if (k === 'circulation') circulation.set(true, aim);
       if (k === 'paired') paired.set(true, aim);
       if (k === 'response') response.set(true);
       for (const name of ['blood', 'kidney', 'tracer']) q(name).hidden = name !== k;
@@ -736,6 +774,7 @@
     const observer = new IntersectionObserver((entries) => {
       validScene = entries.at(-1).isIntersecting;
       if (tab === 'response') return response.visible(validScene);
+      if (tab === 'circulation') return circulation.visible(validScene);
       if (tab === 'paired') return paired.visible(validScene);
       if (tab === 'routes') {
         routes.visible(validScene);
@@ -755,6 +794,7 @@
         abort.abort();
         cancelAnimationFrame(frame);
         observer.disconnect();
+        circulation.dispose();
         paired.dispose();
         response.dispose();
         routes.dispose();

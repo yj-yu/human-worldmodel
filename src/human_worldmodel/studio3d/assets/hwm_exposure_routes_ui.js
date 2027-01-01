@@ -124,7 +124,7 @@
    <div id="xp-r-explain" class="xp-content"></div>
    <details><summary>${t('연구별 수치와 계산 가정', 'Study values and assumptions')}</summary><div class="xp-content" id="xp-r-more"></div></details>
    <details><summary>${t('같은 시각의 질량 수지', 'Mass balance at the cursor')}</summary><div id="xp-r-balance"></div></details>
-   <div class="xp-links-row" id="xp-r-sources"></div>
+   <div class="xp-links-row">${btn('circulation', t('전신 모형과 비교', 'Compare PBPK'), 'hidden')}<div class="xp-links-row" id="xp-r-sources"></div></div>
   </section>
  </div></div></div>`;
   }
@@ -443,6 +443,7 @@
     <small>${t('명시되지 않은 식사 조건은 공복으로 가정했습니다. 간기능 연구의 96시간 수치는 시각화와 24시간 평가에서 제외했습니다.', 'Assume fasted when undocumented. Hepatic profiles use only the first 24 hours.')}</small>`,
       );
       const id = citations[g.study];
+      node('circulation').hidden = !Object.hasOwn(S.ExposureCirculationData.cases, m.key);
       html(
         'sources',
         link('pmid:' + id, g.study.replace(/([a-z])([0-9])/, '$1 $2')) +
@@ -521,7 +522,7 @@
       setChart();
       rebuild();
     }
-    function changeActive(show) {
+    function changeActive(show, selected) {
       if (show === active) return;
       active = show;
       if (!show) {
@@ -532,7 +533,8 @@
       }
       node('mount').append(stage);
       seen = true;
-      if (!trial) load(...presets[initialPreset]);
+      if (Object.hasOwn(R.profiles, selected)) load(selected, 'linear', true);
+      else if (!trial) load(...presets[initialPreset]);
       chooseLayer(layer);
     }
     settings();
@@ -547,6 +549,7 @@
         rebuild();
       });
     on(node('balance').parentElement, 'toggle', paint);
+    controls('circulation', () => api.go('circulation', trial.m.key));
     controls('home', scene.reset);
     controls('in', () => scene.zoom(1.19));
     controls('out', () => scene.zoom(1 / 1.19));

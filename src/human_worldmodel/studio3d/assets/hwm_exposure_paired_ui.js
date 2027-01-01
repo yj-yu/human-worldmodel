@@ -66,7 +66,7 @@
          <p>${t('초기 혈장 농도는 양쪽 집단 모두에서 필요합니다. 약 이름이나 화학 구조만으로 상호작용을 예측할 수 없습니다. 장기 색상과 배출량은 모형 가정에 따른 값입니다.', 'Both arms supply early plasma means. A partner name or structure alone cannot determine the interaction. Tissue colors and urinary amounts depend on model assumptions.')}</p>
          <p>${t('관측점은 논문 그래프에서 읽은 집단 평균입니다. 농도가 낮으면 작은 차이도 큰 비율 오차가 됩니다. 개인별 농도, 효과, 안전성 또는 투여량 판단에 사용할 수 없습니다.', 'Observations are group means read from figures. A small error near zero can lead to a large ratio error. No individual estimates or conclusions about efficacy, safety or dose.')}</p>
         </details>
-        <div class="xp-links-row">${V.link('PAIRED', t('연구와 계산', 'Studies & methods'))}${V.link('10.5281/zenodo.18480677', 'Alejandro et al. · CC BY-SA 4.0')}</div>
+        <div class="xp-links-row">${btn('circulation', t('전신 모형과 비교', 'Compare PBPK'))}${V.link('PAIRED', t('연구와 계산', 'Studies & methods'))}${V.link('10.5281/zenodo.18480677', 'Alejandro et al. · CC BY-SA 4.0')}</div>
       </section>
       ${S.ExposureOffsets.markup(t)}
      </div>
@@ -413,6 +413,7 @@
       press('p-metric', metric);
       plot();
     });
+    bind('circulation', () => api.go('circulation', S.ExposurePairedData.pairs[key].ref));
     bind('scale', () => {
       early = !early;
       plot();

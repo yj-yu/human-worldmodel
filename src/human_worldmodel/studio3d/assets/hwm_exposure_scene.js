@@ -54,19 +54,36 @@
       return 'artery';
     return '';
   }
-  let cache;
-  function membership() {
-    if (cache) return cache;
+  const vascularNames = ['liver', 'kidney', 'gut', 'vein', 'artery', 'portal'];
+  const vascularParts = {
+    body: [
+      ['artery', 'liver', 'gut'],
+      ['vein', 'portal', 'kidney'],
+    ],
+    trunk: [
+      ['artery', 'liver', 'gut'],
+      ['vein', 'portal', 'kidney'],
+    ],
+    abdomen: [
+      ['liver', 'gut'],
+      ['portal', 'kidney'],
+    ],
+  };
+  const cache = [];
+  function membership(vascular = false) {
+    const type = Number(vascular);
+    if (cache[type]) return cache[type];
+    const sites = vascular ? vascularNames : tissueNames;
     const codes = new Uint8Array(4096),
       words = new Uint32Array(512);
     for (const p of S.Body.anatomy().ranges.values()) {
-      const k = tissueNames.indexOf(site(p)) + 1;
+      const k = sites.indexOf(site(p)) + 1;
       if (!k) continue;
       codes[p.id] = k;
       words[p.id >> 3] |= k << ((p.id & 7) * 4);
     }
-    cache = { codes, words };
-    return cache;
+    cache[type] = { codes, words };
+    return cache[type];
   }
   const value = (r, k) => (1000 * r.mass[k]) / S.ExposureData.volume[k];
   function dye(x) {
@@ -75,17 +92,29 @@
   }
   function tints(row, focus, mode) {
     const rgba = new Float32Array(24);
-    tissueNames.forEach((k, i) => {
+    const vascular = !!row.sites;
+    const sites = vascular ? vascularNames : tissueNames;
+    sites.forEach((k, i) => {
       const active = k === focus;
-      const color = dye(value(row, k));
+      const color = dye(vascular ? row.sites[k] : value(row, k));
       const opacity =
-        k === 'muscle' ? (mode === 'body' ? 0.21 : 0.045) : k === 'kidney' ? 0.98 : k === 'gut' ? 0.48 : 0.68;
+        vascular && ['vein', 'artery', 'portal'].includes(k)
+          ? 0.92
+          : k === 'muscle'
+            ? mode === 'body'
+              ? 0.21
+              : 0.045
+            : k === 'kidney'
+              ? 0.98
+              : k === 'gut'
+                ? 0.48
+                : 0.68;
       rgba.set(
         [...color.map((x) => x * (active ? 1.2 : 1)), active ? (k === 'muscle' ? 0.61 : 1) : opacity],
         i * 4,
       );
     });
-    return { ...membership(), rgba };
+    return { ...membership(vascular), rgba };
   }
   function camera(v, w, h) {
     const [at, x, y] = frames[v.mode];
@@ -129,13 +158,14 @@
       shown = true;
     function anchors(cam, row, model, focus) {
       const { width: w, height: h } = cam;
-      const key = [w, h, view.yaw, view.pitch, view.zoom, mode, focus].join('|');
+      const key = [w, h, view.yaw, view.pitch, view.zoom, mode, focus, !!row.sites].join('|');
       if (key !== lastLabels) {
         lastLabels = key;
         let svg = '';
         pins = [];
         labels.replaceChildren();
-        for (const [i, list] of parts[mode].entries()) {
+        const pinsForMode = row.sites ? vascularParts : parts;
+        for (const [i, list] of pinsForMode[mode].entries()) {
           const side = i === 0 ? 'left' : 'right';
           const spread = clamp(w * 0.18, 72, 102);
           const layout = list
@@ -172,8 +202,8 @@
         links.innerHTML = svg;
       }
       for (const { k, n } of pins) {
-        const a = E.point(model, row, k),
-          x = a.sample?.plasma ?? a.mean;
+        const a = row.sites ? null : E.point(model, row, k),
+          x = row.sites ? row.sites[k] : (a.sample?.plasma ?? a.mean);
         const label = x >= 1e4 ? x.toExponential(1) : x.toFixed(x < 1 ? 2 : 1);
         if (n.textContent !== label) n.textContent = label;
       }

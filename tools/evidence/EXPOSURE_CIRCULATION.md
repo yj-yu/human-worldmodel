@@ -1,5 +1,7 @@
 # A 31-state drug circulation model in the browser
 
+[Live circulation](https://yj-yu.github.io/human-worldmodel/?lang=en#world/exposure/circulation) ·
+[한국어 실험 안내](../../docs/169-drug-circulation.md) ·
 [Compiler](exposure_circulation.py) · [Rate archive](exposure_circulation.json) ·
 [Solver](../../src/human_worldmodel/studio3d/assets/hwm_exposure_circulation.js) ·
 [Tests](../../tests/test_exposure_circulation.py) ·
@@ -85,6 +87,33 @@ and to include the 72 h registry clock in the sampled peak calculation.
   fixed. The 23/24 h adjustment, last-ratio carry, and HWM group
   estimates in the score tables are separate comparators. None
   modifies the network, even if a late comparison looks better.
+
+## Instantaneous transfers
+
+Open **Follow incoming and outgoing drug** and select a plasma space
+or follow a 3D label. For each arrow i → j the displayed rate in
+parent-equivalent mg/h is 60 yᵢ Aᵢⱼ. The hepatic term uses the activity
+at the selected time. The net rate is the sum of inflows minus the
+sum of outflows using unrounded values. Each vascular transfer appears
+in both spaces with opposite signs. Glucuronidation leaves the parent
+and enters the conjugate at equal rates expressed in parent equivalents.
+Throughput can exceed the administered mass over an hour due to
+recirculation. A molecule-level path or an anatomical blood flow
+measurement cannot be recovered from this display.
+
+The site buttons follow adjacent plasma spaces, including the hepatic
+vein, lung and remaining circulation. They leave the anatomical focus
+unchanged. Select a 3D label again to follow it. On the **Sites** plot
+the highlighted curve follows the 3D site, and the selected model,
+original release and control switches operate on the anatomical view
+and this plot. Error metrics always use the selected model. Observed
+points, the displayed model and the alternative 23/24 h adjustments
+can be exported at group sampling times. The 96 h recovery columns
+are group summaries repeated on each row. The separate **42 transfers**
+CSV captures the active 3D condition at the cursor, including between
+draws. Each row gives the origin and destination, instantaneous
+transfer rate and both amounts. Count each amount once per state,
+even when multiple edges share that endpoint.
 
 ## Verification
 

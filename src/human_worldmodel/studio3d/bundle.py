@@ -1182,6 +1182,7 @@ STUDIO_JS_ASSETS: tuple[str, ...] = (
     "hwm_exposure_paired.js",
     "hwm_exposure_offsets.js",
     "hwm_exposure_paired_ui.js",
+    "hwm_exposure_circulation_ui.js",
     "hwm_exposure_response.js",
     "hwm_exposure_audit.js",
     "hwm_exposure_audit_ui.js",
