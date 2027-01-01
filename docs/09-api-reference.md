@@ -1,12 +1,12 @@
 # 09. CLI · Python API · REST API 레퍼런스 (API Reference)
 
-본 문서는 `human-worldmodel` v0.1.0의 전체 **15개 CLI 서브커맨드(`hwm`)**, **10개 Python 패키지 공개 API**, **로컬 3D Studio REST API**, 그리고 **`StudioStatePayload` v1.0.0 및 JSON Schema 계약**에 대한 공식 레퍼런스입니다.
+본 문서는 `human-worldmodel` v0.1.0의 전체 **16개 CLI 서브커맨드(`hwm`)**, **10개 Python 패키지 공개 API**, **로컬 3D Studio REST API**, 그리고 **`StudioStatePayload` v1.0.0 및 JSON Schema 계약**에 대한 공식 레퍼런스입니다.
 
 > **관련 문서:** [01. 아키텍처](01-architecture.md) · [07. 플러그인 SDK 가이드](07-plugin-sdk-guide.md) · [08. 3D 멀티스케일 스튜디오 명세](08-3d-multiscale-studio-spec.md) · [10. 기여자·연구자 가이드](10-contributor-researcher-guide.md) · [11. 생물학적 월드모델 코어](11-biological-world-model-blueprint.md) · [12. 동료심사 의학 근거 매트릭스](12-medical-evidence-and-literature-matrix.md) · [13. 학술 시뮬레이션 & ASME V&V 40](13-academic-simulation-and-vv40-protocol.md) · [ATTRIBUTION.md](../ATTRIBUTION.md)
 
 ---
 
-## 1. CLI 레퍼런스 (`hwm` — 15개 서브커맨드)
+## 1. CLI 레퍼런스 (`hwm` — 16개 서브커맨드)
 
 모든 CLI 명령은 성공 시 종료 코드 `0`, 유효성 오류·보안 가드 실패 시 `stderr`에 `Error: ...`를 출력하고 종료 코드 `1`을 반환합니다.
 
@@ -33,6 +33,28 @@
 | 14b | `hwm atlas` | `verify` | `--dir` (`data/atlas/bodyparts3d`), `--json` | 매니페스트 스키마, 바이너리 청크 4바이트 정렬, 유한 좌표·인덱스, SHA-256 및 Zero-PHI 무결성 검증 |
 | 14c | `hwm atlas` | `fetch` | `--dir`, `--source-url`, `--force`, `--json` | CC BY 4.0 BodyParts3D 4.0 패킹 바이너리 아틀라스 다운로드 및 로컬 캐시(원자적 쓰기 + SHA-256) |
 | 15 | `hwm bio` | `inspect` \| `crosstalk` \| `circadian` \| `pkpd` \| `aging` \| `clinical` \| `evidence` \| `train` \| `predict` \| `cardiorenal` \| `ode` \| `sensitivity` \| `vv40` | `--store`, `--model`, `--n-base`, `--fast`, `--latex-out`, `--backend`, `--phenotype`, `--checkpoint`, `--horizon`, `--sodium-g`, `--json` | 내부 생물학적 월드모델 코어 + 연속시간 RK45 ODE(Dalla Man CGM·Windkessel 심장 PV-Loop·면역-장내미생물) + Sobol/FIM/D-Optimal OED + ASME V&V 40 벤치마크 & LaTeX 내보내기 |
+| 16 | `hwm cohort` | — | `--n` (500), `--seed` (1245), `--min-age`, `--max-age`, `--female-share`, `--group` 또는 `--mix`, `--mode`, `--screen`, `--mg` (10), `--weeks` (24), `--intersections`, `--arms`, `--scheme`, `--json` | 엠파글리플로진 연구용 합성 성인 모집, 수치 선별, 위약 대비 짝비교, 교차 집단 분석과 무작위 배정 |
+
+### 가상 집단 모의시험
+
+`python -m pip install -e '.[forecast]'`로 설치한다. `hwm cohort`는 개인
+저장소를 열지 않고 집계만 출력한다. `--n`은 선별 전 후보 수이며
+짝비교 최대 250,000명, `--arms` 지정 시 최대 5,000명이다.
+`--arms 2`는 위약과 선택한 용량, `--arms 3`은 위약과 10 mg, 25 mg을
+비교한다. `--draw`로 같은 모집단의 배정 번호(1~400)를 고른다.
+
+```sh
+hwm cohort --n 500 --seed 1245 --intersections --json
+hwm cohort --screen NCT01734785 --reported --arms 3 --scheme age-sex
+hwm cohort --min-age 65 --max-age 79 --female-share 1 --mix 1 1 1 1 1 --n 200
+```
+
+`--mix`는 미국 조사상 히스패닉계, 비히스패닉 백인·흑인·아시아계,
+기타·다인종 순 상대 모집 가중치다. `--intersections`는 연령대·기록된
+성별·조사 범주의 교차 집계와 평균 차이의 모형 기여도를 추가한다.
+`--screen`은 등록된 시험의 수치 조건 일부를 근사한다. 전체 설정은
+`hwm cohort --help`와 [가상 임상시험 안내](173-virtual-trials.md)를
+참고한다. 연구용 모의 결과로 개인 약효와 안전성을 판정할 수 없다.
 
 ---
 

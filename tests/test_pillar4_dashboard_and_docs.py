@@ -930,14 +930,18 @@ def test_docs_guardrails_and_cli_api_mesh_parity() -> None:
         for token in ("L0", "L5", "Abstract / Surrogate", "Subject-Calibrated"):
             assert token in text, f"{label} missing Honest Fidelity token {token!r}"
 
-    # Exact CLI command parity (all 15 commands from build_parser)
+    # Require each command by name so a missing entry cannot hide behind a new one.
     parser = build_parser()
     sub_actions = [a for a in parser._actions if getattr(a, "choices", None) and a.dest == "command"]
     assert len(sub_actions) == 1
     cli_commands = sorted(sub_actions[0].choices.keys())
-    assert len(cli_commands) == 15
+    assert cli_commands == [
+        "atlas", "audit-repo", "bio", "cohort", "dashboard", "evolution", "ingest",
+        "optimize", "plugin", "plugins", "simulate", "simulate-demo", "status",
+        "store", "studio", "trial",
+    ]
     for cmd in cli_commands:
-        assert f"hwm {cmd}" in doc09_text, f"docs/09 missing CLI command 'hwm {cmd}'"
+        assert f"`hwm {cmd}`" in doc09_text, f"docs/09 missing CLI command 'hwm {cmd}'"
         assert f"hwm {cmd}" in readme_text, f"README.md missing CLI command 'hwm {cmd}'"
 
     # Exact 15 anatomical mesh slots in docs/08

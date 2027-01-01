@@ -4,7 +4,7 @@
 
 **[전신 시뮬레이터 열기](https://yj-yu.github.io/human-worldmodel/)** · [평균 곡선이 맞으면 개인도 맞을까?](https://yj-yu.github.io/human-worldmodel/research/visits.html) · [회수된 포도당은 얼마나 머물렀나](https://yj-yu.github.io/human-worldmodel/research/residence.html) · [혈중 유입 지도](https://yj-yu.github.io/human-worldmodel/#world/jets/map) · [검체 비교 방법](docs/128-entry-map.md) · [먼저 소변을 보면 다음 검체에 어떤 포도당이 남을까?](https://yj-yu.github.io/human-worldmodel/research/origins.html) · [그림 목차](https://yj-yu.github.io/human-worldmodel/#atlas) · [모근 확대](https://yj-yu.github.io/human-worldmodel/#skin-root) · [심장 네 방 단면](https://yj-yu.github.io/human-worldmodel/#heart-four-chamber) · [대뇌피질](https://yj-yu.github.io/human-worldmodel/#brain-lobes) · [기관지와 폐혈관](https://yj-yu.github.io/human-worldmodel/#lungs-tree) · [신장 내부](https://yj-yu.github.io/human-worldmodel/#kidney-interior)
 
-**[가상 임상시험](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial)** · [모집 조건](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/design) · [후보 선별](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/screening) · [한 사람의 검사값 바꾸기](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/individual) · [같은 조건의 개인차](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/variation) · [공복혈당 미상](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/fasting) · [무작위 배정](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/randomized) · [실제 10개 시험과 비교](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/validation) · [하위집단 차이](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/subgroups) · [시험 다시 모집](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/resampling) · [개인 오차](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/paths) · [모의 채혈](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/levels) · [혈장 실측 대조](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/calibration) · [연구 초안](https://yj-yu.github.io/human-worldmodel/research/virtual-trials.html) · [모형의 범위와 한계](docs/173-virtual-trials.md)
+**[가상 임상시험](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial)** · [모집 조건](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/design) · [후보 선별](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/screening) · [교차 비교](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/intersections) · [한 사람의 검사값 바꾸기](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/individual) · [같은 조건의 개인차](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/variation) · [공복혈당 미상](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/fasting) · [무작위 배정](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/randomized) · [실제 10개 시험과 비교](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/validation) · [하위집단 차이](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/subgroups) · [시험 다시 모집](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/resampling) · [개인 오차](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/paths) · [모의 채혈](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/levels) · [혈장 실측 대조](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/calibration) · [연구 초안](https://yj-yu.github.io/human-worldmodel/research/virtual-trials.html) · [모형의 범위와 한계](docs/173-virtual-trials.md)
 
 **[약물 분포와 반응](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure)** · `약물 실험` · [혈관](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/blood) · [결합 구조](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/target) · [상호작용](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/interactions) · [오차 분석](docs/164-drug-distribution.md)
 
@@ -631,14 +631,14 @@ human-worldmodel/
 │   ├── studio3d/                     # Pillar 5: StudioStatePayload, Zero-CDN Bundler, Loopback Server + 오프라인 WebGL2 아틀라스 + `atlas.py`
 │   ├── dashboard/                    # Pillar 4: Live Twin Dashboard Generator (2d/3d/hybrid) + 3 Zero-CDN 에셋
 │   ├── engines/                      # 하위 호환 ScaleEngine 레거시 계약
-│   └── cli.py                        # 15개 통합 `hwm` CLI 서브커맨드
+│   └── cli.py                        # 16개 통합 `hwm` CLI 서브커맨드
 ├── tests/                            # 전체 단위·통합·플러그인·생물학·WebGL2·대시보드·문서 무결성 테스트 스위트
 └── pyproject.toml
 ```
 
 ---
 
-## 6. 빠른 시작 (Quickstart — 15-Command CLI Showcase)
+## 6. 빠른 시작 (Quickstart — 16-Command CLI Showcase)
 
 Python 3.11+ 환경에서 추가 의무 의존성 없이(`stdlib + pyyaml`) 전체 5-Pillar + 생물학적 월드모델 코어 워크플로우를 바로 실행할 수 있습니다.
 
@@ -688,6 +688,7 @@ hwm trial --arms baseline,structured_hypertrophy,metabolic_zone2 --days 14 --dra
 
 # 엠파글리플로진 가상 모집과 배정 실험 (pip install -e '.[forecast]')
 hwm cohort --arms 3 --n 500 --seed 1245 --weeks 24
+hwm cohort --intersections --n 500 --seed 1245 --json
 hwm cohort --screen NCT01734785 --arms 3 --scheme age-sex --n 500 --seed 1245 --weeks 24
 hwm cohort --min-age 65 --max-age 79 --female-share 1 --n 200 --arms 2 --scheme renal-glucose --json
 
