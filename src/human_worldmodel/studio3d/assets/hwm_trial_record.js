@@ -89,6 +89,31 @@
     return { ref, delta, total: current.current - ref.current };
   }
 
+  // A block of records is either left intact or randomly permuted.
+  // The probability controls blocks, not people. Ties and fixed points
+  // mean fewer people actually receive a different numerical value.
+  const labels = Object.freeze(['care', 'demographic', 'start', 'combined']);
+  function linkage(estimator, label, percent) {
+    if (!['update', 'latest'].includes(estimator) || !labels.includes(label)) throw RangeError('mode');
+    const mix = finite(percent, 0, 100, 'percent') / 100;
+    const [blocks, correct, shuffled, centroid, moved, sd, lo, hi] = care.linkage[estimator][label];
+    const gap = shuffled - correct;
+    return {
+      blocks,
+      correct,
+      shuffled,
+      centroid,
+      sd,
+      percent,
+      moved: mix * moved,
+      loss: correct + mix * gap,
+      extra: mix * gap,
+      link: mix * (centroid - correct),
+      dispersion: mix * (shuffled - centroid),
+      lo: lo * mix,
+      hi: hi * mix,
+    };
+  }
   function stratum(year, category = 'all', sex = 'all', age = 'all') {
     const check = (v, keys) => {
       if (v !== 'all' && !keys.includes(v)) throw RangeError('stratum');
@@ -258,5 +283,5 @@
     if (!text && !Object.keys(values).length) throw RangeError('input');
     return { profile: text ? S.TrialTransfer.parse(text) : {}, values };
   }
-  S.TrialRecord = Object.freeze({ visits, changes, stratum, oral, pilot, parse, defaults });
+  S.TrialRecord = Object.freeze({ visits, changes, stratum, linkage, oral, pilot, parse, defaults });
 })(globalThis.HWMStudio);

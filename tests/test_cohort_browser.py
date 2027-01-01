@@ -1692,3 +1692,30 @@ def test_edits_sum_to_exact_forecast_change_and_group_labels_never_enter_model()
       print(true);
     """
     )
+
+
+def test_unlinking_a_block_of_visits_preserves_measured_reference_and_interpolates():
+    node(
+        VISIT_ENGINE
+        + """
+        assert.equal(T.request('가상 환자 검사값 교환').trialSection,'linkage');
+        for(const m of ['latest','update'])for(const k of ['care','start','demographic','combined']){
+          const a=R.linkage(m,k,0),b=R.linkage(m,k,100);
+          assert.equal(a.extra,0);assert.equal(a.moved,0);assert.equal(a.correct,b.correct);
+          assert.equal(a.loss,a.correct);assert.equal(b.loss,b.shuffled);
+          assert(Math.abs(a.loss-Z.care.year2.mae[m])<.00001);
+          assert(b.moved>0&&b.moved<1);
+          for(const mix of [10,25,73,90]){
+             const c=R.linkage(m,k,mix);
+             for(const key of ['extra','lo','hi','link','dispersion','moved'])
+                 assert(Math.abs(c[key]-mix*b[key]/100)<1e-11);
+             assert(Math.abs(c.link+c.dispersion-c.extra)<1e-10);
+             assert(Math.abs(c.correct+c.extra-c.loss)<1e-10);
+          }
+        }
+        assert.throws(()=>R.linkage('update','combined',101),RangeError);
+        assert.throws(()=>R.linkage('update','black',10),RangeError);
+        assert.throws(()=>R.linkage('wrong','care',10),RangeError);
+        print(true);
+        """
+    )

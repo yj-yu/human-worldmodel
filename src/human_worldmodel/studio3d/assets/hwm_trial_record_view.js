@@ -130,6 +130,50 @@
   });
   const sex = (t) => ({ female: t('여성', 'Female'), male: t('남성', 'Male') });
   const age = (t) => ({ age_lt60: t('60세 미만', 'Under 60'), age_ge60: t('60세 이상', '60 or over') });
+  function linkage(t) {
+    return `<div id="xp-vp-rv-linkage" class="rv-stack" hidden>
+      <div class="rv-inline">
+       <div><span class="rv-eyebrow">CHICAGO · 12 / 18 / 24</span><h4>${t('다른 사람의 검사값을 넣으면?', 'What if the test belonged to someone else?')}</h4></div>
+       ${tabs('estimator', { update: t('갱신 모형', 'Update model'), latest: t('최근값 유지', 'Carry latest') })}
+      </div>
+      <small>${t('2년차 검사 3회를 마친 156명 전체를 고정합니다. 같은 묶음 안에서 18개월 검사표만 임의로 재배정합니다. 묶음별 검사값 분포는 그대로입니다.', 'Fix the 156 people with all three second-year labs. Reassign only the month 18 tests within each block. Every block keeps its exact distribution of test values.')}</small>
+      <div class="rv-wide">
+       <div class="rv-stack">
+        <div class="rv-hero">
+         <div><span>${t('예상 평균 절대오차', 'Expected mean absolute error')}</span><strong id="xp-vp-rv-random"></strong></div>
+         <div class="rv-compare"><span>${t('본인 검사 대비', 'Excess vs own lab')}</span><b id="xp-vp-rv-extra"></b></div>
+        </div>
+        <div class="rv-controls">
+         ${drop('blocks', t('묶음을 나누는 조건', 'Form blocks by'), {
+           care: t('진료 방식', 'Care alone'),
+           demographic: t('진료와 인구 특성', 'Care + demographics'),
+           start: t('진료와 시작 검사', 'Care + starting lab'),
+           combined: t('진료, 인구 특성, 시작 검사', 'Care + demographics + starting lab'),
+         })}
+         ${strip('mix', t('섞을 확률', 'Shuffle chance'), 0, 100)}
+         <small>${t('각 묶음 전체를 이 확률로 섞습니다. 그대로 돌아오거나 같은 값이 걸릴 수 있습니다.', 'Each block is shuffled with this probability. Some people can retain their own lab or draw the same value.')}</small>
+        </div>
+        <div class="rv-chart">
+          <div class="rv-inline"><b>${t('묶음별 오차 비교', 'Error by blocking rule')}</b><small>MAE · ${t('%p', 'pp')}</small></div>
+          <div id="xp-vp-rv-blocks-plot"></div>
+          <div class="rv-legend">${legend(t('본인 검사', 'Own lab'))}${legend(t('추가 오차', 'Additional error'), 'peach')}</div>
+        </div>
+        <small>${t('인구 특성은 등록 당시 나이대(60세 기준), 기록된 성별, 연구의 자기보고 집단을 모두 사용합니다. 시작 검사인 12개월 HbA1c는 8%, 9%, 10%로 구분합니다.', 'Demographics combine enrollment age band (cut at 60), recorded sex and trial self-identification. Starting HbA1c at month 12 uses cut points of 8%, 9% and 10%.')}</small>
+       </div>
+       <div class="rv-anchor">
+        <div class="rv-stats">${tag('own', t('본인 검사', 'Own lab'))}${tag('block-n', t('묶음 수', 'Blocks'), 'blue')}${tag('fraction', t('값이 바뀌는 비율', 'Value changed'), 'peach')}</div>
+        <b>${t('오차가 커지는 두 이유', 'Two parts of the excess error')}</b>
+        <div id="xp-vp-rv-terms"></div>
+        <small>${t('먼저 본인 대신 묶음의 평균을 넣습니다. 그다음 평균 대신 임의의 검사값을 씁니다. 두 단계의 오차 변화를 합하면 전체 차이가 됩니다. 평균에는 본인도 포함합니다.', 'First replace the personal lab with the block mean, including the person. Then replace that mean with a shuffled reading. The two changes in error add to the total.')}</small>
+        <b>${t('마지막 검사가 없는 16명을 포함하면', 'Including the 16 missing final tests')}</b>
+        <div id="xp-vp-rv-bounds"></div>
+        <small>${t('시작과 중간 검사가 있는 172명으로 묶음을 다시 만듭니다. 미관측 결과에 어떤 값을 넣어도 가능한 추가 오차의 범위입니다. 표본 추출의 불확실성은 별개입니다.', 'Rebuild the blocks using all 172 with both inputs. The bounds allow arbitrary missing outcomes. They do not measure sampling uncertainty.')}</small>
+        <p>${t('사후 분석입니다. 실제 기록 오류율이나 진료의 인과효과를 추정하지 않습니다.', 'Exploratory analysis. It cannot estimate actual linkage error rates or causal effects of care.')}</p>
+       </div>
+      </div>
+      ${careCitations(t)}
+     </div>`;
+  }
   function equity(t) {
     const all = { all: t('전체', 'All') };
     return `<div id="xp-vp-rv-equity" class="rv-stack" hidden>
@@ -249,7 +293,8 @@
      <small id="xp-vp-rv-problem" role="alert" hidden></small>
      <small id="xp-vp-rv-outside" hidden></small>
     </div>
-    ${visits(t)}${equity(t)}${oral(t)}${pilot(t)}
+    <div id="xp-vp-rv-experiment" hidden>${tabs('experiment', { equity: t('집단별 오차', 'Group errors'), linkage: t('검사값 교환 실험', 'Shuffle labs') })}</div>
+    ${visits(t)}${equity(t)}${linkage(t)}${oral(t)}${pilot(t)}
     <div id="xp-vp-rv-bottom" class="rv-inline rv-mobile">${btn('go-body', t('3D와 적혈구 보기 ↓', '3D and red cells ↓'))}</div>
    </section>`;
   }

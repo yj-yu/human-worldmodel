@@ -14,7 +14,7 @@
   const pct = (x, n = 2) => num(x, n) + '%';
   const digits = (x) => String(x).padStart(2, '0');
   const clock = (m) => digits(floor(m / 60)) + ':' + digits(m % 60);
-  const sections = ['visits', 'equity', 'oral', 'pilot'];
+  const sections = ['visits', 'equity', 'linkage', 'oral', 'pilot'];
   function create(a) {
     const { t, draw, on, patch, restore } = a;
     const node = (k) => a.node('rv-' + k),
@@ -407,6 +407,63 @@
       for (const k of filters) audit[k] = 'all';
       draw();
     });
+    let estimator = 'update',
+      rule = 'combined',
+      percent = 100;
+    const captions = {
+      care: t('진료만', 'Care only'),
+      demographic: t('진료 + 인구 특성', 'Care + demographics'),
+      start: t('진료 + 시작 검사', 'Care + starting lab'),
+      combined: t('세 조건 모두', 'All three'),
+    };
+    toggle('experiment', go);
+    toggle('estimator', (k) => {
+      estimator = k;
+      draw();
+    });
+    read('blocks', (k) => {
+      rule = k;
+      draw();
+    });
+    slide('mix', (v) => {
+      percent = v;
+      draw();
+    });
+    function linkage() {
+      const row = R.linkage(estimator, rule, percent);
+      mark('estimator', estimator);
+      set('blocks', rule);
+      range('mix', percent, percent + '%');
+      write('random', num(row.loss, 3) + pp);
+      write('extra', signed(row.extra, 3) + pp);
+      write('own', num(row.correct, 3) + pp);
+      write('block-n', row.blocks);
+      write('fraction', pct(100 * row.moved, 1));
+      html(
+        'terms',
+        V.row(t('본인 → 묶음 평균', 'Own → block mean'), signed(row.link, 3) + pp) +
+          V.row(t('묶음 평균 → 임의 배정', 'Block mean → shuffled'), signed(row.dispersion, 3) + pp),
+      );
+      html(
+        'bounds',
+        V.row(
+          t('예상 추가 오차', 'Expected excess error'),
+          signed(row.lo, 3) + ' ~ ' + signed(row.hi, 3) + pp,
+        ),
+      );
+      html(
+        'blocks-plot',
+        Object.entries(captions)
+          .map(([k, label]) => {
+            const d = R.linkage(estimator, k, percent);
+            return `<div class="rv-block ${k === rule ? 'rv-active' : ''}">
+           <div class="rv-inline"><span>${label} · ${d.blocks}</span><b>${num(d.loss, 3)}</b></div>
+           <div aria-hidden="true"><i style="width:${num(d.correct * 50, 4)}%"></i><em style="width:${num(d.extra * 50, 4)}%"></em></div>
+          </div>`;
+          })
+          .join(''),
+      );
+    }
     function equity() {
       const y = audit.year,
         d = year(y);
@@ -659,7 +716,9 @@
       person = q;
       source = original;
       show('problem', false);
-      mark('section', section);
+      mark('section', section === 'linkage' ? 'equity' : section);
+      show('experiment', section === 'linkage' || section === 'equity');
+      mark('experiment', section);
       for (const k of sections) show(k, k === section);
       const one = personal();
       a.show('view', one);
@@ -672,6 +731,7 @@
       if (!one) {
         cells?.render(false, false);
         if (section === 'equity') equity();
+        else if (section === 'linkage') linkage();
         else calibrate();
         return;
       }

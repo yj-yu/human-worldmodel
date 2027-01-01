@@ -94569,3 +94569,19 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 @container vpRecord (max-width:376px){
  #xp-cohort .rv-term{font-size:12px;grid-template-columns:1fr 1fr auto;gap:7px;line-height:1.55;margin-block:7px}
 }
+
+#xp-cohort #xp-vp-records[data-kind=linkage]{grid-column:1/-1}
+#xp-cohort #xp-vp-rv-experiment{display:flex;justify-content:center;border-bottom:1px solid var(--vp-line);padding-bottom:10px}
+#xp-cohort #xp-vp-rv-experiment .xp-switch{max-width:525px;width:100%;display:flex}
+#xp-cohort #xp-vp-rv-experiment button{flex:1}
+#xp-cohort .rv-block{margin-top:5px;padding:7px 9px;border:1px solid transparent;border-radius:9px;font-size:13px}
+#xp-cohort .rv-block.rv-active{border-color:#38667a;background:#133749}
+#xp-cohort .rv-block>div+div{display:flex;flex-wrap:nowrap;align-items:center;margin-top:5px;height:10px;background:#203e51;border-radius:4px;overflow:hidden}
+#xp-cohort .rv-block i{background:#54ccbc;height:100%}
+#xp-cohort .rv-block em{background:#edab65;height:100%}
+#xp-cohort #xp-vp-rv-bounds b{color:#ffce9a}
+@container vpRecord (max-width:465px){
+ #xp-cohort #xp-vp-rv-linkage .rv-stats{grid-template-columns:1.1fr .8fr 1fr}
+ #xp-cohort #xp-vp-rv-linkage .rv-stat {padding-inline:5px}
+ #xp-cohort #xp-vp-rv-linkage .rv-stat b{font-size:13px}
+}

@@ -4124,6 +4124,7 @@
       ['#world/trial/variation', ['exposure', { tab: 'cohort', trialPage: 'individual', trialLens: 'variation' }]],
       ['#world/trial/fasting', ['exposure', { tab: 'cohort', trialPage: 'individual', trialLens: 'fasting' }]],
       ['#world/trial/visits', ['exposure', { tab: 'cohort', trialPage: 'records', trialSection: 'visits' }]],
+      ['#world/trial/linkage', ['exposure', { tab: 'cohort', trialPage: 'records', trialSection: 'linkage' }]],
       ['#world/trial/equity', ['exposure', { tab: 'cohort', trialPage: 'records', trialSection: 'equity' }]],
       ['#world/trial/dapagliflozin', ['exposure', { tab: 'cohort', trialPage: 'records', trialSection: 'oral' }]],
       ['#world/trial/pilot', ['exposure', { tab: 'cohort', trialPage: 'records', trialSection: 'pilot' }]],

@@ -16,6 +16,7 @@ from . import cohort_addenda_score as external
 from . import cohort_chicago as chicago
 from . import cohort_chicago_cases as cases
 from . import cohort_chicago_example as example
+from . import cohort_chicago_linkage as linkage
 from . import cohort_chicago_score as score
 from . import cohort_chicago_synthetic as generated
 from .cohort_chicago_metrics import SCORED
@@ -114,6 +115,30 @@ def _drug(locked, post):
     return simplify(result, 6)
 
 
+def _links():
+    data = json.loads(linkage.FILE.read_bytes())
+    # Linkage is conditional on the fixed second-year cohort, independent
+    # of the selected audit slice. Never include any within-block records.
+    checks = {}
+    for name, rows in data["complete"].items():
+        model = {}
+        for label, row in rows.items():
+            limits = data["available"][name][label]
+            model[label] = [
+                row[k]
+                for k in (
+                    "blocks",
+                    "linked_mae",
+                    "shuffled_mae",
+                    "centroid_mae",
+                    "different_reading_fraction",
+                    "shuffle_sd",
+                )
+            ] + [limits["low"], limits["high"]]
+        checks[name] = model
+    return checks
+
+
 def build():
     trial = json.loads(chicago.LOCK.read_bytes())
     doc = json.loads(score.FILE.read_bytes())
@@ -131,6 +156,7 @@ def build():
             "midpoint": illustrative["coef"],
             "example": illustrative["n"],
             "training": trial["training_periods"],
+            "linkage": _links(),
             "months18": trial["forecast_periods"],
             "bounds": extra["missing_bounds"]["entry"],
             "contrasts": [

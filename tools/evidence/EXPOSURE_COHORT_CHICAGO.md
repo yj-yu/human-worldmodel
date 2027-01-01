@@ -183,6 +183,77 @@ training pairs, coefficients and regularization. A generated value cannot
 provide a new observation of the person. [Compare the results](cohort_chicago_synthetic.json)
 and [try the synthetic editor](https://yj-yu.github.io/human-worldmodel/?lang=en#world/trial/visits).
 
+### Keeping the same distribution while breaking the pairing
+
+[Run the label swap](https://yj-yu.github.io/human-worldmodel/?lang=en#world/trial/linkage) ·
+[Aggregate results](cohort_chicago_linkage.json) ·
+[Moment calculations](../../src/human_worldmodel/trials/linkage.py) ·
+[Analysis code](cohort_chicago_linkage.py)
+
+This exploratory check came after the forecast comparison. Keep all
+156 complete second years, assignments, outcomes and first-year fits fixed.
+Independently permute the month-18 measurements uniformly in each block,
+allowing fixed points. Every measured marginal value stays in the same
+block. The model for recipient i remains the one that excluded i from
+training. A donor measurement can change the forecast for i only through
+the coefficient on the midpoint. No donor links or small-cell values
+appear in the published results.
+
+| Fixed conditions | Blocks | Reading changes | Linked MAE | Block mean MAE | Expected shuffled MAE | Shuffle SD |
+|---|---:|---:|---:|---:|---:|---:|
+| Care | 2 | 96.9% | 0.952 | 1.214 | 1.435 | 0.057 |
+| Care and demographics | 16 | 88.3% | 0.952 | 1.228 | 1.419 | 0.057 |
+| Care and starting lab | 8 | 92.2% | 0.952 | 1.123 | 1.251 | 0.047 |
+| All three | 51 | 65.7% | 0.952 | 1.123 | 1.199 | 0.044 |
+
+Demographics refers to enrollment age below or at least 60, recorded sex
+and study self-identification. Starting labs use month 12 with cuts at
+8%, 9% and 10%, including each cut in the upper interval. All errors are
+HbA1c percentage points. Smaller blocks permit fewer swaps. Reading
+changes account for ties. Comparing sizes of penalties across these rules
+does not identify which features matter.
+
+For each block of size m construct the cost matrix
+`C[i,j] = |a[i] + b[i] × lab[j] − outcome[i]|`. The expected cost for i
+is its row mean. For the variance of the **sum** of assigned costs, subtract
+both row and column means, add back the grand mean, sum squares and divide
+by m − 1 (zero for m = 1). Sum independent block variances and divide by the
+squared number scored to obtain the variance of MAE. The SD describes
+reassignment on a fixed dataset. No exchangeability or null distribution
+of treatment effects is assumed.
+
+An [independent refit](cohort_chicago_linkage_verify.py) explicitly deletes
+each individual's rows, solves a ridge-augmented least squares problem and
+uses 40,960 random permutations with seed 481. Under combined blocking the
+156-person Monte Carlo mean and SD were 1.19957 and 0.04427 pp, versus
+1.19928 and 0.04405 from the moment formulas. Small synthetic matrices in
+the test suite check both moments by enumerating every permutation.
+
+The combined penalty of +0.248 pp splits into the change from using each
+person's own measurement to the block mean (+0.171) and from using that
+mean to expected shuffled loss (+0.076). The latter term is nonnegative by
+convexity of absolute error. The block mean **includes** the target person.
+Taking the most recent measurement as the forecast instead raises error
+from 0.974 to 1.394 pp under the same shuffle. This supports the importance
+of correctly pairing longitudinal observations under both rules. It cannot
+establish a clinical mechanism or the real-world rate of linkage mistakes.
+
+Rebuild the blocks for all 172 with the required inputs, treating each of
+the 16 missing outcomes as arbitrary. For linked prediction p and a vector
+of possible assignments q, the conditional expected excess loss is
+`mean |q − y| − |p − y|`. At y = p it reaches its upper bound
+`mean |q − p|`. Its lower bound `−|mean(q) − p|` follows by Jensen and the
+triangle inequality. Either tail beyond the joint support attains one of
+the two signed differences in means. Each missing y can attain its own
+extremum independently. Under combined blocking, mean excess MAE across
+all 172 must lie between +0.187 and +0.274 pp. This calculation permits
+no inference about the 49 people missing required inputs.
+
+In the demo a slider gives the probability that each whole block undergoes
+this uniform shuffle. Mean excess loss, each additive contribution, the
+expected proportion of changed readings and the two missingness limits
+all scale linearly with that probability.
+
 ## Reproduction
 
 Use original sources outside this checkout. The scorer checks the
@@ -195,8 +266,10 @@ python -m tools.evidence.cohort_chicago_score /data/JNO_data1.csv /data/JNO_data
 python -m tools.evidence.cohort_chicago_cases /data/JNO_data1.csv /data/JNO_data2.csv
 python -m tools.evidence.cohort_chicago_example /data/JNO_data1.csv /data/JNO_data2.csv
 python -m tools.evidence.cohort_chicago_synthetic /data/JNO_data1.csv /data/JNO_data2.csv
+python -m tools.evidence.cohort_chicago_linkage /data/JNO_data1.csv /data/JNO_data2.csv
+python -m tools.evidence.cohort_chicago_linkage_verify /data/JNO_data1.csv /data/JNO_data2.csv
 python -m tools.evidence.cohort_record_browser
-python -m pytest -q tests/test_cohort_chicago*.py tests/test_cohort_browser.py
+python -m pytest -q tests/test_cohort_chicago*.py tests/test_cohort_browser.py tests/test_cohort_linkage.py
 ```
 
 Sources are Lisa Sharp and colleagues, [UIC INDIGO v1, 2023](https://doi.org/10.25417/uic.24002007.v1)
