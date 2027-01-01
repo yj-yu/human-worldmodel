@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 834건 · 논문 608건 · 임상시험 등록 결과 41건 · 임상시험 등록 계획 6건 · 규제기관 자료 9건 · 책의 장 1건 · 데이터셋 114건 · 소프트웨어 4건 · 모형 13건 · 보충자료 8건 · 정정문 14건 · 표준 1건 · 사전 공개 15건
+전체 835건 · 논문 608건 · 임상시험 등록 결과 41건 · 임상시험 등록 계획 6건 · 규제기관 자료 9건 · 책의 장 1건 · 데이터셋 115건 · 소프트웨어 4건 · 모형 13건 · 보충자료 8건 · 정정문 14건 · 표준 1건 · 사전 공개 15건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -842,6 +842,7 @@
 | 2022 · 결과 비교 | Thomsen MN · [Weight loss improves β-cell function independently of dietary carbohydrate restriction in people with type 2 diabetes: A 6-week randomized controlled trial](https://doi.org/10.3389/fnut.2022.933118) · Front Nutr · [PMID 36061897](https://pubmed.ncbi.nlm.nih.gov/36061897/) · [PMC9437620](https://pmc.ncbi.nlm.nih.gov/articles/PMC9437620/) · `10.3389/fnut.2022.933118` | 표준 식단과 탄수화물을 줄인 식단의 6주 중재 전후 당부하 곡선으로 예측을 검토합니다. |
 | 2021 · 계산 근거 | Zake DM · [S2 Table. List of human model parameters and their description.](https://doi.org/10.1371/journal.pone.0249594.s002) · PLoS One · `10.1371/journal.pone.0249594.s002` | 70kg 기준 순환 모형에 사람의 장기별 부피와 혈류를 적용했습니다. 약물 계수는 따로 추정합니다. |
 | 2021 · 원자료 | Chen · [Structure of human SGLT2-MAP17 complex bound with empagliflozin](https://doi.org/10.2210/pdb7vsi/pdb) · Worldwide Protein Data Bank · `10.2210/pdb7vsi/pdb` · [원 논문](https://doi.org/10.1038/s41586-021-04212-9) | 7VSI에서 운반체와 보조 단백질의 주사슬, 결합된 약물의 원자 좌표를 읽습니다. |
+| 2021 · 원자료 | ElDash · [Pharmacokinetics parameters, bioanalytical method underlying the manuscript: The effect of morning versus evening administration of empagliflozin on its pharmacokinetics and pharmacodynamics characteristics in healthy adults: a two-way crossover non-randomised trial](https://doi.org/10.5061/dryad.brv15dv8j) · Dryad · `10.5061/dryad.brv15dv8j` | 한 방문에서 앞서 측정한 혈장 농도로 이후 수치를 예측할 수 있는지 두 시기별로 검증합니다. |
 | 2021 · 원자료 | National Center for Health Statistics · [NHANES 2021–23 · Serum chemistry (BIOPRO_L)](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/BIOPRO_L.htm) · CDC/NCHS | 후속 조사에서 혈청 크레아티닌에 추가 장비 보정이 필요한지 확인합니다. |
 | 2021 · 원자료 | National Center for Health Statistics · [NHANES 2021–23 · Diabetes interview (DIQ_L)](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/DIQ_L.htm) · CDC/NCHS | 의사에게 당뇨병을 진단받은 적이 있는지와 진단 나이를 기록한 설문입니다. |
 | 2021 · 원자료 | National Center for Health Statistics · [NHANES 2021–23 · Glycohemoglobin (GHB_L)](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/GHB_L.htm) · CDC/NCHS | 후속 조사에서 HbA1c 분포를 평가할 때 채혈 가중치를 적용합니다. |
