@@ -107,7 +107,10 @@ def direct(method, group, order=3):
             x[:, 0] += 1
     capacity = paths[0].capacity()["vein"]
     flux = after[:, None, :] * w.flow_weights(paths)[None, :, :]
-    initial = after @ x[:, w.J["urine"]]
+    # Start the new collection on each path before averaging. Subtracting
+    # the results of a matrix-vector and a matrix-matrix product can leave
+    # a spurious nonzero first sample after prior events on some BLAS builds.
+    initial = x[:, w.J["urine"]].copy()
     live = [w.J[s] for s in w.r.STATES if s not in w.r.SINK and w.J[s] >= 3]
     for i in range(n):
 
@@ -126,7 +129,7 @@ def direct(method, group, order=3):
         out[:, i, :] = np.array(
             [
                 1000 * amount("vein") / capacity,
-                100 * (amount("urine") - initial) / doses,
+                100 * (after @ (field("urine") - initial)) / doses,
                 amount("kidney"),
                 released,
                 delivered - returned - released,
