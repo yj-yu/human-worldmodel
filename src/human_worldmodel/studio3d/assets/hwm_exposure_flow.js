@@ -33,7 +33,7 @@
     if (!Number.isFinite(x) || x < lo || x > hi) throw new RangeError('Outside circulation range');
     return x;
   }
-  function product(a, b) {
+  function product(a, b, n) {
     const c = new Float64Array(n * n);
     for (let i = 0; i < c.length; i += n)
       for (let j = 0, s = 0; j < n; j++, s += n) {
@@ -42,7 +42,7 @@
       }
     return c;
   }
-  function normalize(a) {
+  function normalize(a, n) {
     for (let i = 0; i < a.length; i += n) {
       let s = 0;
       for (let j = 0; j < n; j++) s += a[i + j];
@@ -50,7 +50,7 @@
     }
     return a;
   }
-  function identity() {
+  function identity(n) {
     const a = new Float64Array(n * n);
     for (let i = 0; i < n; i++) a[(n + 1) * i] = 1;
     return a;
@@ -63,17 +63,19 @@
       mu *= 0.5;
       steps++;
     }
-    let power = identity(),
+    const n = Math.sqrt(flow.jump.length);
+    if (!Number.isInteger(n) || n < 1) throw new RangeError('Invalid transfer matrix');
+    let power = identity(n),
       out = power.slice(),
       w = 1;
     for (let j = 1; j <= 20; j++) {
       w *= mu / j;
       if (w < 1e-19) break;
-      power = product(power, flow.jump);
+      power = product(power, flow.jump, n);
       for (let k = 0; k < out.length; k++) out[k] += w * power[k];
     }
-    normalize(out);
-    while (steps-- > 0) out = normalize(product(out, out));
+    normalize(out, n);
+    while (steps-- > 0) out = normalize(product(out, out, n), n);
     return out;
   }
   function advance(row, matrix) {

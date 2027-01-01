@@ -146,7 +146,11 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
         "hwm_pulse_mesh.js", "hwm_achilles_mesh.js", "hwm_hand_mesh.js", "hwm_arch_mesh.js",
         "hwm_muscle_oxygen_mesh.js", "hwm_muscle_oxygen_data.js", "hwm_effort_limb.js",
         "hwm_gait_data.js", "hwm_walkway_motion.js", "hwm_gait_rig.js", "hwm_live_motion.js",
-        "hwm_anatomy_geom.js", "hwm_gl_pbr.js",
+        "hwm_math.js", "hwm_anatomy_geom.js", "hwm_gl_pbr.js",
+        # Keep the whole-body blood transfer matrix and physical kernels
+        # with the atlas. Editing a study control still uses the small packs.
+        "hwm_exposure_circulation_data.js", "hwm_exposure_circulation.js",
+        "hwm_exposure_graph.js",
         "hwm_swallow_mesh.js", "hwm_bolus_mesh.js", "hwm_mouth_mesh.js", "hwm_body_response_mesh.js",
         "hwm_pathway_mesh.js", "hwm_wrist_mesh.js", "hwm_thermal_mesh.js",
         "hwm_achilles_data.js", "hwm_achilles_speeds.js", "hwm_hand_data.js",
