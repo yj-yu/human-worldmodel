@@ -935,3 +935,61 @@ def test_renal_input_never_reads_original_filtration_and_matches_all_scenarios()
                 assert a["response"] is None
             else:
                 assert a["response"] == pytest.approx(b["response"], abs=1e-7)
+
+
+def test_study_replay_matches_refits_without_identifiers_or_assessment_leakage():
+    from human_worldmodel.trials import followup
+
+    got = node("""
+    require('./hwm_trial_followup.js');
+    const X=HWMStudio.TrialFollowup;
+    for(const command of ["가상 환자 12주 검사", "가상 임상시험 추적 검사", "virtual trial SAFE-PAK", "virtual patient follow-up"])
+       assert.deepEqual(T.request(command),{tab:'cohort',trialPage:'individual',trialLens:'followup'});
+    assert.equal(T.request("가상 환자 12주 검사 HbA1c 7.5").invalid,true);
+    const people=T.generate({n:50,seed:1245});
+    const opt=[{}, {active:false,week12:8.3,dpp4:true},
+       {smoking:'former',week12:9.2,su:true},
+       {week12:7.1,insulin:true,sensitivity:true},
+       {week12:4,biguanide:false,su:true,smoking:'current',sensitivity:true},
+       {active:false,week12:14,insulin:true}];
+    for (const args of [{active:1},{dpp4:'yes'},{su:null},{week12:3.9},{week12:NaN},{week12:14.1}]){
+      assert.throws(()=>X.replay(people[1],args),RangeError);
+    }
+    const rows=[];
+    for (const [i,q] of people.entries()) for(const o of opt){
+        const before=JSON.stringify(q);
+        const m=X.replay(q,o), r=m.predictions;
+        assert.deepEqual(r,X.replay({...q,group:(q.group+1)%5,effects:Array(6).fill(1)},o).predictions);
+        assert.equal(m.curve(24).simulated,r.simulated);
+        assert.equal(m.curve(24).updated,r.updated);
+        assert.equal(m.curve(12).simulated,r.simulated12);
+        assert.equal(m.curve(11.999).updated,null);
+        assert.throws(()=>m.curve(-1),RangeError);
+        if (o.active===false)assert.equal(r.simulated,q.a1c);
+        if (o.week12!=null) assert.ok(Math.abs(m.curve(12).updated-o.week12)<1e-10);
+        assert.equal(JSON.stringify(q),before);
+        rows.push({i,o,r});
+    }
+    print(rows);
+    """)
+    people = g.generate(n=50, seed=1245)
+    rare = set()
+    for row in got:
+        i = row["i"]
+        # The Python forecast requires no row index, ethnicity or latent variation.
+        q = {
+            k: v[i : i + 1]
+            for k, v in people.items()
+            if k in (*followup.BOUNDS, "female")
+        }
+        actual = row["r"]
+        py = followup.predict(q, **row["o"])
+        assert set(actual.pop("outside")) == set(py.pop("outside"))
+        pred, expect = actual.pop("learned"), py.pop("learned")
+        assert actual == pytest.approx(py, abs=1e-8)
+        if expect is None:
+            assert pred is None
+        else:
+            assert pred == pytest.approx(expect, abs=1e-8)
+            rare.add(pred["unusual"])
+    assert rare == {True, False}

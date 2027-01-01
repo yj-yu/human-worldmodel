@@ -196,15 +196,16 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     assert sources["hwm_beat_data.js"].startswith("hwm_tables_")
     assert sources["hwm_collection_data.js"].startswith("hwm_tables_")
     assert sources["hwm_collection_fit.js"].startswith("hwm_pack_")
-    for suffix in ("data", "engine", "parallel", "cells", "levels", "targets", "variation", "matching", "renal"):
+    for suffix in ("data", "engine", "parallel", "cells", "levels", "targets", "variation", "matching", "renal", "followup"):
         assert sources[f"hwm_trial_{suffix}.js"] == "hwm_body_geometry.js"
     assert sources["hwm_dynamics.js"] == "hwm_body_geometry.js"
     assert sources["hwm_thermal_network.js"] == "hwm_body_geometry.js"
     assert sources["hwm_skin_model.js"] == "hwm_body_geometry.js"
     for suffix in ("charts", "evidence", "view", "ui", "parallel_ui", "variation_ui",
-                   "paths_ui", "cells_ui", "order_ui", "levels_ui", "screen_ui", "targets_ui", "responder_ui", "matching_ui", "renal_ui"):
+                   "paths_ui", "cells_ui", "order_ui", "levels_ui", "screen_ui", "targets_ui", "responder_ui", "matching_ui", "renal_ui", "followup_ui"):
         assert sources[f"hwm_trial_{suffix}.js"].startswith("hwm_pack_")
-    assert sources["hwm_islet_network.js"] == "hwm_micro_geometry.js"
+    for tissue in ("islet_network", "tissue_scene", "pathway_scene"):
+        assert sources[f"hwm_{tissue}.js"] == "hwm_micro_geometry.js"
     for name in ("hwm_islet_data.js", "hwm_glomerulus_data.js", "hwm_sglt2_data.js", "hwm_exposure_routes_data.js"):
         assert sources[name] == "hwm_micro_geometry.js"
     for name in ("hwm_liver_mesh.js", "hwm_liver_detail.js", "hwm_glycogen_mesh.js",
@@ -29763,6 +29764,72 @@ def test_synthetic_trial_compares_age_sex_and_assay_controls_without_changing_en
     field("m-all").locator("summary").click()
     field("m-method").locator("summary").click()
     assert field("m-method").locator('a[href="./research/trial-response.html"]').is_visible()
+    assert page.eval_on_selector("#xp-cohort", "el=>el.scrollWidth<=el.clientWidth+2")
+    assert page.inner_text("#w-events") == before
+
+
+def test_synthetic_trial_replays_a_later_visit_and_isolates_the_plasma_example(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1440, "height": 920})
+    page.goto(base + "?lang=ko#world/trial/followup", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#xp-vp-followup:visible #xp-vp-u-plot svg:visible")
+    page.context.set_offline(True)
+    before = page.inner_text("#w-events")
+
+    def field(k):
+        return page.locator("#xp-vp-" + k)
+
+    def read(k):
+        return field(k).inner_text()
+
+    def press(k, v):
+        page.click(f'[data-xp-vp-{k}="{v}"]')
+
+    def slide(k, v):
+        field(k).evaluate(
+            '(el, x) => { el.value = x; el.dispatchEvent(new Event("input")) }', v
+        )
+
+    assert read("id") == "S0002" and field("protocol").is_hidden()
+    assert read("u-model") == "6.87%" and read("u-ridge") == "7.06%"
+    assert "0.418" in read("u-results") and "6.88%" in read("u-timing")
+    slide("u-week", 0)
+    assert "7.50%" in read("u-timing") and "7.10%" not in read("u-timing")
+    field("u-week").focus()
+    page.keyboard.press("End")
+    assert "6.87%" in read("u-timing") and "7.10%" in read("u-timing")
+    press("u-arm", "usual")
+    assert read("now") == "0.0" and read("u-model") == "7.50%"
+    assert field("u-scene").is_hidden() and "77" in read("u-cohort")
+    press("u-arm", "active")
+    assert read("now") == "110.8"
+    press("u-amount", 25)
+    assert read("now") == "276.9" and read("u-model") == "6.87%"
+    slide("u-test", 8.34)
+    assert read("u-ridge") == "8.05%" and read("now") == "276.9"
+    press("u-fit", "sensitivity")
+    assert read("u-ridge") == "7.90%" and "0.510" in read("u-results")
+    slide("u-test", 15)
+    assert field("u-error").is_visible() and "0.510" not in read("u-results")
+    slide("u-slider", 14)
+    assert field("u-warning").is_visible() and field("u-error").is_hidden()
+    press("u-use", "no")
+    assert field("u-test").is_hidden() and read("u-ridge") == "7.23%"
+    field("u-study").locator("summary").click()
+    assert "+0.22" in read("u-groups") and "−0.73" in read("u-groups")
+    press("lens", "pair")
+    assert field("u-bar").is_hidden() and field("protocol").is_visible()
+    slide("egfr", 39)
+    press("lens", "followup")
+    assert field("u-domain").is_visible() and read("u-ridge") == "—"
+    field("prev").click()
+    assert read("id") == "S0001" and read("u-anchor") == "7.10%"
+    field("u-next").click()
+    assert read("id") == "S0002" and read("u-ridge") == "7.06%"
+    page.set_viewport_size({"width": 320, "height": 820})
     assert page.eval_on_selector("#xp-cohort", "el=>el.scrollWidth<=el.clientWidth+2")
     assert page.inner_text("#w-events") == before
 

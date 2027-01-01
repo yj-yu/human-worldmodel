@@ -67,8 +67,8 @@ completion and enrollment at elevated HbA1c could all contribute.
 
 | A, week 24 | Baseline alone | Common | Individual | 10 only | 25 only | Direct fasting | No background |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| HbA1c MAE pp | 1.272 | 1.029 | 1.017 | 1.023 | 1.012 | 1.026 | 1.000 |
-| Fasting MAE mg/dL | 37.33 | 39.93 | 36.47 | 36.22 | 36.78 | 33.10 | 36.55 |
+| HbA1c MAE pp | 1.272 | 1.029 | 1.017 | 1.022 | 1.012 | 1.026 | 1.000 |
+| Fasting MAE mg/dL | 37.33 | 39.93 | 36.47 | 36.22 | 36.78 | 33.10 | 36.54 |
 
 With the preselected Gaussian SD of 0.60 pp the common and individual
 forecasts yielded 28.91% and 28.58% below 7%, versus 36.11% observed.
@@ -149,6 +149,37 @@ and can itself cause bias. Do not interpret those exclusions as a
 correction. The next study should verify independently collected
 samples, visit dates, actual exposure and concurrent treatment.
 
+## Try a synthetic participant
+
+[Open the trial replay](https://yj-yu.github.io/human-worldmodel/?lang=en#world/trial/followup)
+in the public studio. Start with synthetic profile S0002. Change the
+assumed week 12 HbA1c from 7.10% to 8.34%. The 24-week visit regression
+moves from 7.06% to 8.05%. Switch to the 116-person sensitivity analysis
+and the latter prediction becomes 7.90%. Neither the simulated baseline
+trajectory nor any earlier visit uses the assumed measurement. The
+10 and 25 mg selections affect the plasma illustration only. SAFE-PAK
+provides no reference plasma concentrations here. The display does not
+infer individual doses. The 3D subject is synthetic.
+
+The [Python replay](../../src/human_worldmodel/trials/followup.py) and
+local browser use [refits](cohort_safepak_fit.py) on all 149 supported
+pairs or on the 116 remaining after the 18-field exclusion. Each button
+changes both the coefficients and the internal evaluation sample. MAEs
+come from the original forecasts or the corresponding leave-one-out
+evaluation. Refitting a model on all available pairs for display does
+not give an independent performance estimate.
+
+The regression uses age, sex, BMI, eGFR, fasting glucose, HbA1c,
+duration, biguanide, sulfonylurea, DPP-4 inhibitor and insulin history
+and randomized arm. The last model adds the week 12 HbA1c. Smoking
+affects the pharmacological simulation only. No race or ethnicity
+coefficient is fitted. The study cannot identify such effects.
+Approximate marginal display limits prevent some extrapolation. The
+browser also checks the centered ridge leverage against the training
+95th percentile for each model with and without the visit. The flag
+indicates an unusual combination of inputs. It gives no probability
+of harm or benefit and no guarantee of individual accuracy.
+
 ## Replay
 
 Follow the [source and environment instructions](EXPOSURE_COHORT_SAFEPAK_PLAN.md#reproduce-the-baseline).
@@ -157,7 +188,9 @@ With the pinned file outside the checkout, run
 ```sh
 python -m tools.evidence.cohort_safepak "$SOURCE"
 python -m tools.evidence.cohort_safepak_score "$SOURCE"
-python -m pytest -q tests/test_cohort_safepak.py tests/test_cohort_safepak_score.py
+python -m tools.evidence.cohort_safepak_fit "$SOURCE"
+python -m tools.evidence.cohort_browser
+python -m pytest -q tests/test_cohort_safepak*.py tests/test_trial_followup.py
 ```
 
 The [reader](cohort_safepak_visits.py) checks Excel cell types since

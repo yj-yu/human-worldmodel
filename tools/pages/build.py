@@ -156,7 +156,7 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
         # calculations with the other whole-body models, separate from UI.
         "hwm_trial_data.js", "hwm_trial_engine.js", "hwm_trial_parallel.js", "hwm_trial_cells.js",
         "hwm_trial_levels.js", "hwm_trial_targets.js", "hwm_trial_variation.js",
-        "hwm_trial_matching.js", "hwm_trial_renal.js",
+        "hwm_trial_matching.js", "hwm_trial_renal.js", "hwm_trial_followup.js",
         # Keep the parametric skin geometry with the body atlas and
         # leave the frequently changed trial controls in the code packs.
         "hwm_skin_model.js",
@@ -210,6 +210,9 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
         # together. Controls and annotations stay in the editable code packs.
         "hwm_glucan_data.js", "hwm_glucan.js", "hwm_glucan_render.js",
         "hwm_micro_spheres.js", "hwm_micro_render.js",
+        # Keep stable tissue layers and molecular pathway scenes with the
+        # microscopic geometry they illustrate. Trial controls remain separate.
+        "hwm_tissue_scene.js", "hwm_pathway_scene.js",
         "hwm_glucopyranose_data.js", "hwm_plasma_render.js",
         "hwm_glut3_data.js", "hwm_glut3.js", "hwm_glut3_mesh.js",
         "hwm_glut3_camera.js", "hwm_glut3_cpu.js", "hwm_glut3_gpu.js",

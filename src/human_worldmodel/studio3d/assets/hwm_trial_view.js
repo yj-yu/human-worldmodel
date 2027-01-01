@@ -168,6 +168,7 @@
    <div id="xp-vp-targets" hidden></div>
    ${S.TrialVariationUI.markup(t)}
    ${S.TrialRenalUI.markup(t)}
+   ${S.TrialFollowupUI.markup(t)}
    ${S.TrialLevelsUI.markup(t)}
   </section>`;
   }
@@ -218,6 +219,7 @@
    </div>
    ${protocol(t)}
    ${S.TrialLevelsUI.bar(t)}
+   ${S.TrialFollowupUI.bar(t)}
    ${S.TrialScreenUI.banner(t)}
    <div class="vp-jump">${btn('to-main', t('집단 결과 보기 ↓', 'View cohort ↓'))}${btn('to-scene', t('3D와 혈장 농도 보기 ↓', 'View 3D & plasma ↓'))}</div><div class="vp-layout">${body(t)}${summary(t)}${recruitment(t)}${S.TrialScreenUI.markup(t)}${individual(t)}${S.TrialMatchingUI.markup(t)}${S.TrialParallelUI.markup(t)}${evidence(t)}</div>
    <small class="vp-caption">${t('실험용 가상 집단입니다. 개인 진단·약 선택·복용량 결정에 사용할 수 없습니다. 3D 형상은 공통 해부 모형입니다.', 'Research simulation only. Unsuitable for diagnosis, drug selection or dosing. The atlas geometry is shared.')}</small>

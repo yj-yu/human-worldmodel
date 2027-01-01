@@ -471,6 +471,63 @@ def responders():
     }
 
 
+def followup():
+    """Include only cross-validated errors, fixed study aggregates and refits."""
+    import hashlib
+
+    from human_worldmodel.trials import followup as visit
+
+    from . import cohort_safepak_score as audit
+
+    raw = audit.FILE.read_bytes()
+    if (
+        hashlib.sha256(raw).hexdigest()
+        != "7abd9b3fbb0a3a56b4f6791213d229d0baa243ac718c118e49191c9f87514e4d"
+    ):
+        raise ValueError("SAFE-PAK comparison has changed")
+    study = json.loads(raw)
+    model = json.loads(visit.FILE.read_bytes())
+    brief = study["post_hoc"]["sensitivity"]["all_18"]
+
+    def summary(paired, learned):
+        if model["sha256"] != study["sha256"]:
+            raise ValueError("Different SAFE-PAK source")
+        rows = {}
+        for arm in ("usual", "active"):
+            v = paired["a1c"][arm]
+            errors = {k: q["mae"] for k, q in v["models"].items()}
+            fit = learned["cells"][arm]
+            if fit["n"] != v["n"]:
+                raise ValueError("Mismatched SAFE-PAK subsets")
+            rows[arm] = {
+                "n": v["n"],
+                **errors,
+                **{k: q["mae"] for k, q in fit["models"].items()},
+            }
+        return rows
+
+    checks = {
+        "all": summary(study["paired"], study["both_visits"]),
+        "sensitivity": summary(brief["followup"], brief["learned"]),
+    }
+    for name, v in checks.items():
+        if (
+            v["active"]["n"] != model[name]["active"]
+            or sum(arm["n"] for arm in v.values()) != model[name]["n"]
+        ):
+            raise ValueError("Training count mismatch")
+    return {
+        "model": model,
+        "bounds": visit.BOUNDS,
+        "week12": visit.VISIT_RANGE,
+        "validation": checks,
+        "main": study["primary"],
+        "groups": study["gradients"],
+        "contrast": study["visits"]["24"]["a1c"]["contrast"],
+        "rechecked": brief["contrast"]["contrast"],
+    }
+
+
 def build():
     generator = validation.verify()
     survey = validation.load()
@@ -519,6 +576,7 @@ def build():
         "dispersion": dispersion(),
         "fasting": fasting(),
         "renal": renal(),
+        "followup": followup(),
         "paths": paths(),
         "levels": levels(),
         "screening": screening(),

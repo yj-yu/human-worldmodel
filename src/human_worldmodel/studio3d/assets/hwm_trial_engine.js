@@ -585,6 +585,12 @@
       )
     )
       return { tab: 'cohort', trialPage: 'evidence', korea: true };
+    if (
+      /^(?:추적\s*검사|12\s*주\s*(?:추적\s*)?검사|개인\s*예측\s*검증|safe[- ]?pak|follow[- ]?up|week 12 (?:test|visit))$/.test(
+        tail,
+      )
+    )
+      return { tab: 'cohort', trialPage: 'individual', trialLens: 'followup' };
     if (/^(?:개인|한 사람|individual|profile)$/.test(tail)) return { tab: 'cohort', trialPage: 'individual' };
     if (/^(?:개인차|반응\s*범위|variation|variability)$/.test(tail))
       return { tab: 'cohort', trialPage: 'individual', trialLens: 'variation' };
