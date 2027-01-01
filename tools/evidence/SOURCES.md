@@ -6,6 +6,20 @@ abstracts, personal measurements, affiliation details or licensed article
 figures are included. A bibliographic match establishes identity. It
 does not establish scientific validity or a treatment effect.
 
+## Repeated exposure methods added on 2027-01-01
+
+We checked the Europe PMC metadata and linked notices of three papers
+and one correction. The other two methodological records concern
+[occasions](https://pubmed.ncbi.nlm.nih.gov/30767254/) and
+[steady state](https://pubmed.ncbi.nlm.nih.gov/18446514/).
+We reviewed their abstracts.
+
+The full [superposition correction](https://pubmed.ncbi.nlm.nih.gov/40868295/)
+removes the duplicate row and fixes the sum of an illustrative third event
+in [Yousef et al.](https://pubmed.ncbi.nlm.nih.gov/39200307/).
+The worked value is 20 + 5 + 1.25 = 26.25 mg/L. That hypothetical example
+supplies no clinical data or coefficients to this repository.
+
 ## Glucose and forecast scoring references added on 2026-12-30
 
 We checked five paper records and one correction against Europe PMC and

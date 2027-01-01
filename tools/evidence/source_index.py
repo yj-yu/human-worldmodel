@@ -113,6 +113,7 @@ TEXT_CHECKED = {
     "pmid:38636956",
     "pmid:40168307",
     "pmid:40367996",
+    "pmid:40868295",
     "pmid:43008110",
 }
 UNRESOLVED = "10.15620/cdc:117142"
