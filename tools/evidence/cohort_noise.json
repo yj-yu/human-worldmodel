@@ -1,0 +1,292 @@
+{
+  "source": "10.17632/9g3bvkyjzw.1",
+  "workbook": "d09aae18e568bddaba00b2aa3e76fe3edb8c3afb3256a0bf2d440a8985cb51da",
+  "model": "fe8a60fc95c3926233e966097945f901a2434eac161672f427edf24441877593",
+  "sigma": 0.6,
+  "license": "CC BY 4.0",
+  "credit": "Aziz Ul Hasan Aamir, SAFE-PAK v1, Mendeley Data 2022. Subset, model fits and aggregates.",
+  "all": {
+    "sample": 149,
+    "fit": {
+      "simulated_sd": 1.3143302435,
+      "adjusted_sd": 1.0465965458,
+      "share": 0.9776863823
+    },
+    "n": 72,
+    "scores": {
+      "simulated": {
+        "mae": 1.0166225776,
+        "bias": 0.2707012341,
+        "crps": 0.8050630796,
+        "width": 1.5378623264,
+        "interval_score": 6.1913149296,
+        "covered": 33,
+        "coverage": 0.4583333333,
+        "below": 0.3472222222,
+        "above": 0.1944444444
+      },
+      "adjusted": {
+        "mae": 0.8156319825,
+        "bias": -0.075661688,
+        "crps": 0.6130376188,
+        "width": 1.5378623264,
+        "interval_score": 4.2903387797,
+        "covered": 43,
+        "coverage": 0.5972222222,
+        "below": 0.1944444444,
+        "above": 0.2083333333
+      },
+      "wide": {
+        "mae": 0.8156319825,
+        "bias": -0.075661688,
+        "crps": 0.5879837809,
+        "width": 2.682931761,
+        "interval_score": 3.8173820261,
+        "covered": 61,
+        "coverage": 0.8472222222,
+        "below": 0.0277777778,
+        "above": 0.125
+      },
+      "rescaled": {
+        "mae": 1.0166225776,
+        "bias": 0.2707012341,
+        "crps": 0.7445328979,
+        "width": 3.3686107384,
+        "interval_score": 4.8238194127,
+        "covered": 58,
+        "coverage": 0.8055555556,
+        "below": 0.1111111111,
+        "above": 0.0833333333
+      },
+      "ensemble": {
+        "mae": 0.8238223188,
+        "bias": -0.0666087154,
+        "crps": 0.5931270702,
+        "width": 2.6820364546,
+        "interval_score": 3.8332312181,
+        "covered": 59,
+        "coverage": 0.8194444444,
+        "below": 0.0416666667,
+        "above": 0.1388888889
+      }
+    },
+    "targets": {
+      "7.0": {
+        "yes": 26,
+        "observed": 0.3611111111,
+        "models": {
+          "simulated": {
+            "predicted": 0.2857695101,
+            "brier": 0.3120547243
+          },
+          "adjusted": {
+            "predicted": 0.326328418,
+            "brier": 0.242573157
+          },
+          "wide": {
+            "predicted": 0.3908353171,
+            "brier": 0.2321525041
+          },
+          "rescaled": {
+            "predicted": 0.3455530123,
+            "brier": 0.2686782774
+          },
+          "ensemble": {
+            "predicted": 0.3881683089,
+            "brier": 0.2343527021
+          }
+        }
+      },
+      "6.5": {
+        "yes": 16,
+        "observed": 0.2222222222,
+        "models": {
+          "simulated": {
+            "predicted": 0.1274152282,
+            "brier": 0.2169295705
+          },
+          "adjusted": {
+            "predicted": 0.1153814313,
+            "brier": 0.1863618073
+          },
+          "wide": {
+            "predicted": 0.2305331354,
+            "brier": 0.1710828866
+          },
+          "rescaled": {
+            "predicted": 0.2345037764,
+            "brier": 0.2057968208
+          },
+          "ensemble": {
+            "predicted": 0.228061234,
+            "brier": 0.1723422804
+          }
+        }
+      }
+    },
+    "crps_diff": {
+      "wide-adjusted": {
+        "delta": -0.0250538,
+        "lo": -0.0508981,
+        "hi": 0.0003758
+      },
+      "wide-simulated": {
+        "delta": -0.2170793,
+        "lo": -0.357769,
+        "hi": -0.0853768
+      },
+      "ensemble-simulated": {
+        "delta": -0.211936,
+        "lo": -0.349588,
+        "hi": -0.0825588
+      },
+      "rescaled-simulated": {
+        "delta": -0.0605302,
+        "lo": -0.1068771,
+        "hi": -0.0151807
+      }
+    }
+  },
+  "sensitivity": {
+    "sample": 116,
+    "fit": {
+      "simulated_sd": 1.3095970233,
+      "adjusted_sd": 1.0260524353,
+      "share": 0.9637678273
+    },
+    "n": 59,
+    "scores": {
+      "simulated": {
+        "mae": 1.0227228489,
+        "bias": 0.241234179,
+        "crps": 0.8064678031,
+        "width": 1.5378623264,
+        "interval_score": 6.1692302471,
+        "covered": 27,
+        "coverage": 0.4576271186,
+        "below": 0.3389830508,
+        "above": 0.2033898305
+      },
+      "adjusted": {
+        "mae": 0.790792568,
+        "bias": -0.1134879758,
+        "crps": 0.5993269689,
+        "width": 1.5378623264,
+        "interval_score": 4.3417594013,
+        "covered": 35,
+        "coverage": 0.593220339,
+        "below": 0.186440678,
+        "above": 0.2203389831
+      },
+      "wide": {
+        "mae": 0.790792568,
+        "bias": -0.1134879758,
+        "crps": 0.5784964442,
+        "width": 2.6308296718,
+        "interval_score": 3.7689260315,
+        "covered": 47,
+        "coverage": 0.7966101695,
+        "below": 0.0508474576,
+        "above": 0.1525423729
+      },
+      "rescaled": {
+        "mae": 1.0227228489,
+        "bias": 0.241234179,
+        "crps": 0.7440979587,
+        "width": 3.3564109269,
+        "interval_score": 4.7810237867,
+        "covered": 46,
+        "coverage": 0.7796610169,
+        "below": 0.1355932203,
+        "above": 0.0847457627
+      },
+      "ensemble": {
+        "mae": 0.7997792698,
+        "bias": -0.1001213406,
+        "crps": 0.5849555246,
+        "width": 2.6329124651,
+        "interval_score": 3.7928094453,
+        "covered": 48,
+        "coverage": 0.813559322,
+        "below": 0.0508474576,
+        "above": 0.1355932203
+      }
+    },
+    "targets": {
+      "7.0": {
+        "yes": 20,
+        "observed": 0.3389830508,
+        "models": {
+          "simulated": {
+            "predicted": 0.2805607831,
+            "brier": 0.3211665266
+          },
+          "adjusted": {
+            "predicted": 0.3422867926,
+            "brier": 0.2329103865
+          },
+          "wide": {
+            "predicted": 0.3963260677,
+            "brier": 0.2244059958
+          },
+          "rescaled": {
+            "predicted": 0.3442243704,
+            "brier": 0.2740238484
+          },
+          "ensemble": {
+            "predicted": 0.3921271492,
+            "brier": 0.2272142191
+          }
+        }
+      },
+      "6.5": {
+        "yes": 12,
+        "observed": 0.2033898305,
+        "models": {
+          "simulated": {
+            "predicted": 0.1192849294,
+            "brier": 0.2196861509
+          },
+          "adjusted": {
+            "predicted": 0.1306713079,
+            "brier": 0.1713679419
+          },
+          "wide": {
+            "predicted": 0.2348683972,
+            "brier": 0.162924897
+          },
+          "rescaled": {
+            "predicted": 0.2318145557,
+            "brier": 0.210732837
+          },
+          "ensemble": {
+            "predicted": 0.2307507153,
+            "brier": 0.1646621404
+          }
+        }
+      }
+    },
+    "crps_diff": {
+      "wide-adjusted": {
+        "delta": -0.0208305,
+        "lo": -0.0499625,
+        "hi": 0.0072499
+      },
+      "wide-simulated": {
+        "delta": -0.2279714,
+        "lo": -0.3946299,
+        "hi": -0.0745362
+      },
+      "ensemble-simulated": {
+        "delta": -0.2215123,
+        "lo": -0.3835209,
+        "hi": -0.0719921
+      },
+      "rescaled-simulated": {
+        "delta": -0.0623698,
+        "lo": -0.1136235,
+        "hi": -0.0126115
+      }
+    }
+  }
+}
