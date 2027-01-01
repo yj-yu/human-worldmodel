@@ -29676,6 +29676,92 @@ def test_synthetic_trial_uses_only_mock_early_draws_and_keeps_calibration_separa
     assert page.inner_text("#w-events") == before
 
 
+def test_synthetic_trial_links_crossed_cells_to_people_and_distinguishes_survey_support(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1400, "height": 960})
+    page.goto(base + "?lang=ko#world/trial/intersections", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#xp-vp-x-panel:visible")
+    page.context.set_offline(True)
+    before = page.inner_text("#w-events")
+
+    def field(k):
+        return page.locator("#xp-vp-" + k)
+
+    def read(k):
+        return field(k).inner_text()
+
+    def press(k, v):
+        page.click(f'[data-xp-vp-{k}="{v}"]')
+
+    def export(k):
+        with page.expect_download() as download:
+            field(k).click()
+        return list(csv.DictReader(io.StringIO(download.value.path().read_text(encoding="utf-8-sig"))))
+
+    def ready():
+        page.wait_for_selector('#xp-vp-x-attribution[aria-busy="false"]:visible')
+
+    def cell(k):
+        return page.locator(f'button[data-vx="{k}"]')
+
+    ready()
+    assert "123" in read("x-title") and read("id") == "S0001"
+    assert cell("20-44/F/other").is_disabled()
+    cell("65-79/F/all").click()
+    assert read("x-gap") == "+0.158 %p" and read("id") == "S0130"
+    assert "+0.0554" in read("x-attribution") and field("x-slider").get_attribute("max") == "81"
+    field("x-support").click()
+    assert read("x-caption") == "일반 4/30 · 공복 1/30"
+    assert "자료 부족" in read("x-proof") and "일반" in cell("65-79/F/all").inner_text()
+    field("x-support").click()
+    field("x-lo").click()
+    assert read("id") == "S0232" and "−0.860" in read("x-person")
+    field("x-hi").click()
+    assert read("id") == "S0328" and "−0.170" in read("x-person")
+    field("x-pin").click()
+    cell("45-64/M/all").click()
+    field("x-metric").select_option("auc")
+    assert read("x-gap") == "−384.0 ng·h/mL"
+    data = export("x-save")
+    assert len(data) == 72 and all(row["reference"] == "65-79/F/all" for row in data)
+    assert data[0]["n"] == "500"
+    field("x-edit").click()
+    field("fpg").fill("151.64325")
+    assert "*" in read("id")
+    press("page", "overview")
+    assert export("x-save") == data
+    field("x-back").click()
+    assert field("cloud").is_visible()
+    press("x-lens", "cells")
+    field("x-edit").click()
+    assert field("a1c").is_visible()
+    press("lens", "variation")
+    press("page", "overview")
+    field("x-edit").click()
+    assert field("a1c").is_visible()
+    press("page", "overview")
+    press("mg", "25")
+    field("x-metric").select_option("deltaA1c")
+    field("weeks").press("Home")
+    page.wait_for_function("document.querySelector('#xp-vp-x-gap').innerText.startsWith('0.000')")
+    ready()
+    assert "0.000" in read("x-attribution")
+    press("page", "screening")
+    field("s-apply").click()
+    ready()
+    filtered = export("x-save")
+    assert filtered[0]["n"] == "154" and filtered[0]["reference"] == "all/all/all"
+    assert filtered[0]["screen"] == "NCT01734785"
+    page.set_viewport_size({"width": 320, "height": 868})
+    cell("65-79/F/white").click()
+    assert field("x-sex").input_value() == "F" and field("x-group").input_value() == "white"
+    assert page.eval_on_selector("#xp-cohort", "e => e.scrollWidth <= e.clientWidth + 2")
+    assert page.inner_text("#w-events") == before
+
+
 def test_synthetic_trial_screens_candidates_before_allocation_and_retains_candidate_ids(staged_page):
     page, base, hold, _ = staged_page
     for release in hold.values():

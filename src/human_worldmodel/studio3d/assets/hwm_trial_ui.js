@@ -69,6 +69,35 @@
       () => openPage('individual'),
       signal,
     );
+    let lens = initial.intersections ? 'cells' : 'scatter';
+    const cross = S.TrialCellsUI.create({
+      node,
+      bind,
+      listen,
+      set,
+      val,
+      t,
+      html,
+      write,
+      choose,
+      draw,
+      editPerson,
+      download,
+      signal,
+      scatter: () => {
+        selectLens('scatter');
+        node('overview').scrollIntoView({ block: 'start' });
+      },
+    });
+    function selectLens(k) {
+      lens = k;
+      overview();
+    }
+    toggle('x-lens', selectLens);
+    function editPerson() {
+      openPage('individual');
+      personal.switchLens('pair');
+    }
     let designReturn = 'overview';
     const isScreen = () => page === 'screening';
     const eligibility = S.TrialScreenUI.create({
@@ -356,6 +385,17 @@
             )
           : '',
       );
+      const cells = lens === 'cells';
+      mark('x-lens', lens);
+      show('scatter', !cells);
+      show('remember', !cells);
+      show('x-panel', cells);
+      if (!cells) write('x-context', t('한 점이 한 사람입니다', 'One dot per participant'));
+      if (cells) {
+        cross.render(sim, protocol, design, index);
+        return;
+      }
+      cross.stop();
       write('remember', pinned ? t('비교 해제', 'Unpin') : t('비교용 고정', 'Pin results'));
       show('pinned', !!pinned);
       if (pinned)
@@ -646,6 +686,7 @@
         originalCurve = changed ? T.kinetics(baselineRow.p, protocol.mg, steady) : null;
       }
       if (page === 'overview') overview();
+      else cross.stop();
       if (isCase()) individual();
       paint();
     }
@@ -871,7 +912,7 @@
       show('options', showNow);
       node('advanced').setAttribute('aria-expanded', showNow);
     });
-    bind('edit-open', () => openPage('individual'));
+    bind('edit-open', editPerson);
     bind('design-open', () => openPage('design'));
     bind('remember', () => {
       pinned = pinned
@@ -921,6 +962,7 @@
     function close() {
       if (!active) return;
       active = false;
+      cross.stop();
       plasmaMarker = null;
       clearCase();
       stop();
@@ -974,6 +1016,7 @@
         resize.disconnect();
         eligibility.leave();
         parallel.dispose();
+        cross.reset();
         personal.dispose();
         editor = null;
         people = null;

@@ -553,6 +553,8 @@
     if (!tail) return { tab: 'cohort' };
     if (/^(?:무작위\s*배정|배정|randomi[sz]ed|parallel)$/.test(tail))
       return { tab: 'cohort', trialPage: 'parallel' };
+    if (/^(?:교차|교차\s*비교|교차표|교차\s*집단|intersections?|cross groups)$/.test(tail))
+      return { tab: 'cohort', intersections: true };
     if (/^(?:개인|한 사람|individual|profile)$/.test(tail)) return { tab: 'cohort', trialPage: 'individual' };
     if (/^(?:개인차|반응\s*범위|variation|variability)$/.test(tail))
       return { tab: 'cohort', trialPage: 'individual', trialLens: 'variation' };

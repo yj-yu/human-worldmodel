@@ -521,3 +521,121 @@ def test_screening_does_not_renumber_survivors_or_reassign_background_noise():
             for row in rows
         )
         assert "121.334567" not in report[key]
+
+
+@pytest.mark.parametrize(
+    "settings",
+    [
+        {"n": 500, "seed": 1245},
+        {"n": 507, "seed": 824, "screen": {"preset": "NCT02589639", "reported": True}},
+        {
+            "n": 50,
+            "seed": 0,
+            "femaleShare": 1,
+            "low": 65,
+            "high": 79,
+            "mix": "asian",
+            "mode": "pooled",
+        },
+        {
+            "n": 300,
+            "seed": 77,
+            "mix": [0, 4, 1, 2, 0],
+            "mode": "independent",
+            "protocol": "fixed",
+        },
+    ],
+)
+def test_crossed_cells_match_all_metrics_decompositions_and_support(settings):
+    from human_worldmodel.trials import intersections as c
+    from human_worldmodel.trials import screening
+    from tools.evidence import cohort_cells as study
+
+    cfg = {k: v for k, v in settings.items() if k != "protocol"}
+    fixed = settings.get("protocol") == "fixed"
+    out = node(
+        """
+        require('./hwm_trial_cells.js');
+        const X=globalThis.HWMStudio.TrialCells;
+        const args="""
+        + json.dumps(cfg)
+        + """;
+        const protocol={...T.standard,variable:"""
+        + json.dumps(not fixed)
+        + """,background:"metformin+su",smoking:"current",mg:25,weeks:16,measured:true};
+        const {rows}=T.simulate(T.generate(args),protocol);
+        const map=X.partition(rows);
+        assert.equal(map.size,72);
+        const task=X.computation(rows,protocol);
+        assert.throws(()=>task.averages(map));
+        while(!task.done)task.advance(13);
+        const parts=task.averages(map);
+        assert.equal(task.count,rows.length);
+        assert.deepEqual(T.request("가상 임상시험 교차 비교"),{tab:'cohort',intersections:true});
+        const files=X.metrics.map(k=>X.csv(X.measure(rows,map,k),parts,k,X.all,args,protocol));
+        const v=X.measure(rows,map,"deltaA1c");
+        for(const g of v.values()){
+           const ids=map.get(g.key);
+           assert(ids.includes(g.at(.1))&&ids.includes(g.at(.5))&&ids.includes(g.at(.9)));
+        }
+        assert.throws(()=>X.measure(rows,map,"other"));
+        assert.throws(()=>X.gap(parts,"auc","none","all/all/all"));
+        const edited=T.edit(rows[0].q,{group:(rows[0].q.group+1)%5});
+        assert.deepEqual(X.effects(edited,protocol),X.effects(rows[0].q,protocol));
+        print(files);
+        """
+    )
+    q = g.generate(
+        **{
+            ("female_share" if k == "femaleShare" else k): v
+            for k, v in cfg.items()
+            if k != "screen"
+        }
+    )
+    if "screen" in cfg:
+        keep = screening.make(**cfg["screen"]).keep(q)
+        q = {k: v[keep] for k, v in q.items()}
+    tab = c.summarize(
+        q,
+        mg=25,
+        weeks=16,
+        variable=not fixed,
+        background="metformin+su",
+        smoking="current",
+        measured=True,
+    )["cells"]
+    observed = study.read()
+    for j, file in enumerate(out):
+        grid = list(csv.DictReader(io.StringIO(file)))
+        assert len(grid) == 72 and all(
+            None not in row and None not in row.values() for row in grid
+        )
+        for row in grid:
+            k = "/".join(
+                [
+                    row["age_band"].replace("_", "-"),
+                    row["recorded_sex"],
+                    row["us_survey_group"],
+                ]
+            )
+            ref = tab[k]
+            assert ref["n"] == int(row["n"])
+            for scope in ("exam", "fasting"):
+                expected = k == c.ALL or any(
+                    k in v["retained"] for v in observed[scope]["support"].values()
+                )
+                assert int(row[scope + "_sample_supported"]) == int(expected)
+            if not ref["n"]:
+                assert row["mean"] == row["part_fpg"] == row["gap"] == ""
+                continue
+            assert float(row["mean"]) == pytest.approx(ref["mean"][j], abs=1e-8)
+            assert float(row["gap"]) == pytest.approx(ref["minus_all"][j], abs=1e-8)
+            points = np.array([float(row[key]) for key in ("p10", "median", "p90")])
+            np.testing.assert_allclose(
+                points, np.array(ref["p10_median_p90"])[:, j], rtol=0, atol=1e-8
+            )
+            parts = np.array([float(row["part_" + key]) for key in c.BLOCKS])
+            np.testing.assert_allclose(
+                parts, np.array(ref["components_vs_all"])[:, j], rtol=0, atol=1e-8
+            )
+            assert parts.sum() == pytest.approx(float(row["gap"]), abs=1e-8)

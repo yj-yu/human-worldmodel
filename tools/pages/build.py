@@ -154,7 +154,7 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
         "hwm_exposure_validation_data.js", "hwm_exposure_validation.js",
         # Keep the virtual cohort's frozen survey weights and PK/PD
         # calculations with the other whole-body models, separate from UI.
-        "hwm_trial_data.js", "hwm_trial_engine.js", "hwm_trial_parallel.js",
+        "hwm_trial_data.js", "hwm_trial_engine.js", "hwm_trial_parallel.js", "hwm_trial_cells.js",
         # Cache the intraday physiology kernel with its body models.
         # Trial views can then change without overflowing the small packs.
         "hwm_dynamics.js",

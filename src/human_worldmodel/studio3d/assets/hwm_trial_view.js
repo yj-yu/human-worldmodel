@@ -97,6 +97,9 @@
     return `<section id="xp-vp-overview" class="xp-card vp-pane">
   <div class="xp-row"><div><h3 id="xp-vp-count"></h3><small id="xp-vp-design-note"></small></div>
    <div class="xp-tools">${btn('remember', t('비교용 고정', 'Pin results'))}${btn('design-open', t('모집 설정', 'Recruitment'), 'class="xp-fill"')}</div></div>
+  <div class="xp-row vp-x-switch">${switcher('x-lens', { scatter: t('개인 분포', 'Scatter'), cells: t('교차 비교', 'Cross groups') })}<small id="xp-vp-x-context"></small></div>
+  ${S.TrialCellsUI.markup(t)}
+  <div id="xp-vp-scatter">
   <div class="vp-readings" id="xp-vp-summary">
    ${read('h', t('HbA1c 변화', 'HbA1c change'), t('%p · 평균', 'pp · mean'))}
    ${read('f', t('공복혈당 변화', 'FPG change'), 'mg/dL')}
@@ -113,8 +116,9 @@
   <div class="xp-row vp-selected"><b id="xp-vp-dot"></b>${btn('edit-open', t('개인 조건 변경 →', 'Edit individual →'))}</div>
   <div id="xp-vp-breakdown"></div>
   <small id="xp-vp-break-note"></small><small id="xp-vp-coverage"></small>
-  <div class="vp-alert" id="xp-vp-tail" hidden></div>
   <div class="xp-row"><small>${t('점 하나가 한 사람입니다. 클릭해서 3D에서 살펴보세요.', 'Select a dot to inspect that participant in 3D.')}</small>${btn('export', t('합성 집단 CSV', 'Synthetic CSV'))}</div>
+  </div>
+  <div class="vp-alert" id="xp-vp-tail" hidden></div>
   </section>`;
   }
   function individual(t) {

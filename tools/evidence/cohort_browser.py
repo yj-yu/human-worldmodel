@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 from . import cohort_cases as cases
+from . import cohort_cells as cross
 from . import cohort_dispersion as spread
 from . import cohort_fasting_score as masked
 from . import cohort_glucose as glucose
@@ -175,6 +176,33 @@ def levels():
     }
 
 
+def cells():
+    """Only supported cell flags and aggregate gaps, never observed cell means."""
+    record = cross.read()
+    seed = str(cross.SEEDS[0])
+
+    def detail(scope):
+        data = record[scope]
+        return {
+            "n": data["n"],
+            "retained": [
+                name for t in data["support"].values() for name in t["retained"]
+            ],
+            "three": len(data["support"]["age_sex_group"]["retained"]),
+            "weight": data["support"]["age_sex_group"]["weight"],
+            "errors": {m: row["main"]["mae"] for m, row in data["seeds"][seed].items()},
+            "terms": data["seeds"][seed]["joint"]["main"]["terms"],
+        }
+
+    main = record["pooled_errors"][seed]
+    return {
+        "exam": detail("exam"),
+        "fasting": detail("fasting"),
+        "errors": {m: row["main"]["mae"] for m, row in main.items()},
+        "terms": main["joint"]["main"]["terms"],
+    }
+
+
 def screening():
     """Protocol clauses and aggregate survey contrasts, with no person rows."""
     result = selection.read()
@@ -258,6 +286,7 @@ def build():
         "paths": paths(),
         "levels": levels(),
         "screening": screening(),
+        "cells": cells(),
         "within": {
             "rows": [{k: v for k, v in r.items() if k != "y"} for r in within["rows"]],
             "scores": within["all"],

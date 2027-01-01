@@ -3,6 +3,7 @@
 [가상 임상시험 열기](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial) ·
 [모집](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/design) ·
 [후보 선별](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/screening) ·
+[교차 비교](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/intersections) ·
 [한 사람](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/individual) ·
 [같은 조건의 개인차](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/variation) ·
 [공복혈당 미상](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/fasting) ·
@@ -182,6 +183,40 @@ print(variation.scenarios({**without_fpg, "a1c": [9.0]}))
 여러 조건을 시험한 결과이므로 독립적인 임상시험 검증으로 볼 수 없다.
 
 ## 연령과 성별, 미국 조사 범주를 동시에 나누기
+
+[교차 비교](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/intersections)에서
+표의 칸을 고르거나 `가상 임상시험 교차 비교`를 입력한다.
+기본값인 후보 500명, 시드 1245, 10 mg, 24주로 시작한다.
+
+1. ‘전체’ 행의 65~79세 여성 칸을 누른다. 모의 HbA1c 변화가 중앙값에
+   가까운 `S0130`이 3D 화면에 나타난다. ‘이 사람 편집’으로 개인별
+   검사값을 바꿔도 교차표와 CSV는 바뀌지 않는다.
+2. 결과 순으로 정렬한 슬라이더나 P10·P50·P90을 누른다. 백분위에
+   가장 가까운 **순위**의 가상 인물을 보여준다. 백분위 수치 자체는
+   인접한 값 사이를 보간하므로 표시된 한 사람의 값과 다를 수 있다.
+3. ‘비교 기준으로’로 현재 집단을 고정하고 45~64세 남성을 선택한다.
+   혈장 AUC로 바꾸면 ‘선택 − 기준’이 −384.0 ng·h/mL로 나온다.
+   약물·기간을 바꿀 때는 비교 기준도 같이 갱신한다. 다시 모집하거나
+   선별을 적용하면 기준은 전체로 돌아간다.
+4. ‘조사 근거 보기’를 누르면 미국 조사에서 기초 검사값을 대조할
+   관측 수가 충분한지 표시한다. 칸 안에서 숫자는 계속 합성 인원이다.
+   조사에서 대조 불가능한 셀도 모의할 수 있다.
+5. ‘교차표 CSV’에는 선택한 지표의 72개 칸과 비교 기준, 입력 기여도,
+   대조 가능 여부가 담긴다. 빈칸의 결과는 비워 둔다. ‘개인 분포’의
+   ‘합성 집단 CSV’에서는 똑같은 모집 집단의 모의 수치를 볼 수 있다.
+
+| 65~79세 여성에서 HbA1c 변화 순위 | 가상 번호 | eGFR (mL/min/1.73 m²) | AUC (ng·h/mL) | 위약 대비 HbA1c 차이 (%p) |
+|---|---|---:|---:|---:|
+| P10 | S0232 | 68.36 | 909.6 | −0.860 |
+| P50 | S0130 | 68.33 | 772.1 | −0.402 |
+| P90 | S0328 | 58.76 | 2032.9 | −0.170 |
+
+세 사람은 연령대와 성별을 공유한다. 여기서는 혈장 노출이 가장 큰
+사람의 모의 혈당 반응이 가장 작다. 신장 기능, 초기 공복혈당과 모의
+개인차 등이 함께 영향을 준다. 개인별 검사값만으로 정확한 약효를
+예측한 사례로 해석하면 안 된다.
+
+### 수치와 기여도 재현
 
 `hwm cohort --intersections --n 500 --seed 1245 --json`의 `intersections`에는
 연령 3개 구간, 기록된 성별 2개, 미국 조사 범주 5개의 조합 30개와
