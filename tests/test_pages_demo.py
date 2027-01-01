@@ -291,6 +291,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "rolling-effort.html", reports / "activity-change.html",
         reports / "motion-forecast.html", reports / "joint-power.html", reports / "glucose-update.html",
         reports / "tracer-pet.html",
+        reports / "plasma-recovery.html",
         reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
@@ -28885,6 +28886,7 @@ def test_locked_formulation_sampling_and_recovery_reviews_are_separate_from_the_
         return list(csv.DictReader(io.StringIO(download.value.path().read_text(encoding="utf-8-sig"))))
 
     assert field("case").input_value() == "chen"
+    assert page.is_visible('a[href="./research/plasma-recovery.html"]')
     assert "9.55×" in read("pair") and "10.00 / 10 mg" in read("total")
     assert "1.03" in read("score") and "0.32" in read("score")
     assert field("plot").locator("svg polyline").count() == 1

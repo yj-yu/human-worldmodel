@@ -79,6 +79,7 @@
   </section>
   <section class="xp-card xp-inset"><div class="xp-row"><h3>${t('원 논문과 대조', 'Check against the paper')}</h3><small id="xp-co-link"></small></div>
    <div id="xp-co-check"></div><p id="xp-co-interpret"></p><small id="xp-co-caution"></small>
+   <div id="xp-co-report" hidden>${S.WorldView.research(t, 'plasmaRecovery')}</div>
    <details><summary>${t('모형 가정과 검증 범위', 'Assumptions and scope')}</summary><div id="xp-co-assume"></div></details>
   </section>
  </div>

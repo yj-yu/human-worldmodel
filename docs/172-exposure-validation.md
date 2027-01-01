@@ -1,5 +1,6 @@
 # 172. 혈장 농도가 맞아도 조직과 소변까지 맞을까
 
+[한영 연구 초안 72](https://yj-yu.github.io/human-worldmodel/research/plasma-recovery.html) ·
 [제형 비교](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/reference) ·
 [채혈 시점](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/sampling) ·
 [소변 회수](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/recovery) ·

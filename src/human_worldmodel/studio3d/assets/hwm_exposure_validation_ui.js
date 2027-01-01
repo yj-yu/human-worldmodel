@@ -116,6 +116,7 @@
     }
     function toggle(s) {
       node('review').hidden = !s.review;
+      node('report').hidden = !s.review;
       node('papers').hidden = !!s.review;
       node('evidence').hidden = !s.review;
       const sampling = s.family === 'sampling';

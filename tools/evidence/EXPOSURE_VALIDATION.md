@@ -1,5 +1,6 @@
 # What the validation lab tests
 
+[Bilingual report](../../docs/research/plasma-recovery.html) ·
 [Formulations](https://yj-yu.github.io/human-worldmodel/?lang=en#world/exposure/reference) ·
 [Sampling](https://yj-yu.github.io/human-worldmodel/?lang=en#world/exposure/sampling) ·
 [Recovery](https://yj-yu.github.io/human-worldmodel/?lang=en#world/exposure/recovery) ·
