@@ -69,7 +69,31 @@
       () => openPage('individual'),
       signal,
     );
-    let lens = initial.intersections ? 'cells' : 'scatter';
+    let lens = initial.intersections ? 'cells' : initial.targets ? 'targets' : 'scatter';
+    const targets = S.TrialTargetsUI.create({
+      node,
+      bind,
+      listen,
+      toggle,
+      mark,
+      t,
+      html,
+      write,
+      show,
+      set,
+      val,
+      choose,
+      updateEditor,
+      switchScope(individual) {
+        if (individual) {
+          openPage('individual');
+          personal.switchLens('targets');
+        } else {
+          lens = 'targets';
+          openPage('overview');
+        }
+      },
+    });
     const cross = S.TrialCellsUI.create({
       node,
       bind,
@@ -389,11 +413,20 @@
             )
           : '',
       );
-      const cells = lens === 'cells';
+      const cells = lens === 'cells',
+        rates = lens === 'targets';
       mark('x-lens', lens);
-      show('scatter', !cells);
-      show('remember', !cells);
+      show('scatter', !cells && !rates);
+      show('remember', !cells && !rates);
       show('x-panel', cells);
+      show('t-cohort', rates);
+      if (rates) {
+        cross.stop();
+        write('x-context', t('두 군에 같은 가상 집단을 사용합니다', 'Same participants in both arms'));
+        targets.render(sim, protocol, index, design.seed);
+        return;
+      }
+      targets.clear();
       if (!cells) write('x-context', t('한 점이 한 사람입니다', 'One dot per participant'));
       if (cells) {
         cross.render(sim, protocol, design, index);
@@ -567,8 +600,10 @@
           minute,
           edited,
         )
-      )
+      ) {
+        if (personal.targets()) targets.render(sim, protocol, index, design.seed, selected.q);
         return;
+      }
       contributions();
       write(
         'edit-note',
@@ -648,6 +683,7 @@
       show('s-redraw', !!design.screen);
       write('s-active', eligibility.note(design, people.length, isCase() && edited ? editor : null));
       q('cohort').dataset.page = page;
+      if (page !== 'overview' && !(isCase() && personal.targets())) targets.clear();
       if (evidence) {
         scene.set({}, false);
         return;
@@ -983,6 +1019,7 @@
       if (!active) return;
       active = false;
       cross.stop();
+      targets.clear();
       plasmaMarker = null;
       trialLevels.release();
       clearCase();

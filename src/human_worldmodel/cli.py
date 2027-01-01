@@ -755,7 +755,7 @@ def cmd_cohort(args: argparse.Namespace) -> int:
             variable=not args.fixed_effects, measured=args.direct_fpg, arms=args.arms,
             scheme=args.scheme, sd=args.sd, draw=args.draw,
             preset=args.screen, reported=args.reported, open_bmi=args.open_bmi,
-            intersections=args.intersections,
+            intersections=args.intersections, target=args.target, drift=args.drift,
             filters={
                 k: v for k in ("age", "bmi", "egfr", "a1c", "fpg", "duration")
                 if (v := getattr(args, "screen_" + k)) is not None
@@ -1644,7 +1644,7 @@ def build_parser() -> argparse.ArgumentParser:
     screen.add_argument("--screen", metavar="NCT", help="Approximate numerical filters only, e.g. NCT01734785")
     for key, unit in (
         ("age", "years, after recruitment"), ("bmi", "kg/m²"), ("egfr", "mL/min/1.73 m²"),
-        ("a1c", "%"), ("fpg", "mg/dL"), ("duration", "years since diagnosis"),
+        ("a1c", "%%"), ("fpg", "mg/dL"), ("duration", "years since diagnosis"),
     ):
         screen.add_argument("--screen-" + key, type=float, nargs=2, metavar=("LOW", "HIGH"),
                             help=f"Replace this screening range ({unit})")
@@ -1674,7 +1674,9 @@ def build_parser() -> argparse.ArgumentParser:
                           help="Compare joint subgroups and decompose modeled mean differences")
     p_cohort.add_argument("--arms", type=int, choices=(2, 3), help="Also assign placebo and one or both study arms")
     p_cohort.add_argument("--scheme", choices=("simple", "age-sex", "renal-glucose"), default="simple")
-    p_cohort.add_argument("--sd", type=float, default=0.6, help="Background HbA1c change SD in pp, 0–2")
+    p_cohort.add_argument("--target", type=float, help="Paired response rates strictly below this HbA1c (6–9%%)")
+    p_cohort.add_argument("--drift", type=float, default=0, help="With --target only, hypothetical background change in pp, -1 to 1")
+    p_cohort.add_argument("--sd", type=float, default=0.6, help="Background HbA1c change SD in pp, 0–2. With --target use 0 or at least 0.05")
     p_cohort.add_argument("--draw", type=int, default=1, help="Allocation 1–400 of the same cohort")
     p_cohort.add_argument("--json", action="store_true", help="Print synthetic summaries as JSON")
     p_cohort.set_defaults(func=cmd_cohort)

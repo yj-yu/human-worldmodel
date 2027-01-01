@@ -555,6 +555,10 @@
       return { tab: 'cohort', trialPage: 'parallel' };
     if (/^(?:교차|교차\s*비교|교차표|교차\s*집단|intersections?|cross groups)$/.test(tail))
       return { tab: 'cohort', intersections: true };
+    if (/^(?:도달률|도달율|목표\s*도달률|목표|response(?: rates?)?|targets?)$/.test(tail))
+      return { tab: 'cohort', targets: true };
+    if (/^(?:개인(?:별)?\s*도달률|개인\s*목표|individual (?:rates?|targets?)|profile rates?)$/.test(tail))
+      return { tab: 'cohort', trialPage: 'individual', trialLens: 'targets' };
     if (/^(?:개인|한 사람|individual|profile)$/.test(tail)) return { tab: 'cohort', trialPage: 'individual' };
     if (/^(?:개인차|반응\s*범위|variation|variability)$/.test(tail))
       return { tab: 'cohort', trialPage: 'individual', trialLens: 'variation' };

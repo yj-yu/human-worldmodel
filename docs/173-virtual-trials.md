@@ -4,6 +4,7 @@
 [모집](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/design) ·
 [후보 선별](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/screening) ·
 [교차 비교](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/intersections) ·
+[목표 도달률](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/response) · [개인별 도달률](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/response/individual) ·
 [한 사람](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/individual) ·
 [같은 조건의 개인차](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/variation) ·
 [공복혈당 미상](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/fasting) ·
@@ -256,6 +257,61 @@ eGFR(+0.029), 공복혈당(+0.029), 모의 개인차(+0.017), 기록된 성별
 공복혈당 5건에서는 각각 0.120과 0.117이었다. 같은 사람이 여러 비교에
 포함된다. 모의 인원을 늘려도 조사 근거는 늘지 않는다.
 
+## 평균 변화량과 기준 미만 도달률을 함께 비교하기
+
+[집단 도달률](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/response) ·
+[개인 조건 도달률](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/response/individual)
+
+`가상 임상시험 도달률`을 입력한다. 500명, 시드 1245, 엠파글리플로진
+10 mg 연구 조건, 24주로 시작한다. 조절할 수 있는 값은 연구용 가정이다. 각 시뮬레이션에서 **초기값 + 모의 약효 + 배경 변화**
+가 기준보다 작은지 본다. 정확히 같으면 통과하지 않는다. 분모는 선별을
+통과한 전체 집단이다. 대조군에서는 같은 사람의 모의 약효만 0으로 둔다.
+여기서 두 군은 같은 집단을 각각 계산한 것이며 무작위 배정 탭과 별개다.
+
+1. 기본값에서 7% 미만 비율은 약물군 53.82%, 대조군 32.93%다.
+   6.5%로 옮기면 35.92%와 15.60%다. 두 기준 사이에 들어온 비율은
+   약물군 17.89%, 대조군 17.33%다. 반올림 전 수치로 차이를 계산한다.
+2. 연령별 표의 20~44세에서는 두 군의 차이가 +25.9%p, 65~79세에서는
+   +18.2%p다. 행을 선택하면 각 집단에서 HbA1c 변화의 중앙값 근처에
+   있는 가상 인물로 이동한다. 성별, BMI, eGFR, 초기 HbA1c,
+   미국 조사상의 인종·민족별로도 나눠 본다. 임상에서 관측한 차이와
+   구분한다. 집단별 체격·검사값·병력 구성과 표본 오차가 다르며,
+   조사상 표지 자체는 약효·신장 기능 계산에 쓰이지 않는다.
+3. 기본 인물 S0001의 조건으로 이동한다. 같은 측정값에서 개인차를
+   다시 뽑아 1,024회 계산한다. 두 조건에는 같은 난수열을 쓴다.
+   약물군과 대조군에서 7% 미만 비율은 각각 95.88%, 72.39%다.
+   초기 HbA1c를 8.70%로, eGFR을 35로 바꾸면 7.30%, 0.23%로
+   바뀐다. 원본과 전체 집단의 통계는 그대로다. 3D는 선택한 한 명의
+   혈장 경로다. 같은 조건의 반복 계산은 특정인의 확률을 검증해 주지 않는다.
+4. 배경 변화를 열어 평균 이동과 표준편차를 바꾼다. 기본값은 0과
+   0.60%p이며 두 군에 같은 정규분포를 가정한다. 0주에는 이미 알려진
+   초기값만 사용한다. 미관측 개인차를 끄더라도 배경 변동은 별도다.
+   둘 모두를 끄려면 모형 설정에서 개인차를 끄고 배경 두 값을 0으로 둔다.
+   표준편차 0에서는 실제 모의 값들의 계단 모양이 나타난다.
+5. **약물군에서만** 기준을 통과할 비율을 본다. S0001 편집과 무관한
+   기본 집단에서 7% 미만 비율의 차이는 20.89%p다. 두 경로에서 관측할
+   수 없는 배경 변화의 연관성을 달리하면 약물군에서만 통과하는 비율이
+   20.89~31.92%, 대조군에서만 통과하는 비율이 0~11.03%가 될 수 있다.
+   두 경로의 배경 변화가 독립이라고 가정하면 26.80%, 5.91%다.
+   각 가상 인물에서 약물군 통과 확률이 a, 대조군이 c라면 약물군에서만
+   통과할 확률의 하한은 max(0, a−c), 상한은 min(a, 1−c)다.
+   이 한계를 집단에서 평균했다. 이 범위는 임상 신뢰구간과 의미가 다르다.
+6. **모든 사람에게 같은 평균 약효를 적용하면?**을 펼친다.
+   약물군의 평균 변화량은 유지해도 기준 미만 비율은 55.33%로 달라진다.
+   개인별 약효의 분포를 유지하며 초기값과 독립으로 섞으면 53.84%다.
+   [기존 4개 시험](../tools/evidence/EXPOSURE_COHORT_THRESHOLD.md)과
+   [한국에서 진행한 2개 시험](../tools/evidence/EXPOSURE_COHORT_KOREA.md)에서
+   어떤 모형이 나았는지 각각 확인할 수 있다. 개인차를 반영한 모형이
+   두 대조 방법을 일관되게 이기지는 못했다.
+
+두 한국 시험에서 7% 미만 도달률의 군별 평균 절대오차는 기존 모형
+4.64%p, 별도 학습 모형 4.84%p였다. 학습 모형은 앞선 네 시험의
+대조군만으로 배경 분포를 추정했으며 기본값으로 쓰지 않는다.
+[사후 분석](../tools/evidence/EXPOSURE_COHORT_KOREA_DIAGNOSTICS.md)에서는
+기존 표준편차만으로는 6.5% 이상 7% 미만 구간의 기대 비율이 약 32.31%를
+넘지 못함을 확인했다. 실제 표본은 이보다 높을 수 있다. 입력값을
+개인화해도 분포 가정이 부정확하면 이 한계가 남는다.
+
 ## 배정만 바꿔 같은 사람들로 다시 시험하기
 
 [무작위 배정](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/randomized)에서
@@ -461,6 +517,8 @@ print({k: round(float(v[-1]), 4) for k, v in ratio.items()})
 ```sh
 python -m pip install -e '.[forecast]'
 hwm cohort --arms 3 --n 500 --seed 1245 --weeks 24
+hwm cohort --target 7
+hwm cohort --target 6.5 --drift -0.2 --sd 0.35 --json
 hwm cohort --screen NCT01734785 --arms 3 --scheme age-sex --n 500 --seed 1245 --weeks 24
 hwm cohort --screen NCT02589639 --reported --n 500 --seed 1245 --json
 hwm cohort --screen-egfr 60 135 --screen-a1c 7.5 10 --n 500 --seed 1245
@@ -471,6 +529,13 @@ hwm cohort --arms 2 --mg 25 --scheme renal-glucose --sd 0.75 --draw 400 --json
 `--mix`는 위 미국 조사 범주의 순서대로 상대 비중을 받는다. 각 범주에서
 뽑힌 수는 달라질 수 있다. `--arms`를 생략하면 합성 25만 명까지 짝비교만
 계산한다. 명령행은 환자 저장소를 읽거나 변경하지 않으며 집계만 출력한다.
+
+`--target`은 6~9% 사이의 엄격한 미만 기준이다. `--drift`는 이
+짝비교에만 적용하는 배경 변화량(−1~1%p)이다. `--sd`는 0 또는
+0.05~2%p이며 `--arms`도 주면 무작위 배정 실험에 같은 표준편차를
+설정한다. 도달률의 0주 계산에는 두 값을 0으로 적용한다. JSON 본문의
+`rates`는 비율을 0~1로, 두 군의 차이도 같은 단위로 반환한다.
+선별을 아무도 통과하지 못하면 해당 비율을 생략한다.
 
 ## 수치와 검증
 

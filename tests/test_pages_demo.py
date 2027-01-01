@@ -196,12 +196,12 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     assert sources["hwm_beat_data.js"].startswith("hwm_tables_")
     assert sources["hwm_collection_data.js"].startswith("hwm_tables_")
     assert sources["hwm_collection_fit.js"].startswith("hwm_pack_")
-    for suffix in ("data", "engine", "parallel", "cells", "levels"):
+    for suffix in ("data", "engine", "parallel", "cells", "levels", "targets"):
         assert sources[f"hwm_trial_{suffix}.js"] == "hwm_body_geometry.js"
     assert sources["hwm_dynamics.js"] == "hwm_body_geometry.js"
     assert sources["hwm_skin_model.js"] == "hwm_body_geometry.js"
     for suffix in ("charts", "evidence", "view", "ui", "parallel_ui", "variation", "variation_ui",
-                   "paths_ui", "cells_ui", "order_ui", "levels_ui", "screen_ui"):
+                   "paths_ui", "cells_ui", "order_ui", "levels_ui", "screen_ui", "targets_ui"):
         assert sources[f"hwm_trial_{suffix}.js"].startswith("hwm_pack_")
     for name in ("hwm_islet_data.js", "hwm_glomerulus_data.js", "hwm_sglt2_data.js", "hwm_exposure_routes_data.js"):
         assert sources[name] == "hwm_micro_geometry.js"
@@ -29675,6 +29675,73 @@ def test_synthetic_trial_uses_only_mock_early_draws_and_keeps_calibration_separa
     assert field("l-6").input_value() == "100"
     press("lens", "pair")
     assert field("period").input_value() == "repeat" and field("minute").input_value() == "90"
+    assert page.inner_text("#w-events") == before
+
+
+def test_synthetic_trial_links_rate_curves_to_temporary_profile_edits(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1400, "height": 960})
+    page.goto(base + "?lang=ko#world/trial/response", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#xp-vp-t-panel:visible #xp-vp-t-plot svg:visible")
+    page.context.set_offline(True)
+    before = page.inner_text("#w-events")
+
+    def field(k):
+        return page.locator("#xp-vp-" + k)
+
+    def read(k):
+        return field(k).inner_text()
+
+    def press(k, v):
+        page.click(f'[data-xp-vp-{k}="{v}"]')
+
+    def slide(k, v):
+        field(k).evaluate(
+            '(el, x) => { el.value = x; el.dispatchEvent(new Event("input")) }', v
+        )
+
+    assert read("t-active") == "53.82%" and read("t-control") == "32.93%"
+    assert read("t-gap") == "+20.89%p"
+    assert "31.92%" in field("t-bounds").text_content()
+    assert "53.84%" in field("t-models").text_content()
+    field("t-swap").click()
+    assert read("id") == "S0001" and read("t-active") == "95.88%"
+    slide("t-a1c", 8.7)
+    slide("t-egfr", 35)
+    assert read("id").endswith("*") and field("egfr").input_value() == "35"
+    assert read("t-active") == "7.30%" and read("t-control") == "0.23%"
+    assert "53.82%" in read("t-comparison") and "95.88%" in read("t-comparison")
+    field("expand").click()
+    field("category").select_option("white")
+    assert read("t-active") == "7.30%"
+    field("t-swap").click()
+    assert read("t-active") == "53.82%" and read("id") == "S0001"
+    field("t-by").select_option("group")
+    field("t-rows").locator("button").nth(2).click()
+    assert read("id") == "S0450" and read("t-active") == "53.82%"
+    press("t-quick", "6.5")
+    assert read("t-active") == "35.92%"
+    field("t-noise").locator("summary").click()
+    slide("t-drift", -0.2)
+    slide("t-sd", 0.35)
+    assert read("t-active") == "45.11%"
+    slide("weeks", 0)
+    page.wait_for_function('document.querySelector("#xp-vp-t-sd").disabled')
+    assert read("t-active") == read("t-control") == "0.00%"
+    slide("weeks", 24)
+    page.wait_for_function('!document.querySelector("#xp-vp-t-sd").disabled')
+    assert read("t-active") == "45.11%"
+    field("t-reset").click()
+    assert read("t-active") == "53.82%"
+    page.set_viewport_size({"width": 320, "height": 820})
+    assert page.eval_on_selector("#xp-cohort", "el=>el.scrollWidth<=el.clientWidth+2")
+    press("x-lens", "cells")
+    assert field("t-panel").is_hidden()
+    press("x-lens", "targets")
+    assert field("t-panel").is_visible() and read("t-control") == "32.93%"
     assert page.inner_text("#w-events") == before
 
 

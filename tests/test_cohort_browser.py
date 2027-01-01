@@ -704,3 +704,65 @@ def test_comparing_independent_readings_matches_the_python_mixture_and_reverses(
         l.normal(np.log(99 / 80) / (2 * np.sqrt(l.VARIANCE)))
     )
     assert assets.ordering()["high"]["n"] == 147
+
+
+def test_response_rates_including_strict_ties_and_the_background_coupling():
+    from human_worldmodel.trials import threshold, variation
+
+    x = node("""
+        for(const k of ['variation','levels','targets']) require('./hwm_trial_'+k+'.js');
+        const R=HWMStudio.TrialTargets;
+        assert.deepEqual(T.request('가상 임상시험 도달률'),{tab:'cohort',targets:true});
+        assert.deepEqual(T.request('virtual trial profile rates'),{tab:'cohort',trialPage:'individual',trialLens:'targets'});
+        const pool=T.generate({n:5000}),one=pool[0];
+        const runs=[];
+        for(const [n,mg,weeks,limit,drift,sd] of [
+           [500,10,24,7,0,.6],[5000,10,24,7,0,.05],
+           [1,25,52,6.5,-.15,.4],[80,25,3,8.05,1,0],[212,10,0,7,.9,.42],
+           [19,25,43,9,-1,2]]){
+            const a=T.simulate(pool.slice(0,n),{mg,weeks});
+            const out=R.evaluate(R.cohort(a.rows),{weeks,sd,drift});
+            assert.deepEqual(out.rates(limit),{control:out.compare(limit).control,linked:out.compare(limit).linked});
+            runs.push({n,mg,weeks,limit,drift,sd,v:out.compare(limit)});
+        }
+        const raw=R.draws([7,7.5,8,6.5],[0,-.5,-1,-1]);
+        assert.equal(R.evaluate(raw,{sd:0}).rates(7).linked,.25);
+        assert.equal(R.evaluate(raw).rates(7).control>=0,true);
+        const tied=R.evaluate(R.draws([7],[0])).compare(7);
+        assert.equal(tied.control,.5);
+        const profile=q=>R.evaluate(R.profile(q)).compare(7);
+        const original=profile(one);
+        assert.deepEqual(original,profile({...one,group:(one.group+1)%5}));
+        assert.deepEqual(original,profile({...one,effects:[0,0,0,0,0,0]}));
+        assert.equal(original.independent,original.linked);
+        assert.throws(()=>R.draws([6.4],[0]));
+        assert.throws(()=>R.draws([7,8],[0]));
+        assert.throws(()=>R.draws([],[]));
+        assert.throws(()=>R.draws([8],[NaN]));
+        assert.throws(()=>R.evaluate(raw,{sd:.01}));
+        assert.throws(()=>R.evaluate(raw,{drift:1.01}));
+        assert.throws(()=>R.evaluate(raw).compare(NaN));
+        print({runs,original,edit:profile({...one,egfr:35,a1c:8.7}),tie:R.evaluate(raw,{sd:0}).compare(7)});
+    """)
+
+    def check(v, b, delta, **kw):
+        py = threshold.compare(b, delta, **kw)
+        for key, value in v.items():
+            assert value == pytest.approx(py[key], abs=3e-9)
+
+    for row in x["runs"]:
+        q = g.generate(row["n"], seed=1245)
+        d = r.response(r.parameters(q), row["mg"], row["weeks"])
+        kw = {k: row[k] for k in ("limit", "drift", "sd")}
+        if not row["weeks"]:
+            kw.update(sd=0, drift=0)
+        check(row["v"], q["a1c"], d["delta_a1c"], **kw)
+    check(x["tie"], [7, 7.5, 8, 6.5], [0, -0.5, -1, -1], sd=0)
+    for name in ("original", "edit"):
+        q = g.generate(1, seed=1245)
+        if name == "edit":
+            q["egfr"][:] = 35
+            q["a1c"][:] = 8.7
+        sample = variation._repeat(q, variation.innovations())
+        change = r.response(r.parameters(sample), 10, 24)
+        check(x[name], sample["a1c"], change["delta_a1c"])

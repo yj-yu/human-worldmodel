@@ -11,6 +11,7 @@ from . import intersections as cross
 from . import parallel as trial
 from . import response as r
 from . import screening as screen
+from . import threshold
 
 NOTICE = "Synthetic research model of empagliflozin. No validated individual, subgroup, safety or dosing predictions."
 
@@ -38,6 +39,70 @@ def paired(y, mask):
     }
 
 
+def target_rates(q, y, keep, masks, target, drift, sd, weeks):
+    # The baseline is known. At time zero no future drift or noise has accrued.
+    if weeks == 0:
+        sd = drift = 0.0
+
+    def cell(mask):
+        count = int(mask.sum())
+        if not count:
+            return {"n": 0}
+        result = threshold.compare(
+            q["a1c"][mask], y["delta_a1c"][mask], limit=target, drift=drift, sd=sd
+        )
+        return {"n": count, "gap": result["linked"] - result["control"], **result}
+
+    return {
+        "comparison": "<",
+        "target_percent": target,
+        "drift_pp": drift,
+        "sd_pp": sd,
+        "unit": "fraction",
+        "paired": cell(keep),
+        "strata": {
+            k: {label: cell(keep & m) for label, m in v.items()}
+            for k, v in masks.items()
+        },
+    }
+
+
+def describe_rates(block):
+    lines = [
+        f"Model fractions below HbA1c {block['target_percent']:g}%   shift {block['drift_pp']:+g} pp   SD {block['sd_pp']:g} pp",
+        "Paired scenario        n    Control     Active     Gap (pp)",
+    ]
+    total = block["paired"]
+    if not total["n"]:
+        return [lines[0], "No candidates passed the screen. No rates estimated."]
+
+    def add(label, v):
+        if v["n"]:
+            lines.append(
+                f"{label:18s} {v['n']:>6} {v['control']:10.2%} {v['linked']:10.2%} {100 * v['gap']:11.2f}"
+            )
+
+    add("Cohort", total)
+    for strata in block["strata"].values():
+        for label, v in strata.items():
+            add(label, v)
+    lines.append(
+        f"Active with a common change {total['mean']:.2%}   with independent baseline and change {total['independent']:.2%}"
+    )
+    for key, label in (
+        ("only_active", "Active alone"),
+        ("only_control", "Control alone"),
+    ):
+        v = total[key]
+        lines.append(
+            f"{label}   conditional bounds {v['min']:.2%} to {v['max']:.2%}   independent errors {v['independent_errors']:.2%}"
+        )
+    lines.append(
+        "Bounds vary how unobserved outcomes are paired. They do not measure sampling uncertainty."
+    )
+    return lines
+
+
 def cohort(
     *,
     n=500,
@@ -62,6 +127,8 @@ def cohort(
     reported=False,
     open_bmi=None,
     intersections=False,
+    target=None,
+    drift=0,
 ):
     """Compare matched effects and optionally randomized arms. No store input.
 
@@ -70,6 +137,10 @@ def cohort(
     separate parallel trial to the paired report. With a screen, n counts
     candidates. Each passing candidate keeps all their original innovations.
     """
+    if target is not None:
+        target, drift, sd = threshold.settings(target, drift, sd)
+    elif r.number(drift, -1, 1, "drift") != 0:
+        raise ValueError("Supply a target for background drift")
     if not isinstance(intersections, bool):
         raise TypeError("Expected boolean intersections")
     if arms is not None:
@@ -79,7 +150,9 @@ def cohort(
             raise ValueError("Unknown randomization scheme")
         r.number(sd, 0, 2, "endpoint SD")
         g.integer(draw, 1, trial.DRAWS, "draw")
-    elif scheme != "simple" or sd != trial.REFERENCE_SD or draw != 1:
+    elif (
+        scheme != "simple" or (target is None and sd != trial.REFERENCE_SD) or draw != 1
+    ):
         raise ValueError("Select two or three parallel arms first")
     if not r.protocol(mg):
         raise ValueError("Use one of the two active research protocols")
@@ -158,6 +231,8 @@ def cohort(
                 for level, bands in masks.items()
             },
         }
+    if target is not None:
+        record["rates"] = target_rates(q, y, keep, masks, target, drift, sd, weeks)
     if intersections:
         record["intersections"] = cross.summarize(
             {k: col[keep] for k, col in q.items()} if restricted else q,
@@ -247,6 +322,8 @@ def describe(report):
                     if v["candidates"]
                 )
             )
+    if "rates" in report:
+        lines.extend(describe_rates(report["rates"]))
     if "intersections" in report:
         lines.extend(cross.describe(report["intersections"]))
     if "parallel_unavailable" in report:

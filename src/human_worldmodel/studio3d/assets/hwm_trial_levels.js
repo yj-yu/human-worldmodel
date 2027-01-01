@@ -179,5 +179,15 @@
     );
     return a === b ? 0.5 : normal((log(a) - log(b)) / (2 * sqrt(v)));
   }
-  S.TrialLevels = Object.freeze({ bank, condition, hours, count, variance, alternative, ratio, scaleChance });
+  S.TrialLevels = Object.freeze({
+    bank,
+    condition,
+    hours,
+    count,
+    variance,
+    alternative,
+    ratio,
+    scaleChance,
+    normal,
+  });
 })(globalThis.HWMStudio);

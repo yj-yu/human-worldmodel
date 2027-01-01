@@ -155,7 +155,7 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
         # Keep the virtual cohort's frozen survey weights and PK/PD
         # calculations with the other whole-body models, separate from UI.
         "hwm_trial_data.js", "hwm_trial_engine.js", "hwm_trial_parallel.js", "hwm_trial_cells.js",
-        "hwm_trial_levels.js",
+        "hwm_trial_levels.js", "hwm_trial_targets.js",
         # Keep the parametric skin geometry with the body atlas and
         # leave the frequently changed trial controls in the code packs.
         "hwm_skin_model.js",

@@ -4123,6 +4123,8 @@
       ['#world/trial/validation', ['exposure', { tab: 'cohort', trialPage: 'evidence' }]],
       ['#world/trial/screening', ['exposure', { tab: 'cohort', trialPage: 'screening' }]],
       ['#world/trial/intersections', ['exposure', { tab: 'cohort', intersections: true }]],
+      ['#world/trial/response', ['exposure', { tab: 'cohort', targets: true }]],
+      ['#world/trial/response/individual', ['exposure', { tab: 'cohort', trialPage: 'individual', trialLens: 'targets' }]],
       ['#world/trial/order', ['exposure', { tab: 'cohort', trialPage: 'individual', trialLens: 'levels', order: true }]],
       ['#world/trial/levels', ['exposure', { tab: 'cohort', trialPage: 'individual', trialLens: 'levels' }]],
       ['#world/trial/calibration', ['exposure', { tab: 'cohort', trialPage: 'evidence', calibration: true }]],

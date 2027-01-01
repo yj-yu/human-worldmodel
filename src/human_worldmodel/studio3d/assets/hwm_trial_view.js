@@ -98,8 +98,9 @@
     return `<section id="xp-vp-overview" class="xp-card vp-pane">
   <div class="xp-row"><div><h3 id="xp-vp-count"></h3><small id="xp-vp-design-note"></small></div>
    <div class="xp-tools">${btn('remember', t('비교용 고정', 'Pin results'))}${btn('design-open', t('모집 설정', 'Recruitment'), 'class="xp-fill"')}</div></div>
-  <div class="xp-row vp-x-switch">${switcher('x-lens', { scatter: t('개인 분포', 'Scatter'), cells: t('교차 비교', 'Cross groups') })}<small id="xp-vp-x-context"></small></div>
+  <div class="xp-row vp-x-switch">${switcher('x-lens', { scatter: t('개인 분포', 'Scatter'), cells: t('교차 비교', 'Cross groups'), targets: t('도달률', 'Response rates') })}<small id="xp-vp-x-context"></small></div>
   ${S.TrialCellsUI.markup(t)}
+  <div id="xp-vp-t-cohort" hidden>${S.TrialTargetsUI.markup(t)}</div>
   <div id="xp-vp-scatter">
   <div class="vp-readings" id="xp-vp-summary">
    ${read('h', t('HbA1c 변화', 'HbA1c change'), t('%p · 평균', 'pp · mean'))}
@@ -159,6 +160,7 @@
    <div class="vp-alert" id="xp-vp-edit-tail" hidden></div>
    <small>${t('체중과 키로 BMI를 구합니다. 이 모형에서 체격은 BMI로 반영됩니다. 혈중 노출은 신장 기능이 낮을수록 늘어도 혈당 반응은 줄어들 수 있습니다.', 'Height and weight determine BMI, the model’s size variable. Lower filtration can increase exposure while reducing the glucose response.')}</small>
    </div>
+   <div id="xp-vp-targets" hidden></div>
    ${S.TrialVariationUI.markup(t)}
    ${S.TrialLevelsUI.markup(t)}
   </section>`;

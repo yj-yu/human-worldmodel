@@ -115,5 +115,5 @@
     }
     return { n, source, atWeek, atHour, trace, series: (metric) => Array.from(trace(metric)) };
   }
-  S.TrialVariation = Object.freeze({ fasting, scenarios, compare, count });
+  S.TrialVariation = Object.freeze({ fasting, scenarios, compare, count, innovations });
 })(globalThis.HWMStudio);
