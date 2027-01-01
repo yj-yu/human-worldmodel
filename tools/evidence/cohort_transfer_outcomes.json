@@ -1,0 +1,221 @@
+{
+  "lock_commit": "ddeeac5cb9320ecc4b73682a1f1c7f4d99233de0",
+  "sources": {
+    "fdc": {
+      "pmc": "PMC13617391",
+      "doi": "10.1111/1753-0407.70273",
+      "sha256": "0b2149abb6769f57e4e455a80dd58bbce157c14c03b28dc1894b3fe3424f0c1e"
+    },
+    "italy": {
+      "pmc": "PMC12587239",
+      "doi": "10.1111/dom.70151",
+      "sha256": "2e9b42b9740793a6e58c619f736fdc2cd23dcf34dd52b8c31d97406b01904c95"
+    },
+    "early": {
+      "pmc": "PMC11193124",
+      "doi": "10.1001/jamanetworkopen.2024.16786",
+      "sha256": "3db0c4cba33df0b2fa237ea3fe260cdcbd315ac91034faf9ae9c8f70decea62a"
+    },
+    "japan": {
+      "pmc": "PMC6531579",
+      "doi": "10.1007/s13300-019-0604-8",
+      "sha256": "4306909d9286410ca50511c2b93906e4e947e528069774070c8f533384a85113"
+    }
+  },
+  "extra": {
+    "JDB-18-e70273-s001.docx": "4f9bc81684ff395737a96351b507d517f6a4816fa0e13ee0c5f651a4c434a1e5",
+    "JDB-18-e70273-g001.webp": "bc526a08f0ed5761d2066653f2b215c5624a91f041d2141f29618f703f439653",
+    "JDB-18-e70273-g003.webp": "facc3d3cda056bfc2fd60c50f1839cae211feb4693fdeb6b2a8b34cffb28bee4",
+    "DOM-27-7431-g002.jpg": "fcbdd4fab106d445961e03df24b38994252fc8e841cc02282cfbb99598615867",
+    "jamanetwopen-e2416786-g003.jpg": "b024363f1e1a45ee5bac36622384a6ea53c5bb8fbfe616df201fd3a49dfca166",
+    "jamanetwopen-e2416786-s002.pdf": "0712acf1f6af90ad36190484aab37ac99bba2f9edaa49ba10d7a7da23c1e777c",
+    "NCT02589626.json": "185a17bcd4bbed720e738db1d679dad31e9cdf4db895008ef715d20b088d8c6b"
+  },
+  "fdc": {
+    "fas": 1719,
+    "baseline": 20.2,
+    "six": 58.9,
+    "gain": 717,
+    "loss": 53,
+    "three": {
+      "n": 1438,
+      "printed": 58.07
+    },
+    "observed": {
+      "n": 1164,
+      "yes": 704,
+      "printed": 60.5
+    },
+    "protocol": {
+      "n": 810,
+      "yes": 494,
+      "printed": 61.0
+    },
+    "change_pp": {
+      "3": -1.2,
+      "6": -1.1
+    },
+    "groups": {
+      "age": {
+        "younger": 62.2,
+        "older": 51.7
+      },
+      "baseline": {
+        "lower": 61.64,
+        "higher": 49.49
+      },
+      "bmi": {
+        "normal": 52.95,
+        "overweight": 59.09,
+        "obesity": 66.18
+      }
+    },
+    "six_month_regimen": [
+      70.35,
+      57.37
+    ],
+    "baseline_regimen": [
+      27.14,
+      19.34
+    ],
+    "weight": [
+      72.6,
+      12.8
+    ],
+    "bmi_q": [
+      23.8,
+      25.7,
+      27.9
+    ],
+    "month6_therapy": {
+      "fdc": [
+        1413,
+        1719
+      ],
+      "insulin": [
+        268,
+        1411
+      ],
+      "other": [
+        1004,
+        1410
+      ]
+    },
+    "figure2a_axis": ">7",
+    "figure4_axis": ">7",
+    "methods": "<7",
+    "fpg_change_mmol": {
+      "3": {
+        "n": 1473,
+        "q": [
+          -4.05,
+          -1.7,
+          -0.23
+        ]
+      },
+      "6": {
+        "n": 1276,
+        "q": [
+          -4.06,
+          -1.82,
+          -0.24
+        ]
+      }
+    },
+    "regimen_n": [
+      199,
+      1520
+    ],
+    "daily_tablets": {
+      "0.5": 2,
+      "1": 155,
+      "2": 1529,
+      "3": 19,
+      "4": 14
+    }
+  },
+  "italy": {
+    "treatment_policy": {
+      "target": 16.5,
+      "change": -0.4,
+      "n_panel_a": 71
+    },
+    "trial_product": {
+      "target": 14.2,
+      "change": -0.5,
+      "n_panel_d": 54
+    },
+    "caption": "<6.5",
+    "text": "≤6.5",
+    "model_baseline": 7.6,
+    "initial25": 23.4,
+    "final25": 31.4
+  },
+  "early": {
+    "article_change_se": [
+      -1.5,
+      0.2
+    ],
+    "7.0": {
+      "printed": 70.6,
+      "yes": 96,
+      "n": 136
+    },
+    "6.5": {
+      "printed": 55.1,
+      "yes": 75,
+      "n": 136
+    },
+    "itt_change_se": [
+      -1.45,
+      0.21
+    ],
+    "itt_fpg_mmol_se": [
+      -1.31,
+      0.48
+    ],
+    "unadjusted_change_sd": [
+      -1.32,
+      0.88
+    ],
+    "complete_n": 107,
+    "complete_change_se": [
+      -1.44,
+      0.19
+    ]
+  },
+  "japan": {
+    "a1c_se": [
+      [
+        -0.55,
+        0.15
+      ],
+      [
+        -0.77,
+        0.14
+      ]
+    ],
+    "fpg_se": [
+      [
+        -32.5,
+        4.6
+      ],
+      [
+        -36.0,
+        4.5
+      ]
+    ],
+    "registry": [
+      [
+        -0.55,
+        0.15
+      ],
+      [
+        -0.77,
+        0.14
+      ]
+    ],
+    "paper_spread": "SE",
+    "registry_spread": "Standard Deviation"
+  }
+}
