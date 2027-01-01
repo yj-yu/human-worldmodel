@@ -1,0 +1,2458 @@
+{
+  "frozen": {
+    "plan": "ff23743241dbd0803457f65bc25f86ab07dcfc1b5037aab93beef278824acd61",
+    "response": "96a97602dba9c491fcdad863d524fedae3eba6f9ff494fdda2968a961b3dfdaa",
+    "generator": "d819cf5096b61b5a11ec41602e9bb848cf3d35e12be5e6370bc899534aa8cdc0",
+    "levels": "1c76019e180884e0fe0d1f0be163dfe7c40a5c20679bc127fb9bb3216c9c1f0d",
+    "evening": "a33353ccc38815fbd75deefc07018cf0c55306498859b0cd2ddec53a403ce322",
+    "morning": "351752f1a5b2fc712cf1bde6f5acf26d96f8908f6a2465e01201fe2c095e778f"
+  },
+  "visits": 16,
+  "checks": {
+    "evening": {
+      "mean_sd_max_gap": 0.0005,
+      "article": [
+        117.928625,
+        32.0454989,
+        2.5,
+        960.5699295,
+        157.4021246
+      ]
+    },
+    "morning": {
+      "mean_sd_max_gap": 0.0005958,
+      "article": [
+        125.601875,
+        30.792788,
+        1.625,
+        888.085889,
+        187.1891308
+      ]
+    }
+  },
+  "primary": {
+    "passes": false,
+    "point": {
+      "prior": {
+        "rms_log": 0.4380965,
+        "factor": 1.3990763,
+        "mae": 6.718238,
+        "bias": -2.4860581,
+        "ratio": 1.0783422,
+        "log_bias_sq": 0.1051127,
+        "log_variance": 0.0868158
+      },
+      "scale6": {
+        "rms_log": 0.4292091,
+        "factor": 1.2938263,
+        "mae": 3.3535171,
+        "bias": 1.9763065,
+        "ratio": 1.2421864,
+        "log_bias_sq": 0.1416669,
+        "log_variance": 0.0425536
+      },
+      "scale26": {
+        "rms_log": 0.4589355,
+        "factor": 1.372872,
+        "mae": 5.6258171,
+        "bias": -0.9552285,
+        "ratio": 1.1035761,
+        "log_bias_sq": 0.1052175,
+        "log_variance": 0.1054043
+      },
+      "hold": {
+        "rms_log": 1.4339226,
+        "factor": 2.9520164,
+        "mae": 31.8096172,
+        "bias": 31.8096172,
+        "ratio": 2.9520164,
+        "log_bias_sq": 2.0135803,
+        "log_variance": 0.0425536
+      },
+      "healthy": {
+        "rms_log": 0.5111628,
+        "factor": 1.43967,
+        "mae": 6.7869437,
+        "bias": 3.60946,
+        "ratio": 1.3321753,
+        "log_bias_sq": 0.1744716,
+        "log_variance": 0.0868158
+      },
+      "healthy6": {
+        "rms_log": 0.3755875,
+        "factor": 1.2777684,
+        "mae": 3.6090876,
+        "bias": -0.7782865,
+        "ratio": 1.1110719,
+        "log_bias_sq": 0.0985123,
+        "log_variance": 0.0425536
+      },
+      "early": {
+        "rms_log": 0.5668354,
+        "factor": 1.507291,
+        "mae": 7.9182901,
+        "bias": -2.2324823,
+        "ratio": 1.0159124,
+        "log_bias_sq": 0.098066,
+        "log_variance": 0.2232364
+      },
+      "latest": {
+        "rms_log": 0.4513583,
+        "factor": 1.3105632,
+        "mae": 3.5530086,
+        "bias": 1.7999119,
+        "ratio": 1.2494921,
+        "log_bias_sq": 0.159592,
+        "log_variance": 0.0441323
+      },
+      "both": {
+        "rms_log": 0.4415111,
+        "factor": 1.327466,
+        "mae": 4.2700522,
+        "bias": 0.1563479,
+        "ratio": 1.177175,
+        "log_bias_sq": 0.1376486,
+        "log_variance": 0.0572835
+      },
+      "common": {
+        "rms_log": 0.4737767,
+        "factor": 1.4007949,
+        "mae": 6.083165,
+        "bias": -0.4952526,
+        "ratio": 1.177175,
+        "log_bias_sq": 0.1376486,
+        "log_variance": 0.0868158
+      }
+    },
+    "periods": {
+      "evening": {
+        "all": {
+          "point": {
+            "prior": {
+              "rms_log": 0.4581604,
+              "factor": 1.4359249,
+              "mae": 7.9426668,
+              "bias": -5.1068628,
+              "ratio": 1.0061754,
+              "log_bias_sq": 0.1349584,
+              "log_variance": 0.0749525
+            },
+            "scale6": {
+              "rms_log": 0.4607065,
+              "factor": 1.2974575,
+              "mae": 3.0772695,
+              "bias": 1.6014816,
+              "ratio": 1.2455429,
+              "log_bias_sq": 0.1831322,
+              "log_variance": 0.0291183
+            },
+            "scale26": {
+              "rms_log": 0.466111,
+              "factor": 1.3874936,
+              "mae": 6.2207502,
+              "bias": -2.9718616,
+              "ratio": 1.0713462,
+              "log_bias_sq": 0.1396699,
+              "log_variance": 0.0775895
+            },
+            "hold": {
+              "rms_log": 1.4715518,
+              "factor": 2.959993,
+              "mae": 33.7538438,
+              "bias": 33.7538438,
+              "ratio": 2.959993,
+              "log_bias_sq": 2.1363463,
+              "log_variance": 0.0291183
+            },
+            "healthy": {
+              "rms_log": 0.4987344,
+              "factor": 1.4122097,
+              "mae": 6.3756966,
+              "bias": 0.9886553,
+              "ratio": 1.2430211,
+              "log_bias_sq": 0.1737835,
+              "log_variance": 0.0749525
+            },
+            "healthy6": {
+              "rms_log": 0.4089562,
+              "factor": 1.2999682,
+              "mae": 3.8028417,
+              "bias": -1.367236,
+              "ratio": 1.1140741,
+              "log_bias_sq": 0.1381269,
+              "log_variance": 0.0291183
+            },
+            "early": {
+              "rms_log": 0.6017577,
+              "factor": 1.5542884,
+              "mae": 9.1961451,
+              "bias": -5.582474,
+              "ratio": 0.9302951,
+              "log_bias_sq": 0.1332739,
+              "log_variance": 0.2288384
+            },
+            "latest": {
+              "rms_log": 0.4930655,
+              "factor": 1.3223817,
+              "mae": 3.4509175,
+              "bias": 1.3191084,
+              "ratio": 1.255199,
+              "log_bias_sq": 0.2112434,
+              "log_variance": 0.0318701
+            },
+            "both": {
+              "rms_log": 0.4780121,
+              "factor": 1.3445671,
+              "mae": 4.5493215,
+              "bias": -0.9194492,
+              "ratio": 1.1771827,
+              "log_bias_sq": 0.1875651,
+              "log_variance": 0.0409305
+            },
+            "common": {
+              "rms_log": 0.5123647,
+              "factor": 1.4294502,
+              "mae": 6.6388916,
+              "bias": -1.4189904,
+              "ratio": 1.1771827,
+              "log_bias_sq": 0.1875651,
+              "log_variance": 0.0749525
+            }
+          },
+          "readings": {
+            "latest": {
+              "covered": 49,
+              "n": 64,
+              "coverage": 0.765625,
+              "width_factor": 2.0619846,
+              "interval_score": 1.9150207,
+              "below": 15,
+              "above": 0
+            },
+            "both": {
+              "covered": 47,
+              "n": 64,
+              "coverage": 0.734375,
+              "width_factor": 2.0192112,
+              "interval_score": 1.839066,
+              "below": 14,
+              "above": 3
+            },
+            "prior": {
+              "covered": 55,
+              "n": 64,
+              "coverage": 0.859375,
+              "width_factor": 3.4529722,
+              "interval_score": 1.5126145,
+              "below": 6,
+              "above": 3
+            }
+          }
+        },
+        "by_hour": {
+          "8": {
+            "point": {
+              "prior": {
+                "rms_log": 0.3249987,
+                "factor": 1.3095875,
+                "mae": 12.4120879,
+                "bias": -10.5258282,
+                "ratio": 0.8065421,
+                "log_bias_sq": 0.0462246,
+                "log_variance": 0.0593995
+              },
+              "scale6": {
+                "rms_log": 0.0551805,
+                "factor": 1.0400358,
+                "mae": 1.9600253,
+                "bias": -0.1406802,
+                "ratio": 0.9984172,
+                "log_bias_sq": 2.5e-06,
+                "log_variance": 0.0030424
+              },
+              "scale26": {
+                "rms_log": 0.3026834,
+                "factor": 1.2069962,
+                "mae": 8.8757363,
+                "bias": -7.2206455,
+                "ratio": 0.8587824,
+                "log_bias_sq": 0.0231769,
+                "log_variance": 0.0684403
+              },
+              "latest": {
+                "rms_log": 0.067599,
+                "factor": 1.0534678,
+                "mae": 2.7376285,
+                "bias": -1.7118434,
+                "ratio": 0.9726773,
+                "log_bias_sq": 0.0007675,
+                "log_variance": 0.0038022
+              },
+              "both": {
+                "rms_log": 0.198691,
+                "factor": 1.1205115,
+                "mae": 5.8574784,
+                "bias": -5.2448955,
+                "ratio": 0.905685,
+                "log_bias_sq": 0.0098136,
+                "log_variance": 0.0296645
+              },
+              "common": {
+                "rms_log": 0.2630839,
+                "factor": 1.2198543,
+                "mae": 9.5688175,
+                "bias": -5.8766974,
+                "ratio": 0.905685,
+                "log_bias_sq": 0.0098136,
+                "log_variance": 0.0593995
+              }
+            },
+            "readings": {
+              "latest": {
+                "covered": 16,
+                "n": 16,
+                "coverage": 1.0,
+                "width_factor": 1.8441264,
+                "interval_score": 0.6120057,
+                "below": 0,
+                "above": 0
+              },
+              "both": {
+                "covered": 14,
+                "n": 16,
+                "coverage": 0.875,
+                "width_factor": 1.797362,
+                "interval_score": 0.8465569,
+                "below": 0,
+                "above": 2
+              },
+              "prior": {
+                "covered": 15,
+                "n": 16,
+                "coverage": 0.9375,
+                "width_factor": 2.8522567,
+                "interval_score": 1.2226219,
+                "below": 0,
+                "above": 1
+              }
+            }
+          },
+          "10": {
+            "point": {
+              "prior": {
+                "rms_log": 0.2896317,
+                "factor": 1.281677,
+                "mae": 8.4064854,
+                "bias": -6.4554892,
+                "ratio": 0.8413282,
+                "log_bias_sq": 0.0298507,
+                "log_variance": 0.0540359
+              },
+              "scale6": {
+                "rms_log": 0.0901462,
+                "factor": 1.0725724,
+                "mae": 2.7063065,
+                "bias": 1.5981545,
+                "ratio": 1.0414788,
+                "log_bias_sq": 0.0016517,
+                "log_variance": 0.0064746
+              },
+              "scale26": {
+                "rms_log": 0.2685029,
+                "factor": 1.2046557,
+                "mae": 6.2775239,
+                "bias": -3.8923323,
+                "ratio": 0.8958217,
+                "log_bias_sq": 0.0121031,
+                "log_variance": 0.0599907
+              },
+              "latest": {
+                "rms_log": 0.0835066,
+                "factor": 1.0704903,
+                "mae": 2.5484947,
+                "bias": 1.0898701,
+                "ratio": 1.0303923,
+                "log_bias_sq": 0.0008964,
+                "log_variance": 0.006077
+              },
+              "both": {
+                "rms_log": 0.1397443,
+                "factor": 1.1117782,
+                "mae": 3.8239386,
+                "bias": -1.5359155,
+                "ratio": 0.9662958,
+                "log_bias_sq": 0.0011755,
+                "log_variance": 0.018353
+              },
+              "common": {
+                "rms_log": 0.234971,
+                "factor": 1.2050201,
+                "mae": 6.4789625,
+                "bias": -2.0988791,
+                "ratio": 0.9662958,
+                "log_bias_sq": 0.0011755,
+                "log_variance": 0.0540359
+              }
+            },
+            "readings": {
+              "latest": {
+                "covered": 16,
+                "n": 16,
+                "coverage": 1.0,
+                "width_factor": 1.9322593,
+                "interval_score": 0.6586899,
+                "below": 0,
+                "above": 0
+              },
+              "both": {
+                "covered": 15,
+                "n": 16,
+                "coverage": 0.9375,
+                "width_factor": 1.8923873,
+                "interval_score": 0.6719441,
+                "below": 0,
+                "above": 1
+              },
+              "prior": {
+                "covered": 15,
+                "n": 16,
+                "coverage": 0.9375,
+                "width_factor": 3.1099601,
+                "interval_score": 1.1542009,
+                "below": 0,
+                "above": 1
+              }
+            }
+          },
+          "12": {
+            "point": {
+              "prior": {
+                "rms_log": 0.3207786,
+                "factor": 1.3129393,
+                "mae": 7.5881479,
+                "bias": -6.6856347,
+                "ratio": 0.7953626,
+                "log_bias_sq": 0.0524214,
+                "log_variance": 0.0504775
+              },
+              "scale6": {
+                "rms_log": 0.0978195,
+                "factor": 1.0806262,
+                "mae": 2.3648866,
+                "bias": -0.3294076,
+                "ratio": 0.984578,
+                "log_bias_sq": 0.0002416,
+                "log_variance": 0.0093271
+              },
+              "scale26": {
+                "rms_log": 0.2895785,
+                "factor": 1.2223383,
+                "mae": 5.6117706,
+                "bias": -4.6626985,
+                "ratio": 0.8468788,
+                "log_bias_sq": 0.0276217,
+                "log_variance": 0.056234
+              },
+              "latest": {
+                "rms_log": 0.0986684,
+                "factor": 1.082512,
+                "mae": 2.4449018,
+                "bias": -0.174238,
+                "ratio": 0.9887541,
+                "log_bias_sq": 0.0001279,
+                "log_variance": 0.0096075
+              },
+              "both": {
+                "rms_log": 0.1401053,
+                "factor": 1.1136825,
+                "mae": 3.2064032,
+                "bias": -2.206452,
+                "ratio": 0.9314386,
+                "log_bias_sq": 0.0050446,
+                "log_variance": 0.0145849
+              },
+              "common": {
+                "rms_log": 0.2356313,
+                "factor": 1.2057017,
+                "mae": 5.4829468,
+                "bias": -2.7252246,
+                "ratio": 0.9314386,
+                "log_bias_sq": 0.0050446,
+                "log_variance": 0.0504775
+              }
+            },
+            "readings": {
+              "latest": {
+                "covered": 16,
+                "n": 16,
+                "coverage": 1.0,
+                "width_factor": 2.0237631,
+                "interval_score": 0.7049587,
+                "below": 0,
+                "above": 0
+              },
+              "both": {
+                "covered": 16,
+                "n": 16,
+                "coverage": 1.0,
+                "width_factor": 1.9876927,
+                "interval_score": 0.6869745,
+                "below": 0,
+                "above": 0
+              },
+              "prior": {
+                "covered": 15,
+                "n": 16,
+                "coverage": 0.9375,
+                "width_factor": 3.3827143,
+                "interval_score": 1.2323597,
+                "below": 0,
+                "above": 1
+              }
+            }
+          },
+          "24": {
+            "point": {
+              "prior": {
+                "rms_log": 0.7397527,
+                "factor": 1.9291638,
+                "mae": 3.363946,
+                "bias": 3.2395008,
+                "ratio": 1.8990534,
+                "log_bias_sq": 0.4113369,
+                "log_variance": 0.1358971
+              },
+              "scale6": {
+                "rms_log": 0.910089,
+                "factor": 2.3508351,
+                "mae": 5.2778597,
+                "bias": 5.2778597,
+                "ratio": 2.3508351,
+                "log_bias_sq": 0.7306328,
+                "log_variance": 0.0976292
+              },
+              "scale26": {
+                "rms_log": 0.7883343,
+                "factor": 2.0852768,
+                "mae": 4.1179701,
+                "bias": 3.88823,
+                "ratio": 2.0220565,
+                "log_bias_sq": 0.495778,
+                "log_variance": 0.1256929
+              },
+              "latest": {
+                "rms_log": 0.9752824,
+                "factor": 2.5049015,
+                "mae": 6.0726451,
+                "bias": 6.0726451,
+                "ratio": 2.5049015,
+                "log_bias_sq": 0.843182,
+                "log_variance": 0.1079939
+              },
+              "both": {
+                "rms_log": 0.9139727,
+                "factor": 2.3557762,
+                "mae": 5.309466,
+                "bias": 5.309466,
+                "ratio": 2.3557762,
+                "log_bias_sq": 0.7342267,
+                "log_variance": 0.1011195
+              },
+              "common": {
+                "rms_log": 0.9328043,
+                "factor": 2.3557762,
+                "mae": 5.0248395,
+                "bias": 5.0248395,
+                "ratio": 2.3557762,
+                "log_bias_sq": 0.7342267,
+                "log_variance": 0.1358971
+              }
+            },
+            "readings": {
+              "latest": {
+                "covered": 1,
+                "n": 16,
+                "coverage": 0.0625,
+                "width_factor": 2.5068358,
+                "interval_score": 5.6844283,
+                "below": 15,
+                "above": 0
+              },
+              "both": {
+                "covered": 2,
+                "n": 16,
+                "coverage": 0.125,
+                "width_factor": 2.4588504,
+                "interval_score": 5.1507884,
+                "below": 14,
+                "above": 0
+              },
+              "prior": {
+                "covered": 10,
+                "n": 16,
+                "coverage": 0.625,
+                "width_factor": 4.7376567,
+                "interval_score": 2.4412754,
+                "below": 6,
+                "above": 0
+              }
+            }
+          }
+        },
+        "effective": {
+          "early": {
+            "median": 17351.7049959,
+            "minimum": 774.7928322,
+            "under_200": 0
+          },
+          "latest": {
+            "median": 16682.1766927,
+            "minimum": 3542.9811811,
+            "under_200": 0
+          },
+          "both": {
+            "median": 9715.6998064,
+            "minimum": 225.431492,
+            "under_200": 0
+          }
+        },
+        "split": {
+          "low": {
+            "prior": {
+              "rms_log": 0.4776234,
+              "factor": 1.4758913,
+              "mae": 9.7303983,
+              "bias": -8.1894565,
+              "ratio": 0.9168262,
+              "log_bias_sq": 0.1601667,
+              "log_variance": 0.0679574
+            },
+            "scale6": {
+              "rms_log": 0.5010133,
+              "factor": 1.3282455,
+              "mae": 3.5816113,
+              "bias": 3.0554038,
+              "ratio": 1.3135387,
+              "log_bias_sq": 0.2270048,
+              "log_variance": 0.0240095
+            },
+            "scale26": {
+              "rms_log": 0.4915889,
+              "factor": 1.4840779,
+              "mae": 9.2950379,
+              "bias": -7.5083156,
+              "ratio": 0.9259209,
+              "log_bias_sq": 0.1585498,
+              "log_variance": 0.0831099
+            },
+            "latest": {
+              "rms_log": 0.5474319,
+              "factor": 1.3648403,
+              "mae": 4.0536599,
+              "bias": 2.560559,
+              "ratio": 1.3287599,
+              "log_bias_sq": 0.2774926,
+              "log_variance": 0.0221891
+            },
+            "both": {
+              "rms_log": 0.5091878,
+              "factor": 1.411123,
+              "mae": 6.4651756,
+              "bias": -2.7711975,
+              "ratio": 1.1374047,
+              "log_bias_sq": 0.2166103,
+              "log_variance": 0.0426619
+            }
+          },
+          "high": {
+            "prior": {
+              "rms_log": 0.437833,
+              "factor": 1.3970407,
+              "mae": 6.1549353,
+              "bias": -2.024269,
+              "ratio": 1.1042322,
+              "log_bias_sq": 0.1282857,
+              "log_variance": 0.0634121
+            },
+            "scale6": {
+              "rms_log": 0.4165173,
+              "factor": 1.2673832,
+              "mae": 2.5729278,
+              "bias": 0.1475594,
+              "ratio": 1.181067,
+              "log_bias_sq": 0.14615,
+              "log_variance": 0.0273367
+            },
+            "scale26": {
+              "rms_log": 0.4391573,
+              "factor": 1.297195,
+              "mae": 3.1464626,
+              "bias": 1.5645925,
+              "ratio": 1.239612,
+              "log_bias_sq": 0.1645933,
+              "log_variance": 0.0282659
+            },
+            "latest": {
+              "rms_log": 0.4319091,
+              "factor": 1.281244,
+              "mae": 2.8481751,
+              "bias": 0.0776578,
+              "ratio": 1.1857105,
+              "log_bias_sq": 0.15578,
+              "log_variance": 0.0307655
+            },
+            "both": {
+              "rms_log": 0.4446559,
+              "factor": 1.2811503,
+              "mae": 2.6334675,
+              "bias": 0.932299,
+              "ratio": 1.2183519,
+              "log_bias_sq": 0.1659298,
+              "log_variance": 0.031789
+            }
+          }
+        },
+        "wins": {
+          "prior": 6,
+          "scale6": 7,
+          "scale26": 5,
+          "latest": 10
+        },
+        "unpaired": {
+          "rms_log": 0.5520084,
+          "factor": 1.4900145,
+          "mae": 7.9109755,
+          "bias": -0.9194492,
+          "ratio": 1.1771827,
+          "log_bias_sq": 0.1875651,
+          "log_variance": 0.1171482
+        }
+      },
+      "morning": {
+        "all": {
+          "point": {
+            "prior": {
+              "rms_log": 0.4170684,
+              "factor": 1.3631732,
+              "mae": 5.4938092,
+              "bias": 0.1347466,
+              "ratio": 1.1556851,
+              "log_bias_sq": 0.075267,
+              "log_variance": 0.0986791
+            },
+            "scale6": {
+              "rms_log": 0.3952094,
+              "factor": 1.2902053,
+              "mae": 3.6297647,
+              "bias": 2.3511315,
+              "ratio": 1.238839,
+              "log_bias_sq": 0.1002016,
+              "log_variance": 0.0559889
+            },
+            "scale26": {
+              "rms_log": 0.4516461,
+              "factor": 1.3584045,
+              "mae": 5.0308839,
+              "bias": 1.0614046,
+              "ratio": 1.1367757,
+              "log_bias_sq": 0.070765,
+              "log_variance": 0.1332191
+            },
+            "hold": {
+              "rms_log": 1.3952789,
+              "factor": 2.9440613,
+              "mae": 29.8653906,
+              "bias": 29.8653906,
+              "ratio": 2.9440613,
+              "log_bias_sq": 1.8908143,
+              "log_variance": 0.0559889
+            },
+            "healthy": {
+              "rms_log": 0.5232961,
+              "factor": 1.4676643,
+              "mae": 7.1981907,
+              "bias": 6.2302647,
+              "ratio": 1.4277241,
+              "log_bias_sq": 0.1751597,
+              "log_variance": 0.0986791
+            },
+            "healthy6": {
+              "rms_log": 0.3389494,
+              "factor": 1.2559477,
+              "mae": 3.4153336,
+              "bias": -0.1893371,
+              "ratio": 1.1080778,
+              "log_bias_sq": 0.0588978,
+              "log_variance": 0.0559889
+            },
+            "early": {
+              "rms_log": 0.5296154,
+              "factor": 1.4617146,
+              "mae": 6.6404352,
+              "bias": 1.1175094,
+              "ratio": 1.1094093,
+              "log_bias_sq": 0.0628581,
+              "log_variance": 0.2176343
+            },
+            "latest": {
+              "rms_log": 0.4053827,
+              "factor": 1.2988502,
+              "mae": 3.6550996,
+              "bias": 2.2807153,
+              "ratio": 1.2438111,
+              "log_bias_sq": 0.1079406,
+              "log_variance": 0.0563945
+            },
+            "both": {
+              "rms_log": 0.4017069,
+              "factor": 1.3105824,
+              "mae": 3.9907828,
+              "bias": 1.232145,
+              "ratio": 1.1771672,
+              "log_bias_sq": 0.087732,
+              "log_variance": 0.0736364
+            },
+            "common": {
+              "rms_log": 0.4317536,
+              "factor": 1.372714,
+              "mae": 5.5274384,
+              "bias": 0.4284853,
+              "ratio": 1.1771672,
+              "log_bias_sq": 0.087732,
+              "log_variance": 0.0986791
+            }
+          },
+          "readings": {
+            "latest": {
+              "covered": 51,
+              "n": 64,
+              "coverage": 0.796875,
+              "width_factor": 2.0657828,
+              "interval_score": 1.4819914,
+              "below": 13,
+              "above": 0
+            },
+            "both": {
+              "covered": 48,
+              "n": 64,
+              "coverage": 0.75,
+              "width_factor": 2.041536,
+              "interval_score": 1.5104744,
+              "below": 13,
+              "above": 3
+            },
+            "prior": {
+              "covered": 58,
+              "n": 64,
+              "coverage": 0.90625,
+              "width_factor": 3.4529722,
+              "interval_score": 1.4741483,
+              "below": 6,
+              "above": 0
+            }
+          }
+        },
+        "by_hour": {
+          "8": {
+            "point": {
+              "prior": {
+                "rms_log": 0.2132667,
+                "factor": 1.1886712,
+                "mae": 6.5238301,
+                "bias": -1.2916407,
+                "ratio": 0.988024,
+                "log_bias_sq": 0.0001452,
+                "log_variance": 0.0453375
+              },
+              "scale6": {
+                "rms_log": 0.1135644,
+                "factor": 1.095658,
+                "mae": 3.6417814,
+                "bias": 2.1395316,
+                "ratio": 1.0591144,
+                "log_bias_sq": 0.0032986,
+                "log_variance": 0.0095983
+              },
+              "scale26": {
+                "rms_log": 0.3493685,
+                "factor": 1.2269063,
+                "mae": 6.7957373,
+                "bias": 0.1429131,
+                "ratio": 0.9718579,
+                "log_bias_sq": 0.0008149,
+                "log_variance": 0.1212435
+              },
+              "latest": {
+                "rms_log": 0.1121737,
+                "factor": 1.0907889,
+                "mae": 3.4050573,
+                "bias": 1.6557169,
+                "ratio": 1.0508838,
+                "log_bias_sq": 0.0024633,
+                "log_variance": 0.0101197
+              },
+              "both": {
+                "rms_log": 0.2384653,
+                "factor": 1.1494102,
+                "mae": 4.8586389,
+                "bias": 0.0607579,
+                "ratio": 0.9920736,
+                "log_bias_sq": 6.33e-05,
+                "log_variance": 0.0568024
+              },
+              "common": {
+                "rms_log": 0.2130748,
+                "factor": 1.1880636,
+                "mae": 6.5044529,
+                "bias": -1.1366232,
+                "ratio": 0.9920736,
+                "log_bias_sq": 6.33e-05,
+                "log_variance": 0.0453375
+              }
+            },
+            "readings": {
+              "latest": {
+                "covered": 16,
+                "n": 16,
+                "coverage": 1.0,
+                "width_factor": 1.8451383,
+                "interval_score": 0.6125543,
+                "below": 0,
+                "above": 0
+              },
+              "both": {
+                "covered": 15,
+                "n": 16,
+                "coverage": 0.9375,
+                "width_factor": 1.8119907,
+                "interval_score": 0.9151522,
+                "below": 0,
+                "above": 1
+              },
+              "prior": {
+                "covered": 16,
+                "n": 16,
+                "coverage": 1.0,
+                "width_factor": 2.8522567,
+                "interval_score": 1.0481105,
+                "below": 0,
+                "above": 0
+              }
+            }
+          },
+          "10": {
+            "point": {
+              "prior": {
+                "rms_log": 0.2656362,
+                "factor": 1.2629585,
+                "mae": 6.7542721,
+                "bias": -0.7007392,
+                "ratio": 1.0104666,
+                "log_bias_sq": 0.0001084,
+                "log_variance": 0.0704542
+              },
+              "scale6": {
+                "rms_log": 0.1583493,
+                "factor": 1.1335223,
+                "mae": 3.6019666,
+                "bias": 1.9601222,
+                "ratio": 1.0831718,
+                "log_bias_sq": 0.006383,
+                "log_variance": 0.0186915
+              },
+              "scale26": {
+                "rms_log": 0.3550086,
+                "factor": 1.2582341,
+                "mae": 5.7871157,
+                "bias": 0.411752,
+                "ratio": 0.9939334,
+                "log_bias_sq": 3.7e-05,
+                "log_variance": 0.1259941
+              },
+              "latest": {
+                "rms_log": 0.1597166,
+                "factor": 1.1351759,
+                "mae": 3.6163054,
+                "bias": 1.8027107,
+                "ratio": 1.0796811,
+                "log_bias_sq": 0.0058776,
+                "log_variance": 0.0196318
+              },
+              "both": {
+                "rms_log": 0.2364764,
+                "factor": 1.1644269,
+                "mae": 3.9386556,
+                "bias": 0.5321304,
+                "ratio": 1.0210647,
+                "log_bias_sq": 0.0004346,
+                "log_variance": 0.0554865
+              },
+              "common": {
+                "rms_log": 0.2662494,
+                "factor": 1.2613124,
+                "mae": 6.7158191,
+                "bias": -0.3931154,
+                "ratio": 1.0210647,
+                "log_bias_sq": 0.0004346,
+                "log_variance": 0.0704542
+              }
+            },
+            "readings": {
+              "latest": {
+                "covered": 16,
+                "n": 16,
+                "coverage": 1.0,
+                "width_factor": 1.9362026,
+                "interval_score": 0.6607286,
+                "below": 0,
+                "above": 0
+              },
+              "both": {
+                "covered": 14,
+                "n": 16,
+                "coverage": 0.875,
+                "width_factor": 1.9148364,
+                "interval_score": 0.8984042,
+                "below": 1,
+                "above": 1
+              },
+              "prior": {
+                "covered": 16,
+                "n": 16,
+                "coverage": 1.0,
+                "width_factor": 3.1099601,
+                "interval_score": 1.1346099,
+                "below": 0,
+                "above": 0
+              }
+            }
+          },
+          "12": {
+            "point": {
+              "prior": {
+                "rms_log": 0.2935884,
+                "factor": 1.2958456,
+                "mae": 5.7801184,
+                "bias": -0.1788847,
+                "ratio": 1.0334818,
+                "log_bias_sq": 0.0010846,
+                "log_variance": 0.0851095
+              },
+              "scale6": {
+                "rms_log": 0.2371965,
+                "factor": 1.1846254,
+                "mae": 3.782696,
+                "bias": 1.9211634,
+                "ratio": 1.1078429,
+                "log_bias_sq": 0.0104888,
+                "log_variance": 0.0457734
+              },
+              "scale26": {
+                "rms_log": 0.3662857,
+                "factor": 1.2589876,
+                "mae": 4.4265045,
+                "bias": 0.6991336,
+                "ratio": 1.0165719,
+                "log_bias_sq": 0.0002701,
+                "log_variance": 0.1338951
+              },
+              "latest": {
+                "rms_log": 0.2378471,
+                "factor": 1.1838238,
+                "mae": 3.7746913,
+                "bias": 1.9800713,
+                "ratio": 1.1097059,
+                "log_bias_sq": 0.0108358,
+                "log_variance": 0.0457355
+              },
+              "both": {
+                "rms_log": 0.2709665,
+                "factor": 1.1965051,
+                "mae": 3.6563781,
+                "bias": 0.9660262,
+                "ratio": 1.0509261,
+                "log_bias_sq": 0.0024673,
+                "log_variance": 0.0709555
+              },
+              "common": {
+                "rms_log": 0.2959338,
+                "factor": 1.2931371,
+                "mae": 5.7312772,
+                "bias": 0.2118448,
+                "ratio": 1.0509261,
+                "log_bias_sq": 0.0024673,
+                "log_variance": 0.0851095
+              }
+            },
+            "readings": {
+              "latest": {
+                "covered": 14,
+                "n": 16,
+                "coverage": 0.875,
+                "width_factor": 2.0321915,
+                "interval_score": 0.9576536,
+                "below": 2,
+                "above": 0
+              },
+              "both": {
+                "covered": 13,
+                "n": 16,
+                "coverage": 0.8125,
+                "width_factor": 2.0160074,
+                "interval_score": 1.0645259,
+                "below": 2,
+                "above": 1
+              },
+              "prior": {
+                "covered": 16,
+                "n": 16,
+                "coverage": 1.0,
+                "width_factor": 3.3827143,
+                "interval_score": 1.2186784,
+                "below": 0,
+                "above": 0
+              }
+            }
+          },
+          "24": {
+            "point": {
+              "prior": {
+                "rms_log": 0.7025275,
+                "factor": 1.7750074,
+                "mae": 2.9170162,
+                "bias": 2.7102508,
+                "ratio": 1.7288835,
+                "log_bias_sq": 0.2997298,
+                "log_variance": 0.1938151
+              },
+              "scale6": {
+                "rms_log": 0.7283738,
+                "factor": 1.8834284,
+                "mae": 3.4926148,
+                "bias": 3.3837088,
+                "ratio": 1.8532802,
+                "log_bias_sq": 0.3806361,
+                "log_variance": 0.1498922
+              },
+              "scale26": {
+                "rms_log": 0.6585453,
+                "factor": 1.7519515,
+                "mae": 3.114178,
+                "bias": 2.9918198,
+                "ratio": 1.7005955,
+                "log_bias_sq": 0.2819381,
+                "log_variance": 0.1517438
+              },
+              "latest": {
+                "rms_log": 0.7501179,
+                "factor": 1.9415357,
+                "mae": 3.8243446,
+                "bias": 3.6843622,
+                "ratio": 1.9009019,
+                "log_bias_sq": 0.4125858,
+                "log_variance": 0.1500911
+              },
+              "both": {
+                "rms_log": 0.6776904,
+                "factor": 1.8422792,
+                "mae": 3.5094585,
+                "bias": 3.3696656,
+                "ratio": 1.8037789,
+                "log_bias_sq": 0.347963,
+                "log_variance": 0.1113013
+              },
+              "common": {
+                "rms_log": 0.7360558,
+                "factor": 1.8323707,
+                "mae": 3.1582044,
+                "bias": 3.031835,
+                "ratio": 1.8037789,
+                "log_bias_sq": 0.347963,
+                "log_variance": 0.1938151
+              }
+            },
+            "readings": {
+              "latest": {
+                "covered": 5,
+                "n": 16,
+                "coverage": 0.3125,
+                "width_factor": 2.5083855,
+                "interval_score": 3.6970291,
+                "below": 11,
+                "above": 0
+              },
+              "both": {
+                "covered": 6,
+                "n": 16,
+                "coverage": 0.375,
+                "width_factor": 2.48341,
+                "interval_score": 3.1638153,
+                "below": 10,
+                "above": 0
+              },
+              "prior": {
+                "covered": 10,
+                "n": 16,
+                "coverage": 0.625,
+                "width_factor": 4.7376567,
+                "interval_score": 2.4951944,
+                "below": 6,
+                "above": 0
+              }
+            }
+          }
+        },
+        "effective": {
+          "early": {
+            "median": 16887.0991875,
+            "minimum": 3.5091034,
+            "under_200": 1
+          },
+          "latest": {
+            "median": 17656.9101094,
+            "minimum": 14094.0019884,
+            "under_200": 0
+          },
+          "both": {
+            "median": 11341.8404534,
+            "minimum": 6.8077894,
+            "under_200": 1
+          }
+        },
+        "split": {
+          "low": {
+            "prior": {
+              "rms_log": 0.4396403,
+              "factor": 1.4002335,
+              "mae": 5.7507232,
+              "bias": -0.1815503,
+              "ratio": 1.1777442,
+              "log_bias_sq": 0.1240171,
+              "log_variance": 0.0692665
+            },
+            "scale6": {
+              "rms_log": 0.4608163,
+              "factor": 1.3561045,
+              "mae": 4.2121916,
+              "bias": 3.301326,
+              "ratio": 1.3229959,
+              "log_bias_sq": 0.1755952,
+              "log_variance": 0.0367565
+            },
+            "scale26": {
+              "rms_log": 0.5084771,
+              "factor": 1.4064096,
+              "mae": 5.4090076,
+              "bias": -2.280561,
+              "ratio": 0.9980895,
+              "log_bias_sq": 0.0972555,
+              "log_variance": 0.1612935
+            },
+            "latest": {
+              "rms_log": 0.4777845,
+              "factor": 1.3666327,
+              "mae": 4.2255485,
+              "bias": 3.1796704,
+              "ratio": 1.3302249,
+              "log_bias_sq": 0.1911768,
+              "log_variance": 0.0371012
+            },
+            "both": {
+              "rms_log": 0.4529794,
+              "factor": 1.3601925,
+              "mae": 4.4150687,
+              "bias": -0.2898826,
+              "ratio": 1.134339,
+              "log_bias_sq": 0.1264121,
+              "log_variance": 0.0787782
+            }
+          },
+          "high": {
+            "prior": {
+              "rms_log": 0.3932029,
+              "factor": 1.3270939,
+              "mae": 5.2368952,
+              "bias": 0.4510435,
+              "ratio": 1.1340391,
+              "log_bias_sq": 0.0398109,
+              "log_variance": 0.1147977
+            },
+            "scale6": {
+              "rms_log": 0.316274,
+              "factor": 1.2275084,
+              "mae": 3.0473378,
+              "bias": 1.4009369,
+              "ratio": 1.1600354,
+              "log_bias_sq": 0.0460264,
+              "log_variance": 0.0540029
+            },
+            "scale26": {
+              "rms_log": 0.3865479,
+              "factor": 1.3120379,
+              "mae": 4.6527602,
+              "bias": 4.4033703,
+              "ratio": 1.2947327,
+              "log_bias_sq": 0.0907099,
+              "log_variance": 0.0587094
+            },
+            "latest": {
+              "rms_log": 0.3168473,
+              "factor": 1.2344297,
+              "mae": 3.0846508,
+              "bias": 1.3817602,
+              "ratio": 1.1630109,
+              "log_bias_sq": 0.0485614,
+              "log_variance": 0.0518308
+            },
+            "both": {
+              "rms_log": 0.3428507,
+              "factor": 1.2627817,
+              "mae": 3.5664968,
+              "bias": 2.7541727,
+              "ratio": 1.2216124,
+              "log_bias_sq": 0.0664786,
+              "log_variance": 0.051068
+            }
+          }
+        },
+        "wins": {
+          "prior": 7,
+          "scale6": 4,
+          "scale26": 10,
+          "latest": 7
+        },
+        "unpaired": {
+          "rms_log": 0.5097313,
+          "factor": 1.46541,
+          "mae": 7.1883507,
+          "bias": 1.232145,
+          "ratio": 1.1771672,
+          "log_bias_sq": 0.087732,
+          "log_variance": 0.172094
+        }
+      }
+    },
+    "by_hour": {
+      "8": {
+        "point": {
+          "prior": {
+            "rms_log": 0.2748698,
+            "factor": 1.2476654,
+            "mae": 9.467959,
+            "bias": -5.9087344,
+            "ratio": 0.892683,
+            "log_bias_sq": 0.0231849,
+            "log_variance": 0.0523685
+          },
+          "scale6": {
+            "rms_log": 0.0892798,
+            "factor": 1.0674847,
+            "mae": 2.8009033,
+            "bias": 0.9994257,
+            "ratio": 1.028318,
+            "log_bias_sq": 0.0016505,
+            "log_variance": 0.0063203
+          },
+          "scale26": {
+            "rms_log": 0.3268605,
+            "factor": 1.2169105,
+            "mae": 7.8357368,
+            "bias": -3.5388662,
+            "ratio": 0.9135724,
+            "log_bias_sq": 0.0119959,
+            "log_variance": 0.0948419
+          },
+          "latest": {
+            "rms_log": 0.0926082,
+            "factor": 1.0719659,
+            "mae": 3.0713429,
+            "bias": -0.0280633,
+            "ratio": 1.0110246,
+            "log_bias_sq": 0.0016154,
+            "log_variance": 0.0069609
+          },
+          "both": {
+            "rms_log": 0.219481,
+            "factor": 1.1348689,
+            "mae": 5.3580586,
+            "bias": -2.5920688,
+            "ratio": 0.9478957,
+            "log_bias_sq": 0.0049385,
+            "log_variance": 0.0432334
+          },
+          "common": {
+            "rms_log": 0.2393888,
+            "factor": 1.203854,
+            "mae": 8.0366352,
+            "bias": -3.5066603,
+            "ratio": 0.9478957,
+            "log_bias_sq": 0.0049385,
+            "log_variance": 0.0523685
+          }
+        },
+        "readings": {
+          "latest": {
+            "covered": 32,
+            "n": 32,
+            "coverage": 1.0,
+            "width_factor": 1.8446323,
+            "interval_score": 0.61228,
+            "below": 0,
+            "above": 0
+          },
+          "both": {
+            "covered": 29,
+            "n": 32,
+            "coverage": 0.90625,
+            "width_factor": 1.8046615,
+            "interval_score": 0.8808546,
+            "below": 0,
+            "above": 3
+          },
+          "prior": {
+            "covered": 31,
+            "n": 32,
+            "coverage": 0.96875,
+            "width_factor": 2.8522567,
+            "interval_score": 1.1353662,
+            "below": 0,
+            "above": 1
+          }
+        }
+      },
+      "10": {
+        "point": {
+          "prior": {
+            "rms_log": 0.2778931,
+            "factor": 1.2722833,
+            "mae": 7.5803787,
+            "bias": -3.5781142,
+            "ratio": 0.9220272,
+            "log_bias_sq": 0.0149795,
+            "log_variance": 0.062245
+          },
+          "scale6": {
+            "rms_log": 0.1288426,
+            "factor": 1.1026263,
+            "mae": 3.1541365,
+            "bias": 1.7791383,
+            "ratio": 1.0621208,
+            "log_bias_sq": 0.0040174,
+            "log_variance": 0.012583
+          },
+          "scale26": {
+            "rms_log": 0.3147419,
+            "factor": 1.2311535,
+            "mae": 6.0323198,
+            "bias": -1.7402902,
+            "ratio": 0.9436032,
+            "log_bias_sq": 0.00607,
+            "log_variance": 0.0929924
+          },
+          "latest": {
+            "rms_log": 0.1274416,
+            "factor": 1.1023587,
+            "mae": 3.0824,
+            "bias": 1.4462904,
+            "ratio": 1.0547488,
+            "log_bias_sq": 0.003387,
+            "log_variance": 0.0128544
+          },
+          "both": {
+            "rms_log": 0.1942287,
+            "factor": 1.1377981,
+            "mae": 3.8812971,
+            "bias": -0.5018925,
+            "ratio": 0.9933028,
+            "log_bias_sq": 0.000805,
+            "log_variance": 0.0369198
+          },
+          "common": {
+            "rms_log": 0.2510977,
+            "factor": 1.232845,
+            "mae": 6.5973908,
+            "bias": -1.2459973,
+            "ratio": 0.9933028,
+            "log_bias_sq": 0.000805,
+            "log_variance": 0.062245
+          }
+        },
+        "readings": {
+          "latest": {
+            "covered": 32,
+            "n": 32,
+            "coverage": 1.0,
+            "width_factor": 1.9342299,
+            "interval_score": 0.6597093,
+            "below": 0,
+            "above": 0
+          },
+          "both": {
+            "covered": 29,
+            "n": 32,
+            "coverage": 0.90625,
+            "width_factor": 1.9035788,
+            "interval_score": 0.7851742,
+            "below": 1,
+            "above": 2
+          },
+          "prior": {
+            "covered": 31,
+            "n": 32,
+            "coverage": 0.96875,
+            "width_factor": 3.1099601,
+            "interval_score": 1.1444054,
+            "below": 0,
+            "above": 1
+          }
+        }
+      },
+      "12": {
+        "point": {
+          "prior": {
+            "rms_log": 0.3074842,
+            "factor": 1.3043644,
+            "mae": 6.6841331,
+            "bias": -3.4322597,
+            "ratio": 0.9066381,
+            "log_bias_sq": 0.026753,
+            "log_variance": 0.0677935
+          },
+          "scale6": {
+            "rms_log": 0.1814261,
+            "factor": 1.1314315,
+            "mae": 3.0737913,
+            "bias": 0.7958779,
+            "ratio": 1.0443935,
+            "log_bias_sq": 0.0053652,
+            "log_variance": 0.0275503
+          },
+          "scale26": {
+            "rms_log": 0.3301673,
+            "factor": 1.2405276,
+            "mae": 5.0191376,
+            "bias": -1.9817824,
+            "ratio": 0.9278541,
+            "log_bias_sq": 0.0139459,
+            "log_variance": 0.0950646
+          },
+          "latest": {
+            "rms_log": 0.1820806,
+            "factor": 1.1320351,
+            "mae": 3.1097965,
+            "bias": 0.9029166,
+            "ratio": 1.0474857,
+            "log_bias_sq": 0.0054818,
+            "log_variance": 0.0276715
+          },
+          "both": {
+            "rms_log": 0.2156992,
+            "factor": 1.1543512,
+            "mae": 3.4313906,
+            "bias": -0.6202129,
+            "ratio": 0.9893802,
+            "log_bias_sq": 0.0037559,
+            "log_variance": 0.0427702
+          },
+          "common": {
+            "rms_log": 0.2674873,
+            "factor": 1.2486543,
+            "mae": 5.607112,
+            "bias": -1.2566899,
+            "ratio": 0.9893802,
+            "log_bias_sq": 0.0037559,
+            "log_variance": 0.0677935
+          }
+        },
+        "readings": {
+          "latest": {
+            "covered": 30,
+            "n": 32,
+            "coverage": 0.9375,
+            "width_factor": 2.0279729,
+            "interval_score": 0.8313062,
+            "below": 2,
+            "above": 0
+          },
+          "both": {
+            "covered": 29,
+            "n": 32,
+            "coverage": 0.90625,
+            "width_factor": 2.0018,
+            "interval_score": 0.8757502,
+            "below": 2,
+            "above": 1
+          },
+          "prior": {
+            "covered": 31,
+            "n": 32,
+            "coverage": 0.96875,
+            "width_factor": 3.3827143,
+            "interval_score": 1.2255191,
+            "below": 0,
+            "above": 1
+          }
+        }
+      },
+      "24": {
+        "point": {
+          "prior": {
+            "rms_log": 0.7213803,
+            "factor": 1.850481,
+            "mae": 3.1404811,
+            "bias": 2.9748758,
+            "ratio": 1.8119719,
+            "log_bias_sq": 0.3555333,
+            "log_variance": 0.1648561
+          },
+          "scale6": {
+            "rms_log": 0.8242543,
+            "factor": 2.1041933,
+            "mae": 4.3852373,
+            "bias": 4.3307843,
+            "ratio": 2.0872844,
+            "log_bias_sq": 0.5556345,
+            "log_variance": 0.1237607
+          },
+          "scale26": {
+            "rms_log": 0.7263446,
+            "factor": 1.9113618,
+            "mae": 3.6160741,
+            "bias": 3.4400249,
+            "ratio": 1.8543732,
+            "log_bias_sq": 0.3888581,
+            "log_variance": 0.1387184
+          },
+          "latest": {
+            "rms_log": 0.8700152,
+            "factor": 2.2053017,
+            "mae": 4.9484948,
+            "bias": 4.8785036,
+            "ratio": 2.1821026,
+            "log_bias_sq": 0.6278839,
+            "log_variance": 0.1290425
+          },
+          "both": {
+            "rms_log": 0.8045528,
+            "factor": 2.0832661,
+            "mae": 4.4094622,
+            "bias": 4.3395658,
+            "ratio": 2.0613829,
+            "log_bias_sq": 0.5410948,
+            "log_variance": 0.1062104
+          },
+          "common": {
+            "rms_log": 0.8402089,
+            "factor": 2.0776562,
+            "mae": 4.091522,
+            "bias": 4.0283373,
+            "ratio": 2.0613829,
+            "log_bias_sq": 0.5410948,
+            "log_variance": 0.1648561
+          }
+        },
+        "readings": {
+          "latest": {
+            "covered": 6,
+            "n": 32,
+            "coverage": 0.1875,
+            "width_factor": 2.5076106,
+            "interval_score": 4.6907287,
+            "below": 26,
+            "above": 0
+          },
+          "both": {
+            "covered": 8,
+            "n": 32,
+            "coverage": 0.25,
+            "width_factor": 2.4710997,
+            "interval_score": 4.1573018,
+            "below": 24,
+            "above": 0
+          },
+          "prior": {
+            "covered": 20,
+            "n": 32,
+            "coverage": 0.625,
+            "width_factor": 4.7376567,
+            "interval_score": 2.4682349,
+            "below": 12,
+            "above": 0
+          }
+        }
+      }
+    },
+    "wins": {
+      "prior": 13,
+      "scale6": 11,
+      "scale26": 15,
+      "latest": 17
+    },
+    "unpaired": {
+      "rms_log": 0.5312906,
+      "factor": 1.477661,
+      "mae": 7.5496631,
+      "bias": 0.1563479,
+      "ratio": 1.177175,
+      "log_bias_sq": 0.1376486,
+      "log_variance": 0.1446211
+    },
+    "readings": {
+      "latest": {
+        "covered": 100,
+        "n": 128,
+        "coverage": 0.78125,
+        "width_factor": 2.0638828,
+        "interval_score": 1.698506,
+        "below": 28,
+        "above": 0
+      },
+      "both": {
+        "covered": 95,
+        "n": 128,
+        "coverage": 0.7421875,
+        "width_factor": 2.0303429,
+        "interval_score": 1.6747702,
+        "below": 27,
+        "above": 6
+      },
+      "prior": {
+        "covered": 113,
+        "n": 128,
+        "coverage": 0.8828125,
+        "width_factor": 3.4529722,
+        "interval_score": 1.4933814,
+        "below": 12,
+        "above": 3
+      }
+    }
+  },
+  "sensitivity": {
+    "low": {
+      "passes": false,
+      "point": {
+        "prior": {
+          "rms_log": 0.4833809,
+          "factor": 1.4125912,
+          "mae": 6.3047587,
+          "bias": -0.0620106,
+          "ratio": 1.1979248,
+          "log_bias_sq": 0.1468412,
+          "log_variance": 0.0868158
+        },
+        "scale6": {
+          "rms_log": 0.4608871,
+          "factor": 1.318772,
+          "mae": 3.6040329,
+          "bias": 2.5122521,
+          "ratio": 1.2786654,
+          "log_bias_sq": 0.1698633,
+          "log_variance": 0.0425536
+        },
+        "scale26": {
+          "rms_log": 0.4833309,
+          "factor": 1.3951439,
+          "mae": 5.8159912,
+          "bias": -0.3071904,
+          "ratio": 1.143136,
+          "log_bias_sq": 0.1282045,
+          "log_variance": 0.1054043
+        },
+        "hold": {
+          "rms_log": 1.4339226,
+          "factor": 2.9520164,
+          "mae": 31.8096172,
+          "bias": 31.8096172,
+          "ratio": 2.9520164,
+          "log_bias_sq": 2.0135803,
+          "log_variance": 0.0425536
+        },
+        "healthy": {
+          "rms_log": 0.5111628,
+          "factor": 1.43967,
+          "mae": 6.7869437,
+          "bias": 3.60946,
+          "ratio": 1.3321753,
+          "log_bias_sq": 0.1744716,
+          "log_variance": 0.0868158
+        },
+        "healthy6": {
+          "rms_log": 0.3755875,
+          "factor": 1.2777684,
+          "mae": 3.6090876,
+          "bias": -0.7782865,
+          "ratio": 1.1110719,
+          "log_bias_sq": 0.0985123,
+          "log_variance": 0.0425536
+        },
+        "early": {
+          "rms_log": 0.5759008,
+          "factor": 1.5249013,
+          "mae": 8.2233999,
+          "bias": -1.2058126,
+          "ratio": 1.0668006,
+          "log_bias_sq": 0.1119523,
+          "log_variance": 0.2197095
+        },
+        "latest": {
+          "rms_log": 0.4744485,
+          "factor": 1.3290575,
+          "mae": 3.7329205,
+          "bias": 2.4276207,
+          "ratio": 1.2835944,
+          "log_bias_sq": 0.1808699,
+          "log_variance": 0.0442315
+        },
+        "both": {
+          "rms_log": 0.460591,
+          "factor": 1.3410436,
+          "mae": 4.3572532,
+          "bias": 0.6630904,
+          "ratio": 1.2042775,
+          "log_bias_sq": 0.1534986,
+          "log_variance": 0.0586455
+        },
+        "common": {
+          "rms_log": 0.4902187,
+          "factor": 1.4103489,
+          "mae": 6.0744949,
+          "bias": -0.0177079,
+          "ratio": 1.2042775,
+          "log_bias_sq": 0.1534986,
+          "log_variance": 0.0868158
+        }
+      },
+      "per_period": {
+        "evening": {
+          "prior": 0.4900203,
+          "scale6": 0.4936121,
+          "scale26": 0.4911297,
+          "hold": 1.4715518,
+          "healthy": 0.4987344,
+          "healthy6": 0.4089562,
+          "early": 0.6100977,
+          "latest": 0.5168305,
+          "both": 0.4971555,
+          "common": 0.5305367
+        },
+        "morning": {
+          "prior": 0.4766489,
+          "scale6": 0.4256535,
+          "scale26": 0.4754043,
+          "hold": 1.3952789,
+          "healthy": 0.5232961,
+          "healthy6": 0.3389494,
+          "early": 0.5395409,
+          "latest": 0.427889,
+          "both": 0.4208616,
+          "common": 0.446273
+        }
+      }
+    },
+    "high": {
+      "passes": false,
+      "point": {
+        "prior": {
+          "rms_log": 0.4213187,
+          "factor": 1.4011482,
+          "mae": 7.1556283,
+          "bias": -3.9247998,
+          "ratio": 1.0079211,
+          "log_bias_sq": 0.0906936,
+          "log_variance": 0.0868158
+        },
+        "scale6": {
+          "rms_log": 0.4096753,
+          "factor": 1.2791815,
+          "mae": 3.2275792,
+          "bias": 1.6476715,
+          "ratio": 1.2196871,
+          "log_bias_sq": 0.1252803,
+          "log_variance": 0.0425536
+        },
+        "scale26": {
+          "rms_log": 0.4449127,
+          "factor": 1.3608551,
+          "mae": 5.5523002,
+          "bias": -1.3508022,
+          "ratio": 1.0793537,
+          "log_bias_sq": 0.092543,
+          "log_variance": 0.1054043
+        },
+        "hold": {
+          "rms_log": 1.4339226,
+          "factor": 2.9520164,
+          "mae": 31.8096172,
+          "bias": 31.8096172,
+          "ratio": 2.9520164,
+          "log_bias_sq": 2.0135803,
+          "log_variance": 0.0425536
+        },
+        "healthy": {
+          "rms_log": 0.5111628,
+          "factor": 1.43967,
+          "mae": 6.7869437,
+          "bias": 3.60946,
+          "ratio": 1.3321753,
+          "log_bias_sq": 0.1744716,
+          "log_variance": 0.0868158
+        },
+        "healthy6": {
+          "rms_log": 0.3755875,
+          "factor": 1.2777684,
+          "mae": 3.6090876,
+          "bias": -0.7782865,
+          "ratio": 1.1110719,
+          "log_bias_sq": 0.0985123,
+          "log_variance": 0.0425536
+        },
+        "early": {
+          "rms_log": 0.56379,
+          "factor": 1.4982175,
+          "mae": 7.772206,
+          "bias": -2.8599991,
+          "ratio": 0.9847881,
+          "log_bias_sq": 0.0919613,
+          "log_variance": 0.2258978
+        },
+        "latest": {
+          "rms_log": 0.4370089,
+          "factor": 1.3000944,
+          "mae": 3.4729711,
+          "bias": 1.4121821,
+          "ratio": 1.2283111,
+          "log_bias_sq": 0.1469001,
+          "log_variance": 0.0440767
+        },
+        "both": {
+          "rms_log": 0.4293798,
+          "factor": 1.3202088,
+          "mae": 4.2471078,
+          "bias": -0.1489643,
+          "ratio": 1.1608908,
+          "log_bias_sq": 0.1283358,
+          "log_variance": 0.0560312
+        },
+        "common": {
+          "rms_log": 0.4638444,
+          "factor": 1.3949798,
+          "mae": 6.0938851,
+          "bias": -0.7786598,
+          "ratio": 1.1608908,
+          "log_bias_sq": 0.1283358,
+          "log_variance": 0.0868158
+        }
+      },
+      "per_period": {
+        "evening": {
+          "prior": 0.4504551,
+          "scale6": 0.4402579,
+          "scale26": 0.451622,
+          "hold": 1.4715518,
+          "healthy": 0.4987344,
+          "healthy6": 0.4089562,
+          "early": 0.5989553,
+          "latest": 0.4782294,
+          "both": 0.4661468,
+          "common": 0.5011922
+        },
+        "morning": {
+          "prior": 0.3900116,
+          "scale6": 0.3766173,
+          "scale26": 0.4381007,
+          "hold": 1.3952789,
+          "healthy": 0.5232961,
+          "healthy6": 0.3389494,
+          "early": 0.5262802,
+          "latest": 0.3914718,
+          "both": 0.3891545,
+          "common": 0.4232135
+        }
+      }
+    },
+    "female": {
+      "passes": false,
+      "point": {
+        "prior": {
+          "rms_log": 0.4400571,
+          "factor": 1.3862013,
+          "mae": 6.3127469,
+          "bias": -1.1930152,
+          "ratio": 1.1285193,
+          "log_bias_sq": 0.1068344,
+          "log_variance": 0.0868158
+        },
+        "scale6": {
+          "rms_log": 0.4076763,
+          "factor": 1.2777549,
+          "mae": 3.207817,
+          "bias": 1.3910824,
+          "ratio": 1.2096349,
+          "log_bias_sq": 0.1236464,
+          "log_variance": 0.0425536
+        },
+        "scale26": {
+          "rms_log": 0.4436345,
+          "factor": 1.3609523,
+          "mae": 5.581382,
+          "bias": -1.8904969,
+          "ratio": 1.057359,
+          "log_bias_sq": 0.0914072,
+          "log_variance": 0.1054043
+        },
+        "hold": {
+          "rms_log": 1.4339226,
+          "factor": 2.9520164,
+          "mae": 31.8096172,
+          "bias": 31.8096172,
+          "ratio": 2.9520164,
+          "log_bias_sq": 2.0135803,
+          "log_variance": 0.0425536
+        },
+        "healthy": {
+          "rms_log": 0.5111628,
+          "factor": 1.43967,
+          "mae": 6.7869437,
+          "bias": 3.60946,
+          "ratio": 1.3321753,
+          "log_bias_sq": 0.1744716,
+          "log_variance": 0.0868158
+        },
+        "healthy6": {
+          "rms_log": 0.3755875,
+          "factor": 1.2777684,
+          "mae": 3.6090876,
+          "bias": -0.7782865,
+          "ratio": 1.1110719,
+          "log_bias_sq": 0.0985123,
+          "log_variance": 0.0425536
+        },
+        "early": {
+          "rms_log": 0.5775591,
+          "factor": 1.5091835,
+          "mae": 7.9385972,
+          "bias": -3.1606964,
+          "ratio": 0.9555179,
+          "log_bias_sq": 0.0841745,
+          "log_variance": 0.2494001
+        },
+        "latest": {
+          "rms_log": 0.4243784,
+          "factor": 1.290233,
+          "mae": 3.3920195,
+          "bias": 1.4207309,
+          "ratio": 1.2185421,
+          "log_bias_sq": 0.1354868,
+          "log_variance": 0.0446102
+        },
+        "both": {
+          "rms_log": 0.4087314,
+          "factor": 1.3063564,
+          "mae": 4.2417781,
+          "bias": -0.6008644,
+          "ratio": 1.1259239,
+          "log_bias_sq": 0.1070102,
+          "log_variance": 0.0600512
+        },
+        "common": {
+          "rms_log": 0.4402567,
+          "factor": 1.379373,
+          "mae": 6.0690877,
+          "bias": -1.2996284,
+          "ratio": 1.1259239,
+          "log_bias_sq": 0.1070102,
+          "log_variance": 0.0868158
+        }
+      },
+      "per_period": {
+        "evening": {
+          "prior": 0.4514357,
+          "scale6": 0.4388041,
+          "scale26": 0.4521589,
+          "hold": 1.4715518,
+          "healthy": 0.4987344,
+          "healthy6": 0.4089562,
+          "early": 0.6243602,
+          "latest": 0.4669426,
+          "both": 0.4406886,
+          "common": 0.4783803
+        },
+        "morning": {
+          "prior": 0.4283763,
+          "scale6": 0.3739664,
+          "scale26": 0.434943,
+          "hold": 1.3952789,
+          "healthy": 0.5232961,
+          "healthy6": 0.3389494,
+          "early": 0.5266151,
+          "latest": 0.3770393,
+          "both": 0.3740538,
+          "common": 0.3985025
+        }
+      }
+    },
+    "male": {
+      "passes": false,
+      "point": {
+        "prior": {
+          "rms_log": 0.4412286,
+          "factor": 1.4166654,
+          "mae": 7.2111816,
+          "bias": -3.7127743,
+          "ratio": 1.0303483,
+          "log_bias_sq": 0.1078669,
+          "log_variance": 0.0868158
+        },
+        "scale6": {
+          "rms_log": 0.4516479,
+          "factor": 1.3133411,
+          "mae": 3.5947306,
+          "bias": 2.5762707,
+          "ratio": 1.2755958,
+          "log_bias_sq": 0.1614323,
+          "log_variance": 0.0425536
+        },
+        "scale26": {
+          "rms_log": 0.4779351,
+          "factor": 1.3929172,
+          "mae": 5.8473251,
+          "bias": 0.016635,
+          "ratio": 1.1517642,
+          "log_bias_sq": 0.1230177,
+          "log_variance": 0.1054043
+        },
+        "hold": {
+          "rms_log": 1.4339226,
+          "factor": 2.9520164,
+          "mae": 31.8096172,
+          "bias": 31.8096172,
+          "ratio": 2.9520164,
+          "log_bias_sq": 2.0135803,
+          "log_variance": 0.0425536
+        },
+        "healthy": {
+          "rms_log": 0.5111628,
+          "factor": 1.43967,
+          "mae": 6.7869437,
+          "bias": 3.60946,
+          "ratio": 1.3321753,
+          "log_bias_sq": 0.1744716,
+          "log_variance": 0.0868158
+        },
+        "healthy6": {
+          "rms_log": 0.3755875,
+          "factor": 1.2777684,
+          "mae": 3.6090876,
+          "bias": -0.7782865,
+          "ratio": 1.1110719,
+          "log_bias_sq": 0.0985123,
+          "log_variance": 0.0425536
+        },
+        "early": {
+          "rms_log": 0.5994622,
+          "factor": 1.5433785,
+          "mae": 8.2752231,
+          "bias": -1.2812209,
+          "ratio": 1.0625304,
+          "log_bias_sq": 0.1163557,
+          "log_variance": 0.2429991
+        },
+        "latest": {
+          "rms_log": 0.4836274,
+          "factor": 1.3357016,
+          "mae": 3.7942951,
+          "bias": 2.2362482,
+          "ratio": 1.2838934,
+          "log_bias_sq": 0.1896106,
+          "log_variance": 0.0442849
+        },
+        "both": {
+          "rms_log": 0.4780822,
+          "factor": 1.3589289,
+          "mae": 4.5941285,
+          "bias": 0.9494219,
+          "ratio": 1.2228831,
+          "log_bias_sq": 0.1674733,
+          "log_variance": 0.0610893
+        },
+        "common": {
+          "rms_log": 0.5042708,
+          "factor": 1.4212066,
+          "mae": 6.1313646,
+          "bias": 0.2440987,
+          "ratio": 1.2228831,
+          "log_bias_sq": 0.1674733,
+          "log_variance": 0.0868158
+        }
+      },
+      "per_period": {
+        "evening": {
+          "prior": 0.4695817,
+          "scale6": 0.4834188,
+          "scale26": 0.4837982,
+          "hold": 1.4715518,
+          "healthy": 0.4987344,
+          "healthy6": 0.4089562,
+          "early": 0.6197094,
+          "latest": 0.5268868,
+          "both": 0.5128255,
+          "common": 0.543647
+        },
+        "morning": {
+          "prior": 0.4109237,
+          "scale6": 0.4174662,
+          "scale26": 0.4719993,
+          "hold": 1.3952789,
+          "healthy": 0.5232961,
+          "healthy6": 0.3389494,
+          "early": 0.5785067,
+          "latest": 0.4360977,
+          "both": 0.4406077,
+          "common": 0.4615476
+        }
+      }
+    },
+    "wide": {
+      "passes": true,
+      "point": {
+        "prior": {
+          "rms_log": 0.4380965,
+          "factor": 1.3990763,
+          "mae": 6.718238,
+          "bias": -2.4860581,
+          "ratio": 1.0783422,
+          "log_bias_sq": 0.1051127,
+          "log_variance": 0.0868158
+        },
+        "scale6": {
+          "rms_log": 0.4292091,
+          "factor": 1.2938263,
+          "mae": 3.3535171,
+          "bias": 1.9763065,
+          "ratio": 1.2421864,
+          "log_bias_sq": 0.1416669,
+          "log_variance": 0.0425536
+        },
+        "scale26": {
+          "rms_log": 0.4589355,
+          "factor": 1.372872,
+          "mae": 5.6258171,
+          "bias": -0.9552285,
+          "ratio": 1.1035761,
+          "log_bias_sq": 0.1052175,
+          "log_variance": 0.1054043
+        },
+        "hold": {
+          "rms_log": 1.4339226,
+          "factor": 2.9520164,
+          "mae": 31.8096172,
+          "bias": 31.8096172,
+          "ratio": 2.9520164,
+          "log_bias_sq": 2.0135803,
+          "log_variance": 0.0425536
+        },
+        "healthy": {
+          "rms_log": 0.5111628,
+          "factor": 1.43967,
+          "mae": 6.7869437,
+          "bias": 3.60946,
+          "ratio": 1.3321753,
+          "log_bias_sq": 0.1744716,
+          "log_variance": 0.0868158
+        },
+        "healthy6": {
+          "rms_log": 0.3755875,
+          "factor": 1.2777684,
+          "mae": 3.6090876,
+          "bias": -0.7782865,
+          "ratio": 1.1110719,
+          "log_bias_sq": 0.0985123,
+          "log_variance": 0.0425536
+        },
+        "early": {
+          "rms_log": 0.4950294,
+          "factor": 1.4329828,
+          "mae": 6.8914863,
+          "bias": -2.7854573,
+          "ratio": 1.0295695,
+          "log_bias_sq": 0.096203,
+          "log_variance": 0.1488512
+        },
+        "latest": {
+          "rms_log": 0.4256672,
+          "factor": 1.3231353,
+          "mae": 4.3454099,
+          "bias": -0.1497758,
+          "ratio": 1.1790704,
+          "log_bias_sq": 0.1317202,
+          "log_variance": 0.0494724
+        },
+        "both": {
+          "rms_log": 0.4252466,
+          "factor": 1.340741,
+          "mae": 5.0276291,
+          "bias": -1.1011049,
+          "ratio": 1.1263222,
+          "log_bias_sq": 0.1159766,
+          "log_variance": 0.0648581
+        },
+        "common": {
+          "rms_log": 0.4503248,
+          "factor": 1.3931038,
+          "mae": 6.2995318,
+          "bias": -1.4953701,
+          "ratio": 1.1263222,
+          "log_bias_sq": 0.1159766,
+          "log_variance": 0.0868158
+        }
+      },
+      "per_period": {
+        "evening": {
+          "prior": 0.4581604,
+          "scale6": 0.4607065,
+          "scale26": 0.466111,
+          "hold": 1.4715518,
+          "healthy": 0.4987344,
+          "healthy6": 0.4089562,
+          "early": 0.5117667,
+          "latest": 0.451229,
+          "both": 0.4531358,
+          "common": 0.4777108
+        },
+        "morning": {
+          "prior": 0.4170684,
+          "scale6": 0.3952094,
+          "scale26": 0.4516461,
+          "hold": 1.3952789,
+          "healthy": 0.5232961,
+          "healthy6": 0.3389494,
+          "early": 0.4777061,
+          "latest": 0.3984691,
+          "both": 0.3953951,
+          "common": 0.4211617
+        }
+      }
+    },
+    "seed": {
+      "passes": false,
+      "point": {
+        "prior": {
+          "rms_log": 0.4378038,
+          "factor": 1.3991714,
+          "mae": 6.7271737,
+          "bias": -2.5175226,
+          "ratio": 1.0769278,
+          "log_bias_sq": 0.1048564,
+          "log_variance": 0.0868158
+        },
+        "scale6": {
+          "rms_log": 0.4292898,
+          "factor": 1.2939324,
+          "mae": 3.3557238,
+          "bias": 1.9856034,
+          "ratio": 1.2425565,
+          "log_bias_sq": 0.1417361,
+          "log_variance": 0.0425536
+        },
+        "scale26": {
+          "rms_log": 0.4590097,
+          "factor": 1.3729893,
+          "mae": 5.627514,
+          "bias": -0.9377762,
+          "ratio": 1.1042917,
+          "log_bias_sq": 0.1052856,
+          "log_variance": 0.1054043
+        },
+        "hold": {
+          "rms_log": 1.4339226,
+          "factor": 2.9520164,
+          "mae": 31.8096172,
+          "bias": 31.8096172,
+          "ratio": 2.9520164,
+          "log_bias_sq": 2.0135803,
+          "log_variance": 0.0425536
+        },
+        "healthy": {
+          "rms_log": 0.5111628,
+          "factor": 1.43967,
+          "mae": 6.7869437,
+          "bias": 3.60946,
+          "ratio": 1.3321753,
+          "log_bias_sq": 0.1744716,
+          "log_variance": 0.0868158
+        },
+        "healthy6": {
+          "rms_log": 0.3755875,
+          "factor": 1.2777684,
+          "mae": 3.6090876,
+          "bias": -0.7782865,
+          "ratio": 1.1110719,
+          "log_bias_sq": 0.0985123,
+          "log_variance": 0.0425536
+        },
+        "early": {
+          "rms_log": 0.5397083,
+          "factor": 1.4838821,
+          "mae": 7.8138248,
+          "bias": -2.1145139,
+          "ratio": 1.03421,
+          "log_bias_sq": 0.1051211,
+          "log_variance": 0.1861639
+        },
+        "latest": {
+          "rms_log": 0.451563,
+          "factor": 1.3106063,
+          "mae": 3.5521922,
+          "bias": 1.8112113,
+          "ratio": 1.2498326,
+          "log_bias_sq": 0.1597361,
+          "log_variance": 0.044173
+        },
+        "both": {
+          "rms_log": 0.4463902,
+          "factor": 1.3298229,
+          "mae": 4.2615296,
+          "bias": 0.1851687,
+          "ratio": 1.1764069,
+          "log_bias_sq": 0.1383579,
+          "log_variance": 0.0609063
+        },
+        "common": {
+          "rms_log": 0.4745247,
+          "factor": 1.4012883,
+          "mae": 6.0804445,
+          "bias": -0.5218952,
+          "ratio": 1.1764069,
+          "log_bias_sq": 0.1383579,
+          "log_variance": 0.0868158
+        }
+      },
+      "per_period": {
+        "evening": {
+          "prior": 0.4580626,
+          "scale6": 0.460767,
+          "scale26": 0.4661267,
+          "hold": 1.4715518,
+          "healthy": 0.4987344,
+          "healthy6": 0.4089562,
+          "early": 0.5978173,
+          "latest": 0.4933391,
+          "both": 0.4779691,
+          "common": 0.5145217
+        },
+        "morning": {
+          "prior": 0.4165609,
+          "scale6": 0.3953141,
+          "scale26": 0.4517807,
+          "hold": 1.3952789,
+          "healthy": 0.5232961,
+          "healthy6": 0.3389494,
+          "early": 0.4745362,
+          "latest": 0.4055056,
+          "both": 0.4124004,
+          "common": 0.4308304
+        }
+      }
+    }
+  }
+}

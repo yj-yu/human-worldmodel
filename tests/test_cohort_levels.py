@@ -167,3 +167,36 @@ def test_requires_every_planned_control_and_both_periods():
         c = study.pool([a, b])
         c[k]["rms_log"] = c["both"]["rms_log"]
         assert not study.gate(c, [a, b])
+
+
+def test_first_result_and_time_specific_calibration_failure_stay_visible():
+    locked = study.read()
+    assert locked["visits"] == 16
+    q = locked["primary"]
+    assert set(q["periods"]) == {"evening", "morning"}
+    assert q["passes"] is False
+    assert q["point"]["both"]["rms_log"] > q["point"]["prior"]["rms_log"]
+    assert (
+        q["point"]["scale6"]["mae"]
+        < q["point"]["both"]["mae"]
+        < q["point"]["prior"]["mae"]
+    )
+    assert (
+        q["point"]["both"]["rms_log"]
+        < q["point"]["common"]["rms_log"]
+        < q["unpaired"]["rms_log"]
+    )
+    assert q["readings"]["both"]["covered"] == 95
+    assert q["by_hour"]["24"]["readings"]["both"]["below"] == 24
+    for v in q["point"].values():
+        assert v["rms_log"] ** 2 == pytest.approx(
+            v["log_variance"] + v["log_bias_sq"], abs=3e-7
+        )
+    for stat in q["periods"].values():
+        for key, band in stat["all"]["readings"].items():
+            assert (
+                sum(h["readings"][key]["covered"] for h in stat["by_hour"].values())
+                == band["covered"]
+            )
+        assert stat["effective"]["both"]["median"] > 9000
+    assert {k for k, v in locked["sensitivity"].items() if v["passes"]} == {"wide"}
