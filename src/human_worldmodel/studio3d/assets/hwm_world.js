@@ -4121,6 +4121,7 @@
       ['#world/trial/individual', ['exposure', { tab: 'cohort', trialPage: 'individual' }]],
       ['#world/trial/variation', ['exposure', { tab: 'cohort', trialPage: 'individual', trialLens: 'variation' }]],
       ['#world/trial/fasting', ['exposure', { tab: 'cohort', trialPage: 'individual', trialLens: 'fasting' }]],
+      ['#world/trial/pioneer', ['exposure', { tab: 'cohort', trialPage: 'individual', trialLens: 'pioneer' }]],
       ['#world/trial/followup', ['exposure', { tab: 'cohort', trialPage: 'individual', trialLens: 'followup' }]],
       ['#world/trial/renal', ['exposure', { tab: 'cohort', trialPage: 'individual', trialLens: 'kidney' }]],
       ['#world/trial/validation', ['exposure', { tab: 'cohort', trialPage: 'evidence' }]],

@@ -65,6 +65,7 @@
    <div id="xp-vp-hour-graph" class="vp-plot" aria-hidden="true"></div>
    <small id="xp-vp-o-live" hidden><b id="xp-vp-o-current"></b><span id="xp-vp-o-compared"></span><span id="xp-vp-o-ref">${t('A · 가상 원본', 'A · Reference')}</span></small>
    ${S.TrialRenalUI.live()}
+   <small id="xp-vp-pn-live" hidden></small>
    <div class="vp-seek">${btn('play', t('재생', 'Play'))}${range('minute', t('투여 후 분', 'Minutes from event'), 0, 1440, 1, 90)}<small>24 h</small></div>
    <small id="xp-vp-anatomy"></small>
    <details><summary>${t('흡수·분포·제거 수지', 'Absorption & mass balance')}</summary><div id="xp-vp-mass"></div>
@@ -169,6 +170,7 @@
    ${S.TrialVariationUI.markup(t)}
    ${S.TrialRenalUI.markup(t)}
    ${S.TrialFollowupUI.markup(t)}
+   ${S.TrialPioneerUI.markup(t)}
    ${S.TrialLevelsUI.markup(t)}
   </section>`;
   }
@@ -220,6 +222,7 @@
    ${protocol(t)}
    ${S.TrialLevelsUI.bar(t)}
    ${S.TrialFollowupUI.bar(t)}
+   ${S.TrialPioneerUI.bar(t)}
    ${S.TrialScreenUI.banner(t)}
    <div class="vp-jump">${btn('to-main', t('집단 결과 보기 ↓', 'View cohort ↓'))}${btn('to-scene', t('3D와 혈장 농도 보기 ↓', 'View 3D & plasma ↓'))}</div><div class="vp-layout">${body(t)}${summary(t)}${recruitment(t)}${S.TrialScreenUI.markup(t)}${individual(t)}${S.TrialMatchingUI.markup(t)}${S.TrialParallelUI.markup(t)}${evidence(t)}</div>
    <small class="vp-caption">${t('실험용 가상 집단입니다. 개인 진단·약 선택·복용량 결정에 사용할 수 없습니다. 3D 형상은 공통 해부 모형입니다.', 'Research simulation only. Unsuitable for diagnosis, drug selection or dosing. The atlas geometry is shared.')}</small>

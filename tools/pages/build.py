@@ -114,6 +114,10 @@ def table_groups(scripts: list[tuple[str, bytes]], limit: int) -> dict[str, str]
         "hwm_studies.js",
         "hwm_meal_sample.js",
         "hwm_dynamics_example.js",
+        # Stable numerical models can share the cache lifetime of their data.
+        # Leave frequently changed controls in the small code packs.
+        "hwm_wrist_model.js", "hwm_daily_model.js",
+        "hwm_cgm_resolution_model.js", "hwm_meal_update_model.js",
     }
     tables = [
         (name, len(data))
@@ -156,7 +160,7 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
         # calculations with the other whole-body models, separate from UI.
         "hwm_trial_data.js", "hwm_trial_engine.js", "hwm_trial_parallel.js", "hwm_trial_cells.js",
         "hwm_trial_levels.js", "hwm_trial_targets.js", "hwm_trial_variation.js",
-        "hwm_trial_matching.js", "hwm_trial_renal.js", "hwm_trial_followup.js",
+        "hwm_trial_matching.js", "hwm_trial_renal.js", "hwm_trial_followup.js", "hwm_trial_pioneer.js",
         # Keep the parametric skin geometry with the body atlas and
         # leave the frequently changed trial controls in the code packs.
         "hwm_skin_model.js",

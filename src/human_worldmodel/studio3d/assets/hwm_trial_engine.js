@@ -316,6 +316,13 @@
   }
   function response(p, mg, weeks, stepped = false) {
     assert(typeof stepped === 'boolean' && number(weeks, 0, 52) && (!stepped || mg === 25), 'schedule');
+    return schedule(p, mg, weeks, stepped ? 4 : 0);
+  }
+  function pioneerResponse(p, weeks, switched = true) {
+    assert(number(weeks, 0, 52) && typeof switched === 'boolean', 'schedule');
+    return schedule(p, switched ? 25 : 10, weeks, switched ? 8 : 0);
+  }
+  function schedule(p, mg, weeks, atWeek) {
     let df = 0,
       dh = 0;
     function phase(dose, w) {
@@ -331,20 +338,41 @@
       dh = eh * dh + 0.466 * (-target * expm1(-t * kh) + (df - target) * kh * cross);
       df = df * ef - target * expm1(-t * kf);
     }
-    if (stepped) {
-      phase(10, min(weeks, 4));
-      phase(25, max(0, weeks - 4));
+    if (atWeek) {
+      phase(10, min(weeks, atWeek));
+      phase(25, max(0, weeks - atWeek));
     } else phase(mg, weeks);
     return {
       deltaFpg: df * MM,
       deltaA1c: dh,
       a1c: p.a1c + dh,
-      auc: area(p, stepped && weeks <= 4 ? 10 : mg),
+      auc: area(p, atWeek && weeks <= atWeek ? 10 : mg),
     };
   }
   // Apparent oral-event equivalents and central plasma, including lag and
   // carryover from previous events at periodicity. No organ concentrations.
+  // Prior oral events have crossed the 30 min lag. Sum their amplitudes once
+  // at the new day's origin, then propagate them with each exponential mode.
+  // The first time moment supplies the continuous limit as k approaches ka.
+  function pastEvents(history, mg, alpha, beta, ka) {
+    const weights = new Map();
+    let moment = 0;
+    for (const k of new Set([alpha, beta, ka])) {
+      let sum = 0;
+      for (let i = 0; i < history.length; i++) {
+        const age = 24 * (i + 1) - 0.5,
+          w = (history[i] / mg) * exp(-k * age);
+        sum += w;
+        if (k === ka) moment += age * w;
+      }
+      weights.set(k, sum);
+    }
+    return { weights, moment };
+  }
   function interval(p, mg, steady = true) {
+    return plasmaInterval(p, mg, steady, null);
+  }
+  function plasmaInterval(p, mg, steady, history) {
     area(p, mg);
     assert(typeof steady === 'boolean', 'interval');
     const { cl, vc, vp, ka } = p;
@@ -354,11 +382,17 @@
       total = k10 + k12 + k21,
       alpha = (total + sqrt(total * total - 4 * k10 * k21)) / 2,
       beta = (k10 * k21) / alpha;
+    const past = history && pastEvents(history, mg, alpha, beta, ka);
     function at(t) {
       const tau = steady && t < 0.5 ? 23.5 + t : max(0, t - 0.5);
-      const source = (k) => exp(-k * tau) / (steady ? -expm1(-k * 24) : 1);
+      const source = (k) =>
+        past
+          ? exp(-k * tau) + past.weights.get(k) * exp(-k * t)
+          : exp(-k * tau) / (steady ? -expm1(-k * 24) : 1);
       function absorb(k) {
         const v = source(ka);
+        if (past && abs(k - ka) < 1e-8)
+          return ka * (tau * exp(-ka * tau) + (t * past.weights.get(ka) + past.moment) * exp(-ka * t));
         return abs(k - ka) < 1e-8
           ? ka * v * (tau + (steady ? 24 / expm1(ka * 24) : 0))
           : (ka * (v - source(k))) / (k - ka);
@@ -386,7 +420,15 @@
     return { read, initial };
   }
   function kinetics(p, mg, steady = true) {
-    const { read, initial } = interval(p, mg, steady);
+    return peakWindow(interval(p, mg, steady));
+  }
+  function pioneerKinetics(p, day, switched = true) {
+    assert(number(day, 0, 363, true) && typeof switched === 'boolean', 'day');
+    const mg = (i) => (switched && i >= 56 ? 25 : 10);
+    const history = Array.from({ length: day }, (_, i) => mg(day - 1 - i));
+    return peakWindow(plasmaInterval(p, mg(day), false, history));
+  }
+  function peakWindow({ read, initial }) {
     // Locate the highest sampled peak before refining its neighborhood.
     const trace = Array.from({ length: 145 }, (_, i) => read(i / 6));
     const candidate = trace.reduce((a, b) => (a.plasma >= b.plasma ? a : b));
@@ -548,6 +590,7 @@
       .replace(/^(?:약물\s*(?:실험실|실험|연구)|drug lab|엠파글리플로진|empagliflozin)\s+/, '')
       .replace(/\s*(?:보여\s*줘|열어\s*줘|만들어\s*줘|주세요|시뮬레이션)$/, '')
       .trim();
+    if (/^pioneer\s*2$/.test(input)) return { tab: 'cohort', trialPage: 'individual', trialLens: 'pioneer' };
     const m =
       /^(?:가상\s*(?:임상\s*시험|환자|코호트)|임상\s*시험\s*시뮬레이터|virtual (?:clinical trial|trial|patients?|cohort))(?:\s+|$)/.exec(
         input,
@@ -585,6 +628,8 @@
       )
     )
       return { tab: 'cohort', trialPage: 'evidence', korea: true };
+    if (/^(?:52\s*주(?:\s*변화)?|8\s*주\s*전환|pioneer\s*2|52\s*weeks?|week 8 switch)$/.test(tail))
+      return { tab: 'cohort', trialPage: 'individual', trialLens: 'pioneer' };
     if (
       /^(?:추적\s*검사|12\s*주\s*(?:추적\s*)?검사|개인\s*예측\s*검증|safe[- ]?pak|follow[- ]?up|week 12 (?:test|visit))$/.test(
         tail,
@@ -677,6 +722,8 @@
     area,
     response,
     kinetics,
+    pioneerResponse,
+    pioneerKinetics,
     simulate,
     summarize,
     strata,

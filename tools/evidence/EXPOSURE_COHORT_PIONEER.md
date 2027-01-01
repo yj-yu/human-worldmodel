@@ -306,5 +306,6 @@ python -m tools.evidence.cohort_pioneer_score
 python -m tools.evidence.cohort_pioneer_diagnostics
 python -m tools.evidence.cohort_pioneer_tables
 python -m tools.evidence.cohort_pioneer_tables --csv > pioneer-summary.csv
-python -m pytest -q tests/test_cohort_pioneer*.py
+python -m tools.evidence.cohort_pioneer_browser
+python -m pytest -q tests/test_cohort_pioneer*.py tests/test_cohort_browser.py
 ```

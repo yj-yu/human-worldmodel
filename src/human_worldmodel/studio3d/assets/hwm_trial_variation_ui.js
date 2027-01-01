@@ -21,7 +21,7 @@
   const units = (m, t) => (kinetic(m) ? (m === 'plasma' ? 'ng/mL' : 'ng·h/mL') : C.units(m, t));
   const digits = (m) => (m === 'deltaA1c' ? 3 : 1);
   function intro(t) {
-    return `<div class="vp-lens">${V.group(k('lens'), { pair: t('원본과 비교', 'Compare'), followup: t('추적 검사', 'Follow-up'), targets: t('도달률', 'Rates'), variation: t('같은 조건의 개인차', 'Variability'), fasting: t('공복혈당 미상', 'Missing FPG'), kidney: t('eGFR 미상', 'Missing eGFR'), levels: t('모의 채혈', 'Plasma samples') })}</div>
+    return `<div class="vp-lens">${V.group(k('lens'), { pair: t('원본과 비교', 'Compare'), followup: t('추적 검사', 'Follow-up'), pioneer: t('52주 변화', '52 weeks'), targets: t('도달률', 'Rates'), variation: t('같은 조건의 개인차', 'Variability'), fasting: t('공복혈당 미상', 'Missing FPG'), kidney: t('eGFR 미상', 'Missing eGFR'), levels: t('모의 채혈', 'Plasma samples') })}</div>
      <div id="xp-vp-compact" hidden><span id="xp-vp-profile"></span>${btn('expand', t('입력값 편집', 'Edit inputs'), 'aria-controls="xp-vp-editor" aria-expanded="false"')}</div>`;
   }
   function markup(t) {
@@ -497,7 +497,16 @@
       mark('lens', mode);
       show('compact', mode !== 'pair');
       fold(expanded || !node('edit-error').hidden);
-      for (const key of ['pair', 'followup', 'variation', 'fasting', 'kidney', 'levels', 'targets'])
+      for (const key of [
+        'pair',
+        'followup',
+        'pioneer',
+        'variation',
+        'fasting',
+        'kidney',
+        'levels',
+        'targets',
+      ])
         show(key, mode === key);
       node('fpg').disabled = mode === 'fasting';
       node('fpg').closest('label').hidden = mode === 'fasting';
@@ -541,6 +550,7 @@
       masked: () => mode === 'fasting',
       kidney: () => mode === 'kidney',
       followup: () => mode === 'followup',
+      pioneer: () => mode === 'pioneer',
       dispose() {
         resize.disconnect();
         clear();

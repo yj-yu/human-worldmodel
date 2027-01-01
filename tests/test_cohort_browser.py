@@ -993,3 +993,113 @@ def test_study_replay_matches_refits_without_identifiers_or_assessment_leakage()
             assert pred == pytest.approx(expect, abs=1e-8)
             rare.add(pred["unusual"])
     assert rare == {True, False}
+
+
+def test_pioneer_arm_archive_is_reproducible_and_separate_from_synthetic_edits():
+    from tools.evidence import cohort_pioneer_browser as module
+
+    assert module.ASSET.read_text() == module.render()
+    archive = module.build()
+    assert archive["main"]["visits"]["26"]["rates"]["7.0"]["yes"] == 158
+    assert archive["main"]["visits"]["52"]["fpg"]["n"] == 378
+    assert archive["registry"]["means"]["duration"] > 10
+    assert archive["main"]["mae"]["simulated"] < archive["main"]["mae"]["adjusted"]
+    assert sum(len(v["rows"]) for v in archive["groups"].values()) == 18
+    assert sum(v["n"] for v in archive["sex"].values()) == 410
+    assert all("observed" not in v for v in archive["sex"].values())
+    assert archive["shape"]["26"]["rates"]["7.0"]["shape_contribution"] < -10
+
+
+def test_finite_daily_plasma_and_personal_pioneer_projection_match_python():
+    from human_worldmodel.trials import pioneer
+    from tools.evidence import cohort_pioneer as model
+
+    got = node("""
+    for(const file of ['followup','pioneer_data','pioneer'])require('./hwm_trial_'+file+'.js');
+    const M=HWMStudio.TrialPioneer;
+    const fixed=JSON.stringify(HWMStudio.TrialPioneerData);
+    for(const command of ["가상 임상시험 52주", "가상 환자 8주 전환", "PIONEER 2", "virtual trial pioneer 2", "virtual patient 52 weeks"])
+        assert.deepEqual(T.request(command),{tab:'cohort',trialPage:'individual',trialLens:'pioneer'});
+    assert.equal(T.request("가상 환자 52주 HbA1c 8.1").invalid,true);
+    const people=T.generate({n:54,seed:1245});
+    const q=people[1], m=M.project(q);
+    for(const day of [null,NaN,Infinity,-1,1.23,'56',true,364])assert.throws(()=>m.day(day),RangeError);
+    for(const w of [-1,'52',52.01,NaN])assert.throws(()=>m.predict(w),RangeError);
+    for(const s of [null,0,'no',{},[]]){
+        assert.throws(()=>m.day(1,s),RangeError);
+        assert.throws(()=>m.predict(26,s),RangeError);
+    }
+    assert.throws(()=>m.day(56).curve.read(24.001),RangeError);
+    assert.deepEqual(M.project({...q,egfr:59.9,duration:0}).excluded.sort(),['duration','egfr']);
+    assert.equal(M.project({...q,egfr:59.9}).predict(26).adjusted,null);
+    assert.equal(M.project({...q,duration:0}).predict(52).adjusted,null);
+    const hours=[0,.001,.4999,.5,.5001,1.5,8,23.99,24];
+    const days=[];
+    const rows=people.map((q,i)=>{
+        const before=JSON.stringify(q);
+        const v=M.project(q);
+        const other=M.project({...q,group:(q.group+1)%5,effects:Array(6).fill(-.5)});
+        const results=[0,7.99,8,8.01,26,52].map(w=>{
+            const a=v.predict(w),b=v.predict(w,false);
+            assert.deepEqual(a,other.predict(w));
+            assert.equal(b.adjusted,null);
+            if(w!==26 && w!==52)assert.equal(a.adjusted,null);
+            if(w<=8)assert.deepEqual(a,b);
+            return {w,a,b};
+        });
+        if(i<4)for(const switched of [true,false]){
+            for(const t of [0,1,54,55,56,57,181,363]){
+                const {mg,y,carry,curve}=v.day(t,switched);
+                assert.deepEqual(y,v.predict((t+1)/7,switched));
+                assert.equal(mg,switched&&t>=56?25:10);
+                assert.equal(carry+mg,curve.initial);
+                if(t===0)assert.equal(carry,0);
+                if(t>0) {
+                    const prev=v.day(t-1,switched).curve.read(24);
+                    assert.ok(Math.abs(prev.mass-carry)<1e-10);
+                    assert.ok(Math.abs(prev.plasma-curve.read(0).plasma)<1e-9);
+                }
+                for(const d of curve.trace){
+                    assert.ok(Math.abs(d.depot+d.central+d.peripheral+d.eliminated-curve.initial)<1e-10);
+                    assert.ok(d.plasma<=curve.peak.plasma);
+                }
+                days.push({i,t,switched,initial:curve.initial,trace:hours.map(h=>curve.read(h))});
+            }
+        }
+        assert.equal(before,JSON.stringify(q));
+        return {i,results,excluded:v.excluded,unusual:v.unusual};
+    });
+    assert.equal(JSON.stringify(HWMStudio.TrialPioneerData),fixed);
+    print({days,rows,hours});
+    """)
+    people = g.generate(n=54, seed=1245)
+    eligible = model.screen(people)
+    params = r.parameters(people, background="metformin", variable=False)
+    vals = model.predictions({k: v[eligible] for k, v in people.items() if k != "group"})
+    rank = eligible.cumsum() - 1
+    assert eligible.any() and not eligible.all()
+    for row in got["rows"]:
+        i = row["i"]
+        assert bool(row["excluded"]) != eligible[i]
+        for x in row["results"]:
+            w = x["w"]
+            for key, switch in [("a", True), ("b", False)]:
+                y = pioneer.change(params, w, switch=switch)
+                z = x[key]
+                assert z["a1c"] == pytest.approx(y["a1c"][i], abs=1e-9)
+                assert z["deltaFpg"] == pytest.approx(y["delta_fpg"][i], abs=1e-9)
+                if eligible[i] and switch and w in model.DATES:
+                    expected = people["a1c"][i] + vals[w]["adjusted"][rank[i]]
+                    assert z["adjusted"] == pytest.approx(expected, abs=1e-8)
+                    assert row["unusual"] == vals[w]["unusual"][rank[i]]
+                else:
+                    assert z["adjusted"] is None
+    for case in got["days"]:
+        i = case["i"]
+        p = {k: v[i : i + 1] for k, v in params.items()}
+        y = pioneer.plasma_day(p, case["t"], got["hours"], switch=case["switched"])
+        assert case["initial"] == pytest.approx(y.pop("opening").item(), abs=1e-9)
+        for field, values in y.items():
+            np.testing.assert_allclose(
+                [x[field] for x in case["trace"]], values[0], rtol=1e-9, atol=1e-9
+            )

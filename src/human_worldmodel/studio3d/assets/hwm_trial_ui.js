@@ -217,14 +217,16 @@
     const renal = S.TrialRenalUI.create({ node, t, listen, toggle, mark, draw, write, show, html, set, val });
     const maskedKidney = () => isCase() && personal.kidney();
     const isVisit = () => isCase() && personal.followup();
+    const isPioneer = () => isCase() && personal.pioneer();
+    const studyOutside = (q) => (isPioneer() ? S.TrialPioneer : S.TrialFollowup).outside(q);
     function nextStudy() {
       for (let i = 1; i <= people.length; i++) {
         const j = (index + i) % people.length;
-        if (!S.TrialFollowup.outside(people[j]).length) return j;
+        if (!studyOutside(people[j]).length) return j;
       }
       return -1;
     }
-    const study = S.TrialFollowupUI.create({
+    const replayControls = {
       t,
       node,
       write,
@@ -241,6 +243,15 @@
         const i = nextStudy();
         if (i === index) restore();
         else if (i !== -1) choose(i);
+      },
+    };
+    const study = S.TrialFollowupUI.create(replayControls);
+    const pioneerLab = S.TrialPioneerUI.create({
+      ...replayControls,
+      moveTo(m) {
+        stop();
+        minute = m;
+        draw();
       },
     });
     let kidneyView = null;
@@ -290,6 +301,7 @@
     });
     function clearCase() {
       kidneyView = null;
+      pioneerLab.clear();
       study.clear();
       renal.clear();
       trialLevels.clear();
@@ -741,11 +753,14 @@
         minute = previousMinute;
         previousMinute = null;
       }
-      const visit = isVisit();
-      show('protocol', !evidence && !levels && !visit);
+      const visit = isVisit(),
+        pioneer = isPioneer();
+      show('protocol', !evidence && !levels && !visit && !pioneer);
+      show('pn-bar', pioneer);
+      show('pn-live', pioneer);
       show('u-bar', visit);
       show('l-bar', levels);
-      show('period', !levels);
+      show('period', !levels && !pioneer);
       const multi = page === 'parallel' && parallel.three();
       show('dose-controls', !multi);
       show('r-schedule', multi);
@@ -795,8 +810,11 @@
       selected = baselineRow;
       if (isCase()) {
         if (!editor) loadEditor();
-        if (visit) {
-          selected = study.render(editor, !!S.TrialFollowup.outside(editor).length && nextStudy() !== -1);
+        if (visit || pioneer) {
+          selected = (pioneer ? pioneerLab : study).render(
+            editor,
+            !!studyOutside(editor).length && nextStudy() !== -1,
+          );
         } else if (kidney) {
           kidneyView = renal.render(editor, protocol, val('period') === 'repeat');
           selected = kidneyView.row.y ? kidneyView.row : { q: editor };
@@ -833,6 +851,9 @@
           return;
         }
         show('z-live', true);
+      } else if (pioneer) {
+        kinetic = selected.curve;
+        originalCurve = selected.other;
       } else if (visit) {
         kinetic = T.kinetics(selected.p, selected.mg, val('period') === 'repeat');
         originalCurve = null;
@@ -908,7 +929,8 @@
       const s = kinetic.read(min(24, minute / 60)),
         p = selected.q;
       set('minute', floor(minute));
-      if (sampling()) trialLevels.clock(minute);
+      if (isPioneer()) pioneerLab.clock(minute, s);
+      else if (sampling()) trialLevels.clock(minute);
       else if (isCase()) personal.clock(minute);
       node('minute').setAttribute('aria-valuetext', clock(minute));
       write('now', num(s.plasma));
@@ -923,13 +945,15 @@
           ? trialLevels.example()
             ? t('혈장 농도 · 추정 경로 예시', 'Plasma · Estimated example')
             : t('혈장 농도 · 가상 원본', 'Plasma · Simulated reference')
-          : isVisit()
-            ? selected.mg
-              ? t('혈장 예시 · ', 'Plasma example · ') + selected.mg + ' mg'
-              : t('일반 치료 · 엠파글리플로진 없음', 'Usual care · No empagliflozin')
-            : kidneyView
-              ? t('혈장 농도', 'Plasma') + ' · eGFR ' + kidneyView.tag
-              : t('혈장 농도', 'Plasma concentration'),
+          : isPioneer()
+            ? pioneerLab.label()
+            : isVisit()
+              ? selected.mg
+                ? t('혈장 예시 · ', 'Plasma example · ') + selected.mg + ' mg'
+                : t('일반 치료 · 엠파글리플로진 없음', 'Usual care · No empagliflozin')
+              : kidneyView
+                ? t('혈장 농도', 'Plasma') + ' · eGFR ' + kidneyView.tag
+                : t('혈장 농도', 'Plasma concentration'),
       );
       const info = {
         vein: t(
@@ -964,8 +988,11 @@
         return;
       }
       const overlay = C.overlay(t, p, s);
-      q('stamp').textContent =
-        sampling() || val('period') === 'first' ? t('첫날', 'DAY 1') : t('반복', 'STEADY');
+      q('stamp').textContent = isPioneer()
+        ? pioneerLab.stamp()
+        : sampling() || val('period') === 'first'
+          ? t('첫날', 'DAY 1')
+          : t('반복', 'STEADY');
       scene.set({
         model: overlay,
         row: { overlay, minute },
@@ -1027,6 +1054,7 @@
       choose((index + delta + people.length) % people.length);
     }
     function restore() {
+      pioneerLab.clear();
       study.clear();
       renal.clear();
       trialLevels.clear();
@@ -1187,8 +1215,8 @@
         active = true;
         if (!started) {
           simulate();
-          if (isVisit()) {
-            const first = people.findIndex((q) => !S.TrialFollowup.outside(q).length);
+          if (isVisit() || isPioneer()) {
+            const first = people.findIndex((q) => !studyOutside(q).length);
             if (first >= 0) index = first;
           }
           if (isScreen()) eligibility.startPool(design, people[index].id, initial.preset);
@@ -1232,6 +1260,7 @@
         cross.reset();
         personal.dispose();
         renal.dispose();
+        pioneerLab.dispose();
         study.dispose();
         editor = null;
         people = null;

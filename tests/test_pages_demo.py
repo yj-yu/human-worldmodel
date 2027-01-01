@@ -196,13 +196,14 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     assert sources["hwm_beat_data.js"].startswith("hwm_tables_")
     assert sources["hwm_collection_data.js"].startswith("hwm_tables_")
     assert sources["hwm_collection_fit.js"].startswith("hwm_pack_")
-    for suffix in ("data", "engine", "parallel", "cells", "levels", "targets", "variation", "matching", "renal", "followup"):
+    for suffix in ("data", "engine", "parallel", "cells", "levels", "targets", "variation", "matching", "renal", "followup", "pioneer"):
         assert sources[f"hwm_trial_{suffix}.js"] == "hwm_body_geometry.js"
+    assert sources["hwm_trial_pioneer_data.js"].startswith("hwm_tables_")
     assert sources["hwm_dynamics.js"] == "hwm_body_geometry.js"
     assert sources["hwm_thermal_network.js"] == "hwm_body_geometry.js"
     assert sources["hwm_skin_model.js"] == "hwm_body_geometry.js"
     for suffix in ("charts", "evidence", "view", "ui", "parallel_ui", "variation_ui",
-                   "paths_ui", "cells_ui", "order_ui", "levels_ui", "screen_ui", "targets_ui", "responder_ui", "matching_ui", "renal_ui", "followup_ui"):
+                   "paths_ui", "cells_ui", "order_ui", "levels_ui", "screen_ui", "targets_ui", "responder_ui", "matching_ui", "renal_ui", "followup_ui", "pioneer_ui"):
         assert sources[f"hwm_trial_{suffix}.js"].startswith("hwm_pack_")
     for tissue in ("islet_network", "tissue_scene", "pathway_scene"):
         assert sources[f"hwm_{tissue}.js"] == "hwm_micro_geometry.js"
@@ -29764,6 +29765,83 @@ def test_synthetic_trial_compares_age_sex_and_assay_controls_without_changing_en
     field("m-all").locator("summary").click()
     field("m-method").locator("summary").click()
     assert field("m-method").locator('a[href="./research/trial-response.html"]').is_visible()
+    assert page.eval_on_selector("#xp-cohort", "el=>el.scrollWidth<=el.clientWidth+2")
+    assert page.inner_text("#w-events") == before
+
+
+def test_synthetic_trial_follows_364_days_and_separates_fixed_clinical_aggregates(staged_page):
+    page, base, hold, _ = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1440, "height": 920})
+    page.goto(base + "?lang=ko#world/trial/pioneer", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#xp-vp-pioneer:visible #xp-vp-pn-plot svg:visible")
+    page.context.set_offline(True)
+    before = page.inner_text("#w-events")
+
+    def field(k):
+        return page.locator("#xp-vp-" + k)
+
+    def read(k):
+        return field(k).inner_text()
+
+    def press(k, v):
+        page.click(f'[data-xp-vp-{k}="{v}"]')
+
+    def slide(k, v):
+        field(k).evaluate(
+            '(el, x) => { el.value = x; el.dispatchEvent(new Event("input")) }', v
+        )
+
+    assert read("id") == "S0002" and field("period").is_hidden()
+    assert read("now") == "260.4" and "110.8" in read("pn-live")
+    assert read("pn-carry") == "2.69" and "7.28" in read("pn-visits")
+    assert "37.9%" in read("pn-arm") and "28.5%" in read("pn-arm")
+    assert "−1.444" in read("pn-groups")
+    press("pn-jump", 1)
+    assert read("now") == "99.8" and read("pn-carry") == "0.00"
+    press("pn-jump", 56)
+    assert read("now") == "110.8"
+    slide("minute", 1440)
+    last = read("now")
+    press("pn-jump", 57)
+    slide("minute", 0)
+    assert read("now") == last and read("pn-carry") == "2.69"
+    slide("pn-scrub", 58)
+    assert field("pn-day").input_value() == "58"
+    assert float(read("now")) > float(last)
+    press("pn-jump", 364)
+    assert read("pn-a1c") == "6.83" and "52.00" in read("pn-elapsed")
+    assert "382" in read("pn-arm")
+    press("pn-plan", "stay")
+    assert read("pn-a1c") == "6.92" and read("now") == "11.9"
+    press("pn-plan", "switch")
+    press("pn-jump", 57)
+    press("pn-visit", 26)
+    field("pn-details").locator("summary").click()
+    assert "158 / 395" in read("pn-missing") and "−10.52" in read("pn-reason")
+    press("pn-balance", "registry")
+    assert "10.71" in read("pn-balance-note") and "−0.550" in read("pn-arm")
+    press("pn-mode", "error")
+    assert "−0.944" in read("pn-groups")
+    field("pn-part").select_option("race")
+    assert "Asian" in read("pn-groups") and "n = 21" in read("pn-groups")
+    field("pn-part").select_option("sex")
+    assert field("pn-error-controls").is_hidden() and read("pn-groups").count("—") == 2
+    fixed = read("pn-arm"), read("pn-groups")
+    field("expand").click()
+    slide("egfr", 59)
+    assert field("pn-domain").is_visible() and "—" in read("pn-visits")
+    assert read("now") != "260.4" and fixed == (read("pn-arm"), read("pn-groups"))
+    field("restore").click()
+    assert read("now") == "260.4" and field("pn-domain").is_hidden()
+    press("lens", "followup")
+    assert field("pn-bar").is_hidden() and field("period").is_visible()
+    press("lens", "pioneer")
+    assert fixed == (read("pn-arm"), read("pn-groups"))
+    page.set_viewport_size({"width": 320, "height": 844})
+    field("pn-part").select_option("ethnicity")
     assert page.eval_on_selector("#xp-cohort", "el=>el.scrollWidth<=el.clientWidth+2")
     assert page.inner_text("#w-events") == before
 

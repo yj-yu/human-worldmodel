@@ -94193,3 +94193,52 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
 #xp-cohort .vp-u-chart:focus-within{outline:2px solid #80eada;outline-offset:3px;border-radius:6px}
 #xp-shell #xp-cohort #xp-vp-u-week{position:absolute;inset:0 13px 0 26px;width:calc(100% - 39px);height:100%;opacity:0;margin:0;cursor:ew-resize}
 #xp-cohort #xp-vp-u-timing{font-size:12px;line-height:1.55;color:#b9d2e6;font-variant-numeric:tabular-nums}
+
+/* The PIONEER timeline uses a daily history. Its trial checks stay independent. */
+#xp-cohort #xp-vp-pioneer{container:vpVisit / inline-size}
+#xp-cohort .vp-pn-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px}
+#xp-cohort :is(.vp-pn-bar,#xp-vp-pioneer) .xp-switch{flex-wrap:wrap}
+#xp-cohort .vp-pn-seek{flex-basis:100%;display:grid;grid-template-columns:76px minmax(0,1fr) 52px;align-items:center;gap:6px;font-size:13px;font-variant-numeric:tabular-nums;color:#cdf8ef}
+#xp-cohort .vp-pn-seek b:last-child{color:#ffcd93;text-align:end}
+#xp-cohort #xp-vp-pn-live{color:#b5c7fb}
+#xp-cohort #xp-vp-pn-domain{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+#xp-cohort #xp-vp-pn-plot{height:165px}
+#xp-cohort #xp-vp-pn-plot svg{display:block;font-variant-numeric:tabular-nums}
+#xp-shell #xp-cohort #xp-vp-pn-scrub{position:absolute;inset:0 13px 0 26px;width:calc(100% - 39px);height:100%;margin:0;opacity:0;cursor:ew-resize}
+#xp-cohort .vp-pn-key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:12px}
+#xp-cohort .vp-pn-key span{display:flex;align-items:center;gap:6px;color:#67ead4}
+#xp-cohort .vp-pn-key span:before{content:"";width:21px;border-top:2px solid}
+#xp-cohort .vp-pn-key span+span{color:#a8baff}
+#xp-cohort .vp-pn-key span+span:before{border-top-style:dashed}
+#xp-cohort #xp-vp-pn-warning{color:#ffc380}
+#xp-cohort .vp-pn-section{display:grid;gap:9px;grid-template-columns:minmax(0,1fr);border-top:1px solid #325165;padding-top:15px;margin-top:4px}
+#xp-cohort .vp-pn-section b{font-size:13px}
+#xp-cohort .vp-pn-section .vp-pn-kicker{letter-spacing:.095em;color:#94cdff;font-size:11px;font-weight:750}
+#xp-cohort .vp-pn-finding{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:9px;padding:11px 12px;border-radius:10px;border:1px solid #324756;background:#112a37}
+#xp-cohort .vp-pn-finding b{color:#fff1c9;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#xp-cohort #xp-vp-pioneer :is(td,th){font-size:13px;white-space:normal;padding:7px}
+#xp-cohort #xp-vp-pioneer td small{display:block;font-size:11px;color:#91b1c5}
+#xp-cohort #xp-vp-pioneer details>*+*{display:block;margin-top:9px}
+#xp-cohort :is(#xp-vp-pn-groups,#xp-vp-pn-arm,#xp-vp-pn-visits) td:nth-child(3){color:#75ebd8}
+#xp-cohort :is(#xp-vp-pn-groups,#xp-vp-pn-arm,#xp-vp-pn-visits) td:nth-child(4){color:#c1c5ff}
+#xp-cohort #xp-vp-pn-score{color:#ffcf92}
+@container vpVisit (max-width:455px){
+ #xp-cohort #xp-vp-pioneer :is(td,th){font-size:11px;padding:6px 3px}
+ #xp-cohort .vp-pn-finding{padding:9px 8px}
+ #xp-cohort .vp-pn-finding b{font-size:12px}
+}
+@container vpVisit (max-width:336px){
+ #xp-cohort .vp-pn-finding{grid-template-columns:1fr;gap:4px}
+ #xp-cohort .vp-pn-key{font-size:11px;gap:4px 9px}
+}
+@media (max-width:899px){
+ #xp-cohort .vp-pn-bar .xp-switch{flex:1 1 auto}
+ #hwm-world #xp-shell #xp-cohort .vp-pn-bar .xp-switch button{flex:1 1 auto;font-size:12px;padding:6px 7px}
+ #xp-cohort .vp-pn-seek{grid-template-columns:58px minmax(0,1fr) 45px;font-size:12px}
+}
+#xp-cohort #xp-vp-pioneer :is(td,th){overflow-wrap:normal;word-break:normal}
+#xp-cohort #xp-vp-pioneer td:not(:first-child){white-space:nowrap}
+@container vpVisit (max-width:296px){
+ #xp-cohort #xp-vp-pioneer :is(td,th){padding-inline:2px}
+ #xp-cohort #xp-vp-pn-means td:first-child{overflow-wrap:anywhere}
+}
