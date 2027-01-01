@@ -1,5 +1,7 @@
 # Public-data checks for the studio
 
+[One forecast per trial participant in SAFE-PAK](EXPOSURE_COHORT_SAFEPAK.md) compares [baseline forecasts fixed before scoring](EXPOSURE_COHORT_SAFEPAK_PLAN.md), week 12 measurements and internal ridge fits against recorded week 24 HbA1c. A post hoc audit checks repeated laboratory panels.
+
 [Generating synthetic adults and comparing trial means](EXPOSURE_COHORT.md) covers ten historical fixed-dose studies and one separate stepped study. [Study plan](EXPOSURE_COHORT_PLAN.md) · [Survey fit](EXPOSURE_COHORT_FIT.md) · [Locked predictions and later survey](EXPOSURE_COHORT_LOCK.md)
 
 [How much can a second assay narrow kidney scenarios?](EXPOSURE_COHORT_RENAL.md) A [locked](EXPOSURE_COHORT_RENAL_PLAN.md) quantile model tested in 392 later and 619 earlier US survey participants. [Explore missing eGFR](https://yj-yu.github.io/human-worldmodel/?lang=en#world/trial/renal) and inspect how errors propagate through the synthetic plasma and response calculations.
