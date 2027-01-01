@@ -29,4 +29,10 @@
 
 5일째에는 전날까지 몸에 남은 약물이 계속 순환합니다. 직전까지 이미 나온 약물은 이번 배출률에서 빼고, 이동 중인 소변과 초기 방광에는 약물이 없다고 가정했습니다. 이 가정, 요관 속도, 장기별 양, 가상 채취 농도는 해당 연구에서 검증하지 못했습니다. 두 연구의 평균만으로 개인별 변이와 인과관계를 확정할 수 없습니다.
 
-[계산과 수치 검증](../tools/evidence/EXPOSURE_ROUTES.md) · [연구별 오차](../tools/evidence/EXPOSURE_RATE.md) · [관측 단위와 표본 확인](../tools/evidence/EXPOSURE_ROUTE.md) · [정리 자료와 이용 조건](../tools/evidence/EXPOSURE_CURATED.md#attribution-and-files) · [약물 분포](164-drug-distribution.md)
+## 다른 연구팀의 전신 모형으로도 설명되는가?
+
+2026년 10월 발표된 전신 약동학 모형과 이 프로젝트의 기본 모형에 같은 연구 조건을 적용했습니다. 6개 신기능 저하군의 채혈 결과를 두 모형에 입력하지 않고 36시간 이후 23개 관측값을 비교했습니다. 혈장 평균 절대 오차는 각각 7.16과 4.55 ng/mL였습니다. 배수로 보면 오차는 1.42배와 1.56배로 순서가 바뀝니다. 낮은 농도에서는 작은 차이도 큰 비율로 나타납니다.
+
+일본 중증군의 24시간 농도는 관측 74.67, 외부 모형 74.22 ng/mL로 가까웠습니다. 36시간에는 관측 34.31, 외부 모형 48.31 ng/mL로 벌어졌습니다. 초기 높이, 감소 속도, 소변으로 배출된 양을 따로 확인하는 이유입니다. 이미 두 연구를 보며 모형을 개발했으므로 새로운 임상 시험에서의 성능은 따로 검증해야 합니다.
+
+[모형별 오차와 병용약 비교](../tools/evidence/EXPOSURE_EXTERNAL.md) · [계산과 수치 검증](../tools/evidence/EXPOSURE_ROUTES.md) · [연구별 오차](../tools/evidence/EXPOSURE_RATE.md) · [관측 단위와 표본 확인](../tools/evidence/EXPOSURE_ROUTE.md) · [정리 자료와 이용 조건](../tools/evidence/EXPOSURE_CURATED.md#attribution-and-files) · [약물 분포](164-drug-distribution.md)

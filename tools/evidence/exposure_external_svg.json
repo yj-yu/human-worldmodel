@@ -1,0 +1,170 @@
+{
+  "jp_normal_plasma": {
+    "n": 18,
+    "nearest_pt": 0.0518548,
+    "max_pt": 2.9659969,
+    "at_h": 0.33,
+    "after_day": 0.0266976
+  },
+  "jp_mild_plasma": {
+    "n": 17,
+    "nearest_pt": 0.0311417,
+    "max_pt": 1.3568129,
+    "at_h": 0.66,
+    "after_day": 0.0241208
+  },
+  "jp_moderate_plasma": {
+    "n": 17,
+    "nearest_pt": 0.0450549,
+    "max_pt": 1.8117032,
+    "at_h": 0.66,
+    "after_day": 0.0271722
+  },
+  "jp_severe_plasma": {
+    "n": 18,
+    "nearest_pt": 0.1443759,
+    "max_pt": 3.5901407,
+    "at_h": 0.66,
+    "after_day": 0.0251294
+  },
+  "jp_normal_parent": {
+    "n": 18,
+    "nearest_pt": 0.0845855,
+    "max_pt": 0.5208584,
+    "at_h": 2.0,
+    "after_day": 0.0275132
+  },
+  "jp_mild_parent": {
+    "n": 17,
+    "nearest_pt": 0.0437427,
+    "max_pt": 0.2024902,
+    "at_h": 2.0,
+    "after_day": 0.023695
+  },
+  "jp_moderate_parent": {
+    "n": 17,
+    "nearest_pt": 0.1465427,
+    "max_pt": 0.4512748,
+    "at_h": 2.5,
+    "after_day": 0.025493
+  },
+  "jp_severe_parent": {
+    "n": 18,
+    "nearest_pt": 0.1118225,
+    "max_pt": 0.1901884,
+    "at_h": 2.5,
+    "after_day": 0.024129
+  },
+  "ckd_normal_plasma": {
+    "n": 18,
+    "nearest_pt": 0.083926,
+    "max_pt": 1.6539132,
+    "at_h": 0.33,
+    "after_day": 0.0255738
+  },
+  "ckd_mild_plasma": {
+    "n": 18,
+    "nearest_pt": 0.0459889,
+    "max_pt": 2.2369334,
+    "at_h": 0.33,
+    "after_day": 0.0255515
+  },
+  "ckd_moderate_plasma": {
+    "n": 18,
+    "nearest_pt": 0.0471646,
+    "max_pt": 1.9673271,
+    "at_h": 0.33,
+    "after_day": 0.0256641
+  },
+  "ckd_severe_plasma": {
+    "n": 18,
+    "nearest_pt": 0.0917472,
+    "max_pt": 2.237156,
+    "at_h": 0.33,
+    "after_day": 0.0225705
+  },
+  "ckd_normal_parent": {
+    "n": 18,
+    "nearest_pt": 0.1033217,
+    "max_pt": 0.6835205,
+    "at_h": 2.5,
+    "after_day": 0.027366
+  },
+  "ckd_mild_parent": {
+    "n": 18,
+    "nearest_pt": 0.0557155,
+    "max_pt": 0.2784573,
+    "at_h": 2.5,
+    "after_day": 0.0274242
+  },
+  "ckd_moderate_parent": {
+    "n": 18,
+    "nearest_pt": 0.0326578,
+    "max_pt": 0.1080278,
+    "at_h": 2.5,
+    "after_day": 0.0264048
+  },
+  "ckd_severe_parent": {
+    "n": 18,
+    "nearest_pt": 0.0317106,
+    "max_pt": 0.0614318,
+    "at_h": 2.5,
+    "after_day": 0.0264097
+  },
+  "gem0_plasma": {
+    "n": 14,
+    "nearest_pt": 0.0352061,
+    "max_pt": 0.2796082,
+    "at_h": 0.6,
+    "after_day": 0.0236594
+  },
+  "gem_plasma": {
+    "n": 15,
+    "nearest_pt": 0.0348873,
+    "max_pt": 0.5856849,
+    "at_h": 0.6,
+    "after_day": 0.0282209
+  },
+  "rif0_plasma": {
+    "n": 14,
+    "nearest_pt": 0.0335691,
+    "max_pt": 0.2664836,
+    "at_h": 1.0,
+    "after_day": 0.0260297
+  },
+  "rif_plasma": {
+    "n": 14,
+    "nearest_pt": 0.0341598,
+    "max_pt": 0.2585896,
+    "at_h": 1.0,
+    "after_day": 0.0235674
+  },
+  "prob0_plasma": {
+    "n": 14,
+    "nearest_pt": 0.1079817,
+    "max_pt": 0.3577314,
+    "at_h": 4.0,
+    "after_day": 0.0233418
+  },
+  "prob_plasma": {
+    "n": 15,
+    "nearest_pt": 0.0293398,
+    "max_pt": 0.3282325,
+    "at_h": 1.0,
+    "after_day": 0.0254533
+  },
+  "prob0_parent": {
+    "n": 14,
+    "nearest_pt": 0.0412233,
+    "max_pt": 0.1595648,
+    "at_h": 2.0,
+    "after_day": 0.0233401
+  },
+  "prob_parent": {
+    "n": 15,
+    "nearest_pt": 0.0648787,
+    "max_pt": 0.1488058,
+    "at_h": 2.5,
+    "after_day": 0.024009
+  }
+}
