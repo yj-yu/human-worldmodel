@@ -1,0 +1,300 @@
+{
+  "version": 1,
+  "doi": "10.25824/REDU/7IB3LY",
+  "source_sha256": "40ff085e4cd687175f7b5dd89436850b883a8cbc8ee990bb44ec57be097fdc2b",
+  "license": "CC BY-NC 4.0",
+  "credit": "Sheila Tatsumi Kimura-Medorima and Andrei Carvalho Sposito. ADDENDA-BHS2, REDU v1 (2026). Noncommercial aggregate analysis of pretreatment measurements.",
+  "references": {
+    "PKPD": "10.7150/ijms.111519",
+    "DAPA_FPG": "10.1210/jendso/bvz017",
+    "GLIB": "10.2147/DMSO.S257096",
+    "substudy": "10.1186/s12933-026-03142-y",
+    "registry": "NCT02919345"
+  },
+  "training": {
+    "doi": "10.17632/9g3bvkyjzw.1",
+    "sha256": "d09aae18e568bddaba00b2aa3e76fe3edb8c3afb3256a0bf2d440a8985cb51da",
+    "license": "CC BY 4.0",
+    "credit": "Aziz Ul Hasan Aamir, SAFE-PAK, Mendeley Data v1, 2022. Eligibility subset and new within-arm models.",
+    "penalty": 12.0,
+    "features": [
+      "a1c",
+      "fpg",
+      "age",
+      "bmi",
+      "duration",
+      "female"
+    ],
+    "units": [
+      1.0,
+      40.0,
+      10.0,
+      5.0,
+      5.0,
+      1.0
+    ],
+    "fits": {
+      "a1c": {
+        "n": 151,
+        "active": 72,
+        "lower": [
+          7.0,
+          82.0,
+          26.0,
+          20.83,
+          0.25,
+          0.0
+        ],
+        "upper": [
+          10.0,
+          256.0,
+          71.0,
+          44.8,
+          22.25,
+          1.0
+        ],
+        "slope": {
+          "baseline": [
+            -0.7794110801
+          ],
+          "labs": [
+            -0.8128363975,
+            0.1741307755
+          ],
+          "profile": [
+            -0.7844134768,
+            0.1181415999,
+            0.0988080667,
+            -0.0446053472,
+            0.2653578999,
+            -0.0569394083
+          ]
+        }
+      },
+      "fpg": {
+        "n": 151,
+        "active": 72,
+        "lower": [
+          7.0,
+          82.0,
+          26.0,
+          20.83,
+          0.25,
+          0.0
+        ],
+        "upper": [
+          10.0,
+          256.0,
+          71.0,
+          44.8,
+          22.25,
+          1.0
+        ],
+        "slope": {
+          "baseline": [
+            -23.2272846668
+          ],
+          "labs": [
+            4.3183303954,
+            -24.0593727834
+          ],
+          "profile": [
+            4.6927065686,
+            -24.0772706974,
+            -1.5515257502,
+            -4.0897273121,
+            2.548805369,
+            3.6103774606
+          ]
+        }
+      }
+    }
+  },
+  "predictions": {
+    "dapagliflozin": {
+      "n": 47,
+      "female": 19,
+      "means": {
+        "age": 57.4255319,
+        "kg": 85.7489362,
+        "bmi": 30.6210638,
+        "duration": 8.5648256,
+        "a1c": 7.8893617,
+        "fpg": 174.1521739
+      },
+      "missing": {
+        "duration": 0,
+        "fpg": 1
+      },
+      "bounded": 6,
+      "sensitivities": {
+        "entry_a1c": 40,
+        "weight_a1c_range": 42,
+        "complete_bounds": 40
+      },
+      "strata": {
+        "female": 19,
+        "age_ge60": 22,
+        "a1c_ge8": 21,
+        "bmi_ge30": 23
+      },
+      "increments": {
+        "a1c": {
+          "unchanged": {
+            "mean": 0.0,
+            "sd": 0.0
+          },
+          "common": {
+            "mean": -0.3996576,
+            "sd": 0.0
+          },
+          "baseline": {
+            "mean": -0.3996576,
+            "sd": 0.6008695
+          },
+          "labs": {
+            "mean": -0.3996576,
+            "sd": 0.5529926
+          },
+          "profile": {
+            "mean": -0.3996576,
+            "sd": 0.6352502
+          },
+          "kinetics": {
+            "mean": -0.3996576,
+            "sd": 0.1103558
+          },
+          "integrated": {
+            "mean": -0.4539298,
+            "sd": 0.1252663
+          },
+          "log_sd": {
+            "mean": -0.4708611,
+            "sd": 0.1299354
+          },
+          "fixed_weight": {
+            "mean": -0.3996576,
+            "sd": 0.1073465
+          }
+        },
+        "fpg": {
+          "unchanged": {
+            "mean": 0.0,
+            "sd": 0.0
+          },
+          "common": {
+            "mean": -34.409796,
+            "sd": 0.0
+          },
+          "baseline": {
+            "mean": -34.409796,
+            "sd": 24.2242772
+          },
+          "labs": {
+            "mean": -34.409796,
+            "sd": 23.5099348
+          },
+          "profile": {
+            "mean": -34.409796,
+            "sd": 22.9567968
+          }
+        }
+      },
+      "target_lt7": {
+        "integrated": 0.3223402,
+        "log_sd": 0.3334455
+      },
+      "mean_plasma_2h_ng_ml": 108.341781,
+      "mean_trough_ng_ml": 6.0320651,
+      "mean_day84_auc_ng_h_ml": 1008.9109605
+    },
+    "glibenclamide": {
+      "n": 49,
+      "female": 19,
+      "means": {
+        "age": 58.5918367,
+        "kg": 82.9734694,
+        "bmi": 30.33,
+        "duration": 9.5011263,
+        "a1c": 7.9510204,
+        "fpg": 174.5102041
+      },
+      "missing": {
+        "duration": 4,
+        "fpg": 0
+      },
+      "bounded": 14,
+      "sensitivities": {
+        "entry_a1c": 37,
+        "weight_a1c_range": 40,
+        "complete_bounds": 32
+      },
+      "strata": {
+        "female": 19,
+        "age_ge60": 24,
+        "a1c_ge8": 23,
+        "bmi_ge30": 25
+      },
+      "increments": {
+        "a1c": {
+          "unchanged": {
+            "mean": 0.0,
+            "sd": 0.0
+          },
+          "common": {
+            "mean": -0.4,
+            "sd": 0.0
+          },
+          "baseline": {
+            "mean": -0.4,
+            "sd": 0.663302
+          },
+          "labs": {
+            "mean": -0.4,
+            "sd": 0.5737939
+          },
+          "profile": {
+            "mean": -0.4,
+            "sd": 0.6189502
+          }
+        },
+        "fpg": {
+          "unchanged": {
+            "mean": 0.0,
+            "sd": 0.0
+          },
+          "common": {
+            "mean": -25.0,
+            "sd": 0.0
+          },
+          "baseline": {
+            "mean": -25.0,
+            "sd": 26.8710397
+          },
+          "labs": {
+            "mean": -25.0,
+            "sd": 25.4726404
+          },
+          "profile": {
+            "mean": -25.0,
+            "sd": 26.0051324
+          }
+        }
+      }
+    }
+  },
+  "sha256": {
+    "src/human_worldmodel/trials/dapagliflozin.py": "4f8f3ff9c4c7be0e536624c87b85db23a0986c930c96301bb6800a078272c392",
+    "src/human_worldmodel/trials/levels.py": "1c76019e180884e0fe0d1f0be163dfe7c40a5c20679bc127fb9bb3216c9c1f0d",
+    "src/human_worldmodel/trials/generator.py": "d819cf5096b61b5a11ec41602e9bb848cf3d35e12be5e6370bc899534aa8cdc0",
+    "src/human_worldmodel/trials/response.py": "96a97602dba9c491fcdad863d524fedae3eba6f9ff494fdda2968a961b3dfdaa",
+    "tools/evidence/cohort_addenda.py": "b1da71a846e1643017cfb0fd72b843899f07127e2fb4c982364363b41bde231f",
+    "tools/evidence/cohort_addenda_source.py": "5d442004c3dc13c4a0a1cec83c79681cdb3d80df3dfa6dabb40b4def5dbad191",
+    "tools/evidence/cohort_addenda_fit.py": "b58b07d51328d31529ab0989af015758fb26a5622add944d30eaa21c546c7aee",
+    "tools/evidence/cohort_addenda_metrics.py": "2b7cfb058226d4a839852dbab73f15d089b45c692722c36dbf8fadab8b19fd83",
+    "tools/evidence/cohort_safepak.py": "2baa1364e9ba90f3bdfa06aa4f0e333a3f08f7775056305e2754f3896c910e49",
+    "tools/evidence/cohort_safepak_visits.py": "208fb5af56c532d2e205f9dcf1e6d2744125c2bd00a11c901556919023923e48",
+    "tools/evidence/cohort_safepak_learn.py": "abec7ea88cbd98ca27b66d94d863982a3b27c38561373c805e1523e9a0a5d561",
+    "tools/evidence/cohort_safepak_lock.json": "03ac7f18c5a876c003137ad6206fd898a994cbfbf1669de15f656f956edbb5ed"
+  }
+}
