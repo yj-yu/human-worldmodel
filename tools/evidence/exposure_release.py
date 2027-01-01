@@ -155,6 +155,11 @@ def bank(times, events=1, speed=4, mode="release", order=3):
     """Condition a common ensemble, with no timing or mass fit to a later sample."""
     if mode not in ("release", "pulse", "direct"):
         raise ValueError("Choose release, pulse or direct")
+    return assemble(times, events, speed, mode, w.prior("fed", order))
+
+
+def assemble(times, events, speed, mode, paths):
+    """Compose a distribution of positive paths with a shared release family."""
     t = np.asarray(times, dtype=float)
     w.validate_clock(t)
     clock = np.union1d(t, w.CLOCK)
@@ -171,7 +176,7 @@ def bank(times, events=1, speed=4, mode="release", order=3):
     fractions = []
     durations = []
     residual = 0.0
-    for _, v, prob in w.prior("fed", order):
+    for _, v, prob in paths:
         p = accelerated(v, speed)
         a, held = solve(p, clock, events, pulse=mode == "pulse")
         ratio = 1000.0 / p.capacity()["vein"]

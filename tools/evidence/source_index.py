@@ -124,6 +124,18 @@ ARXIV = re.compile(
     r"(?:arxiv\s*:\s*|arxiv\.org/(?:abs|pdf)/)(\d{4}\.\d{4,5})", re.IGNORECASE
 )
 DOCUMENTS = {
+    "FDA-208658": (
+        "www.accessdata.fda.gov/drugsatfda_docs/nda/2016/208658Orig1s000ClinPharmR.pdf",
+        "191884e8a968be8d4f8efe7defb4ff4fa5f5207641eafc7ccf69f608e926a457",
+    ),
+    "FDA-206073": (
+        "www.accessdata.fda.gov/drugsatfda_docs/nda/2015/206073Orig1s000ClinPharmR.pdf",
+        "ba72db5d746482d537e1266dd29847fa3fec0767c7b98b627f4ba8c22fde3472",
+    ),
+    "FDA-212614": (
+        "www.accessdata.fda.gov/drugsatfda_docs/nda/2020/212614Orig1s000ClinPharmR.pdf",
+        "5a46ab352c1728429342c58c0bcf30e9d173b61f6d1bf89eb409da655b2d49aa",
+    ),
     "FDA-206111": (
         "www.accessdata.fda.gov/drugsatfda_docs/nda/2015/206111Orig1s000ClinPharmR.pdf",
         "762947c0952b15bc0fc980d67d4f5e4c0c5d17f655177976ff45af4647d787a0",
