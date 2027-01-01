@@ -1,5 +1,7 @@
 # Public-data checks for the studio
 
+[Does an interim lab help at month 24?](EXPOSURE_COHORT_CHICAGO.md) · [Scores by group](cohort_chicago_score.json) · [Check missingness](cohort_chicago_cases.py) · [Reproduce the HbA1c trial contrasts](cohort_chicago_replication.py)
+
 [Chicago, predicting the second year after care switches](EXPOSURE_COHORT_CHICAGO_PLAN.md) · [Enrollment and design](cohort_chicago_plan.json) · [Prediction engine](../../src/human_worldmodel/trials/landmark.py) · [Person-level resampling](cohort_chicago_metrics.py)
 
 [When extra patient data help or hurt](EXPOSURE_COHORT_ADDENDA.md) · [Locked external scores](cohort_addenda_score.json) · [Check the study table, feature contributions and pilot calibration](cohort_addenda_cases.py)

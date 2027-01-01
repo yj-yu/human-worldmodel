@@ -1,0 +1,970 @@
+{
+  "source": "10.25417/uic.24002007.v1",
+  "credit": "Sharp et al., UIC INDIGO v1 (2023). Original records in copyright. New aggregate analysis under README reuse terms.",
+  "plan_commit": "4edb0d0c1a2ade0d8d6df695838209cea772b2e6",
+  "lock_sha256": "498bc190005bed2c9f6f3647a85877b3425903bb7fd1bdf3836024819d3ec942",
+  "seed": 2990299,
+  "resamples": 5000,
+  "primary": "Year 2 complete periods. Paired MAE of update minus entry in HbA1c pp.",
+  "complete_both": 150,
+  "year2": {
+    "n": 221,
+    "valid_start": 183,
+    "valid_midpoint": 183,
+    "valid_end": 170,
+    "end_invalid": 0,
+    "year": 2,
+    "complete": {
+      "n": 156,
+      "observed_mean": 8.5314103,
+      "models": {
+        "start": {
+          "mean": 8.750641,
+          "mae": 1.3525641,
+          "rmse": 1.7086507,
+          "bias": 0.2192308,
+          "within_05": 0.2371795
+        },
+        "arm_change": {
+          "mean": 8.1758023,
+          "mae": 1.310788,
+          "rmse": 1.6962684,
+          "bias": -0.355608,
+          "within_05": 0.2051282
+        },
+        "start_fit": {
+          "mean": 8.4395503,
+          "mae": 1.1335871,
+          "rmse": 1.5261871,
+          "bias": -0.09186,
+          "within_05": 0.2948718
+        },
+        "entry": {
+          "mean": 8.4667159,
+          "mae": 1.1469364,
+          "rmse": 1.5231351,
+          "bias": -0.0646943,
+          "within_05": 0.2948718
+        },
+        "latest": {
+          "mean": 8.5128205,
+          "mae": 0.9737179,
+          "rmse": 1.3462912,
+          "bias": -0.0185897,
+          "within_05": 0.4487179
+        },
+        "two_labs": {
+          "mean": 8.4141788,
+          "mae": 0.9453211,
+          "rmse": 1.2714354,
+          "bias": -0.1172314,
+          "within_05": 0.3846154
+        },
+        "update": {
+          "mean": 8.4157044,
+          "mae": 0.9517565,
+          "rmse": 1.2668564,
+          "bias": -0.1157059,
+          "within_05": 0.3846154
+        },
+        "context": {
+          "mean": 8.4153733,
+          "mae": 0.9441403,
+          "rmse": 1.2542014,
+          "bias": -0.1160369,
+          "within_05": 0.3910256
+        }
+      },
+      "coverage": 0.8910256,
+      "mean_radius": 2.0598468,
+      "mae_differences": {
+        "update-entry": {
+          "difference": -0.1951799,
+          "low": -0.319617,
+          "high": -0.083394
+        },
+        "update-latest": {
+          "difference": -0.0219615,
+          "low": -0.1018068,
+          "high": 0.1023804
+        },
+        "update-two_labs": {
+          "difference": 0.0064353,
+          "low": -0.0309244,
+          "high": 0.0765798
+        },
+        "entry-start_fit": {
+          "difference": 0.0133493,
+          "low": -0.04356,
+          "high": 0.0991324
+        },
+        "context-update": {
+          "difference": -0.0076162,
+          "low": -0.0389492,
+          "high": 0.0474093
+        },
+        "two_labs-latest": {
+          "difference": -0.0283968,
+          "low": -0.1092878,
+          "high": 0.0767009
+        }
+      }
+    },
+    "availability": {
+      "all_pairs": {
+        "n": 162,
+        "entry": {
+          "mean": 8.4527515,
+          "mae": 1.1386682,
+          "rmse": 1.5112282,
+          "bias": -0.0540386,
+          "within_05": 0.3024691
+        },
+        "fallback": {
+          "mean": 8.4036293,
+          "mae": 0.9507171,
+          "rmse": 1.2630429,
+          "bias": -0.1031609,
+          "within_05": 0.3888889
+        }
+      }
+    },
+    "strata": {
+      "latino_hispanic": {
+        "baseline_n": 73,
+        "complete": 48,
+        "entry_mae": 1.1367128,
+        "update_mae": 0.9759434,
+        "latest_mae": 1.01875,
+        "update_bias": -0.2284915,
+        "coverage": 0.875,
+        "update_minus_entry": {
+          "difference": -0.1607694,
+          "low": -0.3421187,
+          "high": 0.0067377
+        }
+      },
+      "african_american": {
+        "baseline_n": 148,
+        "complete": 108,
+        "entry_mae": 1.1514802,
+        "update_mae": 0.9410067,
+        "latest_mae": 0.9537037,
+        "update_bias": -0.0655789,
+        "coverage": 0.8981481,
+        "update_minus_entry": {
+          "difference": -0.2104735,
+          "low": -0.3659962,
+          "high": -0.0711199
+        }
+      },
+      "female": {
+        "baseline_n": 154,
+        "complete": 113,
+        "entry_mae": 1.130998,
+        "update_mae": 0.9289154,
+        "latest_mae": 0.9380531,
+        "update_bias": -0.1262816,
+        "coverage": 0.9026549,
+        "update_minus_entry": {
+          "difference": -0.2020825,
+          "low": -0.3470129,
+          "high": -0.0735892
+        }
+      },
+      "male": {
+        "baseline_n": 67,
+        "complete": 43,
+        "entry_mae": 1.1888211,
+        "update_mae": 1.0117806,
+        "latest_mae": 1.0674419,
+        "update_bias": -0.0879138,
+        "coverage": 0.8604651,
+        "update_minus_entry": {
+          "difference": -0.1770405,
+          "low": -0.3928268,
+          "high": 0.0571626
+        }
+      },
+      "age_ge60": {
+        "baseline_n": 79,
+        "complete": 58,
+        "entry_mae": 0.9552852,
+        "update_mae": 0.7890508,
+        "latest_mae": 0.7948276,
+        "update_bias": -0.0971304,
+        "coverage": 0.8965517,
+        "update_minus_entry": {
+          "difference": -0.1662344,
+          "low": -0.3426732,
+          "high": -0.0206381
+        }
+      },
+      "age_lt60": {
+        "baseline_n": 142,
+        "complete": 98,
+        "entry_mae": 1.2603626,
+        "update_mae": 1.0480517,
+        "latest_mae": 1.0795918,
+        "update_bias": -0.1266995,
+        "coverage": 0.8877551,
+        "update_minus_entry": {
+          "difference": -0.2123109,
+          "low": -0.3730647,
+          "high": -0.0544216
+        }
+      },
+      "program_first": {
+        "baseline_n": 109,
+        "complete": 73,
+        "entry_mae": 1.1666866,
+        "update_mae": 1.0608594,
+        "latest_mae": 1.1164384,
+        "update_bias": -0.0568499,
+        "coverage": 0.890411,
+        "update_minus_entry": {
+          "difference": -0.1058272,
+          "low": -0.2849337,
+          "high": 0.0603876
+        }
+      },
+      "usual_first": {
+        "baseline_n": 112,
+        "complete": 83,
+        "entry_mae": 1.1295657,
+        "update_mae": 0.8557984,
+        "latest_mae": 0.8481928,
+        "update_bias": -0.1674707,
+        "coverage": 0.8915663,
+        "update_minus_entry": {
+          "difference": -0.2737672,
+          "low": -0.4307288,
+          "high": -0.1271319
+        }
+      },
+      "latino_hispanic_female": {
+        "baseline_n": 45,
+        "complete": 30,
+        "entry_mae": 1.0940879,
+        "update_mae": 0.9683488,
+        "latest_mae": 1.1333333,
+        "update_bias": -0.0425499,
+        "coverage": 0.9,
+        "update_minus_entry": {
+          "difference": -0.125739,
+          "low": -0.3870039,
+          "high": 0.1174003
+        }
+      },
+      "latino_hispanic_male": {
+        "baseline_n": 28,
+        "complete": 18,
+        "entry_mae": 1.2077544,
+        "update_mae": 0.9886012,
+        "latest_mae": 0.8277778,
+        "update_bias": -0.5383942,
+        "coverage": 0.8333333,
+        "update_minus_entry": {
+          "difference": -0.2191533,
+          "low": -0.4474103,
+          "high": -0.0065166
+        }
+      },
+      "latino_hispanic_age_ge60": {
+        "baseline_n": 20,
+        "complete": 17,
+        "entry_mae": 0.8073489,
+        "update_mae": 0.8365679,
+        "latest_mae": 0.9470588,
+        "update_bias": -0.3291643,
+        "coverage": 0.8823529,
+        "update_minus_entry": {
+          "difference": 0.029219,
+          "low": -0.2410206,
+          "high": 0.2686201
+        }
+      },
+      "latino_hispanic_age_lt60": {
+        "baseline_n": 53,
+        "complete": 31,
+        "entry_mae": 1.3173317,
+        "update_mae": 1.0523752,
+        "latest_mae": 1.0580645,
+        "update_bias": -0.1732839,
+        "coverage": 0.8709677,
+        "update_minus_entry": {
+          "difference": -0.2649566,
+          "low": -0.509891,
+          "high": -0.0444
+        }
+      },
+      "african_american_female": {
+        "baseline_n": 109,
+        "complete": 83,
+        "entry_mae": 1.144339,
+        "update_mae": 0.9146624,
+        "latest_mae": 0.8674699,
+        "update_bias": -0.1565461,
+        "coverage": 0.9036145,
+        "update_minus_entry": {
+          "difference": -0.2296766,
+          "low": -0.4043106,
+          "high": -0.0833812
+        }
+      },
+      "african_american_male": {
+        "baseline_n": 39,
+        "complete": 25,
+        "entry_mae": 1.1751891,
+        "update_mae": 1.0284698,
+        "latest_mae": 1.24,
+        "update_bias": 0.2364321,
+        "coverage": 0.88,
+        "update_minus_entry": {
+          "difference": -0.1467193,
+          "low": -0.476811,
+          "high": 0.2441409
+        }
+      },
+      "african_american_age_ge60": {
+        "baseline_n": 59,
+        "complete": 41,
+        "entry_mae": 1.0166246,
+        "update_mae": 0.7693485,
+        "latest_mae": 0.7317073,
+        "update_bias": -0.0009212,
+        "coverage": 0.902439,
+        "update_minus_entry": {
+          "difference": -0.2472761,
+          "low": -0.4573101,
+          "high": -0.073372
+        }
+      },
+      "african_american_age_lt60": {
+        "baseline_n": 89,
+        "complete": 67,
+        "entry_mae": 1.2340037,
+        "update_mae": 1.0460512,
+        "latest_mae": 1.0895522,
+        "update_bias": -0.1051455,
+        "coverage": 0.8955224,
+        "update_minus_entry": {
+          "difference": -0.1879525,
+          "low": -0.3944065,
+          "high": 0.0182091
+        }
+      },
+      "female_age_ge60": {
+        "baseline_n": 56,
+        "complete": 45,
+        "entry_mae": 0.809612,
+        "update_mae": 0.6966625,
+        "latest_mae": 0.7688889,
+        "update_bias": 0.0172017,
+        "coverage": 0.9333333,
+        "update_minus_entry": {
+          "difference": -0.1129495,
+          "low": -0.3171339,
+          "high": 0.0566015
+        }
+      },
+      "female_age_lt60": {
+        "baseline_n": 98,
+        "complete": 68,
+        "entry_mae": 1.3436799,
+        "update_mae": 1.0826122,
+        "latest_mae": 1.05,
+        "update_bias": -0.2212338,
+        "coverage": 0.8823529,
+        "update_minus_entry": {
+          "difference": -0.2610677,
+          "low": -0.4553356,
+          "high": -0.0835263
+        }
+      },
+      "male_age_lt60": {
+        "baseline_n": 44,
+        "complete": 30,
+        "entry_mae": 1.0715102,
+        "update_mae": 0.9697144,
+        "latest_mae": 1.1466667,
+        "update_bias": 0.0875781,
+        "coverage": 0.9,
+        "update_minus_entry": {
+          "difference": -0.1017957,
+          "low": -0.3694241,
+          "high": 0.2138247
+        }
+      },
+      "latino_hispanic_female_age_lt60": {
+        "baseline_n": 34,
+        "complete": 20,
+        "entry_mae": 1.449967,
+        "update_mae": 1.1650056,
+        "latest_mae": 1.235,
+        "update_bias": -0.1780542,
+        "coverage": 0.85,
+        "update_minus_entry": {
+          "difference": -0.2849613,
+          "low": -0.6413016,
+          "high": 0.0217932
+        }
+      },
+      "african_american_female_age_ge60": {
+        "baseline_n": 45,
+        "complete": 35,
+        "entry_mae": 0.9316926,
+        "update_mae": 0.7314131,
+        "latest_mae": 0.7228571,
+        "update_bias": -0.0431575,
+        "coverage": 0.9142857,
+        "update_minus_entry": {
+          "difference": -0.2002795,
+          "low": -0.4296985,
+          "high": -0.014441
+        }
+      },
+      "african_american_female_age_lt60": {
+        "baseline_n": 64,
+        "complete": 48,
+        "entry_mae": 1.2993936,
+        "update_mae": 1.0482816,
+        "latest_mae": 0.9729167,
+        "update_bias": -0.2392253,
+        "coverage": 0.8958333,
+        "update_minus_entry": {
+          "difference": -0.251112,
+          "low": -0.4872505,
+          "high": -0.0364161
+        }
+      },
+      "african_american_male_age_lt60": {
+        "baseline_n": 25,
+        "complete": 19,
+        "entry_mae": 1.0688084,
+        "update_mae": 1.0404166,
+        "latest_mae": 1.3842105,
+        "update_bias": 0.2335821,
+        "coverage": 0.8947368,
+        "update_minus_entry": {
+          "difference": -0.0283919,
+          "low": -0.4256401,
+          "high": 0.4414184
+        }
+      }
+    },
+    "change_contrast": {
+      "observed": -0.7261594,
+      "start": 0.0,
+      "arm_change": -0.5185638,
+      "start_fit": -0.94114,
+      "entry": -0.9335729,
+      "latest": -0.681284,
+      "two_labs": -0.8874289,
+      "update": -0.8367802,
+      "context": -0.816871
+    },
+    "incremental_error_gaps": {
+      "latino_hispanic-african_american": {
+        "difference": 0.0497041,
+        "low": -0.1763167,
+        "high": 0.2759718
+      },
+      "female-male": {
+        "difference": -0.025042,
+        "low": -0.300699,
+        "high": 0.2179904
+      },
+      "age_ge60-age_lt60": {
+        "difference": 0.0460765,
+        "low": -0.1831079,
+        "high": 0.2588179
+      },
+      "program_first-usual_first": {
+        "difference": 0.16794,
+        "low": -0.0619496,
+        "high": 0.3966998
+      }
+    }
+  },
+  "year1": {
+    "n": 221,
+    "valid_start": 221,
+    "valid_midpoint": 195,
+    "valid_end": 183,
+    "end_invalid": 0,
+    "year": 1,
+    "complete": {
+      "n": 174,
+      "observed_mean": 8.7298851,
+      "models": {
+        "start": {
+          "mean": 9.2672414,
+          "mae": 1.3178161,
+          "rmse": 1.7536989,
+          "bias": 0.5373563,
+          "within_05": 0.3218391
+        },
+        "arm_change": {
+          "mean": 8.7298851,
+          "mae": 1.2838039,
+          "rmse": 1.6682246,
+          "bias": -0.0,
+          "within_05": 0.2643678
+        },
+        "start_fit": {
+          "mean": 8.7296201,
+          "mae": 1.1471735,
+          "rmse": 1.4740676,
+          "bias": -0.0002649,
+          "within_05": 0.2931034
+        },
+        "entry": {
+          "mean": 8.7293089,
+          "mae": 1.1491653,
+          "rmse": 1.4781228,
+          "bias": -0.0005762,
+          "within_05": 0.3045977
+        },
+        "latest": {
+          "mean": 8.8672414,
+          "mae": 1.0074713,
+          "rmse": 1.3425186,
+          "bias": 0.1373563,
+          "within_05": 0.3448276
+        },
+        "two_labs": {
+          "mean": 8.7313686,
+          "mae": 0.9070234,
+          "rmse": 1.1977357,
+          "bias": 0.0014836,
+          "within_05": 0.3275862
+        },
+        "update": {
+          "mean": 8.7312678,
+          "mae": 0.9038839,
+          "rmse": 1.2074115,
+          "bias": 0.0013827,
+          "within_05": 0.3563218
+        },
+        "context": {
+          "mean": 8.7333641,
+          "mae": 0.9133525,
+          "rmse": 1.2242443,
+          "bias": 0.003479,
+          "within_05": 0.3563218
+        }
+      },
+      "coverage": 0.9022989,
+      "mean_radius": 2.0585498,
+      "mae_differences": {
+        "update-entry": {
+          "difference": -0.2452814,
+          "low": -0.3907107,
+          "high": -0.1166721
+        },
+        "update-latest": {
+          "difference": -0.1035873,
+          "low": -0.1605615,
+          "high": -0.000617
+        },
+        "update-two_labs": {
+          "difference": -0.0031394,
+          "low": -0.0310728,
+          "high": 0.0421944
+        },
+        "entry-start_fit": {
+          "difference": 0.0019918,
+          "low": -0.0400511,
+          "high": 0.0547607
+        },
+        "context-update": {
+          "difference": 0.0094685,
+          "low": -0.0223574,
+          "high": 0.0535164
+        },
+        "two_labs-latest": {
+          "difference": -0.1004479,
+          "low": -0.1693356,
+          "high": -0.0153919
+        }
+      }
+    },
+    "availability": {
+      "all_pairs": {
+        "n": 183,
+        "entry": {
+          "mean": 8.726015,
+          "mae": 1.1637743,
+          "rmse": 1.5027097,
+          "bias": -0.0319085,
+          "within_05": 0.3005464
+        },
+        "fallback": {
+          "mean": 8.7278776,
+          "mae": 0.9305559,
+          "rmse": 1.2517533,
+          "bias": -0.0300459,
+          "within_05": 0.3497268
+        }
+      }
+    },
+    "strata": {
+      "latino_hispanic": {
+        "baseline_n": 73,
+        "complete": 53,
+        "entry_mae": 1.0807162,
+        "update_mae": 0.9340753,
+        "latest_mae": 1.0566038,
+        "update_bias": 0.0828251,
+        "coverage": 0.8679245,
+        "update_minus_entry": {
+          "difference": -0.1466409,
+          "low": -0.3373046,
+          "high": 0.0367089
+        }
+      },
+      "african_american": {
+        "baseline_n": 148,
+        "complete": 121,
+        "entry_mae": 1.1791472,
+        "update_mae": 0.8906596,
+        "latest_mae": 0.9859504,
+        "update_bias": -0.0342904,
+        "coverage": 0.9173554,
+        "update_minus_entry": {
+          "difference": -0.2884875,
+          "low": -0.4699828,
+          "high": -0.1322847
+        }
+      },
+      "female": {
+        "baseline_n": 154,
+        "complete": 131,
+        "entry_mae": 1.1833342,
+        "update_mae": 0.978986,
+        "latest_mae": 1.0282443,
+        "update_bias": -0.0124842,
+        "coverage": 0.8931298,
+        "update_minus_entry": {
+          "difference": -0.2043483,
+          "low": -0.3719425,
+          "high": -0.0648211
+        }
+      },
+      "male": {
+        "baseline_n": 67,
+        "complete": 43,
+        "entry_mae": 1.0450694,
+        "update_mae": 0.6750848,
+        "latest_mae": 0.944186,
+        "update_bias": 0.0436286,
+        "coverage": 0.9302326,
+        "update_minus_entry": {
+          "difference": -0.3699846,
+          "low": -0.6025942,
+          "high": -0.1345028
+        }
+      },
+      "age_ge60": {
+        "baseline_n": 79,
+        "complete": 65,
+        "entry_mae": 0.8716178,
+        "update_mae": 0.7592884,
+        "latest_mae": 0.9430769,
+        "update_bias": 0.1166916,
+        "coverage": 0.9384615,
+        "update_minus_entry": {
+          "difference": -0.1123294,
+          "low": -0.2939997,
+          "high": 0.0545749
+        }
+      },
+      "age_lt60": {
+        "baseline_n": 142,
+        "complete": 109,
+        "entry_mae": 1.3146753,
+        "update_mae": 0.9901106,
+        "latest_mae": 1.0458716,
+        "update_bias": -0.0673794,
+        "coverage": 0.8807339,
+        "update_minus_entry": {
+          "difference": -0.3245647,
+          "low": -0.5123564,
+          "high": -0.1519633
+        }
+      },
+      "program_first": {
+        "baseline_n": 109,
+        "complete": 80,
+        "entry_mae": 1.0291784,
+        "update_mae": 0.7587162,
+        "latest_mae": 0.88625,
+        "update_bias": 0.0001046,
+        "coverage": 0.9625,
+        "update_minus_entry": {
+          "difference": -0.2704622,
+          "low": -0.4537509,
+          "high": -0.0937236
+        }
+      },
+      "usual_first": {
+        "baseline_n": 112,
+        "complete": 94,
+        "entry_mae": 1.2512819,
+        "update_mae": 1.027431,
+        "latest_mae": 1.1106383,
+        "update_bias": 0.0024705,
+        "coverage": 0.8510638,
+        "update_minus_entry": {
+          "difference": -0.2238509,
+          "low": -0.419776,
+          "high": -0.0709038
+        }
+      },
+      "latino_hispanic_female": {
+        "baseline_n": 45,
+        "complete": 35,
+        "entry_mae": 1.1353367,
+        "update_mae": 1.0855018,
+        "latest_mae": 1.2,
+        "update_bias": 0.0447095,
+        "coverage": 0.8285714,
+        "update_minus_entry": {
+          "difference": -0.0498349,
+          "low": -0.264218,
+          "high": 0.1490627
+        }
+      },
+      "latino_hispanic_male": {
+        "baseline_n": 28,
+        "complete": 18,
+        "entry_mae": 0.9745096,
+        "update_mae": 0.6396349,
+        "latest_mae": 0.7777778,
+        "update_bias": 0.1569388,
+        "coverage": 0.9444444,
+        "update_minus_entry": {
+          "difference": -0.3348747,
+          "low": -0.6466604,
+          "high": -0.0038545
+        }
+      },
+      "latino_hispanic_age_ge60": {
+        "baseline_n": 20,
+        "complete": 17,
+        "entry_mae": 0.8473962,
+        "update_mae": 0.7426368,
+        "latest_mae": 1.0705882,
+        "update_bias": 0.4015858,
+        "coverage": 0.9411765,
+        "update_minus_entry": {
+          "difference": -0.1047594,
+          "low": -0.3890395,
+          "high": 0.2227434
+        }
+      },
+      "latino_hispanic_age_lt60": {
+        "baseline_n": 53,
+        "complete": 36,
+        "entry_mae": 1.1908951,
+        "update_mae": 1.0244768,
+        "latest_mae": 1.05,
+        "update_bias": -0.0677008,
+        "coverage": 0.8333333,
+        "update_minus_entry": {
+          "difference": -0.1664183,
+          "low": -0.4218694,
+          "high": 0.0654154
+        }
+      },
+      "african_american_female": {
+        "baseline_n": 109,
+        "complete": 96,
+        "entry_mae": 1.2008333,
+        "update_mae": 0.9401521,
+        "latest_mae": 0.965625,
+        "update_bias": -0.0333361,
+        "coverage": 0.9166667,
+        "update_minus_entry": {
+          "difference": -0.2606813,
+          "low": -0.4656302,
+          "high": -0.0856091
+        }
+      },
+      "african_american_male": {
+        "baseline_n": 39,
+        "complete": 25,
+        "entry_mae": 1.0958724,
+        "update_mae": 0.7006087,
+        "latest_mae": 1.064,
+        "update_bias": -0.0379547,
+        "coverage": 0.92,
+        "update_minus_entry": {
+          "difference": -0.3952637,
+          "low": -0.708194,
+          "high": -0.0927762
+        }
+      },
+      "african_american_age_ge60": {
+        "baseline_n": 59,
+        "complete": 48,
+        "entry_mae": 0.8801963,
+        "update_mae": 0.7651859,
+        "latest_mae": 0.8979167,
+        "update_bias": 0.0157916,
+        "coverage": 0.9375,
+        "update_minus_entry": {
+          "difference": -0.1150104,
+          "low": -0.3520897,
+          "high": 0.087543
+        }
+      },
+      "african_american_age_lt60": {
+        "baseline_n": 89,
+        "complete": 73,
+        "entry_mae": 1.3757176,
+        "update_mae": 0.9731629,
+        "latest_mae": 1.0438356,
+        "update_bias": -0.067221,
+        "coverage": 0.9041096,
+        "update_minus_entry": {
+          "difference": -0.4025547,
+          "low": -0.6394673,
+          "high": -0.1978561
+        }
+      },
+      "female_age_ge60": {
+        "baseline_n": 56,
+        "complete": 52,
+        "entry_mae": 0.8413379,
+        "update_mae": 0.7907002,
+        "latest_mae": 0.9403846,
+        "update_bias": 0.0840136,
+        "coverage": 0.9423077,
+        "update_minus_entry": {
+          "difference": -0.0506377,
+          "low": -0.2503029,
+          "high": 0.1337923
+        }
+      },
+      "female_age_lt60": {
+        "baseline_n": 98,
+        "complete": 79,
+        "entry_mae": 1.4084457,
+        "update_mae": 1.1029209,
+        "latest_mae": 1.0860759,
+        "update_bias": -0.0760018,
+        "coverage": 0.8607595,
+        "update_minus_entry": {
+          "difference": -0.3055249,
+          "low": -0.5369037,
+          "high": -0.1117984
+        }
+      },
+      "male_age_lt60": {
+        "baseline_n": 44,
+        "complete": 30,
+        "entry_mae": 1.0677466,
+        "update_mae": 0.6930436,
+        "latest_mae": 0.94,
+        "update_bias": -0.0446738,
+        "coverage": 0.9333333,
+        "update_minus_entry": {
+          "difference": -0.374703,
+          "low": -0.6667468,
+          "high": -0.0661263
+        }
+      },
+      "latino_hispanic_female_age_lt60": {
+        "baseline_n": 34,
+        "complete": 24,
+        "entry_mae": 1.3304334,
+        "update_mae": 1.2039833,
+        "latest_mae": 1.2041667,
+        "update_bias": -0.1775752,
+        "coverage": 0.7916667,
+        "update_minus_entry": {
+          "difference": -0.1264501,
+          "low": -0.4204327,
+          "high": 0.1418998
+        }
+      },
+      "african_american_female_age_ge60": {
+        "baseline_n": 45,
+        "complete": 41,
+        "entry_mae": 0.8766631,
+        "update_mae": 0.7809622,
+        "latest_mae": 0.8731707,
+        "update_bias": -0.0355593,
+        "coverage": 0.9512195,
+        "update_minus_entry": {
+          "difference": -0.0957009,
+          "low": -0.3400412,
+          "high": 0.1272858
+        }
+      },
+      "african_american_female_age_lt60": {
+        "baseline_n": 64,
+        "complete": 55,
+        "entry_mae": 1.4424875,
+        "update_mae": 1.0588209,
+        "latest_mae": 1.0345455,
+        "update_bias": -0.0316789,
+        "coverage": 0.8909091,
+        "update_minus_entry": {
+          "difference": -0.3836666,
+          "low": -0.6756575,
+          "high": -0.1461706
+        }
+      },
+      "african_american_male_age_lt60": {
+        "baseline_n": 25,
+        "complete": 18,
+        "entry_mae": 1.1716986,
+        "update_mae": 0.7114302,
+        "latest_mae": 1.0722222,
+        "update_bias": -0.1758218,
+        "coverage": 0.9444444,
+        "update_minus_entry": {
+          "difference": -0.4602685,
+          "low": -0.830687,
+          "high": -0.0799653
+        }
+      }
+    },
+    "change_contrast": {
+      "observed": -0.5185638,
+      "start": 0.0,
+      "arm_change": -0.5185638,
+      "start_fit": -0.5142946,
+      "entry": -0.519564,
+      "latest": -0.4002926,
+      "two_labs": -0.51769,
+      "update": -0.5209296,
+      "context": -0.5212314
+    },
+    "incremental_error_gaps": {
+      "latino_hispanic-african_american": {
+        "difference": 0.1418466,
+        "low": -0.0796476,
+        "high": 0.3876513
+      },
+      "female-male": {
+        "difference": 0.1656363,
+        "low": -0.113967,
+        "high": 0.4111127
+      },
+      "age_ge60-age_lt60": {
+        "difference": 0.2122354,
+        "low": -0.0236676,
+        "high": 0.4567368
+      },
+      "program_first-usual_first": {
+        "difference": -0.0466113,
+        "low": -0.2642718,
+        "high": 0.191495
+      }
+    }
+  }
+}
