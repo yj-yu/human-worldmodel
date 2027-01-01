@@ -302,7 +302,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "motion-forecast.html", reports / "joint-power.html", reports / "glucose-update.html",
         reports / "tracer-pet.html",
         reports / "plasma-recovery.html", reports / "virtual-trials.html",
-        reports / "trial-response.html",
+        reports / "trial-response.html", reports / "trial-followup.html",
         reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
@@ -29794,6 +29794,7 @@ def test_synthetic_trial_replays_a_later_visit_and_isolates_the_plasma_example(s
         )
 
     assert read("id") == "S0002" and field("protocol").is_hidden()
+    assert field("followup").locator('a[href="./research/trial-followup.html"]').is_visible()
     assert read("u-model") == "6.87%" and read("u-ridge") == "7.06%"
     assert "0.418" in read("u-results") and "6.88%" in read("u-timing")
     slide("u-week", 0)

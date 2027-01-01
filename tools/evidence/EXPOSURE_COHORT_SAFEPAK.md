@@ -1,5 +1,6 @@
 # Individual forecasts in SAFE-PAK
 
+[Research draft in English and Korean](../../docs/research/trial-followup.html) ·
 [Before scoring, 1df63ef3](https://github.com/yj-yu/human-worldmodel/commit/1df63ef3b82104851fccff998afce0a102556023) ·
 [Plan and attribution](EXPOSURE_COHORT_SAFEPAK_PLAN.md) ·
 [Predictions](cohort_safepak_lock.json) · [Full results](cohort_safepak_score.json)
@@ -149,6 +150,22 @@ and can itself cause bias. Do not interpret those exclusions as a
 correction. The next study should verify independently collected
 samples, visit dates, actual exposure and concurrent treatment.
 
+### A denominator check after scoring
+
+We mapped the paper's four percentages below 7% to the arm and visit
+fields in the workbook. Their order in the published prose is ambiguous.
+Each denominator is the count with a measured HbA1c in that arm and visit.
+
+| Week | Before A | Before B | In range A | In range B |
+|---|---:|---:|---:|---:|
+| 12 | 35 / 84 (41.7%) | 25 / 89 (28.1%) | 29 / 72 (40.3%) | 24 / 79 (30.4%) |
+| 24 | 30 / 84 (35.7%) | 27 / 87 (31.0%) | 26 / 72 (36.1%) | 25 / 77 (32.5%) |
+
+The first two columns of rates reproduce the four published numbers
+to one decimal place. Only the screened cohorts enter the model check.
+The [reconciliation](cohort_safepak_rates.py) uses a strict cutoff
+and neither rounds measurements nor replaces missing values.
+
 ## Try a synthetic participant
 
 [Open the trial replay](https://yj-yu.github.io/human-worldmodel/?lang=en#world/trial/followup)
@@ -188,9 +205,25 @@ With the pinned file outside the checkout, run
 ```sh
 python -m tools.evidence.cohort_safepak "$SOURCE"
 python -m tools.evidence.cohort_safepak_score "$SOURCE"
+python -m tools.evidence.cohort_safepak_rates "$SOURCE"
 python -m tools.evidence.cohort_safepak_fit "$SOURCE"
 python -m tools.evidence.cohort_browser
-python -m pytest -q tests/test_cohort_safepak*.py tests/test_trial_followup.py
+python -m pytest -q tests/test_cohort_safepak*.py tests/test_trial_followup.py tests/test_cohort_paper.py
+```
+
+With no source workbook, verify all seven tables and both languages, or
+export a long-format CSV of model errors. Each of the 116 rows summarizes
+an arm, endpoint, visit and method under one exclusion rule. Many share
+the same underlying participants and outcomes. Bias is forecast minus
+observation. Use pp for HbA1c and mg/dL for fasting glucose. The method
+`equal` uses equal weights on the two amounts for an individualized
+increment. `common` gives everyone the same increment in the active arm.
+`original` refers to the study forecast in a restricted sensitivity set.
+
+```sh
+python -m tools.evidence.cohort_followup_tables
+python -m tools.evidence.cohort_followup_paper --check
+python -m tools.evidence.cohort_followup_tables --csv > aggregate-errors.csv
 ```
 
 The [reader](cohort_safepak_visits.py) checks Excel cell types since

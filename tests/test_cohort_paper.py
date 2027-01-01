@@ -1,14 +1,19 @@
 """The public draft is generated only from verified aggregates and a synthetic example."""
 
+import csv
+import io
 from html.parser import HTMLParser
 from math import isclose
 
 import numpy as np
 import pytest
 
+from tools.evidence import cohort_followup_paper as followup
+from tools.evidence import cohort_followup_tables as followup_tables
 from tools.evidence import cohort_paper as paper
 from tools.evidence import cohort_rates_paper as rates
 from tools.evidence import cohort_rates_tables as summaries
+from tools.evidence import cohort_safepak_rates as hits
 
 
 class Review(HTMLParser):
@@ -254,3 +259,143 @@ def test_rate_tables_reproduce_direct_rounding_without_losing_study_labels():
         assert path.read_text() == report
     with pytest.raises(ValueError, match="Review table structure"):
         summaries.render("", {"Study | mg": [("a", "b")]})
+
+
+def test_week12_report_ties_both_languages_to_prespecified_scores(monkeypatch):
+    b, s = followup.read()
+    page = followup.render()
+    assert followup.PAGE.read_text() == page
+    assert not any(q in page for q in ("&amp;gt;", "&amp;lt;"))
+    assert "default-src 'none'" in page
+    seen = Review()
+    seen.feed(page)
+    assert seen.figures == 4 and seen.languages == {"ko", "en"}
+    assert seen.ids == {
+        "ko",
+        "en",
+        "population",
+        "primary",
+        "changes",
+        "gradients",
+        "learning",
+        "audit",
+        "sources",
+    }
+    assert seen.rows == [6, 6, 4, 5, 6, 5, 8, 5, 4, 5, 5]
+    assert (
+        followup.PAGE.with_name("index.html")
+        .read_text()
+        .count('href="trial-followup.html"')
+        == 1
+    )
+    assert "https://doi.org/" + b["doi"] in seen.links
+    assert "https://doi.org/10.1186/s12902-022-01213-1" in seen.links
+    assert paper.BASE + "/commit/" + s["precommit"] in seen.links
+    assert paper.BASE + "/commit/" + followup.SCORED in seen.links
+    for href in seen.links:
+        if href.startswith(paper.ROOT):
+            assert (paper.HERE / href.removeprefix(paper.ROOT)).is_file()
+        elif href.startswith("./"):
+            assert followup.PAGE.with_name(href.removeprefix("./")).is_file()
+        else:
+            assert href.startswith(("https://", "../?lang=auto#world/trial"))
+    assert all(paper.SITE + k in seen.links for k, _, _ in followup.refs())
+    assert all(
+        t in followup.lead(b, s)
+        for t in (
+            "1.017",
+            "1.029",
+            "0.418",
+            "0.421",
+            "0.510",
+            "−0.0123",
+            "[−0.0536, +0.0281]",
+        )
+    )
+    assert "[−0.0589, +0.0431]" in followup.primary(b, s)
+    assert all(
+        t in followup.changes(b, s)
+        for t in ("−0.061", "−0.610", "36.11%", "32.47%", "28.58%")
+    )
+    for g in s["gradients"].values():
+        assert followup.interval(g) in followup.interactions(b, s)
+    assert all(
+        t in followup.learning(b, s)
+        for t in ("0.831", "0.816", "0.468", "0.445", "1.224")
+    )
+    assert all(
+        t in followup.audit(b, s)
+        for t in ("59 / 57", "0.510", "+0.180", "35 / 84", "30 / 84", "27 / 87")
+    )
+    assert set(followup.GAPS) == set(followup_tables.SUBGROUPS)
+    assert set(followup.PANELS) == set(followup_tables.EXCLUSIONS) - {"all"}
+    for key in followup.DIGEST:
+        with monkeypatch.context() as m:
+            m.setitem(followup.DIGEST, key, "0" * 64)
+            with pytest.raises(ValueError, match="Review the SAFE-PAK report"):
+                followup.render()
+
+
+def test_week12_csv_and_markdown_use_aggregates_only():
+    b, s = followup.read()
+    assert len(followup_tables.reports(b, s)) == 7
+    assert followup_tables.render() == followup_tables.FILE.read_text()
+    records = io.StringIO()
+    followup_tables.metrics(s, records)
+    records.seek(0)
+    items = list(csv.DictReader(records))
+    assert len(items) == 116
+    keys = ("excluded_if_equal", "endpoint", "week", "arm", "method")
+    cells = {tuple(r[k] for k in keys): r for r in items}
+    assert len(items) == len(cells)
+    assert all(
+        r["dataset_doi"] == b["doi"] and int(r["n"]) >= 20 and len(r) == 11
+        for r in items
+    )
+    assert all(float(r["mae"]) <= float(r["rmse"]) + 1e-7 for r in items)
+    assert (
+        float(cells["none", "a1c", "24", "active", "equal"]["mae"])
+        == s["primary"]["individual"]["mae"]
+    )
+    assert cells["all_18", "a1c", "24", "active", "visit"]["n"] == "59"
+    assert cells["both", "fpg", "24", "usual", "original"]["n"] == "53"
+    assert not any(
+        r["week"] == "12" and r["method"] in ("visit", "update", "last") for r in items
+    )
+
+
+def test_target_ordering_uses_independent_visit_counts_and_strict_threshold():
+    a = np.repeat([True, False], 60)
+    all_people = np.ones_like(a)
+    y = np.full((len(a), 2), 7.0)
+    y[:24, 0] = 6.95
+    y[60:83, 0] = 6.99
+    w = y.copy()
+    w[80, 0] = np.nan
+    w[-5:, 0] = np.nan
+    fake = {12: y, 24: w}
+    report = hits.rates(a, all_people, fake)
+    assert report == {
+        12: {"active": (24, 60), "usual": (23, 60)},
+        24: {"active": (24, 60), "usual": (22, 54)},
+    }
+    keep = all_people.copy()
+    keep[:2] = False
+    assert hits.rates(a, keep, fake)[12]["active"] == (22, 58)
+    with pytest.raises(ValueError, match="Insufficient target"):
+        hits.rates(a, a, fake)
+    with pytest.raises(ValueError, match="Boolean masks"):
+        hits.rates(a.astype(float), keep, fake)
+    with pytest.raises(ValueError, match="Inconsistent visits"):
+        hits.rates(a, keep, {12: y, 24: w[:-1]})
+    _, s = followup.read()
+    for week, seen in hits.BEFORE.items():
+        assert (
+            tuple(round(100 * k / n, 1) for k, n in seen.values())
+            == hits.PUBLISHED[week]
+        )
+        for arm, (below, total) in hits.AFTER[week].items():
+            cell = followup.visit(s, week)["cells"][arm]
+            assert total == cell["n"]
+            if week == 24:
+                assert abs(below / total - cell["threshold"]["observed"]) <= 5e-8

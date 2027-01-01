@@ -66,7 +66,7 @@
        <small>${t('예측은 현재 가상 인물의 24주 HbA1c(%)입니다. 평균절대오차(MAE, %p)는 선택한 군의 실측값을 기준으로 합니다. 회귀 모형 평가 시 매번 한 사람의 결과를 빼고 학습했습니다.', 'Forecasts show week 24 HbA1c (%) for the synthetic profile. MAE is mean absolute error in percentage points (pp) for the selected trial arm. We refitted each regression leaving out the participant being evaluated.')}</small>
        <small id="xp-vp-u-repeat"></small>
      </div>
-     <div class="vp-note"><b>${t('개인화가 도움이 됐나?', 'Did varying the effect help?')}</b><p id="xp-vp-u-primary"></p></div>
+     <div class="vp-note"><b>${t('개인화가 도움이 됐나?', 'Did varying the effect help?')}</b><p id="xp-vp-u-primary"></p><div class="xp-links-row">${S.WorldView.research(t, 'trialFollowup')}</div></div>
      <details id="xp-vp-u-study"><summary>${t('연령·성별·검사별로 두 군의 차이 보기', 'Compare arm contrasts by age, sex and tests')}</summary>
      <p>${t('전체 시험에서 예측한 군 간 차이와 관측값을 비교합니다. 각 분류에서 HbA1c 변화량의 A−B를 구한 뒤, 표시한 쪽에서 반대쪽을 뺀 값입니다. 단위는 %p입니다.', 'For each group, subtract B from A in HbA1c change. Then subtract the complementary group from the listed one. Units are pp. These results use the original study analysis.')}</p>
      <div id="xp-vp-u-groups"></div><p id="xp-vp-u-contrast"></p>
