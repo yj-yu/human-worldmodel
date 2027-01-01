@@ -116,3 +116,7 @@ only the PDFs and removal of the two optional network switches.
 python -W error -m tools.evidence.exposure_monitor_fda /tmp/fda-fed --fetch --registries --out /tmp/monitor-fda.json
 python -m pytest -q tests/test_exposure_monitor_fda.py
 ```
+
+The subsequent [higher resolution integration audit](EXPOSURE_INTEGRATION.md)
+revisits the reversal using eight scrambles. It preserves these original
+results and the distinction between integration error and reading error.

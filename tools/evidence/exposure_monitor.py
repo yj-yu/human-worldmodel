@@ -119,6 +119,11 @@ def bank(meal, g, order):
     paths = a.pool(g, order) if meal == "fast" else list(p.model.w.prior(meal, order))
     if meal == "fed" and g != 100:
         raise ValueError("Fed impaired groups absent")
+    return expand(paths)
+
+
+def expand(paths):
+    """Apply the same discrete exchange and clearance law to a new integration rule."""
     size = len(TRIPLES) * len(paths)
     weights, absorbed = np.empty((2, size))
     plasma, parent = np.empty((2, size, len(CLOCK)))
@@ -152,7 +157,7 @@ def panel(name, last):
     return PREFIX + extra[name]
 
 
-def observe(net, mg, hours, observed, width=1.0):
+def posterior(net, mg, hours, observed, width=1.0, *, logcdf=p.e.log_phi):
     """Marginalize a common portal probability for the available draws."""
     if (
         hours not in {panel(u, l) for u in PANELS for l in (23, 24)}
@@ -172,7 +177,11 @@ def observe(net, mg, hours, observed, width=1.0):
     spread, six = p.SIX
     sigma = {**p.e.SIGMA, 6: six, 12: 0.08 * width, 23: 0.1 * width, 24: 0.1 * width}
     precision = np.array([sigma[t] ** -2 for t in hours])
-    adj = p.e.condition(net, np.log(observed / q), precision, spread)
+    return p.e.condition(net, np.log(observed / q), precision, spread, logcdf=logcdf)
+
+
+def observe(net, mg, hours, observed, width=1.0, *, logcdf=p.e.log_phi):
+    adj = posterior(net, mg, hours, observed, width, logcdf=logcdf)
     w = adj.prob * adj.mean
     blood = mg * (w @ net.plasma)
     urine = 100 * (w @ net.parent)
@@ -322,7 +331,7 @@ def recovery(data, rows, through=None):
     }
 
 
-def contrasts(data, rows, shared=False):
+def contrasts(data, rows, shared=False, *, methods=REPORT):
     total = {}
     for k in b.AGENTS:
         ref = "shared" if shared and k in ("rif", "prob") else k + "0"
@@ -334,7 +343,9 @@ def contrasts(data, rows, shared=False):
             return np.array([numer["later"][h] / denom["later"][h] for h in hours])
 
         truth = ratio(y, d)
-        predictions = {m: ratio(rows[k]["fit"][m], rows[ref]["fit"][m]) for m in REPORT}
+        predictions = {
+            m: ratio(rows[k]["fit"][m], rows[ref]["fit"][m]) for m in methods
+        }
         total[k] = {
             "hours": hours,
             "ref": ref,
@@ -345,7 +356,7 @@ def contrasts(data, rows, shared=False):
     return {
         "pairs": total,
         "factor": {
-            m: np.exp(t.mean(v["malr"][m] for v in total.values())) for m in REPORT
+            m: np.exp(t.mean(v["malr"][m] for v in total.values())) for m in methods
         },
     }
 

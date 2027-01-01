@@ -121,7 +121,7 @@ def update(net, mg, panel, observed, spread=0.08, six=0.04, *, collection=None):
     return condition(net, r, precision, spread)
 
 
-def condition(net, r, precision, spread):
+def condition(net, r, precision, spread, *, logcdf=log_phi):
     """Integrate a common log entry multiplier given log residuals.
 
     Column order matches the positive precision vector. Each row must
@@ -149,9 +149,9 @@ def condition(net, r, precision, spread):
         mu = (r @ precision) * variance
         cap = -np.log(net.absorbed)
         u = (cap - mu) / sd
-        norm = log_phi(u)
-        score += 0.5 * mu * mu / variance + norm - log_phi(cap / spread)
-        g = np.exp(mu + 0.5 * variance + log_phi(u - sd) - norm)
+        norm = logcdf(u)
+        score += 0.5 * mu * mu / variance + norm - logcdf(cap / spread)
+        g = np.exp(mu + 0.5 * variance + logcdf(u - sd) - norm)
     else:
         mu = u = np.zeros_like(score)
         sd = 0.0
