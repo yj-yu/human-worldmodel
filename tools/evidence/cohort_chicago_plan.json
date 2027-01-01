@@ -1,0 +1,98 @@
+{
+  "data": "10.25417/uic.24002007.v1",
+  "article": "10.1001/jamanetworkopen.2023.33629",
+  "credit": "Sharp et al., UIC INDIGO v1 (2023). Original records in copyright. New aggregate analysis under README reuse terms.",
+  "source_sha256": [
+    "f53a7dda6c1ea9072e0d4b1ee2d5a93830b6d7b48438ea851273cbb82e6cc877",
+    "1ae8cb3bf920e1429d06c65bc832775c5df35d223978c03b97c31a41e6f1698a"
+  ],
+  "hashes": {
+    "src/human_worldmodel/trials/landmark.py": "fb6c7828bdd0793c6fe8786370dfeed1cf024f04983496bd36c3cbbc6c3d5d7b",
+    "tools/evidence/cohort_chicago.py": "ee1f4a9c98da3076aec9e42ff5b4124dd356c41007d5248b1feebb5fc78b7ca3",
+    "tools/evidence/cohort_chicago_metrics.py": "d904d2a2f9ec7d8cc87de4f5f350010b9abbd2b0f849aec56f2708cf2584db9c",
+    "tools/evidence/cohort_chicago_source.py": "efdd7ef2236543484605a2f5d4e4f1cafbb33de767937d4927e6405af2cc0da4"
+  },
+  "primary": "Year 2 complete periods. Paired MAE of update minus entry in HbA1c pp.",
+  "seed": 2990299,
+  "resamples": 5000,
+  "min_group": 15,
+  "models": {
+    "start_fit": [
+      "constant",
+      "program",
+      "start"
+    ],
+    "entry": [
+      "constant",
+      "program",
+      "start",
+      "age",
+      "female",
+      "bmi",
+      "bmi_missing",
+      "duration"
+    ],
+    "two_labs": [
+      "constant",
+      "program",
+      "start",
+      "midpoint"
+    ],
+    "update": [
+      "constant",
+      "program",
+      "start",
+      "age",
+      "female",
+      "bmi",
+      "bmi_missing",
+      "duration",
+      "midpoint"
+    ],
+    "context": [
+      "constant",
+      "program",
+      "start",
+      "age",
+      "female",
+      "bmi",
+      "bmi_missing",
+      "duration",
+      "midpoint",
+      "adherence",
+      "diet",
+      "exercise"
+    ]
+  },
+  "penalty": 12.0,
+  "bmi_fill": 33.8,
+  "enrollment": {
+    "all": {
+      "n": 221,
+      "start_mean": 9.2276018,
+      "female": 154,
+      "latino_hispanic": 73,
+      "age_ge60": 79,
+      "bmi_missing": 8,
+      "below_8": 44
+    },
+    "program_first": {
+      "n": 109,
+      "start_mean": 9.2155963,
+      "female": 77,
+      "latino_hispanic": 37,
+      "age_ge60": 43,
+      "bmi_missing": 3,
+      "below_8": 19
+    },
+    "usual_first": {
+      "n": 112,
+      "start_mean": 9.2392857,
+      "female": 77,
+      "latino_hispanic": 36,
+      "age_ge60": 36,
+      "bmi_missing": 5,
+      "below_8": 25
+    }
+  }
+}

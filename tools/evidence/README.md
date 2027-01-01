@@ -1,5 +1,7 @@
 # Public-data checks for the studio
 
+[Chicago, predicting the second year after care switches](EXPOSURE_COHORT_CHICAGO_PLAN.md) · [Enrollment and design](cohort_chicago_plan.json) · [Prediction engine](../../src/human_worldmodel/trials/landmark.py) · [Person-level resampling](cohort_chicago_metrics.py)
+
 [When extra patient data help or hurt](EXPOSURE_COHORT_ADDENDA.md) · [Locked external scores](cohort_addenda_score.json) · [Check the study table, feature contributions and pilot calibration](cohort_addenda_cases.py)
 
 [Week-12 individual forecasts in ADDENDA-BHS2](EXPOSURE_COHORT_ADDENDA_PLAN.md) · [Oral dapagliflozin and HbA1c turnover](../../src/human_worldmodel/trials/dapagliflozin.py) · [Derivation on SAFE-PAK](cohort_addenda_fit.py) · [Aggregate forecast lock](cohort_addenda_lock.json)
