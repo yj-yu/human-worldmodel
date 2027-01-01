@@ -151,6 +151,9 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
         # with the atlas. Editing a study control still uses the small packs.
         "hwm_exposure_circulation_data.js", "hwm_exposure_circulation.js",
         "hwm_exposure_graph.js", "hwm_exposure_course.js",
+        "hwm_exposure_validation_data.js", "hwm_exposure_validation.js",
+        # Cache the apartment avatar's parametric surfaces with the atlas.
+        "hwm_home_avatar.js",
         # Share the digestive and tissue rendering paths with their meshes.
         "hwm_gastric_render.js", "hwm_meal_ride_mesh.js", "hwm_bile_raster.js",
         "hwm_tissue_mesh.js", "hwm_tissue_render.js", "hwm_depth_raster.js",

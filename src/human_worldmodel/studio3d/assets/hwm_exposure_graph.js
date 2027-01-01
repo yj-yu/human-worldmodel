@@ -177,12 +177,14 @@
         );
       }
       for (const l of [...lines].reverse()) {
-        const ids = keyPoints(l.y).filter((i) => Number.isFinite(l.y[i]));
-        if (ids.length)
+        const ids = (l.discrete ? hours.map((_, i) => i) : keyPoints(l.y)).filter((i) =>
+          Number.isFinite(l.y[i]),
+        );
+        if (ids.length && !l.discrete)
           parts.push(
             `<polyline points="${path(l.y, ids)}" fill="none" stroke="${palette[l.c]}" stroke-linejoin="round" stroke-width="${l.c === 0 ? 2.5 : 1.85}" ${l.dash ? 'stroke-dasharray="4 4"' : ''}/>`,
           );
-        if (l.points)
+        if (l.points || l.discrete)
           for (const i of ids)
             parts.push(
               `<circle cx="${x(hours[i])}" cy="${y(l.y[i])}" r="3.1" fill="${palette[l.c]}" stroke="#0e2031"/>`,

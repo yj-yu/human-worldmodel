@@ -112,17 +112,65 @@
     if (protocol === 'repeat') return integrate('rif0', input, 25, 120);
     if (protocol === 'repeatFed') return integrate('gem0', input, 25, 120);
     if (protocol === 'standardMeal') return integrate('gem0', input, 10, 72);
+    const single = { sample10: 10, sample25: 25, sample50: 50 };
+    const periodic = { interval10: 10, interval25: 25 };
+    if (Object.hasOwn(single, protocol) || Object.hasOwn(periodic, protocol)) {
+      const { conductance = 1, kidneySplit = null, ...factors } = input;
+      if (Object.keys(factors).some((k) => !['entry', 'speed', 'partition', 'storage'].includes(k)))
+        throw new RangeError('Unknown study parameter');
+      F.valid(conductance, 1 / 3.5 - 1e-9, 3.5 + 1e-9);
+      if (kidneySplit !== null) F.valid(kidneySplit, 0, 1);
+      const cycle = Object.hasOwn(periodic, protocol);
+      return integrate('rif0', factors, (cycle ? periodic : single)[protocol], cycle ? 24 : 96, {
+        conductance,
+        kidneySplit,
+        cycle,
+      });
+    }
     throw new RangeError('Unknown protocol');
   }
-  function integrate(key, input, mass, duration) {
+  // At periodicity each interval starts with non-exited material from
+  // earlier administrations. Never count their previous sinks twice.
+  function initial(model, study, mass) {
+    let row = new Float64Array(N);
+    row[idx.input] = mass;
+    if (!study) return row;
+    const r = model.rates,
+      conversion = edgeId('kidney', 'kidneyEG'),
+      total = r[renal] + r[conversion],
+      p = study.kidneySplit ?? r[renal] / total;
+    r[renal] = total * p;
+    r[conversion] = total * (1 - p);
+    r[edgeId('rest', 'deep')] *= study.conductance;
+    r[deep] *= study.conductance;
+    model.study = { ...study, kidneySplit: p };
+    if (study.cycle) {
+      const step = propagator(model, 1440);
+      let next = new Float64Array(N),
+        error = Infinity;
+      for (let i = 0; i < 64; i++) {
+        step(row, next, 0);
+        next[idx.urine] = next[idx.urineEG] = next[idx.feces] = 0;
+        next[idx.input] += mass;
+        error = 0;
+        for (let j = 0; j < N; j++) error += abs(row[j] - next[j]);
+        [row, next] = [next, row];
+        if (error < 1e-12 * mass) break;
+      }
+      if (error > 1e-9 * mass) throw new RangeError('No periodic limit');
+    }
+    return row;
+  }
+  function integrate(key, input, mass, duration, study) {
     const m = setup(key, input);
     if (duration) m.arm = { mg: mass, volumes: m.arm.volumes, unbound: m.arm.unbound, meal: m.arm.meal };
     const { arm } = m;
     const horizon = duration ?? (Object.hasOwn(arm, 'recovery') ? 96 : key.startsWith('gem') ? 47 : 48);
     const end = horizon * 60;
-    let row = new Float64Array(N),
+    let row = initial(m, study, arm.mg),
       next = new Float64Array(N);
-    row[idx.input] = arm.mg;
+    const totalMass = study?.cycle ? row.reduce((x, y) => x + y, 0) : arm.mg;
+    if (study) m.study.totalMass = totalMass;
     const rows = [row.slice()],
       vein = idx.vein,
       unit = 1000 / arm.volumes.vein;
@@ -142,7 +190,7 @@
           sum += next[i];
           floorMass = min(floorMass, next[i]);
         }
-        defect = max(defect, abs(sum - arm.mg));
+        defect = max(defect, abs(sum - totalMass));
         auc += (0.5 * (row[vein] + next[vein]) * unit * dt) / 60;
         if (next[vein] * unit > peak) {
           peak = next[vein] * unit;
