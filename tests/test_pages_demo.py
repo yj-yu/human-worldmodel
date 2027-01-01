@@ -196,7 +196,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
     assert sources["hwm_beat_data.js"].startswith("hwm_tables_")
     assert sources["hwm_collection_data.js"].startswith("hwm_tables_")
     assert sources["hwm_collection_fit.js"].startswith("hwm_pack_")
-    for name in ("hwm_islet_data.js", "hwm_glomerulus_data.js", "hwm_sglt2_data.js"):
+    for name in ("hwm_islet_data.js", "hwm_glomerulus_data.js", "hwm_sglt2_data.js", "hwm_exposure_routes_data.js"):
         assert sources[name] == "hwm_micro_geometry.js"
     for name in ("hwm_liver_mesh.js", "hwm_liver_detail.js", "hwm_glycogen_mesh.js",
                  "hwm_liver_lens.js", "hwm_villus_geometry.js", "hwm_glucan_data.js",
@@ -28747,10 +28747,70 @@ def test_drug_distribution_does_not_dose_the_body_and_replays_held_out_groups(st
     samples = out.value.path().read_text().splitlines()
     assert samples[1].startswith("li_fed,32799565,25,,4,unchanged,4,6,")
     assert samples[-1].split(",")[7] == "24"
+    choose("tab", "routes")
+    page.wait_for_selector('#xp-stage[data-layer="tract"] #xp-tract canvas:visible')
+    assert page.locator("#xp-r-study option").count() == 19
+    assert text("r-observed") == "7.70%" and text("r-fitted") == "6.51%"
+    assert "13.19%" in text("r-other") and "4.30" in text("r-gain")
+    assert "0.447 mg" in text("r-now-u") and "2.63 mg/L" in text("r-stock")
+    assert page.get_attribute("#xp-r-axis", "aria-pressed") == "true"
+    page.click("#xp-r-axis")
+    assert "등간격" in text("r-cut")
+    page.press("#xp-r-plasma", "ArrowRight")
+    assert page.input_value("#xp-r-clock") == "121"
+    page.press("#xp-r-parent", "ArrowLeft")
+    page.click("#xp-r-collect")
+    assert "120.0 mL" in text("r-sample") and "2.63 mg/L" in text("r-sample")
+    assert page.locator("#xp-r-collect").is_disabled()
+    page.click("#xp-r-settings summary")
+    page.select_option("#xp-r-flow", "1.4")
+    assert "2.03 mg/L" in text("r-sample") and "0.447 mg" in text("r-now-u")
+    page.select_option("#xp-r-kind", "mixed")
+    assert abs(float(page.get_attribute("#xp-r-balance", "data-error"))) < 1e-8
+    with page.expect_download() as out:
+        page.click("#xp-r-sample-csv")
+    lines = out.value.path().read_text().splitlines()
+    assert len(lines) == 5762 and "void_mg_l" in lines[0]
+    assert lines[121].endswith(",0") and lines[181].endswith(",1")
+    page.click("#xp-r-reset")
+    page.click("#xp-r-settings summary")
+    assert page.locator("#xp-r-undo").is_disabled()
+    page.click("#xp-r-play")
+    page.wait_for_function('document.querySelector("#xp-r-clock").valueAsNumber > 120')
+    page.click("#xp-r-play")
+    page.press("#xp-r-parent", "End")
+    assert text("r-time") == "96 h 00 min"
+    assert "7.70%" in text("r-read")
+    page.click("#xp-r-worst")
+    assert "24 h" in text("r-read") and "55.82" in text("r-read") and "10.34" in text("r-read")
+    page.click("#xp-r-jump")
+    assert text("r-time") == "96 h 00 min"
+    choose("r-case", "miss")
+    assert "증가" in text("r-gain") and text("r-fitted") == "10.83%"
+    choose("r-case", "fifth")
+    assert text("r-observed") == "17.24%" and "5일째" in text("r-context")
+    assert not page.locator("#xp-r-end").is_visible()
+    choose("r-case", "early")
+    assert text("r-observed") == "13.11%" and "12 h" in text("r-context")
+    with page.expect_download() as out:
+        page.click("#xp-r-csv")
+    samples = out.value.path().read_text().splitlines()
+    assert samples[-1].startswith("Seman2013,seman25,urine12,25,1,6,6,24,")
+    assert [float(s.split(",")[7]) for s in samples[1:] if s.split(",")[13] == "1"] == [12]
+    choose("r-layer", "abdomen")
+    page.wait_for_selector("#xp-r-mount #xp-body canvas:visible")
+    choose("tab", "map")
+    assert page.locator("#xp-r-mount #xp-stage").count() == 0
+    assert page.input_value("#xp-time") == "120"
     page.set_viewport_size({"width": 356, "height": 756})
-    for tab in ("map", "blood", "kidney", "tracer", "interactions", "forecast", "cases", "evidence"):
+    for tab in ("map", "blood", "kidney", "tracer", "interactions", "forecast", "cases", "routes", "evidence"):
         choose("tab", tab)
         assert page.eval_on_selector("#xp-shell", "e=>e.scrollWidth<=e.clientWidth+1")
+    page.click('#w-dialog [data-w="dismiss"]')
+    page.fill("#w-prompt", "약물 실험 악화 사례")
+    page.press("#w-prompt", "Enter")
+    page.wait_for_selector("#xp-r-parent svg:visible")
+    assert page.input_value("#xp-r-study") == "jp_moderate"
     page.click('#w-dialog [data-w="dismiss"]')
     page.fill("#w-prompt", "약물 실험 사례")
     page.press("#w-prompt", "Enter")

@@ -97,6 +97,7 @@
     return c;
   }
   function initial(mode) {
+    if (mode === 'tract') return { ...S.RenalRenderer.origin(true), mode };
     if (!Object.hasOwn(frames, mode)) return M.initial(mode);
     const [, , , yaw, pitch] = frames[mode];
     return { mode, yaw, pitch, zoom: 1 };
@@ -107,6 +108,7 @@
     const stage = el('stage'),
       labels = el('labels'),
       host = el('body'),
+      urinary = el('tract'),
       inset = el('inset'),
       scale = el('scale'),
       links = el('links');
@@ -115,6 +117,7 @@
       view = initial(mode),
       atlas,
       micro,
+      tract,
       drawId = 0,
       settleId = 0;
     let drag = null,
@@ -183,8 +186,16 @@
       const quick = draft || !!drag || moving;
       const body = Object.hasOwn(frames, mode);
       const key = [mode, w, h, view.yaw, view.pitch, view.zoom, quick, row.minute, focus, filter].join('/');
-      if (key === lastKey && mode !== 'blood') return;
+      if (key === lastKey && mode !== 'blood' && mode !== 'tract') return;
       lastKey = key;
+      if (mode === 'tract') {
+        tract ??= S.ExposureTract.create(urinary, links, scale, stage, t, signal, software, () => {
+          lastKey = '';
+          queue();
+        });
+        tract.draw(view, state, w, h, quick);
+        return;
+      }
       let projection;
       if (body) {
         if (!atlas)
@@ -260,7 +271,7 @@
       queue();
     }
     function switchMode(next) {
-      if (!Object.hasOwn(frames, next) && !['blood', 'complex', 'pocket', 'drug'].includes(next))
+      if (!Object.hasOwn(frames, next) && !['blood', 'complex', 'pocket', 'drug', 'tract'].includes(next))
         throw RangeError('view');
       if (mode !== next) {
         poses.set(mode, view);
@@ -271,8 +282,10 @@
       }
       stage.dataset.layer = mode;
       const body = Object.hasOwn(frames, mode);
-      for (const e of [host, labels, links]) e.toggleAttribute('hidden', !body);
-      inset.hidden = body;
+      for (const e of [host, labels]) e.toggleAttribute('hidden', !body);
+      if (urinary) urinary.hidden = mode !== 'tract';
+      links.toggleAttribute('hidden', !body && mode !== 'tract');
+      inset.hidden = body || mode === 'tract';
       queue();
     }
     on(labels, 'click', (e) => {
@@ -348,6 +361,7 @@
         size.disconnect();
         atlas?.dispose();
         micro?.dispose();
+        tract?.dispose();
       },
     };
   }

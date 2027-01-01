@@ -1,0 +1,102 @@
+{
+  "methods": 95,
+  "minutes": 326975,
+  "errors": {
+    "plasma_ng_ml": {
+      "mae": 0.0003878217,
+      "max": 0.0343224134,
+      "case": "friedrich/urine4",
+      "minute": 17,
+      "direct": 223.4801221099,
+      "display": 223.4457996965
+    },
+    "recovered_percent": {
+      "mae": 5.5438e-06,
+      "max": 0.0001551329,
+      "case": "jp_normal/varied",
+      "minute": 1558,
+      "direct": 25.6763582584,
+      "display": 25.6765133913
+    },
+    "kidney_mg": {
+      "mae": 8.92e-08,
+      "max": 7.5646e-06,
+      "case": "friedrich/urine4",
+      "minute": 17,
+      "direct": 0.0456075504,
+      "display": 0.0455999858
+    },
+    "excretion_mg_h": {
+      "mae": 5.839e-07,
+      "max": 8.46691e-05,
+      "case": "friedrich/urine4",
+      "minute": 17,
+      "direct": 0.5104158733,
+      "display": 0.5103312042
+    },
+    "storage_mg_h": {
+      "mae": 9.51e-08,
+      "max": 8.36602e-05,
+      "case": "friedrich/urine4",
+      "minute": 7,
+      "direct": 0.1210186518,
+      "display": 0.1209349915
+    },
+    "liver_mg": {
+      "mae": 5.922e-07,
+      "max": 0.000146932,
+      "case": "friedrich/urine4",
+      "minute": 17,
+      "direct": 0.8535253469,
+      "display": 0.8533784149
+    },
+    "fat_mg": {
+      "mae": 3.9549e-06,
+      "max": 0.0001117145,
+      "case": "liver0/urine4",
+      "minute": 390,
+      "direct": 2.8065189709,
+      "display": 2.8066306854
+    },
+    "muscle_mg": {
+      "mae": 6.2076e-06,
+      "max": 0.0001728583,
+      "case": "liver0/urine4",
+      "minute": 390,
+      "direct": 9.6267751948,
+      "display": 9.6269480531
+    },
+    "retained_mg": {
+      "mae": 1.69598e-05,
+      "max": 0.0004124275,
+      "case": "friedrich/urine4",
+      "minute": 27,
+      "direct": 12.9194701152,
+      "display": 12.9190576877
+    },
+    "inflow_mg_h": {
+      "mae": 1.6152e-05,
+      "max": 0.0014069744,
+      "case": "friedrich/urine4",
+      "minute": 17,
+      "direct": 8.6869365637,
+      "display": 8.6855295893
+    },
+    "outflow_mg_h": {
+      "mae": 1.5626e-05,
+      "max": 0.001348334,
+      "case": "friedrich/urine4",
+      "minute": 17,
+      "direct": 7.9370119983,
+      "display": 7.9356636643
+    },
+    "other_mg_h": {
+      "mae": 2.5971e-06,
+      "max": 0.0007806599,
+      "case": "friedrich/urine4",
+      "minute": 17,
+      "direct": 4.5177163149,
+      "display": 4.516935655
+    }
+  }
+}

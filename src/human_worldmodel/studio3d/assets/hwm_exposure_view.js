@@ -14,6 +14,7 @@
     interactions: t('약물 상호작용', 'Interactions'),
     forecast: t('관측값 보정', 'Forecast'),
     cases: t('사례 비교', 'Cases'),
+    routes: t('배출 경로', 'Excretion'),
     evidence: t('오차 분석', 'Error analysis'),
   });
   const organs = (t) => ({
@@ -98,7 +99,7 @@
  <div class="xp-row xp-header"><div><small id="xp-scene-title"></small><h3 id="xp-scene-name"></h3></div>
  <div class="xp-tools">${btn('out', '−', `aria-label="${out}" title="${out}"`)}${btn('in', '+', `aria-label="${angle}" title="${angle}"`)}${btn('home', S.WorldView.icon('undo', 15), `aria-label="${home}" title="${home}"`)}</div></div>
  <div id="xp-stage" role="group" tabindex="0" aria-label="${t('3D 모형. 드래그나 방향키로 회전하고 더하기와 빼기로 확대하거나 축소합니다.', '3D model. Drag or use arrow keys to rotate, plus or minus to zoom.')}">
- <div id="xp-body"></div><div id="xp-inset" hidden></div>
+ <div id="xp-body"></div><div id="xp-inset" hidden></div><div id="xp-tract" hidden></div>
  <svg id="xp-links" aria-hidden="true"></svg><div id="xp-labels"></div>
  <span id="xp-scale"></span><span id="xp-stamp"></span>
  </div>
@@ -301,7 +302,7 @@
  <div id="xp-panel">${trace(t)}${sitePanel(t)}${blood(t)}${renal(t)}${tracer(t)}
  <div id="xp-actions" class="xp-row"><small id="xp-check"></small><div class="xp-tools">${btn('reset', t('실험 초기화', 'Reset lab'))}${btn('save', 'CSV')}</div></div>
  </div></div>
- ${interactions(t)}${forecasts(t)}${S.ExposureReview.markup(t)}${evidence(t)}
+ ${interactions(t)}${forecasts(t)}${S.ExposureReview.markup(t)}${S.ExposureRoutesUI.markup(t)}${evidence(t)}
  <small id="xp-caution">${t('연구용 시뮬레이션입니다. 개인의 진단, 투약, 병용 판단에 사용할 수 없습니다.', 'Research simulation. Unsuitable for diagnosis, dosing or decisions about combining medicines.')}</small>
  </div>`;
   }

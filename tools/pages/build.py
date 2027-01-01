@@ -224,6 +224,11 @@ def script_packs(assets: Path, scripts: list[tuple[str, bytes]]) -> tuple[list, 
         "hwm_expiration_scores.js", "hwm_expiration_review.js",
         "hwm_expiration_markup.js", "hwm_expiration_read.js",
         "hwm_expiration_gestures.js", "hwm_expiration_lab.js",
+        # Stable renal transport paths and sampling kernels accompany
+        # the urinary surfaces. Keep the interactive controls in code packs.
+        "hwm_exposure_routes_data.js", "hwm_exposure_flow.js", "hwm_exposure_routes.js",
+        "hwm_exposure_pose.js", "hwm_exposure_micro.js", "hwm_exposure_tract.js",
+        "hwm_exposure_bank.js", "hwm_exposure_cases.js",
         "hwm_renal_renderer.js", "hwm_islet_trace_render.js",
         "hwm_liver_render.js", "hwm_gas_render.js", "hwm_tubule_render.js",
         "hwm_islet_render.js", "hwm_islet_graph_render.js", "hwm_islet_sections_render.js",

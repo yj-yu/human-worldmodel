@@ -45,7 +45,12 @@
       if (marks) vals.push(...marks.map((p) => p.y));
       if (ref != null) vals.push(ref);
       const high = limit(vals);
-      const x = (t) => x0 + (width * t) / end,
+      // A labeled, optional log(1 + h) axis keeps time zero and the long
+      // renal tail in view. The inverse is also used for pointer input.
+      const early = source.early === true,
+        scaledEnd = early ? Math.log1p(end) : end;
+      const timeAt = (fraction) => (early ? Math.expm1(fraction * scaledEnd) : fraction * end);
+      const x = (t) => x0 + (width * (early ? Math.log1p(t) : t)) / scaledEnd,
         y = (v) => y0 + height * (1 - v / high);
       const tickFormat = (v) =>
         v === 0
@@ -63,12 +68,23 @@
           `<path class="xp-rule" d="M${x0} ${b}h${width}"/><text text-anchor="end" x="${x0 - 7}" y="${Number(b) + 4}">${tickFormat(v)}</text>`,
         );
       }
-      const steps =
-        end === 72
-          ? [0, 12, 24, 36, 48, 60, 72]
+      const steps = early
+        ? end === 96
+          ? w < 421
+            ? [0, 1, 3, 8, 24, 96]
+            : [0, 0.5, 1, 2, 4, 8, 12, 24, 48, 96]
           : w < 421
-            ? [0, 4, 8, 12, 18, 24]
-            : [0, 2, 4, 8, 12, 16, 20, 24];
+            ? [0, 1, 2, 4, 8, 12, 24]
+            : [0, 0.5, 1, 2, 4, 6, 8, 12, 18, 24]
+        : end === 96
+          ? w < 421
+            ? [0, 24, 48, 72, 96]
+            : [0, 12, 24, 36, 48, 60, 72, 84, 96]
+          : end === 72
+            ? [0, 12, 24, 36, 48, 60, 72]
+            : w < 421
+              ? [0, 4, 8, 12, 18, 24]
+              : [0, 2, 4, 8, 12, 16, 20, 24];
       for (const a of steps) {
         const b = set(x(a));
         parts.push(`<text text-anchor="middle" x="${b}" y="${h - 6}">${a}${a === end ? 'h' : ''}</text>`);
@@ -135,7 +151,8 @@
         y,
         width,
         w,
-        end,
+        h,
+        timeAt,
         line: node.querySelector('.xp-guide'),
         dots: node.querySelectorAll('.xp-dot'),
       };
@@ -170,7 +187,20 @@
     function move(e) {
       if (!source || !project) return;
       const r = node.getBoundingClientRect();
-      const t = ((((e.clientX - r.left) / r.width) * project.w - x0) * project.end) / project.width;
+      const px = ((e.clientX - r.left) / r.width) * project.w,
+        py = ((e.clientY - r.top) / r.height) * project.h;
+      let t = project.timeAt((px - x0) / project.width);
+      // Snap to the nearest study symbol only inside its hit region.
+      if (source.snap) {
+        let radius = e.pointerType === 'touch' ? 16 : 9;
+        for (const mark of source.marks) {
+          const distance = Math.hypot(project.x(mark.t) - px, project.y(mark.y) - py);
+          if (distance <= radius) {
+            t = mark.t;
+            radius = distance;
+          }
+        }
+      }
       seek(closest(source.hours, t));
     }
     on('pointerdown', (e) => {

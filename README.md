@@ -6,6 +6,8 @@
 
 **[약물 분포와 반응](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure)** · `약물 실험` · [혈관](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/blood) · [결합 구조](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/target) · [상호작용](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/interactions) · [오차 분석](docs/164-drug-distribution.md)
 
+**[혈장에서 소변까지 추적](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/routes)** · `약물 실험 배출 경로` · [악화 사례](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/routes/miss) · [소변 채취](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/routes/collection) · [19개 집단의 관측과 모의 채취 읽는 법](docs/165-drug-recovery.md)
+
 **[공복과 채혈로 120분 혈당 예측](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/urine-signal/forecast)** · `부하 예측 90 35 25 60분 210` · [3D 경로 바꾸기](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/urine-signal/hour) · [실측 비교](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/urine-signal/accuracy) · [입력과 모델](docs/163-load-forecast.md)
 
 **[신동맥 MRI와 혈관망](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/kidney/mri)** · `신동맥 MRI 왼쪽 110%` · [심장부터 신장까지](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/kidney/mri/body) · [재촬영 검증](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/kidney/mri/study) · [사용법과 한계](docs/162-renal-mri.md) · [Renal MRI in English](https://yj-yu.github.io/human-worldmodel/?lang=en#world/kidney/mri)

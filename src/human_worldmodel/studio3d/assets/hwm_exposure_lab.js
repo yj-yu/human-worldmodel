@@ -47,6 +47,11 @@
     }
     if (o) tail = tail.replace(/^(?:엠파글리플로진|empagliflozin)(?:\s+|$)/, '');
     const start = clean(tail);
+    if (/^(?:배출\s*경로|배설\s*경로|신장\s*배출|excretion|routes?)$/.test(start)) return { tab: 'routes' };
+    if (/^(?:소변\s*채취|채취\s*시점|urine collection)$/.test(start))
+      return { tab: 'routes', routePreset: 'early' };
+    if (/^(?:배출\s*오차|악화\s*사례|excretion miss)$/.test(start))
+      return { tab: 'routes', routePreset: 'miss' };
     const m =
       /^(?:(공복|식후|fed|fasted)\s+)?(?:(10|25)\s*mg(?:\s+|$))?(?:(\d{1,2})\s*(?:시간|hours?|h)(?:\s*(?:뒤|후))?(?:\s+|$))?(.*)$/.exec(
         start,
@@ -116,6 +121,11 @@
       { q, click, signal, group, press, text, on, go, save, download, t },
       initial,
     );
+    const routes = S.ExposureRoutesUI.create(
+      { q, click, signal, group, press, text, on, download, t },
+      scene,
+      initial,
+    );
     let c = reference(),
       models,
       model,
@@ -150,7 +160,8 @@
     }
     q('sugar').options[1].disabled = !available;
     q('speed').value = '30';
-    const inStudy = () => ['interactions', 'forecast', 'cases', 'evidence'].includes(tab);
+    const studies = ['interactions', 'forecast', 'cases', 'routes', 'evidence'];
+    const inStudy = () => studies.includes(tab);
     function series() {
       const p = model.rows;
       const a = curve === 'blood',
@@ -424,6 +435,10 @@
       );
     }
     function pick(k) {
+      if (tab === 'routes') {
+        routes.focus(k);
+        return;
+      }
       if (bloodNames.includes(k)) {
         vial = k;
         q('vial').value = k;
@@ -519,7 +534,8 @@
       root.dataset.tab = tab;
       const research = inStudy();
       q('pairing').hidden = research;
-      for (const name of ['interactions', 'forecast', 'cases', 'evidence']) q(name).hidden = name !== k;
+      for (const name of studies) q(name).hidden = name !== k;
+      routes.set(k === 'routes');
       for (const name of ['blood', 'kidney', 'tracer']) q(name).hidden = name !== k;
       q('sites').hidden = k !== 'map';
       lab.set(k === 'forecast');
@@ -680,6 +696,10 @@
     });
     const observer = new IntersectionObserver((entries) => {
       validScene = entries.at(-1).isIntersecting;
+      if (tab === 'routes') {
+        routes.visible(validScene);
+        return;
+      }
       if (validScene) paint();
       else if (!inStudy()) scene.set({}, false);
     });
@@ -694,6 +714,7 @@
         abort.abort();
         cancelAnimationFrame(frame);
         observer.disconnect();
+        routes.dispose();
         scene.dispose();
         lab.dispose();
         solver.dispose();
