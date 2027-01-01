@@ -1,0 +1,100 @@
+{
+  "single": {
+    "events": 24,
+    "mass_error_mg": 0.0,
+    "iauc": 465.1008578422163,
+    "peak_glucose": 351.3454143178869,
+    "maximum": {
+      "plasma": 6.73e-10,
+      "glucose": 0.0034349953008,
+      "area": 0.0041927255536,
+      "retained": 0.0004808993421,
+      "renal": 0.0001922473334,
+      "other": 0.0002886520209
+    }
+  },
+  "signal": {
+    "events": 24,
+    "mass_error_mg": 0.0,
+    "iauc": 465.157636176068,
+    "peak_glucose": 351.3583422021162,
+    "maximum": {
+      "plasma": 6.913e-10,
+      "glucose": 0.0034346458102,
+      "area": 0.0041930671654,
+      "retained": 0.0004808504134,
+      "renal": 0.0001921748811,
+      "other": 0.0002886755395
+    }
+  },
+  "clearance": {
+    "events": 24,
+    "mass_error_mg": 0.0,
+    "iauc": 465.1240419461025,
+    "peak_glucose": 351.3494875442752,
+    "maximum": {
+      "plasma": 6.996e-10,
+      "glucose": 0.0034348769994,
+      "area": 0.0041928324825,
+      "retained": 0.0004808827799,
+      "renal": 0.000192223407,
+      "other": 0.0002886593826
+    }
+  },
+  "insulin": {
+    "events": 24,
+    "mass_error_mg": 0.0,
+    "iauc": 442.7853731197709,
+    "peak_glucose": 345.5797776969019,
+    "maximum": {
+      "plasma": 6.858e-10,
+      "glucose": 0.0036949155198,
+      "area": 0.0042413745003,
+      "retained": 0.0005172881728,
+      "renal": 0.0001913289168,
+      "other": 0.0003259591839
+    }
+  },
+  "action": {
+    "events": 24,
+    "mass_error_mg": 0.0,
+    "iauc": 377.6101903229924,
+    "peak_glucose": 328.1302515512395,
+    "maximum": {
+      "plasma": 6.161e-10,
+      "glucose": 0.0045883899854,
+      "area": 0.004359467714,
+      "retained": 0.000642374598,
+      "renal": 0.0001862714946,
+      "other": 0.0004561056263
+    }
+  },
+  "sink": {
+    "events": 24,
+    "mass_error_mg": 0.0,
+    "iauc": 290.3005678712752,
+    "peak_glucose": 302.5603644207134,
+    "maximum": {
+      "plasma": 6.946e-10,
+      "glucose": 0.0062563738399,
+      "area": 0.0044479432236,
+      "retained": 0.0008758923376,
+      "renal": 0.000172192924,
+      "other": 0.0007036991619
+    }
+  },
+  "appearance": {
+    "events": 24,
+    "mass_error_mg": 0.0,
+    "iauc": 290.3004250560687,
+    "peak_glucose": 277.8326286754429,
+    "maximum": {
+      "plasma": 7.285e-10,
+      "glucose": 0.0019254425471,
+      "area": 0.0025012484718,
+      "retained": 0.0002695619566,
+      "renal": 9.73612413e-05,
+      "other": 0.000172200736
+    }
+  }
+}
