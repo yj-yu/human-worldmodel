@@ -1,0 +1,874 @@
+{
+  "sha256": "c01e7297722b7dd02654b7156c5b0fe0e1134f9ba7ad804d45f195ed7ed43cdb",
+  "seed": 202108,
+  "replicates": 128,
+  "scales": {
+    "height": 10.423857,
+    "bmi": 6.060806,
+    "egfr": 20.998003,
+    "a1c": 1.045354,
+    "duration": 8.884535,
+    "fpg": 38.458854
+  },
+  "n": 383,
+  "fasting": 201,
+  "effective": [
+    252.7490746,
+    122.3834188
+  ],
+  "composition": {
+    "sex": {
+      "F": {
+        "n": 176,
+        "effective": 118.7507562,
+        "share": 0.4270957,
+        "generated_share": 0.40794
+      },
+      "M": {
+        "n": 207,
+        "effective": 135.6047072,
+        "share": 0.5729043,
+        "generated_share": 0.59206
+      }
+    },
+    "age": {
+      "45-64": {
+        "n": 180,
+        "effective": 120.9790326,
+        "share": 0.5218965,
+        "generated_share": 0.51054
+      },
+      "65-79": {
+        "n": 180,
+        "effective": 141.5693172,
+        "share": 0.3636497,
+        "generated_share": 0.40778
+      }
+    },
+    "group": {
+      "hispanic": {
+        "n": 74,
+        "effective": 45.0242554,
+        "share": 0.1664989,
+        "generated_share": 0.15838
+      },
+      "white": {
+        "n": 202,
+        "effective": 135.691687,
+        "share": 0.5617504,
+        "generated_share": 0.59976
+      },
+      "black": {
+        "n": 54,
+        "effective": 35.5334244,
+        "share": 0.1540682,
+        "generated_share": 0.12876
+      },
+      "other": {
+        "n": 32,
+        "effective": 24.4239471,
+        "share": 0.0772732,
+        "generated_share": 0.04928
+      }
+    }
+  },
+  "blocks": {
+    "exam": {
+      "groups": {
+        "F": {
+          "n": 176,
+          "effective": 118.7507562,
+          "share": 0.4270957,
+          "level": "sex",
+          "means": {
+            "height": {
+              "observed": 160.459145,
+              "joint": 160.1720656,
+              "pooled": 159.8977358,
+              "independent": 168.7947052
+            },
+            "bmi": {
+              "observed": 34.6619739,
+              "joint": 34.2615012,
+              "pooled": 34.05972,
+              "independent": 32.5830592
+            },
+            "egfr": {
+              "observed": 86.8706699,
+              "joint": 85.6877018,
+              "pooled": 86.0062087,
+              "independent": 85.3217942
+            },
+            "a1c": {
+              "observed": 7.729974,
+              "joint": 7.6670238,
+              "pooled": 7.6684584,
+              "independent": 7.7163033
+            },
+            "duration": {
+              "observed": 13.5786153,
+              "joint": 10.9131718,
+              "pooled": 10.9132351,
+              "independent": 11.1032263
+            }
+          }
+        },
+        "M": {
+          "n": 207,
+          "effective": 135.6047072,
+          "share": 0.5729043,
+          "level": "sex",
+          "means": {
+            "height": {
+              "observed": 174.9716606,
+              "joint": 175.0045503,
+              "pooled": 175.0935853,
+              "independent": 168.7133808
+            },
+            "bmi": {
+              "observed": 31.4472254,
+              "joint": 31.6689843,
+              "pooled": 31.6544386,
+              "independent": 32.5102116
+            },
+            "egfr": {
+              "observed": 87.8465548,
+              "joint": 86.4985307,
+              "pooled": 86.5890357,
+              "independent": 85.3827771
+            },
+            "a1c": {
+              "observed": 7.8485538,
+              "joint": 7.7929636,
+              "pooled": 7.7830551,
+              "independent": 7.718685
+            },
+            "duration": {
+              "observed": 11.3106672,
+              "joint": 11.478353,
+              "pooled": 11.4872018,
+              "independent": 11.3890783
+            }
+          }
+        },
+        "45-64": {
+          "n": 180,
+          "effective": 120.9790326,
+          "share": 0.5218965,
+          "level": "age",
+          "means": {
+            "height": {
+              "observed": 168.4332369,
+              "joint": 168.6965789,
+              "pooled": 168.6541024,
+              "independent": 168.841814
+            },
+            "bmi": {
+              "observed": 33.149987,
+              "joint": 33.2566159,
+              "pooled": 33.1445172,
+              "independent": 32.5669013
+            },
+            "egfr": {
+              "observed": 92.108251,
+              "joint": 89.8307934,
+              "pooled": 90.1278701,
+              "independent": 85.4267477
+            },
+            "a1c": {
+              "observed": 7.7775194,
+              "joint": 7.8347351,
+              "pooled": 7.8245664,
+              "independent": 7.7176969
+            },
+            "duration": {
+              "observed": 11.1968619,
+              "joint": 10.2254205,
+              "pooled": 10.215428,
+              "independent": 10.4484908
+            }
+          }
+        },
+        "65-79": {
+          "n": 180,
+          "effective": 141.5693172,
+          "share": 0.3636497,
+          "level": "age",
+          "means": {
+            "height": {
+              "observed": 168.3526248,
+              "joint": 167.2273525,
+              "pooled": 167.3851571,
+              "independent": 168.7627195
+            },
+            "bmi": {
+              "observed": 31.6319224,
+              "joint": 31.5172001,
+              "pooled": 31.5486457,
+              "independent": 32.5851763
+            },
+            "egfr": {
+              "observed": 74.0584088,
+              "joint": 73.4205885,
+              "pooled": 73.2559066,
+              "independent": 85.2279425
+            },
+            "a1c": {
+              "observed": 7.656033,
+              "joint": 7.4995272,
+              "pooled": 7.4962356,
+              "independent": 7.7157077
+            },
+            "duration": {
+              "observed": 15.55933,
+              "joint": 14.4386186,
+              "pooled": 14.451427,
+              "independent": 14.3310167
+            }
+          }
+        },
+        "hispanic": {
+          "n": 74,
+          "effective": 45.0242554,
+          "share": 0.1664989,
+          "level": "group",
+          "means": {
+            "height": {
+              "observed": 164.6552337,
+              "joint": 163.9992793,
+              "pooled": 168.5914035,
+              "independent": 168.7551971
+            },
+            "bmi": {
+              "observed": 32.2855442,
+              "joint": 32.2384807,
+              "pooled": 32.8290496,
+              "independent": 32.54284
+            },
+            "egfr": {
+              "observed": 94.2177292,
+              "joint": 92.1304501,
+              "pooled": 88.1316514,
+              "independent": 85.6643397
+            },
+            "a1c": {
+              "observed": 7.876224,
+              "joint": 7.8787171,
+              "pooled": 7.7416008,
+              "independent": 7.7102959
+            },
+            "duration": {
+              "observed": 14.53481,
+              "joint": 11.6975915,
+              "pooled": 10.7323775,
+              "independent": 10.7223175
+            }
+          }
+        },
+        "white": {
+          "n": 202,
+          "effective": 135.691687,
+          "share": 0.5617504,
+          "level": "group",
+          "means": {
+            "height": {
+              "observed": 170.2436535,
+              "joint": 170.2607416,
+              "pooled": 168.6814763,
+              "independent": 168.8279514
+            },
+            "bmi": {
+              "observed": 33.2027857,
+              "joint": 33.254546,
+              "pooled": 32.602109,
+              "independent": 32.552157
+            },
+            "egfr": {
+              "observed": 86.5073558,
+              "joint": 85.3496111,
+              "pooled": 85.4231995,
+              "independent": 85.2927923
+            },
+            "a1c": {
+              "observed": 7.7300637,
+              "joint": 7.6692575,
+              "pooled": 7.7346317,
+              "independent": 7.7309905
+            },
+            "duration": {
+              "observed": 11.8746088,
+              "joint": 11.2741288,
+              "pooled": 11.4672863,
+              "independent": 11.4782309
+            }
+          }
+        },
+        "black": {
+          "n": 54,
+          "effective": 35.5334244,
+          "share": 0.1540682,
+          "level": "group",
+          "means": {
+            "height": {
+              "observed": 168.7639848,
+              "joint": 168.9031763,
+              "pooled": 167.7771919,
+              "independent": 168.4537356
+            },
+            "bmi": {
+              "observed": 34.4541845,
+              "joint": 33.2887974,
+              "pooled": 33.197702,
+              "independent": 32.4704449
+            },
+            "egfr": {
+              "observed": 85.5885758,
+              "joint": 84.9837359,
+              "pooled": 91.0988178,
+              "independent": 85.3471129
+            },
+            "a1c": {
+              "observed": 7.8952237,
+              "joint": 7.8818242,
+              "pooled": 7.788517,
+              "independent": 7.6948256
+            },
+            "duration": {
+              "observed": 10.6730065,
+              "joint": 10.3264606,
+              "pooled": 10.1262619,
+              "independent": 10.2012898
+            }
+          }
+        },
+        "other": {
+          "n": 32,
+          "effective": 24.4239471,
+          "share": 0.0772732,
+          "level": "group",
+          "means": {
+            "height": {
+              "observed": 170.2933709,
+              "joint": 169.3158184,
+              "pooled": 169.7589574,
+              "independent": 168.7728056
+            },
+            "bmi": {
+              "observed": 31.4340616,
+              "joint": 32.1414984,
+              "pooled": 32.2547132,
+              "independent": 32.672205
+            },
+            "egfr": {
+              "observed": 84.2848073,
+              "joint": 81.8048103,
+              "pooled": 82.2100843,
+              "independent": 84.9309746
+            },
+            "a1c": {
+              "observed": 7.8159973,
+              "joint": 7.7098561,
+              "pooled": 7.6530685,
+              "independent": 7.6877822
+            },
+            "duration": {
+              "observed": 13.8896185,
+              "joint": 11.4118018,
+              "pooled": 12.3336873,
+              "independent": 12.3905712
+            }
+          }
+        }
+      },
+      "correlations": {
+        "age/height": {
+          "observed": -0.0448048,
+          "joint": -0.1428318,
+          "pooled": -0.1145047,
+          "independent": 0.0144405
+        },
+        "age/bmi": {
+          "observed": -0.2024218,
+          "joint": -0.1943671,
+          "pooled": -0.1692537,
+          "independent": 0.0117607
+        },
+        "height/bmi": {
+          "observed": -0.0994931,
+          "joint": -0.1058272,
+          "pooled": -0.0800109,
+          "independent": -0.0097083
+        },
+        "age/egfr": {
+          "observed": -0.5512145,
+          "joint": -0.6102241,
+          "pooled": -0.6182786,
+          "independent": -0.0066715
+        },
+        "height/egfr": {
+          "observed": 0.027588,
+          "joint": 0.0785664,
+          "pooled": 0.0493745,
+          "independent": -0.0016705
+        },
+        "bmi/egfr": {
+          "observed": 0.0819978,
+          "joint": 0.0717712,
+          "pooled": 0.0492826,
+          "independent": -8.79e-05
+        },
+        "age/a1c": {
+          "observed": -0.1745323,
+          "joint": -0.1983474,
+          "pooled": -0.2012342,
+          "independent": -0.0027054
+        },
+        "height/a1c": {
+          "observed": 0.0430389,
+          "joint": 0.0916861,
+          "pooled": 0.0802123,
+          "independent": 0.0014285
+        },
+        "bmi/a1c": {
+          "observed": -0.0516816,
+          "joint": 0.0670026,
+          "pooled": 0.0641142,
+          "independent": 0.0106295
+        },
+        "egfr/a1c": {
+          "observed": 0.0861254,
+          "joint": 0.1584441,
+          "pooled": 0.1601336,
+          "independent": 0.000402
+        },
+        "age/duration": {
+          "observed": 0.331851,
+          "joint": 0.3416688,
+          "pooled": 0.3408046,
+          "independent": 0.340975
+        },
+        "height/duration": {
+          "observed": -0.133258,
+          "joint": -0.0086496,
+          "pooled": -0.0010831,
+          "independent": 0.0095782
+        },
+        "bmi/duration": {
+          "observed": -0.1127062,
+          "joint": -0.1079604,
+          "pooled": -0.0964145,
+          "independent": 0.0101209
+        },
+        "egfr/duration": {
+          "observed": -0.2046119,
+          "joint": -0.2365503,
+          "pooled": -0.2381591,
+          "independent": -0.004267
+        },
+        "a1c/duration": {
+          "observed": -0.0161457,
+          "joint": 0.0494635,
+          "pooled": 0.0487728,
+          "independent": -0.003932
+        }
+      },
+      "marginal": {
+        "height": {
+          "observed": [
+            168.7734279,
+            154.3,
+            169.5,
+            183.0
+          ],
+          "joint": [
+            168.6696601,
+            154.4742622,
+            169.4412462,
+            182.4171402
+          ],
+          "pooled": [
+            168.6035036,
+            154.18813,
+            169.4067997,
+            182.6240665
+          ],
+          "independent": [
+            168.7481141,
+            154.5974718,
+            169.1000283,
+            182.7362412
+          ]
+        },
+        "bmi": {
+          "observed": [
+            32.8202306,
+            25.2,
+            32.7,
+            41.4
+          ],
+          "joint": [
+            32.776237,
+            25.1865929,
+            32.0342922,
+            41.5618762
+          ],
+          "pooled": [
+            32.6817239,
+            25.0192696,
+            31.8647065,
+            41.5980403
+          ],
+          "independent": [
+            32.5413245,
+            24.8622727,
+            31.7762648,
+            41.4953394
+          ]
+        },
+        "egfr": {
+          "observed": [
+            87.4297585,
+            53.7571452,
+            92.1929808,
+            110.9069314
+          ],
+          "joint": [
+            86.1522292,
+            56.8265294,
+            89.0302527,
+            111.2224174
+          ],
+          "pooled": [
+            86.3401128,
+            56.5564923,
+            89.4120311,
+            111.7224541
+          ],
+          "independent": [
+            85.3567316,
+            55.3556472,
+            88.981671,
+            110.2158286
+          ]
+        },
+        "a1c": {
+          "observed": [
+            7.7979088,
+            6.6,
+            7.4,
+            9.5
+          ],
+          "joint": [
+            7.7391752,
+            6.6157921,
+            7.4480584,
+            9.4756212
+          ],
+          "pooled": [
+            7.7341114,
+            6.6133598,
+            7.4433293,
+            9.4745547
+          ],
+          "independent": [
+            7.7176678,
+            6.6047526,
+            7.4164725,
+            9.4378065
+          ]
+        },
+        "duration": {
+          "observed": [
+            12.279298,
+            2.0,
+            10.0,
+            26.0
+          ],
+          "joint": [
+            11.2369666,
+            2.0,
+            9.0,
+            24.0
+          ],
+          "pooled": [
+            11.2420631,
+            2.0,
+            9.0,
+            24.0
+          ],
+          "independent": [
+            11.2669921,
+            2.0,
+            9.0,
+            24.0
+          ]
+        }
+      },
+      "coverage": {
+        "height": {
+          "joint": [
+            0.7767505,
+            17.3127099
+          ],
+          "pooled": [
+            0.8082033,
+            18.6865377
+          ],
+          "independent": [
+            0.7821011,
+            27.5901249
+          ]
+        },
+        "bmi": {
+          "joint": [
+            0.803341,
+            14.9456607
+          ],
+          "pooled": [
+            0.8141372,
+            15.6487665
+          ],
+          "independent": [
+            0.8061404,
+            16.2990595
+          ]
+        },
+        "egfr": {
+          "joint": [
+            0.8002761,
+            41.2129665
+          ],
+          "pooled": [
+            0.7875373,
+            42.066997
+          ],
+          "independent": [
+            0.7729196,
+            54.1683029
+          ]
+        },
+        "a1c": {
+          "joint": [
+            0.7703962,
+            2.6704599
+          ],
+          "pooled": [
+            0.7672961,
+            2.6778553
+          ],
+          "independent": [
+            0.7925156,
+            2.7532274
+          ]
+        },
+        "duration": {
+          "joint": [
+            0.7919039,
+            20.77862
+          ],
+          "pooled": [
+            0.7884281,
+            20.8632449
+          ],
+          "independent": [
+            0.7902743,
+            20.9240819
+          ]
+        }
+      }
+    },
+    "fast": {
+      "groups": {
+        "F": {
+          "n": 83,
+          "effective": 56.6138174,
+          "share": 0.3726908,
+          "level": "sex",
+          "means": {
+            "fpg": {
+              "observed": 161.7593478,
+              "joint": 155.6023451,
+              "pooled": 155.9227704,
+              "independent": 158.4988269
+            }
+          }
+        },
+        "M": {
+          "n": 118,
+          "effective": 68.8254738,
+          "share": 0.6273092,
+          "level": "sex",
+          "means": {
+            "fpg": {
+              "observed": 164.5785655,
+              "joint": 164.6591623,
+              "pooled": 164.5815313,
+              "independent": 158.3927717
+            }
+          }
+        },
+        "45-64": {
+          "n": 102,
+          "effective": 62.4924613,
+          "share": 0.5504566,
+          "level": "age",
+          "means": {
+            "fpg": {
+              "observed": 164.0290743,
+              "joint": 161.602502,
+              "pooled": 161.5544242,
+              "independent": 157.9012552
+            }
+          }
+        },
+        "65-79": {
+          "n": 91,
+          "effective": 67.3659847,
+          "share": 0.3707742,
+          "level": "age",
+          "means": {
+            "fpg": {
+              "observed": 157.3359038,
+              "joint": 157.711554,
+              "pooled": 157.9655867,
+              "independent": 158.6248641
+            }
+          }
+        },
+        "hispanic": {
+          "n": 42,
+          "effective": 24.1056316,
+          "share": 0.207753,
+          "level": "group",
+          "means": {
+            "fpg": {
+              "observed": 167.5424288,
+              "joint": 165.8180276,
+              "pooled": 163.176628,
+              "independent": 158.9050898
+            }
+          }
+        },
+        "white": {
+          "n": 100,
+          "effective": 61.4351287,
+          "share": 0.5174881,
+          "level": "group",
+          "means": {
+            "fpg": {
+              "observed": 163.5498845,
+              "joint": 162.9299059,
+              "pooled": 161.2984039,
+              "independent": 158.2231825
+            }
+          }
+        }
+      },
+      "correlations": {
+        "age/fpg": {
+          "observed": -0.1720379,
+          "joint": -0.1195413,
+          "pooled": -0.1119535,
+          "independent": -0.0077569
+        },
+        "height/fpg": {
+          "observed": 0.0804402,
+          "joint": 0.1324081,
+          "pooled": 0.1328881,
+          "independent": 0.0072066
+        },
+        "bmi/fpg": {
+          "observed": 0.0884089,
+          "joint": 0.0318953,
+          "pooled": 0.0351001,
+          "independent": -0.0012744
+        },
+        "egfr/fpg": {
+          "observed": 0.1892556,
+          "joint": 0.1877071,
+          "pooled": 0.1806247,
+          "independent": 0.0037672
+        },
+        "a1c/fpg": {
+          "observed": 0.6280593,
+          "joint": 0.4775245,
+          "pooled": 0.4687473,
+          "independent": -0.0015365
+        },
+        "duration/fpg": {
+          "observed": -0.0653697,
+          "joint": 0.0657654,
+          "pooled": 0.0666429,
+          "independent": 0.0001564
+        }
+      },
+      "marginal": {
+        "fpg": {
+          "observed": [
+            163.5278691,
+            111.0,
+            159.0,
+            227.0
+          ],
+          "joint": [
+            161.2837701,
+            114.4176564,
+            157.3308678,
+            217.7448731
+          ],
+          "pooled": [
+            161.3544911,
+            114.7557085,
+            157.1366466,
+            217.6953744
+          ],
+          "independent": [
+            158.4322975,
+            113.3338288,
+            154.0200238,
+            213.1798584
+          ]
+        }
+      },
+      "coverage": {
+        "fpg": {
+          "joint": [
+            0.7873828,
+            100.3614395
+          ],
+          "pooled": [
+            0.7702393,
+            100.8078344
+          ],
+          "independent": [
+            0.7620902,
+            98.3368979
+          ]
+        }
+      }
+    }
+  },
+  "scores": {
+    "joint": {
+      "correlation": 0.0560482,
+      "all": 0.0741063,
+      "sex": 0.0706971,
+      "age": 0.0684473,
+      "group": 0.0790525
+    },
+    "pooled": {
+      "correlation": 0.0580608,
+      "all": 0.1054254,
+      "sex": 0.0744486,
+      "age": 0.0645774,
+      "group": 0.1446025
+    },
+    "independent": {
+      "correlation": 0.1464631,
+      "all": 0.1721295,
+      "sex": 0.2316593,
+      "age": 0.1426504,
+      "group": 0.1557382
+    }
+  }
+}
