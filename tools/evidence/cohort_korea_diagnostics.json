@@ -1,0 +1,339 @@
+{
+  "exploratory": true,
+  "score_sha256": "288af5a2c3761ba70261f1ef1099845dce811905fff0f462f1fd12705c00bb00",
+  "s3": {
+    "sex": [
+      {
+        "active": 83,
+        "control": 34,
+        "estimate": -0.56,
+        "ci95": [
+          -0.87,
+          -0.25
+        ]
+      },
+      {
+        "active": 67,
+        "control": 42,
+        "estimate": -0.55,
+        "ci95": [
+          -0.83,
+          -0.27
+        ]
+      }
+    ],
+    "bmi": [
+      {
+        "active": 71,
+        "control": 40,
+        "estimate": -0.57,
+        "ci95": [
+          -0.91,
+          -0.22
+        ]
+      },
+      {
+        "active": 79,
+        "control": 36,
+        "estimate": -0.59,
+        "ci95": [
+          -0.84,
+          -0.34
+        ]
+      }
+    ],
+    "age": [
+      {
+        "active": 98,
+        "control": 46,
+        "estimate": -0.63,
+        "ci95": [
+          -0.89,
+          -0.36
+        ]
+      },
+      {
+        "active": 52,
+        "control": 30,
+        "estimate": -0.47,
+        "ci95": [
+          -0.81,
+          -0.13
+        ]
+      }
+    ]
+  },
+  "subgroup_pp": {
+    "sex": {
+      "cells": [
+        {
+          "category": "Male",
+          "weight": 0.51769912,
+          "effective": 7288.73198745,
+          "10": -0.65863617,
+          "25": -0.74550199,
+          "pooled": {
+            "predicted": -0.70148998,
+            "observed": -0.56,
+            "error": -0.14148998
+          }
+        },
+        {
+          "category": "Female",
+          "weight": 0.48230088,
+          "effective": 3195.07318873,
+          "10": -0.56727469,
+          "25": -0.638239,
+          "pooled": {
+            "predicted": -0.60228375,
+            "observed": -0.55,
+            "error": -0.05228375
+          }
+        }
+      ],
+      "second_minus_first": {
+        "predicted": 0.09920623,
+        "observed": 0.01,
+        "error": 0.08920623
+      },
+      "equal_mix": 0.09931224,
+      "allocation_range": [
+        0.0277232,
+        0.16880812
+      ]
+    },
+    "age": {
+      "cells": [
+        {
+          "category": "<65",
+          "weight": 0.63028057,
+          "effective": 5528.75981777,
+          "10": -0.65607825,
+          "25": -0.74268045,
+          "pooled": {
+            "predicted": -0.698802,
+            "observed": -0.63,
+            "error": -0.068802
+          }
+        },
+        {
+          "category": "≥65",
+          "weight": 0.36971943,
+          "effective": 3623.62376766,
+          "10": -0.54381528,
+          "25": -0.6103869,
+          "pooled": {
+            "predicted": -0.57665728,
+            "observed": -0.47,
+            "error": -0.10665728
+          }
+        }
+      ],
+      "second_minus_first": {
+        "predicted": 0.12214472,
+        "observed": 0.16,
+        "error": -0.03785528
+      },
+      "equal_mix": 0.12227826,
+      "allocation_range": [
+        0.06513266,
+        0.17765647
+      ]
+    },
+    "bmi": {
+      "cells": [
+        {
+          "category": "≥ 25",
+          "weight": 0.47116694,
+          "effective": 10965.9946617,
+          "10": -0.60674264,
+          "25": -0.68716304,
+          "pooled": {
+            "predicted": -0.6464167,
+            "observed": -0.57,
+            "error": -0.0764167
+          }
+        },
+        {
+          "category": "< 25",
+          "weight": 0.52883306,
+          "effective": 3130.66930358,
+          "10": -0.62154846,
+          "25": -0.69965454,
+          "pooled": {
+            "predicted": -0.66008079,
+            "observed": -0.59,
+            "error": -0.07008079
+          }
+        }
+      ],
+      "second_minus_first": {
+        "predicted": -0.01366409,
+        "observed": -0.02,
+        "error": 0.00633591
+      },
+      "equal_mix": -0.01364866,
+      "allocation_range": [
+        -0.08796848,
+        0.06264852
+      ]
+    }
+  },
+  "gradient_mae_pp": {
+    "linked": 0.0444658,
+    "no_interaction": 0.06333333
+  },
+  "band_percent": {
+    "NCT05566028": {
+      "control": {
+        "original": 12.10934344,
+        "trained": 11.9124114,
+        "observed": 17.8
+      },
+      "10": {
+        "original": 20.71166308,
+        "trained": 23.62933348,
+        "observed": 26.3
+      },
+      "25": {
+        "original": 21.13877934,
+        "trained": 24.07779893,
+        "observed": 25.9
+      }
+    },
+    "NCT07076056": {
+      "control": {
+        "original": 14.47707343,
+        "trained": 15.26009162,
+        "observed": 18.42
+      },
+      "10": {
+        "original": 21.41615574,
+        "trained": 24.94214954,
+        "observed": 35.53
+      },
+      "25": {
+        "original": 21.45833013,
+        "trained": 24.80823624,
+        "observed": 41.9
+      }
+    }
+  },
+  "max_expected_band_percent": 32.3077761,
+  "lim_location_percent": {
+    "control": {
+      "original": {
+        "7.0": {
+          "predicted": 21.12370396,
+          "observed": 25.0,
+          "error": -3.87629604
+        },
+        "6.5": {
+          "predicted": 6.64663053,
+          "observed": 6.58,
+          "error": 0.06663053
+        }
+      },
+      "control_change": {
+        "7.0": {
+          "predicted": 30.446853,
+          "observed": 25.0,
+          "error": 5.446853
+        },
+        "6.5": {
+          "predicted": 11.73101647,
+          "observed": 6.58,
+          "error": 5.15101647
+        }
+      },
+      "arm_change": {
+        "7.0": {
+          "predicted": 30.446853,
+          "observed": 25.0,
+          "error": 5.446853
+        },
+        "6.5": {
+          "predicted": 11.73101647,
+          "observed": 6.58,
+          "error": 5.15101647
+        }
+      }
+    },
+    "10": {
+      "original": {
+        "7.0": {
+          "predicted": 47.12013511,
+          "observed": 53.95,
+          "error": -6.82986489
+        },
+        "6.5": {
+          "predicted": 25.70397937,
+          "observed": 18.42,
+          "error": 7.28397937
+        }
+      },
+      "control_change": {
+        "7.0": {
+          "predicted": 56.64537277,
+          "observed": 53.95,
+          "error": 2.69537277
+        },
+        "6.5": {
+          "predicted": 34.73254822,
+          "observed": 18.42,
+          "error": 16.31254822
+        }
+      },
+      "arm_change": {
+        "7.0": {
+          "predicted": 53.48780726,
+          "observed": 53.95,
+          "error": -0.46219274
+        },
+        "6.5": {
+          "predicted": 31.56020808,
+          "observed": 18.42,
+          "error": 13.14020808
+        }
+      }
+    },
+    "25": {
+      "original": {
+        "7.0": {
+          "predicted": 50.31144359,
+          "observed": 55.41,
+          "error": -5.09855641
+        },
+        "6.5": {
+          "predicted": 28.85311346,
+          "observed": 13.51,
+          "error": 15.34311346
+        }
+      },
+      "control_change": {
+        "7.0": {
+          "predicted": 59.53006418,
+          "observed": 55.41,
+          "error": 4.12006418
+        },
+        "6.5": {
+          "predicted": 38.04446056,
+          "observed": 13.51,
+          "error": 24.53446056
+        }
+      },
+      "arm_change": {
+        "7.0": {
+          "predicted": 56.11062843,
+          "observed": 55.41,
+          "error": 0.70062843
+        },
+        "6.5": {
+          "predicted": 34.45263198,
+          "observed": 13.51,
+          "error": 20.94263198
+        }
+      }
+    }
+  }
+}

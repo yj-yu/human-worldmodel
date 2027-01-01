@@ -1,6 +1,6 @@
 # Can a synthetic trial predict who crosses an HbA1c threshold?
 
-[Analysis plan c51344de](EXPOSURE_COHORT_KOREA_PLAN.md) · [Estimates locked at 031c2b1a](EXPOSURE_COHORT_KOREA_LOCK.md) · [Reader](cohort_korea_outcomes.py) · [Scores](cohort_korea_score.json)
+[Analysis plan c51344de](EXPOSURE_COHORT_KOREA_PLAN.md) · [Estimates locked at 031c2b1a](EXPOSURE_COHORT_KOREA_LOCK.md) · [Reader](cohort_korea_outcomes.py) · [Scores](cohort_korea_score.json) · [Exploratory diagnostics](EXPOSURE_COHORT_KOREA_DIAGNOSTICS.md)
 
 **Retrospective check, two Korean studies, 397 participants in the
 reported analysis sets.** Neither study trained the model. They were
