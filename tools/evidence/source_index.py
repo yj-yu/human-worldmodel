@@ -92,6 +92,7 @@ ROLES = {
 KINDS = {
     "article": ("논문", "Article"),
     "trial": ("임상시험 등록 결과", "Trial results"),
+    "registration": ("임상시험 등록 계획", "Trial registration"),
     "regulatory": ("규제기관 자료", "Regulatory document"),
     "chapter": ("책의 장", "Book chapter"),
     "dataset": ("데이터셋", "Dataset"),
@@ -280,7 +281,7 @@ def verify(entries):
             not regulatory or k not in DOCUMENTS or site != DOCUMENTS[k][0]
         ):
             raise ValueError("unverified regulatory source " + k)
-        trial = r["kind"] == "trial"
+        trial = r["kind"] in {"trial", "registration"}
         if (trial or site.startswith("clinicaltrials.gov/")) and (
             not trial
             or not re.fullmatch(r"NCT\d{8}", k)

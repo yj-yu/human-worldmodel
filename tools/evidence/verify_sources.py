@@ -130,17 +130,21 @@ def check_other(row, by_id):
         data = fetch("https://" + site, binary=True, limit=50_000_000)
         if row["site"] != site or sha256(data).hexdigest() != digest:
             raise ValueError("regulatory document version changed")
-    elif row["kind"] == "trial":
+    elif row["kind"] in {"trial", "registration"}:
         if not re.fullmatch(r"NCT\d{8}", row["id"]):
             raise ValueError("invalid trial ID")
         data = fetch("https://clinicaltrials.gov/api/v2/studies/" + row["id"])
         p = data["protocolSection"]
         ident = p["identificationModule"]
+        protocol = row["kind"] == "registration"
+        posted = "studyFirstPostDateStruct" if protocol else "resultsFirstPostDateStruct"
         if (
             ident["nctId"] != row["id"]
             or title(ident["briefTitle"]) != title(row["title"])
-            or p["statusModule"]["resultsFirstPostDateStruct"]["date"][:4] != row["year"]
-            or not data.get("resultsSection", {}).get("outcomeMeasuresModule")
+            or p["statusModule"].get(posted, {}).get("date", "")[:4] != row["year"]
+            or (protocol and not p.get("outcomesModule", {}).get("primaryOutcomes"))
+            or (protocol and (data.get("hasResults") or data.get("resultsSection")))
+            or (not protocol and not data.get("resultsSection", {}).get("outcomeMeasuresModule"))
         ):
             raise ValueError("trial metadata or results availability changed")
     elif row["site"]:

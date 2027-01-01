@@ -198,3 +198,25 @@ def test_registry_links_are_tied_to_the_exact_result_record(monkeypatch):
     del target["resultsSection"]
     with pytest.raises(ValueError, match="results availability"):
         check.check_other(trial, {})
+
+
+def test_registry_plans_are_distinct_from_posted_results(monkeypatch):
+    from tools.evidence import verify_sources as check
+
+    row = next(r for r in sources["load"]() if r["id"] == "NCT05417646")
+    assert row["kind"] == "registration"
+    record = {
+        "protocolSection": {
+            "identificationModule": {"nctId": row["id"], "briefTitle": row["title"]},
+            "statusModule": {"studyFirstPostDateStruct": {"date": row["year"] + "-07-01"}},
+            "outcomesModule": {"primaryOutcomes": [{"measure": "Urinary glucose excretion"}]},
+        },
+        "hasResults": False,
+    }
+    monkeypatch.setattr(check, "fetch", lambda url: record)
+    check.check_other(row, {})
+    with pytest.raises(ValueError, match="trial metadata"):
+        check.check_other({**row, "kind": "trial"}, {})
+    record["hasResults"] = True
+    with pytest.raises(ValueError, match="trial metadata"):
+        check.check_other(row, {})

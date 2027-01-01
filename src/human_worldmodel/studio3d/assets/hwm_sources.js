@@ -136,6 +136,7 @@
     const types = {
       article: 'JOUR',
       trial: 'DATA',
+      registration: 'RPRT',
       regulatory: 'RPRT',
       chapter: 'CHAP',
       correction: 'JOUR',
@@ -155,7 +156,7 @@
       if (r.doi && !r.site) lines.push('DO  - ' + r.doi);
       if (r.site) lines.push('N1  - ' + r.site);
       if (r.id.startsWith('pmid:')) lines.push('AN  - PMID ' + r.id.slice(5));
-      if (r.kind === 'trial') lines.push('AN  - ' + r.id);
+      if (r.kind === 'trial' || r.kind === 'registration') lines.push('AN  - ' + r.id);
       if (r.pmc) lines.push('N1  - ' + r.pmc);
       if (r.related) lines.push('N1  - Parent · ' + cite(records.get(r.related)));
       for (const n of corrections.get(r.id) || []) lines.push('N1  - Correction · ' + cite(n));
