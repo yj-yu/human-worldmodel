@@ -59,7 +59,7 @@ def step(p):
     return acc
 
 
-def solve(p, times, events, durations=DURATIONS, pulse=False):
+def solve(p, times, events, durations=DURATIONS, pulse=False, *, limit=72):
     """Return immediate and fully held inputs separately (unit mass per event).
 
     Held but unreleased drug is included in the first state. A separate
@@ -71,7 +71,7 @@ def solve(p, times, events, durations=DURATIONS, pulse=False):
     if not durations or any(type(d) is not int or not 1 <= d <= 8 for d in durations):
         raise ValueError("Unsupported release durations")
     times = np.asarray(times, dtype=float)
-    w.validate_clock(times)
+    w.validate_clock(times, limit=limit)
     ticks = np.rint(times * 100).astype(int)
     dt = step(p)
 
@@ -164,10 +164,10 @@ def bank(times, events=1, speed=4, mode="release", order=3):
     return assemble(times, events, speed, mode, w.prior("fed", order))
 
 
-def assemble(times, events, speed, mode, paths):
+def assemble(times, events, speed, mode, paths, *, limit=72):
     """Compose a distribution of positive paths with a shared release family."""
     t = np.asarray(times, dtype=float)
-    w.validate_clock(t)
+    w.validate_clock(t, limit=limit)
     clock = np.union1d(t, w.CLOCK)
     nodes = (
         [(0, 0.0, 0.0)]
@@ -186,7 +186,14 @@ def assemble(times, events, speed, mode, paths):
     residual = 0.0
     for _, v, prob in paths:
         p = accelerated(v, speed)
-        a, held = solve(p, clock, events, pulse=mode == "pulse")
+        a, held = solve(
+            p,
+            clock,
+            events,
+            (1,) if mode == "direct" else DURATIONS,
+            pulse=mode == "pulse",
+            limit=limit,
+        )
         ratio = 1000.0 / p.capacity()["vein"]
         auc = p.disposition()["auc"]
         residual = max(residual, abs(a.sum(axis=-1) - events).max())

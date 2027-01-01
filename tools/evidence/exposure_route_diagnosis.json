@@ -1,0 +1,454 @@
+{
+  "protocol": "043327369c1633a44dd2592b2b47942404e499fc",
+  "source_sha256": {
+    "PMDA-P201400167": "077c381c353d0678e2020c1330081ae5b3bfc79f68b726b78518c2c128c784da",
+    "FDA-204629": "bd76285728edfc1a96e2f9dcbf29d8f0f7b1bb5fb05f5939ea1f70232d9df47d"
+  },
+  "terms": {
+    "unchanged": {
+      "rate": 15.4667554974,
+      "area": -3.8785058547,
+      "model_covariance": -0.0668742754,
+      "after96": -0.0720347299,
+      "reference_gap": 0.6044149645,
+      "total": 12.0537556019
+    },
+    "renal": {
+      "rate": 3.2378540732,
+      "area": -1.6112275143,
+      "model_covariance": -0.0396780988,
+      "after96": -0.0574977629,
+      "reference_gap": 0.6044149645,
+      "total": 2.1338656617
+    },
+    "linked": {
+      "rate": 3.7758416868,
+      "area": -1.1603432048,
+      "model_covariance": -0.041581245,
+      "after96": -0.086007486,
+      "reference_gap": 0.6044149645,
+      "total": 3.0923247154
+    },
+    "fixed": {
+      "rate": 4.598328748,
+      "area": -1.2025177467,
+      "model_covariance": 0.0,
+      "after96": -0.0907835862,
+      "reference_gap": 0.6044149645,
+      "total": 3.9094423795
+    },
+    "varied": {
+      "rate": 5.073269735,
+      "area": -1.2252345967,
+      "model_covariance": 0.0001339653,
+      "after96": -0.09372619,
+      "reference_gap": 0.6044149645,
+      "total": 4.3588578781
+    }
+  },
+  "alternative72": {
+    "unchanged": 9.3070334179,
+    "renal": 1.171119946,
+    "linked": 1.2062069118,
+    "fixed": 3.9391426243,
+    "varied": 4.4712764698
+  },
+  "diagnoses": {
+    "Sarashina2014": {
+      "normal": {
+        "anchor_auc": 3408.8796,
+        "anchor_rate": 24.1,
+        "bound_90min": 84.7,
+        "filtration_1_73": 16.6923,
+        "net_difference": 7.4077,
+        "terms": {
+          "unchanged": {
+            "rate": 6.2246236174,
+            "area": -1.9540906821,
+            "model_covariance": -0.0435253187,
+            "after96": -0.0767353174,
+            "reference_gap": 0.6169596064,
+            "total": 4.7672319056
+          },
+          "renal": {
+            "rate": 8.1266868079,
+            "area": -2.4050839928,
+            "model_covariance": -0.0525910313,
+            "after96": -0.0735180761,
+            "reference_gap": 0.6169596064,
+            "total": 6.2124533141
+          },
+          "linked": {
+            "rate": 8.097112043,
+            "area": -2.4304905656,
+            "model_covariance": -0.0530873091,
+            "after96": -0.072776216,
+            "reference_gap": 0.6169596064,
+            "total": 6.1577175586
+          },
+          "fixed": {
+            "rate": 10.516443972,
+            "area": -2.5565023517,
+            "model_covariance": 0.0,
+            "after96": -0.0807248702,
+            "reference_gap": 0.6169596064,
+            "total": 8.4961763565
+          },
+          "varied": {
+            "rate": 11.4856607162,
+            "area": -2.6079872446,
+            "model_covariance": 0.0056865654,
+            "after96": -0.0835747643,
+            "reference_gap": 0.6169596064,
+            "total": 9.4167448791
+          }
+        }
+      },
+      "mild": {
+        "anchor_auc": 4387.3543,
+        "anchor_rate": 16.4,
+        "bound_90min": 85.5,
+        "filtration_1_73": 10.9185,
+        "net_difference": 5.4815,
+        "terms": {
+          "unchanged": {
+            "rate": 7.6845224912,
+            "area": -2.8512639485,
+            "model_covariance": -0.0898382238,
+            "after96": -0.0727163025,
+            "reference_gap": 0.4686265248,
+            "total": 5.1393305413
+          },
+          "renal": {
+            "rate": 2.7121963765,
+            "area": -1.9817808853,
+            "model_covariance": -0.0889583444,
+            "after96": -0.0696636059,
+            "reference_gap": 0.4686265248,
+            "total": 1.0404200656
+          },
+          "linked": {
+            "rate": 3.0589860666,
+            "area": -1.8857736639,
+            "model_covariance": -0.0913066845,
+            "after96": -0.0738131665,
+            "reference_gap": 0.4686265248,
+            "total": 1.4767190765
+          },
+          "fixed": {
+            "rate": 9.5826260938,
+            "area": -2.2263233843,
+            "model_covariance": 0.0,
+            "after96": -0.1020252901,
+            "reference_gap": 0.4686265248,
+            "total": 7.7229039442
+          },
+          "varied": {
+            "rate": 10.4558237827,
+            "area": -2.2726796219,
+            "model_covariance": -0.0007706404,
+            "after96": -0.1054196642,
+            "reference_gap": 0.4686265248,
+            "total": 8.545580381
+          }
+        }
+      },
+      "moderate": {
+        "anchor_auc": 4869.828,
+        "anchor_rate": 13.2,
+        "bound_90min": 85.1,
+        "filtration_1_73": 6.9732,
+        "net_difference": 6.2268,
+        "terms": {
+          "unchanged": {
+            "rate": 12.284021158,
+            "area": -5.2426395852,
+            "model_covariance": -0.1726358569,
+            "after96": -0.0807807201,
+            "reference_gap": 0.827615104,
+            "total": 7.6155800998
+          },
+          "renal": {
+            "rate": 0.3577221146,
+            "area": -2.7301694335,
+            "model_covariance": -0.0777649379,
+            "after96": -0.0679989736,
+            "reference_gap": 0.827615104,
+            "total": -1.6905961264
+          },
+          "linked": {
+            "rate": 1.4422473514,
+            "area": -2.2605295732,
+            "model_covariance": -0.0489112588,
+            "after96": -0.09220999,
+            "reference_gap": 0.827615104,
+            "total": -0.1317883667
+          },
+          "fixed": {
+            "rate": 3.2030523659,
+            "area": -2.3918167747,
+            "model_covariance": 0.0,
+            "after96": -0.1050360059,
+            "reference_gap": 0.827615104,
+            "total": 1.5338146893
+          },
+          "varied": {
+            "rate": 3.7667897264,
+            "area": -2.4337162267,
+            "model_covariance": 0.0008608659,
+            "after96": -0.108484239,
+            "reference_gap": 0.827615104,
+            "total": 2.0530652306
+          }
+        }
+      },
+      "severe": {
+        "anchor_auc": 5501.102,
+        "anchor_rate": 4.45,
+        "bound_90min": 81.4,
+        "filtration_1_73": 3.8688,
+        "net_difference": 0.5812,
+        "terms": {
+          "unchanged": {
+            "rate": 20.8267422072,
+            "area": -5.5813021175,
+            "model_covariance": -0.064253912,
+            "after96": -0.0439366481,
+            "reference_gap": 0.465176936,
+            "total": 15.6024264656
+          },
+          "renal": {
+            "rate": 2.1360869011,
+            "area": -1.6893690487,
+            "model_covariance": -0.0391321685,
+            "after96": -0.0235077531,
+            "reference_gap": 0.465176936,
+            "total": 0.8492548669
+          },
+          "linked": {
+            "rate": 2.4156264118,
+            "area": -0.6398538644,
+            "model_covariance": -0.0425881549,
+            "after96": -0.0769474809,
+            "reference_gap": 0.465176936,
+            "total": 2.1214138476
+          },
+          "fixed": {
+            "rate": 3.4378881293,
+            "area": -0.6872938205,
+            "model_covariance": -0.0,
+            "after96": -0.0913954056,
+            "reference_gap": 0.465176936,
+            "total": 3.1243758392
+          },
+          "varied": {
+            "rate": 3.7268233947,
+            "area": -0.7006858167,
+            "model_covariance": 0.0003954751,
+            "after96": -0.0943651928,
+            "reference_gap": 0.465176936,
+            "total": 3.3973447963
+          }
+        }
+      }
+    },
+    "Macha2014f": {
+      "normal": {
+        "anchor_auc": 4779.646,
+        "anchor_rate": 28.5,
+        "bound_90min": 85.18,
+        "filtration_1_73": 16.0056,
+        "net_difference": 12.4944,
+        "terms": {
+          "unchanged": {
+            "rate": 6.7093779134,
+            "area": -0.2309392262,
+            "model_covariance": -0.0168598448,
+            "after96": -0.0697400237,
+            "reference_gap": 0.24638932,
+            "total": 6.6382281387
+          },
+          "renal": {
+            "rate": 7.4674562583,
+            "area": -0.4233058735,
+            "model_covariance": 0.0003045193,
+            "after96": -0.0678799987,
+            "reference_gap": 0.24638932,
+            "total": 7.2229642254
+          },
+          "linked": {
+            "rate": 7.3834933623,
+            "area": -0.4371590806,
+            "model_covariance": 0.0014467307,
+            "after96": -0.067323231,
+            "reference_gap": 0.24638932,
+            "total": 7.1268471014
+          },
+          "fixed": {
+            "rate": 4.9726182633,
+            "area": -0.3884465113,
+            "model_covariance": -0.0,
+            "after96": -0.0607129701,
+            "reference_gap": 0.24638932,
+            "total": 4.7698481019
+          },
+          "varied": {
+            "rate": 5.6846065074,
+            "area": -0.3991904431,
+            "model_covariance": -0.0034475735,
+            "after96": -0.0626755592,
+            "reference_gap": 0.24638932,
+            "total": 5.4656822515
+          }
+        }
+      },
+      "mild": {
+        "anchor_auc": 5726.557,
+        "anchor_rate": 18.6,
+        "bound_90min": 83.7,
+        "filtration_1_73": 12.225,
+        "net_difference": 6.375,
+        "terms": {
+          "unchanged": {
+            "rate": 9.9662323755,
+            "area": -1.3823173976,
+            "model_covariance": -0.0077858312,
+            "after96": -0.0739328132,
+            "reference_gap": 1.081675224,
+            "total": 9.5838715575
+          },
+          "renal": {
+            "rate": 4.6617746776,
+            "area": -0.6597393359,
+            "model_covariance": -0.0054507712,
+            "after96": -0.0720116974,
+            "reference_gap": 1.081675224,
+            "total": 5.0062480971
+          },
+          "linked": {
+            "rate": 4.7776240746,
+            "area": -0.5431568625,
+            "model_covariance": -0.006525655,
+            "after96": -0.076576856,
+            "reference_gap": 1.081675224,
+            "total": 5.233039925
+          },
+          "fixed": {
+            "rate": 4.9101299584,
+            "area": -0.545036097,
+            "model_covariance": -0.0,
+            "after96": -0.0774285317,
+            "reference_gap": 1.081675224,
+            "total": 5.3693405537
+          },
+          "varied": {
+            "rate": 5.4666917565,
+            "area": -0.5551826536,
+            "model_covariance": 0.0002765182,
+            "after96": -0.0798883377,
+            "reference_gap": 1.081675224,
+            "total": 5.9135725074
+          }
+        }
+      },
+      "moderate": {
+        "anchor_auc": 5861.83,
+        "anchor_rate": 11.8,
+        "bound_90min": 82.68,
+        "filtration_1_73": 7.9672,
+        "net_difference": 3.8328,
+        "terms": {
+          "unchanged": {
+            "rate": 17.5526046708,
+            "area": -3.7659248587,
+            "model_covariance": -0.0450054845,
+            "after96": -0.0713665419,
+            "reference_gap": 0.60035128,
+            "total": 14.2706590656
+          },
+          "renal": {
+            "rate": 6.1662288857,
+            "area": -1.8357860035,
+            "model_covariance": -0.0244050256,
+            "after96": -0.0622358028,
+            "reference_gap": 0.60035128,
+            "total": 4.8441533338
+          },
+          "linked": {
+            "rate": 6.5010787219,
+            "area": -1.505224228,
+            "model_covariance": -0.0208535793,
+            "after96": -0.0814026674,
+            "reference_gap": 0.60035128,
+            "total": 5.4939495272
+          },
+          "fixed": {
+            "rate": 2.6797629382,
+            "area": -1.245182863,
+            "model_covariance": 0.0,
+            "after96": -0.0601125293,
+            "reference_gap": 0.60035128,
+            "total": 1.9748188259
+          },
+          "varied": {
+            "rate": 3.0009696965,
+            "area": -1.2670805346,
+            "model_covariance": 0.0001812504,
+            "after96": -0.0619664753,
+            "reference_gap": 0.60035128,
+            "total": 2.272455217
+          }
+        }
+      },
+      "severe": {
+        "anchor_auc": 7981.107,
+        "anchor_rate": 3.95,
+        "bound_90min": 81.02,
+        "filtration_1_73": 4.3654,
+        "net_difference": -0.4154,
+        "terms": {
+          "unchanged": {
+            "rate": 24.4864100815,
+            "area": -4.4475872208,
+            "model_covariance": -0.0217263437,
+            "after96": -0.0894753533,
+            "reference_gap": 0.183044718,
+            "total": 20.1106658818
+          },
+          "renal": {
+            "rate": 3.3931154835,
+            "area": -0.7705203788,
+            "model_covariance": -0.002357345,
+            "after96": -0.0495687448,
+            "reference_gap": 0.183044718,
+            "total": 2.7537137329
+          },
+          "linked": {
+            "rate": 4.4594874946,
+            "area": -0.1275210369,
+            "model_covariance": -0.0393021376,
+            "after96": -0.115094755,
+            "reference_gap": 0.183044718,
+            "total": 4.3606142831
+          },
+          "fixed": {
+            "rate": 3.7765130022,
+            "area": -0.1194535409,
+            "model_covariance": 0.0,
+            "after96": -0.1087037548,
+            "reference_gap": 0.183044718,
+            "total": 3.7314004245
+          },
+          "varied": {
+            "rate": 4.0225200535,
+            "area": -0.1220627267,
+            "model_covariance": -0.0001396774,
+            "after96": -0.112233231,
+            "reference_gap": 0.183044718,
+            "total": 3.9711291363
+          }
+        }
+      }
+    }
+  }
+}

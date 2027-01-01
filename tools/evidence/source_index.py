@@ -124,6 +124,10 @@ ARXIV = re.compile(
     r"(?:arxiv\s*:\s*|arxiv\.org/(?:abs|pdf)/)(\d{4}\.\d{4,5})", re.IGNORECASE
 )
 DOCUMENTS = {
+    "PMDA-P201400167": (
+        "www.pmda.go.jp/drugs/2014/P201400167/530353000_22600AMX01387000_A100_3.pdf",
+        "077c381c353d0678e2020c1330081ae5b3bfc79f68b726b78518c2c128c784da",
+    ),
     "FDA-208658": (
         "www.accessdata.fda.gov/drugsatfda_docs/nda/2016/208658Orig1s000ClinPharmR.pdf",
         "191884e8a968be8d4f8efe7defb4ff4fa5f5207641eafc7ccf69f608e926a457",
@@ -157,8 +161,9 @@ DOCUMENTS = {
         "9e3acb82b92269c08ced31428d494950b168418319816f16981a4d4bb2a7111d",
     ),
 }
+REGULATORY_SITES = {v[0].partition("/")[0] for v in DOCUMENTS.values()}
 SITES = {
-    *(v[0].partition("/")[0] for v in DOCUMENTS.values()),
+    *REGULATORY_SITES,
     "www.airkorea.or.kr",
     "clinicaltrials.gov",
     "www.cdc.gov",
@@ -270,18 +275,18 @@ def verify(entries):
             or ".." in site
         ):
             raise ValueError("untrusted source site " + k)
-        if r["kind"] == "regulatory" or site.partition("/")[0] in {
-            v[0].partition("/")[0] for v in DOCUMENTS.values()
-        }:
-            if r["kind"] != "regulatory" or k not in DOCUMENTS or site != DOCUMENTS[k][0]:
-                raise ValueError("unverified regulatory source " + k)
-        if r["kind"] == "trial" or site.startswith("clinicaltrials.gov/"):
-            if (
-                r["kind"] != "trial"
-                or not re.fullmatch(r"NCT\d{8}", k)
-                or site != "clinicaltrials.gov/study/" + k
-            ):
-                raise ValueError("inconsistent trial record " + k)
+        regulatory = r["kind"] == "regulatory"
+        if (regulatory or site.partition("/")[0] in REGULATORY_SITES) and (
+            not regulatory or k not in DOCUMENTS or site != DOCUMENTS[k][0]
+        ):
+            raise ValueError("unverified regulatory source " + k)
+        trial = r["kind"] == "trial"
+        if (trial or site.startswith("clinicaltrials.gov/")) and (
+            not trial
+            or not re.fullmatch(r"NCT\d{8}", k)
+            or site != "clinicaltrials.gov/study/" + k
+        ):
+            raise ValueError("inconsistent trial record " + k)
         if not (site or pmc or k.startswith("pmid:") or doi):
             raise ValueError("no source link " + k)
         if (r["kind"] == "correction") != (r["role"] == "correction"):

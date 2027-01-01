@@ -81,13 +81,14 @@ def paths(p, mg, events, t):
     return np.array(history)
 
 
-def validate_clock(t):
+def validate_clock(t, *, limit=72):
     if (
-        t.ndim != 1
+        limit not in (72, 96)
+        or t.ndim != 1
         or not len(t)
         or not np.isfinite(t).all()
         or np.min(t) < 0.0
-        or np.max(t) > 72.0
+        or np.max(t) > limit
         or np.any(np.diff(t) <= 0.0)
         or not np.allclose(t * 100.0, np.rint(t * 100.0), atol=1e-7, rtol=0)
     ):

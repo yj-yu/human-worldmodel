@@ -98,7 +98,9 @@ def design(
             groups.append((key, q, w * prior))
             rates.append(q.disposition()["renal_clearance"] / 0.06)
             capped.append(b)
-    net = model.assemble(clock, events, 1, "direct", groups)
+    net = model.assemble(
+        clock, events, 1, "direct", groups, limit=96 if events == 1 else 72
+    )
     if len(groups) != len(net.weights) or not np.isclose(net.weights.sum(), 1):
         raise ArithmeticError("Check direct-input weights")
     return Circuit(

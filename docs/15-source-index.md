@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 741건 · 논문 546건 · 임상시험 등록 결과 27건 · 규제기관 자료 8건 · 책의 장 1건 · 데이터셋 107건 · 소프트웨어 4건 · 해부 모델 13건 · 보충자료 8건 · 정정문 12건 · 표준 1건 · 사전 공개 14건
+전체 742건 · 논문 546건 · 임상시험 등록 결과 27건 · 규제기관 자료 9건 · 책의 장 1건 · 데이터셋 107건 · 소프트웨어 4건 · 해부 모델 13건 · 보충자료 8건 · 정정문 12건 · 표준 1건 · 사전 공개 14건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -844,6 +844,7 @@
 | 2014 · 결과 비교 | Boehringer Ingelheim · [Renal Impairment Study of Empagliflozin (BI10773) in Japanese Patients With Type 2 Diabetes](https://clinicaltrials.gov/study/NCT01581658) · ClinicalTrials.gov | 신장 기능별로 24시간 동안 소변에 배출된 포도당의 변화를 비교합니다. |
 | 2014 · 결과 비교 | Boehringer Ingelheim · [Drug-interaction Trial in Healthy Subjects With Oral Administration of Empagliflozin (BI 10773), Rifampicin and Probenecid](https://clinicaltrials.gov/study/NCT01634100) · ClinicalTrials.gov | 리팜피신 단회 병용과 프로베네시드 병용을 구분합니다. |
 | 2014 · 결과 비교 | Boehringer Ingelheim · [Pharmacokinetics, Pharmacodynamics, Safety and Tolerability of BI 10773 in Type II Diabetes Patients With Different Degrees of Renal Impairment](https://clinicaltrials.gov/study/NCT01907113) · ClinicalTrials.gov | 여과 기능별 노출과 채뇨 기간의 차이를 확인합니다. |
+| 2014 · 결과 비교 | PMDA · [Jardiance tablets 10 mg and 25 mg, review report P201400167, tables 15 to 17](https://www.pmda.go.jp/drugs/2014/P201400167/530353000_22600AMX01387000_A100_3.pdf) · PMDA | 일본 연구의 96시간 약물 배출률과 신장 청소율, 24시간 요당과 혈당 및 분석 인원을 대조합니다. |
 | 2014 · 결과 비교 | Macha S · [Pharmacokinetics, pharmacodynamics and safety of empagliflozin, a sodium glucose cotransporter 2 (SGLT2) inhibitor, in subjects with renal impairment](https://doi.org/10.1111/dom.12182) · Diabetes Obes Metab · [PMID 23859488](https://pubmed.ncbi.nlm.nih.gov/23859488/) · `10.1111/dom.12182` | NCT01907113의 신장 기능별 노출과 요당 변화의 방향을 확인합니다. |
 | 2014 · 결과 비교 | Macha S · [Pharmacokinetics, safety and tolerability of empagliflozin, a sodium glucose cotransporter 2 inhibitor, in patients with hepatic impairment](https://doi.org/10.1111/dom.12183) · Diabetes Obes Metab · [PMID 23859534](https://pubmed.ncbi.nlm.nih.gov/23859534/) · `10.1111/dom.12183` | 간 기능 연구의 대조군에서 혈장 농도와 미변화체 회수량의 시간 기록을 확인합니다. |
 | 2014 · 결과 비교 | Scheen AJ · [Pharmacokinetic and pharmacodynamic profile of empagliflozin, a sodium glucose co-transporter 2 inhibitor](https://doi.org/10.1007/s40262-013-0126-x) · Clin Pharmacokinet · [PMID 24430725](https://pubmed.ncbi.nlm.nih.gov/24430725/) · [PMC3927118](https://pmc.ncbi.nlm.nih.gov/articles/PMC3927118/) · `10.1007/s40262-013-0126-x` | Seman 연구의 그림과 표를 대조하며 같은 시험을 한 번만 셉니다. |
