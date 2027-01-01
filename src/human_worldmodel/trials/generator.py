@@ -150,8 +150,8 @@ def design(age, female, group):
     )
 
 
-def latent_traits(model, age, female, group, z, mode):
-    """Conditional Gaussian ranks before inversion of the survey margins."""
+def traits(model, age, female, group, z, mode):
+    """Draw the fitted conditional Gaussian and invert each pooled marginal."""
     if mode not in MODES:
         raise ValueError("Invalid dependence model")
     if mode == "independent":
@@ -162,12 +162,6 @@ def latent_traits(model, age, female, group, z, mode):
             design(age, female, group) @ np.asarray(params["mean"]).T
             + z @ np.asarray(params["scale"]).T
         )
-    return latent
-
-
-def traits(model, age, female, group, z, mode):
-    """Draw the fitted conditional Gaussian and invert each pooled marginal."""
-    latent = latent_traits(model, age, female, group, z, mode)
     data = {
         key: np.interp(latent[:, j], model["grid"], model["curves"][j])
         for j, key in enumerate(TRAITS)

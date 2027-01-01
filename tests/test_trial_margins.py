@@ -143,3 +143,27 @@ def test_transport_is_seeded_and_never_requires_a_country_to_survey_mapping():
     ):
         with pytest.raises(ValueError):
             transport.cohort(10, seed=5, **(settings | invalid))
+
+
+@pytest.mark.parametrize("mode", ["pooled", "independent"])
+def test_without_new_margins_transport_inverts_the_frozen_visit_generator(mode):
+    n, seed = 2027, 9713
+    q = transport.cohort(
+        n,
+        seed=seed,
+        independent=mode == "independent",
+        ages=transport.fit(np.arange(20, 80)),
+        female_share=0.53,
+        laws={},
+    )
+    z = generator.normals(generator.uniforms(seed, n))
+    expected = generator.traits(
+        generator._model(),
+        q["age"],
+        q["female"],
+        np.arange(n) % len(generator.GROUPS),
+        z[:, : len(generator.TRAITS)],
+        mode,
+    )
+    for key in (*generator.TRAITS, "weight"):
+        np.testing.assert_array_equal(q[key], expected[key])

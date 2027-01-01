@@ -107,8 +107,15 @@ def cohort(n, *, seed, ages, female_share, laws, independent=False):
     model = g._model()
     if np.any(np.asarray(model["pooled"]["mean"])[:, 4:] != 0):
         raise ValueError("The pooled coefficients must be group independent")
-    mode = "independent" if independent else "pooled"
-    latent = g.latent_traits(model, a, f, np.zeros(n, dtype=int), z[:, :6], mode)
+    # We need scores *before* inversion. Keep the archived visit generator
+    # intact. Its pooled fit has zero group terms, checked above.
+    latent = z[:, : len(g.TRAITS)]
+    if not independent:
+        pooled = model["pooled"]
+        latent = (
+            g.design(a, f, np.zeros(n, dtype=int)) @ np.asarray(pooled["mean"]).T
+            + latent @ np.asarray(pooled["scale"]).T
+        )
     data = {"age": a, "female": f, "effects": z[:, 6:]}
     for i, key in enumerate(g.TRAITS):
         if key in laws:
