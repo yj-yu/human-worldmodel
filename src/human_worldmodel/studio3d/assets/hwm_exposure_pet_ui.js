@@ -91,7 +91,7 @@
        ${V.select('pet-method', t('추정 방법', 'Estimator'), {})}
       </div>
       <p id="xp-pet-method-info"></p>
-      <div class="xp-pet-columns" id="xp-pet-columns"><span>${t('부위', 'Site')}</span><small>${t('평균 변화율', 'Mean change')}</small><span>${t('관측','Obs.')}</span><span>${t('추정','Est.')}</span><span>${t('오차', 'Error')}</span></div>
+      <div class="xp-pet-columns" id="xp-pet-columns"><span>${t('부위', 'Site')}</span><small>${t('평균 변화율', 'Mean change')}</small><span>${t('관측', 'Obs.')}</span><span>${t('추정', 'Est.')}</span><span>${t('오차', 'Error')}</span></div>
       <div id="xp-pet-rows">${P.sites.map((k) => `<button type="button" data-xp-pet-region="${k}" class="xp-pet-columns"><span>${P.labels(t)[k]}</span><i aria-hidden="true"><b></b><b></b></i><span></span><span></span><b></b></button>`).join('')}</div>
       <small id="xp-pet-legend">${t('위 막대는 관측, 아래는 추정입니다. 개인별 변화율을 평균했습니다.', 'Upper bars show observed changes. Lower bars show estimates. Both average individual changes.')}</small>
       <div class="xp-row" id="xp-pet-score"><strong id="xp-pet-total"></strong><small>${t('오차 배수는 1에 가까울수록 좋습니다.', 'Error factors closer to 1 are better.')}</small></div>
@@ -99,6 +99,16 @@
       <div class="xp-row"><h3 id="xp-pet-site"></h3><small id="xp-pet-directions"></small></div>
       <div id="xp-pet-values" aria-live="polite"></div>
       <p id="xp-pet-reason"></p>
+      <details id="xp-pet-impact">
+        <summary id="xp-pet-impact-title"></summary>
+        <div class="xp-content">
+         <div id="xp-pet-impact-meter" aria-hidden="true"><i></i></div>
+         <p id="xp-pet-impact-effect" aria-live="polite"></p>
+         <small>${t('추적자 수지 모형에서 두 번째 혈액 면적만 실측값으로 바꾸면 간 K만 갱신한 모형이 됩니다. 위에서 고른 추정법과 별개로 이 두 모형의 절대 로그 오차를 비교합니다.', 'Replacing only the budget’s second blood area with its measurement gives the liver-only update. This check compares their absolute log errors independently of the method above.')}</small>
+         <p>${t('혈액과 분배비 오차가 반대 방향으로 작용하면 서로 일부 상쇄됩니다. 이때 혈액 오차만 없애면 조직 추정이 더 빗나갈 수 있습니다.', 'Blood and partition errors can cancel when they have opposite signs. Correcting only the blood value can then increase tissue error.')}</p>
+         ${S.WorldView.research(t, 'tracerPet')}
+        </div>
+      </details>
      </section>
     </div>
     <div id="xp-pet-audit">
@@ -238,6 +248,26 @@
         );
       }
       write('reason', note);
+      const counts = site === 'blood' ? Object.values(D.observed).filter((x) => x.K) : [a];
+      const sum = (key) => counts.reduce((n, z) => n + z[key], 0);
+      const better = sum('improved'),
+        worse = sum('worsened');
+      const group = site === 'blood' ? compare : sites[site];
+      write(
+        'impact-title',
+        t(
+          `혈액 실측값 반영 · ${group} 개선 ${better}건 · 악화 ${worse}건`,
+          `Measured blood · ${group} · ${better} better / ${worse} worse`,
+        ),
+      );
+      write(
+        'impact-effect',
+        t(
+          `${group}에서 오차가 줄어든 경우는 ${better}건(녹색), 커진 경우는 ${worse}건(주황)입니다. 열 명의 장기별 비교입니다.`,
+          `${group} · ${better} smaller errors in green and ${worse} larger errors in orange. These are tissue comparisons from ten people.`,
+        ),
+      );
+      node('impact-meter').firstElementChild.style.width = (100 * better) / (better + worse) + '%';
     }
     function bench() {
       const given = mode === 'given',

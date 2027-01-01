@@ -93166,3 +93166,8 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #hwm-world #xp-shell #xp-c-bar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
  #hwm-world #xp-shell #xp-c-bar .xp-tools{flex-wrap:wrap}
 }
+
+#xp-pet #xp-pet-impact summary{color:#a5ece0}
+#xp-pet #xp-pet-impact .xp-content{padding-top:8px;gap:8px}
+#xp-pet #xp-pet-impact-meter{height:7px;overflow:hidden;background:#f99767;border-radius:3px}
+#xp-pet #xp-pet-impact-meter i{display:block;height:100%;background:#65d9c2}

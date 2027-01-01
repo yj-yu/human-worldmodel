@@ -8,7 +8,7 @@
 
 **[약물과 4시간 혈당](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/response)** · `약물 실험실 혈당 반응` · [다른 연구로 검증](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/response/external) · [3D 신장 여과](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/response/clamp) · [오차 사례와 가정](docs/167-glucose-response.md) · [전후 변화](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/response/change) · [150분 갱신](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/response/update) · [오차를 직접 대조하기](docs/168-glucose-update.md) · [한·영 연구 초안](https://yj-yu.github.io/human-worldmodel/research/glucose-update.html)
 
-**[혈중 이동과 채혈 오차](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/circulation)** · [경로별 물질 수지](docs/169-drug-circulation.md) · **[PET로 본 혈액과 간](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/pet)** · `약물 실험실 PET` · [두 번째 혈액 공개](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/pet/blood) · [관측과 추정 구분하기](docs/170-tracer-pet.md)
+**[혈중 이동과 채혈 오차](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/circulation)** · [경로별 물질 수지](docs/169-drug-circulation.md) · **[PET로 본 혈액과 간](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/pet)** · `약물 실험실 PET` · [두 번째 혈액 공개](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/pet/blood) · [관측과 추정 구분하기](docs/170-tracer-pet.md) · [혈액과 간의 신호가 엇갈릴 때](https://yj-yu.github.io/human-worldmodel/research/tracer-pet.html)
 
 **[단독·병용 혈장 비교](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/paired)** · `약물 실험 병용 비교 겜피브로질` · [리팜피신 1회](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/exposure/paired/rifampicin) · [농도비가 빗나간 원인과 예측에 쓴 채혈값](docs/166-paired-plasma.md)
 

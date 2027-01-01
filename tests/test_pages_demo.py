@@ -290,6 +290,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "cooldown.html", reports / "stairs.html", reports / "effort.html",
         reports / "rolling-effort.html", reports / "activity-change.html",
         reports / "motion-forecast.html", reports / "joint-power.html", reports / "glucose-update.html",
+        reports / "tracer-pet.html",
         reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
@@ -28766,6 +28767,13 @@ def test_pet_comparison_holds_out_volunteers_and_masks_blood_input(staged_page):
         return list(csv.DictReader(io.StringIO(download.value.path().read_text(encoding="utf-8-sig"))))
 
     assert "10/10" in read("values") and "1.166" in read("total")
+    assert "개선 7건 · 악화 3건" in read("impact-title")
+    page.click("#xp-pet-impact summary")
+    assert page.is_visible('a[href="./research/tracer-pet.html"]')
+    page.click("#xp-pet-impact summary")
+    choose("region", "blood")
+    assert "개선 51건 · 악화 18건" in read("impact-title")
+    choose("region", "liver")
     assert "−49.7%" in page.inner_text('[data-xp-pin="liver"]')
     data = export()
     assert len(data) == 8 and data[0]["site"] == "blood"

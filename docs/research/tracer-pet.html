@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="ko">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>혈액과 간의 엇갈린 변화 · When blood rises and liver falls · Human World Model</title>
+<style>:root{color:#17363d;background:#f7f7f2;font:17px/1.6 Arial,"Noto Sans CJK KR",sans-serif;--teal:#00655a;--orange:#a43d15;--line:#c9d6d1;--dim:#455e62}
+*{box-sizing:border-box}
+body{max-width:1296px;padding:0 clamp(16px,4vw,60px) 54px;margin:auto;overflow-wrap:anywhere;word-break:keep-all}
+a{color:var(--teal);text-underline-offset:4px}
+nav,.picker,footer,.legend,.links{display:flex;gap:8px;align-items:center}
+nav{height:76px;font-size:.87rem;border-bottom:2px solid var(--teal)}
+nav a{margin-right:auto;text-decoration:none;font-weight:bold}
+input{position:absolute;width:1px;height:1px;clip-path:inset(50%);margin:0}
+label{font-size:.87rem;border-radius:5px;padding:7px 14px;font-weight:bold;color:var(--teal);cursor:pointer}
+label:hover{background:#dfebe6}
+#ko:checked~nav [for=ko],#en:checked~nav [for=en],#h30:checked~.picker [for=h30],#h60:checked~.picker [for=h60],#h120:checked~.picker [for=h120]{color:white;background:var(--teal)}
+#ko:checked~main [lang=en],#en:checked~main [lang=ko],#ko:checked~footer [lang=en],#en:checked~footer [lang=ko],.result{display:none}
+#h30:checked~.t30,#h60:checked~.t60,#h120:checked~.t120{display:block}
+#ko:focus-visible~nav [for=ko],#en:focus-visible~nav [for=en],#h30:focus-visible~.picker [for=h30],#h60:focus-visible~.picker [for=h60],#h120:focus-visible~.picker [for=h120],a:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
+header{padding:44px 0 25px;max-width:980px}
+.kicker,.tag{font-size:.77rem;letter-spacing:.07em;font-weight:bold;color:var(--teal)}
+h1,h2,figcaption{letter-spacing:-.03em;line-height:1.26;text-wrap:balance}
+h1{font-size:clamp(2rem,4.3vw,3.35rem);margin:.36em 0}
+h1 [lang=en],h2 [lang=en]{font-family:Georgia,serif;font-weight:normal}
+h2{margin:1.55em 0 .5em;font-size:clamp(1.36rem,2.7vw,1.95rem)}
+p{margin:.6em 0}
+header p{font-size:1.14rem;max-width:870px}
+.note,.guide,.secondary,small,footer,.legend,.checks b{font-size:.87rem;color:var(--dim)}
+.note{margin-top:1.1em}
+.links{margin-top:22px;gap:12px 26px;flex-wrap:wrap}
+.links a:first-child{padding:11px 20px;border-radius:5px;background:var(--teal);color:white;text-decoration:none;font-weight:bold}
+.picker{gap:4px;border-top:1px solid var(--line);padding:19px 0 10px;flex-wrap:wrap}
+.picker>b{margin-right:10px}
+.result{font-variant-numeric:tabular-nums}
+.forests,.tables,.text{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:14px 0}
+figure,table{border-top:3px solid var(--teal);background:white;margin:0}
+figure{padding:22px 24px;--first:94px;--last:155px}
+figcaption{font-size:1.26rem;font-weight:700}
+.tag{vertical-align:middle;margin-right:14px}
+.secondary{margin:.35em 0 1em}
+.estimate{display:grid;grid-template-columns:var(--first) 1fr var(--last);align-items:center;border-top:1px solid #e2e9e5;font-size:.95rem}
+.estimate b,small{display:block;line-height:1.45}
+small{font-size:.74rem}
+.gain,.legend b{--tone:var(--teal)}
+.loss,.legend strong{--tone:var(--orange)}
+.plot{position:relative;height:65px;background:linear-gradient(to right,transparent calc(50% - .6px),#789090 calc(50% - .6px),#789090 calc(50% + .6px),transparent calc(50% + .6px))}
+.plot i,.plot b{display:block;position:absolute;top:50%;color:var(--tone);transform:translateY(-50%)}
+.plot i{height:11px;border-left:2px solid;border-right:2px solid;background:linear-gradient(currentColor,currentColor) no-repeat center/100% 2px}
+.plot b{margin-left:-5px;width:10px;height:10px;background:currentColor;border-radius:50%}
+.axis{display:flex;justify-content:space-between;margin:0 var(--last) 0 var(--first);font-size:.72rem;color:var(--dim);border-top:1px solid var(--line)}
+.axis span:nth-child(2){position:absolute;left:50%;transform:translateX(-50%)}
+.axis{position:relative}
+.value{text-align:right;white-space:nowrap}
+.value b,.legend strong,.legend b{color:var(--tone)}
+.legend{justify-content:center;text-align:center;gap:24px;font-size:.82rem}
+.legend b,.legend strong{white-space:nowrap}
+.tables{grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 26px}
+table{font-size:.84rem;border-collapse:collapse;line-height:1.32;width:100%}
+caption{text-align:left;font-weight:bold;font-size:1rem;margin-bottom:.55rem}
+caption small{display:inline;margin-left:6px;font-weight:normal}
+th,td{text-align:right;padding:10px 7px;border-bottom:1px solid #dee6e1;white-space:nowrap}
+th:first-child{text-align:left;white-space:normal}
+thead th{color:var(--teal)}
+th small{font-size:.69rem;font-weight:normal}
+tbody tr:nth-child(even){background:#e8f1eb}
+summary{color:var(--teal);cursor:pointer;font-weight:bold;padding:.85em 0}
+details{border-top:1px solid var(--line)}
+.checks b{display:block;margin-bottom:6px}
+.text{gap:10px 36px}
+.text h3{margin:12px 0 .5em}
+.text p{font-size:.96rem}
+article{margin-top:3em;border-top:2px solid var(--teal)}
+.refs{font-size:.83em;color:var(--dim)}
+.refs li{margin:.5em 0}
+footer{justify-content:space-between;border-top:1px solid var(--line);padding-top:18px;flex-wrap:wrap;margin-top:2.5em}
+@media(max-width:1180px){
+ .tables{gap:10px}
+ table{font-size:.79rem}
+ th,td{padding:10px 4px}
+ figure{padding:18px;--first:80px;--last:146px}
+}
+@media(max-width:1030px){
+ body{max-width:800px}
+ .forests,.tables,.text{grid-template-columns:1fr}
+ .tables{gap:26px}
+ table{font-size:.94rem}
+ th,td{padding:10px}
+ .text{gap:0}
+}
+@media(max-width:620px){
+ :root{font-size:16px}
+ nav{height:64px;gap:4px}
+ label{padding:8px 10px}
+ header{padding:28px 0 16px}
+ header p{font-size:1.04rem}
+ .links{font-size:.92rem}
+ .picker{font-size:.88rem}
+ .picker>b{display:block;width:100%}
+ .legend{display:grid;grid-template-columns:1fr 1fr;gap:6px;justify-items:start}
+ .legend strong{grid-column:2;grid-row:1;justify-self:end}
+ .legend>span{grid-column:1/-1;text-align:left}
+ figure{padding:16px 14px;--first:0;--last:0}
+ .estimate{grid-template-columns:1fr auto;padding-top:12px}
+ .site small{display:inline;margin-left:6px}
+ .site b{display:inline}
+ .value small{font-size:.71rem}
+ .plot{grid-column:1/-1;grid-row:2;height:34px}
+ table{font-size:clamp(12px,3.45vw,15px)}
+ th,td{padding:9px 3px}
+}
+@media(max-width:370px){
+ body{padding:0 12px 30px}
+ nav{font-size:.82rem}
+ nav label{font-size:.8rem;padding:7px}
+ .site small{display:block;margin-left:0}
+ .estimate{font-size:.9rem}
+ th,td{padding:8px 2px}
+ th small{font-size:10px}
+}
+@page{size:A4;margin:14mm}
+@media print{
+ :root{font-size:10pt;line-height:1.38;background:white}
+ body{padding:0;max-width:none}
+ nav,input,.picker,.links,details,footer{display:none}
+ header{padding:0 0 10px}
+ h1{font-size:24pt}
+ h2{font-size:17pt}
+ figure{padding:10px;--first:56px;--last:106px}
+ .forests,.text{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .legend{display:flex;gap:10px}
+ .estimate{grid-template-columns:var(--first) 1fr var(--last);font-size:9pt;padding:0}
+ .plot{grid-area:auto;height:43px;background:none}
+ .plot i{background:none}
+ .plot i:after{content:"";display:block;border-top:1px solid;position:relative;top:5px}
+ .plot b{border:4px solid}
+ .plot:before{content:"";position:absolute;left:50%;border-left:1px solid #789090;height:100%}
+ small,.value small,th small{font-size:7pt}
+ .tables{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ caption{font-size:9pt}
+ table{font-size:7.7pt}
+ th,td{padding:6px 2px}
+ article{break-before:page;margin-top:0}
+ .text p{font-size:10.2pt}
+ a{color:inherit}
+}
+
+body{max-width:1210px;font-variant-numeric:tabular-nums}
+header{max-width:1020px;padding:34px 0 12px}
+header p{max-width:955px}
+.part{padding:35px 0;border-top:2px solid var(--teal)}
+.part h2{margin:.35em 0 .62em}
+h3{font-size:1.13rem;margin:1.22em 0 .38em;line-height:1.3;letter-spacing:-.02em}
+table,figure,.summary{margin:14px 0 18px}
+th,td{padding:9px 7px}
+thead small{color:#43636c}
+.summary,.duo,.trio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px}
+.summary,.trio{grid-template-columns:repeat(3,minmax(0,1fr))}
+.summary div{padding:12px 14px;background:#e2ede7;border-top:3px solid var(--teal)}
+.summary b{display:block;font:normal 2.2rem Georgia,serif;color:var(--teal)}
+.summary small{font-size:.82rem;color:#264c46}
+.duo figure,.trio figure{padding:14px 15px;margin:0}
+figcaption{font-size:1rem;display:flex;align-items:baseline;justify-content:space-between;gap:5px}
+figcaption small{font-size:.76rem;letter-spacing:0;font-weight:normal}
+svg{display:block;width:100%;height:auto}
+figcaption+svg{margin-top:6px}
+svg text{font-family:Arial,sans-serif;fill:#36505d}
+.trio{gap:12px;margin-top:12px}
+.k{font-weight:bold;display:flex;gap:7px;align-items:center}
+.keys{display:flex;flex-wrap:wrap;gap:5px 18px;font-size:.82rem;margin:.75rem 0}
+.k i{width:11px;height:11px;border-radius:3px;background:var(--ink)}
+p.hint{font-size:.86rem;color:#475e65;line-height:1.5;margin:.62em 0 .8em}
+.side{border-left:3px solid var(--teal);padding-left:15px;font-size:.9rem}
+.linkset{margin:14px 0;display:flex;gap:10px 24px;flex-wrap:wrap;font-size:.94rem}
+.heat{background:white;padding:16px}
+.heat>div{display:grid;grid-template-columns:189px 1fr 67px;gap:10px;align-items:center;font-size:.89rem}
+.heat .bands{display:grid;grid-template-columns:repeat(15,1fr);gap:2px}
+.bands i{height:1.42rem;border-radius:1.5px}
+.heat b{text-align:right}
+.heat small{display:flex;justify-content:space-between}
+.heat .row{padding-block:3px}
+.heat figcaption{margin-bottom:8px}
+.fit{background:#e9f0ed;padding:12px 16px;font-size:.96rem}
+.fit b{font-weight:600;color:var(--teal)}
+.footnotes{font-size:.89rem;line-height:1.6}
+.refs{padding-left:1.4em}
+.refs li{padding:3px 0}
+@media(max-width:830px){
+ .trio{grid-template-columns:1fr 1fr}.summary{gap:5px}
+ .summary b{font-size:1.76rem}.summary div{padding:9px 8px}
+}
+@media(max-width:690px){
+ .duo,.trio{grid-template-columns:100%}
+ .summary{grid-template-columns:100%}
+ .summary div{display:grid;grid-template-columns:103px 1fr;align-items:center;padding:6px 10px}
+ .summary b{font-size:1.65rem}
+ .part{padding:23px 0}
+ .heat{padding:10px 7px}.heat>div{grid-template-columns:97px 1fr 45px;gap:5px;font-size:.78rem}
+ .heat .bands{gap:1px}
+ td,th{padding:7px 3px}
+ th{white-space:normal}
+ .linkset{gap:7px 16px}
+ th small{font-size:10.5px}
+}
+@media(max-width:420px){
+ table{font-size:clamp(10.4px,3.12vw,12px)}
+ td,th{padding:7px 1.5px}
+ .heat>div{grid-template-columns:86px 1fr 39px;gap:4px;font-size:.73rem}
+ th small{font-size:9px}
+ .bands i{height:1.3rem}
+}
+@media print{
+ :root{font-size:10pt;line-height:1.42}
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ body{max-width:none;padding:0}
+ header{padding:3px 0 5px}
+ nav,input,footer,.linkset{display:none}
+ .part{break-before:page;padding:10px 0 0}
+ figure,table,.fit,.summary{break-inside:avoid}
+ td,th{padding:5px 4px}
+ table{font-size:8.9pt}
+ .duo,.trio{gap:10px}
+ .duo figure,.trio figure{padding:9px}
+ .heat>div{grid-template-columns:155px 1fr 50px}
+ .summary b{font-size:1.95rem}
+ .summary div{padding:9px}
+ .summary,table{margin:9px 0 11px}
+ .part{padding-top:9px}
+ .part h2{margin:.25em 0 .48em}
+ header p{font-size:1.05rem}
+ h1{font-size:22pt}
+ .side{line-height:1.35}
+ .fit{padding:9px 12px}
+ #updates td,#updates th{padding:3.2px 4px}
+ #updates p{line-height:1.36}
+ #updates table{font-size:8.6pt;margin:8px 0}
+ #updates caption{margin-bottom:5px}
+ .footnotes{font-size:9.4pt}
+ h2{margin:.9em 0 .42em}
+}
+
+main{max-width:1010px;margin:auto}
+header{padding-top:32px}
+.byline,.hint,.refs{font-size:.88rem;color:#425d62}
+.summary>div:first-child{color:var(--orange);background:#f6e6db;border-color:var(--orange)}
+.summary>div:first-child b{color:var(--orange)}
+.summary>div:nth-child(2){background:#e2ebf2;border-color:#2a5879}
+.summary>div:nth-child(2) b{color:#2a5879}
+.trace{margin-block:14px;padding:18px 24px}
+.trace figcaption,.trace .guide{display:block}
+.stripes{display:grid;grid-template-columns:minmax(90px,1fr) minmax(0,4fr) minmax(62px,.66fr);gap:9px 16px;align-items:center;margin:14px 0 10px;font-size:.89rem}
+.stripes b{text-align:right}
+.stripes i{display:block;position:relative;height:15px;background:linear-gradient(to right,#f1f2ed 0 49.9%,#8c9c99 49.9% 50.1%,#f1f2ed 50.1%)}
+.stripes i:before{content:"";position:absolute;top:0;height:100%;width:var(--length);left:var(--start);background:var(--fill);border-radius:2px}
+.stripes .count{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.count i{background:var(--teal)}.count i.worse{background:var(--orange)}
+.count i:before{display:none}
+.equation{padding:.78em 1em;background:#e8eeeb;font:normal 1.24rem/1.36 Georgia,serif;text-align:center;letter-spacing:.025em}
+.recap{display:flex;flex-wrap:wrap;font-size:.92em;gap:6px 17px}
+.caution{border-left:3px solid var(--orange);padding:10px 16px;background:#f6e9de}
+.part{padding:28px 0}
+#pool th{white-space:normal}
+@media(max-width:720px){
+ .stripes{font-size:.8rem;grid-template-columns:minmax(66px,1fr) 2.7fr 58px;gap:8px}
+ .trace{padding:12px}.count{gap:2px}.stripes i{height:12px}
+ .stripes .count{gap:2px}header{padding-top:24px}
+ .summary div{grid-template-columns:113px 1fr}
+ .part{padding-block:20px}
+}
+@media(max-width:435px){
+ .stripes{font-size:.755rem;gap:8px 6px}
+ .stripes .count{gap:1.6px}
+ .trace{padding:10px}.byline,.hint,.refs{font-size:.85em}
+ .part h2{font-size:1.37rem}.equation{font-size:1.01rem}
+}
+@media print{
+ :root{font-size:10.25pt;line-height:1.41} .part{padding:12px 0 0}
+ h3{margin-top:12px}header{padding-top:6px}header p{font-size:1.09em}
+ .linkset,.recap{display:none} .trace{padding:12px 16px;margin-block:12px}
+ .stripes{gap:7px 10px}.stripes i{height:11px}
+ .refs{line-height:1.5}
+ .byline,.hint,.refs{font-size:.92em}
+ .refs li{padding:3px 0} .summary small{font-size:.88em}
+ .equation{padding:.5em} h1{font-size:2.45rem}
+ #pool table{font-size:8.8pt}
+}
+</style></head>
+<body><input type="radio" id="ko" name="language" checked>
+<input type="radio" id="en" name="language">
+<nav><a href="./index.html">Human World Model</a><label for="ko" lang="ko">한국어</label><label for="en" lang="en">English</label></nav>
+<main>
+    <header><div class="kicker">HUMAN WORLD MODEL &nbsp; / &nbsp; <span lang="ko">연구 초안 71</span><span lang="en">RESEARCH DRAFT 71</span></div>
+    <h1><span lang="ko">혈액과 간의 신호가 엇갈릴 때</span><span lang="en">When blood rises and liver falls</span></h1>
+    <p><span lang="ko">리팜피신으로 간 흡수가 억제된 조건에서 [¹¹C]글리부리드의 혈액 PET 신호는 10명 중 9명에서 늘었다. 간 신호는 10명 모두에서 줄었다. 두 번째 혈액 신호를 정확히 알려 주면 장기별 예측도 항상 좋아질까?</span><span lang="en">With hepatic uptake inhibited by rifampicin, the blood PET signal of [¹¹C]glyburide rose in nine of ten volunteers. Liver signal fell in all ten. Does supplying the measured second blood signal always improve organ estimates?</span></p>
+    <div class="summary"><div><b>+24.1%</b><small><span lang="ko">혈액의 평균 변화율</span><span lang="en">Mean blood change</span></small></div><div><b>−49.7%</b><small><span lang="ko">간의 평균 변화율</span><span lang="en">Mean liver change</span></small></div><div><b>18 / 69</b><small><span lang="ko">혈액 실측값을 썼을 때 오차가 커진 경우</span><span lang="en">Tissue estimates that got worse given measured blood</span></small></div></div>
+    <div class="byline"><span lang="ko">AI 보조 후향 분석 · 미투고 · 동료 심사 전. 동일한 10명에서 여러 조직을 비교했다. 개인의 진단·투약·병용 판단에 적합하지 않다.</span><span lang="en">AI-assisted retrospective analysis · Unsubmitted and unreviewed. These are repeated comparisons in ten people. Unsuitable for diagnosis, dosing or decisions about combining medicines.</span></div>
+    <div class="linkset"><a href="../?lang=auto#world/exposure/pet"><span lang="ko">첫 검사로 예측하기</span><span lang="en">First visit in 3D</span> ↗</a><a href="../?lang=auto#world/exposure/pet/blood"><span lang="ko">두 번째 혈액 실측값 반영</span><span lang="en">Reveal blood in 3D</span> ↗</a></div></header>
+    <figure class="trace"><figcaption><span lang="ko">평균 변화율 · 리팜피신 전처리 유무</span><span lang="en">Mean change with rifampicin pretreatment</span></figcaption>
+    <div class="stripes"><span><span lang="ko">혈액</span><span lang="en">Blood</span></span><i aria-hidden="true" style="--fill:var(--orange);--length:24.095%;--start:50.000%"></i><b>+24.1%</b><span><span lang="ko">간</span><span lang="en">Liver</span></span><i aria-hidden="true" style="--fill:#33698e;--length:49.735%;--start:0.265%"></i><b>−49.7%</b><span><span lang="ko">신장</span><span lang="en">Kidneys</span></span><i aria-hidden="true" style="--fill:var(--orange);--length:14.554%;--start:50.000%"></i><b>+14.6%</b><span><span lang="ko">비장</span><span lang="en">Spleen</span></span><i aria-hidden="true" style="--fill:var(--orange);--length:20.414%;--start:50.000%"></i><b>+20.4%</b><span><span lang="ko">심근</span><span lang="en">Heart wall</span></span><i aria-hidden="true" style="--fill:var(--orange);--length:37.578%;--start:50.000%"></i><b>+37.6%</b><span><span lang="ko">췌장</span><span lang="en">Pancreas</span></span><i aria-hidden="true" style="--fill:var(--orange);--length:13.739%;--start:50.000%"></i><b>+13.7%</b><span><span lang="ko">뇌</span><span lang="en">Brain</span></span><i aria-hidden="true" style="--fill:var(--orange);--length:40.309%;--start:50.000%"></i><b>+40.3%</b><span><span lang="ko">골격근</span><span lang="en">Muscle</span></span><i aria-hidden="true" style="--fill:var(--orange);--length:36.586%;--start:50.000%"></i><b>+36.6%</b></div><small class="guide"><span lang="ko">왼쪽은 감소, 오른쪽은 증가다. 가운데는 0%, 양 끝은 ±50%다. 촬영 시작부터 30분까지의 표준섭취계수 적분값을 비교했다. 뇌는 9쌍, 다른 부위는 각각 10쌍이다.</span><span lang="en">Left indicates a decrease, right an increase. The axis spans −50% to +50%, centered at zero. Each area integrates standardized uptake over 0–30 min. Nine brain pairs and ten pairs per other site.</span></small></figure>
+    <h3><span lang="ko">관측한 것과 추정할 것</span><span lang="en">What the scans can tell us</span></h3>
+    <p><span lang="ko">Marie 등의 연구는 같은 사람에게서 기준 조건과 리팜피신 전처리 조건의 추적자 신호를 측정했다. 간으로 옮기는 수송이 줄면 혈액에 더 오래 남을 수 있다. 전신의 모든 조직이 혈액과 같은 비율로 변한다고 가정하면 간의 변화 방향부터 틀린다.</span><span lang="en">Marie and colleagues measured the tracer under baseline and pretreatment conditions in the same people. Less transport into the liver can leave more tracer in blood. Scaling every tissue in proportion to blood then gets the direction wrong in the liver.</span></p>
+    <p class="hint"><span lang="ko">영상의 혈액 신호는 좌심실과 대동맥에서 얻었다. 조직 신호에는 국소 혈액도 섞인다. 이 값으로 정맥 혈장의 원약물 농도나 치료 효과를 알 수 없다.</span><span lang="en">The blood signal comes from left ventricular and aortic images. Local blood also contributes to tissue signal. These measurements cannot establish venous parent concentrations or clinical effects.</span></p>
+    <div class="recap"><a href="#areas"><span lang="ko">원자료</span><span lang="en">Areas</span> ↓</a><a href="#models"><span lang="ko">추정</span><span lang="en">Models</span> ↓</a><a href="#cancellation"><span lang="ko">오차 상쇄</span><span lang="en">Cancellation</span> ↓</a><a href="#pool"><span lang="ko">학습</span><span lang="en">Learning</span> ↓</a><a href="#sources"><span lang="ko">재현</span><span lang="en">Reproduction</span> ↓</a></div>
+    <section class="part" id="areas"><div class="kicker">01 &nbsp; / &nbsp; <span lang="ko">관측</span><span lang="en">OBSERVATIONS</span></div><h2><span lang="ko">개인별 비율을 먼저 계산했다</span><span lang="en">The order of averaging matters</span></h2>
+    <p><span lang="ko">보충표 S1에는 건강한 참가자 16명의 영상 26건이 있다. 두 조건에서 모두 촬영한 10명만 남겼다. 기준 검사만 있는 6명은 학습에서도 제외했다. 추적자 신호는 방사성 붕괴를 보정했다.</span><span lang="en">Table S1 contains 26 scans of 16 healthy volunteers. We kept ten with both visits and excluded six baseline-only volunteers even from training. The tracer signal was corrected for physical decay.</span></p>
+    <table><caption><span lang="ko">쌍을 이룬 검사만 사용한 결과</span><span lang="en">Only complete pairs at each site</span></caption><thead><tr><th scope="col"><span lang="ko">부위</span><span lang="en">Site</span></th><th scope="col">n</th><th scope="col"><span lang="ko">첫 면적</span><span lang="en">First</span></th><th scope="col"><span lang="ko">두 번째</span><span lang="en">Second</span></th><th scope="col"><span lang="ko">변화</span><span lang="en">Change</span></th><th scope="col">SD</th><th scope="col"><span lang="ko">증가</span><span lang="en">Rises</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">혈액</span><span lang="en">Blood</span></th><td>10</td><td>228.28</td><td>275.08</td><td>+24.1%</td><td>24.2</td><td>9</td></tr><tr><th scope="row"><span lang="ko">간</span><span lang="en">Liver</span></th><td>10</td><td>502.43</td><td>247.98</td><td>−49.7%</td><td>9.5</td><td>0</td></tr><tr><th scope="row"><span lang="ko">신장</span><span lang="en">Kidneys</span></th><td>10</td><td>221.25</td><td>248.92</td><td>+14.6%</td><td>25.9</td><td>7</td></tr><tr><th scope="row"><span lang="ko">비장</span><span lang="en">Spleen</span></th><td>10</td><td>105.50</td><td>124.94</td><td>+20.4%</td><td>23.0</td><td>8</td></tr><tr><th scope="row"><span lang="ko">심근</span><span lang="en">Heart wall</span></th><td>10</td><td>106.38</td><td>137.36</td><td>+37.6%</td><td>43.3</td><td>9</td></tr><tr><th scope="row"><span lang="ko">췌장</span><span lang="en">Pancreas</span></th><td>10</td><td>159.82</td><td>172.56</td><td>+13.7%</td><td>30.8</td><td>6</td></tr><tr><th scope="row"><span lang="ko">뇌</span><span lang="en">Brain</span></th><td>9</td><td>5.20</td><td>7.05</td><td>+40.3%</td><td>33.8</td><td>8</td></tr><tr><th scope="row"><span lang="ko">골격근</span><span lang="en">Muscle</span></th><td>10</td><td>8.65</td><td>11.40</td><td>+36.6%</td><td>35.6</td><td>8</td></tr></tbody></table>
+    <p class="hint"><span lang="ko">면적은 표준섭취계수의 시간 적분(SUV·min)이다. SD는 각 참가자의 변화율에 대한 표본표준편차로 단위는 %p다. 증가는 두 번째 면적이 더 큰 사람 수다.</span><span lang="en">Area integrates standardized uptake value (SUV·min). SD is the sample standard deviation of individual percentage changes in percentage points. Rises count people with a larger second area.</span></p>
+    <h3><span lang="ko">평균의 비와 비의 평균</span><span lang="en">Ratio of means or mean of ratios?</span></h3>
+    <p><span lang="ko">혈액 면적의 두 평균을 나누면 275.08 / 228.28로 변화율은 +20.5%다. 사람마다 두 검사의 비를 구한 뒤 평균하면 +24.1%다. 첫 계산은 처음 수치가 큰 사람에게 더 많은 비중을 둔다.</span><span lang="en">Dividing mean blood areas gives 275.08 / 228.28, a change of +20.5%. Averaging each person’s proportional change gives +24.1%. The former gives more weight to people with a larger first value.</span></p>
+    <h3><span lang="ko">혈액에 비해 조직에 얼마나 쌓였나</span><span lang="en">Partition relative to blood</span></h3>
+    <p class="equation">K = T / B &nbsp; &nbsp; T = B × K</p>
+    <p><span lang="ko">한 검사의 조직 면적 T를 같은 검사의 혈액 면적 B로 나눈 값을 분배비 K로 정의했다. 간의 평균 K는 2.243에서 0.899로 줄었다. 혈액이 늘어도 이 비율이 충분히 떨어지면 간의 신호가 줄어든다.</span><span lang="en">K is the ratio of tissue area T to blood area B on the same scan. Mean liver K fell from 2.243 to 0.899. A sufficient fall in K can lower the liver signal even as blood rises.</span></p>
+    <p class="side"><span lang="ko">30분 적분비는 평형 분배계수와 다를 수 있다. 간 흡수 감소와 유효 유출률 변화는 서로 다른 모형에서 같은 관측을 설명할 수 있다. 두 면적만으로 개별 수송 속도를 식별할 수 없다.</span><span lang="en">A 30 min area ratio may differ from an equilibrium partition coefficient. Reduced hepatic uptake or a change in effective outflow can explain observations in different kinetic models. Two areas cannot identify individual transport rates.</span></p>
+    </section>
+    <section class="part" id="models"><div class="kicker">02 &nbsp; / &nbsp; <span lang="ko">검증</span><span lang="en">VALIDATION</span></div><h2><span lang="ko">두 번째 검사에서 무엇을 알려 줬나</span><span lang="en">What was revealed at the second visit?</span></h2>
+    <p><span lang="ko">매번 한 사람의 두 검사 전체를 학습에서 뺐다. 나머지 사람들의 수준 또는 변화 비율을 기하평균했다. 평가 대상자의 첫 면적과 필요한 경우 두 번째 혈액 면적만 입력했다.</span><span lang="en">Each fit held out both scans and every tissue of one person. We learned geometric means of levels or paired ratios from the others. At prediction time we supplied the first areas and, where indicated, the second blood area.</span></p>
+    <table><caption><span lang="ko">A · 두 번째 검사를 모두 가림</span><span lang="en">A · All follow-up areas withheld</span></caption><thead><tr><th scope="col"><span lang="ko">추정법</span><span lang="en">Estimator</span></th><th scope="col"><span lang="ko">혈액</span><span lang="en">Blood</span></th><th scope="col"><span lang="ko">간</span><span lang="en">Liver</span></th><th scope="col"><span lang="ko">7개 조직</span><span lang="en">7 tissues</span></th><th scope="col"><span lang="ko">간 MAE</span><span lang="en">Liver MAE</span></th><th scope="col"><span lang="ko">방향</span><span lang="en">Sign</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">첫 면적 유지</span><span lang="en">Carry first</span></th><td>1.310</td><td>2.025</td><td>1.426</td><td>254.45</td><td>0/10</td></tr><tr><th scope="row"><span lang="ko">다른 사람의 기하평균</span><span lang="en">Group mean</span></th><td>1.103</td><td>1.198</td><td>1.187</td><td>44.36</td><td>10/10</td></tr><tr><th scope="row"><span lang="ko">면적별 변화율</span><span lang="en">Paired change</span></th><td>1.175</td><td>1.206</td><td>1.257</td><td>44.26</td><td>10/10</td></tr><tr><th scope="row"><span lang="ko">혈액 비율 일괄 적용</span><span lang="en">Blood scaling</span></th><td>1.175</td><td>2.460</td><td>1.384</td><td>362.48</td><td>0/10</td></tr><tr><th scope="row"><span lang="ko">추적자 수지</span><span lang="en">Label budget</span></th><td>1.132</td><td>1.246</td><td>1.254</td><td>54.74</td><td>10/10</td></tr></tbody></table>
+    <p class="hint"><span lang="ko">혈액·간·7개 조직 열은 오차 배수다. 개인별 |ln(추정/관측)|을 평균한 뒤 지수로 되돌린다. 7개 조직은 로그 척도에서 같은 비중이다. 1에 가까울수록 좋다. MAE는 평균 절대오차(SUV·min), 방향은 간의 증감이 맞은 수다.</span><span lang="en">Blood, liver and tissue columns show exp(mean |ln(estimate / observation)|), best at 1. The seven tissues have equal weight on the log scale. MAE uses SUV·min. Sign counts correct directions of liver change.</span></p>
+    <p><span lang="ko">추적자 수지는 간 용적 21 mL/kg과 1분간의 균일 유입을 가정한다. 30분간 표지 손실이 없다면 누적 총량은 29.5분이다. 간 이외의 분포 계수를 고정하고 간 K만 바꿨다. 관측된 혈액·간 면적을 대입하면 수지가 평균 절대값으로 3.45분 어긋났다.</span><span lang="en">The budget assumes 21 mL/kg liver volume and uniform input over one minute. No label loss gives 29.5 integrated minutes by 30 min. We fixed the non-liver coefficient and updated liver K. Inserting measured blood and liver areas left a mean absolute discrepancy of 3.45 min.</span></p>
+    <table><caption><span lang="ko">B · 두 번째 혈액 면적을 제공</span><span lang="en">B · Second blood area supplied</span></caption><thead><tr><th scope="col"><span lang="ko">추정법</span><span lang="en">Estimator</span></th><th scope="col"><span lang="ko">혈액</span><span lang="en">Blood</span></th><th scope="col"><span lang="ko">간</span><span lang="en">Liver</span></th><th scope="col"><span lang="ko">7개 조직</span><span lang="en">7 tissues</span></th><th scope="col"><span lang="ko">간 MAE</span><span lang="en">Liver MAE</span></th><th scope="col"><span lang="ko">방향</span><span lang="en">Sign</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">첫 K 유지</span><span lang="en">Keep first K</span></th><td><span lang="ko">입력</span><span lang="en">Input</span></td><td>2.460</td><td>1.304</td><td>379.28</td><td>1/10</td></tr><tr><th scope="row"><span lang="ko">간 K만 갱신</span><span lang="en">Liver K only</span></th><td><span lang="ko">입력</span><span lang="en">Input</span></td><td>1.125</td><td>1.166</td><td>28.17</td><td>10/10</td></tr><tr><th scope="row"><span lang="ko">모든 K 갱신</span><span lang="en">Pool all K</span></th><td><span lang="ko">입력</span><span lang="en">Input</span></td><td>1.125</td><td>1.137</td><td>28.17</td><td>10/10</td></tr><tr><th scope="row"><span lang="ko">K 변화율</span><span lang="en">Paired K</span></th><td><span lang="ko">입력</span><span lang="en">Input</span></td><td>1.180</td><td>1.189</td><td>40.33</td><td>10/10</td></tr></tbody></table>
+    <p><span lang="ko">첫 K를 유지하면 간 오차가 2.460배였다. 간에만 다른 참가자의 두 번째 K를 적용하면 1.125배로 낮아졌다. 7개 조직의 오차 배수도 한 명씩 더 제외한 모든 반복에서 낮아졌다.</span><span lang="en">Keeping first K gave a liver factor of 2.460. Updating just liver with the others’ follow-up K reduced it to 1.125. The seven-tissue factor also improved in every leave-one-more-out refit.</span></p>
+    <p class="caution"><span lang="ko">첫 검사만으로 추적자 수지를 적용한 비교는 사전에 정한 기준을 넘지 못했다. 두 번째 혈액 실측값을 쓴 간 K 갱신은 비교 기준을 통과했다. 이때 혈액은 입력이므로 혈액 예측으로 채점하지 않았다.</span><span lang="en">The baseline-only budget missed its specified criterion. Conditional liver replacement passed its comparisons. With blood supplied, the blood signal itself receives no prediction score.</span></p>
+    </section>
+    <section class="part" id="cancellation"><div class="kicker">03 &nbsp; / &nbsp; <span lang="ko">오차 분석</span><span lang="en">ERROR ANALYSIS</span></div><h2><span lang="ko">혈액 실측값을 쓰자 18건에서 오차가 커졌다</span><span lang="en">Measured blood made 18 estimates worse</span></h2>
+    <p><span lang="ko">추적자 수지에서 두 번째 혈액 면적만 실제 값으로 바꾸면 간 K만 갱신한 모형이 된다. 두 계산의 조직 분배비는 완전히 같다. 이를 모든 쌍에서 확인하고 혈액 정보가 바꾼 오차를 셌다.</span><span lang="en">Replace just the budget’s second blood area with the measured value. This gives exactly the liver-only update, with identical tissue partitions. We verified that identity in every pair and counted changes in absolute log error.</span></p>
+    <figure class="trace"><figcaption><span lang="ko">혈액 실측값을 반영한 뒤 개선·악화 건수</span><span lang="en">When the blood input helped or hurt</span></figcaption>
+    <div class="stripes"><span><span lang="ko">간</span><span lang="en">Liver</span></span><div class="count" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="worse"></i><i class="worse"></i><i class="worse"></i></div><b>7 / 3</b><span><span lang="ko">신장</span><span lang="en">Kidneys</span></span><div class="count" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i class="worse"></i><i class="worse"></i><i class="worse"></i><i class="worse"></i></div><b>6 / 4</b><span><span lang="ko">비장</span><span lang="en">Spleen</span></span><div class="count" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="worse"></i><i class="worse"></i></div><b>8 / 2</b><span><span lang="ko">심근</span><span lang="en">Heart wall</span></span><div class="count" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="worse"></i></div><b>9 / 1</b><span><span lang="ko">췌장</span><span lang="en">Pancreas</span></span><div class="count" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="worse"></i><i class="worse"></i><i class="worse"></i></div><b>7 / 3</b><span><span lang="ko">뇌</span><span lang="en">Brain</span></span><div class="count" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="worse"></i><i class="worse"></i></div><b>7 / 2</b><span><span lang="ko">골격근</span><span lang="en">Muscle</span></span><div class="count" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="worse"></i><i class="worse"></i><i class="worse"></i></div><b>7 / 3</b></div>
+    <small><span lang="ko">녹색은 개선 51건, 주황은 악화 18건이다. 오른쪽 숫자도 같은 순서다. 칸은 수를 나타내며 행마다 같은 사람을 가리키지 않는다.</span><span lang="en">Green counts 51 improvements and orange 18 deteriorations. The numbers give the same split. Positions count observations and do not align people across rows.</span></small></figure>
+    <p class="equation">e = b + k &nbsp; &nbsp; e² − k² = b² + 2bk</p>
+    <p><span lang="ko">b는 혈액, k는 분배비, e는 조직 면적의 로그 오차다. 모두 ln(추정/관측)이다. 혈액 면적에 실측값을 쓰면 e가 k로 바뀐다. 두 오차의 부호가 반대이고 2bk가 −b²보다 작으면 원래 있던 상쇄 효과가 사라지면서 오차가 커진다.</span><span lang="en">Let b, k and e denote ln(estimate / observation) for blood, partition and tissue area. Giving the model blood changes e to k. With opposite signs and 2bk below −b², removing the blood error also removes cancellation, increasing the remaining error.</span></p>
+    <table><caption><span lang="ko">쌍별로 먼저 계산한 뒤 부위별로 평균</span><span lang="en">Component means after squaring within each pair</span></caption><thead><tr><th scope="col"><span lang="ko">부위</span><span lang="en">Site</span></th><th scope="col">b²</th><th scope="col">k²</th><th scope="col">2bk</th><th scope="col">e²</th></tr></thead><tbody><tr><th scope="row"><span lang="ko">간</span><span lang="en">Liver</span></th><td>0.0388</td><td>0.0219</td><td>+0.0201</td><td>0.0808</td></tr><tr><th scope="row"><span lang="ko">신장</span><span lang="en">Kidneys</span></th><td>0.0388</td><td>0.0291</td><td>+0.0032</td><td>0.0711</td></tr><tr><th scope="row"><span lang="ko">비장</span><span lang="en">Spleen</span></th><td>0.0388</td><td>0.0096</td><td>−0.0033</td><td>0.0450</td></tr><tr><th scope="row"><span lang="ko">심근</span><span lang="en">Heart wall</span></th><td>0.0388</td><td>0.0607</td><td>+0.0257</td><td>0.1252</td></tr><tr><th scope="row"><span lang="ko">췌장</span><span lang="en">Pancreas</span></th><td>0.0388</td><td>0.0538</td><td>−0.0055</td><td>0.0871</td></tr><tr><th scope="row"><span lang="ko">뇌</span><span lang="en">Brain</span></th><td>0.0080</td><td>0.0610</td><td>+0.0109</td><td>0.0799</td></tr><tr><th scope="row"><span lang="ko">골격근</span><span lang="en">Muscle</span></th><td>0.0388</td><td>0.0473</td><td>−0.0093</td><td>0.0768</td></tr></tbody></table>
+    <p><span lang="ko">부호가 반대인 25건 중 18건에서 위 조건이 성립했다. 뇌는 한 쌍이 빠져 혈액 오차의 평균도 달라졌다. 같은 검사의 혈액 면적이 각 분배비 계산에도 들어가므로 교차항을 생물학적 작용으로 단정할 수 없다.</span><span lang="en">The inequality held in 18 of 25 comparisons with opposite signs. One missing brain pair also changes the average blood error for that row. The same blood area enters each measured partition. The cross term cannot establish a biological interaction.</span></p>
+    </section>
+    <section class="part" id="pool"><div class="kicker">04 &nbsp; / &nbsp; <span lang="ko">후속 실험</span><span lang="en">SECONDARY EXPERIMENT</span></div><h2><span lang="ko">개인의 첫 검사값을 얼마나 반영할까</span><span lang="en">How much should the first scan count?</span></h2>
+    <p><span lang="ko">첫 분석의 결과를 본 뒤 새 비교 기준을 정했다. 대상자를 제외한 참가자들 안에서 다시 한 사람씩 빼며 가중치 w를 학습했다. 처음과 두 번째의 로그 면적을 X와 Y라 두고, 혈액 실측값을 쓴 조건에서는 로그 분배비를 썼다. 막대는 학습 자료의 평균을 뜻한다.</span><span lang="en">After seeing the first results, we specified a second comparison. Each outer training set used another leave-one-person-out loop to learn w. X and Y represent log first and second areas, or log partitions when follow-up blood is given. Bars denote training means.</span></p>
+    <p class="equation">Ŷ = Ȳ + w (X − X̄)</p>
+    <p><span lang="ko">w가 0이면 다른 참가자의 기하평균, 1이면 그들의 변화 비율을 그대로 적용한다. 공통 학습은 조직에 같은 비중을 두고 로그 제곱오차를 최소화하는 0~1의 가중치를 쓴다. 첫 검사만 쓰는 경우 혈액 가중치는 따로 학습했다.</span><span lang="en">Zero uses the others’ geometric mean. One applies their paired change. The shared fit minimizes squared log error with equal tissue weights and w bounded by 0 and 1. The baseline-only blood prediction uses a separate fit.</span></p>
+    <table><caption><span lang="ko">일곱 조직 오차 배수와 혈액 실측값을 반영한 조건의 MAE·방향 일치 수</span><span lang="en">Seven-tissue factors with conditional MAE and directions correct</span></caption><thead><tr><th scope="col"><span lang="ko">가중치</span><span lang="en">Weight</span></th><th scope="col"><span lang="ko">첫 검사</span><span lang="en">First</span></th><th scope="col"><span lang="ko">혈액 공개</span><span lang="en">Given blood</span></th><th scope="col">MAE</th><th scope="col"><span lang="ko">방향</span><span lang="en">Sign</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">집단 평균</span><span lang="en">Group mean</span></th><td>1.18707</td><td>1.13669</td><td>16.88</td><td>62</td></tr><tr><th scope="row"><span lang="ko">변화율</span><span lang="en">Paired change</span></th><td>1.25731</td><td>1.18909</td><td>21.19</td><td>61</td></tr><tr><th scope="row"><span lang="ko">절반</span><span lang="en">Half</span></th><td>1.19115</td><td>1.13567</td><td>16.30</td><td>61</td></tr><tr><th scope="row"><span lang="ko">공통 학습</span><span lang="en">Shared fit</span></th><td>1.19412</td><td>1.13431</td><td>16.20</td><td>61</td></tr><tr><th scope="row"><span lang="ko">조직별 학습</span><span lang="en">Site fits</span></th><td>1.19972</td><td>1.13454</td><td>16.77</td><td>61</td></tr></tbody></table>
+    <p class="hint"><span lang="ko">혈액 실측값을 썼을 때 공통 가중치는 평균 0.266, 범위 0.207~0.332였다. MAE는 SUV·min, 방향은 69개 중 맞힌 수다. 조직별 학습은 탐색용이다.</span><span lang="en">The conditional shared weight averaged 0.266 and ranged from 0.207 to 0.332. MAE is in SUV·min and sign counts correct directions out of 69. Separate site fits are exploratory.</span></p>
+    <table><caption><span lang="ko">혈액 실측값을 반영한 조건의 조직별 오차 배수</span><span lang="en">Conditional error factor by tissue</span></caption><thead><tr><th scope="col"><span lang="ko">부위</span><span lang="en">Site</span></th><th scope="col"><span lang="ko">집단 평균</span><span lang="en">Group K</span></th><th scope="col"><span lang="ko">공통 학습</span><span lang="en">Shared fit</span></th><th scope="col"><span lang="ko">차이</span><span lang="en">Difference</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">간</span><span lang="en">Liver</span></th><td>1.1249</td><td>1.1124</td><td>−0.0125</td></tr><tr><th scope="row"><span lang="ko">신장</span><span lang="en">Kidneys</span></th><td>1.1378</td><td>1.1210</td><td>−0.0168</td></tr><tr><th scope="row"><span lang="ko">비장</span><span lang="en">Spleen</span></th><td>1.1158</td><td>1.1011</td><td>−0.0147</td></tr><tr><th scope="row"><span lang="ko">심근</span><span lang="en">Heart wall</span></th><td>1.1286</td><td>1.1527</td><td>+0.0240</td></tr><tr><th scope="row"><span lang="ko">췌장</span><span lang="en">Pancreas</span></th><td>1.1469</td><td>1.1494</td><td>+0.0025</td></tr><tr><th scope="row"><span lang="ko">뇌</span><span lang="en">Brain</span></th><td>1.1333</td><td>1.1568</td><td>+0.0235</td></tr><tr><th scope="row"><span lang="ko">골격근</span><span lang="en">Muscle</span></th><td>1.1704</td><td>1.1482</td><td>−0.0222</td></tr></tbody></table>
+    <p class="caution"><span lang="ko">두 조건 모두 통과 기준에 미달했다. 혈액 실측값을 반영하면 전체 오차가 조금 줄었지만, 한 명씩 더 제외한 뒤 다시 학습하자 집단 평균 대비 차이는 −0.01101~+0.00350였다. 10번 중 8번만 이겼다. 이 범위는 민감도를 나타낸다.</span><span lang="en">Neither task met the decision rule. The small conditional improvement over group K ranged from −0.01101 to +0.00350 after removing one more person. The model won 8 of ten refits. This is a sensitivity range.</span></p>
+    </section>
+    <section class="part" id="sources"><div class="kicker">05 &nbsp; / &nbsp; <span lang="ko">한계와 재현</span><span lang="en">LIMITS AND REPRODUCTION</span></div><h2><span lang="ko">다른 자료에서 다시 확인할 점</span><span lang="en">What still needs replication</span></h2>
+    <p><span lang="ko">원 연구의 주요 결과를 알고 간을 골랐다. 첫 계획에서 혈액 실측값을 쓴 간 K 갱신은 첫 K 유지와 면적별 변화율보다 간과 전체 조직 오차가 작아야 했다. 첫 검사만 쓴 수지는 집단 평균과 변화율을 혈액·간·전체 조직에서 이기고 한 명을 더 빼도 이겨야 했다.</span><span lang="en">We selected liver knowing the original findings. Conditional replacement had to beat first K and paired area change on liver and seven tissues. The budget had to beat group means and paired change on blood, liver and seven tissues, including after each deletion.</span></p>
+    <p><span lang="ko">후속 분석의 공통 가중치는 0, ½, 1 모두보다 7개 조직 오차가 작아야 하며 한 명씩 더 빼도 유지되어야 했다. 학습은 제곱, 평가는 절대 로그 오차를 사용했다. 평가 참가자가 겹치는 반복은 독립 검증이 아니다.</span><span lang="en">The shared weight had to beat 0, ½ and 1 on the seven-tissue factor in the full set and every deletion. Fitting used squared log loss, scoring used absolute log loss. The refits share participants.</span></p>
+    <p class="side"><span lang="ko">다음 단계에서는 다른 기관이 촬영한 쌍과 혈액 반복 측정으로 영상 오차와 사람 간 차이를 분리할 필요가 있다. 경구 엠파글리플로진의 혈장 농도나 다른 약물의 장기 노출에 이 결과를 그대로 적용할 근거는 없다.</span><span lang="en">A new center with paired scans and repeated blood measurements could help separate measurement error from between-person variation. These results cannot establish plasma kinetics of oral empagliflozin or tissue exposure to another drug.</span></p>
+    <h3><span lang="ko">측정값을 쓰지 않은 사례</span><span lang="en">A summary we excluded</span></h3>
+    <p><span lang="ko">Geist 등의 별도 신장 PET 연구에서 추적자는 포도당 유사체다. 표 1의 소변 포도당 155 ± 7 mmol/L, 범위 41~269는 같은 17명이라면 반올림을 고려해도 표본표준편차가 최소 40.13여야 한다. 어떤 값이 맞는지 추측하지 않고 이 분산을 보정에 쓰지 않았다.</span><span lang="en">Geist et al. used a glucose analogue in a separate renal study. Table 1 reports urine glucose of 155 ± 7 mmol/L with range 41–269. If all describe the same 17 people, sample SD must be at least 40.13, even with rounding. We excluded the variance without guessing a correction.</span> <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/SUMMARY_BOUNDS.md"><span lang="ko">산술 검사</span><span lang="en">Bound check</span></a></p>
+    <h3><span lang="ko">분석 순서와 인용</span><span lang="en">Analysis history and references</span></h3>
+    <ul class="footnotes"><li><a href="https://github.com/yj-yu/human-worldmodel/commit/15fed2ef269c66dd3bd214175e2d6a1a97c9f665">15fed2ef</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/EXPOSURE_PET_PLAN.md"><span lang="ko">계획</span><span lang="en">Plan</span></a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/EXPOSURE_PET.md"><span lang="ko">방법과 명령</span><span lang="en">Methods</span></a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/exposure_pet.json"><span lang="ko">집계표</span><span lang="en">Scores</span></a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/exposure_pet.py"><span lang="ko">분석 코드</span><span lang="en">Code</span></a></li><li><a href="https://github.com/yj-yu/human-worldmodel/commit/7c8736e6d1a121020a39a8239b4a64fe505db744">7c8736e6</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/EXPOSURE_PET_POOLING_PLAN.md"><span lang="ko">계획</span><span lang="en">Plan</span></a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/EXPOSURE_PET_POOLING.md"><span lang="ko">방법과 명령</span><span lang="en">Methods</span></a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/exposure_pet_pooling.json"><span lang="ko">집계표</span><span lang="en">Scores</span></a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/exposure_pet_pooling.py"><span lang="ko">분석 코드</span><span lang="en">Code</span></a></li></ul>
+    <p class="hint"><span lang="ko">보충표를 글자 순서와 좌표로 따로 읽었다. 180개 분배비의 반올림 범위와 집계 결과 408개를 확인했다. 개인별 자료는 배포하지 않는다.</span><span lang="en">The supplement was read separately by text order and coordinates. We checked rounding for 180 printed ratios and verified 408 aggregate statistics. No individual records are distributed.</span> <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/exposure_pet_verify.py"><span lang="ko">교차 검사</span><span lang="en">Cross-check</span></a></p>
+    <ol class="refs"><li><a href="https://doi.org/10.1016/j.apsb.2025.03.030">Marie et al. (2025)</a> · <span lang="ko">원 연구와 보충표 S1. 개인별 변화를 집계하고 예측을 평가했다.</span><span lang="en">Original scans and Table S1. Adapted into paired summaries and prediction scores.</span> <small>10.1016/j.apsb.2025.03.030</small></li><li><a href="https://doi.org/10.1007/s40262-025-01562-9">Comin et al. (2025)</a> · <span lang="ko">같은 연구의 시간별 PET 약동학 모형.</span><span lang="en">Kinetic modeling on the same study.</span> <small>10.1007/s40262-025-01562-9</small></li><li><a href="https://doi.org/10.1186/s13550-025-01348-x">Hellman et al. (2025)</a> · <span lang="ko">일부 같은 자료의 네트워크 분석.</span><span lang="en">Network analysis with overlapping scans.</span> <small>10.1186/s13550-025-01348-x</small></li><li><a href="https://doi.org/10.5281/zenodo.18480677">Alejandro et al. (2026)</a> · <span lang="ko">간 용적 계수 FVli의 출처. 약물별 계수는 가져오지 않았다.</span><span lang="en">Source of the liver volume coefficient FVli. No drug-specific rate was transferred.</span> <small>10.5281/zenodo.18480677</small></li><li><a href="https://doi.org/10.1080/25310429.2026.2640663">Gomes et al. (2026)</a> · <span lang="ko">항결핵제와 당뇨병 약물의 상호작용 연구 범위와 한계.</span><span lang="en">Scoping review of antidiabetic and tuberculosis drug interactions.</span> <small>10.1080/25310429.2026.2640663</small></li><li><a href="https://doi.org/10.1016/j.molmet.2026.102477">Geist et al. (2026)</a> · <span lang="ko">신장 신호와 소변 수치를 다룬 별도 연구. 이 분석의 검증 자료에서 제외했다.</span><span lang="en">Separate renal PET and urinary measurements. Excluded from validation here.</span> <small>10.1016/j.molmet.2026.102477</small></li></ol>
+    <small>Marie et al. · Table S1, Geist et al. · Table 1 · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></small></section></main>
+<footer><a href="./index.html">← <span lang="ko">연구 노트</span><span lang="en">Research index</span></a><a href="../?lang=auto#world/exposure/pet">Human World Model · PET ↗</a></footer>
+</body></html>

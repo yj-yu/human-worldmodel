@@ -2,7 +2,9 @@
 
 [Protocol 15fed2ef](EXPOSURE_PET_PLAN.md) · [Aggregate results](exposure_pet.json) ·
 [Calculation](exposure_pet.py) · [Independent check](exposure_pet_verify.py) ·
-[Summary consistency checks](SUMMARY_BOUNDS.md)
+[Summary consistency checks](SUMMARY_BOUNDS.md) ·
+[Error cancellation and learned weights](EXPOSURE_PET_POOLING.md) ·
+[Research draft](../../docs/research/tracer-pet.html)
 
 **A measured change in blood exposure had the wrong direction for liver
 exposure in 9 of 10 people.** A model that learned the liver partition
