@@ -7,6 +7,8 @@ import numpy as np
 import pytest
 
 from tools.evidence import cohort_paper as paper
+from tools.evidence import cohort_rates_paper as rates
+from tools.evidence import cohort_rates_tables as summaries
 
 
 class Review(HTMLParser):
@@ -161,3 +163,94 @@ def test_any_archived_result_change_requires_review(monkeypatch):
             m.setitem(paper.DIGEST, key, "0" * 64)
             with pytest.raises(ValueError, match="changed report inputs"):
                 paper.render()
+
+
+def test_rate_report_has_complete_arms_forecast_provenance_and_unambiguous_tables():
+    html = rates.render()
+    assert html == rates.PAGE.read_text(encoding="utf-8")
+    assert "default-src 'none'" in html
+    seen = Review()
+    seen.feed(html)
+    assert seen.languages == {"ko", "en"}
+    assert seen.ids == {
+        "ko",
+        "en",
+        "population",
+        "registry",
+        "transfer",
+        "gaps",
+        "limit",
+        "subgroups",
+        "sources",
+    }
+    assert seen.rows == [3, 8, 6, 4, 7, 5, 3, 5, 6, 3]
+    assert seen.figures == 4
+    assert (
+        rates.PAGE.with_name("index.html")
+        .read_text()
+        .count('href="trial-response.html"')
+        == 1
+    )
+    for part in html.split("<table>")[1:]:
+        header, *rows = part.split("</table>", 1)[0].split("<tr>")[1:]
+        assert all(r.count("<td>") + 1 == header.count("<th ") for r in rows)
+    x = rates.read()
+    for study, r in x["rates"]["designs"].items():
+        assert paper.STUDY + study + "?tab=results" in seen.links
+        if study in rates.NAMES:
+            for d in rates.DOSES:
+                for level in ("7.0", "6.5"):
+                    y, b = rates.rate(r, d, level)
+                    assert rates.pct(y) in html and rates.pct(b) in html
+                assert all(isclose(sum(q), 100) for q in rates.cut(r, d))
+    for key in ("threshold", "korea"):
+        assert rates.BASE + "/commit/" + x[key]["plan"] in seen.links
+        assert rates.BASE + "/commit/" + x[key + "_score"]["lock"] in seen.links
+    for doi in ("dom.70386", "dom.70669"):
+        assert "https://doi.org/10.1111/" + doi in seen.links
+    for href in seen.links:
+        if href.startswith(paper.ROOT):
+            assert (paper.HERE / href.removeprefix(paper.ROOT)).is_file()
+        else:
+            assert href.startswith(
+                (
+                    "https://",
+                    "../?lang=auto#world/trial",
+                    "./index.html",
+                    "./virtual-trials.html",
+                )
+            )
+    assert all(paper.SITE + k in seen.links for k, _, _ in rates.refs())
+
+
+def test_rate_report_reproduces_failed_transfer_and_post_hoc_limit(monkeypatch):
+    x = rates.read()
+    assert "41.90%" in rates.lead(x) and "21.46%" in rates.lead(x)
+    assert all(
+        k in rates.transfer(x)
+        for k in ("4.635", "4.837", "2.988", "4.511", "6.295", "8.211")
+    )
+    assert all(
+        k in rates.detail(x) for k in ("13.51%", "28.85%", "7.361", "2.559", "2.729")
+    )
+    assert all(k in rates.bound(x) for k in ("32.31%", "56.11%", "34.45%", "+20.94"))
+    assert all(
+        k in rates.changes(x) for k in ("+0.099", "+0.122", "−0.118", "[−0.85, −0.36]")
+    )
+    assert "NCT03351478" in rates.history(x) and "4.006" in rates.history(x)
+    for key in rates.DIGEST:
+        with monkeypatch.context() as m:
+            m.setitem(rates.DIGEST, key, "0" * 64)
+            with pytest.raises(ValueError, match="Review the rate report"):
+                rates.render()
+    with pytest.raises(ValueError, match="Inconsistent cells"):
+        rates.table("Unbalanced", ["Trial", "Visit"], [("Trial", ["x", "y"])])
+
+
+def test_rate_tables_reproduce_direct_rounding_without_losing_study_labels():
+    reports = list(summaries.reports())
+    assert len(reports) == 3
+    for path, report in reports:
+        assert path.read_text() == report
+    with pytest.raises(ValueError, match="Review table structure"):
+        summaries.render("", {"Study | mg": [("a", "b")]})

@@ -70,12 +70,12 @@ are correlated.
 |---|---:|---:|---:|---:|---:|---:|
 | Lee original | 4.002 | −2.344 | 4.166 | 3.888 | 4.046 | 3.828 |
 | Lim original | 5.268 | −5.268 | 5.406 | 2.088 | 1.072 | 1.631 |
-| Both original | 4.635 | −3.806 | 4.826 | 2.988 | 2.559 | 2.730 |
+| Both original | 4.635 | −3.806 | 4.826 | 2.988 | 2.559 | 2.729 |
 | Lee trained | 5.059 | −2.581 | 5.251 | 6.633 | 8.203 | 6.853 |
 | Lim trained | 4.615 | −4.615 | 4.822 | 2.389 | 5.425 | 2.820 |
 | Both trained | 4.837 | −3.598 | 5.041 | 4.511 | 6.814 | 4.836 |
 | Shifts only | 3.710 | −2.486 | 3.912 | 3.405 | 2.572 | 3.176 |
-| SD only | 6.064 | −5.265 | 6.611 | 6.127 | 8.889 | 6.533 |
+| SD only | 6.063 | −5.265 | 6.611 | 6.127 | 8.889 | 6.533 |
 
 * Linking each baseline to its own simulated effect **fails** to beat
   both a common change and the product of marginals with the original
@@ -139,10 +139,10 @@ descriptive. In the 25 mg upper group the displayed changes subtract to
 |---|---:|---:|---:|---:|
 | Primary | 0.096 | 5.65 | 4.635 / 2.988 | 4.837 / 4.511 |
 | Means and renal margin | 0.095 | 5.68 | 4.876 / 3.013 | 5.144 / 4.282 |
-| Screen only | 0.091 | 3.69 | 12.267 / 5.705 | 12.535 / 4.437 |
-| New seed | 0.096 | 5.30 | 4.595 / 2.915 | 4.825 / 4.664 |
+| Screen only | 0.091 | 3.69 | 12.267 / 5.704 | 12.535 / 4.437 |
+| New seed | 0.095 | 5.30 | 4.595 / 2.914 | 4.825 / 4.664 |
 | Pooled generator | 0.096 | 5.60 | 4.622 / 2.950 | 4.830 / 4.552 |
-| Direct FPG | 0.107 | 6.51 | 5.054 / 3.616 | 5.360 / 2.606 |
+| Direct FPG | 0.107 | 6.51 | 5.054 / 3.616 | 5.361 / 2.606 |
 
 Matching the population matters for this particular rate endpoint.
 Different scenarios rank differently for FPG and for arm differences.

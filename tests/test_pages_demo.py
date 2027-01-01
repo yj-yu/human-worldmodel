@@ -299,6 +299,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "motion-forecast.html", reports / "joint-power.html", reports / "glucose-update.html",
         reports / "tracer-pet.html",
         reports / "plasma-recovery.html", reports / "virtual-trials.html",
+        reports / "trial-response.html",
         reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
@@ -29706,6 +29707,7 @@ def test_synthetic_trial_shows_locked_response_errors_and_keeps_edited_assays_se
     def select(k, v):
         field("k-" + k).select_option(v)
 
+    assert page.is_visible('a[href="./research/trial-response.html"]')
     assert field("k-study").input_value() == "NCT07076056"
     assert "55.41%" in read("k-table") and "50.31%" in read("k-table")
     assert "41.90%" in read("k-bands") and "21.46%" in read("k-bands")

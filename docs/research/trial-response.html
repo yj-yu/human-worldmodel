@@ -1,0 +1,546 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>평균은 비슷한데 왜 목표 도달률은 다를까? · Why can similar averages hide different response rates? · Human World Model</title>
+<style>:root{color:#17363d;background:#f7f7f2;font:17px/1.6 Arial,"Noto Sans CJK KR",sans-serif;--teal:#00655a;--orange:#a43d15;--line:#c9d6d1;--dim:#455e62}
+*{box-sizing:border-box}
+body{max-width:1296px;padding:0 clamp(16px,4vw,60px) 54px;margin:auto;overflow-wrap:anywhere;word-break:keep-all}
+a{color:var(--teal);text-underline-offset:4px}
+nav,.picker,footer,.legend,.links{display:flex;gap:8px;align-items:center}
+nav{height:76px;font-size:.87rem;border-bottom:2px solid var(--teal)}
+nav a{margin-right:auto;text-decoration:none;font-weight:bold}
+input{position:absolute;width:1px;height:1px;clip-path:inset(50%);margin:0}
+label{font-size:.87rem;border-radius:5px;padding:7px 14px;font-weight:bold;color:var(--teal);cursor:pointer}
+label:hover{background:#dfebe6}
+#ko:checked~nav [for=ko],#en:checked~nav [for=en],#h30:checked~.picker [for=h30],#h60:checked~.picker [for=h60],#h120:checked~.picker [for=h120]{color:white;background:var(--teal)}
+#ko:checked~main [lang=en],#en:checked~main [lang=ko],#ko:checked~footer [lang=en],#en:checked~footer [lang=ko],.result{display:none}
+#h30:checked~.t30,#h60:checked~.t60,#h120:checked~.t120{display:block}
+#ko:focus-visible~nav [for=ko],#en:focus-visible~nav [for=en],#h30:focus-visible~.picker [for=h30],#h60:focus-visible~.picker [for=h60],#h120:focus-visible~.picker [for=h120],a:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
+header{padding:44px 0 25px;max-width:980px}
+.kicker,.tag{font-size:.77rem;letter-spacing:.07em;font-weight:bold;color:var(--teal)}
+h1,h2,figcaption{letter-spacing:-.03em;line-height:1.26;text-wrap:balance}
+h1{font-size:clamp(2rem,4.3vw,3.35rem);margin:.36em 0}
+h1 [lang=en],h2 [lang=en]{font-family:Georgia,serif;font-weight:normal}
+h2{margin:1.55em 0 .5em;font-size:clamp(1.36rem,2.7vw,1.95rem)}
+p{margin:.6em 0}
+header p{font-size:1.14rem;max-width:870px}
+.note,.guide,.secondary,small,footer,.legend,.checks b{font-size:.87rem;color:var(--dim)}
+.note{margin-top:1.1em}
+.links{margin-top:22px;gap:12px 26px;flex-wrap:wrap}
+.links a:first-child{padding:11px 20px;border-radius:5px;background:var(--teal);color:white;text-decoration:none;font-weight:bold}
+.picker{gap:4px;border-top:1px solid var(--line);padding:19px 0 10px;flex-wrap:wrap}
+.picker>b{margin-right:10px}
+.result{font-variant-numeric:tabular-nums}
+.forests,.tables,.text{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:14px 0}
+figure,table{border-top:3px solid var(--teal);background:white;margin:0}
+figure{padding:22px 24px;--first:94px;--last:155px}
+figcaption{font-size:1.26rem;font-weight:700}
+.tag{vertical-align:middle;margin-right:14px}
+.secondary{margin:.35em 0 1em}
+.estimate{display:grid;grid-template-columns:var(--first) 1fr var(--last);align-items:center;border-top:1px solid #e2e9e5;font-size:.95rem}
+.estimate b,small{display:block;line-height:1.45}
+small{font-size:.74rem}
+.gain,.legend b{--tone:var(--teal)}
+.loss,.legend strong{--tone:var(--orange)}
+.plot{position:relative;height:65px;background:linear-gradient(to right,transparent calc(50% - .6px),#789090 calc(50% - .6px),#789090 calc(50% + .6px),transparent calc(50% + .6px))}
+.plot i,.plot b{display:block;position:absolute;top:50%;color:var(--tone);transform:translateY(-50%)}
+.plot i{height:11px;border-left:2px solid;border-right:2px solid;background:linear-gradient(currentColor,currentColor) no-repeat center/100% 2px}
+.plot b{margin-left:-5px;width:10px;height:10px;background:currentColor;border-radius:50%}
+.axis{display:flex;justify-content:space-between;margin:0 var(--last) 0 var(--first);font-size:.72rem;color:var(--dim);border-top:1px solid var(--line)}
+.axis span:nth-child(2){position:absolute;left:50%;transform:translateX(-50%)}
+.axis{position:relative}
+.value{text-align:right;white-space:nowrap}
+.value b,.legend strong,.legend b{color:var(--tone)}
+.legend{justify-content:center;text-align:center;gap:24px;font-size:.82rem}
+.legend b,.legend strong{white-space:nowrap}
+.tables{grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 26px}
+table{font-size:.84rem;border-collapse:collapse;line-height:1.32;width:100%}
+caption{text-align:left;font-weight:bold;font-size:1rem;margin-bottom:.55rem}
+caption small{display:inline;margin-left:6px;font-weight:normal}
+th,td{text-align:right;padding:10px 7px;border-bottom:1px solid #dee6e1;white-space:nowrap}
+th:first-child{text-align:left;white-space:normal}
+thead th{color:var(--teal)}
+th small{font-size:.69rem;font-weight:normal}
+tbody tr:nth-child(even){background:#e8f1eb}
+summary{color:var(--teal);cursor:pointer;font-weight:bold;padding:.85em 0}
+details{border-top:1px solid var(--line)}
+.checks b{display:block;margin-bottom:6px}
+.text{gap:10px 36px}
+.text h3{margin:12px 0 .5em}
+.text p{font-size:.96rem}
+article{margin-top:3em;border-top:2px solid var(--teal)}
+.refs{font-size:.83em;color:var(--dim)}
+.refs li{margin:.5em 0}
+footer{justify-content:space-between;border-top:1px solid var(--line);padding-top:18px;flex-wrap:wrap;margin-top:2.5em}
+@media(max-width:1180px){
+ .tables{gap:10px}
+ table{font-size:.79rem}
+ th,td{padding:10px 4px}
+ figure{padding:18px;--first:80px;--last:146px}
+}
+@media(max-width:1030px){
+ body{max-width:800px}
+ .forests,.tables,.text{grid-template-columns:1fr}
+ .tables{gap:26px}
+ table{font-size:.94rem}
+ th,td{padding:10px}
+ .text{gap:0}
+}
+@media(max-width:620px){
+ :root{font-size:16px}
+ nav{height:64px;gap:4px}
+ label{padding:8px 10px}
+ header{padding:28px 0 16px}
+ header p{font-size:1.04rem}
+ .links{font-size:.92rem}
+ .picker{font-size:.88rem}
+ .picker>b{display:block;width:100%}
+ .legend{display:grid;grid-template-columns:1fr 1fr;gap:6px;justify-items:start}
+ .legend strong{grid-column:2;grid-row:1;justify-self:end}
+ .legend>span{grid-column:1/-1;text-align:left}
+ figure{padding:16px 14px;--first:0;--last:0}
+ .estimate{grid-template-columns:1fr auto;padding-top:12px}
+ .site small{display:inline;margin-left:6px}
+ .site b{display:inline}
+ .value small{font-size:.71rem}
+ .plot{grid-column:1/-1;grid-row:2;height:34px}
+ table{font-size:clamp(12px,3.45vw,15px)}
+ th,td{padding:9px 3px}
+}
+@media(max-width:370px){
+ body{padding:0 12px 30px}
+ nav{font-size:.82rem}
+ nav label{font-size:.8rem;padding:7px}
+ .site small{display:block;margin-left:0}
+ .estimate{font-size:.9rem}
+ th,td{padding:8px 2px}
+ th small{font-size:10px}
+}
+@page{size:A4;margin:14mm}
+@media print{
+ :root{font-size:10pt;line-height:1.38;background:white}
+ body{padding:0;max-width:none}
+ nav,input,.picker,.links,details,footer{display:none}
+ header{padding:0 0 10px}
+ h1{font-size:24pt}
+ h2{font-size:17pt}
+ figure{padding:10px;--first:56px;--last:106px}
+ .forests,.text{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .legend{display:flex;gap:10px}
+ .estimate{grid-template-columns:var(--first) 1fr var(--last);font-size:9pt;padding:0}
+ .plot{grid-area:auto;height:43px;background:none}
+ .plot i{background:none}
+ .plot i:after{content:"";display:block;border-top:1px solid;position:relative;top:5px}
+ .plot b{border:4px solid}
+ .plot:before{content:"";position:absolute;left:50%;border-left:1px solid #789090;height:100%}
+ small,.value small,th small{font-size:7pt}
+ .tables{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ caption{font-size:9pt}
+ table{font-size:7.7pt}
+ th,td{padding:6px 2px}
+ article{break-before:page;margin-top:0}
+ .text p{font-size:10.2pt}
+ a{color:inherit}
+}
+
+body{max-width:1210px;font-variant-numeric:tabular-nums}
+header{max-width:1020px;padding:34px 0 12px}
+header p{max-width:955px}
+.part{padding:35px 0;border-top:2px solid var(--teal)}
+.part h2{margin:.35em 0 .62em}
+h3{font-size:1.13rem;margin:1.22em 0 .38em;line-height:1.3;letter-spacing:-.02em}
+table,figure,.summary{margin:14px 0 18px}
+th,td{padding:9px 7px}
+thead small{color:#43636c}
+.summary,.duo,.trio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px}
+.summary,.trio{grid-template-columns:repeat(3,minmax(0,1fr))}
+.summary div{padding:12px 14px;background:#e2ede7;border-top:3px solid var(--teal)}
+.summary b{display:block;font:normal 2.2rem Georgia,serif;color:var(--teal)}
+.summary small{font-size:.82rem;color:#264c46}
+.duo figure,.trio figure{padding:14px 15px;margin:0}
+figcaption{font-size:1rem;display:flex;align-items:baseline;justify-content:space-between;gap:5px}
+figcaption small{font-size:.76rem;letter-spacing:0;font-weight:normal}
+svg{display:block;width:100%;height:auto}
+figcaption+svg{margin-top:6px}
+svg text{font-family:Arial,sans-serif;fill:#36505d}
+.trio{gap:12px;margin-top:12px}
+.k{font-weight:bold;display:flex;gap:7px;align-items:center}
+.keys{display:flex;flex-wrap:wrap;gap:5px 18px;font-size:.82rem;margin:.75rem 0}
+.k i{width:11px;height:11px;border-radius:3px;background:var(--ink)}
+p.hint{font-size:.86rem;color:#475e65;line-height:1.5;margin:.62em 0 .8em}
+.side{border-left:3px solid var(--teal);padding-left:15px;font-size:.9rem}
+.linkset{margin:14px 0;display:flex;gap:10px 24px;flex-wrap:wrap;font-size:.94rem}
+.heat{background:white;padding:16px}
+.heat>div{display:grid;grid-template-columns:189px 1fr 67px;gap:10px;align-items:center;font-size:.89rem}
+.heat .bands{display:grid;grid-template-columns:repeat(15,1fr);gap:2px}
+.bands i{height:1.42rem;border-radius:1.5px}
+.heat b{text-align:right}
+.heat small{display:flex;justify-content:space-between}
+.heat .row{padding-block:3px}
+.heat figcaption{margin-bottom:8px}
+.fit{background:#e9f0ed;padding:12px 16px;font-size:.96rem}
+.fit b{font-weight:600;color:var(--teal)}
+.footnotes{font-size:.89rem;line-height:1.6}
+.refs{padding-left:1.4em}
+.refs li{padding:3px 0}
+@media(max-width:830px){
+ .trio{grid-template-columns:1fr 1fr}.summary{gap:5px}
+ .summary b{font-size:1.76rem}.summary div{padding:9px 8px}
+}
+@media(max-width:690px){
+ .duo,.trio{grid-template-columns:100%}
+ .summary{grid-template-columns:100%}
+ .summary div{display:grid;grid-template-columns:103px 1fr;align-items:center;padding:6px 10px}
+ .summary b{font-size:1.65rem}
+ .part{padding:23px 0}
+ .heat{padding:10px 7px}.heat>div{grid-template-columns:97px 1fr 45px;gap:5px;font-size:.78rem}
+ .heat .bands{gap:1px}
+ td,th{padding:7px 3px}
+ th{white-space:normal}
+ .linkset{gap:7px 16px}
+ th small{font-size:10.5px}
+}
+@media(max-width:420px){
+ table{font-size:clamp(10.4px,3.12vw,12px)}
+ td,th{padding:7px 1.5px}
+ .heat>div{grid-template-columns:86px 1fr 39px;gap:4px;font-size:.73rem}
+ th small{font-size:9px}
+ .bands i{height:1.3rem}
+}
+@media print{
+ :root{font-size:10pt;line-height:1.42}
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ body{max-width:none;padding:0}
+ header{padding:3px 0 5px}
+ nav,input,footer,.linkset{display:none}
+ .part{break-before:page;padding:10px 0 0}
+ figure,table,.fit,.summary{break-inside:avoid}
+ td,th{padding:5px 4px}
+ table{font-size:8.9pt}
+ .duo,.trio{gap:10px}
+ .duo figure,.trio figure{padding:9px}
+ .heat>div{grid-template-columns:155px 1fr 50px}
+ .summary b{font-size:1.95rem}
+ .summary div{padding:9px}
+ .summary,table{margin:9px 0 11px}
+ .part{padding-top:9px}
+ .part h2{margin:.25em 0 .48em}
+ header p{font-size:1.05rem}
+ h1{font-size:22pt}
+ .side{line-height:1.35}
+ .fit{padding:9px 12px}
+ #updates td,#updates th{padding:3.2px 4px}
+ #updates p{line-height:1.36}
+ #updates table{font-size:8.6pt;margin:8px 0}
+ #updates caption{margin-bottom:5px}
+ .footnotes{font-size:9.4pt}
+ h2{margin:.9em 0 .42em}
+}
+
+main{max-width:990px;margin:auto}
+header{padding-top:31px}
+.byline,.hint,.refs{color:#405c64;font-size:.92rem}
+h1{font-size:clamp(1.9rem,4.3vw,3.25rem);letter-spacing:-.045em}
+h1 [lang=en]{letter-spacing:-.032em}
+h2{letter-spacing:-.037em}
+.kicker{display:flex;align-items:center;gap:12px}
+header .kicker:before{content:'';display:inline-block;width:24px;height:9px;background:var(--teal)}
+.summary>div:first-child{background:#183944;color:#fff;border-color:#183944}
+.summary>div:first-child b,.summary>div:first-child small{color:#fff}
+.summary>div:last-child{background:#fae9dc;border-color:var(--orange)}
+.summary>div:last-child b,.rust{color:var(--orange)}
+.deep{color:var(--teal)}
+.ink{color:#244460}
+.part{padding:26px 0}
+.byline{margin:0 0 17px}
+.side{margin-top:16px}
+.eq{padding:.72em .8em;background:#e7efeb;font:normal 1.15em/1.48 Georgia,serif;text-align:center;letter-spacing:.01em}
+.eq span{display:block}
+.caution{border-left:3px solid var(--orange);padding:11px 16px;background:#faeddf}
+figure{padding:16px 21px}
+figcaption{display:block;font-size:1.04rem}
+figure svg{font-size:13px}
+figcaption small{margin-top:4px}
+.hero{display:grid;grid-template-columns:1.02fr 1fr;gap:14px 28px}
+.hero figcaption{grid-column:1/-1}
+.hero .explain{align-self:center}
+.explain p{font-size:1rem;margin:0 0 1em}
+.explain b{display:block;margin-bottom:.35em}
+.explain p:last-child{margin-bottom:0}
+.paths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 27px;margin:9px 0}
+.paths p{font-size:.88rem;margin:0 0 7px}
+.paths strong{display:block;font-size:.9rem}
+.tone{color:var(--teal);font-weight:700}
+.refs{line-height:1.55}
+.refs li{padding:4px 0}
+#sources a{overflow-wrap:anywhere}
+#sources ul{margin-top:7px;padding-left:1.25em}
+#sources li{padding:2px 0}
+.duo{gap:13px}
+.duo figcaption small{color:var(--dim)}
+.legend{gap:8px 17px;justify-content:flex-start;flex-wrap:wrap}
+.legend b:before{content:'';width:19px;height:0;display:inline-block;border-top:3px solid;margin-right:6px;vertical-align:middle}
+.legend b.rust:before{border-top-style:dashed}
+.bar{display:grid;grid-template-columns:12.7em minmax(32px,1fr) 4em;align-items:center;gap:7px;font-size:.9rem;margin:9px 0}
+.bar i{background:#e4edec;display:block;height:12px}
+.bar i:before{display:block;height:100%;width:var(--w);background:var(--ink);content:""}
+.bar b{text-align:right}
+.diagram{margin:12px 0 3px;display:grid;gap:6px}
+.range-row{display:grid;grid-template-columns:114px 1fr 153px;gap:9px;align-items:center;font-size:.83rem;padding-block:5px;border-top:1px solid #e1eae7}
+.range-row strong{text-align:right}
+.rail{position:relative;height:24px;background:repeating-linear-gradient(to right,#dfe5df 0 1px,transparent 1px 25%);border-right:1px solid #dfe5df}
+.rail:before{content:'';position:absolute;top:0;bottom:0;left:50%;border-left:1px solid #426f74}
+.rail i,.rail b,.rail em{position:absolute;display:block;top:50%;transform:translate(-50%,-50%)}
+.rail i{height:7px;background:#a5d9cb;border-radius:2px;transform:translateY(-50%)}
+.rail b{height:11px;width:11px;border-radius:1px;transform:translate(-50%,-50%) rotate(45deg);background:var(--teal)}
+.rail em{height:12px;width:12px;border-radius:50%;background:var(--orange);border:1px solid white}
+.bounds{display:flex;justify-content:space-between;font-size:.78rem;color:#425e60}
+.keyrow{border:0;color:#36545b;padding:0}
+.cardhead{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+nav a{display:inline-flex;align-items:center}
+.guide{font-size:.88em;line-height:1.45}
+#registry tbody th a{white-space:nowrap}
+#registry td{white-space:nowrap}
+.tight{font-size:.9em}
+@media(max-width:735px){
+ .hero,.paths{grid-template-columns:1fr;gap:12px}
+ .hero svg{max-width:445px;margin:auto}
+ .summary div{grid-template-columns:110px 1fr}
+ .part{padding-block:20px}
+ .range-row{grid-template-columns:91px 1fr 133px;font-size:.76rem}
+ .eq{font-size:1.01em}
+ figure{padding:13px}
+}
+@media(max-width:530px){
+ .range-row{grid-template-columns:1fr auto;gap:4px;font-size:.83rem}
+ .rail,.bounds{grid-column:1/-1;grid-row:2}
+ .part h2{font-size:1.38rem}
+ .byline,.refs{font-size:.85em}
+ th,td{white-space:normal;overflow-wrap:anywhere}
+ .caution{padding:10px 12px}
+ .hero{padding:11px}
+ .bar{grid-template-columns:8.9em 1fr 4em;font-size:.77rem}
+ #registry td span.sep{display:block;font-size:0}
+ #registry table{font-size:clamp(11px,2.75vw,14px)}
+ #registry td{padding:6px 1.5px}
+ .eq{font-size:.94rem}
+}
+@media print{
+ :root{font-size:10.9pt;line-height:1.49}
+ h1{font-size:2.48rem}
+ .part{padding:12px 0 0}
+ h3{margin-top:14px}
+ header{padding-top:6px}
+ header p{font-size:1.08em}
+ .byline,.hint,.refs{font-size:.92em}
+ .linkset{display:none}
+ figure{padding:12px 16px;margin-block:14px}
+ .hero{gap:7px 19px}
+ .explain p{font-size:.97rem}
+ .paths{gap:11px 20px}
+ .paths p{font-size:.9rem}
+ .eq{padding:.48em}
+ th,td{padding:6px 4px}
+ table{font-size:9.8pt}
+ .summary small{font-size:.91em}
+ .tight{font-size:.96em}
+ .diagram{gap:2px}
+ .range-row{grid-template-columns:106px 1fr 136px;gap:8px;padding-block:4px;font-size:.85rem}
+ .guide{font-size:.88em}
+ #population table,#cases table,#subgroups table{margin-block:16px}
+ #population td,#cases td,#subgroups td{padding-block:7px}
+ #cases .bar{margin-block:13px}
+ .summary div{padding-block:12px}
+ header .byline{margin-bottom:19px}
+ @page{margin:15.5mm 15mm 18mm;
+  @bottom-left{content:"HUMAN WORLD MODEL   /   74    ·    RESEARCH DRAFT";font:8.3pt Arial;color:#335d62}
+  @bottom-right{content:counter(page) "  /  " counter(pages);font:8.4pt Arial;color:#335d62}}
+}
+
+h1{max-width:19em;text-wrap:balance}
+h2{text-wrap:balance}
+.bars{display:grid;grid-template-columns:6em 1fr;align-items:center;font-size:.93em;column-gap:14px;margin:17px 0 7px}
+.bars div{display:flex;background:#edf3f3}
+.bars i{height:28px;display:block;background:#214562}
+.bars i+i{background:#108279}
+.bars i+i+i{background:repeating-linear-gradient(130deg,#d6dfdf 0px 5px,#b9cacb 5px 7px)}
+.bars aside{grid-column:2;display:grid;grid-template-columns:repeat(3,1fr);margin-top:6px}
+.bars aside b,.key b{display:flex;align-items:center;gap:8px}
+.bars aside b:before,.key b:before{content:'';width:.78em;height:.78em;background:#214562}
+.bars aside b+b:before,.key b+b:before{background:#108279}
+.bars aside b+b+b:before,.key b+b+b:before{background:#bfcecf}
+.key{margin:10px 0 0 calc(6em + 14px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));font-size:.93em;color:#415c68}
+.model{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.model p{margin-bottom:0;font-size:.93em}
+.model strong{display:block;color:var(--teal)}
+.code{font-size:.92em;letter-spacing:0;font-variant-numeric:tabular-nums}
+.muted{color:#526365}
+.sheet{margin:23px 0}
+.sheet table{border:none;margin:10px 0}
+.sheet h3{font-size:1.04em}
+.sheet figcaption{margin:0 0 12px}
+.fs{display:grid;grid-template-columns:7em minmax(0,1fr) 9em;align-items:center;gap:16px;margin-bottom:10px}
+.fs .line{height:5px;border-radius:2px;background:#e4eceb;position:relative;display:block}
+.fs .line:before{content:'';position:absolute;top:-8px;bottom:-8px;left:50%;border-left:1px solid #73989b}
+.fs .line i,.fs .line b{position:absolute;top:50%;transform:translate(-50%,-50%)}
+.fs .line i{height:3px;background:#77a9a6;transform:none;top:1px}
+.fs .line b{height:13px;width:13px;background:#176d6b;border:1px solid white;border-radius:50%}
+.fs .line b+b{background:#993d0a;border-radius:1px}
+.fs .results{text-align:right;font-size:.9em}
+.fs .results{display:grid;grid-template-columns:repeat(2,1fr);gap:.4em}
+.results>:first-child{color:#0a635f}
+.results>:nth-child(2){color:#993d0a}
+.fs.titles{font-size:.94em;margin-bottom:8px}
+.fs.titles .ticks{display:flex;justify-content:space-between;font-size:.86em}
+.fs.titles .results{font-size:.97em;font-weight:700}
+.fs .results b{display:inline-block}
+.ci{font-size:.84em;display:block;color:#395864;font-weight:400;margin-top:3px}
+@media screen and (min-width:800px),print{
+ .ci{display:inline;margin-left:.5em}
+}
+#sources li{margin-bottom:6px}
+p a{overflow-wrap:anywhere}
+@media screen and (max-width:745px){
+ .model{grid-template-columns:1fr;gap:12px}
+ .model p{margin-top:0}
+ .fs{grid-template-columns:5.1em minmax(0,1fr) 8.3em;gap:7px;font-size:.87rem}
+ .fs.titles{font-size:.87rem}
+ .bars{grid-template-columns:1fr;gap:6px}
+ .bars aside{grid-column:1}
+ .key{margin-left:0}
+}
+@media screen and (max-width:540px){
+ .key,.bars{font-size:.81rem}
+ .bars aside b,.key b{gap:4px}
+ .fs,.fs.titles{grid-template-columns:1fr auto;gap:2px;font-size:.9rem;margin-bottom:14px}
+ .fs .line,.fs .ticks{grid-row:2;grid-column:1/-1;margin:5px 5px}
+ .sheet{padding:11px}
+ .fs.titles .results{font-size:.9rem}
+ .fs .results{min-width:9em}
+ table, #registry table{font-size:clamp(11px,2.82vw,15px);line-height:1.46}
+ th,td{padding:6px 2px;overflow-wrap:normal;word-break:normal}
+ th[scope=row]{max-width:7em}
+ th[scope=col] span[lang=en]{hyphens:auto}
+ th[scope=col] span[lang=ko]{word-break:keep-all}
+ #subgroups table:last-of-type td:last-child{max-width:6.2em}
+ .ci{font-size:.92em}
+ .hint,.tight{font-size:.87rem}
+ #registry th a{white-space:normal;overflow-wrap:anywhere}
+ .caption{font-size:.85em}
+}
+@media print{
+ :root{font-size:11.7pt;line-height:1.55}
+ .sheet{margin:14px 0}
+ .bars i{height:23px}
+ .sheet table{margin:8px 0}
+ .model{gap:20px}
+ .fs{font-size:.94em}
+ th,td{padding:6px 4px}
+ table,#population table,#cases table,#subgroups table{font-size:10pt}
+ .tight{font-size:.91em}
+ .model p{font-size:.93em}
+}
+</style></head>
+<body><input type="radio" id="ko" name="language" checked>
+<input type="radio" id="en" name="language">
+<nav><a href="./index.html">Human World Model</a><label for="ko" lang="ko">한국어</label><label for="en" lang="en">English</label></nav>
+<main>
+<header>
+<div class="kicker">HUMAN WORLD MODEL &nbsp; / &nbsp; 74 &nbsp; · &nbsp; EMPAGLIFLOZIN</div>
+<h1><span lang="ko">평균은 비슷한데 왜 목표 도달률은 다를까?</span><span lang="en">Why can similar averages hide different response rates?</span></h1>
+<div class="byline"><span lang="ko">가상 환자와 엠파글리플로진 · 공개 임상시험 6건의 후향 분석 · 동료 평가 전 연구 초안</span><span lang="en">Synthetic patients and empagliflozin · Retrospective analysis of six public trials · Research draft before peer review</span></div>
+</header>
+<p><span lang="ko">가상 환자의 당화혈색소(HbA1c)가 얼마나 내려갈지 예측하면 목표를 통과할 사람의 비율도 알 수 있을까? 기존 네 시험의 대조군에서 배경 변화를 학습하고, 두 한국 시험의 24주 결과에 적용했다.</span><span lang="en">Can predicted changes in glycated hemoglobin (HbA1c) tell us how many people will cross a threshold? We estimated background variation from four control arms and tested it against week 24 of two trials in Korea.</span></p>
+<figure class="sheet">
+<figcaption><span class="tag">FIG. 1</span><span lang="ko">같은 25 mg 군에서 두 기준을 함께 보면</span><span lang="en">Two cutoffs in the same 25 mg arm</span></figcaption>
+<div class="key"><b>&lt;6.5%</b><b>6.5–&lt;7%</b><b><span lang="ko">그 외</span><span lang="en">Other</span></b></div>
+<div class="bars"><strong><span lang="ko">관측</span><span lang="en">Observed</span></strong><div aria-hidden="true"><i style="width:13.51000000%"></i><i style="width:41.90000000%"></i><i style="width:44.59000000%"></i></div><aside><b>13.51%</b><b>41.90%</b><b>44.59%</b></aside></div><div class="bars"><strong><span lang="ko">예측</span><span lang="en">Model</span></strong><div aria-hidden="true"><i style="width:28.85311346%"></i><i style="width:21.45833013%"></i><i style="width:49.68855641%"></i></div><aside><b>28.85%</b><b>21.46%</b><b>49.69%</b></aside></div>
+<p class="hint"><span lang="ko">Lim 등, 74명. 가운데 구간은 두 누적 비율의 차이다. 그 외에는 결측도 포함된다. 관측 41.90%에 비해 기존 모형이 예측한 비율은 21.46%였다.</span><span lang="en">Lim et al., 74 participants. Subtracting two reported cumulative rates puts 41.90% in the middle band. The original model predicted 21.46%. Other includes missing values.</span></p>
+</figure>
+<h3><span lang="ko">대조군으로 학습해도 다른 시험에서 오차가 줄지 않았다</span><span lang="en">Fitting control arms did not improve transfer</span></h3>
+<p><span lang="ko">한국 시험 두 건에서 7% 미만에 도달한 비율의 군별 평균 절대오차(MAE)는 4.635%p에서 4.837%p로 커졌다. 약물군과 대조군 차이의 MAE도 2.988%p에서 4.511%p로 증가했다. 두 시험의 개선 방향은 달랐다.</span><span lang="en">Across the two Korean trials, mean absolute error (MAE) of arm rates below 7% rose from 4.635 to 4.837 percentage points (pp). MAE of differences from control rose from 2.988 to 4.511 pp. The direction of the arm result varied by study.</span></p>
+<p class="caution"><span lang="ko">공개된 집단 통계만으로는 개인별 치료 효과를 검증할 수 없다. 연구용 수치이며 처방, 안전성 판단, 개별 위험 예측에 사용할 수 없다.</span><span lang="en">Aggregate outcomes cannot establish individual effects. The simulation is for research and cannot support prescribing, safety judgments or individual risk estimates.</span></p>
+<div class="linkset"><a href="../?lang=auto#world/trial/korea"><span lang="ko">시험 6건 대조</span><span lang="en">Compare studies</span> ↗</a><a href="../?lang=auto#world/trial/response"><span lang="ko">목표 도달률</span><span lang="en">Simulate rates</span> ↗</a><a href="../?lang=auto#world/trial/response/individual"><span lang="ko">개인 조건</span><span lang="en">Change inputs</span> ↗</a></div>
+<section class="part" id="population"><div class="kicker">01 &nbsp; / &nbsp; <span lang="ko">방법</span><span lang="en">Methods</span></div><h2><span lang="ko">가상 환자부터 군별 예측까지</span><span lang="en">From simulated adults to an arm rate</span></h2>
+<p><span lang="ko">미국 NHANES 2011년~2020년 3월 자료에서 당뇨병 기준을 만족한 20~79세 성인 1,547명의 분포를 학습했다. 연령과 조사에 기록된 성별, 인종·히스패닉계 분류로 모집 구성을 정하고 서로 연관된 체격과 검사값을 생성했다. 인종 분류를 약물 반응 계수로 쓰거나 시험 국가로 정하지 않았다.</span><span lang="en">We modeled 1,547 adults aged 20–79 meeting a diabetes definition in US NHANES (2011 to March 2020). Age, recorded sex and survey race and Hispanic origin categories inform recruitment and jointly modeled body size and assays. Race does not enter the drug equations. We never assign a category from trial location.</span></p>
+<table><caption><span lang="ko">한국 시험의 분석 인원과 모의 모집</span><span lang="en">Korean analysis sets and synthetic recruitment</span></caption><thead><tr><th scope="col"><span lang="ko">시험</span><span lang="en">Study</span></th><th scope="col"><span lang="ko">분석 인원</span><span lang="en">Clinical n</span></th><th scope="col"><span lang="ko">모의 적격</span><span lang="en">Eligible</span></th><th scope="col"><span lang="ko">유효 크기</span><span lang="en">Effective n</span></th><th scope="col"><span lang="ko">최대 가중치</span><span lang="en">Max weight</span></th></tr></thead><tbody><tr><th scope="row">Lee</th><td>171</td><td>52,480</td><td>8,979</td><td>0.115%</td></tr><tr><th scope="row">Lim</th><td>226</td><td>62,876</td><td>9,126</td><td>0.073%</td></tr></tbody></table>
+<p class="hint"><span lang="ko">시드 124501로 생성한 10만 명을 시험별로 선별하고 13개 기저 특성에 맞춰 가중치를 조절했다. 유효 크기는 1/Σwᵢ²다. 같은 모집단을 모든 군에 썼다. 시험별 요약 통계에 맞아도 개인 간 상관관계는 달라질 수 있다.</span><span lang="en">We screened 100,000 simulations (seed 124501) and balanced 13 baseline targets per study. Effective size is 1/Σwᵢ². Every arm used the same study population. Matching summaries leaves correlations uncertain.</span></p>
+<h3><span lang="ko">배경 변화와 모의 약효 분리</span><span lang="en">Separating background change and treatment</span></h3>
+<div class="eq">R(c) = Σᵢ wᵢ Φ((c − Bᵢ − Dᵢ − μ) / σ)</div>
+<p><span lang="ko">B는 초기 HbA1c(%), D는 Baron 등의 모형을 바탕으로 계산한 대조군 대비 변화량(%p)이며 대조군에서는 0이다. Φ는 표준정규 누적분포다. 배경 변화는 B, D와 독립이며 평균 μ와 표준편차 σ를 갖는다. 반올림 전에 기준 c보다 작은 비율을 계산한다.</span><span lang="en">B is starting HbA1c (%). D is the simulated change relative to control (pp) based on Baron et al., zero under control. Φ is the standard normal CDF. Background change has mean μ and SD σ, independent of B and D. We compute the fraction strictly below c before rounding.</span></p>
+<figure class="sheet">
+<figcaption><span class="tag">FIG. 2</span><span lang="ko">평균 약효를 보존하는 세 가지 방법</span><span lang="en">Three ways to preserve mean treatment change</span></figcaption>
+<div class="model">
+<p><strong><span lang="ko">개인별</span><span lang="en">Linked</span></strong><span lang="ko">각 가상 인물의 초기값 Bᵢ에 자신의 변화량 Dᵢ를 붙인다.</span><span lang="en">Keep each baseline Bᵢ with its own Dᵢ.</span></p>
+<p><strong><span lang="ko">공통 평균</span><span lang="en">Common mean</span></strong><span lang="ko">모두에게 가중 평균 변화량 ΣwᵢDᵢ를 붙인다.</span><span lang="en">Give everyone the weighted mean ΣwᵢDᵢ.</span></p>
+<p><strong><span lang="ko">독립 조합</span><span lang="en">Independent</span></strong><span lang="ko">Bᵢ와 Dⱼ의 모든 조합을 wᵢwⱼ로 평균한다.</span><span lang="en">Average over every Bᵢ, Dⱼ pair with weights wᵢwⱼ.</span></p>
+</div>
+</figure>
+<p class="hint"><span lang="ko">차이는 약물군에서 대조군을 뺐다. 오차는 예측에서 관측을 뺐다. MAE는 시험 안에서 군 또는 차이에 같은 가중치를 주고 각 시험을 같은 비중으로 평균했다. 대조군을 군별 MAE에서 한 번만 센다.</span><span lang="en">A gap is active minus control. Error is predicted minus observed. Each study has equal weight, split evenly over arms or gaps. Arm MAE counts each control once.</span></p>
+</section>
+<section class="part" id="registry"><div class="kicker">02 &nbsp; / &nbsp; <span lang="ko">시험 등록 결과</span><span lang="en">Registry outcomes</span></div><h2><span lang="ko">네 시험 중 하나를 빼자 순위가 바뀌었다</span><span lang="en">One trial changed the ranking</span></h2>
+<p><span lang="ko">기존 10건의 고정용량 비교 중 등록 결과에 7% 미만 도달률이 있는 4건, 11개 군의 분석 인원 합계 1,770명을 사용했다. 기준은 μ = 0, σ = 0.60%p다. σ는 한 시험의 위약군 변화량에서 가져왔다. 같은 초기값에서의 잔차는 알 수 없다.</span><span lang="en">Among ten prior fixed-dose studies, four registries reported rates below 7%. The 11 arm denominators sum to 1,770. Our original μ = 0 and σ = 0.60 pp use a spread informed by placebo change in one study. Residual SD at fixed baseline is unknown.</span></p>
+<table><caption><span lang="ko">7% 미만 도달률의 약물군과 대조군 차이 · %p</span><span lang="en">Difference from control below 7% · pp</span></caption><thead><tr><th scope="col"><span lang="ko">시험</span><span lang="en">Study</span></th><th scope="col"><span lang="ko">주</span><span lang="en">Wk</span></th><th scope="col">mg</th><th scope="col"><span lang="ko">관측</span><span lang="en">Observed</span></th><th scope="col"><span lang="ko">예측</span><span lang="en">Model</span></th><th scope="col"><span lang="ko">오차</span><span lang="en">Error</span></th></tr></thead><tbody><tr><th scope="row"><a href="https://clinicaltrials.gov/study/NCT01193218?tab=results">NCT01193218</a></th><td>12</td><td>10</td><td>16.20</td><td>22.45</td><td>+6.25</td></tr><tr><th scope="row"><a href="https://clinicaltrials.gov/study/NCT01193218?tab=results">NCT01193218</a></th><td>12</td><td>25</td><td>29.30</td><td>25.89</td><td>−3.41</td></tr><tr><th scope="row"><a href="https://clinicaltrials.gov/study/NCT01370005?tab=results">NCT01370005</a></th><td>12</td><td>10</td><td>23.72</td><td>21.35</td><td>−2.36</td></tr><tr><th scope="row"><a href="https://clinicaltrials.gov/study/NCT01370005?tab=results">NCT01370005</a></th><td>12</td><td>25</td><td>22.78</td><td>24.53</td><td>+1.75</td></tr><tr><th scope="row"><a href="https://clinicaltrials.gov/study/NCT03351478?tab=results">NCT03351478</a></th><td>26</td><td>25</td><td>20.00</td><td>24.57</td><td>+4.57</td></tr><tr><th scope="row"><a href="https://clinicaltrials.gov/study/NCT04233801?tab=results">NCT04233801</a></th><td>24</td><td>10</td><td>8.50</td><td>15.53</td><td>+7.03</td></tr><tr><th scope="row"><a href="https://clinicaltrials.gov/study/NCT04233801?tab=results">NCT04233801</a></th><td>24</td><td>25</td><td>21.90</td><td>18.48</td><td>−3.42</td></tr></tbody></table>
+<p class="hint"><span lang="ko">분석군과 결측 처리 규칙은 시험마다 다르다. NCT01370005는 분자가 두 약물군 모두 79명이나 분모가 256명과 264명으로 다르다. 보고된 비율에서 인원수를 역산하지 않았다.</span><span lang="en">Analysis sets and missingness rules vary. NCT01370005 counted 79 responders in each active arm with denominators 256 and 264. We never inferred counts from rounded rates.</span></p>
+<table><caption><span lang="ko">시험을 하나씩 제외한 뒤의 군 간 차이 MAE · %p</span><span lang="en">Gap MAE after omitting each study · pp</span></caption><thead><tr><th scope="col"><span lang="ko">제외한 시험</span><span lang="en">Omission</span></th><th scope="col"><span lang="ko">개인별</span><span lang="en">Linked</span></th><th scope="col"><span lang="ko">공통 평균</span><span lang="en">Mean</span></th><th scope="col"><span lang="ko">독립 조합</span><span lang="en">Independent</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">모두 포함</span><span lang="en">All</span></th><td>4.169</td><td>4.542</td><td>4.401</td></tr><tr><th scope="row">NCT01193218</th><td>3.949</td><td>4.487</td><td>4.245</td></tr><tr><th scope="row">NCT01370005</th><td>4.873</td><td>5.330</td><td>5.192</td></tr><tr><th scope="row">NCT03351478</th><td>4.037</td><td>4.006</td><td>4.026</td></tr><tr><th scope="row">NCT04233801</th><td>3.818</td><td>4.344</td><td>4.141</td></tr></tbody></table>
+<p><span lang="ko">개인별 모형은 네 시험을 함께 보면 오차가 가장 작다. 26주 시험을 제외하면 두 비교 방법보다 오차가 커진다. 모든 제외 분석에서 두 방법을 이겨야 한다는 기준을 충족하지 못했다.</span><span lang="en">The linked simulation had the smallest error overall. Both comparators had smaller errors after removing the 26-week study. We required the linked method to outperform both in every omission.</span></p>
+<p class="hint"><span lang="ko">순위가 뒤집힌 차이는 0.031%p와 0.011%p다. 모의 시드를 바꿀 때 개별 예측 차이가 최대 0.135%p였으므로 작은 순위 차이에는 무게를 두기 어렵다.</span><span lang="en">The reversed margins of 0.031 and 0.011 pp are small. Individual gap predictions moved by up to 0.135 pp between simulation seeds.</span></p>
+</section>
+<section class="part" id="transfer"><div class="kicker">03 &nbsp; / &nbsp; <span lang="ko">주 평가</span><span lang="en">Primary comparison</span></div><h2><span lang="ko">대조군에서 배운 변동이 한국 두 시험에 맞을까?</span><span lang="en">Does control variation transfer to two Korean studies?</span></h2>
+<p><span lang="ko">앞선 네 대조군의 평균 변화량(+0.30, +0.03, −0.30, −0.13%p)을 각각 적용하고 7% 미만 도달률의 평균제곱오차를 최소화했다. 0.10~1.50%p를 0.01 간격으로 탐색해 σ = 0.39%p를 얻었다. 새 시험은 네 이동량에서 각각 예측한 비율을 평균했다.</span><span lang="en">We used each earlier control mean change (+0.30, +0.03, −0.30, −0.13 pp) and minimized mean squared error of the four control rates below 7%. Searching 0.10 to 1.50 pp in 0.01 steps gave σ = 0.39 pp. We averaged four predictions, one per shift, for each new arm.</span></p>
+<p class="hint"><span lang="ko">한 시험과 그 변화량을 빼고 나머지 세 시험으로 학습하는 내부 점검에서 대조군 MAE는 6.295%p에서 8.211%p로 올랐다. 한국 시험 결과를 학습에 사용하지 않았다.</span><span lang="en">Leaving out one study and its shift at a time raised control MAE from 6.295 to 8.211 pp. No Korean outcomes entered the fit.</span></p>
+<figure class="sheet">
+<figcaption><span class="tag">FIG. 3</span><span lang="ko">7% 미만 도달률 오차 · 24주 · %p</span><span lang="en">Errors below 7% at week 24 · pp</span></figcaption>
+<div class="fs titles"><span></span><div class="ticks"><span>−10</span><span>0</span><span>+10</span></div>
+    <div class="results"><b><span lang="ko">기존</span><span lang="en">Original</span></b><b><span lang="ko">학습</span><span lang="en">Fitted</span></b></div></div><div class="fs"><strong>Lee · 0</strong><div class="line" aria-hidden="true"><i style="left:14.98383%;width:13.8613%"></i><b style="left:28.84509%"></b><b style="left:14.98383%"></b></div><div class="results"><span>−4.23</span><span>−7.00</span></div></div><div class="fs"><strong>Lee · 10</strong><div class="line" aria-hidden="true"><i style="left:23.56041%;width:4.1555%"></i><b style="left:23.56041%"></b><b style="left:27.71592%"></b></div><div class="results"><span>−5.29</span><span>−4.46</span></div></div><div class="fs"><strong>Lee · 25</strong><div class="line" aria-hidden="true"><i style="left:62.44124%;width:6.1444%"></i><b style="left:62.44124%"></b><b style="left:68.58561%"></b></div><div class="results"><span>+2.49</span><span>+3.72</span></div></div><div class="fs"><strong>Lim · 0</strong><div class="line" aria-hidden="true"><i style="left:18.96293%;width:11.6556%"></i><b style="left:30.61852%"></b><b style="left:18.96293%"></b></div><div class="results"><span>−3.88</span><span>−6.21</span></div></div><div class="fs"><strong>Lim · 10</strong><div class="line" aria-hidden="true"><i style="left:15.85068%;width:9.9806%"></i><b style="left:15.85068%"></b><b style="left:25.83125%"></b></div><div class="results"><span>−6.83</span><span>−4.83</span></div></div><div class="fs"><strong>Lim · 25</strong><div class="line" aria-hidden="true"><i style="left:24.50722%;width:11.4774%"></i><b style="left:24.50722%"></b><b style="left:35.98465%"></b></div><div class="results"><span>−5.10</span><span>−2.80</span></div></div>
+<p class="guide"><span lang="ko">원은 기존, 사각형은 학습한 배경이다. 0은 대조군, 10과 25는 용량(mg)이다. 왼쪽은 과소 예측이다.</span><span lang="en">Circles show the original background, squares the fitted one. Arm 0 is control. Doses are in mg. Negative means underprediction.</span></p>
+</figure>
+<table><caption><span lang="ko">개인별 모형의 도달률 MAE · %p</span><span lang="en">Linked response MAE · pp</span></caption><thead><tr><th scope="col"><span lang="ko">시험</span><span lang="en">Study</span></th><th scope="col"><span lang="ko">군</span><span lang="en">Arm</span> · <span lang="ko">기존</span><span lang="en">Original</span></th><th scope="col"><span lang="ko">군</span><span lang="en">Arm</span> · <span lang="ko">학습</span><span lang="en">Fitted</span></th><th scope="col"><span lang="ko">군 간 차이</span><span lang="en">Gap</span> · <span lang="ko">기존</span><span lang="en">Original</span></th><th scope="col"><span lang="ko">군 간 차이</span><span lang="en">Gap</span> · <span lang="ko">학습</span><span lang="en">Fitted</span></th></tr></thead><tbody><tr><th scope="row">Lee</th><td>4.002</td><td>5.059</td><td>3.888</td><td>6.633</td></tr><tr><th scope="row">Lim</th><td>5.268</td><td>4.615</td><td>2.088</td><td>2.389</td></tr><tr><th scope="row"><span lang="ko">두 시험</span><span lang="en">Both</span></th><td>4.635</td><td>4.837</td><td>2.988</td><td>4.511</td></tr></tbody></table>
+<p><span lang="ko">개선으로 판정하려면 두 시험 각각에서 군별 MAE가 줄고 전체 군 간 차이 MAE가 커지지 않아야 했다. Lee 연구에서 군별 오차가 커졌고 두 시험 모두에서 군 간 차이 오차가 커졌다. 기존 배경을 유지했다.</span><span lang="en">We required lower arm MAE in each trial and no increase in overall gap MAE. Arm error rose in Lee and gap error rose in both. We retained the original background.</span></p>
+<p class="hint"><span lang="ko">평균 이동만 바꾸면 군별 MAE는 3.710%p, 군 간 차이는 3.405%p였다. 표준편차만 바꾸면 각각 6.063%p, 6.127%p였다. 같은 자료에서 기본값을 다시 고르지 않았다.</span><span lang="en">Changing only the shifts gave arm and gap MAEs of 3.710 and 3.405 pp. Changing only the SD gave 6.063 and 6.127 pp. We did not reselect a default using these outcomes.</span></p>
+</section>
+<section class="part" id="gaps"><div class="kicker">04 &nbsp; / &nbsp; <span lang="ko">오차 분석</span><span lang="en">Errors</span></div><h2><span lang="ko">두 군의 오차가 서로 가려지는 경우</span><span lang="en">When errors in two arms cancel</span></h2>
+<table><caption><span lang="ko">24주 기준 미만 도달률 · 개인별 모형과 기존 배경</span><span lang="en">Rates at week 24 · linked changes and original background</span></caption><thead><tr><th scope="col"><span lang="ko">군</span><span lang="en">Arm</span></th><th scope="col">n</th><th scope="col">7% <span lang="ko">관측</span><span lang="en">Observed</span></th><th scope="col">7% <span lang="ko">예측</span><span lang="en">Model</span></th><th scope="col">6.5% <span lang="ko">관측</span><span lang="en">Observed</span></th><th scope="col">6.5% <span lang="ko">예측</span><span lang="en">Model</span></th></tr></thead><tbody><tr><th scope="row">Lee · <span lang="ko">대조</span><span lang="en">Control</span></th><td>56</td><td>21.40%</td><td>17.17%</td><td>3.60%</td><td>5.06%</td></tr><tr><th scope="row">Lee · 10 mg</th><td>57</td><td>47.40%</td><td>42.11%</td><td>21.10%</td><td>21.40%</td></tr><tr><th scope="row">Lee · 25 mg</th><td>58</td><td>43.10%</td><td>45.59%</td><td>17.20%</td><td>24.45%</td></tr><tr><th scope="row">Lim · <span lang="ko">대조</span><span lang="en">Control</span></th><td>76</td><td>25.00%</td><td>21.12%</td><td>6.58%</td><td>6.65%</td></tr><tr><th scope="row">Lim · 10 mg</th><td>76</td><td>53.95%</td><td>47.12%</td><td>18.42%</td><td>25.70%</td></tr><tr><th scope="row">Lim · 25 mg</th><td>74</td><td>55.41%</td><td>50.31%</td><td>13.51%</td><td>28.85%</td></tr></tbody></table>
+<p><span lang="ko">Lim 연구에서 25 mg의 7% 미만 비율을 5.10%p, 대조군을 3.88%p 낮게 예측했다. 두 군의 차이만 보면 오차는 −1.22%p에 불과하다. 6.5% 미만에서는 대조군 오차가 +0.07%p여서 약물군의 큰 오차가 그대로 남는다.</span><span lang="en">In Lim, the model underpredicted the 25 mg arm by 5.10 pp and control by 3.88 pp below 7%. Subtraction leaves only −1.22 pp of gap error. Below 6.5% the control error of +0.07 pp cancels little of the large active-arm miss.</span></p>
+<table><caption><span lang="ko">두 시험의 군 간 차이 MAE · %p</span><span lang="en">Gap MAE across the two studies · pp</span></caption><thead><tr><th scope="col"><span lang="ko">기준과 배경</span><span lang="en">Cutoff and background</span></th><th scope="col"><span lang="ko">개인별</span><span lang="en">Linked</span></th><th scope="col"><span lang="ko">공통 평균</span><span lang="en">Mean</span></th><th scope="col"><span lang="ko">독립 조합</span><span lang="en">Independent</span></th></tr></thead><tbody><tr><th scope="row">7.0% · <span lang="ko">기존</span><span lang="en">Original</span></th><td>2.988</td><td>2.559</td><td>2.729</td></tr><tr><th scope="row">7.0% · <span lang="ko">학습</span><span lang="en">Fitted</span></th><td>4.511</td><td>6.814</td><td>4.836</td></tr><tr><th scope="row">6.5% · <span lang="ko">기존</span><span lang="en">Original</span></th><td>7.361</td><td>7.504</td><td>7.893</td></tr><tr><th scope="row">6.5% · <span lang="ko">학습</span><span lang="en">Fitted</span></th><td>8.366</td><td>8.677</td><td>9.285</td></tr></tbody></table>
+<p><span lang="ko">기존 배경에서 7% 기준은 공통 평균, 6.5% 기준은 개인별 방법의 오차가 가장 작았다. 학습한 배경에선 두 기준 모두 개인별 방법이 앞섰지만, 이때도 7% 기준의 오차는 기존 배경의 세 방법보다 컸다.</span><span lang="en">With the original background, common mean had the lowest gap error at 7% and linked at 6.5%. Under the fitted background the linked approach led at both thresholds. Its 7% error still exceeded that of every original method.</span></p>
+<p class="caution"><span lang="ko">7% 기준에서 학습 후 약물군 MAE는 4.926%p에서 3.953%p로 줄었으나 대조군 MAE는 4.054%p에서 6.605%p로 커졌다. 대조군을 잘 예측해야 약물군과의 차이도 신뢰할 수 있다.</span><span lang="en">At 7%, fitting lowered active-arm MAE from 4.926 to 3.953 pp but raised control MAE from 4.054 to 6.605 pp. Report the control forecast alongside treatment contrasts.</span></p>
+</section>
+<section class="part" id="limit"><div class="kicker">05 &nbsp; / &nbsp; <span lang="ko">사후 분석</span><span lang="en">Post hoc analysis</span></div><h2><span lang="ko">평균을 옮겨도 남는 한계</span><span lang="en">What a mean shift cannot fix</span></h2>
+<p><span lang="ko">Lim 25 mg 군에서 기준을 7%에서 6.5%로 낮추면 모형 오차가 −5.10%p에서 +15.34%p로 바뀐다. 모든 수치를 같은 양만큼 낮추면 두 비율이 함께 올라가므로 두 오차를 동시에 줄일 수 없다.</span><span lang="en">For Lim 25 mg the error changes from −5.10 pp below 7% to +15.34 pp below 6.5%. Shifting all HbA1c values down increases both rates, precluding simultaneous improvement.</span></p>
+<div class="eq">P(6.5 ≤ HbA1c &lt; 7) ≤ 2Φ(0.5 / (2σ)) − 1</div>
+<p><span lang="ko">조건부 정규분포에 폭 0.5%p인 구간을 놓으면 중심이 평균과 일치할 때 그 안의 확률이 가장 크다. 모든 사람에 같은 σ를 쓰면 각각의 평균과 가중치를 바꾸어도 이 상한이 유지된다. σ = 0.60%p일 때는 32.31%다.</span><span lang="en">A normal density puts the most probability in a 0.5 pp interval when centered at its midpoint. With a common σ, the bound survives any set of means and nonnegative weights summing to one. At σ = 0.60 pp it is 32.31%.</span></p>
+<figure class="sheet">
+<figcaption><span class="tag">FIG. 4</span><span lang="ko">개인별 잔차 표준편차와 구간 확률의 상한</span><span lang="en">Conditional residual SD and the probability ceiling</span></figcaption>
+<div class="bar"><strong>σ = 0.30 pp</strong><i style="--w:59.53432%"></i><b>59.53%</b></div><div class="bar"><strong>σ = 0.39 pp</strong><i style="--w:47.84940%"></i><b>47.85%</b></div><div class="bar"><strong>σ = 0.60 pp</strong><i style="--w:32.30778%"></i><b>32.31%</b></div><div class="bar"><strong>σ = 0.80 pp</strong><i style="--w:24.53394%"></i><b>24.53%</b></div><div class="bar"><strong>σ = 1.00 pp</strong><i style="--w:19.74127%"></i><b>19.74%</b></div>
+<p class="guide"><span lang="ko">막대 전체는 100%다. 상한은 기댓값에 적용된다. 예를 들어 100명이 독립적으로 각각 32.31%의 확률을 가진다면 40명 이상이 구간에 들 확률은 약 6.38%다. 설명용 계산이다.</span><span lang="en">Each track spans 100%. This is a bound on expectation. In an illustration with 100 independent draws each at 32.31%, the chance that 40 or more fall inside is about 6.38%.</span></p>
+</figure>
+<table><caption><span lang="ko">알려진 평균을 대입한 사후 점검 · Lim 25 mg</span><span lang="en">Recentered at the published change · Lim 25 mg</span></caption><thead><tr><th scope="col">HbA1c</th><th scope="col"><span lang="ko">관측</span><span lang="en">Observed</span></th><th scope="col"><span lang="ko">기존</span><span lang="en">Original</span></th><th scope="col"><span lang="ko">대입 후</span><span lang="en">Recentered</span></th><th scope="col"><span lang="ko">대입 후 오차</span><span lang="en">New error</span></th></tr></thead><tbody><tr><th scope="row">&lt;7.0%</th><td>55.41%</td><td>50.31%</td><td>56.11%</td><td>+0.70</td></tr><tr><th scope="row">&lt;6.5%</th><td>13.51%</td><td>28.85%</td><td>34.45%</td><td>+20.94</td></tr></tbody></table>
+<p class="hint"><span lang="ko">실제 결과를 본 뒤 Lim 표 2의 보정 평균 변화 −0.83%p에 맞췄다. 두 군의 차이가 아닌 해당 군 전체의 변화량이다. 보정 평균과 도달률은 결측 및 구제요법의 영향이 다를 수 있다. 구간을 좁게 모이게 한 원인을 두 비율만으로 구별할 수 없다.</span><span lang="en">After seeing outcomes, we centered at the adjusted within-arm change of −0.83 pp from Lim Table 2. The change and rate analyses can differ in handling missingness or rescue. Two rates do not identify the cause of the concentration in this band.</span></p>
+</section>
+<section class="part" id="subgroups"><div class="kicker">06 &nbsp; / &nbsp; <span lang="ko">집단 차이</span><span lang="en">Subgroup differences</span></div><h2><span lang="ko">평균 변화와 하위집단의 차이</span><span lang="en">Mean changes and subgroup contrasts</span></h2>
+<table><caption><span lang="ko">24주 대조군 대비 변화량 · HbA1c %p · 공복혈당 mg/dL</span><span lang="en">Change vs control at week 24 · HbA1c pp · fasting plasma glucose (FPG) mg/dL</span></caption><thead><tr><th scope="col"><span lang="ko">시험 · mg</span><span lang="en">Study · mg</span></th><th scope="col">HbA1c <span lang="ko">관측</span><span lang="en">Observed</span></th><th scope="col">HbA1c <span lang="ko">예측</span><span lang="en">Model</span></th><th scope="col">FPG <span lang="ko">관측</span><span lang="en">Observed</span></th><th scope="col">FPG <span lang="ko">예측</span><span lang="en">Model</span></th></tr></thead><tbody><tr><th scope="row">Lee · 10</th><td>−0.70<small class="ci">[−1.00, −0.40]</small></td><td>−0.598</td><td>−32.20<small class="ci">[−41.40, −23.10]</small></td><td>−23.15</td></tr><tr><th scope="row">Lee · 25</th><td>−0.80<small class="ci">[−1.10, −0.50]</small></td><td>−0.677</td><td>−32.60<small class="ci">[−42.00, −23.10]</small></td><td>−26.22</td></tr><tr><th scope="row">Lim · 10</th><td>−0.54<small class="ci">[−0.78, −0.29]</small></td><td>−0.615</td><td>−27.84<small class="ci">[−37.93, −17.75]</small></td><td>−23.80</td></tr><tr><th scope="row">Lim · 25</th><td>−0.61<small class="ci">[−0.85, −0.36]</small></td><td>−0.694</td><td>−30.00<small class="ci">[−40.13, −19.87]</small></td><td>−26.86</td></tr></tbody></table>
+<p class="hint"><span lang="ko">괄호는 논문이 보고한 대조군 대비 차이의 95% 신뢰구간이다. 모형의 예측구간은 별도로 추정하지 않았다.</span><span lang="en">Brackets show reported 95% confidence intervals for study contrasts. Prediction intervals for these estimates remain unknown.</span></p>
+<p><span lang="ko">HbA1c 변화의 MAE는 0.0958%p로 고정값 −0.71%p의 0.0925%p와 비슷했다. 공복혈당은 네 비교 모두 감소폭을 작게 예측했다. MAE는 5.653 mg/dL였다.</span><span lang="en">HbA1c MAE was 0.0958 pp, close to 0.0925 pp for a fixed −0.71 pp change. The model underestimated FPG reductions in all four comparisons, with MAE 5.653 mg/dL.</span></p>
+<table><caption><span lang="ko">Lim 연구 · 하위집단 간 대조군 대비 HbA1c 변화량 차이 · %p</span><span lang="en">Lim study · differences in placebo-adjusted HbA1c change · pp</span></caption><thead><tr><th scope="col"><span lang="ko">비교</span><span lang="en">Contrast</span></th><th scope="col"><span lang="ko">관측</span><span lang="en">Observed</span></th><th scope="col"><span lang="ko">예측</span><span lang="en">Model</span></th><th scope="col"><span lang="ko">오차</span><span lang="en">Error</span></th><th scope="col"><span lang="ko">배분 최소 / 최대</span><span lang="en">Allocation min / max</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">65세 이상 − 미만</span><span lang="en">Age ≥65 − &lt;65</span></th><td>+0.16</td><td>+0.122</td><td>−0.038</td><td>+0.065 / +0.178</td></tr><tr><th scope="row"><span lang="ko">여성 − 남성</span><span lang="en">Female − male</span></th><td>+0.01</td><td>+0.099</td><td>+0.089</td><td>+0.028 / +0.169</td></tr><tr><th scope="row"><span lang="ko">BMI 25 미만 − 이상</span><span lang="en">BMI &lt;25 − ≥25</span></th><td>−0.02</td><td>−0.014</td><td>+0.006</td><td>−0.088 / +0.063</td></tr><tr><th scope="row">HbA1c · 10 mg</th><td>−0.30</td><td>−0.105</td><td>+0.195</td><td>—</td></tr><tr><th scope="row">HbA1c · 25 mg</th><td>−0.44</td><td>−0.118</td><td>+0.322</td><td>—</td></tr></tbody></table>
+<p class="hint"><span lang="ko">마지막 두 행은 초기 HbA1c 8% 이상에서 미만을 뺀 값이다. Lim 그림 1C, D의 분류와 표기된 차이를 썼다. 앞 세 행은 결과를 본 뒤 부록 표 S3에서 비교했다. 모의 용량을 76 대 74로 섞었다. 마지막 열은 가능한 배분을 바꾼 범위로, 표본 오차가 포함되지 않는다.</span><span lang="en">The last two rows subtract the lower baseline group from HbA1c ≥8% using labeled contrasts and the caption of Lim Fig. 1C, D. We explored the first three after outcome review using Table S3, mixing doses 76 to 74. The range varies possible allocations and excludes sampling error.</span></p>
+<p class="caution"><span lang="ko">연령 차이는 방향과 크기가 비슷했지만 성별 차이는 실제보다 크게, 초기 HbA1c 차이는 작게 예측했다. 여러 비교에 같은 사람이 들어가고 다른 특성이 함께 달라질 수 있다. 한 사람의 연령이나 성별을 바꾼 인과 효과로 볼 수 없다.</span><span lang="en">The age contrast was similar in direction and magnitude. The model overstated the sex contrast and attenuated differences by starting HbA1c. The same people contribute repeatedly and other traits may vary across groups. These comparisons cannot establish the causal effect of changing one trait.</span></p>
+</section>
+<section class="part" id="sources"><div class="kicker">07 &nbsp; / &nbsp; <span lang="ko">해석과 출처</span><span lang="en">Interpretation and sources</span></div><h2><span lang="ko">어디까지 확인했나</span><span lang="en">What the evidence supports</span></h2>
+<p><span lang="ko">두 한국 시험은 메트포르민과 시타글립틴에 엠파글리플로진을 추가했다. 모형은 시타글립틴과 제형, 구제요법을 반영하지 않는다. Lee 연구는 결측에 마지막 관측을 사용했고 Lim 연구의 도달률은 결측을 미달로 처리했다. 분포가 좁아 보이는 한 사례만으로 잔차를 줄일 근거는 부족하다.</span><span lang="en">Both Korean studies added empagliflozin to metformin and sitagliptin. We omit sitagliptin, formulation and rescue. Lee used last observation carried forward. Lim counted missing responses as failures. A single narrow band gives insufficient grounds to lower residual SD.</span></p>
+<p><span lang="ko">시험 두 건은 설계가 비슷하고 같은 대조군을 반복해서 비교한다. 집단의 차이로 개인별 예측력을 판정할 수 없다. 다음 검증에는 시점별 검사값, 탈락 여부와 병용약을 함께 가진 독립 자료가 필요하다.</span><span lang="en">The two studies have similar designs. Their within-study contrasts reuse controls. Group differences cannot establish personal accuracy. An independent test would require serial assays linked to dropout and co-therapy.</span></p>
+<table><caption><span lang="ko">공개 저장소의 분석 순서</span><span lang="en">Analysis sequence in the public repository</span></caption><thead><tr><th scope="col"><span lang="ko">시험</span><span lang="en">Trials</span></th><th scope="col"><span lang="ko">계획</span><span lang="en">Plan</span></th><th scope="col"><span lang="ko">예측 고정</span><span lang="en">Forecast</span></th><th scope="col"><span lang="ko">대조</span><span lang="en">Score</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">기존 4건</span><span lang="en">Earlier four</span></th><td><a class="code" href="https://github.com/yj-yu/human-worldmodel/commit/139274d8d16d7d9eaf46fb95cb59c5ae4b5f6dad">139274d8</a></td><td><a class="code" href="https://github.com/yj-yu/human-worldmodel/commit/ab63423e09072797cd15e353042b74306545e66d">ab63423e</a></td><td><a class="code" href="https://github.com/yj-yu/human-worldmodel/commit/2f8ee29374587f38819a8848743fd9ea6d6726ab">2f8ee293</a></td></tr><tr><th scope="row"><span lang="ko">한국 2건</span><span lang="en">Korean pair</span></th><td><a class="code" href="https://github.com/yj-yu/human-worldmodel/commit/c51344defa43bfb74202b3ed8645940f17ed7d4b">c51344de</a></td><td><a class="code" href="https://github.com/yj-yu/human-worldmodel/commit/031c2b1a0d93f39be702677d06145f6a4b7087cf">031c2b1a</a></td><td><a class="code" href="https://github.com/yj-yu/human-worldmodel/commit/ef6b77b5dd49760a48caf4d47aa36d83a22afd0e">ef6b77b5</a></td></tr></tbody></table>
+<p class="hint"><span lang="ko">해당 지표를 추출하기 전에 예측을 고정했다. 문헌과 결과는 이미 공개되었고 일부 관련 결과를 알고 있었다. 대상 시험을 선별한 후향 분석이며 눈가림이나 전향 등록을 하지 않았다.</span><span lang="en">We saved forecasts before extracting the specified endpoints. Results were already public and we knew related outcomes. This targeted retrospective comparison lacked blinding and prospective registration.</span></p>
+<p class="hint"><span lang="ko">기초값 범위는 20~79세와 공복혈당 75~260 mg/dL로 제한했다. 두 한국 시험은 19~85세를 모집해 모의 모집 범위 밖의 사람도 포함할 수 있었다. 국가나 인종에 따른 차이로 해석할 근거가 없다.</span><span lang="en">Simulations were limited to ages 20–79 and fasting glucose 75–260 mg/dL. The Korean studies allowed ages 19–85, beyond these simulation limits. Country and race effects cannot be inferred.</span></p>
+<h3><span lang="ko">원자료와 재현</span><span lang="en">Sources and reproducibility</span></h3>
+<ol class="refs">
+<li><a href="https://pubmed.ncbi.nlm.nih.gov/27312794/">Baron et al. 2016</a> · <span lang="ko">노출과 반응</span><span lang="en">Exposure and response</span> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/EXPOSURE_COHORT_FIT.md">NHANES 2011–2020</a> · <a href="./virtual-trials.html"><span lang="ko">이전 연구 초안</span><span lang="en">Earlier draft</span></a></li>
+<li><a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/EXPOSURE_COHORT_THRESHOLD.md"><span lang="ko">기존 시험 비교</span><span lang="en">Earlier rates</span></a> · <a href="https://clinicaltrials.gov/study/NCT01193218?tab=results">NCT01193218</a>, <a href="https://clinicaltrials.gov/study/NCT01370005?tab=results">NCT01370005</a>, <a href="https://clinicaltrials.gov/study/NCT03351478?tab=results">NCT03351478</a>, <a href="https://clinicaltrials.gov/study/NCT04233801?tab=results">NCT04233801</a></li>
+<li><a href="https://doi.org/10.1111/dom.70386">Lee et al. Diabetes Obes Metab. 2026</a> · <a href="https://clinicaltrials.gov/study/NCT05566028?tab=results">NCT05566028</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12890737/">Fig. 3</a></li>
+<li><a href="https://doi.org/10.1111/dom.70669">Lim et al. Diabetes Obes Metab. 2026</a> · <a href="https://clinicaltrials.gov/study/NCT07076056?tab=results">NCT07076056</a> · <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13146161/">Fig. 1, S3 · Tables 2, S2, S3</a></li>
+<li><a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/EXPOSURE_COHORT_KOREA_PLAN.md"><span lang="ko">계획</span><span lang="en">Plan</span></a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/EXPOSURE_COHORT_KOREA_LOCK.md"><span lang="ko">학습과 예측</span><span lang="en">Fit and forecasts</span></a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/EXPOSURE_COHORT_KOREA.md"><span lang="ko">출처 대조와 민감도</span><span lang="en">Source audit and sensitivity</span></a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/EXPOSURE_COHORT_KOREA_DIAGNOSTICS.md"><span lang="ko">사후 분석</span><span lang="en">Post hoc checks</span></a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/cohort_rates_paper.py"><span lang="ko">생성 코드</span><span lang="en">Report code</span></a></li>
+</ol>
+<p class="hint"><span lang="ko">한국 논문 두 편의 도표에 인쇄된 값 12개를 읽어 숫자를 OCR과 대조했다. 전사에는 검토가 필요하다. 그림은 공개된 수치를 이용해 별도로 작성했다.</span><span lang="en">We checked digits of 12 printed percentages against OCR. Transcription still warrants review. We drew original figures using published numerical summaries.</span> <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/">CC BY-NC-ND 4.0</a></p>
+</section></main>
+<footer><a href="./index.html">← <span lang="ko">연구 노트</span><span lang="en">Research index</span></a><a href="../?lang=auto#world/trial/korea">Human World Model · 3D ↗</a></footer>
+</body></html>

@@ -16,7 +16,7 @@
     return `<section id="xp-vp-korea" hidden>
     <div class="vp-k-top">
     <div><h4>${t('목표 도달률은 얼마나 맞았을까?', 'How closely did the rates match?')}</h4><small>${t('먼저 고정한 예측과 실제 시험 결과입니다. 개인 편집과 모집 설정의 영향을 받지 않습니다.', 'Fixed forecasts compared with published study results. Independent of edits and cohort settings.')}</small></div>
-    <div class="xp-links-row">${V.btn('vp-k-open', t('모의 실험으로', 'Simulate rates'))}${V.link('COHORT_KOREA', t('한국 시험', 'Korean trials'))}${V.link('COHORT_THRESHOLD', t('기존 4건', 'Earlier studies'))}</div></div>
+    <div class="xp-links-row">${V.btn('vp-k-open', t('모의 실험으로', 'Simulate rates'))}${S.WorldView.research(t, 'trialResponse')}${V.link('COHORT_KOREA', t('한국 시험', 'Korean trials'))}${V.link('COHORT_THRESHOLD', t('기존 4건', 'Earlier studies'))}</div></div>
     <div class="vp-k-controls">
       <label>${t('비교 시험', 'Study')}${select('study', t('시험 선택', 'Select study'), trials)}</label>
       <label>${t('HbA1c 기준', 'HbA1c cutoff')}${select('limit', t('HbA1c 기준', 'HbA1c cutoff'), { '7.0': '< 7.0%', 6.5: '< 6.5%' })}</label>

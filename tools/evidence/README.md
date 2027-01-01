@@ -2,6 +2,10 @@
 
 [Generating synthetic adults and comparing trial means](EXPOSURE_COHORT.md) covers ten historical fixed-dose studies and one separate stepped study. [Study plan](EXPOSURE_COHORT_PLAN.md) · [Survey fit](EXPOSURE_COHORT_FIT.md) · [Locked predictions and later survey](EXPOSURE_COHORT_LOCK.md)
 
+[Bilingual manuscript on response rates](../../docs/research/trial-response.html) · [Rebuild from locked summaries](cohort_rates_paper.py) · [Check 13 numeric tables](cohort_rates_tables.py)
+
+Run `python -m tools.evidence.cohort_rates_paper --check` and `python -m tools.evidence.cohort_rates_tables` offline from the repository root. Use `--write` with each module after reviewing the results. This keeps the manuscript, dashboard and numeric tables on the same precision without rounding intermediate values.
+
 [Responder rates in four historical trial registers](EXPOSURE_COHORT_THRESHOLD.md) and [two Korean trials](EXPOSURE_COHORT_KOREA.md) compare absolute rates and differences from control. [Exploratory error analysis](EXPOSURE_COHORT_KOREA_DIAGNOSTICS.md) examines paired cutoffs and subgroup contrasts. The [offline viewer](https://yj-yu.github.io/human-worldmodel/?lang=en#world/trial/korea) reads the locked predictions separately from synthetic profile edits.
 
 [Repeating a urinary recovery measurement](EXPOSURE_INTERVAL.md) tests five additional groups and an earlier collection window. The gain depends on a high-amount study group.
