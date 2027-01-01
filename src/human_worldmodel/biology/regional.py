@@ -206,6 +206,44 @@ class Circulation:
             "other_loss": f * ch / (cr + ch),
         }
 
+    def renal_window(self):
+        """Feasible effective renal clearance (L/h) at fixed systemic F and CL.
+
+        Each intrinsic sink is bounded by 300 L/h in this realization.
+        At fixed F, the allowed hepatic extraction also has to permit
+        a portal entry fraction between 0.001 and one.
+        """
+        d = self.disposition()
+        total = d["renal_clearance"] + d["other_clearance"]
+        r, h = self.delivery
+        f = d["availability"]
+        high = min(h * 300 / (h + 300), h * (1.0 - f))
+        low = max(0.0, h * (1.0 - f / 0.001))
+        return max(0.0, total - high), min(total - low, r * 300 / (r + 300))
+
+    def partition(self, renal_l_h: float):
+        """Reassign clearance routes at fixed systemic F and total CL.
+
+        Adjust the portal input probability consistently with the new
+        first pass. The AUC is unchanged. The full concentration-time
+        course can still vary as liver and kidney transit times differ.
+        """
+        lo, hi = self.renal_window()
+        _check(
+            renal_l_h, max(0.0, lo - 1.0e-11), hi + 1.0e-11, "effective renal clearance"
+        )
+        d = self.disposition()
+        total = d["renal_clearance"] + d["other_clearance"]
+        cr = min(hi, max(lo, renal_l_h))
+        ch = total - cr
+        r, h = self.delivery
+        return replace(
+            self,
+            renal=min(300.0, cr / (1.0 - cr / r)),
+            hepatic=min(300.0, ch / (1.0 - ch / h)),
+            absorbed=min(1.0, max(0.001, d["availability"] / (1.0 - ch / h))),
+        )
+
     def capacity(self):
         # Assign equal plasma-equivalent fast capacities to the two
         # matched beds. The residual muscle has uniform base capacity.

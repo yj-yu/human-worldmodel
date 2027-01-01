@@ -72,12 +72,14 @@ class Adjustment:
         return float(np.exp(0.5 * (lo + hi)))
 
 
-def update(net, mg, panel, observed, spread=0.08, six=0.04):
+def update(net, mg, panel, observed, spread=0.08, six=0.04, *, collection=None):
     """Normalized posterior probabilities and conditional portal multipliers.
 
     A single multiplier per path applies to all events, tissues and lost
     mass after portal entry. The gut trajectory is independent of this
     routing probability. The upper bound is specific to each path.
+    An optional early urinary recovery contributes one log-likelihood
+    term for the final collection interval, measured from its own start.
     """
     if (
         type(mg) not in (int, float)
@@ -99,6 +101,23 @@ def update(net, mg, panel, observed, spread=0.08, six=0.04):
         raise ValueError("Check positive paths and portal bounds")
     r = np.log(np.asarray(observed) / q)
     precision = np.array([(six if t == 6 else SIGMA[t]) ** -2 for t in panel])
+    if collection is not None:
+        hour, percent, width = collection
+        if (
+            hour not in (2, 4, 8, 12)
+            or net.clock[0] != 0
+            or hour not in net.clock
+            or type(percent) not in (float, int)
+            or not 0.001 <= percent <= 100
+            or not 0.01 <= width <= 1
+        ):
+            raise ValueError("Early cumulative urinary parent, percent of one event")
+        j = np.searchsorted(net.clock, hour)
+        delta = 100 * (net.parent[:, j] - net.parent[:, 0])
+        if not (delta > 0).all():
+            raise ValueError("This comparison requires positive urinary recovery")
+        r = np.column_stack([r, np.log(percent / delta)])
+        precision = np.r_[precision, width**-2]
     score = -0.5 * ((r * r) @ precision)
     if spread:
         variance = 1.0 / (1.0 / spread**2 + precision.sum())

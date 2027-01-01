@@ -44,7 +44,11 @@ recommendation. The typical curve need not equal the mean of any group.
 The prior example used Sarashina 2014, a single 25 mg study in type 2
 diabetes. For the new check, the curated Macha2014f profiles (PMID
 23859488) follow a single historical 50 mg event. Scale the unit-dose
-model linearly for this offline test. Eight participants per stratum.
+model linearly for this offline test. The [trial record](https://clinicaltrials.gov/study/NCT01907113)
+lists 8, 9, 7, 8 and 8 participants for plasma summaries in the normal,
+mild, moderate, severe and kidney failure strata. An earlier draft
+incorrectly listed eight in every stratum. The scores use equal weights
+per stratum and are unchanged.
 The severe group includes participants without diabetes. Exclude dialysis.
 Area summaries and the trial protocol were already known. The four
 sets of time-point means were held out until the estimator commit.
