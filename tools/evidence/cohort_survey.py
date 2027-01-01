@@ -15,8 +15,12 @@ CODE = {1: 0, 2: 0, 3: 1, 4: 2, 6: 3, 7: 4}
 
 def bridge(cycle, creatinine, fasting):
     # CDC P_BIOPRO, GLU_I. L discourages additional creatinine adjustment.
-    cr = 0.9515 * creatinine + 0.06608 if cycle in ("G", "H", "I") else creatinine
-    fpg = 1.023 * fasting - 0.5108 if cycle in ("G", "H") else fasting
+    cr = (
+        0.9515 * creatinine + 0.06608
+        if cycle in ("E", "F", "G", "H", "I")
+        else creatinine
+    )
+    fpg = 1.023 * fasting - 0.5108 if cycle in ("E", "F", "G", "H") else fasting
     return cr, fpg
 
 
@@ -32,9 +36,16 @@ def egfr(age, female, cr):
     )
 
 
-def cycle_block(folder, cycle):
+def cycle_block(folder, cycle, *, design=False, harmonize=True):
+    earlier = cycle in source.EARLIER
+    block = "earlier" if earlier else "survey"
+    # Earlier releases cannot distinguish all RIDRETH3 categories.
+    # Retain a sentinel instead of projecting participants into those cells.
+    if earlier and not design:
+        raise ValueError("Earlier waves are reserved for the masked glucose check")
+
     def read(part, columns):
-        data = source.checked(folder, "survey", source.name(cycle, part))
+        data = source.checked(folder, block, source.name(cycle, part))
         frame = pd.read_sas(BytesIO(data), format="xport").set_index(
             "SEQN", verify_integrity=True
         )
@@ -44,15 +55,20 @@ def cycle_block(folder, cycle):
     demo = {
         "RIDAGEYR": "age",
         "RIAGENDR": "sex",
-        "RIDRETH3": "origin",
+        **({} if earlier else {"RIDRETH3": "origin"}),
         "RIDEXPRG": "preg",
     }
+    if design:
+        demo.update(SDMVSTRA="stratum", SDMVPSU="psu")
     heme = {"LBXGH": "a1c"}
     if phlebotomy:
         heme["WTPH2YR"] = "main"
     else:
         demo["WTMECPRP" if cycle == "P" else "WTMEC2YR"] = "main"
     data = read("DEMO", demo)
+    if design:
+        units = data[["stratum", "psu"]].dropna().drop_duplicates().copy()
+        units["cycle"] = cycle
     for kind, names in [
         ("DIQ", {"DIQ010": "diagnosis", "DID040": "onset"}),
         ("BMX", {"BMXHT": "height", "BMXBMI": "bmi"}),
@@ -63,12 +79,15 @@ def cycle_block(folder, cycle):
             {"LBXGLU": "plasma", "WTSAFPRP" if cycle == "P" else "WTSAF2YR": "fast"},
         ),
     ]:
-        data = data.join(read(kind, names), how="left", validate="one_to_one")
+        other = read(kind, names)
+        if not other.index.isin(data.index).all():
+            raise ValueError("Survey component has unmatched keys")
+        data = data.join(other, how="left", validate="one_to_one")
     data = data[
         (data.main > 0)
         & data.age.between(20, 79)
         & data.sex.isin([1, 2])
-        & data.origin.isin(CODE)
+        & (True if earlier else data.origin.isin(CODE))
         & data.preg.ne(1)
         & data.diagnosis.eq(1)
         & data.onset.between(20, data.age)
@@ -77,15 +96,17 @@ def cycle_block(folder, cycle):
         & data.a1c.between(6.5, 10.5)
         & (data.scr >= 0.2)
     ].copy()
-    data["group"] = data.origin.map(CODE).astype(int)
+    data["group"] = -1 if earlier else data.origin.map(CODE).astype(int)
     data["female"] = data.sex.eq(2)
     data["age"] = data.age.astype(int)
-    cr, data["fpg"] = bridge(cycle, data.scr, data.plasma)
+    cr, data["fpg"] = (
+        bridge(cycle, data.scr, data.plasma) if harmonize else (data.scr, data.plasma)
+    )
     data["egfr"] = egfr(data.age, data.female, cr)
     data["duration"] = data.age - data.onset
     data["fraction"] = data.duration / np.maximum(1, data.age - 20)
     factor = 1.0 if phlebotomy else (3.2 if cycle == "P" else 2.0) / 9.2
-    data[["main", "fast"]] *= factor
+    data[["main", "fast"]] *= 0.5 if earlier else factor
     data["cycle"] = cycle
     columns = [
         "age",
@@ -102,7 +123,10 @@ def cycle_block(folder, cycle):
         "fast",
         "cycle",
     ]
-    return data.loc[data.egfr.between(30, 135), columns].reset_index(drop=True)
+    if design:
+        columns += ["stratum", "psu"]
+    selected = data.loc[data.egfr.between(30, 135), columns].reset_index(drop=True)
+    return (selected, units) if design else selected
 
 
 def fasting(data):

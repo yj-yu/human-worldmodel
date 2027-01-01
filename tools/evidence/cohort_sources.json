@@ -49,5 +49,19 @@
   },
   "supplement": {
     "hmBaron.docx": "3a98df484898de94731330eff9c5cb6a87049448ca9b85cf385e32e160e7e22e"
+  },
+  "earlier": {
+    "BIOPRO_E.xpt": "6c2cec1e790c09e0319bf5a576a2ab64861d4270679c8113663f83a6b7087ced",
+    "BIOPRO_F.xpt": "d138350f6a9318bb6a411b67f511e8eded677baa6ca8f4cad70dd86a0f0f428a",
+    "BMX_E.xpt": "b67b50dbd12c9510b49b6348b595b9fd073c422c0c6eac182f90ac57b491a97d",
+    "BMX_F.xpt": "1fa42e07764037674c3f56e1e76f990e10c32245897597de3d731c57b91d869a",
+    "DEMO_E.xpt": "02b8e97703d04bc99769c751881bece51ac9ba68cf18a2992a45d3bdfb856147",
+    "DEMO_F.xpt": "78c4d4a6e5eafa9da3bbb24a90d140fef5d8c0cda932a7ff8ee609288d4fae07",
+    "DIQ_E.xpt": "fb4d698fbec26bc8a09b2cd0f3019f815114742dd2c37ccac1aaf5e0123394c5",
+    "DIQ_F.xpt": "7e90371cbc98e77a9684eff32ffa0e4ee3e8fc04d97581a8773e19cb9fe901fa",
+    "GHB_E.xpt": "4c0311851825e9e0352c58af193c58d8f7a3af613aa5f522893e3c8f83e53a53",
+    "GHB_F.xpt": "98505d8aa707bd06b8b1d488d1ecdf13388bffea6ec1b89929726e7d2b32703b",
+    "GLU_E.xpt": "1b9248c4ef597a900e89e66c302e98bf07ce8978a47a32a7a41d3e31ef188aad",
+    "GLU_F.xpt": "5d9ceb7c8311f0d1eea90f93aecc30615a462cf95c4c52046336a350fcd4f5c1"
   }
 }

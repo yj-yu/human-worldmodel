@@ -10,7 +10,8 @@ from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[2]
 HASHES = json.loads(Path(__file__).with_name("cohort_sources.json").read_bytes())
-YEARS = {"G": 2011, "H": 2013, "I": 2015, "P": 2017, "L": 2021}
+EARLIER = ("E", "F")
+YEARS = {"E": 2007, "F": 2009, "G": 2011, "H": 2013, "I": 2015, "P": 2017, "L": 2021}
 TRAIN = ("G", "H", "I", "P")
 PREFIX = "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public"
 PARTS = ("DEMO", "DIQ", "BMX", "GHB", "BIOPRO", "GLU")
@@ -23,6 +24,14 @@ def name(cycle, part):
 
 
 def links(scope):
+    if scope == "earlier":
+        return {
+            "earlier": {
+                f"{name(cycle, part)}": f"{PREFIX}/{YEARS[cycle]}/DataFiles/{name(cycle, part)}"
+                for cycle in EARLIER
+                for part in PARTS
+            }
+        }
     if scope in ("fit", "validation"):
         return {
             "survey": {
@@ -77,7 +86,9 @@ def checked(folder, block, filename, *, url=None):
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("scope", choices=("fit", "validation", "trials", "model"))
+    cli.add_argument(
+        "scope", choices=("fit", "validation", "trials", "model", "earlier")
+    )
     cli.add_argument("cache", type=Path)
     cli.add_argument("--download", action="store_true")
     args = cli.parse_args()
