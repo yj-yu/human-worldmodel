@@ -94,3 +94,6 @@ The first command needs SciPy. The second reads the original archive.
 Optionally add `--supplement 41467_2023_36946_MOESM1_ESM.pdf` to verify
 the source hash. No participant records, figure images, treatment
 recommendations or individual forecasts are included.
+
+The [next test](EXPOSURE_RETURN.md) conditions directly on the level
+and slope at two hours, with three more publications for evaluation.
