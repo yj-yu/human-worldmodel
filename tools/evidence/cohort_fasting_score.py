@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+from functools import partial
 from hashlib import sha256
 from pathlib import Path
 from statistics import NormalDist
@@ -18,6 +19,7 @@ import numpy as np
 from human_worldmodel.trials import fasting as fit
 from human_worldmodel.trials import generator as g
 
+from . import cohort_quantiles as quantiles
 from . import cohort_sources as src
 from .exposure_train import simplify
 
@@ -82,89 +84,9 @@ def predict(frame):
     }
 
 
-def losses(y, raw):
-    if (
-        y.ndim != 1
-        or raw.shape != (len(y), 3)
-        or not np.all(np.isfinite(y))
-        or not np.all(np.isfinite(raw))
-    ):
-        raise ValueError("Missing or incompatible score inputs")
-    ordered = np.sort(raw, axis=1)
-    lo, median, hi = ordered.T
-    res = median - y
-    u = y[:, None] - ordered
-    target = np.asarray(fit.PROBS)
-    qloss = np.maximum(u * target, u * (target - 1))
-    return {
-        "mae": abs(res),
-        "mql": qloss.mean(axis=1),
-        "bias": res,
-        "mse": res**2,
-        "coverage": (y >= lo) & (y <= hi),
-        "lower_miss": y < lo,
-        "upper_miss": y > hi,
-        "width": hi - lo,
-        "interval_score": hi
-        - lo
-        + 10 * (np.maximum(0, lo - y) + np.maximum(0, y - hi)),
-        "crossing": np.any(np.diff(raw, axis=1) < 0, axis=1),
-        "scenario_outside": np.any((ordered < 75) | (ordered > 260), axis=1),
-    }
-
-
-def metrics(y, values, w):
-    if not len(w) or np.any(~np.isfinite(w)) or np.any(w <= 0) or len(w) != len(y):
-        raise ValueError("Invalid weights")
-    z = w / w.sum()
-
-    def score(d):
-        sums = {k: float(z @ x) for k, x in d.items()}
-        sums["rmse"] = math.sqrt(sums.pop("mse"))
-        return sums
-
-    supported = (y >= 75) & (y <= 260)
-    return {
-        "n": len(y),
-        "effective": float(1 / (z @ z)),
-        "outside": int(np.sum(~supported)),
-        "share_outside": float(z @ ~supported),
-        "max_weight": float(z.max()),
-        "scores": {k: score(d) for k, d in values.items()},
-    }
-
-
-def design_difference(frame, units, w, x):
-    """Paired survey-weighted mean loss difference (linearized with-replacement SE)."""
-    from scipy.stats import t
-
-    key = ("cycle", "stratum", "psu")
-    z = w / w.sum()
-    estimate = float(z @ x)
-    value = z * (x - estimate)
-    towns = {tuple(k): 0.0 for k in units[list(key)].itertuples(index=False, name=None)}
-    for town, v in zip(
-        frame[list(key)].itertuples(index=False, name=None), value, strict=True
-    ):
-        if town not in towns:
-            raise ValueError("Missing masked sampling unit")
-        towns[town] += float(v)
-    strata = {}
-    for (era, h, _), score in towns.items():
-        strata.setdefault((era, h), []).append(score)
-    if any(len(v) < 2 for v in strata.values()):
-        raise ValueError("Unpaired survey design")
-    variance = sum(len(v) * np.var(v, ddof=1) for v in strata.values())
-    df = len(towns) - len(strata)
-    se = math.sqrt(variance)
-    width = t.ppf(0.975, df) * se
-    return {
-        "delta": estimate,
-        "se": se,
-        "df": df,
-        "lo": estimate - width,
-        "hi": estimate + width,
-    }
+losses = partial(quantiles.losses, bounds=(75, 260))
+metrics = partial(quantiles.metrics, bounds=(75, 260))
+design_difference = quantiles.design_difference
 
 
 def block(frame, units, later):

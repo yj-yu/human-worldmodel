@@ -4,15 +4,15 @@ from __future__ import annotations
 
 import argparse
 import json
+from functools import partial
 from hashlib import sha256
 from pathlib import Path
 
 import numpy as np
-from scipy.optimize import minimize
-from scipy.special import expit
 
 from human_worldmodel.trials import fasting as fit
 
+from . import cohort_quantiles as q
 from . import cohort_sources as source
 from . import cohort_survey as survey
 
@@ -20,36 +20,9 @@ PLAN = Path(__file__).with_name("EXPOSURE_COHORT_FASTING_PLAN.md")
 SMOOTH = 0.5 / fit.SPAN
 
 
-def weighted(values, mass, p):
-    j = np.argsort(values)
-    return float(values[j[np.searchsorted(np.cumsum(mass[j]), p)]])
-
-
-def loss(beta, x, y, w, p):
-    delta = y - x @ beta
-    neff = survey.effective(w)
-    g = np.r_[0, beta[1:]] / neff
-    value = w @ (p * delta + SMOOTH * np.logaddexp(0, -delta / SMOOTH)) + 0.5 * (
-        beta @ g
-    )
-    grad = x.T @ (w * (expit(-delta / SMOOTH) - p)) + g
-    return value, grad
-
-
-def regress(x, y, w, p):
-    initial = np.zeros(x.shape[1])
-    initial[0] = weighted(y, w, p)
-    z = minimize(
-        loss,
-        initial,
-        args=(x, y, w, p),
-        jac=True,
-        method="BFGS",
-        options={"gtol": 1e-10, "maxiter": 1000},
-    )
-    if not np.all(np.isfinite(z.x)) or np.max(np.abs(z.jac)) > 5e-7:
-        raise ValueError("Quantile regression did not converge")
-    return z.x
+loss = partial(q.loss, smooth=SMOOTH, ridge=1)
+regress = partial(q.regress, smooth=SMOOTH, ridge=1)
+weighted = q.weighted
 
 
 def build(samples):

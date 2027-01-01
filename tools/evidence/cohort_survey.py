@@ -36,13 +36,27 @@ def egfr(age, female, cr):
     )
 
 
-def cycle_block(folder, cycle, *, design=False, harmonize=True):
+def bun_bridge(cycle, bun):
+    """LBXSBU in mg/dL on the 2017–March 2020 Cobas 6000 scale."""
+    if cycle not in source.YEARS:
+        raise ValueError("Unknown lab release")
+    if cycle == "L":
+        return 0.09386 + 1.021 * bun
+    if cycle == "P":
+        return bun
+    return 0.9992 * bun - 0.4484
+
+
+def cycle_block(folder, cycle, *, design=False, harmonize=True, mask_egfr=False):
+    """The masked kidney task retains all targets outside the PK model range."""
+    if mask_egfr and not design:
+        raise ValueError("The renal task requires survey design fields")
     earlier = cycle in source.EARLIER
     block = "earlier" if earlier else "survey"
     # Earlier releases cannot distinguish all RIDRETH3 categories.
     # Retain a sentinel instead of projecting participants into those cells.
     if earlier and not design:
-        raise ValueError("Earlier waves are reserved for the masked glucose check")
+        raise ValueError("Earlier waves are reserved for masked assay checks")
 
     def read(part, columns):
         data = source.checked(folder, block, source.name(cycle, part))
@@ -73,7 +87,7 @@ def cycle_block(folder, cycle, *, design=False, harmonize=True):
         ("DIQ", {"DIQ010": "diagnosis", "DID040": "onset"}),
         ("BMX", {"BMXHT": "height", "BMXBMI": "bmi"}),
         ("GHB", heme),
-        ("BIOPRO", {"LBXSCR": "scr"}),
+        ("BIOPRO", {"LBXSCR": "scr", **({"LBXSBU": "bun"} if mask_egfr else {})}),
         (
             "GLU",
             {"LBXGLU": "plasma", "WTSAFPRP" if cycle == "P" else "WTSAF2YR": "fast"},
@@ -125,7 +139,13 @@ def cycle_block(folder, cycle, *, design=False, harmonize=True):
     ]
     if design:
         columns += ["stratum", "psu"]
-    selected = data.loc[data.egfr.between(30, 135), columns].reset_index(drop=True)
+    if mask_egfr:
+        if harmonize:
+            data["bun"] = bun_bridge(cycle, data.bun)
+        columns = [k for k in columns if k not in ("fast", "fpg", "fraction")] + ["bun"]
+    else:
+        data = data.loc[data.egfr.between(30, 135)]
+    selected = data[columns].reset_index(drop=True)
     return (selected, units) if design else selected
 
 
