@@ -68,6 +68,12 @@
     if (o) tail = tail.replace(/^(?:엠파글리플로진|empagliflozin)(?:\s+|$)/, '');
     const start = clean(tail);
     if (o || a) {
+      if (/^(?:제형 비교|시험약 대조약|formulations?|reference)$/.test(start))
+        return { tab: 'course', course: 'chen' };
+      if (/^(?:채혈 시점|채혈 비교|sampling)$/.test(start))
+        return { tab: 'course', course: 'seman25' };
+      if (/^(?:소변 배출 검증|소변 회수율|urinary recovery|urine trials)$/.test(start))
+        return { tab: 'course', course: 'reg15_25' };
       if (
         /^(?:반복 복용|5일째|복용 이력|어제 먹은 약|예측 검증|carryover|day five|repeated exposure)$/.test(
           start,

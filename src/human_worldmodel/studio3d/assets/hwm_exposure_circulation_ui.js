@@ -38,7 +38,7 @@
    ${group('kind', { interactions: t('병용 연구', 'Pairs'), renal: t('신기능 저하', 'Renal groups') })}
    ${select('case', t('연구 조건', 'Study arm'))}
    <small id="xp-c-context"></small>
-   <div class="xp-tools">${btn('course', t('예측 검증', 'Forecast audit'), 'aria-controls="xp-course"')}${btn('pet', 'PET', 'aria-controls="xp-pet"')}${V.link('CIRCULATION', t('연구 출처', 'Sources'))}${btn('csv', t('관측과 계산 CSV', 'Export CSV'))}</div>
+   <div class="xp-tools">${btn('course', t('예측 검증', 'Forecast audit'), 'aria-controls="xp-course"')}${btn('validate',t('검증실','Validation'),'aria-controls="xp-course"')}${btn('pet', 'PET', 'aria-controls="xp-pet"')}${V.link('CIRCULATION', t('연구 출처', 'Sources'))}${btn('csv', t('관측과 계산 CSV', 'Export CSV'))}</div>
  </div>
  ${btn('jump', '', 'aria-controls="xp-c-analysis"')}
  <div id="xp-c-layout">
@@ -937,6 +937,7 @@
         node(loc).scrollIntoView({ block: 'start' });
       });
     bind('course', () => go('course'));
+    bind('validate', () => go('course','chen'));
     bind('pet', () => go('pet'));
     bind('related', () => go(study.paired ? 'paired' : 'routes', C.partners[study.key] ?? study.key));
     bind('flows-csv', () => {

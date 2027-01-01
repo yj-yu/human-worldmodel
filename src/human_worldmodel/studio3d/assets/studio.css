@@ -93275,3 +93275,36 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #xp-course :is(th,td){padding-inline:4px}
  #xp-course #xp-co-data :is(th,td){padding-inline:2px}
 }
+
+/* Exposure validation shares the 3D clock, study audit and camera. */
+#xp-co-review{border-radius:13px;background:linear-gradient(112deg,#0b2632,#102536);border:1px solid #284455;padding:7px 10px}
+#xp-co-review :is(.xp-tools,.xp-switch){flex-wrap:wrap}
+#hwm-world #xp-shell #xp-course #xp-co-review label{flex-direction:row;align-items:center;justify-content:flex-start;gap:7px;color:#d4e6ef}
+#xp-co-review label input{width:16px;height:16px;accent-color:var(--teal)}
+#xp-course #xp-co-review label select{width:auto}
+#xp-co-choice>div,#xp-co-choice>label,#xp-co-panel,#xp-co-model{min-width:0}
+#xp-co-choice #xp-co-bench,#xp-co-method{width:100%;min-width:0}
+#xp-co-renal{background:#0b2130;border:1px solid #294356;border-radius:11px;padding:9px 12px}
+#xp-co-renal .xp-row+.xp-row{margin-top:2px}
+#xp-co-renal output,.co-note{color:var(--teal);font-variant-numeric:tabular-nums}
+#xp-course #xp-co-renal input{min-width:80px;flex:1;width:auto;accent-color:var(--teal);cursor:ew-resize}
+#xp-co-renal label{color:#c4dce9}
+#xp-co-pair .co-note{display:block;margin-top:4px;color:#96e5dd}
+#xp-co-scoreExtra{margin-top:7px}
+#xp-co-data button{font-variant-numeric:tabular-nums;white-space:nowrap}
+#xp-course #xp-co-errors{flex-wrap:wrap}
+#xp-course #xp-co-errors button{min-width:35px}
+#xp-co-model select{min-width:0;max-width:100%}
+@media(max-width:560px){
+ #hwm-world #xp-shell #xp-course #xp-co-review :is(button,select){padding-inline:6px}
+ #xp-course #xp-co-review{display:grid;grid-template-columns:minmax(0,1fr);padding:7px}
+ #xp-co-review .xp-switch button{flex:auto}
+ #xp-co-review>.xp-tools{justify-content:space-between;gap:5px}
+ #xp-course #xp-co-steps:has(#xp-co-day:not([hidden])){grid-template-columns:1fr 1fr auto 1fr 1fr}
+ #xp-course #xp-co-steps:has(#xp-co-origin[hidden]){grid-template-columns:1fr 1.5fr 1fr}
+ #hwm-world #xp-shell #xp-course #xp-co-errors button{min-width:32px}
+ #hwm-world #xp-shell #xp-course #xp-co-bar>.xp-tools:first-child{flex-wrap:wrap}
+ #xp-co-bar>.xp-tools:first-child .xp-switch{flex:auto}
+ #hwm-world #xp-shell #xp-course #xp-co-bar>.xp-tools:first-child .xp-switch button{flex:1 0 auto}
+ #xp-course #xp-co-bar>select{min-width:0}
+}

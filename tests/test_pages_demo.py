@@ -28852,6 +28852,136 @@ def test_fifth_dose_and_early_pairs_keep_time_mass_and_held_out_data_separate(st
     assert not any(event.is_set() for event in started.values())
 
 
+def test_locked_formulation_sampling_and_recovery_reviews_are_separate_from_the_day(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1320, "height": 910})
+    page.goto(base + "?lang=ko#world/exposure/reference", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#xp-co-mount #xp-body canvas:visible")
+    page.wait_for_selector("#xp-co-plot svg:visible")
+    page.context.set_offline(True)
+    timeline = page.text_content("#w-events")
+
+    def field(k):
+        return page.locator("#xp-co-" + k)
+
+    def select(k, v):
+        field(k).select_option(v)
+
+    def read(k):
+        return field(k).inner_text()
+
+    def click(k):
+        field(k).click()
+
+    def family(k):
+        page.click('[data-xp-co-family="' + k + '"]')
+
+    def export():
+        with page.expect_download() as download:
+            click("export")
+        return list(csv.DictReader(io.StringIO(download.value.path().read_text(encoding="utf-8-sig"))))
+
+    assert field("case").input_value() == "chen"
+    assert "9.55×" in read("pair") and "10.00 / 10 mg" in read("total")
+    assert "1.03" in read("score") and "0.32" in read("score")
+    assert field("plot").locator("svg polyline").count() == 1
+    assert read("obs") == "9.55"
+    obs = read("pred")
+    select("part", "compare")
+    assert obs == read("pred")
+    select("metric", "late")
+    field("plot").press("Home")
+    assert field("prev").is_disabled() and read("clock").startswith("24 h")
+    field("plot").press("ArrowRight")
+    assert read("pred") == "—" and read("obs") == "—"
+    click("next")
+    assert read("clock").startswith("36 h")
+    select("start", "AB")
+    select("case", "jiang")
+    assert "9.06×" in read("pair")
+    select("method", "ratio24")
+    late = export()
+    assert all(d["estimate_ng_mL"] == "" for d in late if float(d["hour"]) <= 24)
+    assert [d["hour"] for d in late if d["scored"] == "1"] == ["34", "48"]
+    click("blind")
+    assert field("method").locator('option[value="copy"]').count() == 0
+    assert field("part").locator('option[value="reference"]').count() == 0
+    assert all(not row["paired_reference_ng_mL"] for row in export())
+    select("method", "closest")
+    click("worst")
+    assert "48 h" in read("clock") and "4.70" in read("obs")
+    page.click('[data-xp-source="VALIDATION"]')
+    for code in ("32498113", "NCT01924767", "27121669"):
+        assert code in page.inner_text("#xp-bibliography")
+    page.click("#xp-source-close")
+
+    family("sampling")
+    assert field("case").input_value() == "seman25"
+    assert field("method").input_value() == "F"
+    select("bench", "scale")
+    select("method", "scale")
+    assert field("bench").input_value() != "scale"
+    select("method", "F")
+    click("day")
+    before = read("pred"), read("score"), read("urine")
+    click("held")
+    assert before[:2] == (read("pred"), read("score")) and before[-1] != read("urine")
+    assert "60.92%" in read("pct")
+    select("metric", "urine")
+    assert "13.11" in read("obs")
+    select("case", "jp_normal")
+    field("plot").press("End")
+    assert "96 h" in read("clock") and "73.68%" in read("pct")
+    select("metric", "urine")
+    assert "19.10" in read("obs")
+    select("method", "empirical")
+    assert field("renal").is_hidden()
+    select("case", "jiang")
+    assert field("bench").is_visible() and field("blind").is_hidden()
+
+    family("registry")
+    assert "2.31" in read("score") and "3.52" in read("score")
+    assert read("obs") == "20.80"
+    level = read("level")
+    field("fraction").press("Home")
+    assert field("method").input_value() == "custom"
+    assert read("level") == level and float(read("pred")) == 0
+    assert "NaN" not in page.inner_text("#xp-course")
+    click("nominal")
+    select("case", "reg2_25")
+    page.click('[data-xp-co-phase="first"]')
+    assert "7.38%" in read("check") and "8.60%" in read("check")
+    data = export()
+    assert len(data) == 12 and all(x["auc_input_used"] == "1" for x in data)
+    click("area")
+    assert all(not x["area_nmol_h_L"] for x in export())
+    page.set_viewport_size({"width": 320, "height": 680})
+    click("audit summary")
+    field("data").locator('[data-co-trial="reg4_10"][data-co-phase="steady"]').click()
+    assert read("obs") == "18.30" and read("clock").startswith("24 h")
+    for k in ("registry", "sampling", "reference"):
+        family(k)
+        for id_ in ("#xp-shell", "#xp-course", "#xp-co-panel"):
+            assert page.eval_on_selector(id_, "e=>e.scrollWidth<=e.clientWidth+1")
+    page.click('[data-xp-co-kind="daily"]')
+    assert field("review").is_hidden() and "7.9%" in read("prior")
+    click("back")
+    page.click("#xp-c-validate")
+    assert field("case").input_value() == "chen"
+    for query, key in (("채혈 시점", "seman25"), ("소변 배출 검증", "reg15_25")):
+        page.click('#w-dialog [data-w="dismiss"]')
+        page.fill("#w-prompt", "약물 실험실 " + query)
+        page.press("#w-prompt", "Enter")
+        page.wait_for_selector("#xp-co-mount #xp-body canvas:visible")
+        assert field("case").input_value() == key
+    page.click('#w-dialog [data-w="dismiss"]')
+    assert timeline == page.text_content("#w-events")
+    assert not any(event.is_set() for event in started.values())
+
+
 def test_pet_comparison_holds_out_volunteers_and_masks_blood_input(staged_page):
     page, base, hold, started = staged_page
     for release in hold.values():

@@ -196,7 +196,7 @@
         parts.push(
           p.known
             ? `<path d="M${a},${b}l-4,0 4,-4 4,4 -4,4 -4,-4Z" fill="${palette[p.color] || palette[2]}"/>`
-            : `<circle cx="${a}" cy="${b}" r="3.65" fill="#112638" stroke="${palette[p.color] || '#ffbf6b'}" stroke-width="1.9"/>`,
+            : `<circle cx="${a}" cy="${b}" r="${p.open ? 4.9 : 3.65}" fill="${p.open ? 'none' : '#112638'}" stroke="${palette[p.color] || '#ffbf6b'}" stroke-width="1.9"/>`,
         );
       }
       node.innerHTML = `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">${parts.join('')}<path class="xp-guide" d="M0,${y0}v${height}" stroke="#e6f6ff" opacity=".75"/>${lines.map((l) => `<circle class="xp-dot" r="4" fill="${palette[l.c]}" stroke="#0a1927" stroke-width="1.6"/>`).join('')}</svg>`;

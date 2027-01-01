@@ -5,7 +5,8 @@
   const V = S.ExposureView,
     G = S.ExposureGraph,
     D = S.ExposureCourseData,
-    X = S.ExposureCourse;
+    X = S.ExposureCourse,
+    U = S.ExposureValidationUI;
   const { number: f, compact: num } = G;
   const id = (k) => 'co-' + k,
     button = (k, label, attrs = '') => V.btn(id(k), label, attrs),
@@ -19,10 +20,11 @@
     const cell = (k) => `<div><small id="xp-co-${k}-title"></small><strong id="xp-co-${k}"></strong></div>`;
     return `<div id="xp-course" hidden>
  <div id="xp-co-bar" class="xp-row">
-  <div class="xp-tools">${button('back', t('‹ 혈중 이동', '‹ Circulation'))}${toggle('kind', { daily: t('5일째 복용', 'Day five'), paired: t('단회 병용', 'Single dose') })}</div>
-  ${pick('case', t('병용 시험', 'Combination study'))}
-  <div class="xp-tools">${V.link('COURSE', t('논문', 'Papers'))}${button('export', 'CSV', 'aria-label="' + t('계산 결과 CSV 저장', 'Export measurements and model as CSV') + '"')}</div>
+  <div class="xp-tools">${button('back', t('‹ 혈중 이동', '‹ Circulation'))}${toggle('kind', { daily: t('5일째 복용', 'Day five'), paired: t('단회 병용', 'Single dose'), review: t('검증실', 'Validation') })}</div>
+  ${pick('case', t('연구 선택', 'Select study'))}
+  <div class="xp-tools"><span id="xp-co-papers">${V.link('COURSE', t('논문', 'Papers'))}</span><span id="xp-co-evidence" hidden>${V.link('VALIDATION', t('근거', 'Sources'))}</span>${button('export', 'CSV', 'aria-label="' + t('계산 결과 CSV 저장', 'Export measurements and model as CSV') + '"')}</div>
  </div>
+ ${U.nav(t)}
  <div id="xp-co-top" class="xp-row"><div><h3 id="xp-co-title"></h3><small id="xp-co-meta"></small></div>${button('jump', t('그래프 ↓', 'Graph ↓'))}</div>
  <div id="xp-co-main">
  <section class="xp-card" id="xp-co-body">
@@ -39,7 +41,8 @@
  <div id="xp-co-right">
  <section class="xp-card xp-inset" id="xp-co-panel">
   <div class="xp-row"><h3 id="xp-co-curve"></h3>${pick('metric', t('그래프 지표', 'Chart measure'))}${button('up', t('3D ↑', '3D ↑'))}</div>
-  <div id="xp-co-choice">${label('method', t('선택 모형', 'Selected model'))}<div><small>${t('비교 모형', 'Compared with')}</small><span id="xp-co-other"></span></div></div>
+  <div id="xp-co-choice">${label('method', t('선택 모형', 'Selected model'))}<div><small>${t('비교 모형', 'Compared with')}</small><span id="xp-co-other"></span>${pick('bench', t('비교 모형', 'Comparison model'))}</div></div>
+  ${U.controls(t)}
   <div id="xp-co-graphbox">
     ${V.graph(id('plot'), t('시간별 농도와 관측값. 좌우 방향키나 드래그로 시간 이동', 'Concentrations and observed means. Use arrow keys or drag to change time'))}
     <div id="xp-co-legend"></div>
@@ -47,7 +50,7 @@
   <div id="xp-co-player">${button('play', t('재생', 'Play'), 'class="xp-fill"')}
    <input id="xp-co-time" type="range" min="0" max="1440" step="0.1" aria-label="${t('경과 시간(분)', 'Elapsed minutes')}"><strong id="xp-co-clock"></strong>
   </div>
-  <div class="xp-row" id="xp-co-steps">${button('prev', t('‹ 이전 채혈', '‹ Previous draw'))}${button('origin', '2 h')}${button('worst', t('최대 오차', 'Largest miss'))}${button('next', t('다음 채혈 ›', 'Next draw ›'))}</div>
+  <div class="xp-row" id="xp-co-steps">${button('prev', t('‹ 이전 채혈', '‹ Previous draw'))}${button('origin', '2 h')}${button('day', '24 h', 'hidden')}${button('worst', t('최대 오차', 'Largest miss'))}${button('next', t('다음 채혈 ›', 'Next draw ›'))}</div>
   <div class="xp-co-numbers" id="xp-co-chartvalues">${cell('pred')}${cell('obs')}${cell('error')}</div>
   <div id="xp-co-age" hidden><div id="xp-co-split"></div><div class="xp-row"><span id="xp-co-now"></span><span id="xp-co-prior"></span></div></div>
   <div id="xp-co-pair"></div><small id="xp-co-info"></small>
@@ -66,7 +69,7 @@
       <small id="xp-co-reads"></small>
     </div>
   </details>
-  <details id="xp-co-audit"><summary>${t('전체 채혈값과 오차', 'All draws and errors')}</summary><small id="xp-co-measure"></small><div id="xp-co-data"></div></details>
+  <details id="xp-co-audit"><summary>${t('전체 채혈값과 오차', 'All draws and errors')}</summary><small id="xp-co-measure"></small><div id="xp-co-data"></div><div id="xp-co-scoreExtra" hidden></div></details>
  </section>
  </div></div>
  <div id="xp-co-bottom">
@@ -174,7 +177,25 @@
     const timeLabel = (v) => Number(v.toFixed(2)) + ' h';
     const cell = (k, v) => V.row(k, v);
     const activeName = () => arms[sim.daily ? 'daily' : 'paired'][sim.key];
+    const review = U.create(api, {
+      node,
+      bind,
+      set,
+      write,
+      numAt,
+      options,
+      chart,
+      get: () => sim,
+      change,
+      refresh,
+      inspectMiss,
+    });
+    const firstHour = () => (metric === 'late' ? 24 : 0);
     function graph() {
+      if (sim.review) {
+        clock = review.graph(sim, metric, hour);
+        return;
+      }
       const { daily, hours, end, points } = sim,
         ratio = metric === 'ratio',
         isPlain = metric === 'alone',
@@ -469,20 +490,23 @@
       const minutes = Math.round(hour * 60);
       write('clock', Math.floor(minutes / 60) + ' h ' + String(minutes % 60).padStart(2, '0') + ' m');
       node('time').setAttribute('aria-valuetext', timeLabel(hour));
-      node('prev').disabled = hour <= sim.hours[0] + 1e-6;
+      node('prev').disabled = hour <= Math.max(firstHour(), sim.hours[0]) + 1e-6;
       node('next').disabled = hour >= sim.end - 1e-6;
       chart.cursor(G.closest(clock, hour));
-      numAt('pred', t('계산', 'Model') + ' · ' + unit, fmt(result));
-      numAt('obs', age ? t('5회 합계', 'All doses') : observed, age ? fmt(c.plasma) : fmt(obs));
-      numAt(
-        'error',
-        age ? t('이전 분율', 'Earlier share') : t('계산 − 관측', 'Error'),
-        age
-          ? f((c.previous / c.plasma) * 100, 1) + '%'
-          : obs == null
-            ? '—'
-            : signed(result - obs, ratio ? 3 : 1),
-      );
+      if (sim.review) review.show(sim, metric, hour, c);
+      else {
+        numAt('pred', t('계산', 'Model') + ' · ' + unit, fmt(result));
+        numAt('obs', age ? t('5회 합계', 'All doses') : observed, age ? fmt(c.plasma) : fmt(obs));
+        numAt(
+          'error',
+          age ? t('이전 분율', 'Earlier share') : t('계산 − 관측', 'Error'),
+          age
+            ? f((c.previous / c.plasma) * 100, 1) + '%'
+            : obs == null
+              ? '—'
+              : signed(result - obs, ratio ? 3 : 1),
+        );
+      }
       numAt('level', names[site] + ' · ng/mL', num(level));
       numAt('free', t('비결합', 'Free') + ' · ng/mL', num(level * fit.arm.unbound));
       numAt('urine', t('소변 원약', 'Urinary parent') + ' · mg', num(v.interval));
@@ -504,7 +528,7 @@
           'prior',
           t('이전 네 번 ', 'Earlier four ') + num(c.previous) + ' · ' + f(100 * fraction, 1) + '%',
         );
-      } else {
+      } else if (!sim.review) {
         const label = sample?.cancels
           ? t('두 군의 오차가 일부 상쇄됨', 'Some errors cancel in the ratio')
           : '';
@@ -521,7 +545,7 @@
       }
       const masses = Object.values(r.amounts),
         total = masses.reduce((n, u) => n + u, 0);
-      write('total', f(total, 2) + ' / ' + v.total + ' mg');
+      write('total', f(total, 2) + ' / ' + +v.total.toFixed(2) + ' mg');
       set(
         'strip',
         masses.map((z, j) => `<i style="width:${(100 * z) / total}%;background:${palette[j]}"></i>`).join(''),
@@ -548,6 +572,8 @@
               cell(t('장 → 혈장', 'Gut → plasma'), num(r.rate.entry) + ' mg/h'),
               cell(t('간 대사', 'Hepatic conversion'), num(r.rate.liver) + ' mg/h'),
               cell(t('신장 대사', 'Renal conversion'), num(r.rate.kidney) + ' mg/h'),
+              cell(t('느린 조직으로 이동', 'Into slow pool'), num(r.rate.deposit) + ' mg/h'),
+              cell(t('느린 조직에서 방출', 'From slow pool'), num(r.rate.release) + ' mg/h'),
               cell(t('신장 → 소변', 'Kidney → urine'), num(r.rate.urine) + ' mg/h'),
             ].join(''),
         );
@@ -583,6 +609,9 @@
           ' ' +
           t('비결합률 14% 가정.', '14% assumed unbound.') +
           (sim.daily ? t(' 소변은 5회차 이후입니다.', ' Urine since dose 5.') : '') +
+          (sim.projection
+            ? t(' 통계 추정점은 3D에 반영되지 않습니다.', ' Point estimates do not modify 3D.')
+            : '') +
           t(
             ' 3D 선택은 그래프와 오차에 영향을 주지 않습니다.',
             ' Chart and scores are independent of the 3D selection.',
@@ -598,7 +627,7 @@
     }
     function seek(h) {
       stop();
-      hour = Math.max(0, Math.min(sim.end, h));
+      hour = Math.max(firstHour(), Math.min(sim.end, h));
       show();
     }
     function tick(ms) {
@@ -606,7 +635,12 @@
       if (stamp != null) {
         const dt = Math.min(0.18, (ms - stamp) / 1000);
         elapsed += dt;
-        hour = Math.min(sim.end, (hour + 1) * Math.exp((Math.log1p(sim.end) * dt) / 22) - 1);
+        hour = Math.min(
+          sim.end,
+          metric === 'late'
+            ? hour + ((sim.end - 24) * dt) / 22
+            : (hour + 1) * Math.exp((Math.log1p(sim.end) * dt) / 22) - 1,
+        );
       }
       stamp = ms;
       if (hour >= sim.end - 1e-7) {
@@ -619,7 +653,22 @@
 
     function refresh(key, opts = {}, reset = false) {
       stop();
-      sim = X.simulate(key, opts);
+      sim = review.has(key) ? review.run(key, opts) : X.simulate(key, opts);
+      review.toggle(sim);
+      node('scoreExtra').hidden = !sim.review;
+      if (sim.review) {
+        if (reset) {
+          metric = sim.tables ? 'urine' : 'plasma';
+          part = 'all';
+          hour = sim.family === 'sampling' ? sim.worst.h : 24;
+        }
+        if (!Object.hasOwn(sim.modelFor, part)) part = 'all';
+        hour = Math.min(sim.end, Math.max(firstHour(), hour));
+        review.configure(sim, metric, part);
+        graph();
+        setLayer(layer);
+        return;
+      }
       const { row, daily, method, fed, shift } = sim;
       if (reset) {
         hour = daily ? 1 : 3;
@@ -689,6 +738,7 @@
       setLayer(layer);
     }
     function change(opts) {
+      if (sim.review) return refresh(sim.key, { ...sim.settings, ...opts });
       const { key, method, shift, fed } = sim;
       refresh(key, { method, shift, fed, ...opts });
     }
@@ -701,17 +751,18 @@
       node(k).focus({ preventScroll: true });
       node(target).scrollIntoView({ block: 'start' });
     }
-    group(id('kind'), (k) => refresh(k === 'daily' ? 'daily' : 'sheng', {}, true));
+    group(id('kind'), (k) => refresh(k === 'review' ? 'chen' : k === 'daily' ? 'daily' : 'sheng', {}, true));
     group(id('layer'), setLayer);
     const select = (k, fn) => on(node(k), 'change', (e) => fn(e.target.value));
-    select('case', (k) => refresh(k, {}, true));
-    select('method', (method) => change({ method }));
+    select('case', (k) => (sim.review ? review.selectCase(k) : refresh(k, {}, true)));
+    select('method', (method) => (sim.review ? review.selectMethod(method) : change({ method })));
     select('part', (v) => {
       part = v;
       show();
     });
     select('metric', (v) => {
       metric = v;
+      hour = Math.max(hour, firstHour());
       graph();
       show();
     });
@@ -725,9 +776,18 @@
     bind('clear', () => change({ fed: false, shift: [0, 0, 0, 0] }));
     bind('prev', () => step(-1));
     bind('next', () => step(1));
-    bind('origin', () => seek(2));
+    bind('origin', () => seek(sim.review ? sim.origin : 2));
+    bind('day', () => seek(24));
     function inspectMiss(h) {
-      const measure = sim.daily ? 'plasma' : 'ratio';
+      const measure = sim.review
+        ? sim.tables
+          ? 'urine'
+          : metric === 'late' && h >= 24
+            ? 'late'
+            : 'plasma'
+        : sim.daily
+          ? 'plasma'
+          : 'ratio';
       if (metric !== measure) {
         metric = measure;
         node('metric').value = measure;
@@ -753,7 +813,7 @@
         show();
         return;
       }
-      if (hour >= sim.end) hour = 0;
+      if (hour >= sim.end) hour = firstHour();
       playing = true;
       write('play', t('정지', 'Pause'));
       frame = requestAnimationFrame(tick);
@@ -762,6 +822,8 @@
     bind('export', () => {
       stop();
       show();
+      if (sim.review)
+        return download(S.ExposureValidation.csv(sim), `hwm-${sim.family}-${sim.key}-${sim.method}.csv`);
       download(X.seriesCsv(sim), `hwm-course-${sim.key}-${sim.method}.csv`);
     });
     on(document, 'visibilitychange', () => {
@@ -804,6 +866,7 @@
       dispose() {
         active = false;
         stop();
+        review.clear();
         chart.dispose();
       },
     };

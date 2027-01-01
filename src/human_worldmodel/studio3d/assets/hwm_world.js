@@ -4126,6 +4126,9 @@
         ['exposure', { tab: 'response', response }],
       ]),
       ...Object.entries({
+        reference: 'chen', 'reference/jiang': 'jiang',
+        sampling: 'seman25', 'sampling/zhao': 'zhao25', 'sampling/renal': 'jp_normal',
+        recovery: 'reg15_25', 'recovery/1245.2': 'reg2_25', 'recovery/1245.4': 'reg4_10',
         carryover: 'daily', 'carryover/triple': 'triple', 'carryover/evogliptin': 'evo',
         early: 'sheng', 'early/rifampicin': 'rif', 'early/gemfibrozil': 'gem',
         'early/probenecid': 'prob', 'early/verapamil': 'vera',
