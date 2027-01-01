@@ -128,6 +128,7 @@
      <small>${t('12시간 이후 10개 평균을 따로 채점했습니다. 면적은 공통 채혈 시계로 사다리꼴 적분했습니다.', 'The late score uses 10 samples strictly after hour 12. Areas use trapezoids on the shared sampling grid.')}</small>
     </div>
     <small>${t('첫 번째 입력은 같은 교차시험의 하루 한 번 평균을 이용합니다. 지연은 별도 식이 연구에서 가져온 가설입니다. 이 자료만으로 정점 차이의 원인이나 개인 반응은 알 수 없습니다.', 'The first input uses the once-daily mean of the same crossover. Delay is a hypothesis from another food study. The peak difference cannot establish its own cause or predict individual responses.')}</small>
+    <div class="xp-links-row">${S.WorldView.research(t, 'trialTransfer')}</div>
     <details><summary>${t('공개 자료와 이용 조건', 'Data and license')}</summary><small>${D.source}</small></details>
    </div>`;
   }

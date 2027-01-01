@@ -1,5 +1,9 @@
 # Public-data checks for the studio
 
+[Daily plasma exposure and glucose targets](../../docs/research/trial-transfer.html) · [Generate the bilingual paper](cohort_transfer_paper.py) · [Export aggregate CSVs](cohort_transfer_tables.py)
+
+Run `python -m tools.evidence.cohort_transfer_paper --check` and `python -m tools.evidence.cohort_transfer_tables` for the two score archives. Use `--csv targets` for 73 comparisons or `--csv samples` for 22 scheduled plasma means, forecasts and source credit. The converted profiles and waveform derivatives are CC BY-SA 4.0.
+
 [Replay historical conditions](https://yj-yu.github.io/human-worldmodel/?lang=en#world/trial/replay) with local, editable synthetic profiles. [Compare generated groups](https://yj-yu.github.io/human-worldmodel/?lang=en#world/trial/population) · [Published endpoints](https://yj-yu.github.io/human-worldmodel/?lang=en#world/trial/transfer) · [Two plasma peaks](https://yj-yu.github.io/human-worldmodel/?lang=en#world/trial/peaks) · [Rebuild the aggregate snapshot](cohort_transfer_browser.py)
 
 [One or two daily peaks](EXPOSURE_COHORT_SPLIT.md) compares [two plasma histories](../../src/human_worldmodel/trials/split.py) with an [empirical transfer](cohort_split.py). [Plan](EXPOSURE_COHORT_SPLIT_PLAN.md) · [Score all 22 samples](cohort_split_score.py)

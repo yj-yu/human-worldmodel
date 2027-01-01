@@ -18,6 +18,8 @@ from tools.evidence import cohort_pioneer_paper as pioneer
 from tools.evidence import cohort_rates_paper as rates
 from tools.evidence import cohort_rates_tables as summaries
 from tools.evidence import cohort_safepak_rates as hits
+from tools.evidence import cohort_transfer_paper as transfer
+from tools.evidence import cohort_transfer_tables as transfer_tables
 
 
 class Review(HTMLParser):
@@ -609,3 +611,120 @@ def test_effisaem_csvs_roundtrip_counts_errors_and_published_precision():
         if row["contrast"] == "sex":
             assert observed < lo and observed < 0 < forecast
     assert all("profile" not in row and "patient_id" not in row for row in rows + cases)
+
+
+def test_replay_paper_links_verified_aggregates_and_two_offline_csvs(monkeypatch):
+    d = transfer_tables.read()
+    html = transfer.render()
+    assert transfer.PAGE.read_text() == html
+    assert "default-src 'none'" in html and "&amp;lt;" not in html
+    v = Review()
+    v.feed(html)
+    assert v.languages == {"ko", "en"}
+    assert v.figures == 3 and v.rows == [5, 5, 6, 7, 6, 8, 4]
+    assert v.ids == {
+        "ko",
+        "en",
+        "timing",
+        "bound",
+        "profiles",
+        "rates",
+        "missing",
+        "strata",
+        "checks",
+        "sources",
+    }
+    index = transfer.PAGE.with_name("index.html").read_text()
+    assert index.count('href="trial-transfer.html"') == 1
+    for h in (transfer.KOTITLE, transfer.ENTITLE):
+        assert h in index and h in html
+    csvs = []
+    for link in v.links:
+        if link.startswith(paper.ROOT):
+            assert (paper.HERE / link.removeprefix(paper.ROOT)).is_file()
+        elif link.startswith("./"):
+            assert transfer.PAGE.with_name(link.removeprefix("./")).is_file()
+        elif link.startswith("data:text/csv;charset=utf-8;base64,"):
+            csvs.append(base64.b64decode(link.split(",", 1)[1], validate=True).decode())
+        else:
+            assert link.startswith(("https://", "../?lang=auto#world/trial"))
+    assert csvs == [transfer_tables.render(k) for k in ("samples", "targets")]
+    assert all(paper.SITE + k in v.links for k, _, _ in transfer.refs())
+    for key in ["FORECAST", "RESULT", "SCHEDULE", "MEANS"]:
+        assert paper.BASE + "/commit/" + getattr(transfer_tables, key) in v.links
+    for key, record in d["transfer_baseline"]["sources"].items():
+        assert "https://doi.org/" + record["doi"] in v.links, key
+    assert "https://creativecommons.org/licenses/by-sa/4.0/" in v.links
+    assert "https://doi.org/10.5281/zenodo.18480677" in v.links
+    assert all(
+        a in transfer.timing(d)
+        for a in ["16.65", "4.71", "3.14", "71.7%", "855.32", "−33.32", "+32.48"]
+    )
+    assert all(
+        a in transfer.ceiling(d) for a in ["8.54", "8.86", "25.58", "9.45", "13.67"]
+    )
+    assert all(
+        a in transfer.rates(d) for a in ["−2.08", "+6.42", "26.41%", "10.54", "12.71"]
+    )
+    assert all(
+        a in transfer.missing(d)
+        for a in ["42.35%", "42.41%", "58.87%", "40.95%", "73.24%", "−1.631", "+0.335"]
+    )
+    assert all(a in transfer.strata(d) for a in ["+10.50", "−1.31", "49.49%", "20.31%"])
+    assert all(
+        a in transfer.secondary(d)
+        for a in ["+0.148", "−0.095", "−3.69", "17.11", "39.80%", "23.54%"]
+    )
+    for k in transfer_tables.DIGEST:
+        with monkeypatch.context() as m:
+            m.setitem(transfer_tables.DIGEST, k, "stale")
+            with pytest.raises(ValueError, match=k):
+                transfer.render()
+
+
+def test_replay_csv_preserves_different_analysis_populations_and_scales():
+    data = transfer_tables.read()
+    rows = list(csv.DictReader(io.StringIO(transfer_tables.render("targets"))))
+    assert len(rows) == 73
+    assert {r["paper_doi"] for r in rows} == set(transfer_tables.DOI.values())
+    for row in rows:
+        assert float(row["prediction_minus_report"]) == pytest.approx(
+            float(row["predicted"]) - float(row["reported"]), abs=1e-7
+        )
+        if row["study"] == "italy":
+            assert row["denominator_n"] == ""
+        if row["population"] == "all" and row["study"] == "fdc":
+            assert row["study_arm_n"] == "1719"
+            assert row["denominator_n"] == (
+                "1719" if row["visit"] == "month_6" else "1438"
+            )
+        if row["study"] == "early":
+            assert row["denominator_n"] == "136" and row["use"] == "descriptive"
+        if row["study"] == "japan":
+            assert "25_minus_10" in row["endpoint"] and row["unit"] in ("pp", "mg/dL")
+    for name, mean in data["transfer_score"]["mean_absolute_pp"].items():
+        errors = [
+            abs(float(r["prediction_minus_report"]))
+            for r in rows
+            if r["use"] == "primary" and r["model"] == transfer_tables.IDS[name]
+        ]
+        assert len(errors) == 2 and np.mean(errors) == pytest.approx(mean, abs=1e-7)
+    sampled = list(csv.DictReader(io.StringIO(transfer_tables.render("samples"))))
+    assert len(sampled) == 22 and sum(int(r["late"]) for r in sampled) == 10
+    q = data["split_score"]
+    t = np.array([float(r["hours"]) for r in sampled])
+    y = np.array([float(r["mean_ng_ml"]) for r in sampled])
+    assert all(r["attribution"] == q["credit"] for r in sampled)
+    assert t.tolist() == q["hours"] and y.tolist() == q["plasma_ng_ml"]
+
+    def area(z):
+        return np.sum(np.diff(t) * (z[:-1] + z[1:]) / 2)
+
+    assert area(y) == pytest.approx(q["observed"]["area"])
+    for model, scores in q["scores"].items():
+        yhat = np.array([float(r[model + "_ng_ml"]) for r in sampled])
+        err = np.array([float(r[model + "_error_ng_ml"]) for r in sampled])
+        assert err == pytest.approx(yhat - y, abs=1e-8)
+        assert area(yhat) == pytest.approx(scores["profile"]["area"])
+        assert abs(err[t > 12]).mean() == pytest.approx(scores["evening"]["mae"])
+        assert abs(err).mean() == pytest.approx(scores["all"]["mae"])

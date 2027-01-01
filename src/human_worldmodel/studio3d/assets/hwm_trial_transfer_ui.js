@@ -107,6 +107,7 @@
      <div id="xp-vp-tr-study-panel" class="vp-lab" hidden>
        <div class="tr-space"><h4>${t('공개 연구와 사전 예측', 'Published vs frozen')}</h4>${V.link('COHORT_TRANSFER', t('출처', 'Sources'))}</div>
        <small>${t('연구별 초기값을 맞춘 별도 가상군입니다. 개인 입력과 모집 설정을 바꿔도 이 비교는 유지됩니다.', 'These reconstructed study samples are fixed across edits to the individual and recruitment settings.')}</small>
+       <div class="xp-links-row">${S.WorldView.research(t, 'trialTransfer')}</div>
        <div id="xp-vp-tr-compare" class="tr-board"></div>
        <div id="xp-vp-tr-slice" class="tr-board" hidden>
          <div class="tr-space"><b>${t('중국 연구 · 6개월', 'China · Month 6')}</b>${select('slice-mode', t('하위 집단 비교', 'Subgroups'), { age: t('연령', 'Age'), bmi: 'BMI', baseline: t('초기 HbA1c', 'Starting HbA1c') })}</div>

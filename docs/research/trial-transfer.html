@@ -1,0 +1,543 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>하루 약물 노출량이 맞아도 두 번째 정점은 틀릴 수 있다 · A small error in daily exposure can hide a large error in the second peak · Human World Model</title>
+<style>:root{color:#17363d;background:#f7f7f2;font:17px/1.6 Arial,"Noto Sans CJK KR",sans-serif;--teal:#00655a;--orange:#a43d15;--line:#c9d6d1;--dim:#455e62}
+*{box-sizing:border-box}
+body{max-width:1296px;padding:0 clamp(16px,4vw,60px) 54px;margin:auto;overflow-wrap:anywhere;word-break:keep-all}
+a{color:var(--teal);text-underline-offset:4px}
+nav,.picker,footer,.legend,.links{display:flex;gap:8px;align-items:center}
+nav{height:76px;font-size:.87rem;border-bottom:2px solid var(--teal)}
+nav a{margin-right:auto;text-decoration:none;font-weight:bold}
+input{position:absolute;width:1px;height:1px;clip-path:inset(50%);margin:0}
+label{font-size:.87rem;border-radius:5px;padding:7px 14px;font-weight:bold;color:var(--teal);cursor:pointer}
+label:hover{background:#dfebe6}
+#ko:checked~nav [for=ko],#en:checked~nav [for=en],#h30:checked~.picker [for=h30],#h60:checked~.picker [for=h60],#h120:checked~.picker [for=h120]{color:white;background:var(--teal)}
+#ko:checked~main [lang=en],#en:checked~main [lang=ko],#ko:checked~footer [lang=en],#en:checked~footer [lang=ko],.result{display:none}
+#h30:checked~.t30,#h60:checked~.t60,#h120:checked~.t120{display:block}
+#ko:focus-visible~nav [for=ko],#en:focus-visible~nav [for=en],#h30:focus-visible~.picker [for=h30],#h60:focus-visible~.picker [for=h60],#h120:focus-visible~.picker [for=h120],a:focus-visible,summary:focus-visible{outline:3px solid var(--orange);outline-offset:4px}
+header{padding:44px 0 25px;max-width:980px}
+.kicker,.tag{font-size:.77rem;letter-spacing:.07em;font-weight:bold;color:var(--teal)}
+h1,h2,figcaption{letter-spacing:-.03em;line-height:1.26;text-wrap:balance}
+h1{font-size:clamp(2rem,4.3vw,3.35rem);margin:.36em 0}
+h1 [lang=en],h2 [lang=en]{font-family:Georgia,serif;font-weight:normal}
+h2{margin:1.55em 0 .5em;font-size:clamp(1.36rem,2.7vw,1.95rem)}
+p{margin:.6em 0}
+header p{font-size:1.14rem;max-width:870px}
+.note,.guide,.secondary,small,footer,.legend,.checks b{font-size:.87rem;color:var(--dim)}
+.note{margin-top:1.1em}
+.links{margin-top:22px;gap:12px 26px;flex-wrap:wrap}
+.links a:first-child{padding:11px 20px;border-radius:5px;background:var(--teal);color:white;text-decoration:none;font-weight:bold}
+.picker{gap:4px;border-top:1px solid var(--line);padding:19px 0 10px;flex-wrap:wrap}
+.picker>b{margin-right:10px}
+.result{font-variant-numeric:tabular-nums}
+.forests,.tables,.text{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:14px 0}
+figure,table{border-top:3px solid var(--teal);background:white;margin:0}
+figure{padding:22px 24px;--first:94px;--last:155px}
+figcaption{font-size:1.26rem;font-weight:700}
+.tag{vertical-align:middle;margin-right:14px}
+.secondary{margin:.35em 0 1em}
+.estimate{display:grid;grid-template-columns:var(--first) 1fr var(--last);align-items:center;border-top:1px solid #e2e9e5;font-size:.95rem}
+.estimate b,small{display:block;line-height:1.45}
+small{font-size:.74rem}
+.gain,.legend b{--tone:var(--teal)}
+.loss,.legend strong{--tone:var(--orange)}
+.plot{position:relative;height:65px;background:linear-gradient(to right,transparent calc(50% - .6px),#789090 calc(50% - .6px),#789090 calc(50% + .6px),transparent calc(50% + .6px))}
+.plot i,.plot b{display:block;position:absolute;top:50%;color:var(--tone);transform:translateY(-50%)}
+.plot i{height:11px;border-left:2px solid;border-right:2px solid;background:linear-gradient(currentColor,currentColor) no-repeat center/100% 2px}
+.plot b{margin-left:-5px;width:10px;height:10px;background:currentColor;border-radius:50%}
+.axis{display:flex;justify-content:space-between;margin:0 var(--last) 0 var(--first);font-size:.72rem;color:var(--dim);border-top:1px solid var(--line)}
+.axis span:nth-child(2){position:absolute;left:50%;transform:translateX(-50%)}
+.axis{position:relative}
+.value{text-align:right;white-space:nowrap}
+.value b,.legend strong,.legend b{color:var(--tone)}
+.legend{justify-content:center;text-align:center;gap:24px;font-size:.82rem}
+.legend b,.legend strong{white-space:nowrap}
+.tables{grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 26px}
+table{font-size:.84rem;border-collapse:collapse;line-height:1.32;width:100%}
+caption{text-align:left;font-weight:bold;font-size:1rem;margin-bottom:.55rem}
+caption small{display:inline;margin-left:6px;font-weight:normal}
+th,td{text-align:right;padding:10px 7px;border-bottom:1px solid #dee6e1;white-space:nowrap}
+th:first-child{text-align:left;white-space:normal}
+thead th{color:var(--teal)}
+th small{font-size:.69rem;font-weight:normal}
+tbody tr:nth-child(even){background:#e8f1eb}
+summary{color:var(--teal);cursor:pointer;font-weight:bold;padding:.85em 0}
+details{border-top:1px solid var(--line)}
+.checks b{display:block;margin-bottom:6px}
+.text{gap:10px 36px}
+.text h3{margin:12px 0 .5em}
+.text p{font-size:.96rem}
+article{margin-top:3em;border-top:2px solid var(--teal)}
+.refs{font-size:.83em;color:var(--dim)}
+.refs li{margin:.5em 0}
+footer{justify-content:space-between;border-top:1px solid var(--line);padding-top:18px;flex-wrap:wrap;margin-top:2.5em}
+@media(max-width:1180px){
+ .tables{gap:10px}
+ table{font-size:.79rem}
+ th,td{padding:10px 4px}
+ figure{padding:18px;--first:80px;--last:146px}
+}
+@media(max-width:1030px){
+ body{max-width:800px}
+ .forests,.tables,.text{grid-template-columns:1fr}
+ .tables{gap:26px}
+ table{font-size:.94rem}
+ th,td{padding:10px}
+ .text{gap:0}
+}
+@media(max-width:620px){
+ :root{font-size:16px}
+ nav{height:64px;gap:4px}
+ label{padding:8px 10px}
+ header{padding:28px 0 16px}
+ header p{font-size:1.04rem}
+ .links{font-size:.92rem}
+ .picker{font-size:.88rem}
+ .picker>b{display:block;width:100%}
+ .legend{display:grid;grid-template-columns:1fr 1fr;gap:6px;justify-items:start}
+ .legend strong{grid-column:2;grid-row:1;justify-self:end}
+ .legend>span{grid-column:1/-1;text-align:left}
+ figure{padding:16px 14px;--first:0;--last:0}
+ .estimate{grid-template-columns:1fr auto;padding-top:12px}
+ .site small{display:inline;margin-left:6px}
+ .site b{display:inline}
+ .value small{font-size:.71rem}
+ .plot{grid-column:1/-1;grid-row:2;height:34px}
+ table{font-size:clamp(12px,3.45vw,15px)}
+ th,td{padding:9px 3px}
+}
+@media(max-width:370px){
+ body{padding:0 12px 30px}
+ nav{font-size:.82rem}
+ nav label{font-size:.8rem;padding:7px}
+ .site small{display:block;margin-left:0}
+ .estimate{font-size:.9rem}
+ th,td{padding:8px 2px}
+ th small{font-size:10px}
+}
+@page{size:A4;margin:14mm}
+@media print{
+ :root{font-size:10pt;line-height:1.38;background:white}
+ body{padding:0;max-width:none}
+ nav,input,.picker,.links,details,footer{display:none}
+ header{padding:0 0 10px}
+ h1{font-size:24pt}
+ h2{font-size:17pt}
+ figure{padding:10px;--first:56px;--last:106px}
+ .forests,.text{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .legend{display:flex;gap:10px}
+ .estimate{grid-template-columns:var(--first) 1fr var(--last);font-size:9pt;padding:0}
+ .plot{grid-area:auto;height:43px;background:none}
+ .plot i{background:none}
+ .plot i:after{content:"";display:block;border-top:1px solid;position:relative;top:5px}
+ .plot b{border:4px solid}
+ .plot:before{content:"";position:absolute;left:50%;border-left:1px solid #789090;height:100%}
+ small,.value small,th small{font-size:7pt}
+ .tables{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ caption{font-size:9pt}
+ table{font-size:7.7pt}
+ th,td{padding:6px 2px}
+ article{break-before:page;margin-top:0}
+ .text p{font-size:10.2pt}
+ a{color:inherit}
+}
+
+body{max-width:1210px;font-variant-numeric:tabular-nums}
+header{max-width:1020px;padding:34px 0 12px}
+header p{max-width:955px}
+.part{padding:35px 0;border-top:2px solid var(--teal)}
+.part h2{margin:.35em 0 .62em}
+h3{font-size:1.13rem;margin:1.22em 0 .38em;line-height:1.3;letter-spacing:-.02em}
+table,figure,.summary{margin:14px 0 18px}
+th,td{padding:9px 7px}
+thead small{color:#43636c}
+.summary,.duo,.trio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px}
+.summary,.trio{grid-template-columns:repeat(3,minmax(0,1fr))}
+.summary div{padding:12px 14px;background:#e2ede7;border-top:3px solid var(--teal)}
+.summary b{display:block;font:normal 2.2rem Georgia,serif;color:var(--teal)}
+.summary small{font-size:.82rem;color:#264c46}
+.duo figure,.trio figure{padding:14px 15px;margin:0}
+figcaption{font-size:1rem;display:flex;align-items:baseline;justify-content:space-between;gap:5px}
+figcaption small{font-size:.76rem;letter-spacing:0;font-weight:normal}
+svg{display:block;width:100%;height:auto}
+figcaption+svg{margin-top:6px}
+svg text{font-family:Arial,sans-serif;fill:#36505d}
+.trio{gap:12px;margin-top:12px}
+.k{font-weight:bold;display:flex;gap:7px;align-items:center}
+.keys{display:flex;flex-wrap:wrap;gap:5px 18px;font-size:.82rem;margin:.75rem 0}
+.k i{width:11px;height:11px;border-radius:3px;background:var(--ink)}
+p.hint{font-size:.86rem;color:#475e65;line-height:1.5;margin:.62em 0 .8em}
+.side{border-left:3px solid var(--teal);padding-left:15px;font-size:.9rem}
+.linkset{margin:14px 0;display:flex;gap:10px 24px;flex-wrap:wrap;font-size:.94rem}
+.heat{background:white;padding:16px}
+.heat>div{display:grid;grid-template-columns:189px 1fr 67px;gap:10px;align-items:center;font-size:.89rem}
+.heat .bands{display:grid;grid-template-columns:repeat(15,1fr);gap:2px}
+.bands i{height:1.42rem;border-radius:1.5px}
+.heat b{text-align:right}
+.heat small{display:flex;justify-content:space-between}
+.heat .row{padding-block:3px}
+.heat figcaption{margin-bottom:8px}
+.fit{background:#e9f0ed;padding:12px 16px;font-size:.96rem}
+.fit b{font-weight:600;color:var(--teal)}
+.footnotes{font-size:.89rem;line-height:1.6}
+.refs{padding-left:1.4em}
+.refs li{padding:3px 0}
+@media(max-width:830px){
+ .trio{grid-template-columns:1fr 1fr}.summary{gap:5px}
+ .summary b{font-size:1.76rem}.summary div{padding:9px 8px}
+}
+@media(max-width:690px){
+ .duo,.trio{grid-template-columns:100%}
+ .summary{grid-template-columns:100%}
+ .summary div{display:grid;grid-template-columns:103px 1fr;align-items:center;padding:6px 10px}
+ .summary b{font-size:1.65rem}
+ .part{padding:23px 0}
+ .heat{padding:10px 7px}.heat>div{grid-template-columns:97px 1fr 45px;gap:5px;font-size:.78rem}
+ .heat .bands{gap:1px}
+ td,th{padding:7px 3px}
+ th{white-space:normal}
+ .linkset{gap:7px 16px}
+ th small{font-size:10.5px}
+}
+@media(max-width:420px){
+ table{font-size:clamp(10.4px,3.12vw,12px)}
+ td,th{padding:7px 1.5px}
+ .heat>div{grid-template-columns:86px 1fr 39px;gap:4px;font-size:.73rem}
+ th small{font-size:9px}
+ .bands i{height:1.3rem}
+}
+@media print{
+ :root{font-size:10pt;line-height:1.42}
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ body{max-width:none;padding:0}
+ header{padding:3px 0 5px}
+ nav,input,footer,.linkset{display:none}
+ .part{break-before:page;padding:10px 0 0}
+ figure,table,.fit,.summary{break-inside:avoid}
+ td,th{padding:5px 4px}
+ table{font-size:8.9pt}
+ .duo,.trio{gap:10px}
+ .duo figure,.trio figure{padding:9px}
+ .heat>div{grid-template-columns:155px 1fr 50px}
+ .summary b{font-size:1.95rem}
+ .summary div{padding:9px}
+ .summary,table{margin:9px 0 11px}
+ .part{padding-top:9px}
+ .part h2{margin:.25em 0 .48em}
+ header p{font-size:1.05rem}
+ h1{font-size:22pt}
+ .side{line-height:1.35}
+ .fit{padding:9px 12px}
+ #updates td,#updates th{padding:3.2px 4px}
+ #updates p{line-height:1.36}
+ #updates table{font-size:8.6pt;margin:8px 0}
+ #updates caption{margin-bottom:5px}
+ .footnotes{font-size:9.4pt}
+ h2{margin:.9em 0 .42em}
+}
+
+main{max-width:990px;margin:auto}
+header{padding-top:31px}
+.byline,.hint,.refs{color:#405c64;font-size:.92rem}
+h1{font-size:clamp(1.9rem,4.3vw,3.25rem);letter-spacing:-.045em}
+h1 [lang=en]{letter-spacing:-.032em}
+h2{letter-spacing:-.037em}
+.kicker{display:flex;align-items:center;gap:12px}
+header .kicker:before{content:'';display:inline-block;width:24px;height:9px;background:var(--teal)}
+.summary>div:first-child{background:#183944;color:#fff;border-color:#183944}
+.summary>div:first-child b,.summary>div:first-child small{color:#fff}
+.summary>div:last-child{background:#fae9dc;border-color:var(--orange)}
+.summary>div:last-child b,.rust{color:var(--orange)}
+.deep{color:var(--teal)}
+.ink{color:#244460}
+.part{padding:26px 0}
+.byline{margin:0 0 17px}
+.side{margin-top:16px}
+.eq{padding:.72em .8em;background:#e7efeb;font:normal 1.15em/1.48 Georgia,serif;text-align:center;letter-spacing:.01em}
+.eq span{display:block}
+.caution{border-left:3px solid var(--orange);padding:11px 16px;background:#faeddf}
+figure{padding:16px 21px}
+figcaption{display:block;font-size:1.04rem}
+figure svg{font-size:13px}
+figcaption small{margin-top:4px}
+.hero{display:grid;grid-template-columns:1.02fr 1fr;gap:14px 28px}
+.hero figcaption{grid-column:1/-1}
+.hero .explain{align-self:center}
+.explain p{font-size:1rem;margin:0 0 1em}
+.explain b{display:block;margin-bottom:.35em}
+.explain p:last-child{margin-bottom:0}
+.paths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 27px;margin:9px 0}
+.paths p{font-size:.88rem;margin:0 0 7px}
+.paths strong{display:block;font-size:.9rem}
+.tone{color:var(--teal);font-weight:700}
+.refs{line-height:1.55}
+.refs li{padding:4px 0}
+#sources a{overflow-wrap:anywhere}
+#sources ul{margin-top:7px;padding-left:1.25em}
+#sources li{padding:2px 0}
+.duo{gap:13px}
+.duo figcaption small{color:var(--dim)}
+.legend{gap:8px 17px;justify-content:flex-start;flex-wrap:wrap}
+.legend b:before{content:'';width:19px;height:0;display:inline-block;border-top:3px solid;margin-right:6px;vertical-align:middle}
+.legend b.rust:before{border-top-style:dashed}
+.bar{display:grid;grid-template-columns:12.7em minmax(32px,1fr) 4em;align-items:center;gap:7px;font-size:.9rem;margin:9px 0}
+.bar i{background:#e4edec;display:block;height:12px}
+.bar i:before{display:block;height:100%;width:var(--w);background:var(--ink);content:""}
+.bar b{text-align:right}
+.diagram{margin:12px 0 3px;display:grid;gap:6px}
+.range-row{display:grid;grid-template-columns:114px 1fr 153px;gap:9px;align-items:center;font-size:.83rem;padding-block:5px;border-top:1px solid #e1eae7}
+.range-row strong{text-align:right}
+.rail{position:relative;height:24px;background:repeating-linear-gradient(to right,#dfe5df 0 1px,transparent 1px 25%);border-right:1px solid #dfe5df}
+.rail:before{content:'';position:absolute;top:0;bottom:0;left:50%;border-left:1px solid #426f74}
+.rail i,.rail b,.rail em{position:absolute;display:block;top:50%;transform:translate(-50%,-50%)}
+.rail i{height:7px;background:#a5d9cb;border-radius:2px;transform:translateY(-50%)}
+.rail b{height:11px;width:11px;border-radius:1px;transform:translate(-50%,-50%) rotate(45deg);background:var(--teal)}
+.rail em{height:12px;width:12px;border-radius:50%;background:var(--orange);border:1px solid white}
+.bounds{display:flex;justify-content:space-between;font-size:.78rem;color:#425e60}
+.keyrow{border:0;color:#36545b;padding:0}
+.cardhead{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+nav a{display:inline-flex;align-items:center}
+.guide{font-size:.88em;line-height:1.45}
+#registry tbody th a{white-space:nowrap}
+#registry td{white-space:nowrap}
+.tight{font-size:.9em}
+@media(max-width:735px){
+ .hero,.paths{grid-template-columns:1fr;gap:12px}
+ .hero svg{max-width:445px;margin:auto}
+ .summary div{grid-template-columns:110px 1fr}
+ .part{padding-block:20px}
+ .range-row{grid-template-columns:91px 1fr 133px;font-size:.76rem}
+ .eq{font-size:1.01em}
+ figure{padding:13px}
+}
+@media(max-width:530px){
+ .range-row{grid-template-columns:1fr auto;gap:4px;font-size:.83rem}
+ .rail,.bounds{grid-column:1/-1;grid-row:2}
+ .part h2{font-size:1.38rem}
+ .byline,.refs{font-size:.85em}
+ th,td{white-space:normal;overflow-wrap:anywhere}
+ .caution{padding:10px 12px}
+ .hero{padding:11px}
+ .bar{grid-template-columns:8.9em 1fr 4em;font-size:.77rem}
+ #registry td span.sep{display:block;font-size:0}
+ #registry table{font-size:clamp(11px,2.75vw,14px)}
+ #registry td{padding:6px 1.5px}
+ .eq{font-size:.94rem}
+}
+@media print{
+ :root{font-size:10.9pt;line-height:1.49}
+ h1{font-size:2.48rem}
+ .part{padding:12px 0 0}
+ h3{margin-top:14px}
+ header{padding-top:6px}
+ header p{font-size:1.08em}
+ .byline,.hint,.refs{font-size:.92em}
+ .linkset{display:none}
+ figure{padding:12px 16px;margin-block:14px}
+ .hero{gap:7px 19px}
+ .explain p{font-size:.97rem}
+ .paths{gap:11px 20px}
+ .paths p{font-size:.9rem}
+ .eq{padding:.48em}
+ th,td{padding:6px 4px}
+ table{font-size:9.8pt}
+ .summary small{font-size:.91em}
+ .tight{font-size:.96em}
+ .diagram{gap:2px}
+ .range-row{grid-template-columns:106px 1fr 136px;gap:8px;padding-block:4px;font-size:.85rem}
+ .guide{font-size:.88em}
+ #population table,#cases table,#subgroups table{margin-block:16px}
+ #population td,#cases td,#subgroups td{padding-block:7px}
+ #cases .bar{margin-block:13px}
+ .summary div{padding-block:12px}
+ header .byline{margin-bottom:19px}
+ @page{margin:15.5mm 15mm 18mm;
+  @bottom-left{content:"HUMAN WORLD MODEL   /   78    ·    RESEARCH DRAFT";font:8.3pt Arial;color:#335d62}
+  @bottom-right{content:counter(page) "  /  " counter(pages);font:8.4pt Arial;color:#335d62}}
+}
+
+main{font-variant-numeric:tabular-nums}
+h1,h2{text-wrap:balance}
+h1{max-width:18em;font-size:clamp(1.7rem,4.2vw,2.95rem)}
+.summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.summary div{display:block}
+.summary b{font-size:clamp(1.2rem,3.2vw,1.77rem);display:block;letter-spacing:-.032em}
+.download{display:inline-flex;gap:9px;align-items:center;border-radius:9px;padding:7px 12px;font-size:.93em;border:1px solid #749892}
+.download:hover{background:#e5f4ef}
+.measure{display:block;width:100%;height:auto;max-width:850px;margin:14px auto 0}
+.measure text{font:500 16px system-ui,sans-serif;fill:#475967}
+.leg{display:flex;gap:5px 20px;flex-wrap:wrap;align-items:center;margin:8px 0;font-size:.88em}
+.leg b{display:inline-flex;align-items:center;gap:6px;font-weight:520}
+.leg i{display:inline-block;width:20px;height:3px;border-radius:2px;background:#0d756d}
+.leg b:first-child i{background:#ad4817;width:9px;height:9px;border-radius:100%}
+.leg b:last-child i{height:0;background:none;border-top:2px dashed #49679a}
+.graph-ticks,.gaprow{display:grid;grid-template-columns:7em minmax(0,1fr) 7em;align-items:center;gap:14px;font-size:.91em;margin-top:7px}
+.track{position:relative;height:24px;background:linear-gradient(transparent 47%,#bfcaca 47% 54%,transparent 54%)}
+.track i,.track em,.track span{display:block;position:absolute;top:50%;transform:translate(-50%,-50%)}
+.track i{height:7px;background:#74b7ad;border-radius:5px}
+.track em{background:#0b655e;width:12px;height:12px;transform:translate(-50%,-50%) rotate(45deg)}
+.track span{background:#b04c19;border-radius:50%;width:13px;height:13px}
+.graph-ticks>div,.gaprow>div:last-child{display:flex;justify-content:space-between;text-align:right;gap:6px}
+.graph-ticks{line-height:1.2;font-size:.91em;color:#526463}
+.graph-ticks span{flex:1;text-align:center}
+.graph-ticks span:first-child{text-align:left}
+.graph-ticks span:last-child{text-align:right}
+.pair-axis .track:before{content:"";position:absolute;left:50%;width:1px;height:100%;background:#31586b}
+.gaprow strong{font-weight:580}
+#sources .refs{margin:10px 0;padding-left:1.3em}
+#sources li{margin-bottom:6px}
+#sources a{overflow-wrap:anywhere}
+#rates td:last-child,#timing td:nth-child(3){font-weight:600;color:var(--teal)}
+table{line-height:1.4}th,td{padding:8px 5px}
+@media(max-width:680px){
+ figure{padding:10px}
+ .measure text{font-size:23px}
+ .leg{gap:4px 10px;font-size:.82em}
+ .graph-ticks,.gaprow{grid-template-columns:minmax(0,1fr) 7em;gap:3px;margin:9px 0;font-size:.9em}
+ .graph-ticks>div:first-of-type,.track{grid-column:1/-1;grid-row:2}
+ .graph-ticks>div:first-of-type{margin-top:7px}
+ .gaprow{border-top:1px solid #d4dede;padding-top:6px}
+ table{font-size:clamp(10.8px,2.93vw,14px);line-height:1.3}
+ th,td{padding:7px 2px;word-break:normal}
+ .summary{grid-template-columns:1fr}
+ .eq{font-size:1em;overflow-wrap:anywhere}
+}
+@media(max-width:364px){
+ .leg{gap:5px}
+ th,td{padding-inline:1px}
+}
+@media print{
+ :root{font-size:11.7pt;line-height:1.54}
+ h1{font-size:25pt}
+ .hint{font-size:.94em}
+ .part{padding-top:14px}
+ p{margin-block:12px}
+ th,td{padding:6px 5px}
+ table{font-size:10pt}
+ .download{display:none}
+ .gaprow,.graph-ticks{margin-top:7px}
+ .measure{max-height:217px;margin:6px auto}
+ #sources li{margin-bottom:7px}
+}
+</style></head>
+<body><input type="radio" id="ko" name="language" checked>
+<input type="radio" id="en" name="language">
+<nav><a href="./index.html">Human World Model</a><label for="ko" lang="ko">한국어</label><label for="en" lang="en">English</label></nav>
+<main>
+<header><div class="kicker">HUMAN WORLD MODEL &nbsp; / &nbsp; 78 &nbsp; · &nbsp; <span lang="ko">엠파글리플로진</span><span lang="en">Empagliflozin</span></div>
+<h1><span lang="ko">하루 약물 노출량이 맞아도 두 번째 정점은 틀릴 수 있다</span><span lang="en">A small error in daily exposure can hide a large error in the second peak</span></h1>
+<div class="byline"><span lang="ko">가상 환자 연구 · 혈장 농도와 혈당 조절 · 동료 평가 전 초안</span><span lang="en">Virtual patients · Plasma timing and glucose control · Research draft before peer review</span></div></header>
+<p><span lang="ko">엠파글리플로진을 하루에 두 번 복용한 교차시험에서 가장 높은 혈장 평균은 첫 구간 83.00, 두 번째 구간 48.88 ng/mL였다. 두 번 다 같은 흡수를 가정하자 두 정점의 높이가 같아졌다. 그래도 하루 동안의 곡선 아래 면적(AUC)은 0.10%만큼만 빗나갔다.</span><span lang="en">In a twice-daily empagliflozin crossover, the highest mean plasma concentrations were 83.00 and 48.88 ng/mL in the first and second intervals. Assuming identical absorption gave equal peaks. Yet it missed the 24-hour area under the curve (AUC) by only 0.10%.</span></p>
+<figure>
+      <figcaption><span class="tag">FIG. 1</span><span lang="ko">5일째 혈장 농도와 같은 시각의 예측값 (ng/mL)</span><span lang="en">Day 5 plasma concentrations at the sampling times (ng/mL)</span></figcaption>
+      <div class="leg"><b><i></i><span lang="ko">관측</span><span lang="en">Observed</span></b><b><i></i><span lang="ko">두 번째 지연</span><span lang="en">Delay</span></b><b><i></i><span lang="ko">같은 흡수</span><span lang="en">Identical inputs</span></b></div>
+      <svg aria-hidden="true" class="measure" viewBox="0 0 780 242" xmlns="http://www.w3.org/2000/svg">
+      <rect x="393" y="22" width="349" height="181" fill="#e7efea"/>
+      <path d="M44 203H742" stroke="#c1d1d2"/><text text-anchor="end" x="34" y="208">0</text><path d="M44 143H742" stroke="#c1d1d2"/><text text-anchor="end" x="34" y="148">30</text><path d="M44 83H742" stroke="#c1d1d2"/><text text-anchor="end" x="34" y="88">60</text><path d="M44 23H742" stroke="#c1d1d2"/><text text-anchor="end" x="34" y="28">90</text><text text-anchor="middle" x="44.0" y="232">0h</text><text text-anchor="middle" x="160.33333333333331" y="232">4h</text><text text-anchor="middle" x="276.66666666666663" y="232">8h</text><text text-anchor="middle" x="393.0" y="232">12h</text><text text-anchor="middle" x="509.3333333333333" y="232">16h</text><text text-anchor="middle" x="625.6666666666666" y="232">20h</text><text text-anchor="middle" x="742.0" y="232">24h</text><path d="M393 18V203" stroke="#7f817b" stroke-width="1.5" stroke-dasharray="4 5"/>
+      <polyline points="44.00,176.66 53.60,147.67 63.49,83.62 73.08,48.92 87.62,51.03 102.17,68.93 131.25,95.72 160.33,114.62 218.50,141.91 276.67,156.92 334.83,168.42 393.00,176.66 402.60,147.67 412.49,83.62 422.08,48.92 436.62,51.03 451.17,68.93 480.25,95.72 509.33,114.62 567.50,141.91 625.67,156.92 742.00,176.85" stroke="#49679a" stroke-width="3.5" fill="none" stroke-linejoin="round" stroke-dasharray="8 6"/><polyline points="44.00,171.34 53.60,142.71 63.49,78.97 73.08,44.53 87.62,46.94 102.17,65.07 131.25,92.99 160.33,112.55 218.50,140.45 276.67,155.66 334.83,167.24 393.00,175.63 402.60,165.50 412.49,139.05 422.08,117.59 436.62,102.95 451.17,98.57 480.25,99.31 509.33,107.19 567.50,128.70 625.67,146.89 742.00,171.53" stroke="#0d756d" stroke-width="3.5" fill="none" stroke-linejoin="round" stroke-dasharray="none"/><circle r="5.2" stroke="white" stroke-width="1.6" fill="#ad4817" cx="44.00" cy="164.07"/><circle r="5.2" stroke="white" stroke-width="1.6" fill="#ad4817" cx="53.60" cy="146.55"/><circle r="5.2" stroke="white" stroke-width="1.6" fill="#ad4817" cx="63.49" cy="72.92"/><circle r="5.2" stroke="white" stroke-width="1.6" fill="#ad4817" cx="73.08" cy="36.99"/><circle r="5.2" stroke="white" stroke-width="1.6" fill="#ad4817" cx="87.62" cy="39.65"/><circle r="5.2" stroke="white" stroke-width="1.6" fill="#ad4817" cx="102.17" cy="52.83"/><circle r="5.2" stroke="white" stroke-width="1.6" fill="#ad4817" cx="131.25" cy="86.20"/><circle r="5.2" stroke="white" stroke-width="1.6" fill="#ad4817" cx="160.33" cy="109.04"/><circle r="5.2" stroke="white" stroke-width="1.6" fill="#ad4817" cx="218.50" cy="137.21"/><circle r="5.2" stroke="white" stroke-width="1.6" fill="#ad4817" cx="276.67" cy="154.85"/><circle r="5.2" stroke="white" stroke-width="1.6" fill="#ad4817" cx="334.83" cy="166.35"/><circle r="5.2" stroke="white" stroke-width="1.6" fill="#ad4817" cx="393.00" cy="174.35"/><circle r="5.2" stroke="white" stroke-width="1.6" fill="#ad4817" cx="402.60" cy="168.23"/><circle r="5.2" stroke="white" stroke-width="1.6" fill="#ad4817" cx="412.49" cy="149.83"/><circle r="5.2" stroke="white" stroke-width="1.6" fill="#ad4817" cx="422.08" cy="139.33"/><circle r="5.2" stroke="white" stroke-width="1.6" fill="#ad4817" cx="436.62" cy="121.82"/><circle r="5.2" stroke="white" stroke-width="1.6" fill="#ad4817" cx="451.17" cy="109.57"/><circle r="5.2" stroke="white" stroke-width="1.6" fill="#ad4817" cx="480.25" cy="105.24"/><circle r="5.2" stroke="white" stroke-width="1.6" fill="#ad4817" cx="509.33" cy="115.82"/><circle r="5.2" stroke="white" stroke-width="1.6" fill="#ad4817" cx="567.50" cy="133.46"/><circle r="5.2" stroke="white" stroke-width="1.6" fill="#ad4817" cx="625.67" cy="145.83"/><circle r="5.2" stroke="white" stroke-width="1.6" fill="#ad4817" cx="742.00" cy="162.71"/>
+      </svg><div class="capline"><span lang="ko">건강한 성인 16명에게서 얻은 시점별 평균 22개. 0시간과 12시간에 5 mg씩 투여했다. 음영은 두 번째 투여 이후다.</span><span lang="en">22 means in 16 healthy adults. Each received 5 mg at hours 0 and 12. Shading marks the second interval.</span></div></figure>
+<div class="summary"><div><small><span lang="ko">12시간 이후 평균 절대 오차</span><span lang="en">Mean absolute error after 12 h</span></small><b>16.65 → 4.71</b><small><span lang="ko">ng/mL · 두 번째 입력만 늦춘 결과</span><span lang="en">ng/mL · Delaying the second input</span></small></div><div><small><span lang="ko">채혈 시점 10개 중 개선</span><span lang="en">Late samples with smaller errors</span></small><b>9 / 10</b><small><span lang="ko">16시간에는 오차가 더 커졌다.</span><span lang="en">The error grew at hour 16.</span></small></div></div>
+<p><span lang="ko">같은 문제가 혈당에서도 생길까? 다른 연구 두 건에서 가상 환자 간 변동을 더 넓게 잡았다. 두 연구 모두 목표에 도달한 비율이 올라갔다. 오차가 줄어든 곳은 한 곳뿐이었다.</span><span lang="en">We asked a related question about glucose. Allowing more unexplained variation in two other cohorts raised both target-rate predictions. It reduced the error in just one.</span></p>
+<p class="caution"><span lang="ko">서로 다른 연구의 집단 평균과 비율을 대조했다. 혈장 정점의 차이로 장기 혈당을 설명하거나 개인의 복용 방법을 정할 수 없다.</span><span lang="en">These checks concern group summaries from separate studies. They cannot link peak timing to long-term glucose control or guide an individual’s treatment.</span></p>
+<div class="linkset"><a href="../?lang=auto#world/trial/peaks"><span lang="ko">채혈 곡선</span><span lang="en">Two peaks</span> ↗</a><a href="../?lang=auto#world/trial/transfer"><span lang="ko">연구 대조</span><span lang="en">Study comparison</span> ↗</a><a href="../?lang=auto#world/trial/replay"><span lang="ko">가상 인물 편집</span><span lang="en">Edit a profile</span> ↗</a><a href="../?lang=auto#world/trial/population"><span lang="ko">모집군 바꾸기</span><span lang="en">Recruit a cohort</span> ↗</a></div><section class="part" id="timing"><div class="kicker">01 &nbsp; / &nbsp; <span lang="ko">혈중 이동</span><span lang="en">Plasma timing</span></div><h2><span lang="ko">하루 합계가 놓친 두 오차</span><span lang="en">Two errors hidden by a daily total</span></h2>
+<p><span lang="ko">Macha 등의 교차시험에서 같은 사람들이 하루 한 번 10 mg을 복용한 날의 평균 곡선을 반으로 줄였다. 12시간을 옮긴 복사본을 더하면 같은 입력이 반복되는 기준선이 된다. 하루 주기로 반복한다고 가정했다.</span><span lang="en">We halved the mean curve from the once-daily 10 mg period in the Macha crossover. Adding a copy shifted by 12 hours gave the equal-input reference. The template repeats every 24 hours and comes from the same people.</span></p>
+<figure><figcaption><span class="tag">FIG. 2</span><span lang="ko">구간별 면적의 오차가 서로 상쇄된다 (ng·h/mL)</span><span lang="en">Opposing area errors cancel (ng·h/mL)</span></figcaption>
+<div class="gaprow pair-axis"><strong><span lang="ko">전반</span><span lang="en">Early</span></strong><div aria-hidden="true" class="track"><i style="background:#0b655e;left:29.1765%;width:41.6470%"></i></div><b>−33.32</b></div><div class="gaprow pair-axis"><strong><span lang="ko">후반</span><span lang="en">Late</span></strong><div aria-hidden="true" class="track"><i style="background:#b04c19;left:70.2974%;width:40.5947%"></i></div><b>+32.48</b></div><div class="gaprow pair-axis"><strong><span lang="ko">합계</span><span lang="en">Total</span></strong><div aria-hidden="true" class="track"><i style="background:#0b655e;left:49.4738%;width:1.0523%"></i></div><b>−0.84</b></div>
+<div class="capline"><span lang="ko">같은 흡수 가정에서 예측 − 관측. 22개 시점에 맞춰 사다리꼴로 적분한 관측 면적은 855.32였다.</span><span lang="en">Predicted minus observed under identical inputs. Trapezoids across the 22 observations give a reference area of 855.32.</span></div></figure>
+<p><span lang="ko">다른 식이 연구에서 추정한 시간당 흡수 속도 1.709와 0.539을 이용해 두 번째 유입만 늦췄다. 또 다른 가정은 그 유입량까지 84.0%로 낮췄다. 2구획 기준식에는 중앙 연령 38세, BMI 23.3과 남성 7명·여성 9명의 구성비를 썼다.</span><span lang="en">Absorption rates of 1.709 and 0.539 per hour from another food study supplied a delay for the second input. A second scenario also reduced that input to 84.0%. A separate two-compartment reference used median age 38, BMI 23.3 and the study ratio of 7 men to 9 women.</span></p>
+<div class="eq">Q₂(t) = [Q(t) + Q((t + 12) mod 24)] / 2</div>
+<p class="hint"><span lang="ko">Q는 1일 1회 평균이다. 지연 가정에서는 뒤의 Q만 바꾼다. 비율 b/a는 원래 곡선으로, 나머지는 속도 b인 지수분포로 시간을 더 늦춘 뒤 합친다. a와 b는 각각 위의 빠른 속도와 느린 속도다.</span><span lang="en">Q is the once-daily mean. For delay, only the shifted term changes. Its fraction b/a passes through unchanged and the rest receives an extra exponential delay at rate b. Here a and b are the fast and slow rates above.</span></p>
+<table><caption><span lang="ko">평균 절대 오차(ng/mL)와 곡선 아래 면적(ng·h/mL)</span><span lang="en">Mean absolute error in ng/mL and area in ng·h/mL</span></caption><thead><tr><th scope="col"><span lang="ko">모형</span><span lang="en">Model</span></th><th scope="col">0–12 h</th><th scope="col">&gt;12 h</th><th scope="col"><span lang="ko">전체</span><span lang="en">All</span></th><th scope="col">AUC</th></tr></thead><tbody><tr><th scope="row"><span lang="ko">같은 흡수</span><span lang="en">Identical inputs</span></th><td>3.75</td><td>16.65</td><td>9.62</td><td>854.48</td></tr><tr><th scope="row"><span lang="ko">두 번째 지연</span><span lang="en">Delay</span></th><td>2.53</td><td>4.71</td><td>3.52</td><td>854.05</td></tr><tr><th scope="row"><span lang="ko">지연과 유입량 감소</span><span lang="en">Delay + less input</span></th><td>3.59</td><td>3.14</td><td>3.39</td><td>785.70</td></tr><tr><th scope="row"><span lang="ko">2구획 기준식</span><span lang="en">Two compartments</span></th><td>6.02</td><td>14.89</td><td>10.05</td><td>976.31</td></tr></tbody></table>
+<p><span lang="ko">지연만 가정하면 12시간 이후 오차가 71.7% 줄었다. 지연과 유입량 감소를 모두 적용하면 후기 오차가 더 작아지지만 하루 면적이 8.14% 부족했다. 실제로 식사 때문에 지연이 생겼는지는 알 수 없다.</span><span lang="en">Delay alone cut late error by 71.7%. Adding reduced input further improved the late score but underestimated daily area by 8.14%. The crossover data do not establish a food effect.</span></p>
+<p class="hint"><span lang="ko">두 번째 시간대의 농도와 첫 번째 시간대의 농도는 같은 사람들의 평균이다. 채혈 간격에 따른 가중치는 면적에만 적용했다. 12시간의 관측은 두 면적을 나누며 절대 오차에 한 번만 들어간다.</span><span lang="en">Both intervals summarize the same volunteers. Only AUC uses time weights. Hour 12 separates the integrals and enters the error score once.</span></p>
+<a class="download" download="hwm-transfer-samples.csv" href="data:text/csv;charset=utf-8;base64,aG91cnMsbGF0ZSxtZWFuX25nX21sLHBlcmlvZGljX25nX21sLHBlcmlvZGljX2Vycm9yX25nX21sLGRlbGF5X25nX21sLGRlbGF5X2Vycm9yX25nX21sLGRlbGF5X2V4dGVudF9uZ19tbCxkZWxheV9leHRlbnRfZXJyb3JfbmdfbWwsdHdpY2VfbmdfbWwsdHdpY2VfZXJyb3JfbmdfbWwsYXR0cmlidXRpb24KMC4wLDAsMTkuNDY0OTQwNzYxMSwxMy4xNjc4MzAwNjcsLTYuMjk3MTEwNjk0MSwxNS44MjkxMzYzMTQ1LC0zLjYzNTgwNDQ0NjYsMTMuODAzMTk1MjA1NSwtNS42NjE3NDU1NTU2LDIwLjAzMDY4OTUyODQsMC41NjU3NDg3NjczLCJNYWNoYSBldCBhbC4gKDIwMTUpLCBkb2k6MTAuMTAxNi9qLmNsaW50aGVyYS4yMDE1LjA2LjAwMy4gU3R1ZHkgbWVhbnMgY3VyYXRlZCBieSBBbGVqYW5kcm8sIEVsaWFzLCBCYWJhZXZhIGFuZCBLw7ZuaWcgKDIwMjYpLCBkb2k6MTAuNTI4MS96ZW5vZG8uMTg0ODA2NzcuIENvbnZlcnRlZCB1bml0cyBhbmQgZGVyaXZlZCBwcm9qZWN0aW9ucy4gQ0MgQlktU0EgNC4wIGh0dHBzOi8vY3JlYXRpdmVjb21tb25zLm9yZy9saWNlbnNlcy9ieS1zYS80LjAvIgowLjMzLDAsMjguMjIzMjYyNzYxNywyNy42NjY5Nzk0MDQzLC0wLjU1NjI4MzM1NzQsMzAuMTQ3MDc1MDI4NiwxLjkyMzgxMjI2NjksMjguMjE0NDA1NzM0OSwtMC4wMDg4NTcwMjY4LDE5LjM5MzM4OTQ3OTMsLTguODI5ODczMjgyNCwiTWFjaGEgZXQgYWwuICgyMDE1KSwgZG9pOjEwLjEwMTYvai5jbGludGhlcmEuMjAxNS4wNi4wMDMuIFN0dWR5IG1lYW5zIGN1cmF0ZWQgYnkgQWxlamFuZHJvLCBFbGlhcywgQmFiYWV2YSBhbmQgS8O2bmlnICgyMDI2KSwgZG9pOjEwLjUyODEvemVub2RvLjE4NDgwNjc3LiBDb252ZXJ0ZWQgdW5pdHMgYW5kIGRlcml2ZWQgcHJvamVjdGlvbnMuIENDIEJZLVNBIDQuMCBodHRwczovL2NyZWF0aXZlY29tbW9ucy5vcmcvbGljZW5zZXMvYnktc2EvNC4wLyIKMC42NywwLDY1LjAzNzUwNDA1MTMsNTkuNjg5NDc4NDgwNywtNS4zNDgwMjU1NzA2LDYyLjAxMzY5NDU5NTMsLTMuMDIzODA5NDU2LDYwLjE3MjE5NjU0MzYsLTQuODY1MzA3NTA3Nyw1OC42Nzc3MzA0NDM5LC02LjM1OTc3MzYwNzQsIk1hY2hhIGV0IGFsLiAoMjAxNSksIGRvaToxMC4xMDE2L2ouY2xpbnRoZXJhLjIwMTUuMDYuMDAzLiBTdHVkeSBtZWFucyBjdXJhdGVkIGJ5IEFsZWphbmRybywgRWxpYXMsIEJhYmFldmEgYW5kIEvDtm5pZyAoMjAyNiksIGRvaToxMC41MjgxL3plbm9kby4xODQ4MDY3Ny4gQ29udmVydGVkIHVuaXRzIGFuZCBkZXJpdmVkIHByb2plY3Rpb25zLiBDQyBCWS1TQSA0LjAgaHR0cHM6Ly9jcmVhdGl2ZWNvbW1vbnMub3JnL2xpY2Vuc2VzL2J5LXNhLzQuMC8iCjEuMCwwLDgzLjAwNDgxODk5MDQsNzcuMDM4MTUzMDc3MywtNS45NjY2NjU5MTMxLDc5LjIzNjA3MTg4NTQsLTMuNzY4NzQ3MTA1LDc3LjQ3OTA2NzY4MzgsLTUuNTI1NzUxMzA2Niw3My45ODk1MTc5MDY3LC05LjAxNTMwMTA4MzcsIk1hY2hhIGV0IGFsLiAoMjAxNSksIGRvaToxMC4xMDE2L2ouY2xpbnRoZXJhLjIwMTUuMDYuMDAzLiBTdHVkeSBtZWFucyBjdXJhdGVkIGJ5IEFsZWphbmRybywgRWxpYXMsIEJhYmFldmEgYW5kIEvDtm5pZyAoMjAyNiksIGRvaToxMC41MjgxL3plbm9kby4xODQ4MDY3Ny4gQ29udmVydGVkIHVuaXRzIGFuZCBkZXJpdmVkIHByb2plY3Rpb25zLiBDQyBCWS1TQSA0LjAgaHR0cHM6Ly9jcmVhdGl2ZWNvbW1vbnMub3JnL2xpY2Vuc2VzL2J5LXNhLzQuMC8iCjEuNSwwLDgxLjY3NzM3MTA0OTcsNzUuOTgzMTYyNjQ1NCwtNS42OTQyMDg0MDQzLDc4LjAyNzgwNTE4MzQsLTMuNjQ5NTY1ODY2Myw3Ni4zOTI3MzQzMDQyLC01LjI4NDYzNjc0NTUsNzEuMzc0MTI1NjA0MywtMTAuMzAzMjQ1NDQ1NCwiTWFjaGEgZXQgYWwuICgyMDE1KSwgZG9pOjEwLjEwMTYvai5jbGludGhlcmEuMjAxNS4wNi4wMDMuIFN0dWR5IG1lYW5zIGN1cmF0ZWQgYnkgQWxlamFuZHJvLCBFbGlhcywgQmFiYWV2YSBhbmQgS8O2bmlnICgyMDI2KSwgZG9pOjEwLjUyODEvemVub2RvLjE4NDgwNjc3LiBDb252ZXJ0ZWQgdW5pdHMgYW5kIGRlcml2ZWQgcHJvamVjdGlvbnMuIENDIEJZLVNBIDQuMCBodHRwczovL2NyZWF0aXZlY29tbW9ucy5vcmcvbGljZW5zZXMvYnktc2EvNC4wLyIKMi4wLDAsNzUuMDg1NDgxODgwNSw2Ny4wMzcxNzkxODc3LC04LjA0ODMwMjY5MjgsNjguOTY0NzQ1NzUwMiwtNi4xMjA3MzYxMzAzLDY3LjQ0NTgyMTUyOTIsLTcuNjM5NjYwMzUxMyw2Ni41MDc3NTM4NzIyLC04LjU3NzcyODAwODMsIk1hY2hhIGV0IGFsLiAoMjAxNSksIGRvaToxMC4xMDE2L2ouY2xpbnRoZXJhLjIwMTUuMDYuMDAzLiBTdHVkeSBtZWFucyBjdXJhdGVkIGJ5IEFsZWphbmRybywgRWxpYXMsIEJhYmFldmEgYW5kIEvDtm5pZyAoMjAyNiksIGRvaToxMC41MjgxL3plbm9kby4xODQ4MDY3Ny4gQ29udmVydGVkIHVuaXRzIGFuZCBkZXJpdmVkIHByb2plY3Rpb25zLiBDQyBCWS1TQSA0LjAgaHR0cHM6Ly9jcmVhdGl2ZWNvbW1vbnMub3JnL2xpY2Vuc2VzL2J5LXNhLzQuMC8iCjMuMCwwLDU4LjQwMDI2NDM0NzUsNTMuNjM5NTkxOTc0NiwtNC43NjA2NzIzNzI5LDU1LjAwMzEyODI1MzksLTMuMzk3MTM2MDkzNiw1My42NDY1MjYxNjU3LC00Ljc1MzczODE4MTgsNTcuNzI1NTg0ODA3NiwtMC42NzQ2Nzk1Mzk5LCJNYWNoYSBldCBhbC4gKDIwMTUpLCBkb2k6MTAuMTAxNi9qLmNsaW50aGVyYS4yMDE1LjA2LjAwMy4gU3R1ZHkgbWVhbnMgY3VyYXRlZCBieSBBbGVqYW5kcm8sIEVsaWFzLCBCYWJhZXZhIGFuZCBLw7ZuaWcgKDIwMjYpLCBkb2k6MTAuNTI4MS96ZW5vZG8uMTg0ODA2NzcuIENvbnZlcnRlZCB1bml0cyBhbmQgZGVyaXZlZCBwcm9qZWN0aW9ucy4gQ0MgQlktU0EgNC4wIGh0dHBzOi8vY3JlYXRpdmVjb21tb25zLm9yZy9saWNlbnNlcy9ieS1zYS80LjAvIgo0LjAsMCw0Ni45Nzc1OTg0MzczLDQ0LjE4ODQ0NjA3NzIsLTIuNzg5MTUyMzYwMSw0NS4yMjI5MTI0NjY4LC0xLjc1NDY4NTk3MDUsNDMuOTkxMDczNzg2OCwtMi45ODY1MjQ2NTA1LDUwLjM1NDc5MTA0NDgsMy4zNzcxOTI2MDc1LCJNYWNoYSBldCBhbC4gKDIwMTUpLCBkb2k6MTAuMTAxNi9qLmNsaW50aGVyYS4yMDE1LjA2LjAwMy4gU3R1ZHkgbWVhbnMgY3VyYXRlZCBieSBBbGVqYW5kcm8sIEVsaWFzLCBCYWJhZXZhIGFuZCBLw7ZuaWcgKDIwMjYpLCBkb2k6MTAuNTI4MS96ZW5vZG8uMTg0ODA2NzcuIENvbnZlcnRlZCB1bml0cyBhbmQgZGVyaXZlZCBwcm9qZWN0aW9ucy4gQ0MgQlktU0EgNC4wIGh0dHBzOi8vY3JlYXRpdmVjb21tb25zLm9yZy9saWNlbnNlcy9ieS1zYS80LjAvIgo2LjAsMCwzMi44OTYyNTc0MzQzLDMwLjU0NTM5OTA5NTQsLTIuMzUwODU4MzM4OSwzMS4yNzU4NjY4NTkzLC0xLjYyMDM5MDU3NSwzMC4yMzY5NDUwNzE0LC0yLjY1OTMxMjM2MjksMzguOTA1OTM0MDI1LDYuMDA5Njc2NTkwNywiTWFjaGEgZXQgYWwuICgyMDE1KSwgZG9pOjEwLjEwMTYvai5jbGludGhlcmEuMjAxNS4wNi4wMDMuIFN0dWR5IG1lYW5zIGN1cmF0ZWQgYnkgQWxlamFuZHJvLCBFbGlhcywgQmFiYWV2YSBhbmQgS8O2bmlnICgyMDI2KSwgZG9pOjEwLjUyODEvemVub2RvLjE4NDgwNjc3LiBDb252ZXJ0ZWQgdW5pdHMgYW5kIGRlcml2ZWQgcHJvamVjdGlvbnMuIENDIEJZLVNBIDQuMCBodHRwczovL2NyZWF0aXZlY29tbW9ucy5vcmcvbGljZW5zZXMvYnktc2EvNC4wLyIKOC4wLDAsMjQuMDc2NTIzMjUxNCwyMy4wNDEyMDgzMzc5LC0xLjAzNTMxNDkxMzUsMjMuNjY4MTk5MjgzMywtMC40MDgzMjM5NjgxLDIyLjc5MDE0MDcxNTksLTEuMjg2MzgyNTM1NSwzMC42NTMyODA0ODY3LDYuNTc2NzU3MjM1MywiTWFjaGEgZXQgYWwuICgyMDE1KSwgZG9pOjEwLjEwMTYvai5jbGludGhlcmEuMjAxNS4wNi4wMDMuIFN0dWR5IG1lYW5zIGN1cmF0ZWQgYnkgQWxlamFuZHJvLCBFbGlhcywgQmFiYWV2YSBhbmQgS8O2bmlnICgyMDI2KSwgZG9pOjEwLjUyODEvemVub2RvLjE4NDgwNjc3LiBDb252ZXJ0ZWQgdW5pdHMgYW5kIGRlcml2ZWQgcHJvamVjdGlvbnMuIENDIEJZLVNBIDQuMCBodHRwczovL2NyZWF0aXZlY29tbW9ucy5vcmcvbGljZW5zZXMvYnktc2EvNC4wLyIKMTAuMCwwLDE4LjMyMzYxODk3MjksMTcuMjg5NjI2NzgzMywtMS4wMzM5OTIxODk2LDE3Ljg4MTM5NTY4ODEsLTAuNDQyMjIzMjg0OCwxNy4xNTMyODk3MjU5LC0xLjE3MDMyOTI0NywyNC41OTAxMTQzOTIxLDYuMjY2NDk1NDE5MiwiTWFjaGEgZXQgYWwuICgyMDE1KSwgZG9pOjEwLjEwMTYvai5jbGludGhlcmEuMjAxNS4wNi4wMDMuIFN0dWR5IG1lYW5zIGN1cmF0ZWQgYnkgQWxlamFuZHJvLCBFbGlhcywgQmFiYWV2YSBhbmQgS8O2bmlnICgyMDI2KSwgZG9pOjEwLjUyODEvemVub2RvLjE4NDgwNjc3LiBDb252ZXJ0ZWQgdW5pdHMgYW5kIGRlcml2ZWQgcHJvamVjdGlvbnMuIENDIEJZLVNBIDQuMCBodHRwczovL2NyZWF0aXZlY29tbW9ucy5vcmcvbGljZW5zZXMvYnktc2EvNC4wLyIKMTIuMCwwLDE0LjMyNDI2ODcwMDEsMTMuMTY3ODMwMDY3LC0xLjE1NjQzODYzMzEsMTMuNjgyNTk5NjQzOSwtMC42NDE2NjkwNTYyLDEzLjA5NTk0NjEzMTEsLTEuMjI4MzIyNTY5LDIwLjA0NTMwOTg2NzgsNS43MjEwNDExNjc3LCJNYWNoYSBldCBhbC4gKDIwMTUpLCBkb2k6MTAuMTAxNi9qLmNsaW50aGVyYS4yMDE1LjA2LjAwMy4gU3R1ZHkgbWVhbnMgY3VyYXRlZCBieSBBbGVqYW5kcm8sIEVsaWFzLCBCYWJhZXZhIGFuZCBLw7ZuaWcgKDIwMjYpLCBkb2k6MTAuNTI4MS96ZW5vZG8uMTg0ODA2NzcuIENvbnZlcnRlZCB1bml0cyBhbmQgZGVyaXZlZCBwcm9qZWN0aW9ucy4gQ0MgQlktU0EgNC4wIGh0dHBzOi8vY3JlYXRpdmVjb21tb25zLm9yZy9saWNlbnNlcy9ieS1zYS80LjAvIgoxMi4zMywxLDE3LjM4NjM3NDU5MDUsMjcuNjY2OTc5NDA0MywxMC4yODA2MDQ4MTM4LDE4Ljc1MTEwNzkxODQsMS4zNjQ3MzMzMjc5LDE3LjI4OTk0MTcwMTksLTAuMDk2NDMyODg4NiwxOS40MDc2OTczMjc0LDIuMDIxMzIyNzM2OSwiTWFjaGEgZXQgYWwuICgyMDE1KSwgZG9pOjEwLjEwMTYvai5jbGludGhlcmEuMjAxNS4wNi4wMDMuIFN0dWR5IG1lYW5zIGN1cmF0ZWQgYnkgQWxlamFuZHJvLCBFbGlhcywgQmFiYWV2YSBhbmQgS8O2bmlnICgyMDI2KSwgZG9pOjEwLjUyODEvemVub2RvLjE4NDgwNjc3LiBDb252ZXJ0ZWQgdW5pdHMgYW5kIGRlcml2ZWQgcHJvamVjdGlvbnMuIENDIEJZLVNBIDQuMCBodHRwczovL2NyZWF0aXZlY29tbW9ucy5vcmcvbGljZW5zZXMvYnktc2EvNC4wLyIKMTIuNjcsMSwyNi41ODQwMjk4OTU0LDU5LjY4OTQ3ODQ4MDcsMzMuMTA1NDQ4NTg1MywzMS45NzM0NTU5NjE3LDUuMzg5NDI2MDY2MywyOC4zMzI0MjY1MDczLDEuNzQ4Mzk2NjExOSw1OC42OTE3MjMzNDY1LDMyLjEwNzY5MzQ1MTEsIk1hY2hhIGV0IGFsLiAoMjAxNSksIGRvaToxMC4xMDE2L2ouY2xpbnRoZXJhLjIwMTUuMDYuMDAzLiBTdHVkeSBtZWFucyBjdXJhdGVkIGJ5IEFsZWphbmRybywgRWxpYXMsIEJhYmFldmEgYW5kIEvDtm5pZyAoMjAyNiksIGRvaToxMC41MjgxL3plbm9kby4xODQ4MDY3Ny4gQ29udmVydGVkIHVuaXRzIGFuZCBkZXJpdmVkIHByb2plY3Rpb25zLiBDQyBCWS1TQSA0LjAgaHR0cHM6Ly9jcmVhdGl2ZWNvbW1vbnMub3JnL2xpY2Vuc2VzL2J5LXNhLzQuMC8iCjEzLjAsMSwzMS44MzUyNDM4ODQ1LDc3LjAzODE1MzA3NzMsNDUuMjAyOTA5MTkyOCw0Mi43MDMwNTkwNzUxLDEwLjg2NzgxNTE5MDYsMzcuMjgyNTgzNTQxMyw1LjQ0NzMzOTY1NjgsNzQuMDAzMjExNzg3Niw0Mi4xNjc5Njc5MDMxLCJNYWNoYSBldCBhbC4gKDIwMTUpLCBkb2k6MTAuMTAxNi9qLmNsaW50aGVyYS4yMDE1LjA2LjAwMy4gU3R1ZHkgbWVhbnMgY3VyYXRlZCBieSBBbGVqYW5kcm8sIEVsaWFzLCBCYWJhZXZhIGFuZCBLw7ZuaWcgKDIwMjYpLCBkb2k6MTAuNTI4MS96ZW5vZG8uMTg0ODA2NzcuIENvbnZlcnRlZCB1bml0cyBhbmQgZGVyaXZlZCBwcm9qZWN0aW9ucy4gQ0MgQlktU0EgNC4wIGh0dHBzOi8vY3JlYXRpdmVjb21tb25zLm9yZy9saWNlbnNlcy9ieS1zYS80LjAvIgoxMy41LDEsNDAuNTg5Nzg2NjczOSw3NS45ODMxNjI2NDU0LDM1LjM5MzM3NTk3MTUsNTAuMDI0NTg2NTIyMSw5LjQzNDc5OTg0ODIsNDMuMzM2MzIzMzg4NywyLjc0NjUzNjcxNDgsNzEuMzg3Mzc4NjA2MiwzMC43OTc1OTE5MzIzLCJNYWNoYSBldCBhbC4gKDIwMTUpLCBkb2k6MTAuMTAxNi9qLmNsaW50aGVyYS4yMDE1LjA2LjAwMy4gU3R1ZHkgbWVhbnMgY3VyYXRlZCBieSBBbGVqYW5kcm8sIEVsaWFzLCBCYWJhZXZhIGFuZCBLw7ZuaWcgKDIwMjYpLCBkb2k6MTAuNTI4MS96ZW5vZG8uMTg0ODA2NzcuIENvbnZlcnRlZCB1bml0cyBhbmQgZGVyaXZlZCBwcm9qZWN0aW9ucy4gQ0MgQlktU0EgNC4wIGh0dHBzOi8vY3JlYXRpdmVjb21tb25zLm9yZy9saWNlbnNlcy9ieS1zYS80LjAvIgoxNC4wLDEsNDYuNzE0OTQzMjU3NSw2Ny4wMzcxNzkxODc3LDIwLjMyMjIzNTkzMDIsNTIuMjEyODIxOTk1NCw1LjQ5Nzg3ODczNzksNDUuMDc3MzM0NjYzNCwtMS42Mzc2MDg1OTQxLDY2LjUyMDU4MDI1MTcsMTkuODA1NjM2OTk0MiwiTWFjaGEgZXQgYWwuICgyMDE1KSwgZG9pOjEwLjEwMTYvai5jbGludGhlcmEuMjAxNS4wNi4wMDMuIFN0dWR5IG1lYW5zIGN1cmF0ZWQgYnkgQWxlamFuZHJvLCBFbGlhcywgQmFiYWV2YSBhbmQgS8O2bmlnICgyMDI2KSwgZG9pOjEwLjUyODEvemVub2RvLjE4NDgwNjc3LiBDb252ZXJ0ZWQgdW5pdHMgYW5kIGRlcml2ZWQgcHJvamVjdGlvbnMuIENDIEJZLVNBIDQuMCBodHRwczovL2NyZWF0aXZlY29tbW9ucy5vcmcvbGljZW5zZXMvYnktc2EvNC4wLyIKMTUuMCwxLDQ4Ljg3ODU0MTY4MDYsNTMuNjM5NTkxOTc0Niw0Ljc2MTA1MDI5NCw1MS44NDMxODg3ODMxLDIuOTY0NjQ3MTAyNSw0NC42OTQ2MjY2NDI4LC00LjE4MzkxNTAzNzgsNTcuNzM3NTk4ODc0OCw4Ljg1OTA1NzE5NDIsIk1hY2hhIGV0IGFsLiAoMjAxNSksIGRvaToxMC4xMDE2L2ouY2xpbnRoZXJhLjIwMTUuMDYuMDAzLiBTdHVkeSBtZWFucyBjdXJhdGVkIGJ5IEFsZWphbmRybywgRWxpYXMsIEJhYmFldmEgYW5kIEvDtm5pZyAoMjAyNiksIGRvaToxMC41MjgxL3plbm9kby4xODQ4MDY3Ny4gQ29udmVydGVkIHVuaXRzIGFuZCBkZXJpdmVkIHByb2plY3Rpb25zLiBDQyBCWS1TQSA0LjAgaHR0cHM6Ly9jcmVhdGl2ZWNvbW1vbnMub3JnL2xpY2Vuc2VzL2J5LXNhLzQuMC8iCjE2LjAsMSw0My41OTA0ODAzODIsNDQuMTg4NDQ2MDc3MiwwLjU5Nzk2NTY5NTIsNDcuOTA0MDA0NTY3Niw0LjMxMzUyNDE4NTYsNDEuMzEyOTY0OTkxMywtMi4yNzc1MTUzOTA3LDUwLjM2NjA0NDQ2MjgsNi43NzU1NjQwODA4LCJNYWNoYSBldCBhbC4gKDIwMTUpLCBkb2k6MTAuMTAxNi9qLmNsaW50aGVyYS4yMDE1LjA2LjAwMy4gU3R1ZHkgbWVhbnMgY3VyYXRlZCBieSBBbGVqYW5kcm8sIEVsaWFzLCBCYWJhZXZhIGFuZCBLw7ZuaWcgKDIwMjYpLCBkb2k6MTAuNTI4MS96ZW5vZG8uMTg0ODA2NzcuIENvbnZlcnRlZCB1bml0cyBhbmQgZGVyaXZlZCBwcm9qZWN0aW9ucy4gQ0MgQlktU0EgNC4wIGh0dHBzOi8vY3JlYXRpdmVjb21tb25zLm9yZy9saWNlbnNlcy9ieS1zYS80LjAvIgoxOC4wLDEsMzQuNzcxNjkxMDAxOSwzMC41NDUzOTkwOTU0LC00LjIyNjI5MTkwNjUsMzcuMTQ5MDMxNzYwOCwyLjM3NzM0MDc1ODksMzIuMTMyODY2MjY0NiwtMi42Mzg4MjQ3MzczLDM4LjkxNTgwODE0NTQsNC4xNDQxMTcxNDM1LCJNYWNoYSBldCBhbC4gKDIwMTUpLCBkb2k6MTAuMTAxNi9qLmNsaW50aGVyYS4yMDE1LjA2LjAwMy4gU3R1ZHkgbWVhbnMgY3VyYXRlZCBieSBBbGVqYW5kcm8sIEVsaWFzLCBCYWJhZXZhIGFuZCBLw7ZuaWcgKDIwMjYpLCBkb2k6MTAuNTI4MS96ZW5vZG8uMTg0ODA2NzcuIENvbnZlcnRlZCB1bml0cyBhbmQgZGVyaXZlZCBwcm9qZWN0aW9ucy4gQ0MgQlktU0EgNC4wIGh0dHBzOi8vY3JlYXRpdmVjb21tb25zLm9yZy9saWNlbnNlcy9ieS1zYS80LjAvIgoyMC4wLDEsMjguNTgzMjMyNjMwNCwyMy4wNDEyMDgzMzc5LC01LjU0MjAyNDI5MjUsMjguMDU1MzQ5NTM4OCwtMC41Mjc4ODMwOTE2LDI0LjM0ODQ5ODY2MTMsLTQuMjM0NzMzOTY5MSwzMC42NjE5NDUwMzM2LDIuMDc4NzEyNDAzMiwiTWFjaGEgZXQgYWwuICgyMDE1KSwgZG9pOjEwLjEwMTYvai5jbGludGhlcmEuMjAxNS4wNi4wMDMuIFN0dWR5IG1lYW5zIGN1cmF0ZWQgYnkgQWxlamFuZHJvLCBFbGlhcywgQmFiYWV2YSBhbmQgS8O2bmlnICgyMDI2KSwgZG9pOjEwLjUyODEvemVub2RvLjE4NDgwNjc3LiBDb252ZXJ0ZWQgdW5pdHMgYW5kIGRlcml2ZWQgcHJvamVjdGlvbnMuIENDIEJZLVNBIDQuMCBodHRwczovL2NyZWF0aXZlY29tbW9ucy5vcmcvbGljZW5zZXMvYnktc2EvNC4wLyIKMjQuMCwxLDIwLjE0NTE5ODc4MDYsMTMuMDcyODc3Mzg1MSwtNy4wNzIzMjEzOTU1LDE1LjczNDE4MzYzMjYsLTQuNDExMDE1MTQ4LDEzLjcwODI0MjUyMzYsLTYuNDM2OTU2MjU3LDIwLjA1MTk4MzE2NywtMC4wOTMyMTU2MTM2LCJNYWNoYSBldCBhbC4gKDIwMTUpLCBkb2k6MTAuMTAxNi9qLmNsaW50aGVyYS4yMDE1LjA2LjAwMy4gU3R1ZHkgbWVhbnMgY3VyYXRlZCBieSBBbGVqYW5kcm8sIEVsaWFzLCBCYWJhZXZhIGFuZCBLw7ZuaWcgKDIwMjYpLCBkb2k6MTAuNTI4MS96ZW5vZG8uMTg0ODA2NzcuIENvbnZlcnRlZCB1bml0cyBhbmQgZGVyaXZlZCBwcm9qZWN0aW9ucy4gQ0MgQlktU0EgNC4wIGh0dHBzOi8vY3JlYXRpdmVjb21tb25zLm9yZy9saWNlbnNlcy9ieS1zYS80LjAvIgo="><span lang="ko">공통 시계의 22개 평균과 모의 곡선</span><span lang="en">22 means and replayed curves</span> ↓ CSV</a>
+</section><section class="part" id="bound"><div class="kicker">02 &nbsp; / &nbsp; <span lang="ko">채점 후 분석</span><span lang="en">Post hoc analysis</span></div><h2><span lang="ko">가상 인물의 구성만 바꿔도 해결될까?</span><span lang="en">Could a different mix of people rescue the model?</span></h2>
+<p><span lang="ko">처음 체내 약물이 없고, 같은 양을 12시간 간격으로 투여하며, 한 번의 투여가 만드는 혈장 곡선 h가 매번 같고 음수가 될 수 없다고 하자. 개인마다 h는 달라도 된다. 5일째 아침에는 첫날부터 아홉 번, 저녁에는 열 번의 기여를 더한다.</span><span lang="en">Assume a drug-free start, equal inputs every 12 hours, linear addition and a nonnegative unit response h that stays fixed within each person. The shape can differ between people. By day five there are nine contributions in the morning and ten in the evening.</span></p>
+<div class="eq">C(12 + u) − C(u) = 5 h(u + 108) ≥ 0<span>0 ≤ u &lt; 12 h</span></div>
+<p><span lang="ko">경과 시간이 같으면 저녁이 아침보다 낮을 수 없다. 같은 사람에게 같은 가중치를 주면 평균에서도 성립한다. 관측된 짝 10개 중 8개가 이를 어겼다.</span><span lang="en">At a fixed time after input, evening cannot fall below morning. The same ordering holds for any fixed weights on the same people. The measured means violated it in 8 of 10 pairs.</span></p>
+<table><caption><span lang="ko">같은 경과 시간의 평균 농도 (ng/mL)</span><span lang="en">Means at matched times since input (ng/mL)</span></caption><thead><tr><th scope="col"><span lang="ko">시각</span><span lang="en">Hours</span></th><th scope="col"><span lang="ko">첫째</span><span lang="en">Early</span></th><th scope="col"><span lang="ko">둘째</span><span lang="en">Late</span></th><th scope="col"><span lang="ko">첫째 − 둘째</span><span lang="en">Early − late</span></th><th scope="col"><span lang="ko">지연 예측*</span><span lang="en">Delay*</span></th></tr></thead><tbody><tr><th scope="row">1 h / 13 h</th><td>83.00</td><td>31.84</td><td>+51.17</td><td>42.70</td></tr><tr><th scope="row">2 h / 14 h</th><td>75.09</td><td>46.71</td><td>+28.37</td><td>52.21</td></tr><tr><th scope="row">3 h / 15 h</th><td>58.40</td><td>48.88</td><td>+9.52</td><td>51.84</td></tr><tr><th scope="row">4 h / 16 h</th><td>46.98</td><td>43.59</td><td>+3.39</td><td>47.90</td></tr></tbody></table>
+<p class="hint">* <span lang="ko">두 번째 투여 후의 모의 농도다. 16시간에는 지연을 가정하지 않은 값 44.19가 더 가까웠다.</span><span lang="en">Predictions for the late samples. At hour 16 the unmodified reference of 44.19 was closer.</span></p>
+<p><span lang="ko">1시간과 13시간의 차이가 51.17이면 두 점 중 한 곳의 절대 오차는 적어도 25.58다. 짝마다 양수인 차이만 합해 전체 시점 수 22로 나누면 전 구간 평균 절대 오차의 하한은 8.54 ng/mL다. 정확히 같은 두 구간이 반복된다면 하한은 8.86가 된다.</span><span lang="en">A gap of 51.17 between hours 1 and 13 forces at least one absolute error of 25.58. Summing the positive gaps over disjoint pairs and dividing by 22 gives an all-day MAE floor of 8.54 ng/mL. Exact periodic equality raises it to 8.86.</span></p>
+<p class="hint"><span lang="ko">위 부등식에서는 5 mg을 한 단위 입력에 곱한다. 5일째 저녁에 추가로 남는 항은 108시간 전 첫 투여분이다. 주기 상태에서는 0·12·24시간 세 값이 같아야 하므로 세 관측의 범위를 한 번만 더해 같은 시점의 중복을 피했다.</span><span lang="en">The factor 5 is the amount in mg. The extra contribution in the evening sum has aged 108 hours at that input. Under periodic equality, hours 0, 12 and 24 share one prediction. Their range counts once, avoiding double counting.</span></p>
+<p class="caution"><span lang="ko">시각과 참여자가 고정되고 공개 곡선이 정확하다는 조건이 붙는다. 후기 관측 하나를 차례로 빼도 지연 모형의 오차 감소 폭은 9.45~13.67 ng/mL였다. 반복 측정을 독립 시험으로 세지 않았다.</span><span lang="en">The bound assumes aligned clocks, common membership and exact digitized means. Omitting each late sample in turn leaves a 9.45–13.67 ng/mL advantage for delay. Repeated samples are dependent.</span></p>
+</section><section class="part" id="profiles"><div class="kicker">03 &nbsp; / &nbsp; <span lang="ko">혈당 모형</span><span lang="en">Glycemic model</span></div><h2><span lang="ko">같은 공식에 서로 다른 사람을 넣었다</span><span lang="en">One equation, different starting profiles</span></h2>
+<p><span lang="ko">장기 혈당 모형은 하루 노출량을 쓴다. 따라서 하루 총량이 같으면 정점의 시각을 바꿔도 혈당 예측은 같다. 이 부분에서는 별도 환자군에서 당화혈색소(HbA1c)가 기준 아래인 비율을 시험했다. 각 군에 대해 32,768명의 가상 후보를 만들었다.</span><span lang="en">The long-term glucose model uses daily exposure. Moving a peak at the same daily amount leaves this forecast unchanged. In separate patient cohorts we tested the fraction below a glycated hemoglobin (HbA1c) cutoff. We generated 32,768 candidates per study arm.</span></p>
+<table><caption><span lang="ko">연구별 가상군의 초기 조건</span><span lang="en">Starting conditions in reconstructed arms</span></caption><thead><tr><th scope="col"><span lang="ko">연구</span><span lang="en">Study</span></th><th scope="col"><span lang="ko">원 연구 n</span><span lang="en">Arm n</span></th><th scope="col"><span lang="ko">주</span><span lang="en">Week</span></th><th scope="col">HbA1c</th><th scope="col"><span lang="ko">범위 안</span><span lang="en">In range</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">중국</span><span lang="en">China</span> · <span lang="ko">복합제</span><span lang="en">Combination</span></th><td>1,719</td><td>26</td><td>8.44%</td><td>55.28%</td></tr><tr><th scope="row"><span lang="ko">이탈리아</span><span lang="en">Italy</span></th><td>207</td><td>39</td><td>7.70%</td><td>64.77%</td></tr><tr><th scope="row">EARLY</th><td>136</td><td>16</td><td>7.90%</td><td>99.65%</td></tr><tr><th scope="row"><span lang="ko">일본</span><span lang="en">Japan</span> · 10 mg</th><td>32</td><td>52</td><td>8.83%</td><td>95.73%</td></tr><tr><th scope="row"><span lang="ko">일본</span><span lang="en">Japan</span> · 25 mg</th><td>33</td><td>52</td><td>8.68%</td><td>91.45%</td></tr></tbody></table>
+<p class="hint"><span lang="ko">n은 원 연구의 군 크기다. 가상군의 가중 평균 HbA1c와 학습 자료의 변수별 허용 범위 안에 든 가중 비율을 제시했다. 중국과 이탈리아의 6개월과 9개월은 각각 26주와 39주로 근사했다.</span><span lang="en">n is the original arm size. Other columns give the weighted synthetic mean HbA1c and share inside the variable limits used for calibration. Six and nine months map to 26 and 39 weeks.</span></p>
+<p><span lang="ko">미국 NHANES의 연령과 기록된 성별에 따른 체격·검사값 순위를 이용했다. 연구별 평균, 산포, 구간 비율, 사분위수 등 알려진 초기값에 맞게 값을 바꾸고 가중치를 조정했다. 국가를 미국 인종 범주에 대응시키지 않았다. 국가와 인종 표시는 약물식에 들어가지 않는다.</span><span lang="en">We drew correlated body measurements and laboratory ranks conditional on age and recorded sex in pooled US NHANES data. We transformed ranks and balanced weights to match available baseline moments, bands and quartiles. Country was never mapped to a US survey group. Neither label enters drug equations.</span></p>
+<div class="eq">P(Y &lt; c) = Σᵢ Σⱼ wᵢ pⱼ Φ((c − μᵢⱼ) / σᵢⱼ)</div>
+<p><span lang="ko">인물 i의 가중치와 투약 이력 j의 가정 비율을 곱했다. 각자 예측한 평균 μ와 표준편차 σ로 정규 누적분포 Φ를 먼저 계산한 뒤 합쳤다. 기존 SGLT2 억제제 사용자는 신규 계열 효과를 0으로 두되 약물 노출은 유지했다.</span><span lang="en">Weights combine each profile i with assumed history j. We evaluated the normal CDF Φ at each predicted mean μ and SD σ before averaging. Previous SGLT2 inhibitor users retain exposure but have zero new class increment.</span></p>
+<p class="hint"><span lang="ko">공복혈당과 신장 여과율이 같은 두 사람도 연령, 기록된 성별과 체격에 따라 노출량이 달라진다. 공개된 주변 통계를 맞췄어도 이 특성들의 결합 관계는 하나로 정해지지 않는다.</span><span lang="en">With the same fasting glucose and filtration, exposure can still differ by age, recorded sex and body size. Published marginal summaries leave multiple possible joint distributions.</span></p>
+<p class="caution"><span lang="ko">복합제에서 메트포르민을 처음 쓰는 경우에만 별도 시험의 24주 차이 −0.63%p를 더했다. 복용 일정까지 달랐던 두 군의 차이다. 병용 효과나 개별 복약 이력을 식별할 수 없다.</span><span lang="en">New metformin users on the combination get a −0.63 pp contribution at week 24 from another trial. Its arms also differed in schedule. Individual adherence and the interaction remain unknown.</span></p>
+<div class="linkset"><a href="../?lang=auto#world/trial/replay"><span lang="ko">가상 인물 편집</span><span lang="en">Edit a profile</span> ↗</a><a href="../?lang=auto#world/trial/population"><span lang="ko">모집군 바꾸기</span><span lang="en">Recruit a cohort</span> ↗</a></div>
+</section><section class="part" id="rates"><div class="kicker">04 &nbsp; / &nbsp; <span lang="ko">외부 비교</span><span lang="en">External comparison</span></div><h2><span lang="ko">개인차를 크게 잡으면 예측이 좋아질까?</span><span lang="en">Does wider variation improve the forecast?</span></h2>
+<p><span lang="ko">중국의 메트포르민 복합제 사용군과 이탈리아의 엠파글리플로진 매칭군을 주요 비교로 정했다. 두 연구 모두 논문의 도달률을 채점하기 전에 다섯 가지 예측을 고정했다. 서로 다른 연구에서의 후향적 대조다.</span><span lang="en">Our primary comparisons used the metformin combination cohort in China and the matched empagliflozin group in Italy. We froze five forecasts before scoring their published target rates. These are retrospective comparisons in different studies.</span></p>
+<table><caption><span lang="ko">보고값과 다섯 예측. 두 연구에 같은 비중을 주었다.</span><span lang="en">Published estimates and five forecasts. Equal weight per study.</span></caption><thead><tr><th scope="col"><span lang="ko">모형</span><span lang="en">Model</span></th><th scope="col"><span lang="ko">중국</span><span lang="en">China</span> &lt;7%</th><th scope="col"><span lang="ko">이탈리아</span><span lang="en">Italy</span> &lt;6.5%</th><th scope="col">MAE · <span lang="ko">%p</span><span lang="en">pp</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">보고값</span><span lang="en">Reported</span></th><td>58.90%</td><td>16.50%</td><td>—</td></tr><tr><th scope="row">M</th><td>37.95%</td><td>27.09%</td><td>15.77</td></tr><tr><th scope="row">C</th><td>41.31%</td><td>20.00%</td><td>10.54</td></tr><tr><th scope="row">W</th><td>43.40%</td><td>26.41%</td><td>12.71</td></tr><tr><th scope="row">R</th><td>40.08%</td><td>34.43%</td><td>18.37</td></tr><tr><th scope="row">E</th><td>43.27%</td><td>26.43%</td><td>12.78</td></tr></tbody></table>
+<p><span lang="ko">M은 생리 모형에 잔차 표준편차 0.60%p를 가정했다. C는 SAFE-PAK 149명에서 학습한 평균 보정량을 24주까지 비례 적용한 뒤 유지했다. W는 C와 같은 평균에 표준편차 1.047%p를 썼다. R은 M의 표준편차만 1.314%p로 바꿨다. E는 W와 M을 97.77 대 2.23으로 섞었다.</span><span lang="en">M uses a physiological model with residual SD 0.60 percentage points (pp). C adds a correction learned in 149 SAFE-PAK participants, scaling it up to week 24 and holding it fixed thereafter. W uses the C mean and SD 1.047 pp. R uses M with SD 1.314 pp. E mixes W and M in proportions 97.77 to 2.23.</span></p>
+<div class="summary"><div><small><span lang="ko">중국</span><span lang="en">China</span> · W − C</small><b>−2.08 <span lang="ko">%p</span><span lang="en">pp</span></b><small><span lang="ko">절대 오차 감소</span><span lang="en">Smaller absolute error</span></small></div><div><small><span lang="ko">이탈리아</span><span lang="en">Italy</span> · W − C</small><b>+6.42 <span lang="ko">%p</span><span lang="en">pp</span></b><small><span lang="ko">절대 오차 증가</span><span lang="en">Larger absolute error</span></small></div></div>
+<p><span lang="ko">평균만 보정한 C의 두 연구 평균 절대 오차가 가장 작았다. 이탈리아에서는 초기값에 표준편차 0.60%p의 오차만 더해도 12.26%였다. 변화가 없다는 이 단순한 가정도 W보다 정확했다.</span><span lang="en">C had the smallest mean absolute error (MAE) across the two rates. In Italy, applying only 0.60 pp of noise to baseline gave 12.26%. Even this no-change benchmark beat W.</span></p>
+<p><span lang="ko">평균이 기준 위에 있으면 산포를 넓힐수록 기준 아래 면적이 증가하고 평균이 기준 아래라면 반대로 움직인다.</span><span lang="en">With the mean above the cutoff, greater spread puts more area below it. For a mean below the cutoff, the direction reverses. The cohort result combines these opposing changes.</span></p>
+<p class="hint"><span lang="ko">두 연구는 추적 기간과 목표 기준이 다르다. 이 평균으로 새 연구의 오차를 추정할 수 없다. 학습한 산포에는 개인차, 검사 오차와 모형의 누락이 섞여 있다.</span><span lang="en">Visit times and cutoffs differ. This average cannot estimate error in a new trial. The learned spread mixes individual variation, assay noise and model omissions.</span></p>
+<a class="download" download="hwm-transfer-targets.csv" href="data:text/csv;charset=utf-8;base64,c3R1ZHksZGVub21pbmF0b3Jfbix1c2Usc3R1ZHlfYXJtX24sdmlzaXQscG9wdWxhdGlvbixlbmRwb2ludCx1bml0LG1vZGVsLHJlcG9ydGVkLHByZWRpY3RlZCxwcmVkaWN0aW9uX21pbnVzX3JlcG9ydCxwYXBlcl9kb2kKZmRjLDE3MTkscHJpbWFyeSwxNzE5LG1vbnRoXzYsYWxsLGJlbG93XzcuMCxwZXJjZW50LE0sNTguOSwzNy45NDYzNTQ3MiwtMjAuOTUzNjQ1MjgsMTAuMTExMS8xNzUzLTA0MDcuNzAyNzMKZmRjLDE3MTkscHJpbWFyeSwxNzE5LG1vbnRoXzYsYWxsLGJlbG93XzcuMCxwZXJjZW50LEMsNTguOSw0MS4zMTQ3OTE3MywtMTcuNTg1MjA4MjcsMTAuMTExMS8xNzUzLTA0MDcuNzAyNzMKZmRjLDE3MTkscHJpbWFyeSwxNzE5LG1vbnRoXzYsYWxsLGJlbG93XzcuMCxwZXJjZW50LFcsNTguOSw0My4zOTY1MzcwMSwtMTUuNTAzNDYyOTksMTAuMTExMS8xNzUzLTA0MDcuNzAyNzMKZmRjLDE3MTkscHJpbWFyeSwxNzE5LG1vbnRoXzYsYWxsLGJlbG93XzcuMCxwZXJjZW50LFIsNTguOSw0MC4wODQyMTMzMiwtMTguODE1Nzg2NjgsMTAuMTExMS8xNzUzLTA0MDcuNzAyNzMKZmRjLDE3MTkscHJpbWFyeSwxNzE5LG1vbnRoXzYsYWxsLGJlbG93XzcuMCxwZXJjZW50LEUsNTguOSw0My4yNzQ5MjM3MywtMTUuNjI1MDc2MjcsMTAuMTExMS8xNzUzLTA0MDcuNzAyNzMKaXRhbHksLHByaW1hcnksMjA3LG1vbnRoXzksYWxsLGJlbG93XzYuNSxwZXJjZW50LE0sMTYuNSwyNy4wOTQxNTE2MiwxMC41OTQxNTE2MiwxMC4xMTExL2RvbS43MDE1MQppdGFseSwscHJpbWFyeSwyMDcsbW9udGhfOSxhbGwsYmVsb3dfNi41LHBlcmNlbnQsQywxNi41LDE5Ljk5NzkxNDUyLDMuNDk3OTE0NTIsMTAuMTExMS9kb20uNzAxNTEKaXRhbHksLHByaW1hcnksMjA3LG1vbnRoXzksYWxsLGJlbG93XzYuNSxwZXJjZW50LFcsMTYuNSwyNi40MTQ2NTU2Miw5LjkxNDY1NTYyLDEwLjExMTEvZG9tLjcwMTUxCml0YWx5LCxwcmltYXJ5LDIwNyxtb250aF85LGFsbCxiZWxvd182LjUscGVyY2VudCxSLDE2LjUsMzQuNDMzNjQ4NDksMTcuOTMzNjQ4NDksMTAuMTExMS9kb20uNzAxNTEKaXRhbHksLHByaW1hcnksMjA3LG1vbnRoXzksYWxsLGJlbG93XzYuNSxwZXJjZW50LEUsMTYuNSwyNi40Mjk4MTc2Myw5LjkyOTgxNzYzLDEwLjExMTEvZG9tLjcwMTUxCmZkYywxNDM4LHNlY29uZGFyeSwxNzE5LG1vbnRoXzMsYWxsLGJlbG93XzcuMCxwZXJjZW50LE0sNTguMDcsMzQuNTcxOTA4NjYsLTIzLjQ5ODA5MTM0LDEwLjExMTEvMTc1My0wNDA3LjcwMjczCmZkYywxNDM4LHNlY29uZGFyeSwxNzE5LG1vbnRoXzMsYWxsLGJlbG93XzcuMCxwZXJjZW50LEMsNTguMDcsMzMuODM2NDMwNzcsLTI0LjIzMzU2OTIzLDEwLjExMTEvMTc1My0wNDA3LjcwMjczCmZkYywxNDM4LHNlY29uZGFyeSwxNzE5LG1vbnRoXzMsYWxsLGJlbG93XzcuMCxwZXJjZW50LFcsNTguMDcsMzcuMzYzNjQ4MjQsLTIwLjcwNjM1MTc2LDEwLjExMTEvMTc1My0wNDA3LjcwMjczCmZkYywxNDM4LHNlY29uZGFyeSwxNzE5LG1vbnRoXzMsYWxsLGJlbG93XzcuMCxwZXJjZW50LFIsNTguMDcsMzcuNDQwMDg1ODMsLTIwLjYyOTkxNDE3LDEwLjExMTEvMTc1My0wNDA3LjcwMjczCmZkYywxNDM4LHNlY29uZGFyeSwxNzE5LG1vbnRoXzMsYWxsLGJlbG93XzcuMCxwZXJjZW50LEUsNTguMDcsMzcuMzAxMzU0NDMsLTIwLjc2ODY0NTU3LDEwLjExMTEvMTc1My0wNDA3LjcwMjczCmZkYywscmVwb3J0ZWRfdGV4dCwsbW9udGhfNixhZ2VfeW91bmdlcixiZWxvd183LjAscGVyY2VudCxNLDYyLjIsMzUuNDAzNjgzNDEsLTI2Ljc5NjMxNjU5LDEwLjExMTEvMTc1My0wNDA3LjcwMjczCmZkYywscmVwb3J0ZWRfdGV4dCwsbW9udGhfNixhZ2VfeW91bmdlcixiZWxvd183LjAscGVyY2VudCxDLDYyLjIsNDEuODQwNzU2OTUsLTIwLjM1OTI0MzA1LDEwLjExMTEvMTc1My0wNDA3LjcwMjczCmZkYywscmVwb3J0ZWRfdGV4dCwsbW9udGhfNixhZ2VfeW91bmdlcixiZWxvd183LjAscGVyY2VudCxXLDYyLjIsNDMuMDI1NzI0OTQsLTE5LjE3NDI3NTA2LDEwLjExMTEvMTc1My0wNDA3LjcwMjczCmZkYywscmVwb3J0ZWRfdGV4dCwsbW9udGhfNixhZ2VfeW91bmdlcixiZWxvd183LjAscGVyY2VudCxSLDYyLjIsMzcuNjM3OTM1NjksLTI0LjU2MjA2NDMxLDEwLjExMTEvMTc1My0wNDA3LjcwMjczCmZkYywscmVwb3J0ZWRfdGV4dCwsbW9udGhfNixhZ2VfeW91bmdlcixiZWxvd183LjAscGVyY2VudCxFLDYyLjIsNDIuODU1NjQ5NjIsLTE5LjM0NDM1MDM4LDEwLjExMTEvMTc1My0wNDA3LjcwMjczCmZkYywscmVwb3J0ZWRfdGV4dCwsbW9udGhfNixhZ2Vfb2xkZXIsYmVsb3dfNy4wLHBlcmNlbnQsTSw1MS43LDQ0LjM3ODQ5NzUzLC03LjMyMTUwMjQ3LDEwLjExMTEvMTc1My0wNDA3LjcwMjczCmZkYywscmVwb3J0ZWRfdGV4dCwsbW9udGhfNixhZ2Vfb2xkZXIsYmVsb3dfNy4wLHBlcmNlbnQsQyw1MS43LDM5Ljk4NDI2ODQ0LC0xMS43MTU3MzE1NiwxMC4xMTExLzE3NTMtMDQwNy43MDI3MwpmZGMsLHJlcG9ydGVkX3RleHQsLG1vbnRoXzYsYWdlX29sZGVyLGJlbG93XzcuMCxwZXJjZW50LFcsNTEuNyw0NC4zMzQ1NzI2MiwtNy4zNjU0MjczOCwxMC4xMTExLzE3NTMtMDQwNy43MDI3MwpmZGMsLHJlcG9ydGVkX3RleHQsLG1vbnRoXzYsYWdlX29sZGVyLGJlbG93XzcuMCxwZXJjZW50LFIsNTEuNyw0Ni4yNzI1MTEwMSwtNS40Mjc0ODg5OSwxMC4xMTExLzE3NTMtMDQwNy43MDI3MwpmZGMsLHJlcG9ydGVkX3RleHQsLG1vbnRoXzYsYWdlX29sZGVyLGJlbG93XzcuMCxwZXJjZW50LEUsNTEuNyw0NC4zMzU1NTI3NCwtNy4zNjQ0NDcyNiwxMC4xMTExLzE3NTMtMDQwNy43MDI3MwpmZGMsLHJlcG9ydGVkX3RleHQsLG1vbnRoXzYsYmFzZWxpbmVfbG93ZXIsYmVsb3dfNy4wLHBlcmNlbnQsTSw2MS42NCw2OC41NjQyNzk2Nyw2LjkyNDI3OTY3LDEwLjExMTEvMTc1My0wNDA3LjcwMjczCmZkYywscmVwb3J0ZWRfdGV4dCwsbW9udGhfNixiYXNlbGluZV9sb3dlcixiZWxvd183LjAscGVyY2VudCxDLDYxLjY0LDYyLjQ4NTI3MDExLDAuODQ1MjcwMTEsMTAuMTExMS8xNzUzLTA0MDcuNzAyNzMKZmRjLCxyZXBvcnRlZF90ZXh0LCxtb250aF82LGJhc2VsaW5lX2xvd2VyLGJlbG93XzcuMCxwZXJjZW50LFcsNjEuNjQsNjMuNTQyMDc5NDEsMS45MDIwNzk0MSwxMC4xMTExLzE3NTMtMDQwNy43MDI3MwpmZGMsLHJlcG9ydGVkX3RleHQsLG1vbnRoXzYsYmFzZWxpbmVfbG93ZXIsYmVsb3dfNy4wLHBlcmNlbnQsUiw2MS42NCw2Ny4zMTI2OTg2NCw1LjY3MjY5ODY0LDEwLjExMTEvMTc1My0wNDA3LjcwMjczCmZkYywscmVwb3J0ZWRfdGV4dCwsbW9udGhfNixiYXNlbGluZV9sb3dlcixiZWxvd183LjAscGVyY2VudCxFLDYxLjY0LDYzLjY1NDE0Mjg3LDIuMDE0MTQyODcsMTAuMTExMS8xNzUzLTA0MDcuNzAyNzMKZmRjLCxyZXBvcnRlZF90ZXh0LCxtb250aF82LGJhc2VsaW5lX2hpZ2hlcixiZWxvd183LjAscGVyY2VudCxNLDQ5LjQ5LDIuODU1MDcyNTUsLTQ2LjYzNDkyNzQ1LDEwLjExMTEvMTc1My0wNDA3LjcwMjczCmZkYywscmVwb3J0ZWRfdGV4dCwsbW9udGhfNixiYXNlbGluZV9oaWdoZXIsYmVsb3dfNy4wLHBlcmNlbnQsQyw0OS40OSwxNy4wNTEyNTIyNSwtMzIuNDM4NzQ3NzUsMTAuMTExMS8xNzUzLTA0MDcuNzAyNzMKZmRjLCxyZXBvcnRlZF90ZXh0LCxtb250aF82LGJhc2VsaW5lX2hpZ2hlcixiZWxvd183LjAscGVyY2VudCxXLDQ5LjQ5LDIwLjMwNzY3OTI5LC0yOS4xODIzMjA3MSwxMC4xMTExLzE3NTMtMDQwNy43MDI3MwpmZGMsLHJlcG9ydGVkX3RleHQsLG1vbnRoXzYsYmFzZWxpbmVfaGlnaGVyLGJlbG93XzcuMCxwZXJjZW50LFIsNDkuNDksOC44Nzc1NzY1NiwtNDAuNjEyNDIzNDQsMTAuMTExMS8xNzUzLTA0MDcuNzAyNzMKZmRjLCxyZXBvcnRlZF90ZXh0LCxtb250aF82LGJhc2VsaW5lX2hpZ2hlcixiZWxvd183LjAscGVyY2VudCxFLDQ5LjQ5LDE5LjkxODI0ODQ5LC0yOS41NzE3NTE1MSwxMC4xMTExLzE3NTMtMDQwNy43MDI3MwpmZGMsLHJlcG9ydGVkX3RleHQsLG1vbnRoXzYsYm1pX25vcm1hbCxiZWxvd183LjAscGVyY2VudCxNLDUyLjk1LDQwLjE4NzI3MTU1LC0xMi43NjI3Mjg0NSwxMC4xMTExLzE3NTMtMDQwNy43MDI3MwpmZGMsLHJlcG9ydGVkX3RleHQsLG1vbnRoXzYsYm1pX25vcm1hbCxiZWxvd183LjAscGVyY2VudCxDLDUyLjk1LDQwLjQxNzU4MjQ4LC0xMi41MzI0MTc1MiwxMC4xMTExLzE3NTMtMDQwNy43MDI3MwpmZGMsLHJlcG9ydGVkX3RleHQsLG1vbnRoXzYsYm1pX25vcm1hbCxiZWxvd183LjAscGVyY2VudCxXLDUyLjk1LDQzLjE5MjE5MDUxLC05Ljc1NzgwOTQ5LDEwLjExMTEvMTc1My0wNDA3LjcwMjczCmZkYywscmVwb3J0ZWRfdGV4dCwsbW9udGhfNixibWlfbm9ybWFsLGJlbG93XzcuMCxwZXJjZW50LFIsNTIuOTUsNDIuMDY1NjUzNjYsLTEwLjg4NDM0NjM0LDEwLjExMTEvMTc1My0wNDA3LjcwMjczCmZkYywscmVwb3J0ZWRfdGV4dCwsbW9udGhfNixibWlfbm9ybWFsLGJlbG93XzcuMCxwZXJjZW50LEUsNTIuOTUsNDMuMTI1MTM5OSwtOS44MjQ4NjAxLDEwLjExMTEvMTc1My0wNDA3LjcwMjczCmZkYywscmVwb3J0ZWRfdGV4dCwsbW9udGhfNixibWlfb3ZlcndlaWdodCxiZWxvd183LjAscGVyY2VudCxNLDU5LjA5LDM4LjAyOTM5MDk2LC0yMS4wNjA2MDkwNCwxMC4xMTExLzE3NTMtMDQwNy43MDI3MwpmZGMsLHJlcG9ydGVkX3RleHQsLG1vbnRoXzYsYm1pX292ZXJ3ZWlnaHQsYmVsb3dfNy4wLHBlcmNlbnQsQyw1OS4wOSw0MS4yOTM0NDc5MiwtMTcuNzk2NTUyMDgsMTAuMTExMS8xNzUzLTA0MDcuNzAyNzMKZmRjLCxyZXBvcnRlZF90ZXh0LCxtb250aF82LGJtaV9vdmVyd2VpZ2h0LGJlbG93XzcuMCxwZXJjZW50LFcsNTkuMDksNDMuNjQ3NDk2MywtMTUuNDQyNTAzNywxMC4xMTExLzE3NTMtMDQwNy43MDI3MwpmZGMsLHJlcG9ydGVkX3RleHQsLG1vbnRoXzYsYm1pX292ZXJ3ZWlnaHQsYmVsb3dfNy4wLHBlcmNlbnQsUiw1OS4wOSw0MC4zMjExMzQwMiwtMTguNzY4ODY1OTgsMTAuMTExMS8xNzUzLTA0MDcuNzAyNzMKZmRjLCxyZXBvcnRlZF90ZXh0LCxtb250aF82LGJtaV9vdmVyd2VpZ2h0LGJlbG93XzcuMCxwZXJjZW50LEUsNTkuMDksNDMuNTIyMTM2MDUsLTE1LjU2Nzg2Mzk1LDEwLjExMTEvMTc1My0wNDA3LjcwMjczCmZkYywscmVwb3J0ZWRfdGV4dCwsbW9udGhfNixibWlfb2Jlc2l0eSxiZWxvd183LjAscGVyY2VudCxNLDY2LjE4LDM1LjMwNjAxMTQ5LC0zMC44NzM5ODg1MSwxMC4xMTExLzE3NTMtMDQwNy43MDI3MwpmZGMsLHJlcG9ydGVkX3RleHQsLG1vbnRoXzYsYm1pX29iZXNpdHksYmVsb3dfNy4wLHBlcmNlbnQsQyw2Ni4xOCw0Mi4zNDgwMzE2OCwtMjMuODMxOTY4MzIsMTAuMTExMS8xNzUzLTA0MDcuNzAyNzMKZmRjLCxyZXBvcnRlZF90ZXh0LCxtb250aF82LGJtaV9vYmVzaXR5LGJlbG93XzcuMCxwZXJjZW50LFcsNjYuMTgsNDMuMTE4MzcwNzcsLTIzLjA2MTYyOTIzLDEwLjExMTEvMTc1My0wNDA3LjcwMjczCmZkYywscmVwb3J0ZWRfdGV4dCwsbW9udGhfNixibWlfb2Jlc2l0eSxiZWxvd183LjAscGVyY2VudCxSLDY2LjE4LDM3LjQyMTQxMjk3LC0yOC43NTg1ODcwMywxMC4xMTExLzE3NTMtMDQwNy43MDI3MwpmZGMsLHJlcG9ydGVkX3RleHQsLG1vbnRoXzYsYm1pX29iZXNpdHksYmVsb3dfNy4wLHBlcmNlbnQsRSw2Ni4xOCw0Mi45NDQwNDg3NywtMjMuMjM1OTUxMjMsMTAuMTExMS8xNzUzLTA0MDcuNzAyNzMKaXRhbHksLHNlY29uZGFyeSwsbW9udGhfOSxvbl90cmVhdG1lbnQsYmVsb3dfNi41LHBlcmNlbnQsTSwxNC4yLDI3LjA5NDE1MTYyLDEyLjg5NDE1MTYyLDEwLjExMTEvZG9tLjcwMTUxCml0YWx5LCxzZWNvbmRhcnksLG1vbnRoXzksb25fdHJlYXRtZW50LGJlbG93XzYuNSxwZXJjZW50LEMsMTQuMiwxOS45OTc5MTQ1Miw1Ljc5NzkxNDUyLDEwLjExMTEvZG9tLjcwMTUxCml0YWx5LCxzZWNvbmRhcnksLG1vbnRoXzksb25fdHJlYXRtZW50LGJlbG93XzYuNSxwZXJjZW50LFcsMTQuMiwyNi40MTQ2NTU2MiwxMi4yMTQ2NTU2MiwxMC4xMTExL2RvbS43MDE1MQppdGFseSwsc2Vjb25kYXJ5LCxtb250aF85LG9uX3RyZWF0bWVudCxiZWxvd182LjUscGVyY2VudCxSLDE0LjIsMzQuNDMzNjQ4NDksMjAuMjMzNjQ4NDksMTAuMTExMS9kb20uNzAxNTEKaXRhbHksLHNlY29uZGFyeSwsbW9udGhfOSxvbl90cmVhdG1lbnQsYmVsb3dfNi41LHBlcmNlbnQsRSwxNC4yLDI2LjQyOTgxNzYzLDEyLjIyOTgxNzYzLDEwLjExMTEvZG9tLjcwMTUxCmVhcmx5LDEzNixkZXNjcmlwdGl2ZSwxMzYsd2Vla18xNixhbGwsYmVsb3dfNy4wLHBlcmNlbnQsTSw3MC42LDM1LjUzODYwMDEsLTM1LjA2MTM5OTksMTAuMTAwMS9qYW1hbmV0d29ya29wZW4uMjAyNC4xNjc4NgplYXJseSwxMzYsZGVzY3JpcHRpdmUsMTM2LHdlZWtfMTYsYWxsLGJlbG93XzcuMCxwZXJjZW50LEMsNzAuNiwzMy42MzA0MTA2MiwtMzYuOTY5NTg5MzgsMTAuMTAwMS9qYW1hbmV0d29ya29wZW4uMjAyNC4xNjc4NgplYXJseSwxMzYsZGVzY3JpcHRpdmUsMTM2LHdlZWtfMTYsYWxsLGJlbG93XzcuMCxwZXJjZW50LFcsNzAuNiwzOS44MDM0NDMzLC0zMC43OTY1NTY3LDEwLjEwMDEvamFtYW5ldHdvcmtvcGVuLjIwMjQuMTY3ODYKZWFybHksMTM2LGRlc2NyaXB0aXZlLDEzNix3ZWVrXzE2LGFsbCxiZWxvd183LjAscGVyY2VudCxSLDcwLjYsNDEuMTIyMDA0ODMsLTI5LjQ3Nzk5NTE3LDEwLjEwMDEvamFtYW5ldHdvcmtvcGVuLjIwMjQuMTY3ODYKZWFybHksMTM2LGRlc2NyaXB0aXZlLDEzNix3ZWVrXzE2LGFsbCxiZWxvd183LjAscGVyY2VudCxFLDcwLjYsMzkuNzA4Mjc5MjIsLTMwLjg5MTcyMDc4LDEwLjEwMDEvamFtYW5ldHdvcmtvcGVuLjIwMjQuMTY3ODYKZWFybHksMTM2LGRlc2NyaXB0aXZlLDEzNix3ZWVrXzE2LGFsbCxiZWxvd182LjUscGVyY2VudCxNLDU1LjEsMTUuOTcxNDUwMjIsLTM5LjEyODU0OTc4LDEwLjEwMDEvamFtYW5ldHdvcmtvcGVuLjIwMjQuMTY3ODYKZWFybHksMTM2LGRlc2NyaXB0aXZlLDEzNix3ZWVrXzE2LGFsbCxiZWxvd182LjUscGVyY2VudCxDLDU1LjEsMTEuOTA1OTE3OTIsLTQzLjE5NDA4MjA4LDEwLjEwMDEvamFtYW5ldHdvcmtvcGVuLjIwMjQuMTY3ODYKZWFybHksMTM2LGRlc2NyaXB0aXZlLDEzNix3ZWVrXzE2LGFsbCxiZWxvd182LjUscGVyY2VudCxXLDU1LjEsMjMuNTQzMjY2NTksLTMxLjU1NjczMzQxLDEwLjEwMDEvamFtYW5ldHdvcmtvcGVuLjIwMjQuMTY3ODYKZWFybHksMTM2LGRlc2NyaXB0aXZlLDEzNix3ZWVrXzE2LGFsbCxiZWxvd182LjUscGVyY2VudCxSLDU1LjEsMjguMjIyMDUwMjcsLTI2Ljg3Nzk0OTczLDEwLjEwMDEvamFtYW5ldHdvcmtvcGVuLjIwMjQuMTY3ODYKZWFybHksMTM2LGRlc2NyaXB0aXZlLDEzNix3ZWVrXzE2LGFsbCxiZWxvd182LjUscGVyY2VudCxFLDU1LjEsMjMuMzc0MzExOTcsLTMxLjcyNTY4ODAzLDEwLjEwMDEvamFtYW5ldHdvcmtvcGVuLjIwMjQuMTY3ODYKamFwYW4sLHNlY29uZGFyeSwsd2Vla181Mixhcm1fc3BlY2lmaWMsY2hhbmdlX2ExY18yNV9taW51c18xMCxwcCxNLC0wLjIyLC0wLjA4MTA2OTY5NjEsMC4xMzg5MzAzMDM5LDEwLjEwMDcvczEzMzAwLTAxOS0wNjA0LTgKamFwYW4sLHNlY29uZGFyeSwsd2Vla181Mixhcm1fc3BlY2lmaWMsY2hhbmdlX2ExY18yNV9taW51c18xMCxwcCxDLC0wLjIyLDAuMTQ4MDM1OTMyMSwwLjM2ODAzNTkzMjEsMTAuMTAwNy9zMTMzMDAtMDE5LTA2MDQtOApqYXBhbiwsc2Vjb25kYXJ5LCx3ZWVrXzUyLGFybV9zcGVjaWZpYyxjaGFuZ2VfYTFjXzI1X21pbnVzXzEwLHBwLEUsLTAuMjIsMC4xNDI5MjM3NTY3LDAuMzYyOTIzNzU2NywxMC4xMDA3L3MxMzMwMC0wMTktMDYwNC04CmphcGFuLCxzZWNvbmRhcnksLHdlZWtfNTIsc3RhbmRhcmRpemVkLGNoYW5nZV9hMWNfMjVfbWludXNfMTAscHAsTSwtMC4yMiwtMC4wOTUzMzE2NDM0LDAuMTI0NjY4MzU2NiwxMC4xMDA3L3MxMzMwMC0wMTktMDYwNC04CmphcGFuLCxzZWNvbmRhcnksLHdlZWtfNTIsc3RhbmRhcmRpemVkLGNoYW5nZV9hMWNfMjVfbWludXNfMTAscHAsQywtMC4yMiwtMC4wOTUzMzE2NDM0LDAuMTI0NjY4MzU2NiwxMC4xMDA3L3MxMzMwMC0wMTktMDYwNC04CmphcGFuLCxzZWNvbmRhcnksLHdlZWtfNTIsc3RhbmRhcmRpemVkLGNoYW5nZV9hMWNfMjVfbWludXNfMTAscHAsRSwtMC4yMiwtMC4wOTUzMzE2NDM0LDAuMTI0NjY4MzU2NiwxMC4xMDA3L3MxMzMwMC0wMTktMDYwNC04CmphcGFuLCxzZWNvbmRhcnksLHdlZWtfNTIsYXJtX3NwZWNpZmljLGNoYW5nZV9mcGdfMjVfbWludXNfMTAsbWcvZEwsRlBHLC0zLjUsLTMuMTM0NTMyOTM5NiwwLjM2NTQ2NzA2MDQsMTAuMTAwNy9zMTMzMDAtMDE5LTA2MDQtOApqYXBhbiwsc2Vjb25kYXJ5LCx3ZWVrXzUyLHN0YW5kYXJkaXplZCxjaGFuZ2VfZnBnXzI1X21pbnVzXzEwLG1nL2RMLEZQRywtMy41LC0zLjY4NTYyMDM4MTQsLTAuMTg1NjIwMzgxNCwxMC4xMDA3L3MxMzMwMC0wMTktMDYwNC04Cg=="><span lang="ko">연구별 보고값과 예측 오차</span><span lang="en">Reported endpoints and model errors</span> ↓ CSV</a>
+</section><section class="part" id="missing"><div class="kicker">05 &nbsp; / &nbsp; <span lang="ko">추적 관측</span><span lang="en">Follow-up</span></div><h2><span lang="ko">어떤 분모로 관찰했는가?</span><span lang="en">Which visits count?</span></h2>
+<p><span lang="ko">중국 연구의 전체 분석군은 1,719명이다. 6개월 검사값이 있는 1,164명 중 704명(60.48%)이 HbA1c 7% 미만이었다. 직전 관측값을 이월한 분석에서는 58.9%였다. 추적 검사가 빠진 555명의 실제 결과는 알 수 없다.</span><span lang="en">Of 1,719 people in the Chinese analysis population, 1,164 had a six-month measurement. Of those, 704 (60.48%) were below 7% HbA1c. The reported rate after carrying forward prior observations was 58.9%. The true outcomes for 555 missing visits remain unknown.</span></p>
+<table><caption><span lang="ko">6개월 검사 누락에 대한 가정</span><span lang="en">Possible outcomes among missing six-month visits</span></caption><thead><tr><th scope="col"><span lang="ko">가정</span><span lang="en">Scenario</span></th><th scope="col"><span lang="ko">추가</span><span lang="en">Extra</span></th><th scope="col"><span lang="ko">전체 중 도달</span><span lang="en">Total meeting target</span></th><th scope="col"><span lang="ko">비율</span><span lang="en">Rate</span></th><th scope="col"><span lang="ko">근접</span><span lang="en">Closer</span></th></tr></thead><tbody><tr><th scope="row"><span lang="ko">모두 미달</span><span lang="en">None</span></th><td>0</td><td>704 / 1,719</td><td>40.95%</td><td>C</td></tr><tr><th scope="row"><span lang="ko">전환 직전</span><span lang="en">Before switch</span></th><td>24</td><td>728 / 1,719</td><td>42.35%</td><td>C</td></tr><tr><th scope="row"><span lang="ko">전환</span><span lang="en">Switch</span></th><td>25</td><td>729 / 1,719</td><td>42.41%</td><td>W</td></tr><tr><th scope="row"><span lang="ko">이월 추정</span><span lang="en">Carry-forward*</span></th><td>308</td><td>1,012 / 1,719</td><td>58.87%</td><td>W</td></tr><tr><th scope="row"><span lang="ko">모두 도달</span><span lang="en">All</span></th><td>555</td><td>1,259 / 1,719</td><td>73.24%</td><td>W</td></tr></tbody></table>
+<p class="hint">* <span lang="ko">분모가 같다고 가정하고 초기와 6개월 비율, 새로 도달한 717명과 이탈한 53명으로 총 1,012명을 역산했다. 이월로 더해진 308명은 추론한 수다.</span><span lang="en">Assuming a shared denominator, the rounded rates and 717 gains and 53 losses imply 1,012 successes. The 308 imputed successes are inferred.</span></p>
+<p><span lang="ko">6개월에는 연구 계획을 따랐다고 분류된 810명 중 494명도 목표에 도달했다. 이 비율 60.99%는 추적 관측이 있는 집단의 비율과 비슷하지만 두 분석에서 포함한 대상이 다르다.</span><span lang="en">The per-protocol analysis at six months counted 494 successes in 810 people. Its 60.99% is close to the measured-case rate, although membership differs.</span></p>
+<h3><span lang="ko">도달률을 맞추면 변화량은 어떻게 될까?</span><span lang="en">What if we force the target rate to match?</span></h3>
+<p><span lang="ko">결과를 본 뒤 W의 분포 전체를 −0.657%p 옮겨 보았다. 중국의 도달률은 맞지만 변화량 중앙값은 보고된 −1.10%p에서 멀어져 −1.631%p가 된다. 중앙값부터 맞추면 도달률은 46.56%다.</span><span lang="en">After scoring, shifting every W value by −0.657 pp matched the Chinese rate but moved the median change to −1.631 pp, further from the reported −1.10. Matching the median first yielded a rate of 46.56%.</span></p>
+<p><span lang="ko">이탈리아에서 도달률을 맞추는 이동량은 +0.335%p였다. 평균 변화량이 −0.032%p로 바뀌어 보고값 −0.4%p에서 멀어졌다. 논문 그림은 &lt;6.5%를, 본문은 ≤6.5%를 사용한다.</span><span lang="en">In Italy, the corresponding shift was +0.335 pp. It left a mean change of −0.032 pp against the reported −0.4. The figure uses &lt;6.5% and the text uses ≤6.5%.</span></p>
+<p class="caution"><span lang="ko">이탈리아의 16.5%는 치료 방침에 따른 추정치다. 매칭한 207명이나 다른 패널에 표시된 71명을 분모로 보고 인원수를 계산할 수 없다.</span><span lang="en">The Italian treatment-policy estimate of 16.5% has no confirmed raw denominator. Neither the 207 matched people nor the 71 in another panel establish a count.</span></p>
+</section><section class="part" id="strata"><div class="kicker">06 &nbsp; / &nbsp; <span lang="ko">하위집단</span><span lang="en">Subgroups</span></div><h2><span lang="ko">전체 오차는 줄고 연령차의 방향은 뒤집혔다</span><span lang="en">Overall error fell while the age gap reversed</span></h2>
+<p><span lang="ko">60세 미만과 60세 이상의 차이는 논문에서 +10.50%p였다. C에서 +1.86%p였던 차이가 W에서는 −1.31%p가 됐다. 같은 연구에서 성별 도달률은 확인하지 못했다.</span><span lang="en">The paper gives a gap of +10.50 pp for people under 60 versus those aged 60 and older. It went from +1.86 pp under C to −1.31 pp under W. We found no comparable sex-specific rates in this report.</span></p>
+<figure><figcaption><span class="tag">FIG. 3</span><span lang="ko">집단 간 도달률 차이 (%p)</span><span lang="en">Between-group target-rate gaps (pp)</span></figcaption>
+    <div class="graph-ticks"><b><span lang="ko">변수</span><span lang="en">Variable</span></b><div aria-hidden="true"><span>−50</span><span>0</span><span>+50</span></div><div><b>● <span lang="ko">보고값</span><span lang="en">Reported</span></b><b>◆ W</b></div></div>
+    <div class="gaprow pair-axis"><strong><span lang="ko">연령</span><span lang="en">Age</span></strong>
+        <div class="track" aria-hidden="true">
+        <i style="left:54.5956%;width:11.8088%"></i>
+        <span style="left:60.5000%"></span><em style="left:48.6912%"></em></div>
+        <div><b class="rust">+10.50</b><b class="deep">−1.31</b></div></div><div class="gaprow pair-axis"><strong>BMI</strong>
+        <div class="track" aria-hidden="true">
+        <i style="left:43.4219%;width:13.3038%"></i>
+        <span style="left:36.7700%"></span><em style="left:50.0738%"></em></div>
+        <div><b class="rust">−13.23</b><b class="deep">+0.07</b></div></div><div class="gaprow pair-axis"><strong>HbA1c</strong>
+        <div class="track" aria-hidden="true">
+        <i style="left:77.6922%;width:31.0844%"></i>
+        <span style="left:62.1500%"></span><em style="left:93.2344%"></em></div>
+        <div><b class="rust">+12.15</b><b class="deep">+43.23</b></div></div>
+    <div class="capline"><span lang="ko">각 변수에서 아래 표의 첫 집단에서 마지막 집단을 뺐다. 양수이면 첫 집단의 도달률이 더 높다.</span><span lang="en">The first group minus the last within each variable below. A positive difference favors the first group.</span></div></figure>
+<table><caption><span lang="ko">중국 연구의 6개월 HbA1c 7% 미만 비율</span><span lang="en">China at six months, fraction with HbA1c below 7%</span></caption><thead><tr><th scope="col"><span lang="ko">집단</span><span lang="en">Group</span></th><th scope="col"><span lang="ko">보고값</span><span lang="en">Reported</span></th><th scope="col">M</th><th scope="col">C</th><th scope="col">W</th></tr></thead><tbody><tr><th scope="row"><span lang="ko">60세 미만</span><span lang="en">Under 60</span></th><td>62.20%</td><td>35.40%</td><td>41.84%</td><td>43.03%</td></tr><tr><th scope="row"><span lang="ko">60세 이상</span><span lang="en">60 or older</span></th><td>51.70%</td><td>44.38%</td><td>39.98%</td><td>44.33%</td></tr><tr><th scope="row">HbA1c &lt;8.5%</th><td>61.64%</td><td>68.56%</td><td>62.49%</td><td>63.54%</td></tr><tr><th scope="row">HbA1c ≥8.5%</th><td>49.49%</td><td>2.86%</td><td>17.05%</td><td>20.31%</td></tr><tr><th scope="row">BMI &lt;24</th><td>52.95%</td><td>40.19%</td><td>40.42%</td><td>43.19%</td></tr><tr><th scope="row">24 ≤ BMI &lt;28</th><td>59.09%</td><td>38.03%</td><td>41.29%</td><td>43.65%</td></tr><tr><th scope="row">BMI ≥28</th><td>66.18%</td><td>35.31%</td><td>42.35%</td><td>43.12%</td></tr></tbody></table>
+<p class="hint"><span lang="ko">방법과 본문은 7% 미만, 그림 일부 축은 7% 초과로 적혀 있다. 본문을 따랐다. 7% 초과의 여집합에는 7%도 포함된다. BMI와 HbA1c는 초기값이다.</span><span lang="en">We followed the methods and text specifying below 7%. Some figure axes state above 7%, whose complement includes exact ties. BMI and HbA1c are baseline values.</span></p>
+<p class="caution"><span lang="ko">두 초기 HbA1c 집단이 전체와 같은 분모를 쓴다고 가정하면 8.5% 미만인 사람이 최소 77.0%여야 한다. 하지만 초기의 제3사분위수 9.90%와 양립하기 어렵다. 분석 인원과 기준이 확인되기 전에는 이 차이로 모형을 학습시키지 않는다.</span><span lang="en">If the baseline HbA1c groups span the same population as the overall result, at least 77.0% must start below 8.5%. This conflicts with a reported upper quartile of 9.90%. The denominator and cutoff need clarification before using that gap for training.</span></p>
+</section><section class="part" id="checks"><div class="kicker">07 &nbsp; / &nbsp; <span lang="ko">추가 대조</span><span lang="en">Additional checks</span></div><h2><span lang="ko">기준을 바꿔도 남는 실패</span><span lang="en">Which errors survived a change of assumptions?</span></h2>
+<h3><span lang="ko">이탈리아에서 오차를 줄이기 어려운 이유</span><span lang="en">Why adjusting only familiar profiles cannot fix Italy</span></h3>
+<p><span lang="ko">학습 범위 밖의 35.23%에는 모든 방법이 M을 쓴다. 이들만으로 전체 도달률에 17.11%p를 더해 보고값 16.5%를 넘어섰다. 범위 안에서 W가 쓰는 평균은 모두 기준 6.5%보다 높다. 산포를 확대하자 해당 인물 모두에서 경계 아래의 면적이 커졌다.</span><span lang="en">All models revert to M for the 35.23% outside the training limits. These alone contributed 17.11 pp, above the reported 16.5%. Inside the limits, every modeled W mean exceeded 6.5%. More spread raised every corresponding fraction below that cutoff.</span></p>
+<p class="hint"><span lang="ko">연구별 초기 통계를 유지하며 같은 가중치로 두 모형을 다시 비교했다. 가중치의 상대 엔트로피가 0.05 이내이면 두 연구 모두 W와 C의 우열은 유지됐다. 통계적 신뢰수준을 부여할 수 없는 분석 가정이다.</span><span lang="en">We varied common weights while preserving each study’s baseline margins. The W versus C ranking held in both studies within a relative entropy radius of 0.05. This is an assumed neighborhood with no confidence level.</span></p>
+<h3><span lang="ko">같은 가상 인물을 두 번 계산하면</span><span lang="en">Replaying both conditions for the same people</span></h3>
+<table><caption><span lang="ko">일본 52주 변화량 차이. 25 mg 군에서 10 mg 군을 뺐다.</span><span lang="en">Japan at week 52. Difference in change, 25 minus 10 mg.</span></caption><thead><tr><th scope="col"><span lang="ko">비교</span><span lang="en">Contrast</span></th><th scope="col">HbA1c · <span lang="ko">%p</span><span lang="en">pp</span></th><th scope="col">FPG · mg/dL</th></tr></thead><tbody><tr><th scope="row"><span lang="ko">보고값</span><span lang="en">Reported</span></th><td>−0.220</td><td>−3.50</td></tr><tr><th scope="row"><span lang="ko">군별 초기값</span><span lang="en">Arm profiles</span></th><td>+0.148</td><td>−3.13</td></tr><tr><th scope="row"><span lang="ko">같은 인물끼리</span><span lang="en">Identical profiles</span></th><td>−0.095</td><td>−3.69</td></tr></tbody></table>
+<p><span lang="ko">일본 연구에서 군별로 초기값을 맞추면 HbA1c 차이가 반대 방향으로 나온다. 같은 가상 인물끼리 비교하면 공통 보정량이 사라져 방향은 맞지만 차이는 작다. 공복혈당(FPG)에는 기본식을 썼다. 두 군은 32명과 33명이며 리라글루타이드 병용 효과는 모형에 없다.</span><span lang="en">The arm-specific HbA1c contrast reversed direction. With identical profiles, a shared correction cancels. The sign recovers but the gap remains small. Fasting plasma glucose (FPG) uses the base equation. The arms had 32 and 33 people. The model omits liraglutide co-therapy.</span></p>
+<h3><span lang="ko">진단 초기의 다른 시험</span><span lang="en">Another trial in early diabetes</span></h3>
+<p><span lang="ko">EARLY의 16주에 136명 중 96명이 HbA1c 7% 미만, 75명이 6.5% 미만이었다. W는 각각 39.80%, 23.54%였다. 논문의 평균 변화량을 연구 선정 중에 본 적이 있어 참고 비교로만 제시한다.</span><span lang="en">At week 16 in EARLY, 96 of 136 were below 7% and 75 below 6.5%. W gave 39.80% and 23.54%. We saw a headline mean change during study selection, so this comparison is descriptive.</span></p>
+<p class="caution"><span lang="ko">다음 검증에는 복약·식사 시각, 채혈과 방문 누락을 함께 기록한 독립 연구가 필요하다. 현재 결과는 안전성이나 개인별 치료 이득을 예측하지 못한다.</span><span lang="en">An independent study with medication times, meals, assays and missing visits is needed. These comparisons cannot establish safety or individual benefit.</span></p>
+</section><section class="part" id="sources"><div class="kicker">08 &nbsp; / &nbsp; <span lang="ko">자료와 재현</span><span lang="en">Data and replication</span></div><h2><span lang="ko">무엇을 먼저 알았고 무엇을 나중에 봤나</span><span lang="en">What was known before scoring?</span></h2>
+<p><span lang="ko">혈장 연구에서는 두 정점이 다르다는 초록과 하루 한 번 복용한 곡선을 알고 있었다. 하루 두 번의 22개 시점별 평균을 보기 전에 변환식을 고정했다. 같은 교차시험에 참가한 이들의 다른 시간표를 대조했다. 오차 하한은 채점 후 분석이다.</span><span lang="en">For plasma, we knew about unequal peaks from the abstract and had used the once-daily curve. We froze the transformation before reading 22 twice-daily means. This tested a different schedule in the same crossover. The error bound was derived after scoring.</span></p>
+<p><span lang="ko">혈당에서는 논문에 실린 초기 자료와 분석 방법으로 가상군을 만들었다. 중국 복합제와 이탈리아 결과를 채점한 뒤 분모와 오차 원인을 점검했다. 독립적 전향 시험을 확보하지 못했다.</span><span lang="en">For glycemia, published baseline tables and methods informed reconstruction. We examined missingness and sources of error after scoring the Chinese combination group and the Italian group. No prospective trial was available.</span></p>
+<p class="hint"><span lang="ko">혈장 농도는 공개 표의 nmol/L에 0.45091을 곱해 ng/mL로 환산했다. 원래 곡선과 두 번째 일정의 표에서 각 값이 2.98 ng/mL 미만으로 움직이고 시계가 같다면 지연 가정이 더 정확하다는 결론은 유지된다. 실제 측정 정밀도는 이 분석으로 알 수 없다.</span><span lang="en">We multiplied nmol/L by 0.45091 to obtain ng/mL. With fixed times, changes under 2.98 ng/mL to every point of both schedules preserve the late error ranking. This sensitivity bound makes no claim about actual measurement precision.</span></p>
+<h3><span lang="ko">입력 자료와 근거</span><span lang="en">Evidence and inputs</span></h3>
+<ol class="refs">
+<li><a href="https://doi.org/10.1016/j.clinthera.2015.06.003">Macha et al. (2015)</a> · <span lang="ko">채혈 평균과 두 투여 일정</span><span lang="en">Plasma profiles and schedules</span> · <a href="https://clinicaltrials.gov/study/NCT01451775?tab=results">NCT01451775</a> · <span lang="ko">별도 식이 연구</span><span lang="en">Separate food study</span></li>
+<li><a href="https://doi.org/10.5281/zenodo.18480677">Alejandro, Elias, Babaeva &amp; König (2026)</a> · <span lang="ko">공개 평균의 단위 변환, 그림 1·2와 채혈표</span><span lang="en">Converted group means, figures 1–2 and plasma CSV</span> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></li>
+<li><a href="https://doi.org/10.1007/s13300-016-0174-y">Baron et al. (2016)</a> · <a href="https://doi.org/10.2337/dc16-0522">Hadjadj et al. (2016)</a> · <a href="https://doi.org/10.17632/9g3bvkyjzw.1">SAFE-PAK</a> · <a href="https://wwwn.cdc.gov/nchs/nhanes/">NHANES</a></li>
+<li><a href="https://doi.org/10.1111/1753-0407.70273">Ke et al. (2026)</a> · §3.2, Table 1, Figure 4 · <a href="https://doi.org/10.1111/dom.70151">Fadini et al. (2025)</a> · Figure 1C, 1F</li>
+<li><a href="https://doi.org/10.1001/jamanetworkopen.2024.16786">Guo et al. (2024)</a> · Supplement 2 · <a href="https://doi.org/10.1007/s13300-019-0604-8">Terauchi et al. (2019)</a> · <a href="https://clinicaltrials.gov/study/NCT02589626?tab=results">NCT02589626</a></li>
+</ol>
+<h3><span lang="ko">예측 → 채점 기록</span><span lang="en">Forecast → scoring record</span></h3>
+<p class="refs"><a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/EXPOSURE_COHORT_SPLIT_PLAN.md"><span lang="ko">시간표</span><span lang="en">Schedule</span></a> <a href="https://github.com/yj-yu/human-worldmodel/commit/5aa9d6c8d3124b8b3650bf87e47749416bb60a5e">5aa9d6c8</a> → <a href="https://github.com/yj-yu/human-worldmodel/commit/033100880dee3fba0cf4ef4038d254b8453ad83c">03310088</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/EXPOSURE_COHORT_SPLIT.md"><span lang="ko">오차 하한</span><span lang="en">Bound</span></a><br>
+<a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/EXPOSURE_COHORT_TRANSFER_PLAN.md"><span lang="ko">집단</span><span lang="en">Cohorts</span></a> <a href="https://github.com/yj-yu/human-worldmodel/commit/ddeeac5cb9320ecc4b73682a1f1c7f4d99233de0">ddeeac5c</a> → <a href="https://github.com/yj-yu/human-worldmodel/commit/3d6d526190a2f0b03d82de41a51bb34a43feac56">3d6d5261</a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/EXPOSURE_COHORT_TRANSFER.md"><span lang="ko">사례 분석</span><span lang="en">Case review</span></a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/EXPOSURE_COHORT_NOISE.md"><span lang="ko">산포 학습</span><span lang="en">Learning spread</span></a><br>
+<a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/cohort_transfer_tables.py"><span lang="ko">자료표 생성</span><span lang="en">Table builder</span></a> · <a href="https://github.com/yj-yu/human-worldmodel/blob/main/tools/evidence/cohort_transfer_paper.py"><span lang="ko">문서 생성</span><span lang="en">Report builder</span></a> · <a href="https://github.com/yj-yu/human-worldmodel/tree/main/src/human_worldmodel/trials"><span lang="ko">모형 소스</span><span lang="en">Model source</span></a></p>
+<p class="hint"><span lang="ko">자료표는 공개 집계값만 담는다. 두 CSV는 온라인 문서에서 자바스크립트 없이 저장할 수 있다. 발행 전 동료 평가와 독립 재현이 필요하다.</span><span lang="en">The two CSVs contain only aggregate observations and model outputs. Download them from the article without JavaScript. Independent replication and peer review remain necessary.</span></p>
+<div class="linkset"><a href="../?lang=auto#world/trial/peaks"><span lang="ko">채혈 곡선</span><span lang="en">Two peaks</span> ↗</a><a href="../?lang=auto#world/trial/transfer"><span lang="ko">연구 대조</span><span lang="en">Study comparison</span> ↗</a><a href="../?lang=auto#world/trial/replay"><span lang="ko">가상 인물 편집</span><span lang="en">Edit a profile</span> ↗</a><a href="../?lang=auto#world/trial/population"><span lang="ko">모집군 바꾸기</span><span lang="en">Recruit a cohort</span> ↗</a></div>
+</section></main>
+<footer><a href="./index.html">← <span lang="ko">연구 노트</span><span lang="en">Research index</span></a><a href="../?lang=auto#world/trial/peaks">Human World Model · 3D ↗</a></footer>
+</body></html>

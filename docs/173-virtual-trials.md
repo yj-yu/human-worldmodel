@@ -54,7 +54,7 @@
 
 ## 개인을 편집하고 다른 연구 조건에서 비교하기
 
-[가상 인물 편집](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/replay) · [모집군 비교](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/population) · [연구 대조](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/transfer) · [두 번째 농도 정점](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/peaks)
+[가상 인물 편집](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/replay) · [모집군 비교](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/population) · [연구 대조](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/transfer) · [두 번째 농도 정점](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/peaks) · [혈장·혈당 연구 초안과 자료표](https://yj-yu.github.io/human-worldmodel/research/trial-transfer.html)
 
 ‘가상 환자 임상 비교’를 열어 예시를 채우고 ‘반영’을 누른다.
 

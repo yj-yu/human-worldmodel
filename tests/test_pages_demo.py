@@ -344,7 +344,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "tracer-pet.html",
         reports / "plasma-recovery.html", reports / "virtual-trials.html",
         reports / "trial-response.html", reports / "trial-followup.html",
-        reports / "trial-pioneer.html", reports / "trial-contrast.html",
+        reports / "trial-pioneer.html", reports / "trial-contrast.html", reports / "trial-transfer.html",
         reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
@@ -29850,6 +29850,7 @@ def test_synthetic_trial_replays_edited_inputs_cohorts_and_fixed_evidence_offlin
     original = read("tr-groups")
     assert "49.3%" in original and "44.9%" in original
     press("tr-section", "study")
+    assert field("tr-study-panel").locator('a[href="./research/trial-transfer.html"]').is_visible()
     paper = read("tr-compare")
     assert all(v in paper for v in ("58.90%", "43.40%", "−2.08"))
     assert "−1.31" in read("tr-slice-values")
@@ -29896,6 +29897,7 @@ def test_synthetic_trial_replays_edited_inputs_cohorts_and_fixed_evidence_offlin
         assert value in read("tr-compare") and field("tr-spacing").is_hidden()
     field("tr-study").select_option("fdc")
     press("tr-section", "plasma")
+    assert field("tr-plasma").locator('a[href="./research/trial-transfer.html"]').is_visible()
     slide("tr-sample", 14)
     assert read("at") == "13:00" and "31.84" in read("tr-sample-values")
     assert "4.71" in read("tr-mae") and "−71.7%" in read("tr-mae")
