@@ -1,5 +1,6 @@
 # What remains from yesterday's tablet?
 
+[Why the 24 h reading is hard to fit](EXPOSURE_OCCASION.md) ·
 [Plan](EXPOSURE_CARRYOVER_PLAN.md) · [Locked predictions](exposure_carryover_fit.json) ·
 [Profile projection](exposure_carryover.py) · [Scoring](exposure_carryover_score.py) ·
 [All results](exposure_carryover_score.json) · [Area and log-panel checks](exposure_carryover_crosscheck.json)
