@@ -28,6 +28,8 @@ CHECKS = (
     "sources",
     "explicit",
     "integrated",
+    "counts",
+    "source-bounds",
     "profiles",
     *sorted(NEURAL),
 )
@@ -94,6 +96,14 @@ def main():
         import explicit_codes
 
         reproduce.checked("explicit.json", explicit_codes.run(args.ist))
+    if "source-bounds" in todo:
+        import source_bounds
+
+        reproduce.checked("source-bounds.json", source_bounds.run(args.ist))
+    if "counts" in todo:
+        import count_study
+
+        reproduce.checked("counts.json", count_study.run(args.ist))
     if "profiles" in todo:
         import profile_study
 

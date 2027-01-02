@@ -46,6 +46,7 @@ def digest():
 
 def quick():
     import example
+    import test_counts
     import test_frontier
     import test_geometry
     import test_identification
@@ -91,6 +92,12 @@ def quick():
     print(
         f"  verified balanced orders, bank contrasts and {draws} occupancy probabilities"
     )
+    test_counts.test_filters()
+    test_counts.test_count_report()
+    sequences = test_counts.test_enumeration()
+    subsets = test_counts.test_occupied_subsets()
+    print(f"  checked {sequences} sequence sums and {subsets} occupied subset laws")
+    test_sources.test_source_bounds()
     test_sources.test_language_reports()
     test_sources.test_matching()
     test_sources.test_reports()
@@ -281,11 +288,13 @@ def main():
         import identification_plot
         import language_plots
         import order_plot
+        import sampling_plot
 
         language_plots.wording()
         agreement_plot.agreement()
         identification_plot.identification()
         order_plot.position()
+        sampling_plot.rare()
         print("  figures rendered", flush=True)
     print("Checks complete", flush=True)
 

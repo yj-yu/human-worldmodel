@@ -31,7 +31,7 @@ python -m pip install -r "$pkg/requirements.txt"
 python "$pkg/reproduce.py" --plots "$study/plots"
 ```
 
-The quick run checks the stored analysis and source fingerprints, enumerates small banks, compares the categorical solution with 150 independent linear programs, tests 576 objectives for weighted pairs and 432 joint problems for shared choices, compares 480 exact pair problems, enumerates 192 feature ranges, verifies 288 objectives with bounded weights and renders nine vector figures from aggregate results. With the host repository present it also verifies masking, a finite-sample correction and a synthetic record's three forecasts (42.2%, 47.0%, 45.4%). The last check uses the structured edit, after parsing. No patient files are read in this mode.
+The quick run checks the stored analysis and source fingerprints, enumerates small banks, compares the categorical solution with 150 independent linear programs, tests 576 objectives for weighted pairs and 432 joint problems for shared choices, compares 480 exact pair problems, enumerates 192 feature ranges, verifies 288 objectives with bounded weights and renders ten vector figures from aggregate results. With the host repository present it also verifies masking, a finite-sample correction and a synthetic record's three forecasts (42.2%, 47.0%, 45.4%). The last check uses the structured edit, after parsing. No patient files are read in this mode.
 
 The plot layout uses Liberation Sans. A different font or Matplotlib build can change the PDF bytes. The numerical comparisons are separate. The standalone archive retains the same directory structure and skips checks that need the host model.
 
@@ -183,11 +183,19 @@ We hold the resulting integrated risk fixed. Matching seven other findings and r
 
 [poisson_pairs.py](poisson_pairs.py) asks how often both pairs are available with a Poisson number of independent draws, keeping the exact target. [integrated.json](report/integrated.json) reports this probability on the 0 to 1 scale. The labels 64, 256, 1024 and 4096 in that file are the **expected** counts. The recursion uses the most recent occupied distance after sorting, with separate calculations for each of 128 possible ways of agreeing on seven entries. [test_probability.py](test_probability.py) compares it with every occupied subset in small examples. See the [analysis design](proofs/design-enumeration.md) for the distinctions between support, sampling and the original empirical-mean calculation.
 
+How often does a bank of **exactly** 256 candidates admit both pairs? [count_pairs.py](count_pairs.py) conditions on the number of draws using a roots of unity filter. With the same 45% minimum weight, we expect 11.22 matches per million banks of 256. Here one bank is an independent draw for a uniformly selected test record. A match counts once even if several comparisons work. This frequency measures access to alternative displays, not dysphasia prevalence. [counts.json](report/counts.json) includes the estimates, the expected number across 6,051 records, the probability of no match under independent sampling, and checks against the Poisson calculation. See [design](proofs/design-count.md) and [predictions for an independent check](proofs/design-sampling-check.md).
+
+```sh
+python "$pkg/linked.py" --ist "$study/ist" --check counts
+```
+
 ## What do all five probabilities determine?
 
 Risk is a single number. The model also predicts five mutually exclusive outcome probabilities. Could the *whole vector* pin down an individual finding? [forecast_bounds.py](forecast_bounds.py) keeps the average forecast fixed, reweights the same candidates, and finds the smallest and largest probability of each code. The two endpoints can use different candidates. Feasibility for each finding in turn need not imply joint feasibility.
 
 For the original IST banks, both 0% and 100% were attainable for impaired consciousness in 84.28% of banks at fixed risk but in 10.81% with all five probabilities fixed. The corresponding result for dysphasia was 100% in both analyses. These are statements about a simulator and a coding rule. They measure neither diagnosis nor prognosis accuracy.
+
+Repeat with `python "$pkg/linked.py" --ist "$study/ist" --check source-bounds` for all three candidate sources. [source-bounds.json](report/source-bounds.json) reports how often both endpoints are attainable and the mean width between them. For impaired consciousness, adding six history inputs changes that width from 86.14 to 77.78 percentage points in the first run. A width of 100 points means all mass can be assigned to either status. Smaller ranges can be far from unique.
 
 [bounded_weights.py](bounded_weights.py) repeats the analysis with a weight between half and one and a half times the original mass for *every* candidate. In [balance.json](report/balance.json) the field entries are full interval widths at these limits. The language entries give the maximum simultaneous gain over uniform at unit radius. Multiply those entries by one half for the gain at the same weight limits. The figures in `hwm-identification.pdf` average endpoints over records. They are attainable ranges, distinct from sampling intervals.
 
@@ -317,12 +325,13 @@ The constant comparator uses the most common diagnosis in the development split.
 | How close can one example get? | `fidelity.py`, `stroke_moments.py` | `fidelity.json`, `moments.json` |
 | What changes under equal counting of exact pairs? | `weighted.py`, `exposure.py` | `exposure.json` |
 | Which displays agree with the hidden fields? | `representation.py`, `heldout.py`, `reassignment.py` | `heldout.json` |
-| Does the full forecast identify a finding? | `forecast_bounds.py`, `bounded_weights.py` | `vector.json`, `balance.json` |
+| Does the full forecast identify a finding? | `forecast_bounds.py`, `bounded_weights.py` | `vector.json`, `balance.json`, `source-bounds.json` |
 | Can both languages receive the same exact pair? | `shared_pairs.py`, `joint_study.py`, `pair_slack.py` | `joint-*.json`, `slack.json` |
 | Which findings can be reversed with explicit observations? | `source_study.py`, `explicit_codes.py` | `sources.json`, `explicit.json` |
 | How does changing statement order affect selection? | `position_study.py`, `order_control.py` | `positions-*.json`, `order-*.json` |
 | Does the result depend on the source of cases? | `source_language.py` | `source-language.json` |
 | What is possible given all history completions? | `integrated.py`, `poisson_pairs.py` | `integrated.json` |
+| How often do both pairs occur in exactly K draws? | `count_study.py`, `count_pairs.py` | `counts.json` |
 | Can all profile frequencies stay fixed? | `profile_law.py`, `profile_study.py` | `profiles.json` |
 | Can a synthetic edit be replayed? | `trace_example.py` | `trace.json` |
 

@@ -189,3 +189,47 @@ def test_language_reports():
                     ):
                         for stat in ("mean", "low", "high"):
                             assert abs(v[name][stat] - baseline[b][stat]) < 2e-8
+
+
+def test_source_bounds():
+    data = read("source-bounds")
+    ref = read("vector")
+    basic = read("sources")
+    explicit = read("explicit")
+    assert set(data) == set(ref)
+    for seed, doc in data.items():
+        assert doc["n"] == 6051 and doc["seed"] == int(seed)
+        assert 0 <= max(doc["max_residual"].values()) <= 1e-7
+        paired(doc["estimates"])
+        for source in ss.SOURCES:
+            z = doc["estimates"][source]
+            original = basic[seed]["estimates"][source]
+            for name in ns.FIELDS:
+                a, b, delta, u, v, t = (
+                    z[name + "." + k]["mean"]
+                    for k in (
+                        "lower",
+                        "upper",
+                        "width",
+                        "both.1e-09",
+                        "both",
+                        "both.1e-05",
+                    )
+                )
+                rate = original[name + ".bank"]["mean"]
+                assert -1e-8 <= a <= rate + 1e-8 and rate - 1e-8 <= b <= 1 + 1e-8
+                assert abs(b - a - delta) < 1e-8
+                assert 0 <= u <= v <= t <= 1
+                if name == "language":
+                    assert (
+                        v + 1e-8
+                        >= explicit[seed]["estimates"][source]["language.vector.1e-07"][
+                            "mean"
+                        ]
+                    )
+                if source == "age_sex":
+                    for tag in ("lower", "upper", "width", "both"):
+                        assert (
+                            z[name + "." + tag]
+                            == ref[seed]["estimates"]["vector." + name + "." + tag]
+                        )
