@@ -1,0 +1,4 @@
+sample,metric,contrast,estimate,lo,hi
+support_tree,diagnosis,sorted minus anchor,-0.3415602445,-2.1233147304,0.964247761
+support_tree,diagnosis,sorted minus nearest,-17.8599607749,-19.3217982739,-15.9085704377
+support_tree,diagnosis,consensus minus nearest,39.4908840729,37.374871001,41.3312693498

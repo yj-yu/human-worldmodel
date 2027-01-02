@@ -1,0 +1,4 @@
+sample,metric,contrast,estimate,lo,hi
+ist_731421,clinical,sorted minus anchor,-1.3245587732,-1.3863421973,-0.7169289774
+ist_731421,clinical,sorted minus nearest,-4.9434490905,-5.6093168477,-3.5797028691
+ist_731421,clinical,consensus minus nearest,16.2851594476,15.3552634968,17.094971064

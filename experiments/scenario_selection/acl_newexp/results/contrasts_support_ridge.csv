@@ -1,0 +1,4 @@
+sample,metric,contrast,estimate,lo,hi
+support_ridge,diagnosis,sorted minus anchor,-0.4153740553,-2.4077239607,1.0942171906
+support_ridge,diagnosis,sorted minus nearest,-17.4461314961,-19.1799435735,-15.0526418206
+support_ridge,diagnosis,consensus minus nearest,39.7316821465,37.7880976952,41.6924664603

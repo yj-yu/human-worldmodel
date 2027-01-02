@@ -1,0 +1,13 @@
+{
+  "python": "3.12.16",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "repo": "9fdc885bfae3ac7c23227e28395c909dd0662255",
+  "bootstrap": 4000,
+  "ist_data_model_plan_and_forecast_verified": true,
+  "n": 6051,
+  "hospitals": 143,
+  "seed": 731421,
+  "checked_anchor_mortality_MSE": true,
+  "checked_exact_composite": true
+}

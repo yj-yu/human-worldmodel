@@ -1,0 +1,14 @@
+{
+  "python": "3.12.16",
+  "numpy": "2.5.5",
+  "scipy": "1.18.1",
+  "repo": "9fdc885bfae3ac7c23227e28395c909dd0662255",
+  "bootstrap": 4000,
+  "sklearn": "1.10.0",
+  "metadata_diff": [
+    "python"
+  ],
+  "all_support_digests_match": true,
+  "all_pooled_references_match_support_ridge": true,
+  "all_pooled_references_match_support_tree": true
+}
