@@ -24,7 +24,7 @@ python "$pkg/replay.py" test
 node "$other/encode_notes.mjs" --changes verify
 ```
 
-The synthetic checks exercise first-day censoring, missing labels, gradient calculations, simplex weights, the edit criteria, paired resampling, interval ranks, ties, nearest neighbors and the barrier between prediction and scoring. No data, model download or network access is needed to run the tests in the prepared environment.
+The checks on published tables verify their arithmetic and consistency with the prediction lock. The synthetic checks exercise first-day censoring, missing labels, gradient calculations, simplex weights, the edit criteria, paired resampling, interval ranks, ties, nearest neighbors and the barrier between prediction and scoring. No data, model download or network access is needed to run the tests in the prepared environment.
 
 ### Development and calibration
 
@@ -65,6 +65,24 @@ python "$pkg/replay.py" score --data "$data" --notes "$notes"
 To save fresh aggregate outputs, add `--write "$study/results"` to a stage. The directory must be outside the repository. Each output must have a new name. The score stage always compares the prediction lock before opening outcomes, even in write mode. Replay recomputes the fit on each call, so a score-only run still checks all previous stages. The raw archives contain both days. [records.py](records.py) streams each file and checks the timestamp before decoding a value. The boundary is an auditable workflow on public data.
 
 Only the analysis code, pooled reports and fingerprints are part of this repository. See [evaluation details](plans/evaluation.md) for the mask, paired uncertainty estimates and exploratory display comparisons. Do not use the generated panels as physiological states or treatment simulations.
+
+## What happened in C
+
+We published the [prediction fingerprints](https://github.com/yj-yu/human-worldmodel/tree/af8aa385/experiments/feedback_learning/report) before decoding the second-day results in C. The score command verified the fingerprints. Of 4,000 stays, 3,865 contributed to at least one comparison. Counts varied from 3,573 for glucose to 3,815 for BUN. The [point report](report/points.json) gives errors, marginal intervals and subgroup results. Lower loss means smaller mean absolute errors after dividing by fixed training scales and averaging over tests.
+
+| Predictor | Feedback B | Held-out C |
+| --- | ---: | ---: |
+| Last observation | 0.9879 | 1.0108 |
+| Edited rule | 0.8754 | 0.8960 |
+| Learned mixture | 0.8011 | 0.8308 |
+| Matched control | 0.8007 | 0.8303 |
+| Hybrid | 0.8004 | 0.8307 |
+
+The hybrid reduced scaled loss by 17.8% relative to the last observation. The paired difference was -0.1800 with a 95% interval from -0.1886 to -0.1714. Of the 3,865 stays, 2,920 had a lower average scaled error across their available tests and 945 a higher one. The prespecified second contrast against the learned mixture was -0.000065 with an interval from -0.000537 to 0.000397. These results leave the added value of the rule unresolved. Four edits were retained on feedback data. The fourth made the rule worse in C. The final rule had almost no direct weight in the hybrid, though a predictor trained on its residuals contributed to three tests.
+
+The [display report](report/displays.json) uses the same 3,457 complete stays for all comparisons. For the hybrid, choosing a Hamming medoid reduced the expected proportion of wrong directions in one displayed case from 38.85% to 31.12%. It also increased the Brier score of the displayed rise probabilities from 0.1996 to 0.3089. The two losses ask different questions. The frequency of a rise across repeated displays is a probability prediction. A single displayed rise is a binary prediction. English and Korean medoids, in both ordering conditions, gave the same direction of change. This is an exploratory measurement of the algorithm. We did not measure what readers infer.
+
+For the hybrid, intervals calibrated for 90% marginal coverage covered between 88.9% and 91.6% per test. Among complete panels only 1,751 of 3,457 had all eight measurements covered simultaneously. The calibration procedure does not promise 90% joint coverage. Testing patterns, selection of complete panels and care may influence all these estimates.
 
 ## Testing transfer to the eICU demo
 

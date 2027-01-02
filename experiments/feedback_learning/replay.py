@@ -27,7 +27,7 @@ import training
 
 
 def quick():
-    """Run the synthetic suite without pytest, ICU archives or encoder files."""
+    """Check synthetic examples and aggregate reports without pytest, ICU archives or encoder files."""
     cases = 0
     for path in sorted(Path(__file__).parent.glob("test_*.py")):
         module = importlib.import_module(path.stem)
@@ -35,7 +35,7 @@ def quick():
             if name.startswith("test_") and callable(test):
                 test()
                 cases += 1
-    print("Synthetic checks passed", cases)
+    print("Checks passed", cases)
 
 
 def locked_forecast(folder, notes, output):
