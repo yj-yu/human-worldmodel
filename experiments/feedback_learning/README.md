@@ -179,6 +179,41 @@ python "$pkg/personal.py" score --data "$data" --eicu "$demo"
 
 The second command rechecks the first. The original 24-hour analyses predate this follow-up. No result from the separate held hospital is used here. See [that study's reconstruction guide](plans/hospital-replay.md).
 
+## Body measurements and errors across survey groups
+
+We audited the repository's [glucose challenge model](../../tools/evidence/LOAD_FORECAST.md). The 1,585 adult examinations in the 2015 to 2016 US National Health and Nutrition Examination Survey were a held period in the original analysis. We knew those results before this [domain audit](plans/survey.md). The endpoint is a second plasma glucose draw 105 to 135 minutes after the oral challenge. The survey weights and design units refer to this selected population, which requires complete measurements. See the [full output](report/survey.json) for age, sex, their intersections, BMI, fasting glucose and all six recorded race and Hispanic origin categories.
+
+| Neural median prediction | MAE | Signed error | 80% coverage | Width |
+|---|---:|---:|---:|---:|
+| Fasting glucose | 24.32 | -2.25 | 83.3% | 84.52 |
+| Add age and BMI | 23.66 | -1.26 | 82.9% | 83.82 |
+| Also add HbA1c | 22.87 | -1.33 | 82.7% | 79.24 |
+
+Errors and widths are in mg/dL. Adding HbA1c reduced absolute error by 0.79 [0.47, 1.12]. The paired change from fasting alone to all four inputs was -1.45 [-2.34, -0.57]. This comparison was not the original study's primary test, which missed its criterion. The point estimates of MAE decreased from fasting to four inputs in all six categories. The direction was uncertain in four. In 191 examinations in the non-Hispanic Asian category, the four-input network's mean signed error was -15.71 [-20.15, -11.26]. Conditional medians can have nonzero mean error even with correct calibration.
+
+### What else could we measure?
+
+The [follow-up](plans/size.md) uses a **different estimand**. On 2,501 complete examinations in 2007 to 2010, we fit weighted regressions for the conditional mean. The base includes fasting glucose, age, BMI and HbA1c and their squares. Three extra predictors yield eight models. Neither the survey categories nor inferred ancestry enter any regression. The fixed glucose load motivates a check of measured dimensions. Prior discussions include [Sicree et al.](https://pubmed.ncbi.nlm.nih.gov/18307457/), [Faerch et al.](https://pubmed.ncbi.nlm.nih.gov/24062321/) and [Palmu et al.](https://pubmed.ncbi.nlm.nih.gov/31622641/). Prediction changes do not establish why group means differ.
+
+| Later cycle | Eligible | Non-Hispanic Asian n | Base bias in this category | Add sex | Add height | Add waist | Add all three | Full bias minus population bias |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2011 to 2012 | 1,721 | 264 | -12.51 | -12.36 | -8.72 | -12.00 | -8.59 | -9.55 |
+| 2013 to 2014 | 1,742 | 209 | -12.76 | -12.48 | -8.64 | -12.39 | -8.19 | -10.39 |
+| 2015 to 2016 | 1,561 | 190 | -10.72 | -10.47 | -6.73 | -10.43 | -6.19 | -9.42 |
+
+The three additions reduced the signed gap from the overall mean by 3.90 [3.09, 4.71], 4.28 [3.02, 5.53] and 3.73 [2.87, 4.58]. A substantial gap remains. Population MAE fell by just 0.14, 0.12 and 0.22 mg/dL. MAE in women rose by 0.15, 0.31 and 0.41. All six of these latter intervals included zero. Increasing the available training sample to all earlier periods did not consistently help every category. The [results](report/dimensions.json) include every model, both training histories, all eligible groups and the common sample sizes. The 2015 to 2016 finding motivated this comparison. The other two cycles also have earlier project uses. This is exploratory error analysis.
+
+Point estimates use the original survey weights. The linearization includes all primary sampling units from the demographic frame, including those absent in a domain. Gap intervals account for the shared observations. Coverage intervals are untruncated linear approximations. We omit a domain with fewer than 50 examinations or Kish effective size below 30. The last combined category did not clear these thresholds in 2011 to 2012 or 2013 to 2014 for the size analysis. Demographic categories are the survey's own descriptions and depend on place and period. They do not measure genetic differences. Intervals have no multiplicity adjustment.
+
+Use a full checkout with the original [preprocessing and frozen estimates](../../tools/evidence/load_forecast_data.py). Use a private directory outside the checkout. The first command requires five public XPORT files, the second 25 including those five. Omit `--download` to work offline once they have been acquired. All file digests and the previous aggregate neural forecasts are checked.
+
+```sh
+python "$pkg/survey.py" --data "$study/nhanes" --download
+python "$pkg/dimensions.py" --data "$study/nhanes" --download
+```
+
+The source is the US CDC National Center for Health Statistics [NHANES public-use release](https://wwwn.cdc.gov/nchs/nhanes/). We never attempt to identify anyone. No NCHS endorsement is implied. These analyses do not validate a medication response, a meal simulation or an individual's future health.
+
 ## Attribution
 
 We use [PhysioNet/Computing in Cardiology Challenge 2012 v1.0.0](https://physionet.org/content/challenge-2012/1.0.0/) by Ikaro Silva, George Moody, Roger Mark and Leo Anthony Celi, made available by PhysioNet under the [Open Data Commons Attribution License 1.0](https://opendatacommons.org/licenses/by/1-0/). This new task does not use original challenge outcomes. See the [challenge paper](https://www.cinc.org/archives/2012/pdf/0245.pdf) by Silva, Moody, Scott, Celi and Mark, Computing in Cardiology 39, 245 to 248 (2012), and [Pollard et al., PhysioNet as a Global Platform for Biomedical Research](https://doi.org/10.1038/s44360-026-00096-z), Nature Health 1, 792 to 795 (2026).
