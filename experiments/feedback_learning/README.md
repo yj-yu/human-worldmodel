@@ -261,7 +261,7 @@ A triple has a lower mean variance than eight independent draws in each of the t
 | Requirement for the original residuals | C | eICU |
 |---|---:|---:|
 | Mean size for the average of six losses | 3.54 | 3.47 |
-| Proven minimum attained for the average | 1,895 / 1,897 | 142 / 142 |
+| Initial certificates for the average | 1,895 / 1,897 | 142 / 142 |
 | Mean size if every test must pass | 6.54 | 6.40 |
 | Proven minimum attained for every test | 1,897 / 1,897 | 142 / 142 |
 | Banks where three cannot meet every limit | 1,850 | 141 |
@@ -280,6 +280,18 @@ python "$pkg/screen_report.py" --data "$data" --eicu "$demo" --notes "$notes"
 ```
 
 The `choose` and `draw` functions in [screen_size.py](screen_size.py) take a binary bank and a local random generator. They need no patient outcomes or remote services. This is a guarantee about frequency estimates under a prescribed loss. It does not extend to the accuracy of the bank, joint pattern counts, human decisions or hand-selected examples.
+
+#### Resolving the three gaps for average loss
+
+For two C banks with ordinary residuals and one with adjusted residuals, the first construction used four cases despite a lower bound of three. We examined only those gaps after the [first comparison](report/screen_size.json). Over profiles present in the bank, list every unordered triple with replacement. Seek probabilities on triples such that the expected multiplicity of each profile equals three times its frequency. The sum of the six expected squared counts is a linear objective. Centering and dividing by nine converts it to a sum of marginal variances.
+
+[All three gaps closed](report/screen_triples.json). For each successful construction we recovered the weights as exact fractions, verified every profile frequency and checked the bound without floating point comparisons. The resulting minima for mean loss average 3.54 [3.51, 3.57] in C and 3.47 [3.37, 3.59] in eICU. Every bank in both cohorts and under both residual schemes now has a matching lower bound and construction for each criterion. The original procedure remains fixed for the separate hospital check.
+
+```sh
+python "$pkg/screen_triples.py" --data "$data" --eicu "$demo" --notes "$notes"
+```
+
+The `solve` function in [screen_exact.py](screen_exact.py) returns a rational law and a dual lower bound for at most 64 supported profiles. Its `draw` method uses an ordinary `random.Random` instance to randomize positions and draw a candidate uniformly within each selected profile. The simpler [recursive procedure](screen_size.py) reached every per-test minimum by itself.
 
 ## Body measurements and errors across survey groups
 

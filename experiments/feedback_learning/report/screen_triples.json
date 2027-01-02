@@ -1,0 +1,117 @@
+{
+  "baseline": "f8a84dc442685486e8f102eb2cda0c97a0cbd6a8a84fe1faf174fdd85ba7f181",
+  "bootstrap": {
+    "replicates": 4000,
+    "seed": 409612
+  },
+  "cohorts": {
+    "c": {
+      "adaptive": {
+        "achieved_histogram": [
+          0,
+          13,
+          1084,
+          711,
+          63,
+          18,
+          7,
+          1
+        ],
+        "certified": 1897,
+        "examined": 1,
+        "mean_size": 3.4802319452,
+        "mean_size_interval": [
+          3.45071165,
+          3.5108065366
+        ],
+        "n": 1897,
+        "status": {
+          "attained": 1
+        }
+      },
+      "raw": {
+        "achieved_histogram": [
+          0,
+          7,
+          992,
+          798,
+          77,
+          19,
+          4,
+          0
+        ],
+        "certified": 1897,
+        "examined": 2,
+        "mean_size": 3.5366367949,
+        "mean_size_interval": [
+          3.508170796,
+          3.5661570901
+        ],
+        "n": 1897,
+        "status": {
+          "attained": 2
+        }
+      }
+    },
+    "eicu": {
+      "adaptive": {
+        "achieved_histogram": [
+          0,
+          0,
+          92,
+          42,
+          5,
+          2,
+          1,
+          0
+        ],
+        "certified": 142,
+        "examined": 0,
+        "mean_size": 3.4366197183,
+        "mean_size_interval": [
+          3.3309859155,
+          3.5563380282
+        ],
+        "n": 142,
+        "status": {}
+      },
+      "raw": {
+        "achieved_histogram": [
+          0,
+          0,
+          87,
+          46,
+          7,
+          1,
+          1,
+          0
+        ],
+        "certified": 142,
+        "examined": 0,
+        "mean_size": 3.4718309859,
+        "mean_size_interval": [
+          3.3732394366,
+          3.5915492958
+        ],
+        "n": 142,
+        "status": {}
+      }
+    }
+  },
+  "labs": [
+    "Creatinine",
+    "BUN",
+    "Glucose",
+    "K",
+    "HCT",
+    "Platelets"
+  ],
+  "units": [
+    "mg/dL",
+    "mg/dL",
+    "mg/dL",
+    "mmol/L",
+    "%",
+    "1000/uL"
+  ]
+}
