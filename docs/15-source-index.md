@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 901건 · 논문 655건 · 임상시험 등록 결과 43건 · 임상시험 등록 계획 15건 · 규제기관 자료 9건 · 책의 장 1건 · 데이터셋 121건 · 소프트웨어 4건 · 모형 14건 · 보충자료 8건 · 정정문 15건 · 표준 1건 · 사전 공개 15건
+전체 904건 · 논문 658건 · 임상시험 등록 결과 43건 · 임상시험 등록 계획 15건 · 규제기관 자료 9건 · 책의 장 1건 · 데이터셋 121건 · 소프트웨어 4건 · 모형 14건 · 보충자료 8건 · 정정문 15건 · 표준 1건 · 사전 공개 15건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -1069,6 +1069,7 @@
 | 2018 · 배경 | American Society of Mechanical Engineers · [Assessing Credibility of Computational Modeling through Verification and Validation · Application to Medical Devices](https://www.asme.org/codes-standards/find-codes-standards/assessing-credibility-of-computational-modeling-through-verification-and-validation-application-to-medical-devices) · ASME | 모형 검증 체계의 배경 자료입니다. 규격 인증을 받은 것은 아닙니다. |
 | 2018 · 계산 근거 | Che · [Recurrent Neural Networks for Multivariate Time Series with Missing Values.](https://doi.org/10.1038/s41598-018-24271-9) · Sci Rep · [PMID 29666385](https://pubmed.ncbi.nlm.nih.gov/29666385/) · [PMC5904216](https://pmc.ncbi.nlm.nih.gov/articles/PMC5904216/) · `10.1038/s41598-018-24271-9` | 결측 여부와 지난 관측 이후 경과 시간을 신경망 입력으로 표현한 연구입니다. |
 | 2016 · 계산 근거 | Lam · [Robust Sensitivity Analysis for Stochastic Systems](https://doi.org/10.1287/moor.2015.0776) · Mathematics of Operations Research · `10.1287/moor.2015.0776` | 확률 가중치가 달라질 때 예측이 얼마나 움직이는지 살핍니다. 연구의 초기 조건도 함께 고정해 계산합니다. |
+| 2014 · 계산 근거 | Ferro · [Fair scores for ensemble forecasts](https://doi.org/10.1002/qj.2270) · Quarterly Journal of the Royal Meteorological Society · `10.1002/qj.2270` | 두 후보 집합을 독립적으로 생성해 소견 빈도의 제곱오차를 추정했다. 같은 쌍에 속한 두 사례에는 이 보정을 적용하지 않았다. |
 | 2014 · 계산 근거 | Cho · [Learning Phrase Representations using RNN Encoder–Decoder for Statistical Machine Translation](https://doi.org/10.3115/v1/d14-1179) · Proceedings of the 2014 Conference on Empirical Methods in Natural Language Processing (EMNLP) · `10.3115/v1/d14-1179` | 갱신 게이트와 초기화 게이트로 상태를 전달하는 순환신경망의 원리입니다. |
 | 2014 · 계산 근거 | Kim · [Identifying the Distribution of Treatment Effects under Support Restrictions](https://doi.org/10.48550/arxiv.1410.5885) · arXiv · `10.48550/arxiv.1410.5885` | 3.2.1절의 순서 제약 아래 두 변수의 차이 분포에 대한 상하한을 체류 시간 문제와 비교했다. |
 | 2013 · 계산 근거 | Chang · [Analyzing fixed-event forecast revisions](https://doi.org/10.1016/j.ijforecast.2013.04.002) · International Journal of Forecasting · `10.1016/j.ijforecast.2013.04.002` | 목표 시각을 고정하고 서로 다른 시각에 만든 예측의 차이를 분석한 연구입니다. |
@@ -1076,6 +1077,7 @@
 | 2012 · 배경 | Eren-Oruklu · [Adaptive System Identification for Estimating Future Glucose Concentrations and Hypoglycemia Alarms.](https://doi.org/10.1016/j.automatica.2012.05.076) · Automatica (Oxf) · [PMID 22865931](https://pubmed.ncbi.nlm.nih.gov/22865931/) · [PMC3409594](https://pmc.ncbi.nlm.nih.gov/articles/PMC3409594/) · `10.1016/j.automatica.2012.05.076` | 새 측정값마다 가중 재귀 최소제곱으로 개인별 혈당 모형을 갱신합니다. |
 | 2011 · 배경 | Ogungbenro · [Structural identifiability analysis of pharmacokinetic models using DAISY: semi-mechanistic gastric emptying models for 13C-octanoic acid.](https://doi.org/10.1007/s10928-011-9193-5) · J Pharmacokinet Pharmacodyn · [PMID 21347679](https://pubmed.ncbi.nlm.nih.gov/21347679/) · `10.1007/s10928-011-9193-5` | 호기 검사 기반 위 배출 모형의 구조적 식별성. 두 실험과 제약 조건의 역할을 초록에서 확인했다. |
 | 2010 · 계산 근거 | Saltelli · [Variance based sensitivity analysis of model output. Design and estimator for the total sensitivity index](https://doi.org/10.1016/j.cpc.2009.09.018) · Computer Physics Communications · `10.1016/j.cpc.2009.09.018` | 입력 변화에 따른 출력 분산의 민감도 분해를 다룹니다. |
+| 2009 · 계산 근거 | Pinelis · [Optimal two-value zero-mean disintegration of zero-mean random variables](https://doi.org/10.1214/ejp.v14-633) · Electronic Journal of Probability · `10.1214/ejp.v14-633` | 평균을 보존하는 두 점 분해를 유한한 후보 집합에 적용해 화면에서 각 사례가 나타나는 빈도를 계산했다. |
 | 2007 · 계산 근거 | Gneiting · [Strictly Proper Scoring Rules, Prediction, and Estimation](https://doi.org/10.1198/016214506000001437) · Journal of the American Statistical Association · `10.1198/016214506000001437` | 확률 예측의 오차를 평가하는 적정 점수 규칙을 참고합니다. |
 | 2005 · 계산 근거 | Bertsimas · [Optimal Inequalities in Probability Theory: A Convex Optimization Approach](https://doi.org/10.1137/s1052623401399903) · SIAM Journal on Optimization · `10.1137/s1052623401399903` | 일반화 모멘트 문제에서 함수의 상한과 하한을 찾는 방법을 참고했다. 요속 비율의 범위는 별도로 검증했다. |
 | 2000 · 계산 근거 | Bhatia · [A Better Bound on the Variance](https://doi.org/10.1080/00029890.2000.12005203) · The American Mathematical Monthly · `10.1080/00029890.2000.12005203` | 가상 인물의 당화혈색소 입력 한계 안에서 연구의 평균과 분산을 재현할 수 있는지 먼저 검사합니다. |
@@ -1083,4 +1085,5 @@
 | 1995 · 배경 | Chappell · [Structural identifiability and indistinguishability of certain two-compartment models incorporating nonlinear efflux from the peripheral compartment.](https://doi.org/10.1016/0025-5564(94)00023-s) · Math Biosci · [PMID 7881189](https://pubmed.ncbi.nlm.nih.gov/7881189/) · `10.1016/0025-5564(94)00023-s` | 비선형 유출을 가진 두 구획 모형의 식별성. 두 구획을 관측한 연구의 초록을 확인했다. |
 | 1978 · 계산 근거 | Koenker · [Regression Quantiles](https://doi.org/10.2307/1913643) · Econometrica · `10.2307/1913643` | 조건부 분위수를 추정하기 위한 회귀의 기초입니다. 세 분위수로 심박 분포를 요약합니다. |
 | 1965 · 계산 근거 | Strassen · [The Existence of Probability Measures with Given Marginals](https://doi.org/10.1214/aoms/1177700153) · The Annals of Mathematical Statistics · `10.1214/aoms/1177700153` | 두 시각의 분포가 주어졌을 때 시간 순서를 지키는 연결이 가능한지 살피는 수학적 배경이다. |
+| 1956 · 계산 근거 | Hammersley · [A new Monte Carlo technique: antithetic variates](https://doi.org/10.1017/s0305004100031455) · Mathematical Proceedings of the Cambridge Philosophical Society · `10.1017/s0305004100031455` | 평균에서의 편차를 줄이기 위해 같은 후보 집합에서 위험 순위가 서로 반대인 두 사례를 짝지었다. |
 | 1953 · 계산 근거 | Shapley · [17. A Value for n-Person Games](https://doi.org/10.1515/9781400881970-018) · Contributions to the Theory of Games (AM-28), Volume II · `10.1515/9781400881970-018` | 입력 순서를 모두 고려해 전신 모형에서 조건별 한계 기여량을 배분한다. 생리적 인과 추정은 아니다. |

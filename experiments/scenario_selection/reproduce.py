@@ -43,11 +43,16 @@ def quick():
     import example
     import test_frontier
     import test_pairs
+    import test_representation
     import test_weighted
 
     example.main()
     test_pairs.test_contracts()
     test_pairs.test_mask_and_budget()
+    test_representation.test_visible()
+    test_representation.test_reference()
+    test_representation.test_regeneration()
+    print("  verified slot scores, Hamming medoids and independent draws")
     test_weighted.test_marginals()
     checks = test_weighted.lower_envelope()
     print(f"  matched {checks} display objectives to independent LPs")
@@ -150,9 +155,11 @@ def main():
         import budgets
         import exposure
         import fidelity
+        import heldout
 
         checked("fidelity.json", fidelity.compute(a.ist, a.support))
         checked("exposure.json", exposure.compute(a.ist, a.support))
+        checked("heldout.json", heldout.compute(a.ist, a.support))
 
         checked(
             "budgets.json",

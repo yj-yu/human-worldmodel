@@ -48,7 +48,7 @@ python "$pkg/reproduce.py" \
   --plots "$study/refit-plots"
 ```
 
-A successful run ends with `Checks complete`. Both inputs trigger the joint budget, fidelity and exposure checks. With just one input the script verifies its corresponding analysis. The program does not change report files. It refits the models, checks the masked forecast digests and compares regenerated summaries with the distributed JSON. The stroke analysis includes 18,153 linear programs. Expect several minutes on a CPU. No GPU is required. The script sets numerical thread counts before imports. Do not run it under Python optimization.
+A successful run ends with `Checks complete`. Both inputs trigger the joint budget, fidelity, exposure and withheld-finding checks. With just one input the script verifies its corresponding analysis. The program does not change report files. It refits the models, checks the masked forecast digests and compares regenerated summaries with the distributed JSON. The stroke analysis includes 18,153 linear programs. Expect several minutes on a CPU. No GPU is required. The script sets numerical thread counts before imports. Do not run it under Python optimization.
 
 If a public download URL changes, obtain the same release via the study links. The IST file must be named `IST_corrected.csv`. A fingerprint or version mismatch stops the reproduction. Do not overwrite the reference files to make a new environment pass. The SUPPORT2 lock records the Python patch version, NumPy, scikit-learn and rounded prediction fingerprints. Floating-point differences across platforms may require separate investigation. The pinned scikit-learn release emits a deprecation warning for the original logistic regression parameter.
 
@@ -101,6 +101,25 @@ i, j, w = plan.sample(np.random.default_rng(42))
 
 For IST, 29.79% of candidates are at least 20 percentage points away from their bank mean. Pairing by a uniform anchor makes this 43.11% of visible positions. The smallest possible share under both guarantees is 32.04%. These policies yield the same forecast on **every** input. Their apparent frequencies of impaired consciousness are 29.47% and 23.75% against a baseline of 23.86%. Minimizing distance distortion does not minimize clinical distortion. Absolute errors were larger for four indicators involving atrial fibrillation. The [report](report/exposure.json) includes all 32 rates, both IST seeds, both SUPPORT2 predictors, mean absolute distances, and thresholds on a one percentage point grid. The 20-point example is descriptive. The analysis makes no assumption about how a human reader actually attends to the cases.
 
+## Compare with withheld findings
+
+The exploratory analysis in [heldout.py](heldout.py) uses the same cohorts and fixed fits. It asks two separate questions about what appears on screen. How often would a single displayed case disagree with the recorded examination? If the procedure were repeated, how well would the frequency of a finding predict whether it was recorded? The original prognosis is evaluated separately against later outcomes.
+
+The `primary` key in this exploratory file identifies the default set of fields. It has no connection to the planned SUPPORT2 primary comparison. The stroke analysis averages over the 14 individual indicator columns left after removing age and sex. It also reports the original 16 joint indicators and two examples separately. In SUPPORT2 the response is one of eight mutually exclusive diagnoses. The selectors receive candidate attributes and risks only.
+
+- `bank` gives uniform frequency. Opposite ranks have the same marginal frequencies. `nearest` chooses the smallest risk discrepancy.
+- `band_1` and `band_5` sample uniformly within 1 or 5 percentage points of each bank mean. If no case qualifies, use the nearest rule. The file records this rate under `empty`.
+- `consensus` selects the candidate minimizing total Hamming distance from all candidates on the default fields. With one diagnosis this selects a modal class. These three single-case controls split ties uniformly across eligible candidates.
+- `anchor` and `sorted` count each position equally in the two exact weighted displays. These frequencies do not enter their numerical forecasts.
+
+In `measures`, for recorded binary finding y and slot frequency q, `mismatch` is q(1-y)+(1-q)y and `score` is (q-y) squared. The gap between them is q(1-q). For a diagnosis use half the sum across its one-hot columns. The first quantity is then the probability of a wrong diagnosis in one displayed position. The second is a normalized multiclass Brier score. Compare like quantities within a cohort. Lower values are better. Neither is the prognostic score for death or dependence.
+
+`loss_change` is the score relative to the full bank. It equals the squared change in probabilities (`shift`) minus twice their inner product with the original residual (`alignment`). The `distances` block instead compares pooled frequencies, by mean absolute difference in stroke and total variation for diagnoses. No intervals are attached to these pooled distances.
+
+For stroke, `independent_banks` also estimates the loss when a new set of candidates is generated every time. Multiply the errors q1-y and q2-y using two independent sets of 256, then average. Under this independence, the expected product equals the squared error of the frequency marginalized over bank generation. The average of the two fixed-bank losses exceeds this product by half the squared difference in frequencies. This is related to [Ferro's fair scores for ensemble forecasts](https://doi.org/10.1002/qj.2270). The two slots of one dependent pair cannot replace the two independent runs. Intervals resample participants or hospital numbers and keep the fitted models and realized banks fixed.
+
+The synthetic checks include exhaustive Hamming comparisons in 406 small banks and a separate enumeration over independent calls. The original sources and forecast fingerprints do not change.
+
 ## Read the evidence
 
 | Question | Recompute with | Compare with files under `report/` |
@@ -111,6 +130,7 @@ For IST, 29.79% of candidates are at least 20 percentage points away from their 
 | Does the comparison repeat in serious illness? | `support.py`, `score.py` | `support.json` |
 | How close can one example get? | `fidelity.py`, `stroke_moments.py` | `fidelity.json`, `moments.json` |
 | What changes under equal counting of exact pairs? | `weighted.py`, `exposure.py` | `exposure.json` |
+| Which displays agree with the hidden fields? | `representation.py`, `heldout.py` | `heldout.json` |
 | Can a synthetic edit be replayed? | `trace_example.py` | `trace.json` |
 
 Use `reproduce.py` as the entry point. It runs the checked functions in sequence. The outputs called `integrated` in the finite pair reports refer to each bank's mean. The IST completion and sensitivity reports subtract the sample variance divided by the number of independent draws to estimate the loss of the ideal integrated forecast. The donor bank in SUPPORT2 is enumerated. No Monte Carlo correction applies there.
@@ -123,7 +143,7 @@ The original [IST plan](../../tools/evidence/EXPOSURE_COHORT_STROKE_PLAN.md), [t
 
 - Sandercock, Niewada and Czlonkowska, [International Stroke Trial database, version 2](https://doi.org/10.7488/ds/104), University of Edinburgh, [ODC-By 1.0](https://opendatacommons.org/licenses/by/1-0/). We generated the analysis split, candidate profiles, forecasts and derived summaries.
 - Frank Harrell, [SUPPORT2, UCI Machine Learning Repository, dataset 880](https://archive.ics.uci.edu/dataset/880/support2), based on the SUPPORT study. The broader [ICPSR archive](https://doi.org/10.3886/ICPSR02957.v2) is credited to William Knaus and Joanne Lynn. We used the UCI CSV, with no additional HELP records. Follow the original sources' terms and acknowledgment instructions.
-- The display rules use classical antithetic variates (Hammersley and Morton, 1956) and a two-point decomposition of a centered probability law (see Pinelis, 2009). The clinical comparisons are retrospective. The toolkit has no approved use in clinical care or trial design.
+- The display rules use classical antithetic variates ([Hammersley and Morton, 1956](https://doi.org/10.1017/S0305004100031455)) and a two-point decomposition of a centered probability law ([Pinelis, 2009](https://doi.org/10.1214/EJP.v14-633)). The clinical comparisons are retrospective. The toolkit has no approved use in clinical care or trial design.
 
 The [MIT license](LICENSE) covers the new experiment software and accompanying code documentation in this directory only. It does not relicense the host project, data, results, model artifacts, third-party assets, screenshots or paper. Do not infer a data redistribution license from public access to an archive.
 

@@ -116,7 +116,8 @@ def summarize(p, site=None, *, flags=None, diagnoses=None):
     }
 
 
-def strokes(directory, seed):
+def stroke_inputs(directory, seed):
+    """Rebuild sealed banks. Keep the recorded indicators separate for scoring."""
     x, arms, sites, _, _, params = ist.prepared(directory)
     gen = np.random.default_rng(seed)
     b = cc.DRAWS
@@ -135,7 +136,12 @@ def strokes(directory, seed):
         for key, v in ist.flags(profiles).items():
             flags[key].append(v.reshape(n, b))
     values = {key: np.concatenate(block) for key, block in flags.items()}
-    return summarize(np.concatenate(blocks), sites, flags=values)
+    return np.concatenate(blocks), sites, values, ist.flags(x)
+
+
+def strokes(directory, seed):
+    predictions, sites, values, _ = stroke_inputs(directory, seed)
+    return summarize(predictions, sites, flags=values)
 
 
 def compute(directory, path):
