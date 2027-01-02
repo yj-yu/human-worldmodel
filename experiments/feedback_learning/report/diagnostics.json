@@ -1,0 +1,1486 @@
+{
+  "after_levels_BUN_by_change": [
+    {
+      "group": 0,
+      "mean": 2.9316353887,
+      "median": 2.0,
+      "n": 373
+    },
+    {
+      "group": 1,
+      "mean": -0.1253002402,
+      "median": 0.0,
+      "n": 1249
+    },
+    {
+      "group": 2,
+      "mean": -2.5084175084,
+      "median": -2.5,
+      "n": 297
+    }
+  ],
+  "after_levels_creatinine_by_output": [
+    {
+      "group": 0,
+      "mean": -0.0594660194,
+      "median": 0.0,
+      "n": 206
+    },
+    {
+      "group": 1,
+      "mean": -0.0192631579,
+      "median": 0.0,
+      "n": 475
+    },
+    {
+      "group": 2,
+      "mean": 0.0263363755,
+      "median": 0.0,
+      "n": 767
+    }
+  ],
+  "after_previous_test_by_lag": {
+    "BUN": [
+      {
+        "group": 0,
+        "mean": 0.1966507113,
+        "median": -0.0081802676,
+        "n": 280
+      },
+      {
+        "group": 1,
+        "mean": 0.1972633077,
+        "median": -0.0614453754,
+        "n": 756
+      },
+      {
+        "group": 2,
+        "mean": 0.3390972251,
+        "median": 0.3406903947,
+        "n": 597
+      },
+      {
+        "group": 3,
+        "mean": 0.7294894676,
+        "median": 0.5709294599,
+        "n": 286
+      }
+    ],
+    "Creatinine": [
+      {
+        "group": 0,
+        "mean": -0.0011272272,
+        "median": 0.0,
+        "n": 286
+      },
+      {
+        "group": 1,
+        "mean": 0.0125599563,
+        "median": 0.0,
+        "n": 759
+      },
+      {
+        "group": 2,
+        "mean": 0.0064724448,
+        "median": 0.0,
+        "n": 593
+      },
+      {
+        "group": 3,
+        "mean": -0.0088137822,
+        "median": 0.0,
+        "n": 282
+      }
+    ],
+    "Glucose": [
+      {
+        "group": 0,
+        "mean": -4.8259587282,
+        "median": -1.4256747465,
+        "n": 264
+      },
+      {
+        "group": 1,
+        "mean": -5.7332119694,
+        "median": 0.7338979686,
+        "n": 663
+      },
+      {
+        "group": 2,
+        "mean": -4.5243589406,
+        "median": 0.8150252525,
+        "n": 569
+      },
+      {
+        "group": 3,
+        "mean": -1.7966455887,
+        "median": 4.0855881425,
+        "n": 297
+      }
+    ],
+    "HCO3": [
+      {
+        "group": 0,
+        "mean": 0.2642256333,
+        "median": 0.0,
+        "n": 273
+      },
+      {
+        "group": 1,
+        "mean": -0.2167077792,
+        "median": 0.0,
+        "n": 740
+      },
+      {
+        "group": 2,
+        "mean": -0.13569187,
+        "median": 0.0,
+        "n": 596
+      },
+      {
+        "group": 3,
+        "mean": -0.308671868,
+        "median": 0.0,
+        "n": 295
+      }
+    ],
+    "HCT": [
+      {
+        "group": 0,
+        "mean": -0.3956418941,
+        "median": -0.507714244,
+        "n": 396
+      },
+      {
+        "group": 1,
+        "mean": -0.0243621233,
+        "median": -0.0299828056,
+        "n": 787
+      },
+      {
+        "group": 2,
+        "mean": 0.1760121884,
+        "median": 0.0565434779,
+        "n": 485
+      },
+      {
+        "group": 3,
+        "mean": -0.1151498617,
+        "median": -0.1532169,
+        "n": 240
+      }
+    ],
+    "K": [
+      {
+        "group": 0,
+        "mean": -0.0618465114,
+        "median": -0.05,
+        "n": 328
+      },
+      {
+        "group": 1,
+        "mean": -0.0528711167,
+        "median": 0.0,
+        "n": 724
+      },
+      {
+        "group": 2,
+        "mean": -0.0192381427,
+        "median": 0.0,
+        "n": 543
+      },
+      {
+        "group": 3,
+        "mean": 0.0491217799,
+        "median": 0.1,
+        "n": 231
+      }
+    ],
+    "Na": [
+      {
+        "group": 0,
+        "mean": -0.1126460747,
+        "median": -0.0174337517,
+        "n": 287
+      },
+      {
+        "group": 1,
+        "mean": 0.2112755996,
+        "median": 0.0597371565,
+        "n": 747
+      },
+      {
+        "group": 2,
+        "mean": -0.00441648,
+        "median": 0.0,
+        "n": 579
+      },
+      {
+        "group": 3,
+        "mean": -0.3501113851,
+        "median": 0.0,
+        "n": 275
+      }
+    ],
+    "Platelets": [
+      {
+        "group": 0,
+        "mean": -8.1929943414,
+        "median": -5.631830649,
+        "n": 255
+      },
+      {
+        "group": 1,
+        "mean": -1.0679546339,
+        "median": -1.3978820994,
+        "n": 697
+      },
+      {
+        "group": 2,
+        "mean": -6.9567148898,
+        "median": -0.4613741628,
+        "n": 601
+      },
+      {
+        "group": 3,
+        "mean": -3.9826814517,
+        "median": -0.8384739102,
+        "n": 336
+      }
+    ]
+  },
+  "after_renal_by_unit": {
+    "BUN": [
+      {
+        "group": 1,
+        "mean": 1.0139992479,
+        "median": 0.4739034991,
+        "n": 275
+      },
+      {
+        "group": 2,
+        "mean": -2.3171609671,
+        "median": -2.0505530226,
+        "n": 389
+      },
+      {
+        "group": 3,
+        "mean": 1.3494318508,
+        "median": 0.654822335,
+        "n": 697
+      },
+      {
+        "group": 4,
+        "mean": 0.9042134328,
+        "median": 1.0,
+        "n": 558
+      }
+    ],
+    "Creatinine": [
+      {
+        "group": 1,
+        "mean": 0.0418963444,
+        "median": 0.0,
+        "n": 275
+      },
+      {
+        "group": 2,
+        "mean": -0.0961989554,
+        "median": -0.1,
+        "n": 390
+      },
+      {
+        "group": 3,
+        "mean": 0.0200756454,
+        "median": 0.0,
+        "n": 697
+      },
+      {
+        "group": 4,
+        "mean": 0.037670322,
+        "median": 0.0,
+        "n": 558
+      }
+    ],
+    "Glucose": [
+      {
+        "group": 1,
+        "mean": -5.7551778486,
+        "median": 2.5,
+        "n": 267
+      },
+      {
+        "group": 2,
+        "mean": -5.6681614437,
+        "median": -3.0269886364,
+        "n": 274
+      },
+      {
+        "group": 3,
+        "mean": -7.9928001884,
+        "median": -0.1,
+        "n": 695
+      },
+      {
+        "group": 4,
+        "mean": 0.4072365097,
+        "median": 3.2,
+        "n": 557
+      }
+    ],
+    "HCO3": [
+      {
+        "group": 1,
+        "mean": -0.1131386861,
+        "median": 0.0,
+        "n": 274
+      },
+      {
+        "group": 2,
+        "mean": -0.5575396825,
+        "median": -0.5,
+        "n": 378
+      },
+      {
+        "group": 3,
+        "mean": -0.0005395683,
+        "median": 0.0,
+        "n": 695
+      },
+      {
+        "group": 4,
+        "mean": -0.1036804309,
+        "median": 0.0,
+        "n": 557
+      }
+    ],
+    "HCT": [
+      {
+        "group": 1,
+        "mean": -0.5162433997,
+        "median": -0.8882575758,
+        "n": 272
+      },
+      {
+        "group": 2,
+        "mean": 0.711375891,
+        "median": 0.6214285714,
+        "n": 387
+      },
+      {
+        "group": 3,
+        "mean": -0.3440474939,
+        "median": -0.31,
+        "n": 695
+      },
+      {
+        "group": 4,
+        "mean": -0.0070014289,
+        "median": -0.0323863636,
+        "n": 554
+      }
+    ],
+    "K": [
+      {
+        "group": 1,
+        "mean": -0.0675551471,
+        "median": -0.05,
+        "n": 272
+      },
+      {
+        "group": 2,
+        "mean": -0.157466443,
+        "median": -0.1,
+        "n": 298
+      },
+      {
+        "group": 3,
+        "mean": 0.0245886981,
+        "median": 0.0,
+        "n": 699
+      },
+      {
+        "group": 4,
+        "mean": 0.0177513465,
+        "median": 0.0,
+        "n": 557
+      }
+    ],
+    "Na": [
+      {
+        "group": 1,
+        "mean": -0.0009191176,
+        "median": 0.0,
+        "n": 272
+      },
+      {
+        "group": 2,
+        "mean": 1.2169421488,
+        "median": 1.0,
+        "n": 363
+      },
+      {
+        "group": 3,
+        "mean": -0.3340517241,
+        "median": 0.0,
+        "n": 696
+      },
+      {
+        "group": 4,
+        "mean": -0.5417414722,
+        "median": -0.5,
+        "n": 557
+      }
+    ],
+    "Platelets": [
+      {
+        "group": 1,
+        "mean": -1.3820790753,
+        "median": 0.0972222222,
+        "n": 269
+      },
+      {
+        "group": 2,
+        "mean": 14.810974039,
+        "median": 15.2589285714,
+        "n": 384
+      },
+      {
+        "group": 3,
+        "mean": -13.3707522972,
+        "median": -7.1796116505,
+        "n": 685
+      },
+      {
+        "group": 4,
+        "mean": -3.0478786471,
+        "median": -3.3333333333,
+        "n": 551
+      }
+    ]
+  },
+  "after_ward_by_delta": {
+    "BUN": [
+      {
+        "group": 0,
+        "mean": 4.0826477892,
+        "median": 3.2335940594,
+        "n": 70
+      },
+      {
+        "group": 1,
+        "mean": 0.8987179475,
+        "median": 0.293834675,
+        "n": 217
+      },
+      {
+        "group": 2,
+        "mean": -0.0733176358,
+        "median": -0.2019556348,
+        "n": 854
+      },
+      {
+        "group": 3,
+        "mean": -0.3857719384,
+        "median": -0.7047003379,
+        "n": 194
+      },
+      {
+        "group": 4,
+        "mean": -0.0345251745,
+        "median": 0.1392264611,
+        "n": 56
+      }
+    ],
+    "Creatinine": [
+      {
+        "group": 0,
+        "mean": 0.0974789916,
+        "median": 0.1142857143,
+        "n": 51
+      },
+      {
+        "group": 1,
+        "mean": 0.057334971,
+        "median": 0.0,
+        "n": 168
+      },
+      {
+        "group": 2,
+        "mean": -0.0005124562,
+        "median": 0.0,
+        "n": 902
+      },
+      {
+        "group": 3,
+        "mean": -0.027329178,
+        "median": 0.0,
+        "n": 198
+      },
+      {
+        "group": 4,
+        "mean": -0.0197927131,
+        "median": -0.2115740741,
+        "n": 79
+      }
+    ],
+    "Glucose": [
+      {
+        "group": 0,
+        "mean": -13.1981452208,
+        "median": -5.7849747475,
+        "n": 159
+      },
+      {
+        "group": 1,
+        "mean": -3.7444138511,
+        "median": -2.0453861442,
+        "n": 260
+      },
+      {
+        "group": 2,
+        "mean": -3.5592465676,
+        "median": 2.6659343325,
+        "n": 494
+      },
+      {
+        "group": 3,
+        "mean": -6.8794999631,
+        "median": 0.9524109015,
+        "n": 177
+      },
+      {
+        "group": 4,
+        "mean": -3.3285910569,
+        "median": 8.4741162213,
+        "n": 78
+      }
+    ],
+    "HCO3": [
+      {
+        "group": 0,
+        "mean": -0.3611111111,
+        "median": -0.75,
+        "n": 54
+      },
+      {
+        "group": 1,
+        "mean": -0.3513824885,
+        "median": 0.0,
+        "n": 217
+      },
+      {
+        "group": 2,
+        "mean": -0.1160458453,
+        "median": 0.0,
+        "n": 698
+      },
+      {
+        "group": 3,
+        "mean": -0.0643382353,
+        "median": 0.0,
+        "n": 272
+      },
+      {
+        "group": 4,
+        "mean": 0.2432065217,
+        "median": 0.0,
+        "n": 92
+      }
+    ],
+    "HCT": [
+      {
+        "group": 0,
+        "mean": -0.393163337,
+        "median": -0.6604456825,
+        "n": 159
+      },
+      {
+        "group": 1,
+        "mean": -0.1667316179,
+        "median": -0.2076620916,
+        "n": 372
+      },
+      {
+        "group": 2,
+        "mean": 0.1086956827,
+        "median": 0.0409208575,
+        "n": 600
+      },
+      {
+        "group": 3,
+        "mean": 0.2590351434,
+        "median": 0.2856785491,
+        "n": 235
+      },
+      {
+        "group": 4,
+        "mean": 0.2396059965,
+        "median": -0.1829990495,
+        "n": 128
+      }
+    ],
+    "K": [
+      {
+        "group": 0,
+        "mean": -0.0459070796,
+        "median": 0.0,
+        "n": 113
+      },
+      {
+        "group": 1,
+        "mean": -0.0686770428,
+        "median": -0.05,
+        "n": 257
+      },
+      {
+        "group": 2,
+        "mean": -0.0473601083,
+        "median": 0.0,
+        "n": 554
+      },
+      {
+        "group": 3,
+        "mean": 0.0296943231,
+        "median": 0.05,
+        "n": 229
+      },
+      {
+        "group": 4,
+        "mean": 0.1279032258,
+        "median": 0.15,
+        "n": 155
+      }
+    ],
+    "Na": [
+      {
+        "group": 0,
+        "mean": -0.5869426048,
+        "median": -0.9402628435,
+        "n": 79
+      },
+      {
+        "group": 1,
+        "mean": -0.0445205466,
+        "median": 0.0,
+        "n": 211
+      },
+      {
+        "group": 2,
+        "mean": -0.1321106865,
+        "median": 0.0,
+        "n": 606
+      },
+      {
+        "group": 3,
+        "mean": -0.181066966,
+        "median": -0.0174337517,
+        "n": 208
+      },
+      {
+        "group": 4,
+        "mean": 0.2862427026,
+        "median": 0.0,
+        "n": 96
+      }
+    ],
+    "Platelets": [
+      {
+        "group": 0,
+        "mean": -11.3765374657,
+        "median": -3.7247450886,
+        "n": 159
+      },
+      {
+        "group": 1,
+        "mean": -6.3177499566,
+        "median": -2.6791462587,
+        "n": 326
+      },
+      {
+        "group": 2,
+        "mean": -0.1973999239,
+        "median": 0.7122161789,
+        "n": 591
+      },
+      {
+        "group": 3,
+        "mean": 2.5589909011,
+        "median": 4.5002549114,
+        "n": 172
+      },
+      {
+        "group": 4,
+        "mean": 17.1380738702,
+        "median": 14.2065049114,
+        "n": 83
+      }
+    ]
+  },
+  "labs": [
+    "Creatinine",
+    "BUN",
+    "Glucose",
+    "Na",
+    "K",
+    "HCO3",
+    "HCT",
+    "Platelets"
+  ],
+  "last": {
+    "BUN": {
+      "edges": [
+        9.0,
+        12.0,
+        19.0,
+        30.0,
+        50.1
+      ],
+      "level": [
+        {
+          "group": 0,
+          "mean_error": -0.3949579832,
+          "median_error": 0.0,
+          "median_first_day_last": 8.0,
+          "n": 238,
+          "scaled": 0.3886300679
+        },
+        {
+          "group": 1,
+          "mean_error": -0.6758474576,
+          "median_error": 0.0,
+          "median_first_day_last": 11.0,
+          "n": 236,
+          "scaled": 0.6088641904
+        },
+        {
+          "group": 2,
+          "mean_error": -0.5036968577,
+          "median_error": 0.0,
+          "median_first_day_last": 16.0,
+          "n": 541,
+          "scaled": 0.7527189609
+        },
+        {
+          "group": 3,
+          "mean_error": -0.626450116,
+          "median_error": -0.5,
+          "median_first_day_last": 24.0,
+          "n": 431,
+          "scaled": 0.9638866388
+        },
+        {
+          "group": 4,
+          "mean_error": 1.5666666667,
+          "median_error": 1.0,
+          "median_first_day_last": 38.0,
+          "n": 270,
+          "scaled": 1.4452962061
+        },
+        {
+          "group": 5,
+          "mean_error": 2.7832512315,
+          "median_error": 1.5,
+          "median_first_day_last": 66.0,
+          "n": 203,
+          "scaled": 1.9500301906
+        }
+      ],
+      "unit": [
+        {
+          "group": 1,
+          "mean_error": 0.7109090909,
+          "median_error": 0.0,
+          "median_first_day_last": 23.0,
+          "n": 275,
+          "scaled": 1.0478965793
+        },
+        {
+          "group": 2,
+          "mean_error": -2.8573264781,
+          "median_error": -3.0,
+          "median_first_day_last": 16.0,
+          "n": 389,
+          "scaled": 0.9374993337
+        },
+        {
+          "group": 3,
+          "mean_error": 1.1025824964,
+          "median_error": 0.5,
+          "median_first_day_last": 23.0,
+          "n": 697,
+          "scaled": 1.1047278431
+        },
+        {
+          "group": 4,
+          "mean_error": 0.6084229391,
+          "median_error": 1.0,
+          "median_first_day_last": 16.0,
+          "n": 558,
+          "scaled": 0.7564050214
+        }
+      ]
+    },
+    "Creatinine": {
+      "edges": [
+        0.6,
+        0.7,
+        0.9,
+        1.4,
+        2.5
+      ],
+      "level": [
+        {
+          "group": 0,
+          "mean_error": -0.0203651685,
+          "median_error": 0.0,
+          "median_first_day_last": 0.5,
+          "n": 356,
+          "scaled": 0.4224379494
+        },
+        {
+          "group": 1,
+          "mean_error": -0.0072769953,
+          "median_error": 0.0,
+          "median_first_day_last": 0.7,
+          "n": 213,
+          "scaled": 0.4306300297
+        },
+        {
+          "group": 2,
+          "mean_error": -0.0045673077,
+          "median_error": 0.0,
+          "median_first_day_last": 0.8,
+          "n": 416,
+          "scaled": 0.5330022874
+        },
+        {
+          "group": 3,
+          "mean_error": 0.008436214,
+          "median_error": 0.0,
+          "median_first_day_last": 1.1,
+          "n": 486,
+          "scaled": 0.8418817802
+        },
+        {
+          "group": 4,
+          "mean_error": -0.0220430108,
+          "median_error": 0.0,
+          "median_first_day_last": 1.8,
+          "n": 279,
+          "scaled": 1.3979005939
+        },
+        {
+          "group": 5,
+          "mean_error": 0.1085294118,
+          "median_error": 0.025,
+          "median_first_day_last": 3.85,
+          "n": 170,
+          "scaled": 3.6072627507
+        }
+      ],
+      "unit": [
+        {
+          "group": 1,
+          "mean_error": 0.0381818182,
+          "median_error": 0.0,
+          "median_first_day_last": 1.1,
+          "n": 275,
+          "scaled": 1.08649898
+        },
+        {
+          "group": 2,
+          "mean_error": -0.1087179487,
+          "median_error": -0.1,
+          "median_first_day_last": 0.9,
+          "n": 390,
+          "scaled": 1.0427404989
+        },
+        {
+          "group": 3,
+          "mean_error": 0.0246771879,
+          "median_error": 0.0,
+          "median_first_day_last": 1.0,
+          "n": 697,
+          "scaled": 1.0085656578
+        },
+        {
+          "group": 4,
+          "mean_error": 0.0365591398,
+          "median_error": 0.0,
+          "median_first_day_last": 0.8,
+          "n": 558,
+          "scaled": 0.8383839763
+        }
+      ]
+    },
+    "Glucose": {
+      "edges": [
+        87.2,
+        104.0,
+        125.0,
+        153.0,
+        192.0
+      ],
+      "level": [
+        {
+          "group": 0,
+          "mean_error": -35.203125,
+          "median_error": -32.75,
+          "median_first_day_last": 78.0,
+          "n": 160,
+          "scaled": 1.138522502
+        },
+        {
+          "group": 1,
+          "mean_error": -15.6672354949,
+          "median_error": -8.0,
+          "median_first_day_last": 97.0,
+          "n": 293,
+          "scaled": 0.6451963324
+        },
+        {
+          "group": 2,
+          "mean_error": -6.064159292,
+          "median_error": -0.5,
+          "median_first_day_last": 114.0,
+          "n": 452,
+          "scaled": 0.5545451
+        },
+        {
+          "group": 3,
+          "mean_error": 6.5094117647,
+          "median_error": 11.0,
+          "median_first_day_last": 136.0,
+          "n": 425,
+          "scaled": 0.6681954386
+        },
+        {
+          "group": 4,
+          "mean_error": 25.9761904762,
+          "median_error": 30.0,
+          "median_first_day_last": 168.0,
+          "n": 273,
+          "scaled": 1.1395633968
+        },
+        {
+          "group": 5,
+          "mean_error": 82.8684210526,
+          "median_error": 80.0,
+          "median_first_day_last": 219.0,
+          "n": 190,
+          "scaled": 2.6103411164
+        }
+      ],
+      "unit": [
+        {
+          "group": 1,
+          "mean_error": 9.6348314607,
+          "median_error": 6.0,
+          "median_first_day_last": 129.0,
+          "n": 267,
+          "scaled": 0.958848525
+        },
+        {
+          "group": 2,
+          "mean_error": 1.7481751825,
+          "median_error": 0.5,
+          "median_first_day_last": 120.0,
+          "n": 274,
+          "scaled": 1.0004879249
+        },
+        {
+          "group": 3,
+          "mean_error": 4.0985611511,
+          "median_error": 2.0,
+          "median_first_day_last": 121.0,
+          "n": 695,
+          "scaled": 1.0466035611
+        },
+        {
+          "group": 4,
+          "mean_error": 12.0987432675,
+          "median_error": 8.0,
+          "median_first_day_last": 128.0,
+          "n": 557,
+          "scaled": 0.8175466233
+        }
+      ]
+    },
+    "HCO3": {
+      "edges": [
+        18.0,
+        21.0,
+        24.0,
+        26.0,
+        28.0
+      ],
+      "level": [
+        {
+          "group": 0,
+          "mean_error": -2.1921296296,
+          "median_error": -2.0,
+          "median_first_day_last": 17.0,
+          "n": 216,
+          "scaled": 1.3232498907
+        },
+        {
+          "group": 1,
+          "mean_error": -1.6708683473,
+          "median_error": -1.0,
+          "median_first_day_last": 20.0,
+          "n": 357,
+          "scaled": 1.0961942612
+        },
+        {
+          "group": 2,
+          "mean_error": -1.0095986038,
+          "median_error": -1.0,
+          "median_first_day_last": 23.0,
+          "n": 573,
+          "scaled": 0.9659558188
+        },
+        {
+          "group": 3,
+          "mean_error": -0.3109243697,
+          "median_error": 0.0,
+          "median_first_day_last": 25.0,
+          "n": 357,
+          "scaled": 0.8867174358
+        },
+        {
+          "group": 4,
+          "mean_error": 0.589673913,
+          "median_error": 1.0,
+          "median_first_day_last": 27.0,
+          "n": 184,
+          "scaled": 0.8562663671
+        },
+        {
+          "group": 5,
+          "mean_error": 1.0783410138,
+          "median_error": 1.0,
+          "median_first_day_last": 31.0,
+          "n": 217,
+          "scaled": 1.026062496
+        }
+      ],
+      "unit": [
+        {
+          "group": 1,
+          "mean_error": -0.552919708,
+          "median_error": -1.0,
+          "median_first_day_last": 24.0,
+          "n": 274,
+          "scaled": 0.9866164009
+        },
+        {
+          "group": 2,
+          "mean_error": -1.2857142857,
+          "median_error": -1.0,
+          "median_first_day_last": 23.0,
+          "n": 378,
+          "scaled": 1.1396563714
+        },
+        {
+          "group": 3,
+          "mean_error": -0.5539568345,
+          "median_error": -0.5,
+          "median_first_day_last": 23.0,
+          "n": 695,
+          "scaled": 0.9987115276
+        },
+        {
+          "group": 4,
+          "mean_error": -0.7082585278,
+          "median_error": -1.0,
+          "median_first_day_last": 24.0,
+          "n": 557,
+          "scaled": 0.9554671377
+        }
+      ]
+    },
+    "HCT": {
+      "edges": [
+        26.2,
+        28.4,
+        31.2,
+        34.6,
+        38.3
+      ],
+      "level": [
+        {
+          "group": 0,
+          "mean_error": -2.3648058252,
+          "median_error": -1.8,
+          "median_first_day_last": 24.6,
+          "n": 206,
+          "scaled": 1.3212242916
+        },
+        {
+          "group": 1,
+          "mean_error": -0.534341637,
+          "median_error": -0.4,
+          "median_first_day_last": 27.5,
+          "n": 281,
+          "scaled": 0.8418181644
+        },
+        {
+          "group": 2,
+          "mean_error": 0.7747288503,
+          "median_error": 0.85,
+          "median_first_day_last": 29.8,
+          "n": 461,
+          "scaled": 0.8214020225
+        },
+        {
+          "group": 3,
+          "mean_error": 1.6828600406,
+          "median_error": 1.7,
+          "median_first_day_last": 32.8,
+          "n": 493,
+          "scaled": 0.979264686
+        },
+        {
+          "group": 4,
+          "mean_error": 2.2333333333,
+          "median_error": 1.8,
+          "median_first_day_last": 36.2,
+          "n": 291,
+          "scaled": 1.2320061776
+        },
+        {
+          "group": 5,
+          "mean_error": 2.7627840909,
+          "median_error": 2.65,
+          "median_first_day_last": 40.5,
+          "n": 176,
+          "scaled": 1.3463736431
+        }
+      ],
+      "unit": [
+        {
+          "group": 1,
+          "mean_error": 0.7319852941,
+          "median_error": 0.7,
+          "median_first_day_last": 32.9,
+          "n": 272,
+          "scaled": 1.1161111027
+        },
+        {
+          "group": 2,
+          "mean_error": 1.3766149871,
+          "median_error": 1.5,
+          "median_first_day_last": 30.0,
+          "n": 387,
+          "scaled": 1.1673327868
+        },
+        {
+          "group": 3,
+          "mean_error": 0.4663309353,
+          "median_error": 0.6,
+          "median_first_day_last": 31.3,
+          "n": 695,
+          "scaled": 0.9522423276
+        },
+        {
+          "group": 4,
+          "mean_error": 1.1366425993,
+          "median_error": 1.075,
+          "median_first_day_last": 31.95,
+          "n": 554,
+          "scaled": 0.9900614866
+        }
+      ]
+    },
+    "K": {
+      "edges": [
+        3.5,
+        3.8,
+        4.1,
+        4.5,
+        4.9
+      ],
+      "level": [
+        {
+          "group": 0,
+          "mean_error": -0.4654150198,
+          "median_error": -0.4,
+          "median_first_day_last": 3.4,
+          "n": 253,
+          "scaled": 1.2779396004
+        },
+        {
+          "group": 1,
+          "mean_error": -0.1459375,
+          "median_error": -0.1,
+          "median_first_day_last": 3.7,
+          "n": 320,
+          "scaled": 0.7894375777
+        },
+        {
+          "group": 2,
+          "mean_error": 0.0697278912,
+          "median_error": 0.1,
+          "median_first_day_last": 4.0,
+          "n": 441,
+          "scaled": 0.7455896538
+        },
+        {
+          "group": 3,
+          "mean_error": 0.210467706,
+          "median_error": 0.2,
+          "median_first_day_last": 4.3,
+          "n": 449,
+          "scaled": 0.9180891201
+        },
+        {
+          "group": 4,
+          "mean_error": 0.4248792271,
+          "median_error": 0.45,
+          "median_first_day_last": 4.7,
+          "n": 207,
+          "scaled": 1.2523118105
+        },
+        {
+          "group": 5,
+          "mean_error": 0.7397435897,
+          "median_error": 0.7,
+          "median_first_day_last": 5.2,
+          "n": 156,
+          "scaled": 1.9630533231
+        }
+      ],
+      "unit": [
+        {
+          "group": 1,
+          "mean_error": 0.0345588235,
+          "median_error": 0.05,
+          "median_first_day_last": 4.0,
+          "n": 272,
+          "scaled": 1.0607737965
+        },
+        {
+          "group": 2,
+          "mean_error": 0.1052013423,
+          "median_error": 0.1,
+          "median_first_day_last": 4.4,
+          "n": 298,
+          "scaled": 1.1560934839
+        },
+        {
+          "group": 3,
+          "mean_error": 0.0985693848,
+          "median_error": 0.1,
+          "median_first_day_last": 4.0,
+          "n": 699,
+          "scaled": 1.0578055716
+        },
+        {
+          "group": 4,
+          "mean_error": 0.0978456014,
+          "median_error": 0.1,
+          "median_first_day_last": 4.0,
+          "n": 557,
+          "scaled": 0.9155803121
+        }
+      ]
+    },
+    "Na": {
+      "edges": [
+        134.0,
+        137.0,
+        139.0,
+        141.0,
+        144.0
+      ],
+      "level": [
+        {
+          "group": 0,
+          "mean_error": -1.785046729,
+          "median_error": -1.5,
+          "median_first_day_last": 132.0,
+          "n": 214,
+          "scaled": 1.2155863696
+        },
+        {
+          "group": 1,
+          "mean_error": -0.507751938,
+          "median_error": 0.0,
+          "median_first_day_last": 136.0,
+          "n": 387,
+          "scaled": 0.9421034419
+        },
+        {
+          "group": 2,
+          "mean_error": 0.3118811881,
+          "median_error": 0.0,
+          "median_first_day_last": 138.0,
+          "n": 404,
+          "scaled": 0.8896714482
+        },
+        {
+          "group": 3,
+          "mean_error": 0.6808510638,
+          "median_error": 1.0,
+          "median_first_day_last": 141.0,
+          "n": 376,
+          "scaled": 0.843602557
+        },
+        {
+          "group": 4,
+          "mean_error": 0.919939577,
+          "median_error": 1.0,
+          "median_first_day_last": 143.0,
+          "n": 331,
+          "scaled": 0.9155350842
+        },
+        {
+          "group": 5,
+          "mean_error": 1.6221590909,
+          "median_error": 1.0,
+          "median_first_day_last": 146.0,
+          "n": 176,
+          "scaled": 1.2112800943
+        }
+      ],
+      "unit": [
+        {
+          "group": 1,
+          "mean_error": 0.1636029412,
+          "median_error": 0.0,
+          "median_first_day_last": 139.0,
+          "n": 272,
+          "scaled": 0.8547960003
+        },
+        {
+          "group": 2,
+          "mean_error": 1.4187327824,
+          "median_error": 1.0,
+          "median_first_day_last": 138.0,
+          "n": 363,
+          "scaled": 1.0941243193
+        },
+        {
+          "group": 3,
+          "mean_error": -0.1113505747,
+          "median_error": 0.0,
+          "median_first_day_last": 140.0,
+          "n": 696,
+          "scaled": 0.9724805582
+        },
+        {
+          "group": 4,
+          "mean_error": -0.1588868941,
+          "median_error": 0.0,
+          "median_first_day_last": 139.0,
+          "n": 557,
+          "scaled": 0.9175235952
+        }
+      ]
+    },
+    "Platelets": {
+      "edges": [
+        99.8,
+        139.0,
+        193.0,
+        255.0,
+        340.0
+      ],
+      "level": [
+        {
+          "group": 0,
+          "mean_error": -1.8642857143,
+          "median_error": 0.0,
+          "median_first_day_last": 76.0,
+          "n": 210,
+          "scaled": 0.4368431909
+        },
+        {
+          "group": 1,
+          "mean_error": 7.3810408922,
+          "median_error": 7.0,
+          "median_first_day_last": 122.0,
+          "n": 269,
+          "scaled": 0.62005995
+        },
+        {
+          "group": 2,
+          "mean_error": 12.1603206413,
+          "median_error": 12.0,
+          "median_first_day_last": 168.0,
+          "n": 499,
+          "scaled": 0.817915062
+        },
+        {
+          "group": 3,
+          "mean_error": 19.5252293578,
+          "median_error": 19.0,
+          "median_first_day_last": 220.0,
+          "n": 436,
+          "scaled": 0.9625062435
+        },
+        {
+          "group": 4,
+          "mean_error": 26.4108910891,
+          "median_error": 26.0,
+          "median_first_day_last": 288.0,
+          "n": 303,
+          "scaled": 1.3612970997
+        },
+        {
+          "group": 5,
+          "mean_error": 29.9418604651,
+          "median_error": 32.0,
+          "median_first_day_last": 398.5,
+          "n": 172,
+          "scaled": 1.9761190737
+        }
+      ],
+      "unit": [
+        {
+          "group": 1,
+          "mean_error": 16.0650557621,
+          "median_error": 12.0,
+          "median_first_day_last": 198.0,
+          "n": 269,
+          "scaled": 0.9654293594
+        },
+        {
+          "group": 2,
+          "mean_error": 29.50390625,
+          "median_error": 28.0,
+          "median_first_day_last": 169.0,
+          "n": 384,
+          "scaled": 1.1485206272
+        },
+        {
+          "group": 3,
+          "mean_error": 8.0145985401,
+          "median_error": 6.0,
+          "median_first_day_last": 195.0,
+          "n": 685,
+          "scaled": 0.9518621649
+        },
+        {
+          "group": 4,
+          "mean_error": 14.8575317604,
+          "median_error": 11.0,
+          "median_first_day_last": 194.0,
+          "n": 551,
+          "scaled": 0.8819111346
+        }
+      ]
+    }
+  },
+  "units": [
+    "mg/dL",
+    "mg/dL",
+    "mg/dL",
+    "mEq/L",
+    "mEq/L",
+    "mmol/L",
+    "%",
+    "cells/nL"
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "archives": {
+    "a": "8cb250f179cd0952b4b9ebcf8954b63d70383131670fac1cfee13deaa13ca920",
+    "b": "b1637a2a423a8e76f8f087896cfc5fdf28f88519e1f4e874fbda69b2a64dac30"
+  },
+  "development": "1c2d1dbbc1fc227c909075eef766cc71638a43bf6e12155812263a9b68f8f11a",
+  "intervals": {
+    "calibration_n": [
+      1913,
+      1912,
+      1797,
+      1877,
+      1836,
+      1893,
+      1922,
+      1888
+    ],
+    "radius": [
+      0.3721471804,
+      8.3063687174,
+      53.118622087,
+      4.333573544,
+      0.6316471764,
+      3.8276268055,
+      3.9375907562,
+      52.8185149501
+    ],
+    "rank": [
+      1723,
+      1722,
+      1619,
+      1691,
+      1654,
+      1705,
+      1731,
+      1701
+    ]
+  },
+  "keys": {
+    "a": "30cbde15c2977b2daf1a71353122eddec066a5bb7c1fa173fee13907fa110efc",
+    "calibration": "2aebd1f967148c01530e66ceb7f2abdd032f19fb853a1157da24f7cab988b741",
+    "feedback": "0836ab7f5fdb73764124ba8cb5a8c6020841ad1005812e64a8f5954f3c879e88"
+  },
+  "labs": [
+    "Creatinine",
+    "BUN",
+    "Glucose",
+    "Na",
+    "K",
+    "HCO3",
+    "HCT",
+    "Platelets"
+  ],
+  "observed": {
+    "any": 1963,
+    "complete": 1861,
+    "first_day": [
+      1955,
+      1954,
+      1885,
+      1931,
+      1908,
+      1943,
+      1951,
+      1937
+    ],
+    "n": 2000
+  },
+  "predictions": {
+    "boost": "5df25b02cd810940d7ea08c4cbf000b22aa1c9eb3fc3b2a675391a5cb6d15128",
+    "boost_change": "2f8458af396d5c4671748d487ad41786386b0973736baaccb98eb26c42758229",
+    "elapsed": "e7b11c0bfe0b1a10f3c543d69ef6257e4215189962a0603cf4ba51009bf8ba34",
+    "hybrid": "b4b8e4e68129af1a7c09b940e4dea0c22b12f33b9f241e115e59d521dc492e13",
+    "last": "115b7a91e7073f29eb8ea346042c6f5da741638fecb3b7d243a8b67fcd9532d5",
+    "learned": "954e8a215b1a1178ecf90f7c02786b3918a3f75663786f6028a2381788891997",
+    "levels": "f50ab25f85faaee303834acc3b310207e3b2b0ae5eac29b8d88baeb87b68cbbc",
+    "matched": "d65340006d9c3438c5ae625a338a9d0344868fb3a1786dcd2356cf03d8c0fb32",
+    "median": "4b35488567d1d767bc9c861f0a6deab774cb9ef0d15d016954731ef4c8720758",
+    "midpoint": "8f7ea39989e9e51b57fb7b6d1675de8a3dbee24d69f3beaf668f8d4df95dd1cd",
+    "midpoint_boost": "3f9a0bb2ac442749cc3f5e80a9e56975712259171a2ee3da469c012cd44aa50c",
+    "mlp": "ea2bd5a05806b028375cef5f18202c67bb4d76b9b18ba11bca3bc8805b54e0d8",
+    "mlp_change": "ca2306ae76d7348b9c54dc16a640797be55953b8477a0da0382bd940b6ca2db5",
+    "previous_test": "904fabd2a6c78b1ee4e02ebdfab11f3f6f4096196804511e22065a2b5f3e8e10",
+    "renal": "b86be799e8f9f47e376fe74f850206004e8c7e96de048b6802855d61975b3318",
+    "ridge": "819f82c0ac9a8400dfe28e9c4c22b49ed560545a0ed6f348d3d5192b8d91ad19",
+    "ridge_change": "a4d2fee8d8c7d44a31cd21f15665186972613a92130e79346aab71751fff628e",
+    "rule": "904fabd2a6c78b1ee4e02ebdfab11f3f6f4096196804511e22065a2b5f3e8e10",
+    "rule_boost": "840104de90ddfa7ec3be90e9f1efd52642853b486597a5a7dcca29a492b07f18",
+    "ward": "0183478c59316ced8eb6490eb54b64a859d254bb300fe96dd80b918d0bb5b143"
+  },
+  "targets": {
+    "all": 1743,
+    "any": 1944,
+    "lab": [
+      1913,
+      1912,
+      1797,
+      1877,
+      1836,
+      1893,
+      1922,
+      1888
+    ],
+    "total": 2000
+  },
+  "units": [
+    "mg/dL",
+    "mg/dL",
+    "mg/dL",
+    "mEq/L",
+    "mEq/L",
+    "mmol/L",
+    "%",
+    "cells/nL"
+  ]
+}
