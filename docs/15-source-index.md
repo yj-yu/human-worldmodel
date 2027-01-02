@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 900건 · 논문 655건 · 임상시험 등록 결과 43건 · 임상시험 등록 계획 15건 · 규제기관 자료 9건 · 책의 장 1건 · 데이터셋 120건 · 소프트웨어 4건 · 모형 14건 · 보충자료 8건 · 정정문 15건 · 표준 1건 · 사전 공개 15건
+전체 901건 · 논문 655건 · 임상시험 등록 결과 43건 · 임상시험 등록 계획 15건 · 규제기관 자료 9건 · 책의 장 1건 · 데이터셋 121건 · 소프트웨어 4건 · 모형 14건 · 보충자료 8건 · 정정문 15건 · 표준 1건 · 사전 공개 15건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -886,6 +886,7 @@
 | 2021 · 계산 근거 | Xiang Y · [Effects of Single Dose Rifampin on the Pharmacokinetics of Fluvastatin in Healthy Volunteers](https://doi.org/10.1002/cpt.2268) · Clin Pharmacol Ther · [PMID 33880760](https://pubmed.ncbi.nlm.nih.gov/33880760/) · [PMC9648157](https://pmc.ncbi.nlm.nih.gov/articles/PMC9648157/) · `10.1002/cpt.2268` | 플루바스타틴과 정맥 리팜피신을 연구한 교차시험입니다. 약물과 투여 경로가 달라 수치를 옮기지 않습니다. |
 | 2021 · 결과 비교 | Kim YK · [No Relevant Pharmacokinetic Drug-Drug Interaction Between the Sodium-Glucose Co-Transporter-2 Inhibitor Empagliflozin and Lobeglitazone, a Peroxisome Proliferator-Activated Receptor-γ Agonist, in Healthy Subjects](https://doi.org/10.2147/dddt.s302215) · Drug Des Devel Ther · [PMID 33953542](https://pubmed.ncbi.nlm.nih.gov/33953542/) · [PMC8089085](https://pmc.ncbi.nlm.nih.gov/articles/PMC8089085/) · `10.2147/dddt.s302215` | 5일째 혈중 농도와 로베글리타존 병용 비교에 사용합니다. |
 | 2021 · 결과 비교 | ElDash RM · [The effect of morning versus evening administration of empagliflozin on its pharmacokinetics and pharmacodynamics characteristics in healthy adults: a two-way crossover, non-randomised trial](https://doi.org/10.12688/f1000research.51114.1) · F1000Res · [PMID 34123370](https://pubmed.ncbi.nlm.nih.gov/34123370/) · [PMC8167502](https://pmc.ncbi.nlm.nih.gov/articles/PMC8167502/) · `10.12688/f1000research.51114.1` | 두 기간 교차시험에서 시간 구간별 요당 배출과 혈장 노출을 확인합니다. |
+| 2020 · 원자료 | Knaus · [Study to Understand Prognoses and Preferences for Outcomes and Risks of Treatment (SUPPORT) and Hospitalized Elderly Longitudinal Project (HELP), 1989-1997](https://doi.org/10.3886/icpsr02957.v2) · Inter-university Consortium for Political and Social Research · `10.3886/icpsr02957.v2` | 원 연구의 범위와 출처를 확인했다. 180일 사망 및 사례 선택 실험은 UCI 880의 SUPPORT2 파일만 사용했으며 HELP 참여자는 추가하지 않았다. |
 | 2020 · 결과 비교 | FDA · [Clinical Pharmacology and Biopharmaceutics Reviews, NDA 212614](https://www.accessdata.fda.gov/drugsatfda_docs/nda/2020/212614Orig1s000ClinPharmR.pdf) · FDA | 세 성분 복합제의 시험 설계와 시간별 농도 제공 여부를 확인합니다. |
 | 2020 · 결과 비교 | Boehringer Ingelheim · [This Study Tests Whether Taking the Medicines Empagliflozin, Linagliptin, and Metformin Together in 1 Pill is the Same as Taking Them in Separate Pills. The Study is Done in Healthy Men and Women and Measures the Amount of Each Medicine in the Blood](https://clinicaltrials.gov/study/NCT03259490) · ClinicalTrials.gov | 세 가지 성분을 포함하는 복합제 시험에서 식사와 채혈 일정을 확인합니다. |
 | 2020 · 결과 비교 | Boehringer Ingelheim · [This Study in Healthy People Tests Whether Taking a Low Strength of Empagliflozin, Linagliptin, and Metformin Together in 1 Pill is the Same as Taking Them in Separate Pills](https://clinicaltrials.gov/study/NCT03629054) · ClinicalTrials.gov | 저함량 세 성분 복합제의 비교 조건과 채혈 시각을 확인합니다. |

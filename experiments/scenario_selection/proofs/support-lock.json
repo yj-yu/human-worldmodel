@@ -1,0 +1,55 @@
+{
+  "analysis": "eb0aa632b151905f62744295bec881b1efbb9b1e3103294693254c8b540337f3",
+  "banks": {
+    "age_sex": {
+      "eligible": 2907,
+      "excluded": 0,
+      "gap_mean_years": 0.8816360948787408,
+      "gap_p95_years": 2.7729575000000057,
+      "smallest_bank": 128
+    },
+    "age_sex_disease": {
+      "eligible": 2907,
+      "excluded": 0,
+      "gap_mean_years": 5.333158789529201,
+      "gap_p95_years": 17.733000000000004,
+      "smallest_bank": 120
+    }
+  },
+  "digests": {
+    "age_sex_disease_mask": "33fa0cf71570b710c77a29726ae74991338fcde8134f65f6726e961e4a66f4c3",
+    "age_sex_disease_ridge": "f6b643480c61e5542fc911b9d228b59327ca682779f2b92a056251323c2cb2dd",
+    "age_sex_disease_tree": "fade60b4bfe4778b7e87acef566135e0bdd898e4d8b2bdd2e9cc77efaaba5759",
+    "age_sex_mask": "261aa863b21a8c726fbd31f1a2d8bf646363fd885de683e610e455acaa46038a",
+    "age_sex_ridge": "4e45ba69461c9243991908246d1e7ee2eca12b15560e355cdf6846c7af193354",
+    "age_sex_tree": "7921eec6fe499cfb2891397191461e64c7c64fec5a21db138ffd2ccfe48970e5",
+    "constant": "18727d21d5b1401bdce964b681db8ab4c004da59bb4f7c15d30d6fa3d878396e",
+    "demo": "e39fc1b9e1fbb9c83a2ccefb9ce8f307cd5ee2a1333dbd9322507a00cfc0afba",
+    "ridge": "ca5d7cbdadf30fb6a6737e6aed71fdaa98a081592e5114a395779c526b560c11",
+    "tree": "db373714f50572c15bd5101f22dd627db1bb7a81240b3d91f9a986ed5238d728"
+  },
+  "flow": {
+    "loaded": 9105,
+    "no_age_or_sex": 0,
+    "not_at_landmark": 347,
+    "test_landmark": 2907,
+    "training": 5851,
+    "training_censored": 0
+  },
+  "n_features": 65,
+  "numpy": "2.5.5",
+  "plan": "9c40df0a2fc67ee693eea51559cb094179698c3e388b17d36cf3626463e0b2d6",
+  "python": [
+    3,
+    12,
+    14
+  ],
+  "sklearn": "1.10.0",
+  "source_digest": "9da794bbd5c3a6a816e677cc17535e58c122d9ef4cbefd404489330a9f9cd2de",
+  "test_means": {
+    "constant": 0.468125107,
+    "demo": 0.46710749,
+    "ridge": 0.465963932,
+    "tree": 0.464180316
+  }
+}

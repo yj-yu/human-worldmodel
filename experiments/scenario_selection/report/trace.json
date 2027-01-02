@@ -1,0 +1,75 @@
+{
+  "seed": 84725021,
+  "index": 1,
+  "synthetic": true,
+  "original": {
+    "age": 72.0,
+    "female": 0.0,
+    "sbp": 170.0,
+    "delay": 9.0,
+    "waking": 0.0,
+    "aspirin_before": 0.0,
+    "heparin_before": 0.0,
+    "af": 0.0,
+    "alert": 0.0,
+    "scan": 1.0,
+    "face": 0.0,
+    "arm": 1.0,
+    "leg": 1.0,
+    "language": 1.0,
+    "visual_field": 0.0,
+    "spatial": 0.0,
+    "posterior": 0.0,
+    "other": 0.0
+  },
+  "set": {
+    "age": 68,
+    "female": 1,
+    "sbp": 180,
+    "af": 1,
+    "arm": 1,
+    "leg": 1,
+    "alert": 0
+  },
+  "changed": [
+    "age",
+    "female",
+    "sbp",
+    "af"
+  ],
+  "outcome_order": [
+    "dead14",
+    "later_death",
+    "dependent",
+    "incomplete",
+    "recovered"
+  ],
+  "states": [
+    [
+      0.0283758114,
+      0.0592729326,
+      0.3341258309,
+      0.3059208103,
+      0.2723046148
+    ],
+    [
+      0.0290404415,
+      0.0579544663,
+      0.383109351,
+      0.2661816706,
+      0.2637140706
+    ],
+    [
+      0.0,
+      0.0596855693,
+      0.3945798555,
+      0.2741371808,
+      0.2715973944
+    ]
+  ],
+  "risk": [
+    0.4217745749,
+    0.4701042587,
+    0.4542654248
+  ]
+}

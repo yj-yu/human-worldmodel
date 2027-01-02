@@ -1,0 +1,541 @@
+{
+  "b": 256,
+  "checks": {
+    "mass_error": 0.0,
+    "risk_error": 0.0
+  },
+  "credit": "Sandercock et al., International Stroke Trial database (version 2), University of Edinburgh, https://doi.org/10.7488/ds/104. ODC-By 1.0. New split, simulations and aggregate analysis by Human World Model.",
+  "measures": {
+    "cost.even": {
+      "high": 0.01064454185,
+      "low": 0.0079133285,
+      "mean": 0.00926252964
+    },
+    "cost.ignored": {
+      "high": 0.00782255415,
+      "low": 0.00733137378,
+      "mean": 0.00758132171
+    },
+    "cost.improvement": {
+      "high": 0.016559308,
+      "low": 0.01573688599,
+      "mean": 0.01614875616
+    },
+    "cost.nearest": {
+      "high": 1.85826e-06,
+      "low": 1.62535e-06,
+      "mean": 1.73857e-06
+    },
+    "cost.nearest_change": {
+      "high": 8.93476e-06,
+      "low": -5.261123e-05,
+      "mean": -2.116606e-05
+    },
+    "cost.variance": {
+      "high": 0.03541274535,
+      "low": 0.03369030602,
+      "mean": 0.03455827532
+    },
+    "delta.appearance_weight.af": {
+      "high": 0.00371078489,
+      "low": 0.00224420189,
+      "mean": 0.00296869131
+    },
+    "delta.appearance_weight.af+impaired": {
+      "high": 0.01236967487,
+      "low": 0.01142582556,
+      "mean": 0.01188820554
+    },
+    "delta.appearance_weight.age75": {
+      "high": 0.0,
+      "low": 0.0,
+      "mean": 0.0
+    },
+    "delta.appearance_weight.age75+af": {
+      "high": -0.00130620989,
+      "low": -0.00211372117,
+      "mean": -0.00171332914
+    },
+    "delta.appearance_weight.age75+female": {
+      "high": 0.0,
+      "low": 0.0,
+      "mean": 0.0
+    },
+    "delta.appearance_weight.arm": {
+      "high": -0.03477594389,
+      "low": -0.0390265042,
+      "mean": -0.03689320576
+    },
+    "delta.appearance_weight.arm+leg": {
+      "high": -0.0455726942,
+      "low": -0.05175082993,
+      "mean": -0.04865170749
+    },
+    "delta.appearance_weight.aspirin_before": {
+      "high": -0.00266489711,
+      "low": -0.00329424258,
+      "mean": -0.00296733741
+    },
+    "delta.appearance_weight.aspirin_before+af": {
+      "high": 0.00089337963,
+      "low": 0.00046975815,
+      "mean": 0.00067945833
+    },
+    "delta.appearance_weight.delay24": {
+      "high": -0.00565442199,
+      "low": -0.00696153739,
+      "mean": -0.00632865621
+    },
+    "delta.appearance_weight.delay24+waking": {
+      "high": -0.0038901424,
+      "low": -0.00434806802,
+      "mean": -0.00412490445
+    },
+    "delta.appearance_weight.face": {
+      "high": -0.01651873128,
+      "low": -0.02088696465,
+      "mean": -0.01867672472
+    },
+    "delta.appearance_weight.face+arm": {
+      "high": -0.02278572688,
+      "low": -0.02795647197,
+      "mean": -0.02534485958
+    },
+    "delta.appearance_weight.female": {
+      "high": 0.0,
+      "low": 0.0,
+      "mean": 0.0
+    },
+    "delta.appearance_weight.female+af": {
+      "high": 0.00026458088,
+      "low": -0.00079736486,
+      "mean": -0.00027259446
+    },
+    "delta.appearance_weight.impaired": {
+      "high": 0.06092440525,
+      "low": 0.05135310616,
+      "mean": 0.05618186892
+    },
+    "delta.appearance_weight.impaired+language": {
+      "high": 0.04138365033,
+      "low": 0.03538194753,
+      "mean": 0.03840385043
+    },
+    "delta.appearance_weight.impaired+leg": {
+      "high": 0.06107629871,
+      "low": 0.05209904369,
+      "mean": 0.0566172916
+    },
+    "delta.appearance_weight.impaired+visible": {
+      "high": 0.03530512074,
+      "low": 0.03004764389,
+      "mean": 0.03268293866
+    },
+    "delta.appearance_weight.language": {
+      "high": 0.01415877719,
+      "low": 0.00954290764,
+      "mean": 0.01184063706
+    },
+    "delta.appearance_weight.language+arm": {
+      "high": 0.00514741385,
+      "low": -0.00089847317,
+      "mean": 0.00213324466
+    },
+    "delta.appearance_weight.leg": {
+      "high": -0.0449313737,
+      "low": -0.05103305219,
+      "mean": -0.04797694659
+    },
+    "delta.appearance_weight.leg+visible": {
+      "high": 0.00021623818,
+      "low": -0.00345413124,
+      "mean": -0.00159962263
+    },
+    "delta.appearance_weight.sbp180": {
+      "high": -0.00152166684,
+      "low": -0.0022548208,
+      "mean": -0.00188740888
+    },
+    "delta.appearance_weight.sbp180+impaired": {
+      "high": 0.01319189492,
+      "low": 0.01116548175,
+      "mean": 0.01217262122
+    },
+    "delta.appearance_weight.spatial": {
+      "high": 0.01804545501,
+      "low": 0.01323254821,
+      "mean": 0.01566521925
+    },
+    "delta.appearance_weight.unknown_face": {
+      "high": 0.00138227377,
+      "low": 0.00115755023,
+      "mean": 0.00126814428
+    },
+    "delta.appearance_weight.unknown_face+impaired": {
+      "high": 0.00197067966,
+      "low": 0.00175040848,
+      "mean": 0.0018577906
+    },
+    "delta.appearance_weight.visible": {
+      "high": 0.00812093512,
+      "low": 0.00569447218,
+      "mean": 0.00690663876
+    },
+    "delta.appearance_weight.visual": {
+      "high": 0.01539512132,
+      "low": 0.01089189487,
+      "mean": 0.01319856352
+    },
+    "delta.appearance_weight.visual+spatial": {
+      "high": 0.01553294121,
+      "low": 0.0127851602,
+      "mean": 0.01418069635
+    },
+    "delta.appearance_weight.waking": {
+      "high": -0.00490338476,
+      "low": -0.00541758441,
+      "mean": -0.00515496045
+    },
+    "delta.nearest_weight.af": {
+      "high": 0.00513724374,
+      "low": -0.01206843159,
+      "mean": -0.00293017167
+    },
+    "delta.nearest_weight.af+impaired": {
+      "high": -0.04980651389,
+      "low": -0.05760571446,
+      "mean": -0.05377855933
+    },
+    "delta.nearest_weight.age75": {
+      "high": 0.0,
+      "low": 0.0,
+      "mean": 0.0
+    },
+    "delta.nearest_weight.age75+af": {
+      "high": 0.00294182066,
+      "low": -0.01256334705,
+      "mean": -0.00452340006
+    },
+    "delta.nearest_weight.age75+female": {
+      "high": 0.0,
+      "low": 0.0,
+      "mean": 0.0
+    },
+    "delta.nearest_weight.arm": {
+      "high": 0.10537818104,
+      "low": 0.09195369722,
+      "mean": 0.09890604342
+    },
+    "delta.nearest_weight.arm+leg": {
+      "high": 0.16832704854,
+      "low": 0.14968979012,
+      "mean": 0.15912078066
+    },
+    "delta.nearest_weight.aspirin_before": {
+      "high": 0.05791469019,
+      "low": 0.03841483749,
+      "mean": 0.04779104177
+    },
+    "delta.nearest_weight.aspirin_before+af": {
+      "high": -0.00129801249,
+      "low": -0.0105678978,
+      "mean": -0.00606111077
+    },
+    "delta.nearest_weight.delay24": {
+      "high": 0.03352015968,
+      "low": 0.01032025539,
+      "mean": 0.02148728
+    },
+    "delta.nearest_weight.delay24+waking": {
+      "high": 0.03208836488,
+      "low": 0.01317641139,
+      "mean": 0.02242075174
+    },
+    "delta.nearest_weight.face": {
+      "high": 0.09492768863,
+      "low": 0.07826845386,
+      "mean": 0.08687871839
+    },
+    "delta.nearest_weight.face+arm": {
+      "high": 0.12620108546,
+      "low": 0.10763696205,
+      "mean": 0.11727723207
+    },
+    "delta.nearest_weight.female": {
+      "high": 0.0,
+      "low": 0.0,
+      "mean": 0.0
+    },
+    "delta.nearest_weight.female+af": {
+      "high": 0.00026843971,
+      "low": -0.01123853986,
+      "mean": -0.00505985581
+    },
+    "delta.nearest_weight.impaired": {
+      "high": -0.17638562092,
+      "low": -0.19053205693,
+      "mean": -0.18336005929
+    },
+    "delta.nearest_weight.impaired+language": {
+      "high": -0.11912029185,
+      "low": -0.1288715499,
+      "mean": -0.1240800849
+    },
+    "delta.nearest_weight.impaired+leg": {
+      "high": -0.16951610639,
+      "low": -0.18069156651,
+      "mean": -0.17529127417
+    },
+    "delta.nearest_weight.impaired+visible": {
+      "high": -0.09165503034,
+      "low": -0.09849881809,
+      "mean": -0.09507919662
+    },
+    "delta.nearest_weight.language": {
+      "high": 0.05989384893,
+      "low": 0.03535805772,
+      "mean": 0.04797050591
+    },
+    "delta.nearest_weight.language+arm": {
+      "high": 0.09827226182,
+      "low": 0.07307864673,
+      "mean": 0.08572382148
+    },
+    "delta.nearest_weight.leg": {
+      "high": 0.15980637996,
+      "low": 0.14253581981,
+      "mean": 0.15112946207
+    },
+    "delta.nearest_weight.leg+visible": {
+      "high": -0.00430557471,
+      "low": -0.02581793345,
+      "mean": -0.01494716782
+    },
+    "delta.nearest_weight.sbp180": {
+      "high": 0.023783425,
+      "low": 0.00180122,
+      "mean": 0.01262769067
+    },
+    "delta.nearest_weight.sbp180+impaired": {
+      "high": -0.04485525085,
+      "low": -0.05200245987,
+      "mean": -0.04855473269
+    },
+    "delta.nearest_weight.spatial": {
+      "high": -0.07719164246,
+      "low": -0.09271654793,
+      "mean": -0.08489944844
+    },
+    "delta.nearest_weight.unknown_face": {
+      "high": -0.00477583109,
+      "low": -0.0096842595,
+      "mean": -0.00746777392
+    },
+    "delta.nearest_weight.unknown_face+impaired": {
+      "high": -0.00669389147,
+      "low": -0.00839023531,
+      "mean": -0.00762787143
+    },
+    "delta.nearest_weight.visible": {
+      "high": -0.05074134878,
+      "low": -0.07179570286,
+      "mean": -0.0611804867
+    },
+    "delta.nearest_weight.visual": {
+      "high": -0.06708132645,
+      "low": -0.08161827298,
+      "mean": -0.07425167328
+    },
+    "delta.nearest_weight.visual+spatial": {
+      "high": -0.05425091872,
+      "low": -0.06086412542,
+      "mean": -0.05748275078
+    },
+    "delta.nearest_weight.waking": {
+      "high": 0.03163665016,
+      "low": 0.00882857451,
+      "mean": 0.01990050715
+    },
+    "loss.anchor_pair": {
+      "high": 0.22380471652,
+      "low": 0.20263213701,
+      "mean": 0.21303758578
+    },
+    "loss.ignore_weights": {
+      "high": 0.23356426307,
+      "low": 0.21133401883,
+      "mean": 0.22230011542
+    },
+    "loss.iid_pair": {
+      "high": 0.24144019744,
+      "low": 0.21956444853,
+      "mean": 0.23031672344
+    },
+    "loss.integrated": {
+      "high": 0.22380471652,
+      "low": 0.20263213701,
+      "mean": 0.21303758578
+    },
+    "loss.mirror_pair": {
+      "high": 0.22496169458,
+      "low": 0.2037359033,
+      "mean": 0.21416796728
+    },
+    "loss.nearest": {
+      "high": 0.22378723304,
+      "low": 0.20259706865,
+      "mean": 0.21301641972
+    },
+    "loss.single": {
+      "high": 0.25906240466,
+      "low": 0.2364548876,
+      "mean": 0.2475958611
+    },
+    "moment.ignored_var": {
+      "high": 0.00638434054,
+      "low": 0.00608949502,
+      "mean": 0.00623847388
+    },
+    "moment.mirror_var": {
+      "high": 0.00117031272,
+      "low": 0.00109087915,
+      "mean": 0.0011303815
+    },
+    "moment.nearest_var": {
+      "high": 0.0,
+      "low": 0.0,
+      "mean": 0.0
+    },
+    "moment.variance": {
+      "high": 0.03541274535,
+      "low": 0.03369030602,
+      "mean": 0.03455827532
+    },
+    "secondary.anchored": {
+      "high": 0.00442841397,
+      "low": 0.00390214177,
+      "mean": 0.00416500337
+    },
+    "secondary.mirror": {
+      "high": 0.00382686448,
+      "low": 0.00368303219,
+      "mean": 0.00375355112
+    },
+    "secondary.nearest": {
+      "high": 0.00613236022,
+      "low": 0.00525956439,
+      "mean": 0.00569821789
+    },
+    "secondary.single": {
+      "high": 0.02491799775,
+      "low": 0.02236336147,
+      "mean": 0.02364226406
+    }
+  },
+  "n": 6051,
+  "rates": {
+    "appearance_weight": {
+      "af": 0.16653346882,
+      "af+impaired": 0.0727730283,
+      "age75": 0.44207568997,
+      "age75+af": 0.10709035516,
+      "age75+female": 0.25566022145,
+      "arm": 0.81924950309,
+      "arm+leg": 0.6904261567,
+      "aspirin_before": 0.20077029376,
+      "aspirin_before+af": 0.03847086161,
+      "delay24": 0.42483651793,
+      "delay24+waking": 0.11425751685,
+      "face": 0.70307123016,
+      "face+arm": 0.64666893463,
+      "female": 0.46752602876,
+      "female+af": 0.091384518,
+      "impaired": 0.29473941623,
+      "impaired+language": 0.18595113083,
+      "impaired+leg": 0.26595252545,
+      "impaired+visible": 0.13982625691,
+      "language": 0.45354125989,
+      "language+arm": 0.37567235493,
+      "leg": 0.71066057201,
+      "leg+visible": 0.25628259726,
+      "sbp180": 0.27502381963,
+      "sbp180+impaired": 0.074278833,
+      "spatial": 0.18683140046,
+      "unknown_face": 0.01501587193,
+      "unknown_face+impaired": 0.01031197173,
+      "visible": 0.34275247003,
+      "visual": 0.17371696957,
+      "visual+spatial": 0.08554545011,
+      "waking": 0.28431488441
+    },
+    "nearest_weight": {
+      "af": 0.16063460585,
+      "af+impaired": 0.00710626343,
+      "age75": 0.44207568997,
+      "age75+af": 0.10428028425,
+      "age75+female": 0.25566022145,
+      "arm": 0.95504875227,
+      "arm+leg": 0.89819864485,
+      "aspirin_before": 0.25152867295,
+      "aspirin_before+af": 0.03173029251,
+      "delay24": 0.45265245414,
+      "delay24+waking": 0.14080317303,
+      "face": 0.80862667328,
+      "face+arm": 0.78929102628,
+      "female": 0.46752602876,
+      "female+af": 0.08659725665,
+      "impaired": 0.05519748802,
+      "impaired+language": 0.0234671955,
+      "impaired+leg": 0.03404395968,
+      "impaired+visible": 0.01206412163,
+      "language": 0.48967112874,
+      "language+arm": 0.45926293175,
+      "leg": 0.90976698066,
+      "leg+visible": 0.24293505206,
+      "sbp180": 0.28953891919,
+      "sbp180+impaired": 0.01355147909,
+      "spatial": 0.08626673277,
+      "unknown_face": 0.00627995373,
+      "unknown_face+impaired": 0.0008263097,
+      "visible": 0.27466534457,
+      "visual": 0.08626673277,
+      "visual+spatial": 0.01388200297,
+      "waking": 0.30937035201
+    },
+    "uniform": {
+      "af": 0.16356477752,
+      "af+impaired": 0.06088482276,
+      "age75": 0.44207568997,
+      "age75+af": 0.10880368431,
+      "age75+female": 0.25566022145,
+      "arm": 0.85614270885,
+      "arm+leg": 0.7390778642,
+      "aspirin_before": 0.20373763118,
+      "aspirin_before+af": 0.03779140328,
+      "delay24": 0.43116517414,
+      "delay24+waking": 0.11838242129,
+      "face": 0.72174795488,
+      "face+arm": 0.67201379421,
+      "female": 0.46752602876,
+      "female+af": 0.09165711246,
+      "impaired": 0.23855754731,
+      "impaired+language": 0.14754728041,
+      "impaired+leg": 0.20933523385,
+      "impaired+visible": 0.10714331825,
+      "language": 0.44170062283,
+      "language+arm": 0.37353911027,
+      "leg": 0.75863751859,
+      "leg+visible": 0.25788221988,
+      "sbp180": 0.27691122852,
+      "sbp180+impaired": 0.06210621178,
+      "spatial": 0.17116618121,
+      "unknown_face": 0.01374772765,
+      "unknown_face+impaired": 0.00845418113,
+      "visible": 0.33584583127,
+      "visual": 0.16051840605,
+      "visual+spatial": 0.07136475376,
+      "waking": 0.28946984486
+    }
+  },
+  "seed": 731421
+}

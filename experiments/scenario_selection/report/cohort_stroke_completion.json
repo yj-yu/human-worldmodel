@@ -1,0 +1,417 @@
+{
+  "credit": "Sandercock et al., International Stroke Trial database (version 2), University of Edinburgh, https://doi.org/10.7488/ds/104. ODC-By 1.0. New split, simulations and aggregate analysis by Human World Model.",
+  "license": "https://opendatacommons.org/licenses/by/1-0/",
+  "status": "Post hoc same-split sensitivity analysis. Outcomes already known. No treatment recommendation.",
+  "lock": "85ce12975b84a5571ad5917817f59a0a21ff9d2040f58077580bc99f5e9b094f",
+  "draws": 256,
+  "seed": 731421,
+  "order": [
+    "age",
+    "female",
+    "waking",
+    "delay",
+    "af",
+    "aspirin_before",
+    "heparin_before",
+    "sbp",
+    "alert",
+    "face",
+    "arm",
+    "leg",
+    "language",
+    "visual_field",
+    "spatial",
+    "posterior",
+    "other",
+    "scan"
+  ],
+  "resamples": 4000,
+  "evaluation": {
+    "n": 6051,
+    "clusters": 143,
+    "observed": 0.607668154,
+    "demographic": 0.2128283148,
+    "full": 0.1783760333,
+    "stages": {
+      "age_sex": {
+        "known": 2,
+        "mean": 0.6372369492,
+        "brier": {
+          "single": {
+            "mean": 0.2475958611,
+            "low": 0.2364548876,
+            "high": 0.2590624047
+          },
+          "finite": {
+            "mean": 0.2130375858,
+            "low": 0.202632137,
+            "high": 0.2238047165
+          },
+          "integrated": {
+            "mean": 0.2129020631,
+            "low": 0.2024987474,
+            "high": 0.2236666585
+          },
+          "variance": {
+            "mean": 0.034693798,
+            "low": 0.0338224249,
+            "high": 0.0355516189
+          },
+          "single_minus_demo": {
+            "mean": 0.0347675463,
+            "low": 0.0338257457,
+            "high": 0.0357436581
+          },
+          "integrated_minus_demo": {
+            "mean": 7.37483e-05,
+            "low": -0.0002136946,
+            "high": 0.0003562412
+          },
+          "integrated_minus_full": {
+            "mean": 0.0345260298,
+            "low": 0.0297854573,
+            "high": 0.0395186594
+          },
+          "single_minus_full": {
+            "mean": 0.0692198278,
+            "low": 0.0640865731,
+            "high": 0.0745614049
+          }
+        },
+        "mc_halves": [
+          0.2472217113,
+          0.2479700109
+        ]
+      },
+      "history": {
+        "known": 8,
+        "mean": 0.6367655396,
+        "brier": {
+          "single": {
+            "mean": 0.2439955177,
+            "low": 0.2329350337,
+            "high": 0.2553068142
+          },
+          "finite": {
+            "mean": 0.210912472,
+            "low": 0.200544854,
+            "high": 0.221469702
+          },
+          "integrated": {
+            "mean": 0.2107827346,
+            "low": 0.2004168671,
+            "high": 0.2213392285
+          },
+          "variance": {
+            "mean": 0.0332127831,
+            "low": 0.0323124027,
+            "high": 0.0341204258
+          },
+          "single_minus_demo": {
+            "mean": 0.0311672028,
+            "low": 0.0295846811,
+            "high": 0.0327241819
+          },
+          "integrated_minus_demo": {
+            "mean": -0.0020455802,
+            "low": -0.003163477,
+            "high": -0.0010416028
+          },
+          "integrated_minus_full": {
+            "mean": 0.0324067013,
+            "low": 0.0277449752,
+            "high": 0.037239822
+          },
+          "single_minus_full": {
+            "mean": 0.0656194844,
+            "low": 0.0605250134,
+            "high": 0.0709224135
+          },
+          "integrated_minus_previous": {
+            "mean": -0.0021193285,
+            "low": -0.0032145365,
+            "high": -0.0011077098
+          }
+        },
+        "mc_halves": [
+          0.2436607417,
+          0.2443302936
+        ]
+      },
+      "alertness": {
+        "known": 9,
+        "mean": 0.6295326844,
+        "brier": {
+          "single": {
+            "mean": 0.2153722634,
+            "low": 0.2060343733,
+            "high": 0.2250841157
+          },
+          "finite": {
+            "mean": 0.1964912094,
+            "low": 0.1874190601,
+            "high": 0.2059136706
+          },
+          "integrated": {
+            "mean": 0.196417166,
+            "low": 0.1873455441,
+            "high": 0.2058391595
+          },
+          "variance": {
+            "mean": 0.0189550974,
+            "low": 0.0185798998,
+            "high": 0.0193554438
+          },
+          "single_minus_demo": {
+            "mean": 0.0025439486,
+            "low": -0.0005323561,
+            "high": 0.0055236454
+          },
+          "integrated_minus_demo": {
+            "mean": -0.0164111488,
+            "low": -0.0195669201,
+            "high": -0.0133960385
+          },
+          "integrated_minus_full": {
+            "mean": 0.0180411327,
+            "low": 0.0146505338,
+            "high": 0.021633855
+          },
+          "single_minus_full": {
+            "mean": 0.0369962301,
+            "low": 0.033461939,
+            "high": 0.0407466327
+          },
+          "integrated_minus_previous": {
+            "mean": -0.0143655686,
+            "low": -0.0173538124,
+            "high": -0.0113681567
+          }
+        },
+        "mc_halves": [
+          0.2153791683,
+          0.2153653585
+        ]
+      },
+      "motor": {
+        "known": 12,
+        "mean": 0.6296820728,
+        "brier": {
+          "single": {
+            "mean": 0.1963713328,
+            "low": 0.1879657842,
+            "high": 0.2052481962
+          },
+          "finite": {
+            "mean": 0.1864687756,
+            "low": 0.1781381922,
+            "high": 0.1952497079
+          },
+          "integrated": {
+            "mean": 0.1864299421,
+            "low": 0.1780993257,
+            "high": 0.1952104981
+          },
+          "variance": {
+            "mean": 0.0099413908,
+            "low": 0.0097221179,
+            "high": 0.010156509
+          },
+          "single_minus_demo": {
+            "mean": -0.016456982,
+            "low": -0.0208996231,
+            "high": -0.01227528
+          },
+          "integrated_minus_demo": {
+            "mean": -0.0263983728,
+            "low": -0.0309031092,
+            "high": -0.0221664767
+          },
+          "integrated_minus_full": {
+            "mean": 0.0080539088,
+            "low": 0.0058017891,
+            "high": 0.0103863557
+          },
+          "single_minus_full": {
+            "mean": 0.0179952995,
+            "low": 0.0157710789,
+            "high": 0.0203234589
+          },
+          "integrated_minus_previous": {
+            "mean": -0.0099872239,
+            "low": -0.0128017085,
+            "high": -0.0072492729
+          }
+        },
+        "mc_halves": [
+          0.1964012414,
+          0.1963414243
+        ]
+      },
+      "other_deficits": {
+        "known": 17,
+        "mean": 0.62570339,
+        "brier": {
+          "single": {
+            "mean": 0.1827201373,
+            "low": 0.1750215798,
+            "high": 0.1909386669
+          },
+          "finite": {
+            "mean": 0.180554317,
+            "low": 0.172884452,
+            "high": 0.1887231104
+          },
+          "integrated": {
+            "mean": 0.1805458236,
+            "low": 0.1728761132,
+            "high": 0.1887144437
+          },
+          "variance": {
+            "mean": 0.0021743137,
+            "low": 0.0021130765,
+            "high": 0.0022425302
+          },
+          "single_minus_demo": {
+            "mean": -0.0301081775,
+            "low": -0.03519578,
+            "high": -0.0251412873
+          },
+          "integrated_minus_demo": {
+            "mean": -0.0322824912,
+            "low": -0.0373776898,
+            "high": -0.0273243318
+          },
+          "integrated_minus_full": {
+            "mean": 0.0021697903,
+            "low": 0.0003879004,
+            "high": 0.0039371109
+          },
+          "single_minus_full": {
+            "mean": 0.004344104,
+            "low": 0.0025896418,
+            "high": 0.0061054002
+          },
+          "integrated_minus_previous": {
+            "mean": -0.0058841185,
+            "low": -0.007944467,
+            "high": -0.0039015997
+          }
+        },
+        "mc_halves": [
+          0.1827479314,
+          0.1826923431
+        ]
+      },
+      "scan": {
+        "known": 18,
+        "mean": 0.6256587225,
+        "brier": {
+          "single": {
+            "mean": 0.1783760333,
+            "low": 0.1699014608,
+            "high": 0.1872200012
+          },
+          "finite": {
+            "mean": 0.1783760333,
+            "low": 0.1699014608,
+            "high": 0.1872200012
+          },
+          "integrated": {
+            "mean": 0.1783760333,
+            "low": 0.1699014608,
+            "high": 0.1872200012
+          },
+          "variance": {
+            "mean": 0.0,
+            "low": 0.0,
+            "high": 0.0
+          },
+          "single_minus_demo": {
+            "mean": -0.0344522815,
+            "low": -0.0393539561,
+            "high": -0.0297888269
+          },
+          "integrated_minus_demo": {
+            "mean": -0.0344522815,
+            "low": -0.0393539561,
+            "high": -0.0297888269
+          },
+          "integrated_minus_full": {
+            "mean": 0.0,
+            "low": 0.0,
+            "high": 0.0
+          },
+          "single_minus_full": {
+            "mean": 0.0,
+            "low": 0.0,
+            "high": 0.0
+          },
+          "integrated_minus_previous": {
+            "mean": -0.0021697903,
+            "low": -0.0039371109,
+            "high": -0.0003879004
+          }
+        },
+        "mc_halves": [
+          0.1783760333,
+          0.1783760333
+        ]
+      }
+    },
+    "revisions": {
+      "observed_presentation": {
+        "cost": {
+          "mean": 0.0332128766,
+          "low": 0.0309436774,
+          "high": 0.0354079839
+        },
+        "alignment": {
+          "mean": 0.0676651581,
+          "low": 0.0615890348,
+          "high": 0.0738282713
+        },
+        "change": {
+          "mean": -0.0344522815,
+          "low": -0.0393539561,
+          "high": -0.0297888269
+        }
+      },
+      "main_contrast": {
+        "cost": {
+          "mean": 0.000162913,
+          "low": 0.0001566168,
+          "high": 0.0001695488
+        },
+        "alignment": {
+          "mean": -0.0001551987,
+          "low": -0.0004643201,
+          "high": 0.0001678087
+        },
+        "change": {
+          "mean": 0.0003181118,
+          "low": -3.4637e-06,
+          "high": 0.0006288051
+        }
+      },
+      "interaction_contrast": {
+        "cost": {
+          "mean": 7.02563e-05,
+          "low": 6.53744e-05,
+          "high": 7.53399e-05
+        },
+        "alignment": {
+          "mean": 7.70255e-05,
+          "low": -8.89144e-05,
+          "high": 0.0002485316
+        },
+        "change": {
+          "mean": -6.7693e-06,
+          "low": -0.0001772983,
+          "high": 0.0001584825
+        }
+      }
+    },
+    "held_clusters": 145
+  }
+}
