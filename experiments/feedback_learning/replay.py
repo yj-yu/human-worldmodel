@@ -31,6 +31,8 @@ def quick():
     cases = 0
     for path in sorted(Path(__file__).parent.glob("test_*.py")):
         module = importlib.import_module(path.stem)
+        if Path(module.__file__).resolve() != path.resolve():
+            raise ImportError(f"Test name collision for {path.name}")
         for name, test in sorted(vars(module).items()):
             if name.startswith("test_") and callable(test):
                 test()

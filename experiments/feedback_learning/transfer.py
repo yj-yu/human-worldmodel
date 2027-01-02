@@ -89,6 +89,10 @@ def comparisons(dev, histories):
 
 
 def prediction_lock(source, folder, output=None):
+    return with_calibration(source, folder, output)[:4]
+
+
+def with_calibration(source, folder, output=None):
     """No calibration or C target is passed to a prediction function."""
     a = records.identifiers(source, "a")
     b = records.identifiers(source, "b")
@@ -127,4 +131,4 @@ def prediction_lock(source, folder, output=None):
         "eicu_first_day_unit_conflicts": skip,
     }
     aggregate.emit("transfer_forecast", report, output)
-    return (c, hc, pc), (ids, pe), dev.scales, intervals
+    return (c, hc, pc), (ids, pe), dev.scales, intervals, p0, y0
