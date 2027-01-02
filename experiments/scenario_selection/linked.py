@@ -8,7 +8,24 @@ import json
 
 import reproduce
 
-CHECKS = ("reversal", "enumerate", "tolerance", "geometry", "null")
+NEURAL = {
+    "tolerance",
+    "geometry",
+    "null",
+    "balance",
+    "joint-e5",
+    "joint-full",
+    "joint-mini",
+}
+CHECKS = (
+    "reversal",
+    "enumerate",
+    "vector",
+    "slack",
+    "sources",
+    "explicit",
+    *sorted(NEURAL),
+)
 
 
 def main():
@@ -26,8 +43,8 @@ def main():
     pairs = {"reversal", "enumerate"}
     if args.support is None and todo & pairs:
         parser.error("Provide --support for opposite pairs")
-    if args.notes is None and todo & {"tolerance", "geometry", "null"}:
-        parser.error("Provide --notes with all three encoder outputs")
+    if args.notes is None and todo & NEURAL:
+        parser.error("Provide --notes with the required encoder outputs")
     reproduce.digest()
     if "reversal" in todo:
         import reversal
@@ -52,6 +69,34 @@ def main():
         import null_control
 
         reproduce.checked("null.json", null_control.run(args.ist, args.notes))
+    if "vector" in todo:
+        import forecast_bounds
+
+        reproduce.checked("vector.json", forecast_bounds.run(args.ist))
+    if "balance" in todo:
+        import bounded_weights
+
+        reproduce.checked("balance.json", bounded_weights.run(args.ist, args.notes))
+    if "slack" in todo:
+        import pair_slack
+
+        reproduce.checked("slack.json", pair_slack.run(args.ist))
+    if "sources" in todo:
+        import source_study
+
+        reproduce.checked("sources.json", source_study.run(args.ist))
+    if "explicit" in todo:
+        import explicit_codes
+
+        reproduce.checked("explicit.json", explicit_codes.run(args.ist))
+    for item in sorted(todo):
+        if item.startswith("joint-"):
+            import joint_study
+
+            reproduce.checked(
+                item + ".json",
+                joint_study.run(args.ist, args.notes, item.removeprefix("joint-")),
+            )
     print("Checked", ", ".join(sorted(todo)), flush=True)
 
 

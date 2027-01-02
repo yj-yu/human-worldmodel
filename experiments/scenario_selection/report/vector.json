@@ -1,0 +1,916 @@
+{
+  "4753802": {
+    "counts": {
+      "scalar.arm.1e-05": 5987,
+      "scalar.arm.1e-07": 5987,
+      "scalar.arm.1e-09": 5987,
+      "scalar.face.1e-05": 6051,
+      "scalar.face.1e-07": 6051,
+      "scalar.face.1e-09": 6051,
+      "scalar.impaired.1e-05": 5035,
+      "scalar.impaired.1e-07": 5035,
+      "scalar.impaired.1e-09": 5035,
+      "scalar.language.1e-05": 6051,
+      "scalar.language.1e-07": 6051,
+      "scalar.language.1e-09": 6051,
+      "scalar.leg.1e-05": 6049,
+      "scalar.leg.1e-07": 6049,
+      "scalar.leg.1e-09": 6049,
+      "scalar.spatial.1e-05": 5988,
+      "scalar.spatial.1e-07": 5988,
+      "scalar.spatial.1e-09": 5988,
+      "scalar.visible.1e-05": 6051,
+      "scalar.visible.1e-07": 6051,
+      "scalar.visible.1e-09": 6051,
+      "scalar.visual.1e-05": 6016,
+      "scalar.visual.1e-07": 6016,
+      "scalar.visual.1e-09": 6016,
+      "vector.arm.1e-05": 4129,
+      "vector.arm.1e-07": 4129,
+      "vector.arm.1e-09": 4128,
+      "vector.face.1e-05": 5977,
+      "vector.face.1e-07": 5977,
+      "vector.face.1e-09": 5977,
+      "vector.impaired.1e-05": 643,
+      "vector.impaired.1e-07": 643,
+      "vector.impaired.1e-09": 643,
+      "vector.language.1e-05": 6051,
+      "vector.language.1e-07": 6051,
+      "vector.language.1e-09": 6051,
+      "vector.leg.1e-05": 5756,
+      "vector.leg.1e-07": 5756,
+      "vector.leg.1e-09": 5756,
+      "vector.spatial.1e-05": 1409,
+      "vector.spatial.1e-07": 1409,
+      "vector.spatial.1e-09": 1409,
+      "vector.visible.1e-05": 6051,
+      "vector.visible.1e-07": 6051,
+      "vector.visible.1e-09": 6051,
+      "vector.visual.1e-05": 4406,
+      "vector.visual.1e-07": 4406,
+      "vector.visual.1e-09": 4406
+    },
+    "estimates": {
+      "arm.bank": {
+        "high": 0.856896674865,
+        "low": 0.854901528076,
+        "mean": 0.855925156999
+      },
+      "arm.reduction": {
+        "high": 0.02153699264,
+        "low": 0.018933470193,
+        "mean": 0.020265569658
+      },
+      "face.bank": {
+        "high": 0.722431202903,
+        "low": 0.72046645518,
+        "mean": 0.72145035428
+      },
+      "face.reduction": {
+        "high": 0.000321805488,
+        "low": 0.000160864881,
+        "mean": 0.000239287742
+      },
+      "impaired.bank": {
+        "high": 0.243812324303,
+        "low": 0.23246062633,
+        "mean": 0.238051432614
+      },
+      "impaired.reduction": {
+        "high": 0.127200692195,
+        "low": 0.1127268034,
+        "mean": 0.120202110028
+      },
+      "language.bank": {
+        "high": 0.44640524877,
+        "low": 0.438019225348,
+        "mean": 0.442135726533
+      },
+      "language.reduction": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "leg.bank": {
+        "high": 0.759422067631,
+        "low": 0.756697891971,
+        "mean": 0.758095898405
+      },
+      "leg.reduction": {
+        "high": 0.001446631491,
+        "low": 0.001021580252,
+        "mean": 0.001221988241
+      },
+      "scalar.arm.both": {
+        "high": 0.992279419429,
+        "low": 0.986321340105,
+        "mean": 0.989423235829
+      },
+      "scalar.arm.lower": {
+        "high": 0.001448540968,
+        "low": 0.000715839332,
+        "mean": 0.001070980241
+      },
+      "scalar.arm.upper": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "scalar.arm.width": {
+        "high": 0.999284160668,
+        "low": 0.998551459032,
+        "mean": 0.998929019759
+      },
+      "scalar.face.both": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "scalar.face.lower": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "scalar.face.upper": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "scalar.face.width": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "scalar.impaired.both": {
+        "high": 0.848267136149,
+        "low": 0.816000644058,
+        "mean": 0.832093868782
+      },
+      "scalar.impaired.lower": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "scalar.impaired.upper": {
+        "high": 0.982965155901,
+        "low": 0.978197337445,
+        "mean": 0.980602202112
+      },
+      "scalar.impaired.width": {
+        "high": 0.982965155901,
+        "low": 0.978197337445,
+        "mean": 0.980602202112
+      },
+      "scalar.language.both": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "scalar.language.lower": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "scalar.language.upper": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "scalar.language.width": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "scalar.leg.both": {
+        "high": 1.0,
+        "low": 0.999154405547,
+        "mean": 0.99966947612
+      },
+      "scalar.leg.lower": {
+        "high": 1.1550825e-05,
+        "low": 0.0,
+        "mean": 4.442734e-06
+      },
+      "scalar.leg.upper": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "scalar.leg.width": {
+        "high": 1.0,
+        "low": 0.999988449175,
+        "mean": 0.999995557266
+      },
+      "scalar.spatial.both": {
+        "high": 0.992017295808,
+        "low": 0.986670604867,
+        "mean": 0.989588497769
+      },
+      "scalar.spatial.lower": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "scalar.spatial.upper": {
+        "high": 0.999569212404,
+        "low": 0.999200802406,
+        "mean": 0.999401262685
+      },
+      "scalar.spatial.width": {
+        "high": 0.999569212404,
+        "low": 0.999200802406,
+        "mean": 0.999401262685
+      },
+      "scalar.visible.both": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "scalar.visible.lower": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "scalar.visible.upper": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "scalar.visible.width": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "scalar.visual.both": {
+        "high": 0.996079180189,
+        "low": 0.992342464907,
+        "mean": 0.994215832094
+      },
+      "scalar.visual.lower": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "scalar.visual.upper": {
+        "high": 0.999898530764,
+        "low": 0.99968886594,
+        "mean": 0.999799711837
+      },
+      "scalar.visual.width": {
+        "high": 0.999898530764,
+        "low": 0.99968886594,
+        "mean": 0.999799711837
+      },
+      "spatial.bank": {
+        "high": 0.173338572767,
+        "low": 0.168037595938,
+        "mean": 0.170635535449
+      },
+      "spatial.reduction": {
+        "high": 0.076164665683,
+        "low": 0.070575637635,
+        "mean": 0.073300729791
+      },
+      "vector.arm.both": {
+        "high": 0.696152570799,
+        "low": 0.668489576759,
+        "mean": 0.682366550983
+      },
+      "vector.arm.lower": {
+        "high": 0.022746722265,
+        "low": 0.019866403046,
+        "mean": 0.021336549899
+      },
+      "vector.arm.upper": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "vector.arm.width": {
+        "high": 0.980133596954,
+        "low": 0.977253277735,
+        "mean": 0.978663450101
+      },
+      "vector.face.both": {
+        "high": 0.990750831829,
+        "low": 0.984810921558,
+        "mean": 0.987770616427
+      },
+      "vector.face.lower": {
+        "high": 0.000321805488,
+        "low": 0.000160864881,
+        "mean": 0.000239287742
+      },
+      "vector.face.upper": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "vector.face.width": {
+        "high": 0.999839135119,
+        "low": 0.999678194512,
+        "mean": 0.999760712258
+      },
+      "vector.impaired.both": {
+        "high": 0.11799030064,
+        "low": 0.094503782324,
+        "mean": 0.106263427533
+      },
+      "vector.impaired.lower": {
+        "high": 0.002950466374,
+        "low": 0.002288498021,
+        "mean": 0.002617301328
+      },
+      "vector.impaired.upper": {
+        "high": 0.872210834179,
+        "low": 0.854217757199,
+        "mean": 0.863017393412
+      },
+      "vector.impaired.width": {
+        "high": 0.869813824338,
+        "low": 0.851389266992,
+        "mean": 0.860400092084
+      },
+      "vector.language.both": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "vector.language.lower": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "vector.language.upper": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "vector.language.width": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "vector.leg.both": {
+        "high": 0.956699422432,
+        "low": 0.945844163445,
+        "mean": 0.951247727648
+      },
+      "vector.leg.lower": {
+        "high": 0.001450153667,
+        "low": 0.00102738131,
+        "mean": 0.001226430974
+      },
+      "vector.leg.upper": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "vector.leg.width": {
+        "high": 0.99897261869,
+        "low": 0.998549846333,
+        "mean": 0.998773569026
+      },
+      "vector.spatial.both": {
+        "high": 0.24546336579,
+        "low": 0.220672798241,
+        "mean": 0.232854073707
+      },
+      "vector.spatial.lower": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "vector.spatial.upper": {
+        "high": 0.928933163316,
+        "low": 0.923194182279,
+        "mean": 0.926100532894
+      },
+      "vector.spatial.width": {
+        "high": 0.928933163316,
+        "low": 0.923194182279,
+        "mean": 0.926100532894
+      },
+      "vector.visible.both": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "vector.visible.lower": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "vector.visible.upper": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "vector.visible.width": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "vector.visual.both": {
+        "high": 0.741486915181,
+        "low": 0.715401355577,
+        "mean": 0.728144108412
+      },
+      "vector.visual.lower": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "vector.visual.upper": {
+        "high": 0.986072469512,
+        "low": 0.983541801858,
+        "mean": 0.984816885591
+      },
+      "vector.visual.width": {
+        "high": 0.986072469512,
+        "low": 0.983541801858,
+        "mean": 0.984816885591
+      },
+      "visible.bank": {
+        "high": 0.339058866139,
+        "low": 0.334629733952,
+        "mean": 0.336860642869
+      },
+      "visible.reduction": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "visual.bank": {
+        "high": 0.162090722095,
+        "low": 0.158740673808,
+        "mean": 0.160400915138
+      },
+      "visual.reduction": {
+        "high": 0.016188324787,
+        "low": 0.013772786302,
+        "mean": 0.014982826246
+      }
+    },
+    "max_residual": 1e-10,
+    "n": 6051,
+    "seed": 4753802
+  },
+  "731421": {
+    "counts": {
+      "scalar.arm.1e-05": 5971,
+      "scalar.arm.1e-07": 5971,
+      "scalar.arm.1e-09": 5971,
+      "scalar.face.1e-05": 6051,
+      "scalar.face.1e-07": 6051,
+      "scalar.face.1e-09": 6051,
+      "scalar.impaired.1e-05": 5100,
+      "scalar.impaired.1e-07": 5100,
+      "scalar.impaired.1e-09": 5100,
+      "scalar.language.1e-05": 6051,
+      "scalar.language.1e-07": 6051,
+      "scalar.language.1e-09": 6051,
+      "scalar.leg.1e-05": 6049,
+      "scalar.leg.1e-07": 6049,
+      "scalar.leg.1e-09": 6049,
+      "scalar.spatial.1e-05": 5981,
+      "scalar.spatial.1e-07": 5981,
+      "scalar.spatial.1e-09": 5981,
+      "scalar.visible.1e-05": 6051,
+      "scalar.visible.1e-07": 6051,
+      "scalar.visible.1e-09": 6051,
+      "scalar.visual.1e-05": 6035,
+      "scalar.visual.1e-07": 6035,
+      "scalar.visual.1e-09": 6035,
+      "vector.arm.1e-05": 4093,
+      "vector.arm.1e-07": 4093,
+      "vector.arm.1e-09": 4093,
+      "vector.face.1e-05": 5993,
+      "vector.face.1e-07": 5993,
+      "vector.face.1e-09": 5993,
+      "vector.impaired.1e-05": 654,
+      "vector.impaired.1e-07": 654,
+      "vector.impaired.1e-09": 654,
+      "vector.language.1e-05": 6051,
+      "vector.language.1e-07": 6051,
+      "vector.language.1e-09": 6051,
+      "vector.leg.1e-05": 5782,
+      "vector.leg.1e-07": 5781,
+      "vector.leg.1e-09": 5781,
+      "vector.spatial.1e-05": 1414,
+      "vector.spatial.1e-07": 1414,
+      "vector.spatial.1e-09": 1414,
+      "vector.visible.1e-05": 6051,
+      "vector.visible.1e-07": 6051,
+      "vector.visible.1e-09": 6051,
+      "vector.visual.1e-05": 4393,
+      "vector.visual.1e-07": 4392,
+      "vector.visual.1e-09": 4392
+    },
+    "estimates": {
+      "arm.bank": {
+        "high": 0.856939286221,
+        "low": 0.855311293432,
+        "mean": 0.85614270885
+      },
+      "arm.reduction": {
+        "high": 0.022632835842,
+        "low": 0.019830353282,
+        "mean": 0.021191329576
+      },
+      "face.bank": {
+        "high": 0.722729374216,
+        "low": 0.720760580367,
+        "mean": 0.721747954883
+      },
+      "face.reduction": {
+        "high": 0.000264365561,
+        "low": 0.000131537458,
+        "mean": 0.000194436619
+      },
+      "impaired.bank": {
+        "high": 0.24415326042,
+        "low": 0.233010281666,
+        "mean": 0.238557547306
+      },
+      "impaired.reduction": {
+        "high": 0.126983045888,
+        "low": 0.112628037601,
+        "mean": 0.119917791772
+      },
+      "language.bank": {
+        "high": 0.445917314805,
+        "low": 0.437536009289,
+        "mean": 0.441700622831
+      },
+      "language.reduction": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "leg.bank": {
+        "high": 0.75998902229,
+        "low": 0.757226337839,
+        "mean": 0.758637518592
+      },
+      "leg.reduction": {
+        "high": 0.001348888516,
+        "low": 0.000925265035,
+        "mean": 0.001124420705
+      },
+      "scalar.arm.both": {
+        "high": 0.98933387481,
+        "low": 0.98403781348,
+        "mean": 0.986779044786
+      },
+      "scalar.arm.lower": {
+        "high": 0.001444261765,
+        "low": 0.000889134416,
+        "mean": 0.001159927143
+      },
+      "scalar.arm.upper": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "scalar.arm.width": {
+        "high": 0.999110865584,
+        "low": 0.998555738235,
+        "mean": 0.998840072857
+      },
+      "scalar.face.both": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "scalar.face.lower": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "scalar.face.upper": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "scalar.face.width": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "scalar.impaired.both": {
+        "high": 0.859162990403,
+        "low": 0.826634913606,
+        "mean": 0.842835894893
+      },
+      "scalar.impaired.lower": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "scalar.impaired.upper": {
+        "high": 0.983715906823,
+        "low": 0.978883089035,
+        "mean": 0.981329070568
+      },
+      "scalar.impaired.width": {
+        "high": 0.983715906823,
+        "low": 0.978883089035,
+        "mean": 0.981329070568
+      },
+      "scalar.language.both": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "scalar.language.lower": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "scalar.language.upper": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "scalar.language.width": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "scalar.leg.both": {
+        "high": 1.0,
+        "low": 0.999137481186,
+        "mean": 0.99966947612
+      },
+      "scalar.leg.lower": {
+        "high": 8.6140703e-05,
+        "low": 0.0,
+        "mean": 2.6528142e-05
+      },
+      "scalar.leg.upper": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "scalar.leg.width": {
+        "high": 1.0,
+        "low": 0.999913859297,
+        "mean": 0.999973471858
+      },
+      "scalar.spatial.both": {
+        "high": 0.990900822985,
+        "low": 0.985844272845,
+        "mean": 0.988431664188
+      },
+      "scalar.spatial.lower": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "scalar.spatial.upper": {
+        "high": 0.999549618321,
+        "low": 0.999212141137,
+        "mean": 0.999388896273
+      },
+      "scalar.spatial.width": {
+        "high": 0.999549618321,
+        "low": 0.999212141137,
+        "mean": 0.999388896273
+      },
+      "scalar.visible.both": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "scalar.visible.lower": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "scalar.visible.upper": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "scalar.visible.width": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "scalar.visual.both": {
+        "high": 0.998473456461,
+        "low": 0.996074145047,
+        "mean": 0.997355808957
+      },
+      "scalar.visual.lower": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "scalar.visual.upper": {
+        "high": 0.999895018172,
+        "low": 0.999644476935,
+        "mean": 0.999781335747
+      },
+      "scalar.visual.width": {
+        "high": 0.999895018172,
+        "low": 0.999644476935,
+        "mean": 0.999781335747
+      },
+      "spatial.bank": {
+        "high": 0.173581537449,
+        "low": 0.168686959036,
+        "mean": 0.17116618121
+      },
+      "spatial.reduction": {
+        "high": 0.076572413537,
+        "low": 0.071082780751,
+        "mean": 0.073825437762
+      },
+      "vector.arm.both": {
+        "high": 0.690955802061,
+        "low": 0.661398914882,
+        "mean": 0.676417121137
+      },
+      "vector.arm.lower": {
+        "high": 0.023831749173,
+        "low": 0.020931625871,
+        "mean": 0.022351256719
+      },
+      "vector.arm.upper": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "vector.arm.width": {
+        "high": 0.979068374129,
+        "low": 0.976168250827,
+        "mean": 0.977648743281
+      },
+      "vector.face.both": {
+        "high": 0.993034860516,
+        "low": 0.987688566264,
+        "mean": 0.99041480747
+      },
+      "vector.face.lower": {
+        "high": 0.000264365561,
+        "low": 0.000131537458,
+        "mean": 0.000194436619
+      },
+      "vector.face.upper": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "vector.face.width": {
+        "high": 0.999868462542,
+        "low": 0.999735634439,
+        "mean": 0.999805563381
+      },
+      "vector.impaired.both": {
+        "high": 0.120436218405,
+        "low": 0.096036556028,
+        "mean": 0.108081308875
+      },
+      "vector.impaired.lower": {
+        "high": 0.0030092149,
+        "low": 0.002394627227,
+        "mean": 0.002698021622
+      },
+      "vector.impaired.upper": {
+        "high": 0.873331950767,
+        "low": 0.855231226117,
+        "mean": 0.864109300418
+      },
+      "vector.impaired.width": {
+        "high": 0.870838106073,
+        "low": 0.852249537227,
+        "mean": 0.861411278796
+      },
+      "vector.language.both": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "vector.language.lower": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "vector.language.upper": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "vector.language.width": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "vector.leg.both": {
+        "high": 0.960885555288,
+        "low": 0.949881724777,
+        "mean": 0.955379276153
+      },
+      "vector.leg.lower": {
+        "high": 0.001384391612,
+        "low": 0.000943585904,
+        "mean": 0.001150948847
+      },
+      "vector.leg.upper": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "vector.leg.width": {
+        "high": 0.999056414096,
+        "low": 0.998615608388,
+        "mean": 0.998849051153
+      },
+      "vector.spatial.both": {
+        "high": 0.245480859081,
+        "low": 0.222205874432,
+        "mean": 0.233680383408
+      },
+      "vector.spatial.lower": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "vector.spatial.upper": {
+        "high": 0.928293407068,
+        "low": 0.922780445587,
+        "mean": 0.925563458511
+      },
+      "vector.spatial.width": {
+        "high": 0.928293407068,
+        "low": 0.922780445587,
+        "mean": 0.925563458511
+      },
+      "vector.visible.both": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "vector.visible.lower": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "vector.visible.upper": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "vector.visible.width": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "vector.visual.both": {
+        "high": 0.736475110905,
+        "low": 0.714668936653,
+        "mean": 0.725830441249
+      },
+      "vector.visual.lower": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "vector.visual.upper": {
+        "high": 0.985513434837,
+        "low": 0.983448402538,
+        "mean": 0.984481105432
+      },
+      "vector.visual.width": {
+        "high": 0.985513434837,
+        "low": 0.983448402538,
+        "mean": 0.984481105432
+      },
+      "visible.bank": {
+        "high": 0.338096600452,
+        "low": 0.333553940254,
+        "mean": 0.335845831268
+      },
+      "visible.reduction": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "visual.bank": {
+        "high": 0.162081177572,
+        "low": 0.159014704411,
+        "mean": 0.160518406049
+      },
+      "visual.reduction": {
+        "high": 0.016341207043,
+        "low": 0.014254713492,
+        "mean": 0.015300230315
+      }
+    },
+    "max_residual": 3.2e-11,
+    "n": 6051,
+    "seed": 731421
+  }
+}

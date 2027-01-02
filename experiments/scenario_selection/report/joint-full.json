@@ -1,0 +1,524 @@
+{
+  "4753802": {
+    "banks": 6051,
+    "digest": "1776d532bec9fb7f313100d9d39e5ac519183a85e2db1d1603aca782fc491e69",
+    "estimates": {
+      "first.common": {
+        "high": 0.0965065001,
+        "low": 0.0951954069,
+        "mean": 0.0958569374,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "first.quarter.added": {
+        "high": 0.0012971029,
+        "low": 0.0010485387,
+        "mean": 0.0011717485,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "first.quarter.base": {
+        "high": 0.0965065001,
+        "low": 0.0951954069,
+        "mean": 0.0958569374,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "first.quarter.cost": {
+        "high": 0.097621066,
+        "low": 0.0964460905,
+        "mean": 0.0970286859,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "first.quarter.feasible": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "first.quarter.vs_strict": {
+        "high": 0.0006795641,
+        "low": 0.0005387477,
+        "mean": 0.0006070492,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "first.quarter.worse_than_uniform": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "first.strict.added": {
+        "high": 0.0006434568,
+        "low": 0.0004862482,
+        "mean": 0.0005646993,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "first.strict.base": {
+        "high": 0.0965065001,
+        "low": 0.0951954069,
+        "mean": 0.0958569374,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "first.strict.cost": {
+        "high": 0.097038857,
+        "low": 0.0958042809,
+        "mean": 0.0964216367,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "first.strict.feasible": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "first.strict.worse_than_uniform": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "free.common": {
+        "high": 0.009599682,
+        "low": 0.0089529762,
+        "mean": 0.0092771905,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "free.quarter.added": {
+        "high": 0.0076778029,
+        "low": 0.0071685282,
+        "mean": 0.0074251561,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "free.quarter.base": {
+        "high": 0.009599682,
+        "low": 0.0089529762,
+        "mean": 0.0092771905,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "free.quarter.cost": {
+        "high": 0.0171573965,
+        "low": 0.0162368343,
+        "mean": 0.0167023466,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "free.quarter.feasible": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "free.quarter.vs_strict": {
+        "high": 0.0027406182,
+        "low": 0.0024955335,
+        "mean": 0.0026175173,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "free.quarter.worse_than_uniform": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "free.strict.added": {
+        "high": 0.005006814,
+        "low": 0.0045994705,
+        "mean": 0.0048076388,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "free.strict.base": {
+        "high": 0.009599682,
+        "low": 0.0089529762,
+        "mean": 0.0092771905,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "free.strict.cost": {
+        "high": 0.0144852622,
+        "low": 0.0136666833,
+        "mean": 0.0140848293,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "free.strict.feasible": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "free.strict.worse_than_uniform": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "second.common": {
+        "high": 0.8042412947,
+        "low": 0.80009722,
+        "mean": 0.8022030685,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "second.quarter.added": {
+        "high": 0.0002675794,
+        "low": 0.0001629487,
+        "mean": 0.0002138904,
+        "n": 6039,
+        "replicates": 4000
+      },
+      "second.quarter.base": {
+        "high": 0.8042848042,
+        "low": 0.800151322,
+        "mean": 0.8022473078,
+        "n": 6039,
+        "replicates": 4000
+      },
+      "second.quarter.cost": {
+        "high": 0.8044756736,
+        "low": 0.800396092,
+        "mean": 0.8024611981,
+        "n": 6039,
+        "replicates": 4000
+      },
+      "second.quarter.feasible": {
+        "high": 0.9990006322,
+        "low": 0.9969502187,
+        "mean": 0.9980168567,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "second.quarter.vs_strict": {
+        "high": 0.0001908166,
+        "low": 0.0001193673,
+        "mean": 0.000154379,
+        "n": 6039,
+        "replicates": 4000
+      },
+      "second.quarter.worse_than_uniform": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0,
+        "n": 6039,
+        "replicates": 4000
+      },
+      "second.strict.added": {
+        "high": 8.55246e-05,
+        "low": 3.79829e-05,
+        "mean": 6.04327e-05,
+        "n": 6050,
+        "replicates": 4000
+      },
+      "second.strict.base": {
+        "high": 0.8042232945,
+        "low": 0.80009722,
+        "mean": 0.8021886508,
+        "n": 6050,
+        "replicates": 4000
+      },
+      "second.strict.cost": {
+        "high": 0.804269948,
+        "low": 0.8001612345,
+        "mean": 0.8022490835,
+        "n": 6050,
+        "replicates": 4000
+      },
+      "second.strict.feasible": {
+        "high": 1.0,
+        "low": 0.9994769187,
+        "mean": 0.9998347381,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "second.strict.worse_than_uniform": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0,
+        "n": 6050,
+        "replicates": 4000
+      }
+    },
+    "max_residual": 0.0,
+    "model": "full",
+    "seed": 4753802
+  },
+  "731421": {
+    "banks": 6051,
+    "digest": "1776d532bec9fb7f313100d9d39e5ac519183a85e2db1d1603aca782fc491e69",
+    "estimates": {
+      "first.common": {
+        "high": 0.0959875207,
+        "low": 0.0948708394,
+        "mean": 0.0954267867,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "first.quarter.added": {
+        "high": 0.0012254691,
+        "low": 0.0010222184,
+        "mean": 0.0011248503,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "first.quarter.base": {
+        "high": 0.0959875207,
+        "low": 0.0948708394,
+        "mean": 0.0954267867,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "first.quarter.cost": {
+        "high": 0.097082844,
+        "low": 0.0960236379,
+        "mean": 0.096551637,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "first.quarter.feasible": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "first.quarter.vs_strict": {
+        "high": 0.0006429299,
+        "low": 0.0005198291,
+        "mean": 0.0005839309,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "first.quarter.worse_than_uniform": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "first.strict.added": {
+        "high": 0.0006001859,
+        "low": 0.0004831773,
+        "mean": 0.0005409194,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "first.strict.base": {
+        "high": 0.0959875207,
+        "low": 0.0948708394,
+        "mean": 0.0954267867,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "first.strict.cost": {
+        "high": 0.0965057999,
+        "low": 0.0954274267,
+        "mean": 0.0959677061,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "first.strict.feasible": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "first.strict.worse_than_uniform": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "free.common": {
+        "high": 0.0096024317,
+        "low": 0.0090209091,
+        "mean": 0.0093196883,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "free.quarter.added": {
+        "high": 0.0075781687,
+        "low": 0.0071357764,
+        "mean": 0.007361357,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "free.quarter.base": {
+        "high": 0.0096024317,
+        "low": 0.0090209091,
+        "mean": 0.0093196883,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "free.quarter.cost": {
+        "high": 0.0170480414,
+        "low": 0.0162799114,
+        "mean": 0.0166810453,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "free.quarter.feasible": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "free.quarter.vs_strict": {
+        "high": 0.0027436844,
+        "low": 0.0024783233,
+        "mean": 0.0026136848,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "free.quarter.worse_than_uniform": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "free.strict.added": {
+        "high": 0.0049204817,
+        "low": 0.0045772325,
+        "mean": 0.0047476721,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "free.strict.base": {
+        "high": 0.0096024317,
+        "low": 0.0090209091,
+        "mean": 0.0093196883,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "free.strict.cost": {
+        "high": 0.0144213237,
+        "low": 0.0137008144,
+        "mean": 0.0140673604,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "free.strict.feasible": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "free.strict.worse_than_uniform": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "second.common": {
+        "high": 0.8026286376,
+        "low": 0.7992830878,
+        "mean": 0.800926507,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "second.quarter.added": {
+        "high": 0.0002838515,
+        "low": 0.0001729069,
+        "mean": 0.0002260571,
+        "n": 6036,
+        "replicates": 4000
+      },
+      "second.quarter.base": {
+        "high": 0.8026585023,
+        "low": 0.7993091336,
+        "mean": 0.8009643963,
+        "n": 6036,
+        "replicates": 4000
+      },
+      "second.quarter.cost": {
+        "high": 0.8028548061,
+        "low": 0.7995864574,
+        "mean": 0.8011904534,
+        "n": 6036,
+        "replicates": 4000
+      },
+      "second.quarter.feasible": {
+        "high": 0.998595037,
+        "low": 0.9963568188,
+        "mean": 0.9975210709,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "second.quarter.vs_strict": {
+        "high": 0.0002096387,
+        "low": 0.0001289041,
+        "mean": 0.0001682552,
+        "n": 6036,
+        "replicates": 4000
+      },
+      "second.quarter.worse_than_uniform": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0,
+        "n": 6036,
+        "replicates": 4000
+      },
+      "second.strict.added": {
+        "high": 8.05563e-05,
+        "low": 3.76952e-05,
+        "mean": 5.76586e-05,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "second.strict.base": {
+        "high": 0.8026286376,
+        "low": 0.7992830878,
+        "mean": 0.800926507,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "second.strict.cost": {
+        "high": 0.8026720668,
+        "low": 0.7993499335,
+        "mean": 0.8009841656,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "second.strict.feasible": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0,
+        "n": 6051,
+        "replicates": 4000
+      },
+      "second.strict.worse_than_uniform": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0,
+        "n": 6051,
+        "replicates": 4000
+      }
+    },
+    "max_residual": 0.0,
+    "model": "full",
+    "seed": 731421
+  }
+}

@@ -48,9 +48,12 @@ def quick():
     import example
     import test_frontier
     import test_geometry
+    import test_identification
     import test_pairs
     import test_reassignment
     import test_representation
+    import test_shared
+    import test_sources
     import test_visibility
     import test_weighted
     import test_wording
@@ -66,6 +69,26 @@ def quick():
     test_reassignment.test_report()
     print("  checked exact reassignments, bootstrap units and aggregate reconstruction")
     print("  verified slot scores, Hamming medoids and independent draws")
+    test_sources.test_matching()
+    test_sources.test_reports()
+    banks = test_sources.test_explicit()
+    print(f"  compared explicit and matched reversals on {banks} synthetic banks")
+    test_shared.test_bad_inputs()
+    test_shared.test_thresholds()
+    test_shared.test_reports()
+    test_shared.test_slack()
+    examples, found, separated = test_shared.test_direct()
+    print(
+        f"  compared {examples} full pair programs, {found} feasible, {separated} separated"
+    )
+    test_identification.test_vector_reports()
+    test_identification.test_balance_reports()
+    test_identification.test_control()
+    exact = test_identification.test_bounds()
+    nearby = test_identification.test_bounded()
+    print(
+        f"  enumerated {exact} feature ranges and checked {nearby} bounded objectives"
+    )
     test_geometry.test_factorial()
     test_geometry.test_dispersion()
     test_geometry.test_shuffle()
@@ -232,10 +255,12 @@ def main():
         plots.constraint_plot()
         plots.exposure_plot()
         import agreement_plot
+        import identification_plot
         import language_plots
 
         language_plots.wording()
         agreement_plot.agreement()
+        identification_plot.identification()
         print("  figures rendered", flush=True)
     print("Checks complete", flush=True)
 

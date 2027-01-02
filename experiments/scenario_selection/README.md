@@ -31,7 +31,7 @@ python -m pip install -r "$pkg/requirements.txt"
 python "$pkg/reproduce.py" --plots "$study/plots"
 ```
 
-The quick run checks the stored analysis and source fingerprints, enumerates small banks, compares the categorical solution with 150 independent linear programs, tests 576 objectives for weighted pairs and 432 joint problems for shared choices, and renders six vector figures from aggregate results. With the host repository present it also verifies masking, a finite-sample correction and a synthetic record's three forecasts (42.2%, 47.0%, 45.4%). The last check uses the structured edit, after parsing. No patient files are read in this mode.
+The quick run checks the stored analysis and source fingerprints, enumerates small banks, compares the categorical solution with 150 independent linear programs, tests 576 objectives for weighted pairs and 432 joint problems for shared choices, compares 480 exact pair problems, enumerates 192 feature ranges, verifies 288 objectives with bounded weights and renders eight vector figures from aggregate results. With the host repository present it also verifies masking, a finite-sample correction and a synthetic record's three forecasts (42.2%, 47.0%, 45.4%). The last check uses the structured edit, after parsing. No patient files are read in this mode.
 
 The plot layout uses Liberation Sans. A different font or Matplotlib build can change the PDF bytes. The numerical comparisons are separate. The standalone archive retains the same directory structure and skips checks that need the host model.
 
@@ -135,6 +135,45 @@ python "$pkg/linked.py" --ist "$study/ist" --notes "$notes" --check tolerance
 
 The tests in [test_visibility.py](test_visibility.py) also run without external inputs. The [design note](proofs/design-joint.md) records which analyses were added after inspecting the original results.
 
+## What if a missing code cannot count as a negative?
+
+In the raw trial coding an unassessed deficit is distinct from an explicit negative. The main bilingual templates refer to the presence of a positive code. The following sensitivity checks require both poles to be observed in the simulated examinations.
+
+* [source_study.py](source_study.py) uses three ways to make 256 cases for the **same** people. The first conditions on age and recorded sex. The second additionally supplies delay, waking status, atrial fibrillation, prior aspirin and heparin, and systolic pressure. The third takes the remaining columns jointly from development records of the same recorded sex nearest in age, breaking ties using one seeded priority order. Each uses the recipient's randomized assignments for prognosis. These are sensitivity checks, with no new test population.
+* [explicit_codes.py](explicit_codes.py) keeps the original mean over all 256 cases. For each sign it distinguishes an explicit positive from an explicit negative, omitting unassessed candidates from the explanation. The scan indicator requires an assessed CT. The two stricter versions also require all eight signs assessed and then the same seven other binary findings in all four cases. Other clinical variables can still differ. Every strict pair result is cross-checked by enumeration.
+* [explicit.json](report/explicit.json) gives fractions of banks at each weight floor. In the first age and sex banks, every record admitted two opposite, explicit reports for dysphasia with weights between 45% and 55%. Requiring all eight assessed reduced the count to 6,049. Also matching the other seven reduced it to 507. With the extra history inputs the last count was zero. The separate five-probability calculation imposes neither a minimum weight nor matching on other signs.
+* [sources.json](report/sources.json) scores the finite forecast and the eight code frequencies. The findings in this file differ from the 14-field comparison in `heldout.json`. Reconstructing development and test banks requires the original released data. No display or donor record from a participant is included.
+
+```sh
+python "$pkg/linked.py" --ist "$study/ist" --check sources --check explicit
+```
+
+## What do all five probabilities determine?
+
+Risk is a single number. The model also predicts five mutually exclusive outcome probabilities. Could the *whole vector* pin down an individual finding? [forecast_bounds.py](forecast_bounds.py) keeps the average forecast fixed, reweights the same candidates, and finds the smallest and largest probability of each code. The two endpoints can use different candidates. Feasibility for each finding in turn need not imply joint feasibility.
+
+For the original IST banks, both 0% and 100% were attainable for impaired consciousness in 84.28% of banks at fixed risk but in 10.81% with all five probabilities fixed. The corresponding result for dysphasia was 100% in both analyses. These are statements about a simulator and a coding rule. They measure neither diagnosis nor prognosis accuracy.
+
+[bounded_weights.py](bounded_weights.py) repeats the analysis with a weight between half and one and a half times the original mass for *every* candidate. In [balance.json](report/balance.json) the field entries are full interval widths at these limits. The language entries give the maximum simultaneous gain over uniform at unit radius. Multiply those entries by one half for the gain at the same weight limits. The figures in `hwm-identification.pdf` average endpoints over records. They are attainable ranges, distinct from sampling intervals.
+
+Both calculations use a linear program and an independent bound on its objective. [test_identification.py](test_identification.py) enumerates vertices in small banks and checks the bounded solution in ordinary probability coordinates. The design notes cover [full forecasts](proofs/design-vector.md) and [bounded changes](proofs/design-balance.md).
+
+## Can the two languages share an exact pair?
+
+One draw gives both readers the same two cases. Each case occupies one position. Multiply their risks by the displayed numerical weights to recover the forecast on **every** draw. Separately, count the two positions equally for text utility and exposure to findings. Unlike the uniform-weight experiment below, there is no requirement that each candidate receive expected numerical weight `1/K`.
+
+[shared_pairs.py](shared_pairs.py) optimizes the marginal law of a position. The masses on either side of the mean must match. For a weight floor, a set of cumulative probability inequalities checks whether the two risk distances can be paired within the required ratio. Quantile matching then recovers a distribution on pairs. The optimizer verifies it against an objective bound computed over every eligible pair. A repeated candidate at the mean is allowed in this experiment. The strict reversals above exclude it.
+
+[joint_study.py](joint_study.py) compares this rule with a single shared case. `free`, `first` and `second` preserve no rates, eight rates, or those eight and all 28 co-occurrences. `strict` permits positive weights and `quarter` requires both weights to be at least 25%. For each feasible subset, `base` and `cost` use the **same** banks. `added` is their paired difference. A bank with no feasible law never counts as a zero cost. [pair_slack.py](pair_slack.py) minimizes the largest absolute frequency discrepancy for the infeasible banks and checks it with an independent variable for each eligible pair. Frequencies use a 0 to 1 scale.
+
+```sh
+python "$pkg/linked.py" --ist "$study/ist" --check vector --check slack
+python "$pkg/linked.py" --ist "$study/ist" --notes "$notes" \
+  --check balance --check joint-e5 --check joint-mini --check joint-full
+```
+
+These analyses can take hours on a single CPU. Repeat any one `--check` separately. The quick run exercises the mathematics and cross-checks the aggregates without these inputs.
+
 ## Reuse the display rules
 
 From this folder, the following Python example compares two policies on one fictional bank.
@@ -224,9 +263,12 @@ The constant comparator uses the most common diagnosis in the development split.
 | How close can one example get? | `fidelity.py`, `stroke_moments.py` | `fidelity.json`, `moments.json` |
 | What changes under equal counting of exact pairs? | `weighted.py`, `exposure.py` | `exposure.json` |
 | Which displays agree with the hidden fields? | `representation.py`, `heldout.py`, `reassignment.py` | `heldout.json` |
+| Does the full forecast identify a finding? | `forecast_bounds.py`, `bounded_weights.py` | `vector.json`, `balance.json` |
+| Can both languages receive the same exact pair? | `shared_pairs.py`, `joint_study.py`, `pair_slack.py` | `joint-*.json`, `slack.json` |
+| Which findings can be reversed with explicit observations? | `source_study.py`, `explicit_codes.py` | `sources.json`, `explicit.json` |
 | Can a synthetic edit be replayed? | `trace_example.py` | `trace.json` |
 
-Use `reproduce.py` as the entry point. It runs the checked functions in sequence. The outputs called `integrated` in the finite pair reports refer to each bank's mean. The IST completion and sensitivity reports subtract the sample variance divided by the number of independent draws to estimate the loss of the ideal integrated forecast. The donor bank in SUPPORT2 is enumerated. No Monte Carlo correction applies there.
+Use `reproduce.py` for the base studies and `linked.py` for the additional analyses listed above. The outputs called `integrated` in the finite pair reports refer to each bank's mean. The IST completion and sensitivity reports subtract the sample variance divided by the number of independent draws to estimate the loss of the ideal integrated forecast. The donor bank in SUPPORT2 is enumerated. No Monte Carlo correction applies there.
 
 In IST a nearest example reduces the synthetic impaired-consciousness share from 23.86% to 5.52%. Requiring 16 finding rates and 16 joint rates to be preserved separately gives a minimum root mean squared risk gap of 8.41 percentage points for a single example. Two equally weighted opposite ranks give 3.36 points. These are discrepancies from a finite bank mean. They do not measure error against actual outcomes.
 
