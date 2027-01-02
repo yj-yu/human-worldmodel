@@ -336,6 +336,27 @@ python "$pkg/flow.py" score --bath "$bath"
 
 The first command in the pair checks hashes of all fitted parameters, curves, shared scales and choices against [the fit record](report/flow_fit.json). The second repeats that check and verifies the aggregate report. `python "$pkg/replay.py" test` checks the split, algebra, linear programming solution, noise integral and aggregate curves without reading the study.
 
+### Is the chosen reading enough without the simulator?
+
+[Controls added after the first comparison](plans/flow_controls.md) keep the same reading and the same held participants. The direct model fits each future rate by linear regression with a separate intercept by history and a common slope on the minute 60 reading. The scale projection fits the six direct predictions by absolute error with glucose unchanged. See [all comparisons](report/flow_controls.json).
+
+| Rule using minute 60 | 70 to 120 min | 90 to 120 min |
+|---|---:|---:|
+| Carry the observation forward | 0.1660 | 0.2214 |
+| Add the mean change in training | 0.0860 | 0.1083 |
+| Direct regression | 0.0483 | 0.0569 |
+| Project the direct response onto the scale family | 0.0892 | 0.0828 |
+| Bounded update from one reading | 0.0909 | 0.0848 |
+| Best scale given all six late targets | 0.0874 | 0.0766 |
+
+Errors are in g/min. A linear rule using the same information beat **every possible choice of scale in aggregate**, even allowing each visit its own best scale in hindsight for the six late targets. Projection increased the direct model's six-time error by 0.0409 [0.0083, 0.0745]. The bounded update hit its lower limit on 15 visits and upper limit on 19. Changing the scale alone cannot delay the simulated peak. None of these comparisons evaluates a time of collection in clinical practice.
+
+When leaving out two participants at a time and matching histories, the mean errors with their own and exchanged measurements were 0.0919 and 0.1330. Of the 66 overlapping pairs, 45 favored the correct match, 21 tied and none favored exchange. Starting at minute 90 instead gave 43, 21 and 2. This checks the value of matching the observation to the person. It cannot validate the model's internal timing.
+
+```sh
+python "$pkg/flow_controls.py" --bath "$bath"
+```
+
 ## Attribution
 
 We use [PhysioNet/Computing in Cardiology Challenge 2012 v1.0.0](https://physionet.org/content/challenge-2012/1.0.0/) by Ikaro Silva, George Moody, Roger Mark and Leo Anthony Celi, made available by PhysioNet under the [Open Data Commons Attribution License 1.0](https://opendatacommons.org/licenses/by/1-0/). This new task does not use original challenge outcomes. See the [challenge paper](https://www.cinc.org/archives/2012/pdf/0245.pdf) by Silva, Moody, Scott, Celi and Mark, Computing in Cardiology 39, 245 to 248 (2012), and [Pollard et al., PhysioNet as a Global Platform for Biomedical Research](https://doi.org/10.1038/s44360-026-00096-z), Nature Health 1, 792 to 795 (2026).
