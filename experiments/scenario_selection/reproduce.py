@@ -43,10 +43,14 @@ def quick():
     import example
     import test_frontier
     import test_pairs
+    import test_weighted
 
     example.main()
     test_pairs.test_contracts()
     test_pairs.test_mask_and_budget()
+    test_weighted.test_marginals()
+    checks = test_weighted.lower_envelope()
+    print(f"  matched {checks} display objectives to independent LPs")
     test_frontier.test_frontier()
     test_frontier.test_invalid()
     test_frontier.test_independent_program()
@@ -144,9 +148,11 @@ def main():
         from tools.evidence import cohort_stroke_fit as fit
 
         import budgets
+        import exposure
         import fidelity
 
         checked("fidelity.json", fidelity.compute(a.ist, a.support))
+        checked("exposure.json", exposure.compute(a.ist, a.support))
 
         checked(
             "budgets.json",
@@ -163,6 +169,7 @@ def main():
         plots.budgets()
         plots.comparisons()
         plots.constraint_plot()
+        plots.exposure_plot()
         print("  figures rendered", flush=True)
     print("Checks complete", flush=True)
 

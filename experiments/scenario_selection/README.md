@@ -29,7 +29,7 @@ python -m pip install -r "$pkg/requirements.txt"
 python "$pkg/reproduce.py" --plots "$study/plots"
 ```
 
-The quick run checks the stored analysis and source fingerprints, enumerates small banks, compares the categorical solution with 150 independent linear programs and renders four vector figures from aggregate results. With the host repository present it also verifies masking, a finite-sample correction and a synthetic record's three forecasts (42.2%, 47.0%, 45.4%). The last check uses the structured edit, after parsing. No patient files are read in this mode.
+The quick run checks the stored analysis and source fingerprints, enumerates small banks, compares the categorical solution with 150 independent linear programs, tests 576 objectives for weighted pairs and renders five vector figures from aggregate results. With the host repository present it also verifies masking, a finite-sample correction and a synthetic record's three forecasts (42.2%, 47.0%, 45.4%). The last check uses the structured edit, after parsing. No patient files are read in this mode.
 
 The plot layout uses Liberation Sans. A different font or Matplotlib build can change the PDF bytes. The numerical comparisons are separate. The standalone archive retains the same directory structure and skips checks that need the host model.
 
@@ -48,7 +48,7 @@ python "$pkg/reproduce.py" \
   --plots "$study/refit-plots"
 ```
 
-A successful run ends with `Checks complete`. Both inputs trigger the joint budget and fidelity checks. With just one input the script verifies its corresponding analysis. The program does not change report files. It refits the models, checks the masked forecast digests and compares regenerated summaries with the distributed JSON. The stroke analysis includes 18,153 linear programs. Expect several minutes on a CPU. No GPU is required. The script sets numerical thread counts before imports. Do not run it under Python optimization.
+A successful run ends with `Checks complete`. Both inputs trigger the joint budget, fidelity and exposure checks. With just one input the script verifies its corresponding analysis. The program does not change report files. It refits the models, checks the masked forecast digests and compares regenerated summaries with the distributed JSON. The stroke analysis includes 18,153 linear programs. Expect several minutes on a CPU. No GPU is required. The script sets numerical thread counts before imports. Do not run it under Python optimization.
 
 If a public download URL changes, obtain the same release via the study links. The IST file must be named `IST_corrected.csv`. A fingerprint or version mismatch stops the reproduction. Do not overwrite the reference files to make a new environment pass. The SUPPORT2 lock records the Python patch version, NumPy, scikit-learn and rounded prediction fingerprints. Floating-point differences across platforms may require separate investigation. The pinned scikit-learn release emits a deprecation warning for the original logistic regression parameter.
 
@@ -77,6 +77,30 @@ print(i, j, a)
 - `moments.py` solves for separate mean constraints on several indicators, without imposing their full joint law. It reports a feasible objective, a dual lower bound and the numerical residual.
 - All policies evaluate an existing bank. They do not reduce the number of calls to a predictor. The weighted guarantee applies to one specified probability. Individual examples need not summarize other endpoints. Visible frequencies and weighted frequencies differ.
 
+## What gets counted in a two-case display?
+
+Two case probabilities can average to the forecast with unequal weights. A case with weight 0.2 still takes up half of a two-case display. The following secondary analysis considers any policy with two guarantees for each input.
+
+1. The weighted score equals the bank mean on every display.
+2. Averaged over repeated displays, each candidate receives its original numerical weight.
+
+Count each of the two positions equally. For **every** distance threshold from the mean, the fraction of such positions at or beyond the threshold is at least the original bank fraction. To see why, consider a low case at distance a and a high case at distance b. The more distant one has weight min(a,b)/(a+b), which cannot exceed one half. Within this pair, counting equally can only increase the share beyond a cutoff that separates the two distances. Then average over displays. A candidate at the mean may occupy both slots.
+
+The lower envelope can be reached by one policy for all thresholds. Give each side mass proportional to its distance. Sort distances on both sides, then match these masses in the same order. For a matched pair the weighted shares of the low and high cases are b/(a+b) and a/(a+b). This is the finite centered matching in Pinelis (2009). See [weighted.py](weighted.py) for the sampler and [test_weighted.py](test_weighted.py) for a separate linear program over all possible pairs. Equal distances are ordered by bank index. Ordering ties may affect the counts of clinical findings, though it cannot change the distance curve.
+
+```python
+import numpy as np
+from weighted import selected_plan
+
+plan = selected_plan([0.1, 0.1, 0.7])
+print(plan.mean)  # 0.3
+print(plan.exposures())  # expected numerical shares, one third per case
+print(plan.exposures(count_slots=True))  # 0.25, 0.25, 0.50
+i, j, w = plan.sample(np.random.default_rng(42))
+```
+
+For IST, 29.79% of candidates are at least 20 percentage points away from their bank mean. Pairing by a uniform anchor makes this 43.11% of visible positions. The smallest possible share under both guarantees is 32.04%. These policies yield the same forecast on **every** input. Their apparent frequencies of impaired consciousness are 29.47% and 23.75% against a baseline of 23.86%. Minimizing distance distortion does not minimize clinical distortion. Absolute errors were larger for four indicators involving atrial fibrillation. The [report](report/exposure.json) includes all 32 rates, both IST seeds, both SUPPORT2 predictors, mean absolute distances, and thresholds on a one percentage point grid. The 20-point example is descriptive. The analysis makes no assumption about how a human reader actually attends to the cases.
+
 ## Read the evidence
 
 | Question | Recompute with | Compare with files under `report/` |
@@ -86,6 +110,7 @@ print(i, j, a)
 | How does the bank size matter? | `budgets.py` | `budgets.json` |
 | Does the comparison repeat in serious illness? | `support.py`, `score.py` | `support.json` |
 | How close can one example get? | `fidelity.py`, `stroke_moments.py` | `fidelity.json`, `moments.json` |
+| What changes under equal counting of exact pairs? | `weighted.py`, `exposure.py` | `exposure.json` |
 | Can a synthetic edit be replayed? | `trace_example.py` | `trace.json` |
 
 Use `reproduce.py` as the entry point. It runs the checked functions in sequence. The outputs called `integrated` in the finite pair reports refer to each bank's mean. The IST completion and sensitivity reports subtract the sample variance divided by the number of independent draws to estimate the loss of the ideal integrated forecast. The donor bank in SUPPORT2 is enumerated. No Monte Carlo correction applies there.

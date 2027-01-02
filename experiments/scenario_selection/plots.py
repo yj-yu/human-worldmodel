@@ -432,3 +432,83 @@ def constraint_plot():
         transform=f.transFigure,
     )
     put(f, "hwm-constraint")
+
+
+def exposure_plot():
+    """Display the change in the equally counted tail, in percentage points."""
+    report = read("exposure.json")
+    line = np.array(report["thresholds"]) * 100
+    f, axes = plt.subplots(1, 3, figsize=(6.67, 1.98), sharey=True)
+    f.subplots_adjust(left=0.082, right=0.989, bottom=0.338, top=0.83, wspace=0.19)
+    sets = (
+        ("A", "Stroke", report["stroke"]),
+        ("B", "SUPPORT2 logistic", report["support"]["ridge"]),
+        ("C", "SUPPORT2 trees", report["support"]["tree"]),
+    )
+    colors = {"anchor": red, "sorted": teal}
+    i = int(np.where(line == 20)[0][0])
+    for ax, (letter, title, data) in zip(axes, sets, strict=True):
+        label(ax, letter, title, 1.19)
+        grid(ax)
+        ax.set_xlim(0, 62)
+        ax.set_ylim(-0.1, 16)
+        ax.set_yticks([0, 5, 10, 15])
+        ax.set_xticks([0, 20, 40, 60])
+        ax.axvline(20, color=gray, ls=(0, (2, 2)), lw=0.75)
+        base = np.array(data["tail"]["pool"])
+        series = {s: 100 * (np.array(data["tail"][s]) - base) for s in colors}
+        ax.fill_between(line, 0, series["sorted"], color=teal, alpha=0.14, lw=0)
+        for cat, values in series.items():
+            if (
+                abs(values[i] / 100 - data["estimates"][cat + "_change20"]["mean"])
+                > 2e-10
+            ):
+                raise ValueError("Pointwise estimate disagrees with the curve")
+            marktype = "D" if cat == "anchor" else "o"
+            ax.plot(line, values, color=colors[cat], lw=1.48)
+            mark(
+                ax,
+                line[i],
+                values[i],
+                colors[cat],
+                marktype,
+                sz=3.6,
+                white=cat == "anchor",
+            )
+            txt(
+                ax,
+                23,
+                values[i] + 1.35 if cat == "anchor" else 3.95,
+                f"+{values[i]:.2f}",
+                7.55,
+                colors[cat],
+                bold=True,
+            )
+        ax.spines["bottom"].set_color(gray)
+    axes[0].set_ylabel("Excess share (pp)", fontsize=8.15)
+    f.text(
+        0.53,
+        0.143,
+        "Threshold on distance from the bank mean (pp)",
+        ha="center",
+        fontsize=8.45,
+    )
+    legend(
+        f,
+        [
+            entry(red, "D", "Uniform anchor", True),
+            entry(teal, "o", "Smallest possible excess"),
+        ],
+        anchor=(0.53, 0.065),
+        fs=8.15,
+    )
+    f.savefig(
+        OUT / "hwm-exposure.pdf",
+        transparent=True,
+        metadata={
+            "Creator": "Clinical simulation study",
+            "CreationDate": None,
+            "ModDate": None,
+        },
+    )
+    plt.close(f)
