@@ -297,6 +297,45 @@ python "$pkg/personal_plots.py" --out "$study/figures"
 
 This offline command does not open clinical files. It uses the same rendering settings and collision checks as the other figures. The history panels show the seven-test errors, the matched subsets and the separate six-event comparison. The reliability panels show nested training sets and artificial changes to later observations. The survey figure shows all six reported categories in the median model, with intervals that reflect the survey design.
 
+## What glucose alone cannot tell us
+
+A simulated drink provides a way to change a hidden process while keeping every glucose value fixed. In the [transit model](../../tools/evidence/TRANSIT.md), the incoming rate depends on the fraction of the drink that reaches the circulation. The concentration response depends on that rate divided by the effective distribution volume. Scale the fraction and volume together and the entire glucose series stays the same. The earlier project demonstration used a volume outside the fitting box. Here we use the original bounds on **both** quantities, after fitting to plasma glucose on eleven people at a time. See the [analysis plan](plans/flow.md), recorded at [329c03c9](https://github.com/yj-yu/human-worldmodel/tree/329c03c9/experiments/feedback_learning/plans/flow.md) after seeing the original study, and the [full aggregate report](report/flow.json).
+
+We used [Edinburgh et al. (2018)](https://doi.org/10.1152/ajpendo.00163.2018) and their [Bath 608 archive](https://doi.org/10.15125/bath-00608), University of Bath (2019), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The three paired visits of each of 12 men involved breakfast and rest, fasting and exercise, or breakfast and exercise, followed by a 75 g drink. We selected the published glucose and tracer columns, converted units, matched visits and calculated aggregate losses. The tracer estimates use fitted series. Revealing one of these estimates and masking the others tests retrospective reconstruction. The selected estimate could depend on later samples.
+
+At minute 120 the amount that had reached circulation differed by 11.47 to 18.90 g between the two endpoints (mean 15.26 g over 36 visits). These are feasible alternatives in the model. A separate update of all 12 pools checked the conservation of the test drink minute by minute. A change of scale alone also had a clear limit. In **all 36 visits**, every allowed scale missed at least one of the 12 inferred rates by more than 0.20 g/min. This threshold is a sensitivity choice. Neither the gap in grams nor the missing fit is an estimate of assay error.
+
+The ordinary training mean by history beat the glucose-only, rate-first and joint models on both endpoints across the full series. Its mean absolute errors were 0.1396 g/min and 22.73 mg/dL. Even choosing a scale with hindsight gives a full-series rate error of 0.1620 g/min in the glucose-only family.
+
+We then asked which early observation helps recover rates at 70 to 120 minutes. The candidate time and change of scale were chosen on an inner loop excluding the evaluation participant. A penalty of one standard error on the paired gains favored stable rules. All twelve training sets chose the full bounded correction at minute 60. A rule restricted to the time of peak simulated rate always chose to skip the observation.
+
+| Information available per visit | Late rate MAE (g/min) |
+|---|---:|
+| Shared scale learned on training visits | 0.1321 |
+| Training mean for this history | 0.1285 |
+| One reading at the simulated peak in the first hour | 0.1348 |
+| One reading at random in the first hour | 0.1177 |
+| All six early readings, fit one scale | 0.1164 |
+| One reading at the learned time | 0.0909 |
+| Best possible scale given the late targets | 0.0874 |
+
+The chosen update improved on the shared scale in 10 of 12 people. The mean difference was -0.0411 g/min, with a conditional 95% interval of [-0.0609, -0.0219] resampling people with all visits intact. The interval omits refitting uncertainty. Adding independent Gaussian error with SD 0.20 g/min to the selected reading increased mean loss to 0.1031 in an analytic stress test. These observations cannot establish an optimal sampling policy, a patient's distribution volume or a treatment effect.
+
+Use a checkout that includes the original files under `tools/evidence` and the CPU environment above. Download the study from its publisher into a separate directory. Both SHA-256 digests must match before the workbook is opened. No raw values or per-person predictions are published. Only the spreadsheet reader needs two extra packages.
+
+```sh
+python -m pip install openpyxl==3.1.5 et-xmlfile==2.0.0
+bath="$study/bath"
+mkdir -p "$bath"
+base=https://researchdata.bath.ac.uk/608
+curl -fL "$base/1/AJP_Final%20Data.xlsx" -o "$bath/bath.xlsx"
+curl -fL "$base/2/README_FILE_FOR_ARCHIVE.docx" -o "$bath/readme.docx"
+python "$pkg/flow.py" fit --bath "$bath"
+python "$pkg/flow.py" score --bath "$bath"
+```
+
+The first command in the pair checks hashes of all fitted parameters, curves, shared scales and choices against [the fit record](report/flow_fit.json). The second repeats that check and verifies the aggregate report. `python "$pkg/replay.py" test` checks the split, algebra, linear programming solution, noise integral and aggregate curves without reading the study.
+
 ## Attribution
 
 We use [PhysioNet/Computing in Cardiology Challenge 2012 v1.0.0](https://physionet.org/content/challenge-2012/1.0.0/) by Ikaro Silva, George Moody, Roger Mark and Leo Anthony Celi, made available by PhysioNet under the [Open Data Commons Attribution License 1.0](https://opendatacommons.org/licenses/by/1-0/). This new task does not use original challenge outcomes. See the [challenge paper](https://www.cinc.org/archives/2012/pdf/0245.pdf) by Silva, Moody, Scott, Celi and Mark, Computing in Cardiology 39, 245 to 248 (2012), and [Pollard et al., PhysioNet as a Global Platform for Biomedical Research](https://doi.org/10.1038/s44360-026-00096-z), Nature Health 1, 792 to 795 (2026).

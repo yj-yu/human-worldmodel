@@ -1,0 +1,62 @@
+{
+  "arm_order": [
+    "BR",
+    "FE",
+    "BE"
+  ],
+  "guide": "21ec83ba23035663032e08057af1b9612e5b2ed6bb947cebf1ad57ac2df52ecf",
+  "inner_training_size": 10,
+  "labs": [
+    "exogenous appearance",
+    "plasma glucose change"
+  ],
+  "minutes": [
+    10,
+    20,
+    30,
+    40,
+    50,
+    60,
+    70,
+    80,
+    90,
+    100,
+    110,
+    120
+  ],
+  "model": "1ec4d851290db94ba1dcdf2686e485a1454e90396ee9695aded3d7105ce2247e",
+  "moves": [
+    0,
+    0.25,
+    0.5,
+    0.75,
+    1.0
+  ],
+  "outer_training_size": 11,
+  "people": 12,
+  "selection": {
+    "choices": {
+      "guided": "45759bbd358ae96d77485fb3afcf89ebbd98797d196bbe3b587472a42ead9013",
+      "learned": "e0fa3e153eabb11a6ac648dc0dc5d1f5ac9c0450dd325be8e426303eef15209e"
+    },
+    "outer_parameters": "037eefee741be1cb1f2038844eda8ae360eb6ca9421bf3a1837cd9915441a24f",
+    "outer_trajectories": "7e301dd32f683583c82e1cd955b3b76eab500489cc06499624b704e0043022aa",
+    "shared_scales": "7fcd7bae886878f5eff865203c014b9b9000ea0186b9ccc346ce0d331d0b4ac9"
+  },
+  "source": "b637069440b433840112a2fc7f91609fb45ce7246ddc8bc5dedaf54856f034b2",
+  "timing": [
+    "maximum",
+    "10",
+    "20",
+    "30",
+    "40",
+    "50",
+    "60"
+  ],
+  "units": [
+    "g/min",
+    "mg/dL"
+  ],
+  "visits": 36,
+  "workbook": "1aefb9f0e175bd73c5079936e38362bb39fb1b630d0e7b07cf7bb8afc3626983"
+}
