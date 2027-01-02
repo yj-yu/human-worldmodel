@@ -427,3 +427,28 @@ python "$pkg/flow_plots.py" --out "$study/figures"
 We use [PhysioNet/Computing in Cardiology Challenge 2012 v1.0.0](https://physionet.org/content/challenge-2012/1.0.0/) by Ikaro Silva, George Moody, Roger Mark and Leo Anthony Celi, made available by PhysioNet under the [Open Data Commons Attribution License 1.0](https://opendatacommons.org/licenses/by/1-0/). This new task does not use original challenge outcomes. See the [challenge paper](https://www.cinc.org/archives/2012/pdf/0245.pdf) by Silva, Moody, Scott, Celi and Mark, Computing in Cardiology 39, 245 to 248 (2012), and [Pollard et al., PhysioNet as a Global Platform for Biomedical Research](https://doi.org/10.1038/s44360-026-00096-z), Nature Health 1, 792 to 795 (2026).
 
 The MIT license here covers the new experiment software only. It does not cover medical data, pretrained weights, other software or the manuscript. The study never redistributes the individual records, fitted models or per-stay outputs.
+
+## Can one visit tell us something hidden about another?
+
+In the [cross-visit plan](plans/flow_memory.md) the **entire** target visit is unavailable. This tests transfer of personal information within the same Bath crossover study. It is distinct from using an estimated tracer value from minute 60 of the target visit. The project has also [studied measured isotope enrichment](../../tools/evidence/ORAL_HISTORY.md). Here the target is the estimated **rate of systemic appearance** of the drink. Repeated differences could reflect body size, common processing or other shared sources of variation. The source paper describes same-plate processing for several plasma analyses. It describes enrichment measurement separately. We cannot separate a personal physiological effect from all measurement effects.
+
+All population models leave out every visit of the person being evaluated. Multiplying the appearing fraction and effective volume by the same factor keeps all 121 concentration values fixed. We use the joint training fit throughout, including the flow and glucose observations from the other eleven people. At the extremes allowed by its bounds, the mean two-hour amounts are 47.89 and 57.77 g, a difference of 9.88 g. The earlier 15.26 g used a fit trained only on glucose. Neither range is an uncertainty interval for an individual's measured flow.
+
+| Input to the rate estimate | MAE in g/min | MSE in squared g/min |
+|---|---:|---:|
+| Condition mean across training people | 0.1396 | 0.02781 |
+| Population joint fit | 0.1528 | 0.03307 |
+| Scale from other glucose curves | 0.1606 | 0.03637 |
+| Scale from other rate curves | 0.1312 | 0.02528 |
+| Best scale using the answer | 0.1287 | 0.02491 |
+| Direct regression on other rate curves | 0.0663 | 0.00826 |
+
+The rate update reduced absolute error by 0.0216 [0.0066, 0.0387] on average. Six people improved and six tied. In 29 of 36 visits the correction met a bound. Cumulative error fell from 14.65 to 12.05 g against column HV and from 15.54 to 12.01 g against the trapezoidal integral. Direct regression beat the **hindsight** scale on average by 0.0625 [0.0293, 0.0984]. This last diagnostic was added after seeing the two errors. No learning rule restricted to these scale factors can close that gap on this set.
+
+Refitting on ten and exchanging the two other people's source records changed error from 0.1314 to 0.1594 across 66 dependent pairs. A control for the two exercise targets can use body mass from the rest visit. The other two rows lack that field. Mean errors were 0.1586 with mass and 0.1307 with both mass and rate. With only the third visit for estimating changes between two conditions, the correction changed mean error by +0.0005 for cycling and -0.0006 for breakfast. Both intervals crossed zero. These crossovers do not establish effects of an individual intervention.
+
+The [report](report/flow_memory.json) contains aggregate comparisons only, including all six single-history transfers. Conditional intervals resample the twelve participants after fitting. Replicate after obtaining the same two Bath files as above.
+
+```sh
+python "$pkg/flow_memory.py" --bath "$bath"
+```
