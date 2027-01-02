@@ -14,7 +14,7 @@
   const pct = (x, n = 2) => num(x, n) + '%';
   const digits = (x) => String(x).padStart(2, '0');
   const clock = (m) => digits(floor(m / 60)) + ':' + digits(m % 60);
-  const pkPages = ['transport', 'plasma-check', 'sampling-check'];
+  const pkPages = ['transport', 'blood-draw', 'plasma-check', 'sampling-check'];
   const sections = ['visits', 'equity', 'linkage', ...pkPages, 'oral', 'pilot'];
   function create(a) {
     const { t, draw, on, patch, restore } = a;
@@ -69,7 +69,8 @@
       moving = false,
       active = false;
     let width = 0;
-    const transport = () => section === 'transport';
+    const sampling = () => section === 'blood-draw';
+    const transport = () => section === 'transport' || sampling();
     const personal = () => section === 'visits' || section === 'oral' || transport();
     const description = node('prompt').placeholder;
     const common = {
@@ -90,6 +91,7 @@
       download: a.download,
     };
     const plasma = S.TrialDispositionUI.create({ ...common, paint: a.paint, go, clock });
+    const lab = S.TrialDrawUI.create({ ...common, plasma, go, clock });
     const pkCheck = S.TrialPKCheckUI.create(common);
     function stop() {
       plasma.stop();
@@ -102,6 +104,7 @@
       stop();
       expanded = false;
       plasma.clear();
+      lab.clear();
       cells?.render(false, false);
       person = source = h = protocol = sample = null;
       cfg = { ...R.defaults, program: cfg.program, year: cfg.year };
@@ -111,6 +114,7 @@
       show('problem', false);
     }
     function leave() {
+      lab.abort();
       if (!active) return;
       stop();
       active = false;
@@ -120,6 +124,7 @@
     function go(k) {
       if (!sections.includes(k)) return;
       stop();
+      if (k !== 'blood-draw') lab.abort();
       section = k;
       draw();
       node('bar').scrollIntoView({ block: 'nearest' });
@@ -136,7 +141,11 @@
     });
     bind('to-plasma', () => go('transport'));
     bind('to-d3og', () => go('transport'));
-    bind('to-time', () => node(transport() ? 'route' : 'position').scrollIntoView({ block: 'center' }));
+    bind('to-time', () =>
+      node(sampling() ? 'lab-config' : transport() ? 'route' : 'position').scrollIntoView({
+        block: 'center',
+      }),
+    );
     bind('go-body', () => a.node('view').scrollIntoView({ block: 'start' }));
     bind('cell', () => {
       expanded = !expanded;
@@ -778,7 +787,7 @@
         else calibrate();
         return;
       }
-      if (transport() && !plasma.render(q, original)) {
+      if (transport() && !(sampling() ? lab.render(q) : plasma.render(q, original))) {
         cells?.render(false, false);
         a.node('view').classList.add('vp-z-outside');
         show('side', false);
@@ -803,7 +812,7 @@
       cells ??= S.TrialRecordBlood.create(node('disc'));
       cells.render(true, expanded);
       if (!shown || expanded) return null;
-      if (transport()) return plasma.scene(focus);
+      if (transport()) return sampling() ? lab.scene() : plasma.scene(focus);
       const medication = section === 'oral';
       const base = C.overlay(t, person, medication ? sample : { plasma: 0, depot: 0 });
       const value = medication ? sample.hba : [h.start, h.mid, h.current][phase];

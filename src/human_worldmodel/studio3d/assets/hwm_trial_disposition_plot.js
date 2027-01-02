@@ -32,10 +32,12 @@
       y = (c) => bottom - ((bottom - top) * c) / ceiling;
     const bands = [0, 1, 2, 3, 4].map((i) => (ceiling * i) / 4);
     const drawn = lines
-      .map(({ color, points, dashed, dots, fill }, j) => {
+      .map(({ color, points, dashed, dots, fill, ribbon }, j) => {
         const p = points.map(([a, b]) => [x(a), y(b)]);
         if (dots) return p.map(([u, v]) => dot(u, v, compact ? 3.3 : 4, color)).join('');
         const d = 'M' + p.map(([u, v]) => coord(u) + ',' + coord(v)).join(' L');
+        if (ribbon)
+          return `<path d="${d}Z" fill="${color}" fill-opacity=".16" stroke="${color}" stroke-opacity=".38"/>`;
         const name = `rv-pk-${id}-${j}`;
         return (
           (fill

@@ -298,6 +298,7 @@
     </div>
     <div id="xp-vp-rv-experiment" hidden>${tabs('experiment', { equity: t('집단별 오차', 'Group errors'), linkage: t('검사값 교환 실험', 'Shuffle labs') })}</div>
     ${visits(t)}${equity(t)}${linkage(t)}${S.TrialDispositionUI.markup(t, { btn, tabs, field, plot, strip, tag })}${oral(t)}${pilot(t)}
+    ${S.TrialDrawUI.markup(t, { btn, tabs, field, plot })}
     ${S.TrialPKCheckUI.studies(t, { btn, tabs, drop, strip, tag, plot })}${S.TrialPKCheckUI.sampling(t, { btn, tabs, drop, plot, tag })}
     <div id="xp-vp-rv-bottom" class="rv-inline rv-mobile">${btn('go-body', t('3D와 적혈구 보기 ↓', '3D and red cells ↓'))}</div>
    </section>`;

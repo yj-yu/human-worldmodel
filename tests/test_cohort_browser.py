@@ -1966,3 +1966,67 @@ def test_plasma_study_errors_and_held_summary_are_reproducible():
     for row in rows + subsets:
         assert row["reuse"] == "creativecommons.org/licenses/by-sa/4.0/"
         assert "zenodo.13987865" in row["credit"] and row["changes"]
+
+
+def test_draw_generator_stays_local_and_weights_only_selected_early_labs():
+    from tools.evidence import cohort_pkcheck_browser as summary
+
+    cases = summary.build()["personal"]["intervals"]
+    assert cases["all_five"]["latent"][0] == 7
+    assert cases["all_five"]["measurement"][0] == 22
+    assert cases["pair"]["latent"][2] < cases["pair"]["measurement"][2]
+    values = node(
+        """
+        for(const key of ['disposition','draws'])require('./hwm_trial_'+key+'.js');
+        const B=HWMStudio.TrialDraws;
+        for(const s of ['virtual patient blood draw','가상 환자 가상 채혈'])
+          assert.deepEqual(T.request(s), {tab:'cohort',trialPage:'records',trialSection:'blood-draw'});
+        const person={age:40,weight:84.1,female:false,crcl:100};
+        const a=B.example(person,22), y=a.labs.slice(0,5);
+        assert.deepEqual(a,B.example({...person,group:5,egfr:60},22));
+        assert.notDeepEqual(a,B.example(person,5022));
+        for(const change of [{age:55},{weight:75},{female:true},{crcl:46}])
+          assert.notDeepEqual(a,B.example({...person,...change},22));
+        const bank=B.allocate(512);
+        assert.equal(B.generate(bank,person,43),43);
+        assert.throws(()=>B.generate(bank,null,128));
+        assert.throws(()=>B.indexColumn(bank,3));
+        assert.equal(B.generate(bank,person,600),512);
+        assert.throws(()=>B.estimate(bank,y));
+        B.finish(bank);
+        const ignored=Array(5).fill(null);
+        const describe=v=>B.estimate(bank,v);
+        assert.equal(describe(ignored).ess,512);
+        for(const bad of [a.labs,[5],new Array(5),[NaN,...y.slice(1)],[-1,...y.slice(1)],
+                          [...y.slice(0,4),1001]])assert.throws(()=>describe(bad));
+        const all=describe(y);
+        a.labs.splice(5,4,100,100,100,100);
+        assert.deepEqual(describe(a.labs.slice(0,5)),all);
+        assert.equal(all.used,5);
+        const strip=x=>x.map(([l,m,h])=>h-l);
+        const low=describe([y[0],...ignored.slice(1)]);
+        assert.equal(low.scale,null);
+        assert.notDeepEqual(all.predictions,low.predictions);
+        const rare=describe([999,...ignored.slice(1)]);
+        assert.ok(rare.ess<10&&rare.share>.1);
+        assert.equal(rare.used,1);
+        const last=describe([...ignored.slice(1),y[4]]);
+        assert.deepEqual(all.scale,last.scale);
+        print({ess:all.ess,plasma:strip(all.predictions),lab:strip(all.laboratory)});
+        """
+    )
+    assert 1 < values["ess"] < 512
+    assert np.all(np.array(values["lab"]) > values["plasma"])
+
+
+def test_synthetic_draw_quantiles_against_scipy():
+    if not shutil.which("node"):
+        pytest.skip("Node required to check browser calculations")
+    pytest.importorskip("scipy")
+    from tools.evidence import cohort_draws_verify as draws
+
+    for profile in (None, {"age": 68, "weight": 57, "female": True, "crcl": 30}):
+        gaps = draws.verify(256, profile)
+        assert gaps["plasma"] < 1e-7
+        assert gaps["reading"] < 2e-5
+        assert gaps["relative_ess"] < 1e-8

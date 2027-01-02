@@ -1240,6 +1240,8 @@ STUDIO_JS_ASSETS: tuple[str, ...] = (
     "hwm_trial_pkcheck_data.js",
     "hwm_trial_pkcheck.js",
     "hwm_trial_pkcheck_ui.js",
+    "hwm_trial_draws.js",
+    "hwm_trial_draws_ui.js",
     "hwm_trial_record_view.js",
     "hwm_trial_record_ui.js",
     "hwm_trial_evidence.js",

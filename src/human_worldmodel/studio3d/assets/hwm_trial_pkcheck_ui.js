@@ -55,6 +55,7 @@
   function nav(t, { tabs }) {
     return `<div id="xp-vp-rv-kinetics" class="pk-nav" hidden>${tabs('kinetics', {
       transport: t('3D 혈장', '3D plasma'),
+      'blood-draw': t('가상 채혈', 'Virtual labs'),
       'plasma-check': t('연구 평균', 'Study means'),
       'sampling-check': t('6명 채혈', 'Six people'),
     })}</div>`;
@@ -162,6 +163,22 @@
        <small id="xp-vp-rv-rule-hint"></small>
        <small id="xp-vp-rv-unlink"></small>
       </div>
+      <div class="rv-anchor">
+       <b>${t('다음 검사에서 나올 값의 범위', 'Predicting the next measurement')}</b>
+       ${drop(
+         'interval-rule',
+         t('80% 구간 사후 분석 · 별도 선택', 'Post hoc 80% bands · independent selection'),
+         {
+           prior: rules(t).prior,
+           all_five: rules(t).all_five,
+           omit_first: t('직전 제외', 'Omit predose'),
+           pair: rules(t).pair,
+           latest: rules(t).latest,
+         },
+       )}
+       <div id="xp-vp-rv-interval-values"></div>
+       <small>${t('왼쪽은 잠재 농도, 오른쪽은 측정 오차까지 반영한 다음 검사입니다. 같은 측정값 24개와 대조했습니다. 구간 점수는 평균 폭에 구간을 벗어난 거리의 평균 10배를 더합니다. 작을수록 좋습니다. 단위는 ng/mL입니다.', 'Left is latent plasma. Right adds measurement noise for the next draw. Both use the same 24 observations. Interval score equals mean width plus ten times mean distance outside the band. Lower is better. Units are ng/mL.')}</small>
+      </div>
       <details><summary>${t('확인한 사실과 가정', 'Evidence and assumptions')}</summary>
        <p>${t('당뇨병이 없는 신장 질환 성인의 공개 그래프를 사용했습니다. 개인별 나이, 체중, 성별과 신장 기능은 알 수 없습니다. 42일간 24시간 간격으로 복용했다고 가정했습니다.', 'Six profiles in nondiabetic kidney disease. Individual age, weight, sex and renal function were unavailable. We assumed a 42-day schedule with 24-hour intervals.')}</p>
        <p>${t('가상 경로 65,536개 중 초기 측정과 잘 맞는 경로에 더 큰 가중치를 주고 이후 농도의 중앙값을 구했습니다. 비례 조정은 집단의 시각별 중앙값을 2시간 농도 한 번에 맞춰 같은 비율로 바꿉니다.', 'Early samples reweight 65,536 simulated trajectories before taking later pointwise medians. Scaling multiplies the prior median curve by one factor to match the two-hour sample.')}</p>
@@ -239,6 +256,11 @@
     read('estimation', (v) => {
       k = v;
       index = null;
+      draw();
+    });
+    let interval = 'all_five';
+    read('interval-rule', (v) => {
+      interval = v;
       draw();
     });
     read('forecast-rule', (v) => {
@@ -535,6 +557,16 @@
             ' in the latent prior. Actual intake intervals and assay conditions are uncertain.',
         ),
       );
+      set('interval-rule', interval);
+      const { latent, measurement } = personal.intervals[interval];
+      const both = (i, fmt) => fmt(latent[i]) + ' → ' + fmt(measurement[i]);
+      card('interval-values', [
+        [t('구간 안의 검사', 'Inside band'), both(0, (x) => x + '/24')],
+        [t('평균 폭', 'Mean width'), both(1, (x) => num(x, 2))],
+        [t('구간 점수', 'Interval score'), both(2, (x) => num(x, 2))],
+        [t('중앙값의 MAE', 'Median MAE'), both(3, (x) => num(x, 2))],
+        [t('평균 오차', 'Mean error'), both(4, (x) => signed(x, 2))],
+      ]);
       set('forecast-rule', rule);
       const { summaries, times, observed } = personal;
       const r = summaries[rule];

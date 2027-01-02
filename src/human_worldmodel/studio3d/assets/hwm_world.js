@@ -4127,6 +4127,7 @@
       ['#world/trial/linkage', ['exposure', { tab: 'cohort', trialPage: 'records', trialSection: 'linkage' }]],
       ['#world/trial/equity', ['exposure', { tab: 'cohort', trialPage: 'records', trialSection: 'equity' }]],
       ['#world/trial/transport', ['exposure', { tab: 'cohort', trialPage: 'records', trialSection: 'transport' }]],
+      ['#world/trial/blood-draw', ['exposure', { tab: 'cohort', trialPage: 'records', trialSection: 'blood-draw' }]],
       ['#world/trial/plasma-check', ['exposure', { tab: 'cohort', trialPage: 'records', trialSection: 'plasma-check' }]],
       ['#world/trial/sampling-check', ['exposure', { tab: 'cohort', trialPage: 'records', trialSection: 'sampling-check' }]],
       ['#world/trial/dapagliflozin', ['exposure', { tab: 'cohort', trialPage: 'records', trialSection: 'oral' }]],

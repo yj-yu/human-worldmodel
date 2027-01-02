@@ -30960,3 +30960,84 @@ def test_virtual_patient_pk_checks_keep_arm_curves_and_personal_errors_separate(
         assert page.eval_on_selector("#xp-cohort", "e=>e.scrollWidth<=e.clientWidth+2")
     assert el("route").is_visible() and text("live-plasma") == "110.14"
     assert not any(event.is_set() for event in started.values())
+
+
+def test_virtual_patient_blood_draw_updates_only_from_early_samples_offline(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base + "?lang=ko#world/trial/blood-draw", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+
+    def results():
+        page.wait_for_selector("#xp-vp-rv-predict-plot svg:visible")
+
+    def el(k):
+        return page.locator("#xp-vp-rv-" + k)
+
+    def text(k):
+        return el(k).inner_text()
+
+    def press(k, v):
+        page.click(f'[data-xp-vp-rv-{k}="{v}"]')
+
+    def change(k, v):
+        el(k).fill(str(v))
+        el(k).press("Tab")
+
+    results()
+    page.context.set_offline(True)
+    assert text("predict-value") == "36.87 ng/mL" and text("assay") == "37.64"
+    assert "929.5" in text("weight-summary") and el("actual").is_hidden()
+    el("reveal-labs").click()
+    assert "18.42" in text("actual-head") and "3 / 4" in text("actual-values")
+    press("quantity", "latent")
+    assert text("predict-value") == "37.64 ng/mL" and "33.86" in text("actual-head")
+    press("scheme", "pair")
+    assert text("assay") == "20.06"
+    press("target-time", 1)
+    assert text("assay") == "32.04"
+    change("sample-1", 88.5)
+    assert el("actual").is_hidden() and el("reveal-labs").is_hidden()
+    el("reset-case").click()
+    press("target-time", 3)
+    press("scheme", "all")
+    press("quantity", "lab")
+    el("hold-labs").click()
+    change("lab-crcl", 30)
+    results()
+    assert el("sample-1").input_value() == "152.89"
+    assert not el("sample-1").is_editable() and el("keep-1").is_disabled()
+    assert el("reveal-labs").is_hidden() and "36.87" in text("pin-note")
+    assert text("predict-value") != "36.87 ng/mL"
+    el("hold-labs").click()
+    el("reset-case").click()
+    assert el("reveal-labs").is_visible() and el("sample-1").input_value() != "152.89"
+    el("profile").locator("summary").click()
+    el("example").click()
+    el("apply").click()
+    results()
+    assert el("lab-crcl").input_value() == "46" and text("predict-value") == "76.00 ng/mL"
+    el("category").select_option("black")
+    assert text("predict-value") == "76.00 ng/mL"
+    el("profile").locator("summary").click()
+    el("new-case").click()
+    assert text("predict-value") == "70.21 ng/mL"
+    press("known", "mixed")
+    press("kinetics", "transport")
+    assert el("crcl").input_value() == "46"
+    press("kinetics", "blood-draw")
+    results()
+    press("scheme", "none")
+    assert "65536.0" in text("weight-summary") and el("scale-legend").is_hidden()
+    change("sample-0", 1000)
+    assert el("low-ess").is_visible()
+    change("sample-0", -1)
+    assert el("lab-error").is_visible() and el("sample-0").input_value() == "1000"
+    page.set_viewport_size({"width": 320, "height": 740})
+    assert page.eval_on_selector("#xp-cohort", "e=>e.scrollWidth<=e.clientWidth+2")
+    el("audit-draws").click()
+    assert "7/24 → 22/24" in text("interval-values")
+    el("interval-rule").select_option("pair")
+    assert "36.03 → 44.67" in text("interval-values")
+    assert not any(event.is_set() for event in started.values())

@@ -93,6 +93,19 @@ def _personal():
     summaries = {}
     for k, row in held["summary"].items():
         summaries[k] = {**row, "mean": predictions[k]["mean_ng_ml"]}
+    assay = _read("kinetic_assay")
+    if assay["score_sha256"] != more["score_sha256"] or assay["status"] != "posthoc":
+        raise ValueError("Check interval comparison")
+    quality = {
+        k: {
+            which: [
+                v[which][f]
+                for f in ("inside", "width", "interval_score", "mae", "bias")
+            ]
+            for which in ("latent", "measurement")
+        }
+        for k, v in assay["summary"].items()
+    }
     counts = more["observations"]["by_mask"]
     if (held["n"], held["targets"]) != (6, 24) or len(counts) != 32:
         raise ValueError("Unexpected kinetic study")
@@ -104,6 +117,7 @@ def _personal():
         "n": held["n"],
         "times": score["target_hours"],
         "observed": held["mean_observed"],
+        "intervals": quality,
         "summaries": summaries,
         "link": held["linkage"],
         "prior": plan["population"]["quantiles"],

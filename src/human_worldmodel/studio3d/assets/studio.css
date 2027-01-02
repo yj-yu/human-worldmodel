@@ -94686,3 +94686,59 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #hwm-world #xp-shell #xp-cohort .pk-nav button{font-size:12px;padding:7px 2px}
  #xp-cohort .pk-curve .rv-extent b{min-width:66px}
 }
+
+/* The five specimens are local, editable observations. The fill encodes
+   relative concentration, and the cap shows which draws are included. */
+#xp-cohort #xp-vp-rv-lab-config{--tube:#a9daee;--liquid:#ec865c}
+#xp-cohort #xp-vp-rv-lab-config .rv-hero strong{font-size:clamp(22px,6cqi,33px)}
+#xp-cohort #xp-vp-rv-lab-config .rv-hero{gap:9px}
+#xp-cohort .lab-setup{display:grid;grid-template-columns:minmax(108px,145px) 1fr;gap:13px;align-items:end}
+#xp-cohort .lab-setup>div{display:grid;gap:5px}
+#xp-cohort .lab-setup b{font-size:12px;font-weight:550}
+#xp-cohort .lab-setup .rv-field small{white-space:nowrap;flex:none}
+#xp-cohort .lab-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:6px 0}
+#xp-cohort .lab-specimen{display:grid;align-items:center;gap:9px;min-width:0;grid-template-columns:minmax(0,1fr);font-variant-numeric:tabular-nums}
+#hwm-world #xp-shell #xp-cohort .lab-specimen button{border-radius:9px;font-size:13px;padding:6px 1px;min-width:0;min-height:34px;white-space:nowrap}
+#hwm-world #xp-shell #xp-cohort .lab-specimen button[aria-pressed=true]{background:linear-gradient(#246058,#163e43);color:#a3ffe7;border-color:#428676}
+#xp-cohort .lab-specimen i{width:23px;height:64px;position:relative;display:block;justify-self:center;background:linear-gradient(90deg,#bdeaf440,#718b9d11 40%,#a4e1ff26);border:1px solid #a2ddef85;border-top:0;border-radius:4px 4px 11px 11px;margin-top:6px;box-shadow:inset 0 -3px 7px #91dbff44,0 5px 12px #09101eaa}
+#xp-cohort .lab-specimen i:before{content:"";position:absolute;inset:-6px -3px auto;height:11px;border-radius:3px;background:linear-gradient(90deg,#176f6c,#70d9c2 30%,#47b19e 60%,#216c66);box-shadow:0 3px 4px #05182866;z-index:2}
+#xp-cohort .lab-specimen i:after{content:"";position:absolute;inset:7px 2px 6px;background:repeating-linear-gradient(transparent 0 5px,#dcf9ffb0 5px 6px) 100% 0/5px 100% no-repeat,linear-gradient(90deg,#f4fbff55 1px,#dffbff24 4px,transparent 5px);border-radius:0 0 8px 8px}
+#xp-cohort .lab-specimen i span{position:absolute;left:1px;right:1px;bottom:1px;border-radius:43% 43% 9px 9px/2px 2px 9px 9px;height:calc(.82 * var(--level));background:linear-gradient(100deg,#992f33 4%,var(--liquid) 36%,#c54b3b 70%,#8b272e);box-shadow:inset 0 2px 0 #ffcc98b3}
+#xp-cohort .lab-specimen[data-used=false] i{opacity:.43;filter:saturate(.12)}
+#xp-cohort .lab-specimen[data-used=false] input{color:#a2bbd1}
+#xp-shell #xp-cohort .lab-specimen input,#xp-shell #xp-cohort .lab-setup input{appearance:textfield}
+#xp-shell #xp-cohort .lab-specimen input{box-sizing:border-box;width:100%;min-width:0;padding:7px 1px;text-align:center;border:1px solid #315466;border-radius:8px;background:#091c2b;color:#e6f9ff;font-size:clamp(11px,3cqi,15px);font-variant-numeric:tabular-nums;min-height:36px}
+#xp-cohort .lab-list input::-webkit-inner-spin-button,#xp-cohort .lab-setup input::-webkit-inner-spin-button{appearance:none}
+#xp-shell #xp-cohort .lab-specimen input:invalid,#xp-cohort #xp-vp-records #xp-vp-rv-lab-error{color:#ffc398}
+#xp-cohort #xp-vp-rv-lab-progress{width:100%;accent-color:#66d7bc;height:10px}
+#xp-cohort #xp-vp-rv-predict-plot{touch-action:pan-y;cursor:crosshair}
+#xp-cohort #xp-vp-rv-predict-plot svg{pointer-events:none;user-select:none}
+#xp-cohort .lab-plot .xp-switch{margin-top:10px;display:grid;grid-template-columns:repeat(4,1fr)}
+#xp-cohort #xp-vp-rv-interval-values .xp-pair,#xp-cohort #xp-vp-rv-posterior .xp-pair{margin:6px 0}
+@container vpRecord (max-width:440px){
+ #xp-cohort .lab-list{gap:3px}
+ #xp-cohort .lab-setup{gap:6px;grid-template-columns:106px 1fr}
+ #hwm-world #xp-shell #xp-cohort .lab-setup .xp-switch{display:flex}
+ #hwm-world #xp-shell #xp-cohort #xp-vp-rv-lab-config .xp-switch button{flex:1;padding:8px 3px;font-size:12px}
+ #hwm-world #xp-shell #xp-cohort .lab-specimen button{font-size:11px}
+ #xp-cohort .lab-options .xp-switch{display:flex;flex:1 1 100%}
+ #xp-cohort .lab-options .xp-switch button{white-space:nowrap}
+ #xp-cohort .lab-options>.xp-tools{margin-left:auto}
+ #xp-shell #xp-cohort .lab-setup .rv-field small{font-size:10px;padding-right:0}
+ #xp-cohort .lab-setup .rv-field>span+span{padding-right:5px;gap:0}
+ #xp-cohort .lab-setup .rv-field input{padding-inline:4px}
+ #xp-shell #xp-cohort .lab-setup .rv-field input{font-size:14px;padding-inline:3px}
+}
+@container vpRecord (max-width:355px){
+ #hwm-world #xp-shell #xp-cohort .pk-nav button{font-size:11px;white-space:normal;min-width:0}
+ #xp-cohort .lab-setup{grid-template-columns:100px 1fr}
+ #xp-cohort #xp-vp-rv-lab-config>.rv-anchor{padding-inline:8px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #xp-cohort .lab-specimen i span{transition:height .28s ease}
+}
+#hwm-world #xp-shell #xp-cohort #xp-vp-rv-hold-labs[aria-pressed=true]{color:#c3e1ff;background:#21456b;border-color:#5291c3}
+#xp-cohort #xp-vp-rv-vs-labs b{color:var(--rv-blue)}
+#xp-cohort #xp-vp-rv-lab-config button:disabled{cursor:default}
+#xp-cohort #xp-vp-rv-lab-config .lab-specimen button:disabled{opacity:.9}
+#xp-cohort #xp-vp-rv-lab-config .lab-specimen input:read-only{border-color:transparent;background:#0c1e2f}
