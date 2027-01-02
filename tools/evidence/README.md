@@ -1,5 +1,7 @@
 # Public-data checks for the studio
 
+[Six early plasma profiles](EXPOSURE_COHORT_KINETIC.md) · [Methods fixed before retrieval](EXPOSURE_COHORT_KINETIC_PLAN.md) · [Forecasts at hour two](EXPOSURE_COHORT_KINETIC_LOCK.md) · [All 32 combinations](cohort_kinetic_cases.py)
+
 [Dapagliflozin plasma profiles and metabolites](EXPOSURE_COHORT_DISPOSITION.md) · [Fixed comparisons](EXPOSURE_COHORT_DISPOSITION_PLAN.md) · [Anchor predictions](cohort_disposition_lock.json) · [Score curves](cohort_disposition_score.py) · [Check peak and subgroup assumptions](cohort_disposition_cases.py)
 
 [Chicago follow-up and linkage study](../../docs/research/trial-records.html) · [Generate three aggregate CSVs](cohort_records_tables.py) · [Check the numerical analysis](cohort_chicago_linkage_verify.py) · [Render the bilingual paper](cohort_records_paper.py)

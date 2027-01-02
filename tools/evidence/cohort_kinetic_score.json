@@ -1,0 +1,469 @@
+{
+  "version": 1,
+  "credit": "Van der Aart-van der Beek et al., Fig. 3 (2020), via Nemitz, Elias & König (2026), doi:10.5281/zenodo.13987865. New aggregates CC BY-SA 4.0.",
+  "reuse": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "changes": "Aligned dose times and molar units, paired forecasts and shuffle summaries.",
+  "plan_commit": "c9d4143f04cef4dfb961b9aadd905523c6ae643c",
+  "forecast_commit": "33d3a3f5f524218b275b5eb7b2f91f698061aa38",
+  "forecast_sha256": "e14343b37fb47ee658ea012918764c83d6501a1beb19f6c5ed22b3d7b186cbc9",
+  "target_hours": [
+    2.5,
+    3.0,
+    3.5,
+    4.0
+  ],
+  "primary": {
+    "n": 6,
+    "targets": 24,
+    "mean_observed": [
+      60.4237288,
+      52.9096045,
+      45.0282486,
+      40.8757062
+    ],
+    "summary": {
+      "prior": {
+        "mae": 19.3042988,
+        "mae_by_time": [
+          26.9767259,
+          20.3576668,
+          16.0037842,
+          13.8790184
+        ],
+        "rmse": 22.2811244,
+        "bias": 13.6758616,
+        "inside": 17,
+        "mean_width": 62.8840984
+      },
+      "carry": {
+        "mae": 23.4957627,
+        "mae_by_time": [
+          12.8813559,
+          20.3954802,
+          28.2768362,
+          32.4293785
+        ],
+        "rmse": 26.0432291,
+        "bias": 23.4957627
+      },
+      "scale": {
+        "mae": 5.1395399,
+        "mae_by_time": [
+          4.6081663,
+          5.8878816,
+          4.2727012,
+          5.7894106
+        ],
+        "rmse": 5.9031453,
+        "bias": -2.5075238
+      },
+      "all_five": {
+        "mae": 14.0159222,
+        "mae_by_time": [
+          17.2950808,
+          14.204756,
+          12.9900444,
+          11.5738076
+        ],
+        "rmse": 15.3497429,
+        "bias": 12.6672478,
+        "inside": 7,
+        "mean_width": 27.3970986
+      },
+      "trough": {
+        "mae": 31.5753368,
+        "mae_by_time": [
+          40.6316324,
+          33.1828074,
+          28.306688,
+          24.1802194
+        ],
+        "rmse": 34.2622812,
+        "bias": 28.58698,
+        "inside": 4,
+        "mean_width": 54.2309796
+      },
+      "early": {
+        "mae": 16.1538171,
+        "mae_by_time": [
+          22.4087336,
+          17.1776062,
+          13.3640447,
+          11.6648841
+        ],
+        "rmse": 19.3178168,
+        "bias": 12.389226,
+        "inside": 18,
+        "mean_width": 60.0635636
+      },
+      "latest": {
+        "mae": 6.3569011,
+        "mae_by_time": [
+          9.0216844,
+          6.7758293,
+          4.9643305,
+          4.6657604
+        ],
+        "rmse": 7.8616416,
+        "bias": 1.2291574,
+        "inside": 22,
+        "mean_width": 37.2673915
+      },
+      "pair": {
+        "mae": 5.5113149,
+        "mae_by_time": [
+          6.8909786,
+          5.8914222,
+          4.5970589,
+          4.6657999
+        ],
+        "rmse": 6.8349099,
+        "bias": 1.0525424,
+        "inside": 23,
+        "mean_width": 34.8532301
+      },
+      "rise": {
+        "mae": 25.6412137,
+        "mae_by_time": [
+          31.7782606,
+          26.7008935,
+          23.4567763,
+          20.6289242
+        ],
+        "rmse": 28.8759356,
+        "bias": 25.1406051,
+        "inside": 4,
+        "mean_width": 41.7749122
+      }
+    },
+    "differences": {
+      "all_five-prior": {
+        "mean": -5.2883766,
+        "median": -8.1972983,
+        "better": 5,
+        "worse": 1,
+        "drop_one": [
+          -9.9224506,
+          -3.0824151
+        ]
+      },
+      "all_five-carry": {
+        "mean": -9.4798405,
+        "median": -8.5993546,
+        "better": 5,
+        "worse": 1,
+        "drop_one": [
+          -12.3346322,
+          -5.6934878
+        ]
+      },
+      "all_five-scale": {
+        "mean": 8.8763823,
+        "median": 11.3067156,
+        "better": 1,
+        "worse": 5,
+        "drop_one": [
+          7.4547499,
+          11.215044
+        ]
+      },
+      "all_five-trough": {
+        "mean": -17.5594146,
+        "median": -18.2305973,
+        "better": 6,
+        "worse": 0,
+        "drop_one": [
+          -20.087488,
+          -15.3742072
+        ]
+      },
+      "all_five-early": {
+        "mean": -2.1378949,
+        "median": -6.0239536,
+        "better": 4,
+        "worse": 2,
+        "drop_one": [
+          -5.8706516,
+          -0.3985491
+        ]
+      },
+      "all_five-latest": {
+        "mean": 7.6590211,
+        "median": 9.8786287,
+        "better": 1,
+        "worse": 5,
+        "drop_one": [
+          5.9344745,
+          10.3213766
+        ]
+      },
+      "all_five-pair": {
+        "mean": 8.5046073,
+        "median": 8.9017562,
+        "better": 1,
+        "worse": 5,
+        "drop_one": [
+          7.1615236,
+          10.2662643
+        ]
+      },
+      "all_five-rise": {
+        "mean": -11.6252914,
+        "median": -13.5036014,
+        "better": 5,
+        "worse": 1,
+        "drop_one": [
+          -14.4060821,
+          -9.6572447
+        ]
+      }
+    },
+    "linkage": {
+      "all_five": {
+        "actual": 14.0159222,
+        "permutations": 720,
+        "mean": 20.6222823,
+        "min": 12.6672478,
+        "max": 28.0252947,
+        "no_higher": 60,
+        "excess": 6.6063601
+      },
+      "scale": {
+        "actual": 5.1395399,
+        "permutations": 720,
+        "mean": 17.8338757,
+        "min": 3.9914298,
+        "max": 25.2940742,
+        "no_higher": 3,
+        "excess": 12.6943358
+      }
+    }
+  },
+  "ten_dose_sensitivity": {
+    "n": 6,
+    "targets": 24,
+    "mean_observed": [
+      60.4237288,
+      52.9096045,
+      45.0282486,
+      40.8757062
+    ],
+    "summary": {
+      "prior": {
+        "mae": 19.3014469,
+        "mae_by_time": [
+          26.9733535,
+          20.3559631,
+          16.0003548,
+          13.8761162
+        ],
+        "rmse": 22.277038,
+        "bias": 13.6685704,
+        "inside": 17,
+        "mean_width": 62.8591742
+      },
+      "carry": {
+        "mae": 23.4957627,
+        "mae_by_time": [
+          12.8813559,
+          20.3954802,
+          28.2768362,
+          32.4293785
+        ],
+        "rmse": 26.0432291,
+        "bias": 23.4957627
+      },
+      "scale": {
+        "mae": 5.1389406,
+        "mae_by_time": [
+          4.610548,
+          5.8835445,
+          4.2725215,
+          5.7891484
+        ],
+        "rmse": 5.9022109,
+        "bias": -2.5039063
+      },
+      "all_five": {
+        "mae": 14.014623,
+        "mae_by_time": [
+          17.2788301,
+          14.2010292,
+          12.9929076,
+          11.5857253
+        ],
+        "rmse": 15.3449298,
+        "bias": 12.6646538,
+        "inside": 7,
+        "mean_width": 27.4009186
+      },
+      "trough": {
+        "mae": 31.5983491,
+        "mae_by_time": [
+          40.6533571,
+          33.2122595,
+          28.325988,
+          24.2017917
+        ],
+        "rmse": 34.2922922,
+        "bias": 28.6177716,
+        "inside": 4,
+        "mean_width": 54.2433926
+      },
+      "early": {
+        "mae": 16.1496746,
+        "mae_by_time": [
+          22.3965674,
+          17.1746109,
+          13.3610447,
+          11.6664754
+        ],
+        "rmse": 19.3098046,
+        "bias": 12.3789004,
+        "inside": 18,
+        "mean_width": 60.0331122
+      },
+      "latest": {
+        "mae": 6.3581344,
+        "mae_by_time": [
+          9.0222885,
+          6.7773325,
+          4.9647313,
+          4.6681854
+        ],
+        "rmse": 7.8631485,
+        "bias": 1.2287776,
+        "inside": 22,
+        "mean_width": 37.2628413
+      },
+      "pair": {
+        "mae": 5.5116217,
+        "mae_by_time": [
+          6.8936652,
+          5.8922072,
+          4.5942864,
+          4.6663281
+        ],
+        "rmse": 6.8354965,
+        "bias": 1.051674,
+        "inside": 23,
+        "mean_width": 34.8451172
+      },
+      "rise": {
+        "mae": 25.6459139,
+        "mae_by_time": [
+          31.7846286,
+          26.6903999,
+          23.4553374,
+          20.6532898
+        ],
+        "rmse": 28.8800671,
+        "bias": 25.1505592,
+        "inside": 4,
+        "mean_width": 41.7920527
+      }
+    },
+    "differences": {
+      "all_five-prior": {
+        "mean": -5.2868238,
+        "median": -8.2050211,
+        "better": 5,
+        "worse": 1,
+        "drop_one": [
+          -9.9186268,
+          -3.0806398
+        ]
+      },
+      "all_five-carry": {
+        "mean": -9.4811397,
+        "median": -8.6089198,
+        "better": 5,
+        "worse": 1,
+        "drop_one": [
+          -12.3348211,
+          -5.6958237
+        ]
+      },
+      "all_five-scale": {
+        "mean": 8.8756824,
+        "median": 11.3149276,
+        "better": 1,
+        "worse": 5,
+        "drop_one": [
+          7.4549942,
+          11.2123333
+        ]
+      },
+      "all_five-trough": {
+        "mean": -17.583726,
+        "median": -18.2625404,
+        "better": 6,
+        "worse": 0,
+        "drop_one": [
+          -20.1221063,
+          -15.3981143
+        ]
+      },
+      "all_five-early": {
+        "mean": -2.1350516,
+        "median": -6.0303827,
+        "better": 4,
+        "worse": 2,
+        "drop_one": [
+          -5.8652947,
+          -0.3969776
+        ]
+      },
+      "all_five-latest": {
+        "mean": 7.6564886,
+        "median": 9.8785254,
+        "better": 1,
+        "worse": 5,
+        "drop_one": [
+          5.9324174,
+          10.3184315
+        ]
+      },
+      "all_five-pair": {
+        "mean": 8.5030013,
+        "median": 8.8874948,
+        "better": 1,
+        "worse": 5,
+        "drop_one": [
+          7.1610285,
+          10.2635611
+        ]
+      },
+      "all_five-rise": {
+        "mean": -11.6312909,
+        "median": -13.5162706,
+        "better": 5,
+        "worse": 1,
+        "drop_one": [
+          -14.4171926,
+          -9.6600723
+        ]
+      }
+    },
+    "linkage": {
+      "all_five": {
+        "actual": 14.014623,
+        "permutations": 720,
+        "mean": 20.6213216,
+        "min": 12.6646538,
+        "max": 28.0249178,
+        "no_higher": 60,
+        "excess": 6.6066985
+      },
+      "scale": {
+        "actual": 5.1389406,
+        "permutations": 720,
+        "mean": 17.834428,
+        "min": 3.9910858,
+        "max": 25.2949329,
+        "no_higher": 3,
+        "excess": 12.6954874
+      }
+    }
+  }
+}
