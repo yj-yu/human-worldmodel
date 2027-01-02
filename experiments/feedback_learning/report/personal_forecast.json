@@ -1,0 +1,270 @@
+{
+  "clocks": {
+    "12": {
+      "constant": [
+        0.6071918729,
+        12.9218985715,
+        56.1741650252,
+        5.2197658677,
+        0.7129429766,
+        4.8558572495,
+        64.1642029072
+      ],
+      "multiplier": [
+        2.6177503599,
+        2.7336751073,
+        2.8393941492,
+        2.7835277763,
+        2.7809583519,
+        2.3899833568,
+        2.6990578731
+      ]
+    },
+    "18": {
+      "constant": [
+        0.524617573,
+        10.3185064366,
+        57.0829617277,
+        4.8403238735,
+        0.6930109342,
+        4.5433917257,
+        60.1250844863
+      ],
+      "multiplier": [
+        2.6571665353,
+        2.7014509162,
+        2.9559894748,
+        2.8018269079,
+        2.797091875,
+        2.4286161559,
+        2.7338945257
+      ]
+    },
+    "24": {
+      "constant": [
+        0.4520458799,
+        8.8190961006,
+        54.0160446861,
+        4.4745332977,
+        0.6811613334,
+        4.0496419858,
+        56.1227695895
+      ],
+      "multiplier": [
+        2.5979757669,
+        2.8458853422,
+        2.8740156731,
+        2.8589623147,
+        2.8311424901,
+        2.2730387242,
+        2.733147583
+      ]
+    },
+    "6": {
+      "constant": [
+        0.7171795151,
+        15.1085341083,
+        58.6748859443,
+        5.6448153028,
+        0.7338657943,
+        5.3647324585,
+        73.0579633073
+      ],
+      "multiplier": [
+        2.7205287193,
+        2.6781912821,
+        2.7753868918,
+        2.9062457276,
+        2.7493222966,
+        2.5009946559,
+        2.5405389237
+      ]
+    }
+  },
+  "hours": [
+    6,
+    12,
+    18,
+    24
+  ],
+  "labs": [
+    "Creatinine",
+    "BUN",
+    "Glucose",
+    "Na",
+    "K",
+    "HCT",
+    "Platelets"
+  ],
+  "permutations": 12,
+  "perturbations": 8,
+  "predictions": {
+    "c": {
+      "forecasts": {
+        "adaptive": {
+          "12": "89676f2f1e9c14287761e1e731caf11ed8ec65289569bdd554d17cd42e6ff313",
+          "18": "c0fd201a80f06df52a93b99ace54adafbae5d6207302887215aab7d6fd6f8ef9",
+          "24": "6b68d7cc1b151f304ccdcbb86b90106b1e5bd23ff4a1d4243d3766e734a063ab",
+          "6": "fb8022daa7e3d44b1694d9fd9420a9b5046591c87c3081ecdaf3411ee87e8f91"
+        },
+        "learning": "476d1f2b79ed52261af5934093a022632082c84f67771bc6b90ccd66b40dd251",
+        "point": {
+          "age": "bffe68063c32c3123b2662e205f9eb2a9622ad884ee862749e144ed8dfecdb54",
+          "both": "d0b4837fa31ec3cf447f6d08e2cd66925b63214c4e667189583ef2108c30a399",
+          "history": "961ab6ce4f9838e6490e6e4848100e0a9c66b3c10f802d1982aaf33bb1d89af5",
+          "last_12": "3dbc1f82c876e74672ad98cd1cc3c10e7e68cc68cb368a4dc4e9173b83515a81",
+          "last_18": "46c56322b168e6413ddd66407cdd1fbf98d34a45ee370a0992227978ae8fab70",
+          "last_24": "c683a09ba719ff1ff1013c5d44e09126ce9b4c309cfc522a12f70eca4ca5f6a1",
+          "last_6": "5bafb71094cd090eb3eaaa11f25faefccd61d39970c2852716f400ed11cfc8d5",
+          "learned_12": "cdd6ebfd3fa8b204be867d46034d2fcea1a5cafcd9d35e963d5436a42290b62a",
+          "learned_18": "150b78a78236a552c84bc5d0459149c525ce684fed4b5791c4529402e7f6ff01",
+          "learned_24": "671b277534b928b1fa888338574f4d5bb15d1fa82990ebdb6a4b2b8a96a71229",
+          "learned_6": "88d4ab14a43116b582a8df7bd752353322cfabd1686e57509fd00f195758100b",
+          "pooled": "45c77f55fec2a76b952041dad9c43b27fb0153b84371cdb94b9ce3689a6adbbd",
+          "sex": "a943cc234e0161a28162afa15cc16448a64d54e89ed39beb9a75f3b7438dba4f",
+          "step_12": "d99f37b37587ede893556795b008c095a2d9016521c1ffe59f0c1227009ce48a",
+          "step_18": "ca86419cd545934e99b4db745d5ac05baf6867b0e1c68b09e77ced444ac0fbaa",
+          "step_24": "82bffe105aec59d0625e4f48a55055514a393e40d3ef0d55a97dce5a6dc71097"
+        },
+        "stress": {
+          "drop": "29ebed5c9d7aaf1fce37f6469c24c1a44f8ee9b649fa75b61db53cc333d940b9",
+          "noise": "afe8fedce83655049578897be08ec8613c27fe6932a5cbe0902f190a0a5c2442"
+        }
+      },
+      "histories": "fbc4aa18aea27b7aa475799551fe62af5e62922409d779075214a14157b0f3e6",
+      "order": "757ee9c753747c56daa043ee8b4d1beabffbad8ff1d3a80975de94416e41c0e0"
+    },
+    "eicu": {
+      "forecasts": {
+        "adaptive": {
+          "12": "b5726bc245a4e278c0dbe6a8dca15083279f15ec2af79924becbb333aecf43b7",
+          "18": "0164e319f7d93f1334d2174b1466042b576875280955464f392810e6a15c90e7",
+          "24": "c3be71012d8947c62a3fcb6aaee9a3a82c2497acb153ac620a219e16bf4f2a33",
+          "6": "fe822a2363e284f70641dd0a8eae4c41188f1f769656529b8c0be404d5b44929"
+        },
+        "learning": "e3b575def7c3ca9859a5072bdcde397bf98ed2a69276feaf25416a3190286bba",
+        "point": {
+          "age": "0ff5f599e0bd2d9adf812f5af6f027e041915f6954b8ca0a640a7efc41514b50",
+          "both": "1042d40447aaa2970e5550252d232f2408df767ed5dae290212e718989bdf55d",
+          "history": "146b832e32aa9788241b67211513231e6e988435bc6f18c62dbc12dd847c7045",
+          "last_12": "1a25120b33e5af6d653a38d62327914544da7ac7914910f0e1a9ed94ed696586",
+          "last_18": "7f1dd3a7ed687af7f1534f772071480a5224d7ef72b713fcd7c913a3a0fdd0a6",
+          "last_24": "6eb0235a3dc8b05b93181cd605f345f403f0b0cac56c7d9a1fe212fe2bf39c16",
+          "last_6": "7ae171424cdf129df3b4493d4e1ea68cef1e1b3ccb2f63a9c59f5942da0c2ba2",
+          "learned_12": "d08d3ab1760cf8d5bb41ddfc8e5101a6664090781dc102c72176296ae0e0731e",
+          "learned_18": "cec685e5b58a554bfd7b668c33cacd3415100b9d5e1efa39e455f5bc1223e380",
+          "learned_24": "a4aa421465caf339bdca07ac06cd55db58e7f1bd26d3dae348a1df20a730ba0a",
+          "learned_6": "65cfda8461e9b2c4bb28d498c785b39e8d41f884096bdf0294084e13ea5d5390",
+          "pooled": "019cba71636430052964922371e34e7cff451bb54019f87f1ab56b6a9d48a3d3",
+          "sex": "3dabf0f5ac36bab3fc0a93e3f54f444f43c7ff0e497835b360a488e5a2da2893",
+          "step_12": "d5bcacf6df26b561c2916b16958d81d7d62b9b3b412f3ca1ef6758c249787e11",
+          "step_18": "2c4affd87e474c575e96929407e8be4e10266c28b0803baecbc3e75b983d45c5",
+          "step_24": "57213a77f038e8d5766fa83dadf11b71f2aca4d33a6751a7e1cbce515cd77482"
+        },
+        "stress": {
+          "drop": "bfb8efa7ac9ed826a1d7cfe8ce13b80b00c867a485dc944daa334f3cd453683d",
+          "noise": "4813a207771b4f07ef3503bf5fe7716f398527e810749054ecb8c489018db38e"
+        }
+      },
+      "histories": "3ab3dd85d2c9bdb0af3bd56cb9f30351b32b6ed8cc51072343724f8020ab2841",
+      "order": "427341fa657e2697a1c538c3c301d3e390602e01e6e6edc5eb42b33b2ac2c678"
+    }
+  },
+  "scales": [
+    0.3207067757,
+    6.7867017134,
+    52.6438323917,
+    3.0920146856,
+    0.5359918662,
+    4.0270165746,
+    45.2372552783
+  ],
+  "source": {
+    "calibration": {
+      "histories": "9d401bbffcf79a986bd04d520224c98f2ece3e6abf0e40c4546d8c919afa2500",
+      "measurements": "df7f9d16efc2ab43a5d2ad46b405aba38ad60e46e4fc9ef32ca697eaaa5016bf",
+      "n": 1998,
+      "repeats": [
+        1301,
+        1296,
+        1126,
+        1148,
+        1183,
+        1412,
+        1339
+      ]
+    },
+    "feedback": {
+      "histories": "143163e589ff03d0637e4ea4bdaeaa22458801c536ab101a645693485d385543",
+      "measurements": "43c1992544651dde7bd30e6ef4d8984fa38d0a5afe9f8d468ee9d00c2f01cbbe",
+      "n": 1994,
+      "repeats": [
+        1297,
+        1295,
+        1103,
+        1113,
+        1145,
+        1382,
+        1323
+      ]
+    },
+    "fit": {
+      "histories": "d97ae6c2a20b57a74c605575fbabe8f157bdcce46be3714babf2d04e85b7ba7e",
+      "measurements": "e1e7914bb7145bbd4cdaba033bffd78ea33464ed03b29c1b70eae771b51e6d74",
+      "n": 3994,
+      "repeats": [
+        2568,
+        2568,
+        2124,
+        2179,
+        2213,
+        2715,
+        2605
+      ]
+    }
+  },
+  "training_sizes": [
+    250,
+    500,
+    1000,
+    2000
+  ],
+  "units": [
+    "mg/dL",
+    "mg/dL",
+    "mg/dL",
+    "mEq/L",
+    "mEq/L",
+    "%",
+    "cells/nL"
+  ],
+  "weights": [
+    [
+      1.0,
+      1.0,
+      0.8181818182,
+      1.0,
+      0.8,
+      0.8591549296,
+      0.8431372549
+    ],
+    [
+      1.0,
+      1.0,
+      0.8769230769,
+      1.0,
+      0.65,
+      0.8906009245,
+      0.9891304348
+    ],
+    [
+      1.0,
+      1.0,
+      0.8137506414,
+      1.0,
+      0.8314606742,
+      0.8241758242,
+      1.0
+    ]
+  ]
+}

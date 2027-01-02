@@ -144,6 +144,41 @@ The first command verifies internal prediction, reference and candidate fingerpr
 
 Figure generation reads [point transfer](report/transfer.json), [the same seven-test panels for the joint comparison](report/pairs_transfer.json) and [display losses](report/displays.json). It writes `hwm-direction.pdf` for the single-case decomposition and `hwm-transport.pdf` for error reduction and simultaneous coverage. The latter uses separate masks for the two panels. The error bars resample patients. The joint coverage comparison uses only complete repeats.
 
+## What is one more block of measurements worth?
+
+The [history comparison](plans/personal.md) reuses the earlier data and is exploratory. It is a new seven-test experiment with a six-hour landmark. Within each assay, hold fixed the adults with a draw before hour six and a repeat on day two. The models see only information available before their respective checkpoints, with an additional test of revision times in eICU. Counts are 3,019 stays in C and 313 people in eICU with at least one eligible test. The denominators by assay range from 2,165 to 2,733 and from 191 to 265. The scales here use changes from the **six-hour** reading and differ from the previous experiments.
+
+| Source | Training median | Age and sex | 6 h | 12 h | 18 h | 24 h | 24 h without demographics |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| C | 1.2847 | 1.2598 | 0.7585 | 0.7057 | 0.6374 | 0.5888 | 0.5901 |
+| eICU | 1.4690 | 1.4320 | 0.9222 | 0.8469 | 0.7733 | 0.7066 | 0.7056 |
+
+The [forecasts](report/personal_forecast.json) include every time, random subset and noise trial as whole-array digests. In the [scores](report/personal.json), extending history reduced scaled error by 22.4% in C and 23.4% in eICU. Paired differences were -0.1698 [-0.1801, -0.1595] and -0.2155 [-0.2603, -0.1749]. Age and recorded sex added little after the history was known. Information includes the timing of care and a shorter gap to the day-two window. The contrasts cannot isolate biological change. On the 24-hour task with 250, 500, 1,000, 2,000 and 3,994 training stays, mean errors were 0.7771, 0.6839, 0.6336, 0.6059 and 0.5888 in C and 0.8952, 0.8055, 0.7467, 0.7208 and 0.7066 in eICU. The first four points average 12 nested samples. The last point uses all of A's adults once. These are empirical trends within these datasets.
+
+**Does the update belong to this person?** Pair stays separately for each test within age band and sex, sorting by initial prediction. Limit initial distance to 0.25 scales. Add either the actual forecast change or the partner's change to each initial prediction. The [control](personal_swap.py) checks that the pre-truncation reduction in mean squared error equals the product of the paired differences in initial residual and update. None of the exchanged forecasts required truncation. These artificial exchanges retain the multiset of changes. They do not represent medical interventions.
+
+| Matched records only | Per-test pairs | 6 h | Own change | Other person's change |
+|---|---:|---:|---:|---:|
+| C | 1,080 to 1,364 | 0.7396 | 0.5751 | 0.8682 |
+| eICU | 75 to 127 | 0.8309 | 0.6257 | 0.9303 |
+
+On 120 eICU glucose pairs the initial, own and exchanged MAE values were 34.87, 31.78 and 36.74 mg/dL. The paired contrast of own minus exchanged was -4.96 [-7.03, -3.03]. People can contribute to more than one assay. Uncertainty for this control is reported per assay using pairs. The test can detect the value of patient-specific context even when age and recorded sex match.
+
+**Learning to discount a reading.** At each update, [the fitted rule](personal_fit.py) minimizes feedback absolute error over the fraction of the gap closed towards a new value. It retained 81% to 88% of each glucose innovation. Compared with using the latest value, scaled error over seven tests changed by -0.0056 [-0.0077, -0.0035] in C and +0.0011 [-0.0044, 0.0070] in eICU. The boosted models were better in both sets. The rule does not justify a general claim that a feedback edit will transfer.
+
+**Learning uncertainty.** Fit the size of prediction errors on the feedback stays and calibrate on the disjoint half. At hour 24 the nominal 90% adaptive intervals had mean marginal coverage 89.5% and 87.2%, with scaled interval score 3.593 and 4.476 versus 4.155 and 5.202 for a constant radius per assay. In eICU adding artificial noise to later readings raised 24-hour error to 0.7245. Dropping half raised it to 0.7936. Predictive errors include model misspecification, changes in care and unobserved patient differences. They do not estimate the noise of a specific assay.
+
+**Scope of the subgroup analyses.** For each group we require at least 50 repeats per test and require all seven to report an average. See `groups` in each cohort of the [report](report/personal.json). Labels beginning with `source_` reproduce eICU's recorded ethnicity field. Only one category had sufficient observations. We cannot compare ethnicities from these ICU data. No ethnic group, ancestry or genetic variable entered training.
+
+From the repository root, after acquiring the 2012 and eICU demo files above, run
+
+```sh
+python "$pkg/personal.py" forecast --data "$data" --eicu "$demo"
+python "$pkg/personal.py" score --data "$data" --eicu "$demo"
+```
+
+The second command rechecks the first. The original 24-hour analyses predate this follow-up. No result from the separate held hospital is used here. See [that study's reconstruction guide](plans/hospital-replay.md).
+
 ## Attribution
 
 We use [PhysioNet/Computing in Cardiology Challenge 2012 v1.0.0](https://physionet.org/content/challenge-2012/1.0.0/) by Ikaro Silva, George Moody, Roger Mark and Leo Anthony Celi, made available by PhysioNet under the [Open Data Commons Attribution License 1.0](https://opendatacommons.org/licenses/by/1-0/). This new task does not use original challenge outcomes. See the [challenge paper](https://www.cinc.org/archives/2012/pdf/0245.pdf) by Silva, Moody, Scott, Celi and Mark, Computing in Cardiology 39, 245 to 248 (2012), and [Pollard et al., PhysioNet as a Global Platform for Biomedical Research](https://doi.org/10.1038/s44360-026-00096-z), Nature Health 1, 792 to 795 (2026).
