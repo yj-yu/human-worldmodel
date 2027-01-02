@@ -357,6 +357,32 @@ When leaving out two participants at a time and matching histories, the mean err
 python "$pkg/flow_controls.py" --bath "$bath"
 ```
 
+### Can a learned flow be realized without spoiling the concentration forecast?
+
+The [last analysis](plans/flow_timing.md) uses the same data after the controls above. Extend the linear model with the same input to all twelve sample times for both the inferred rate and the glucose change. Match its **predictions** to a feasible simulated trajectory over the entire visit. This includes the input time. Evaluate the six later times separately. This differs from the absolute-error projection above, which used just the six late rate predictions.
+
+Use three sets of feasible trajectories. First allow only the original change of scale with a fixed glucose curve. Next let shares of the dose travel through the three original routes, holding the fitted distribution volume and glucose response coefficients fixed. Finally offer seven additional routes. Each solution uses the same mixture of entire routes at every minute. The two outputs share the same forward state. For a joint fit, divide errors by 0.20 g/min and 25 mg/dL before projecting in squared distance. For a rate fit, do the same calculation using the rate alone and propagate the glucose state. The two projections coincide for a fixed glucose curve.
+
+| Reconstruction | Rate MAE (g/min) | Glucose change MAE (mg/dL) |
+|---|---:|---:|
+| Training mean by history | 0.1285 | 25.71 |
+| Original glucose fit | 0.1291 | 25.68 |
+| Linear model | 0.0483 | 26.27 |
+| Fixed curve | 0.1085 | 25.68 |
+| Three routes, rate | 0.0518 | 31.57 |
+| Three routes, joint | 0.0824 | 26.91 |
+| Ten routes, rate | 0.0512 | 31.73 |
+| Ten routes, joint | 0.0831 | 26.99 |
+
+Fitting the rate alone with three routes brought its error close to the linear model's, at a cost in glucose error. Adding seven routes to the joint projection changed mean rate error by +0.0007 [-0.0002, 0.0016] and glucose error by +0.08 [-0.13, 0.32]. Even with both observed curves in hand, none of the 36 visits lay in the extended set at the stated numerical tolerance. This residual may reflect both noise and the restrictions on the model. Agreement with one output cannot establish how another changes. The added routes are mathematical transit channels and carry no anatomical interpretation.
+
+The [timing report](report/flow_timing.json) includes all aggregate curves, errors and numerical residuals. Render both figures from the released reports without clinical files. As above, only the first command requires the Bath files.
+
+```sh
+python "$pkg/flow_timing.py" --bath "$bath"
+python "$pkg/flow_plots.py" --out "$study/figures"
+```
+
 ## Attribution
 
 We use [PhysioNet/Computing in Cardiology Challenge 2012 v1.0.0](https://physionet.org/content/challenge-2012/1.0.0/) by Ikaro Silva, George Moody, Roger Mark and Leo Anthony Celi, made available by PhysioNet under the [Open Data Commons Attribution License 1.0](https://opendatacommons.org/licenses/by/1-0/). This new task does not use original challenge outcomes. See the [challenge paper](https://www.cinc.org/archives/2012/pdf/0245.pdf) by Silva, Moody, Scott, Celi and Mark, Computing in Cardiology 39, 245 to 248 (2012), and [Pollard et al., PhysioNet as a Global Platform for Biomedical Research](https://doi.org/10.1038/s44360-026-00096-z), Nature Health 1, 792 to 795 (2026).
