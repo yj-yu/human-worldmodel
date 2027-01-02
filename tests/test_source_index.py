@@ -141,6 +141,20 @@ def test_large_metadata_queries_only_retry_404_in_disjoint_groups(monkeypatch):
         v.lookup_with_fallback(keys, False)
 
 
+def test_ist_notice_without_a_pubmed_id_must_match_the_corrected_release():
+    from tools.evidence import verify_sources as v
+
+    parent = "pmid:21510853"
+    item = {"type": "Erratum in", "reference": "Trials. 2012;13:24"}
+    doi = v.notice_id(parent, item)
+    assert doi == "10.1186/1745-6215-13-24"
+    assert doi in sources["TEXT_CHECKED"]
+    assert next(r for r in sources["load"]() if r["id"] == doi)["related"] == parent
+    for change in ({"note": "Changed"}, {"reference": "Trials. 2012;13:25"}):
+        with pytest.raises(ValueError):
+            v.notice_id(parent, item | change)
+
+
 def test_unnumbered_correction_needs_the_matching_reference_and_note():
     from tools.evidence import verify_sources as v
 

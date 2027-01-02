@@ -105,6 +105,7 @@ KINDS = {
 }
 # Content checks are deliberately opt-in. Any new notice defaults to metadata only.
 TEXT_CHECKED = {
+    "10.1186/1745-6215-13-24",
     "pmid:30802240",
     "pmid:33045039",
     "pmid:34415908",

@@ -53,6 +53,7 @@ def title(s):
 # PubMed link. Match the complete notice, including the nature of the change.
 # An unknown or changed unnumbered notice must fail the metadata check.
 UNNUMBERED = {
+    ("pmid:21510853", "Erratum in", "Trials. 2012;13:24", None): "10.1186/1745-6215-13-24",
     (
         "pmid:23397305",
         "Erratum in",
