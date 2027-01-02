@@ -291,7 +291,7 @@ For two C banks with ordinary residuals and one with adjusted residuals, the fir
 python "$pkg/screen_triples.py" --data "$data" --eicu "$demo" --notes "$notes"
 ```
 
-The `solve` function in [screen_exact.py](screen_exact.py) returns a rational law and a dual lower bound for at most 64 supported profiles. Its `draw` method uses an ordinary `random.Random` instance to randomize positions and draw a candidate uniformly within each selected profile. The simpler [recursive procedure](screen_size.py) reached every per-test minimum by itself.
+The `solve` function in [screen_exact.py](screen_exact.py) returns a rational law and a dual lower bound for at most 64 supported profiles. Its `draw` method uses an ordinary `random.Random` instance to randomize positions and draw a candidate uniformly within each selected profile. The simpler [recursive procedure](screen_size.py) reached every per-test minimum by itself. Render the size figure offline with `python "$pkg/screen_plots.py" --out "$study/figures"`.
 
 ## Body measurements and errors across survey groups
 
