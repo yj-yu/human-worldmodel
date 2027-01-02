@@ -473,3 +473,23 @@ With eleven training people and both source visits, the primary comparison of re
 ```sh
 python "$pkg/flow_response.py" --bath "$bath"
 ```
+
+## When can the gains change?
+
+In a [sensitivity specified after the linear fit](plans/flow_schedule.md) we allow the same two gains to vary linearly between the 13 times including minute zero. Keep the two source visits, the shrunken personal estimate, dose limits and glucose trajectory fixed. Choose the least total change in the normalized gain coordinates among schedules within 1e-8 of the minimum **sum** of absolute distances to the estimated rates. We check optimality at both stages and the forward replay. The gain schedule is a possible completion. We do not infer true physiological control laws.
+
+| Training size | Scale | Linear gains | Flexible gains | Scalar regression | Timewise regression | Visit mean | Partial correction |
+|---|---|---|---|---|---|---|---|
+| 3 | 0.1365 | 0.0900 | 0.0748 | 0.0928 | 0.0823 | 0.0612 | 0.0606 |
+| 11 | 0.1311 | 0.0859 | 0.0705 | 0.0663 | 0.0591 | 0.0612 | 0.0569 |
+
+Mean absolute error is in g/min. The first three columns replay the same population glucose curve. Each uses the final column as the forecast to be fitted. With eleven training people, the flexible replay improved on linear gains by 0.0154 [0.0118, 0.0194] with a decrease in all twelve paired errors. Its absolute error against the HV total fell from 7.81 to 6.42 g. Against trapezoidal integration the change was 6.62 to 5.54 g. The new curves varied more between samples. The mean sum of absolute one-minute changes rose from 0.900 to 0.970 g/min, and mean absolute departure from straight lines between draws rose from 0.0084 to 0.0094 g/min.
+
+With three training people, flexible replay minus the two regressions gave -0.0181 [-0.0313, -0.0056] and -0.0075 [-0.0154, 0.0012]. With eleven training people both regressions had lower mean error. The simpler visit average also had lower mean error than the flexible replay at both sizes. These models have different output requirements. Only the replays generate a dose ledger and reproduce the prescribed minute-wise glucose. The 0.0207 g/min error obtained with access to the held answer is a capacity check, not a forecast. [Full results](report/flow_schedule.json) and [the calculation](flow_schedule.py) include both definitions of cumulative error and all cross-checks.
+
+```sh
+python "$pkg/flow_schedule.py" --bath "$bath"
+python "$pkg/response_plot.py" --out "$study/figures"
+```
+
+The plot reads aggregate reports only. All three cross-visit analyses are exploratory. Their plans were committed locally before their respective comparisons. GitHub returned intermittent 503 errors and publication followed analysis. The commits document the sequence without establishing independent registration.

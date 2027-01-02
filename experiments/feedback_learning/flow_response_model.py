@@ -124,6 +124,37 @@ def absolute_program(matrix, right, objective):
     return x, checks
 
 
+def refine_variation(mat, rhs, sol, count, limit=1e-8):
+    """Tie break within the optimum tolerance using variation in the gains.
+
+    Variable order is capacity, two sets of gain knots, rate deviations.
+    For each adjacent pair bound the magnitude of the difference by a
+    new nonnegative variable. Preserve the first-stage objective.
+    """
+    p = 1 + 2 * count
+    first = np.r_[np.zeros(p), np.ones(len(sol) - p)]
+    delta = np.diff(np.eye(count), axis=0)
+    diff = np.pad(np.kron(np.eye(2), delta), ((0, 0), (1, len(sol) - p)))
+    q = len(diff)
+    mat2 = np.block(
+        [
+            [mat, np.zeros((len(mat), q))],
+            [first[None], np.zeros((1, q))],
+            [diff, -np.eye(q)],
+            [-diff, -np.eye(q)],
+        ]
+    )
+    rhs2 = np.r_[rhs, first @ sol + limit, np.zeros(2 * q)]
+    x, checks = absolute_program(mat2, rhs2, np.r_[np.zeros(len(sol)), np.ones(q)])
+    trimmed = x[: len(sol)]
+    if (
+        first @ (trimmed - sol) > limit + 1e-8
+        or abs(abs(diff @ trimmed).sum() - x[len(sol) :].sum()) > 1e-7
+    ):
+        raise ArithmeticError("Variation or first-stage optimum changed")
+    return trimmed, checks
+
+
 @dataclass(frozen=True)
 class Envelope:
     """Linear rate response at all 121 samples (including the closing interval).
@@ -152,6 +183,10 @@ class Envelope:
         return Schedule(a, k, h, release_schedule(self.response @ x))
 
     def project(self, estimate):
+        r, stats = self.reconstruct(estimate)
+        return r[ff.TIMES], stats
+
+    def reconstruct(self, estimate):
         """Input is the estimated rate vector on the twelve study times."""
         if estimate.shape != ff.TIMES.shape or not np.isfinite(estimate).all():
             raise ValueError("Expected twelve estimated rates")
@@ -167,6 +202,9 @@ class Envelope:
         )
         rhs = np.r_[self.rhs, estimate, -estimate]
         sol, stats = absolute_program(mat, rhs, np.r_[np.zeros(p), np.ones(n)])
+        if self.mix.shape[1] > 2:
+            sol, second = refine_variation(mat, rhs, sol, self.mix.shape[1])
+            stats = np.maximum(stats, second)
         schedule = self.parameters(sol[:p])
         r, g, conservation = schedule.run()
         concentration = np.max(abs(g - self.glucose))
@@ -175,10 +213,10 @@ class Envelope:
         check = np.r_[conservation, concentration, rate, objective, stats]
         if concentration > 1e-6 or max(rate, objective) > 1e-7:
             raise ArithmeticError("Forward and inverse responses disagree")
-        return r[ff.TIMES], check
+        return r, check
 
 
-def envelope(f, history, *, changing=True):
+def envelope(f, history, *, changing=True, sampled=False):
     """The training fit and history are the sole inputs to this feasible set."""
     g = f.nominal["glucose"][history]
     rate = f.nominal["rate"][history]
@@ -194,6 +232,11 @@ def envelope(f, history, *, changing=True):
         z[t + 1] = 0.96 * z[t] + 0.04 * g[t]
     after = np.r_[g, (1 - k) * g[-1] - h * z[-1] + rate[-1] / a]
     mix = np.column_stack((1 - EXTENT, EXTENT)) if changing else np.ones((N + 1, 1))
+    if sampled:
+        if not changing:
+            raise ValueError("A static gain has no interior knots")
+        knots = np.r_[0, ff.TIMES]
+        mix = np.array([np.interp(TIME, knots, q) for q in np.eye(len(knots))]).T
     p = mix.shape[1]
     response = TOTAL * np.column_stack(
         (np.diff(after), 0.03 * g[:, None] * mix, 0.018 * z[:, None] * mix)
