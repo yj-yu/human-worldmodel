@@ -74,6 +74,12 @@ node "$pkg/encode_notes.mjs" notes "$notes"
 python "$pkg/reproduce.py" --notes "$notes" --encoder ham --encoder char
 ```
 
+The opening figure uses the two winning first sentences on the synthetic grid and the separate disagreement estimates from the 6,051 stroke banks. No clinical records or model downloads are needed to render it. Point `font` to [Nanum Gothic Regular](https://github.com/google/fonts/blob/main/ofl/nanumgothic/NanumGothic-Regular.ttf) version 3.020, SHA-256 `76f45ef4a6bcff344c837c95a7dcc26e017e38b5846d5ae0cdcb5b86be2e2d31`. Copyright 2011 NHN Corporation, design by Sandoll Communications Inc., [SIL Open Font License](https://github.com/google/fonts/blob/main/ofl/nanumgothic/OFL.txt). The script checks the font and synthetic note digests. The italic English line glosses the Korean sentence. The plotted points are exact minima for the displayed budgets, joined for readability.
+
+```sh
+PAPER_OUT="$study/figures" python "$pkg/opening_plot.py" "$notes/notes.json" --font "$font"
+```
+
 ### Optional encoder verification
 
 These commands require explicit downloads to a local research directory. Use the complete repository for the pinned E5 pack builder. The two encoders need about 630 MB in total, plus 470 MB for the separate float check. Omit `--full`, the `full` Node call and `--encoder full` to skip that check. To use an existing project pack, pass `--pack PATH` at preparation and the same path after the folder at each encoding command. Without `--download`, the preparation step only checks local files. Encoding refuses to replace existing files.
