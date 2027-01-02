@@ -45,7 +45,7 @@ def verify(path, expected):
     print("Verified", path.name, actual, flush=True)
 
 
-def prepare(directory, pack=None, *, download=False, full=False):
+def prepare(directory, pack=None, *, download=False, full=False, only_e5=False):
     folder = directory.resolve()
     if folder == ROOT or ROOT in folder.parents:
         raise ValueError("Keep models and intermediates outside the repository")
@@ -85,6 +85,8 @@ def prepare(directory, pack=None, *, download=False, full=False):
         url = "https://huggingface.co/intfloat/multilingual-e5-small/resolve/614241f622f53c4eeff9890bdc4f31cfecc418b3/onnx/model.onnx"
         digest = "ca456c06b3a9505ddfd9131408916dd79290368331e7d76bb621f1cba6bc8665"
         get("e5-float.onnx", digest, lambda: language.download(url, digest))
+    if only_e5:
+        return
     for name, (public, expected) in MODELS.items():
         get(
             name,
@@ -103,5 +105,14 @@ if __name__ == "__main__":
     parser.add_argument(
         "--full", action="store_true", help="include the separate float E5 export"
     )
+    parser.add_argument(
+        "--only-e5", action="store_true", help="skip the MiniLM model and tokenizer"
+    )
     args = parser.parse_args()
-    prepare(args.folder, args.pack, download=args.download, full=args.full)
+    prepare(
+        args.folder,
+        args.pack,
+        download=args.download,
+        full=args.full,
+        only_e5=args.only_e5,
+    )
