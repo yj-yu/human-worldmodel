@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// This program has no access to ICU data. It enumerates all 256 binary strings.
+// This program has no access to ICU data. It enumerates every six- or eight-field profile.
 import assert from 'node:assert/strict'
 
 const terms = {
@@ -33,14 +33,14 @@ const change = {
   ko: [' 같거나 낮음.', ' 상승.'],
 }
 
-function recover(text, lang) {
+function recover(text, lang, fields) {
   const sentences = text.split('. ')
   assert.equal(sentences.shift() + '.', opening[lang])
   let present = 0
   let code = 0
   for (const sentence of sentences) {
     const phrase = sentence.replace(/\.$/, '') + '.'
-    const index = terms[lang].findIndex(
+    const index = fields.map((k) => terms[lang][k]).findIndex(
       (h) => change[lang].some((ending) => h + ending === phrase),
     )
     assert.ok(index >= 0)
@@ -49,25 +49,32 @@ function recover(text, lang) {
     present |= bit
     if (phrase.endsWith(change[lang][1])) code |= bit
   }
-  assert.equal(present, 255)
+  assert.equal(present, (1 << fields.length) - 1)
   return code
 }
 
-export function examples() {
-  const base = [0, 1, 7, 2, 6, 3, 5, 4]
-  const orders = [base.map((_, i) => i), ...base.map((_, n) => base.map((i) => (n + i) % 8))]
+export function examples(six = false) {
+  const fields = six ? [0, 1, 2, 4, 6, 7] : [0, 1, 2, 3, 4, 5, 6, 7]
+  const base = six ? [0, 1, 5, 2, 4, 3] : [0, 1, 7, 2, 6, 3, 5, 4]
+  const n = fields.length
+  const orders = [base.map((_, i) => i), ...base.map((_, t) => base.map((i) => (t + i) % n))]
+  for (const k of base) {
+    assert.equal(new Set(orders.slice(1).map((row) => row[k])).size, n)
+  }
+  const edges = orders.slice(1).flatMap((row) => row.slice(1).map((x, i) => row[i] * n + x))
+  assert.equal(new Set(edges).size, n * (n - 1))
   const batches = {}
   for (const lang of ['en', 'ko']) {
     for (const [j, order] of orders.entries()) {
       const key = lang + '_' + j
-      batches[key] = Array.from({length: 256}, (_, code) => {
-        const lines = order.map((k) => terms[lang][k] + change[lang][(code >> k) & 1])
+      batches[key] = Array.from({length: 1 << n}, (_, code) => {
+        const lines = order.map((k) => terms[lang][fields[k]] + change[lang][(code >> k) & 1])
         const text = [opening[lang], ...lines].join(' ')
-        assert.equal(recover(text, lang), code)
+        assert.equal(recover(text, lang, fields), code)
         return text
       })
     }
   }
-  assert.equal(new Set(Object.values(batches).flat()).size, 4608)
+  assert.equal(new Set(Object.values(batches).flat()).size, six ? 896 : 4608)
   return batches
 }

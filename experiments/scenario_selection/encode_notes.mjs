@@ -33,7 +33,7 @@ const positionDigests = {
   mini: '743a3b2dbee4841e7105dfa9b4fb8be247ca3bb2c886ad2d8a48064a910ee4e7',
 }
 
-async function load(name, packFile, extra, notes, positions, changes) {
+async function load(name, packFile, extra, notes, positions, changes, six) {
   const pack = checked(packFile, checksums.pack)
   let offset = 0
   const [runtime, encoder, wasm, vocabulary, weights] = [
@@ -55,9 +55,11 @@ async function load(name, packFile, extra, notes, positions, changes) {
   const tokenizer = new Tokenizer(JSON.parse(vocab.toString()), {})
   const ids = notes.map((s) => tokenizer.encode((mini ? '' : 'query: ') + s).ids)
   const digest = createHash('sha256').update(JSON.stringify(ids)).digest('hex')
-  const expected = changes
-    ? '5605f8a502becc96bdfdd42bbb5b170937312d90b3de502ea000a5fe48bb77d1'
-    : (positions ? positionDigests : tokenDigests)[mini ? 'mini' : 'e5']
+  const expected = six
+    ? '55f9bd9a7b8b8f7aec26d261fc75e3d9347594defe050c6a22becc7d2a9ad3f4'
+    : changes
+      ? '5605f8a502becc96bdfdd42bbb5b170937312d90b3de502ea000a5fe48bb77d1'
+      : (positions ? positionDigests : tokenDigests)[mini ? 'mini' : 'e5']
   assert.equal(digest, expected)
   console.log('Token IDs verified', digest)
   const byNote = new Map(notes.map((s, i) => [s, ids[i]]))
@@ -262,26 +264,29 @@ function makePositions() {
 async function main() {
   const args = process.argv.slice(2)
   const positions = args[0] === '--positions'
-  const changes = args[0] === '--changes'
+  const six = args[0] === '--six'
+  const changes = six || args[0] === '--changes'
   const [model, folder, pack] = positions || changes ? args.slice(1) : args
-  const prefix = changes ? 'changes-' : positions ? 'positions-' : ''
+  const prefix = six ? 'six-' : changes ? 'changes-' : positions ? 'positions-' : ''
   if (changes && !['verify', 'notes', 'e5'].includes(model))
     throw new Error('Use the frozen E5 pack for changes')
   if (!['verify', 'notes', 'e5', 'mini', 'full'].includes(model))
     throw new Error('Expected verify, notes, e5, mini or full')
   const batches = changes
-    ? (await import('../feedback_learning/changes.mjs')).examples()
+    ? (await import('../feedback_learning/changes.mjs')).examples(six)
     : positions ? makePositions() : makeNotes()
   const all = Object.values(batches).flat()
   const raw = JSON.stringify(batches) + '\n'
   const hash = (data) => createHash('sha256').update(data).digest('hex')
   assert.equal(
     hash(raw),
-    changes
-      ? 'b315e8261badb6d559120b674ef2f02a3923274d0c0f37f30e30c0ed58259d40'
-      : positions
-        ? '024afc5954dc0f8211cabfd517bbac193804f86d7b2311cedd091d6801f0e894'
-        : '7c0c740748353236d0f60aacff58343deb9c683acf00c939f56bd11653e60b91',
+    six
+      ? '44b0b6dd402c3d2b1f021c8dfcf910bcfced5f2453375c92b04d6e7f4b9c3a1a'
+      : changes
+        ? 'b315e8261badb6d559120b674ef2f02a3923274d0c0f37f30e30c0ed58259d40'
+        : positions
+          ? '024afc5954dc0f8211cabfd517bbac193804f86d7b2311cedd091d6801f0e894'
+          : '7c0c740748353236d0f60aacff58343deb9c683acf00c939f56bd11653e60b91',
   )
   console.log('All profiles round trip', all.length, hash(raw))
   if (model === 'verify') return
@@ -292,7 +297,7 @@ async function main() {
   if (readFileSync(join(folder, prefix + 'notes.json'), 'utf8') !== raw)
     throw new Error('Different note order or content')
   const { vector, finish } = await load(
-    model, pack || join(folder, 'e5.hwml'), folder, all, positions, changes,
+    model, pack || join(folder, 'e5.hwml'), folder, all, positions, changes, six,
   )
   const cache = new Map()
   const bytes = Buffer.alloc(all.length * 384 * 4)
