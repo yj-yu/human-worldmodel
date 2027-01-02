@@ -102,6 +102,21 @@ Each `report/wording-*.json` contains a balanced synthetic example and two clini
 
 The notes in `proofs/wording-*.md` document the exploratory sequence. The first two were written before comparing text selections on these records, after other experiments on the cohorts. The last two describe follow-up checks motivated by the results. The hashes check file identity. They do not certify chronology, independent replication or preregistration.
 
+## Can a large agreement rate come from a single profile?
+
+The additional [centering](score_geometry.py) and [reassignment](null_control.py) checks are exploratory. Subtract from each profile's utility its mean similarity to the entire equally weighted 256-profile grid. This makes every profile tie on that grid. It changes the objective. It does not guarantee either fidelity to a new bank or good agreement with a withheld examination.
+
+On the original complete forward templates, floating-point E5 agreement rises from 18.63% to 99.12%. The expected rate after reassigning Korean outputs to records rises from 7.08% to 97.78%. The excess falls by 10.20 percentage points. In 5,972 of 6,051 banks, both centered selections give the profile with none of the eight positive codes. This says nothing about the absence of disease. The profile occupies only 2.94% of candidate positions but appears in 6,044 banks. Quantized E5 goes the other way on excess agreement (+12.45 points). Results are specific to the forms and exports tested.
+
+```sh
+# Use all three neural outputs from the optional encoder verification above.
+python "$pkg/linked.py" --ist "$study/ist" --notes "$notes" --check geometry --check null
+```
+
+* [null.json](report/null.json) reports independent tie draws and the exact expectation under random assignment, allowing fixed points. The two winner distributions and their contrast are recomputed in each hospital bootstrap sample. Fields with suffix `zero` refer to a code, not a diagnosis.
+* [geometry.json](report/geometry.json) separates constant-free score variation on the grid into first, second and higher orders. Its `bound` is a lower bound on the fraction of expected cosine distance lost when retaining 90% of the gain from selection, for each original scoring rule. All gains compare with a uniform candidate draw. No clinical outcomes are used to choose a scoring rule.
+* `reproduce.py --plots` renders the contrast and checks all statistical figures for out-of-bounds or overlapping text at print scale. See [illustrations](illustrations) for the independent five-case example and two synthetic traces.
+
 ## Can opposite accounts explain the same forecast?
 
 The five-case example works on real candidate banks, too. For each record we ask if the bank contains two different ways to reconstruct its mean risk. One uses two cases with a coded finding, the other uses two without it. In each pair, one risk must be strictly below the mean, the other strictly above. In IST, both displays exist for impaired consciousness in 5,100 of 6,051 banks, or 4,093 if both weights must be between 45% and 55%. Repeating the latter check on the same people with new candidates gives 4,051. This measures whether such a choice is possible. It does not measure how often any specific selection policy makes it.

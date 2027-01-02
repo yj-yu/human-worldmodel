@@ -5,6 +5,7 @@ import argparse
 import json
 import math
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 from canvas import BLUE, FINE, INK, MUTED, PAPER, QUIET, RUST, TEAL, Plate
@@ -15,70 +16,77 @@ from example import examinations
 
 
 def concept(images, output, dpi):
-    """Compare the same two quantities in a bank and its nearest case."""
+    """Recover the same risk from two incompatible sets of findings."""
     cases = examinations()
-    mean = math.fsum(v for v, _ in cases) / len(cases)
-    closest = min(range(len(cases)), key=lambda j: abs(cases[j][0] - mean))
-    rate = sum(flag for _, flag in cases) / len(cases)
-    risk, finding = cases[closest]
+    risk = [Fraction(str(v)) for v, _ in cases]
+    mean = sum(risk) / len(risk)
+    closest = min(range(len(cases)), key=lambda j: abs(risk[j] - mean))
     p = Plate(images, 480, 147)
-    p.title(1, 115, "A", "Partial record")
-    p.title(133, 303, "B", "Candidate examinations")
-    p.title(322, 479, "C", "Effect of selection")
+    for x, end, title in (
+        (1, 105, "Partial record"),
+        (121, 284, "Possible examinations"),
+        (302, 479, "What each display shows"),
+    ):
+        p.text(x, 8, title, 10.4, INK, True)
+        p.rule(x, 17, end, 17, QUIET, 0.62)
     p.asset("body", 1, 22, height=124)
-    p.text(54, 53, "Observed", 9.0, INK, True)
-    p.text(54, 67, "Age and sex", 8.9, MUTED)
-    p.text(54, 95, "Unobserved", 9.0, INK, True)
-    p.text(54, 109, "Examination", 8.9, MUTED)
+    for y, label, value in (
+        (51, "Observed", "Age and sex"),
+        (94, "Unknown", "Examination"),
+    ):
+        p.text(50, y, label, 9.0, INK, True)
+        p.text(50, y + 14, value, 8.9, MUTED)
 
-    # The candidates and the aggregate have common probability axes.
+    # Identical risk axes. The diamond marks the examination nearest the mean.
     start, step = 47, 19
-    x0, x1 = 184, 277
-    end = start + (len(cases) - 1) * step
-    p.text(133, 31, "Finding", 8.8, MUTED)
-    p.text(x0, 31, "Outcome risk", 8.8, MUTED)
+    x0, x1 = 194, 258
+    end = start + step * (len(cases) - 1)
+    p.text(121, 31, "Case", 8.8, MUTED)
+    p.text(150, 31, "Finding", 8.8, MUTED)
+    p.text(194, 31, "Outcome risk", 8.8, MUTED)
 
     def scale(q):
-        return x0 + (x1 - x0) * q
+        return x0 + (x1 - x0) * float(q)
 
     p.rule(
         scale(mean), start - 7, scale(mean), end + 7, QUIET, 0.75, ls=(0, (2.1, 1.9))
     )
-    p.text(scale(mean), end + 16, f"Mean {mean:.0%}", 8.6, MUTED, False, "center")
+    p.text(
+        scale(mean), end + 16, f"Mean {float(mean):.0%}", 8.6, MUTED, False, "center"
+    )
     for i, (value, flag) in enumerate(cases):
-        selected = i == closest
+        nearest = i == closest
         y = start + step * i
-        col = RUST if selected else BLUE
-        p.text(133, y, "Present" if flag else "Absent", 8.9, RUST if selected else INK)
+        col = RUST if nearest else BLUE
+        ink = RUST if nearest else INK
+        p.text(131, y, str(i + 1), 8.9, ink, False, "center")
+        p.text(150, y, "Present" if flag else "Absent", 8.9, ink)
         p.rule(x0, y, x1, y, FINE, 0.45)
         p.rule(x0, y, scale(value), y, col, 1.05)
-        p.point(
-            scale(value), y, 2.4, col, hollow=selected, kind="D" if selected else "o"
-        )
-        p.text(303, y, f"{value:.0%}", 8.9, col, False, "right")
+        p.point(scale(value), y, 2.4, col, hollow=nearest, kind="D" if nearest else "o")
+        p.text(284, y, f"{value:.0%}", 8.9, col, False, "right")
 
-    # Represent both summaries at the same type size and on the same scale.
-    for j, (title, all_cases, one_case) in enumerate(
-        (
-            ("Outcome risk", mean, risk),
-            ("Frequency of finding", rate, float(finding)),
-        )
-    ):
-        base = 31 + 62 * j
-        p.text(322, base, title, 8.9, INK, True)
-        for k, (label, value, c) in enumerate(
-            (("All five", all_cases, BLUE), ("Nearest", one_case, RUST))
-        ):
-            y = base + 17 + 18 * k
-            x = 362 + (x1 - x0) * value
-            p.text(322, y, label, 8.9, INK)
-            p.rule(362, y, 455, y, FINE, 0.45)
-            p.rule(362, y, x, y, c, 1.05)
-            p.point(x, y, 2.4, c, hollow=k == 1, kind="D" if k else "o")
-            p.text(479, y, f"{value:.0%}", 8.9, c, False, "right")
-    p.write(
-        output, "hwm-observe", "Case selection changes which findings are visible", dpi
-    )
+    p.text(302, 31, "Cases", 8.8, MUTED)
+    p.text(343, 31, "Weights", 8.8, MUTED)
+    p.text(430, 31, "Risk", 8.8, MUTED, False, "right")
+    p.text(479, 31, "Positive", 8.8, MUTED, False, "right")
+
+    def row(y, label, weights, value, rate, ink=INK):
+        p.text(302, y, label, 8.9, ink)
+        p.text(343, y, weights, 8.9, ink)
+        p.text(430, y, f"{float(value):.0%}", 8.9, ink, False, "right")
+        p.text(479, y, f"{rate:.0%}", 8.9, ink, False, "right")
+
+    row(49, "All five", "1/5 each", mean, sum(f for _, f in cases) / len(cases))
+    row(70, str(closest + 1), "1", risk[closest], cases[closest][1], RUST)
+    p.rule(302, 83, 479, 83, FINE, 0.58)
+    for y, (i, j) in zip((99, 122), ((0, 4), (2, 3)), strict=True):
+        w = (risk[j] - mean) / (risk[j] - risk[i])
+        pair = w * risk[i] + (1 - w) * risk[j]
+        assert 0 < w < 1 and pair == mean and cases[i][1] == cases[j][1]
+        row(y, f"{i + 1} and {j + 1}", f"{w}, {1 - w}", pair, cases[i][1])
+    p.rule(302, 136, 479, 136, FINE, 0.58)
+    p.write(output, "hwm-observe", "Equal forecasts from opposite examinations", dpi)
 
 
 def trace_data():

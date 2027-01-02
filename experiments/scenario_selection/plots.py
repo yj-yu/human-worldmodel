@@ -77,9 +77,39 @@ def txt(ax, x, y, t, fs=8.3, c=color, ha="left", bold=False, **kw):
     )
 
 
+def check_layout(fig, name):
+    """Fail on overlapping labels or labels outside a full-size print panel."""
+    import matplotlib.text as mpltext
+
+    fig.set_dpi(216)
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+    prior = []
+    for text in fig.findobj(mpltext.Text):
+        if not text.get_visible() or not text.get_text().strip():
+            continue
+        box = text.get_window_extent(renderer)
+        if box.width <= 0 or box.height <= 0:
+            continue
+        label = text.get_text()
+        if (
+            box.x0 < 0
+            or box.y0 < 0
+            or box.x1 > fig.bbox.width
+            or box.y1 > fig.bbox.height
+        ):
+            raise ValueError(f"{name}: clipped {label!r} at {box.bounds}")
+        for t, b in prior:
+            if box.overlaps(b):
+                raise ValueError(f"{name}: {label!r} overlaps {t!r}")
+        prior.append((label, box))
+
+
 def put(fig, name):
+    check_layout(fig, name)
     fig.savefig(
         OUT / (name + ".pdf"),
+        transparent=True,
         metadata={
             "Creator": "Clinical simulation study",
             "CreationDate": None,
@@ -192,7 +222,7 @@ def lead():
             ],
         ),
     ]
-    f = plt.figure(figsize=(3.10, 2.67))
+    f = plt.figure(figsize=(3.10, 2.42))
     legend(
         f,
         [
@@ -200,15 +230,15 @@ def lead():
             entry(blue, "o", "Candidates", False, "none"),
             entry(red, "D", "Selected", True, "none"),
         ],
-        anchor=(0.49, 0.963),
+        anchor=(0.49, 0.96),
         fs=8.3,
     )
     for i, (letter, title, method, d, sel, rows) in enumerate(groups):
-        y0 = 0.572 - 0.415 * i
-        ax = f.add_axes([0.319, y0, 0.520, 0.283])
-        txt(f, 0.015, y0 + 0.327, letter, 9.1, blue, bold=True, transform=f.transFigure)
-        txt(f, 0.083, y0 + 0.327, title, 9.1, bold=True, transform=f.transFigure)
-        txt(f, 0.979, y0 + 0.327, method, 8.45, muted, "right", transform=f.transFigure)
+        y0 = 0.534 - 0.426 * i
+        ax = f.add_axes([0.319, y0, 0.520, 0.309])
+        txt(f, 0.015, y0 + 0.354, letter, 9.1, blue, bold=True, transform=f.transFigure)
+        txt(f, 0.083, y0 + 0.354, title, 9.1, bold=True, transform=f.transFigure)
+        txt(f, 0.979, y0 + 0.354, method, 8.45, muted, "right", transform=f.transFigure)
         ax.set_xlim(0, 100)
         ax.set_ylim(-0.48, 1.48)
         ax.set_xticks([0, 25, 50, 75, 100])
@@ -216,7 +246,7 @@ def lead():
         ax.spines["left"].set_visible(False)
         grid(ax, "x")
         ax.tick_params("y", length=0, pad=7.2, colors=color, labelsize=8.2)
-        ax.tick_params("x", length=0, pad=3, labelbottom=bool(i))
+        ax.tick_params("x", length=0, pad=4.6, labelbottom=bool(i))
         for j, (_, field) in enumerate(rows):
             for k, (key, marker, c) in enumerate(
                 (("observed", "s", teal), ("bank", "o", blue), (sel, "D", red))
@@ -226,12 +256,12 @@ def lead():
                 ax.plot([0, rate], [y, y], color=c, lw=1.1, alpha=0.79)
                 mark(ax, rate, y, c, marker, sz=3.8, white=k == 2, lw=0.95)
                 txt(ax, 128.1, y, f"{rate:.2f}", 8.05, color, "right", bold=False)
-    ax.set_xlabel("Frequency (%)", fontsize=8.35, labelpad=2.8)
+    ax.set_xticklabels(["0", "25", "50", "75", "100%"])
     put(f, "hwm-selection")
 
 
 def budgets():
-    f = plt.figure(figsize=(6.29, 2.33))
+    f = plt.figure(figsize=(6.29, 1.89))
     data = BUD["stroke"]
     keys = sorted(map(int, data))
     x = np.log2(keys)
@@ -239,8 +269,8 @@ def budgets():
     def at(tag):
         return np.array([data[str(k)][tag] for k in keys])
 
-    a = f.add_axes([0.063, 0.296, 0.409, 0.560])
-    b = f.add_axes([0.566, 0.296, 0.412, 0.560])
+    a = f.add_axes([0.063, 0.24, 0.409, 0.620])
+    b = f.add_axes([0.566, 0.24, 0.412, 0.620])
     for ax in [a, b]:
         grid(ax)
         ax.set_xlim(-0.12, 8.12)
@@ -249,8 +279,8 @@ def budgets():
             [str(k) for k in keys],
         )
         ax.tick_params("x", labelsize=7.6)
-    label(a, "A", "Brier score for the clinical outcome", 1.16)
-    label(b, "B", "Mean absolute shift in frequency (pp)", 1.16)
+    label(a, "A", "Brier score for the clinical outcome", 1.13)
+    label(b, "B", "Mean absolute shift in frequency (pp)", 1.13)
     a.set_ylim(0.207, 0.25)
     a.set_yticks([0.21, 0.22, 0.23, 0.24, 0.25], [".21", ".22", ".23", ".24", ".25"])
     b.set_ylim(-0.68, 6.6)
@@ -289,20 +319,20 @@ def budgets():
     if abs(gap - (final["nearest"] - final["mean"])) > 2e-10:
         raise ValueError("Paired estimate disagrees with plotted points")
     note(a, 4.63, 0.236, f"Difference at {keys[-1]}", muted, "center")
-    note(a, 4.63, 0.2305, f"{gap:+.6f}".replace("-", "−"), color, "center")
+    note(a, 4.63, 0.2295, f"{gap:+.6f}".replace("-", "−"), color, "center")
     note(
         b,
-        6.19,
-        4.49,
+        6.06,
+        4.09,
         f"{100 * final['mean_abs_joint']:.2f} pp at {keys[-1]}",
         red,
         "center",
     )
     txt(
         f,
-        0.519,
-        0.130,
-        "Number of candidates per record",
+        0.23,
+        0.051,
+        "Candidates per record",
         8.2,
         ha="center",
         transform=f.transFigure,
@@ -311,18 +341,18 @@ def budgets():
         f,
         [
             entry(blue, "o", "All candidates"),
-            entry(red, "D", "Candidate nearest the mean risk", True, "--"),
+            entry(red, "D", "Nearest risk", True, "--"),
         ],
-        anchor=(0.505, 0.046),
+        anchor=(0.68, 0.051),
         fs=8.15,
     )
     put(f, "hwm-budgets")
 
 
 def comparisons():
-    fig = plt.figure(figsize=(6.29, 2.68))
-    a = fig.add_axes([0.193, 0.194, 0.424, 0.639])
-    b = fig.add_axes([0.716, 0.194, 0.268, 0.639])
+    fig = plt.figure(figsize=(6.29, 1.92))
+    a = fig.add_axes([0.193, 0.23, 0.424, 0.638])
+    b = fig.add_axes([0.716, 0.23, 0.268, 0.638])
     q = read("cohort_stroke_completion.json")["evaluation"]
     first = q["stages"]["age_sex"]["brier"]
     models = [
@@ -368,14 +398,14 @@ def comparisons():
         q0 = gap["mean"]
         b.hlines(y[j], gap["low"], gap["high"], color=color, lw=1.13)
         mark(b, q0, y[j], color, "o", sz=3.6)
-    label(a, "A", "Brier score", 1.147)
-    label(b, "B", "Variance minus gain", 1.147)
+    label(a, "A", "Brier score", 1.122)
+    label(b, "B", "Variance minus gain", 1.122)
     legend(
         fig,
         [
             entry(teal, "s", "Recorded", False, "none"),
             entry(blue, "o", "Candidate mean", False, "none"),
-            entry(red, "D", "One random draw", True, "none"),
+            entry(red, "D", "Single draw", True, "none"),
         ],
         anchor=(0.350, 0.045),
         fs=8.0,
@@ -383,7 +413,7 @@ def comparisons():
     txt(
         fig,
         0.849,
-        0.045,
+        0.051,
         "Paired 95% intervals",
         8,
         muted,
@@ -397,9 +427,9 @@ def constraint_plot():
     """One-case optima and the unweighted opposite rank control."""
     data = read("fidelity.json")
     opt = read("moments.json")
-    f = plt.figure(figsize=(6.32, 2.37))
-    a = f.add_axes([0.202, 0.218, 0.302, 0.615])
-    b = f.add_axes([0.608, 0.218, 0.375, 0.615])
+    f = plt.figure(figsize=(6.32, 1.96))
+    a = f.add_axes([0.195, 0.241, 0.318, 0.615])
+    b = f.add_axes([0.608, 0.241, 0.375, 0.615])
     ref = data["stroke"]["impaired"]["estimates"]
     constraints = [
         ("No restriction", ref["closest"]),
@@ -443,13 +473,13 @@ def constraint_plot():
     b.axhline(mirror, c=blue, lw=1.25, ls=(0, (3, 2)))
     b.plot(x, bound, c=red, lw=1.5)
     mark(b, x[0], bound[0], red, "D", white=True)
-    note(b, 0.045, bound[0], f"{bound[0]:.2f} pp", red)
-    note(b, 0.61, mirror + 0.51, f"Opposite ranks   {mirror:.2f} pp", blue, "center")
+    note(b, 0.051, bound[0], f"{bound[0]:.2f} pp", red)
+    note(b, 0.61, mirror + 0.56, f"Opposite ranks   {mirror:.2f} pp", blue, "center")
     note(b, 0.47, 1.95, "One case", red, "center")
     txt(
         f,
         0.355,
-        0.041,
+        0.053,
         "RMS risk discrepancy (pp)",
         8.3,
         color,
@@ -459,7 +489,7 @@ def constraint_plot():
     txt(
         f,
         0.789,
-        0.041,
+        0.053,
         "Allowed total variation per bank",
         8.3,
         color,
@@ -473,8 +503,8 @@ def exposure_plot():
     """Display the change in the equally counted tail, in percentage points."""
     report = read("exposure.json")
     line = np.array(report["thresholds"]) * 100
-    f, axes = plt.subplots(1, 3, figsize=(6.46, 2.02), sharey=True)
-    f.subplots_adjust(left=0.081, right=0.989, bottom=0.344, top=0.83, wspace=0.19)
+    f, axes = plt.subplots(1, 3, figsize=(6.36, 1.65), sharey=True)
+    f.subplots_adjust(left=0.081, right=0.989, bottom=0.284, top=0.84, wspace=0.19)
     sets = (
         ("A", "Stroke", report["stroke"]),
         ("B", "SUPPORT2 logistic", report["support"]["ridge"]),
@@ -483,7 +513,7 @@ def exposure_plot():
     colors = {"anchor": red, "sorted": teal}
     i = int(np.where(line == 20)[0][0])
     for ax, (letter, title, data) in zip(axes, sets, strict=True):
-        label(ax, letter, title, 1.22)
+        label(ax, letter, title, 1.18)
         grid(ax)
         ax.set_xlim(0, 62)
         ax.set_ylim(-0.1, 16)
@@ -519,13 +549,13 @@ def exposure_plot():
             if cat == "anchor":
                 note(ax, 23.8, values[i] + 1.12, f"+{values[i]:.2f}", colors[cat])
             else:
-                note(ax, 17.3, 4.5, f"+{values[i]:.2f}", colors[cat], "right")
+                note(ax, 17.3, 4.9, f"+{values[i]:.2f}", colors[cat], "right")
         ax.spines["bottom"].set_color(gray)
     axes[0].set_ylabel("Excess share (pp)", fontsize=8.15)
     f.text(
-        0.53,
-        0.143,
-        "Distance threshold from mean risk (pp)",
+        0.24,
+        0.037,
+        "Threshold distance from mean risk (pp)",
         ha="center",
         fontsize=8.45,
     )
@@ -533,18 +563,9 @@ def exposure_plot():
         f,
         [
             entry(red, "D", "Uniform anchor", True, "--"),
-            entry(teal, "o", "Sorted matching (minimum)"),
+            entry(teal, "o", "Sorted matching"),
         ],
-        anchor=(0.53, 0.065),
+        anchor=(0.705, 0.062),
         fs=8.15,
     )
-    f.savefig(
-        OUT / "hwm-exposure.pdf",
-        transparent=True,
-        metadata={
-            "Creator": "Clinical simulation study",
-            "CreationDate": None,
-            "ModDate": None,
-        },
-    )
-    plt.close(f)
+    put(f, "hwm-exposure")

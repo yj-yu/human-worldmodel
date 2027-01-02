@@ -44,7 +44,7 @@ The three PDF, SVG and PNG sets have transparent backgrounds. Text and statistic
 
 | Figure | Input | Reading |
 | --- | --- | --- |
-| `hwm-observe` | [Five fictional examinations](../example.py) | Compare the mean and the nearest illustration. Only one of the possible findings is shown. |
+| `hwm-observe` | [Five fictional examinations](../example.py) | Read the risk with the displayed weights and count the positive positions equally. Two pairs give the same 40% risk with opposite findings. |
 | `hwm-replay` | [One synthetic stroke record](../report/trace.json) | Each bar partitions the entire probability. The indicated outcome sums the first three branches. Changes refer to the preceding row. |
 | `hwm-clock` | [Two virtual event schedules](context.cjs) | Compare rest with cycling, then compare blood with an ideal tissue compartment within the cycling branch. |
 

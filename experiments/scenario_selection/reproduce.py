@@ -47,6 +47,7 @@ def digest():
 def quick():
     import example
     import test_frontier
+    import test_geometry
     import test_pairs
     import test_reassignment
     import test_representation
@@ -65,6 +66,11 @@ def quick():
     test_reassignment.test_report()
     print("  checked exact reassignments, bootstrap units and aggregate reconstruction")
     print("  verified slot scores, Hamming medoids and independent draws")
+    test_geometry.test_factorial()
+    test_geometry.test_dispersion()
+    test_geometry.test_shuffle()
+    test_geometry.test_reports()
+    print("  checked score geometry, dispersion bounds and shuffled agreement")
     test_wording.test_profiles()
     test_wording.test_preserving()
     test_wording.test_reports()
@@ -225,9 +231,11 @@ def main():
         plots.comparisons()
         plots.constraint_plot()
         plots.exposure_plot()
+        import agreement_plot
         import language_plots
 
         language_plots.wording()
+        agreement_plot.agreement()
         print("  figures rendered", flush=True)
     print("Checks complete", flush=True)
 

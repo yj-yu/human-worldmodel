@@ -107,8 +107,8 @@ def wording():
         )
 
     x0 = 201
-    title(a, x0, "B", "Profile changes across 6,051 stroke records")
-    lo, hi = 289, 366
+    title(a, x0, "B", "Profile changes across 6,051 records")
+    lo, hi = 288, 357
     num = [395, 437]
 
     def point(v):
