@@ -1,5 +1,7 @@
 # Public-data checks for the studio
 
+[Dapagliflozin plasma profiles and metabolites](EXPOSURE_COHORT_DISPOSITION.md) · [Fixed comparisons](EXPOSURE_COHORT_DISPOSITION_PLAN.md) · [Anchor predictions](cohort_disposition_lock.json) · [Score curves](cohort_disposition_score.py) · [Check peak and subgroup assumptions](cohort_disposition_cases.py)
+
 [Chicago follow-up and linkage study](../../docs/research/trial-records.html) · [Generate three aggregate CSVs](cohort_records_tables.py) · [Check the numerical analysis](cohort_chicago_linkage_verify.py) · [Render the bilingual paper](cohort_records_paper.py)
 
 [Does an interim lab help at month 24?](EXPOSURE_COHORT_CHICAGO.md) · [Scores by group](cohort_chicago_score.json) · [Check missingness](cohort_chicago_cases.py) · [Reproduce the HbA1c trial contrasts](cohort_chicago_replication.py)

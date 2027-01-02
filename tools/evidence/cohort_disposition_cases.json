@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "status": "posthoc",
+  "score_sha256": "fb2deeb8fc457b80427992627617e9dc1567828a3c91b7fe639ac238748fe33e",
+  "credit": "Nemitz, Elias & König (2026), doi:10.5281/zenodo.13987865. Derived aggregates CC BY-SA 4.0.",
+  "reuse": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "diagnostics": {
+    "one": {
+      "mean_normalized": 1.281858117,
+      "mean_mae": 30.099933949,
+      "mean_abs_net_area": 1.215144693,
+      "excess_over_net_area": 0.066713424,
+      "matched_area_shape": 0.484717876,
+      "windows": {
+        "rise": 0.077903358,
+        "middle": 0.590882399,
+        "late": 0.61307236
+      }
+    },
+    "lag": {
+      "mean_normalized": 0.193658196,
+      "mean_mae": 11.831310225,
+      "mean_abs_net_area": 0.145701555,
+      "excess_over_net_area": 0.047956641,
+      "matched_area_shape": 0.146064464,
+      "windows": {
+        "rise": 0.099275225,
+        "middle": 0.047007796,
+        "late": 0.047375175
+      }
+    },
+    "transit": {
+      "mean_normalized": 0.177764447,
+      "mean_mae": 11.266836978,
+      "mean_abs_net_area": 0.057550357,
+      "excess_over_net_area": 0.120214089,
+      "matched_area_shape": 0.169391934,
+      "windows": {
+        "rise": 0.088489795,
+        "middle": 0.055357516,
+        "late": 0.033917136
+      }
+    },
+    "virtual": {
+      "mean_normalized": 0.128231479,
+      "mean_mae": 7.294245701,
+      "mean_abs_net_area": 0.045626189,
+      "excess_over_net_area": 0.08260529,
+      "matched_area_shape": 0.124568126,
+      "windows": {
+        "rise": 0.050926723,
+        "middle": 0.046329616,
+        "late": 0.03097514
+      }
+    },
+    "reference": {
+      "mean_normalized": 0.301645886,
+      "mean_mae": 15.48756127,
+      "mean_abs_net_area": 0.273941892,
+      "excess_over_net_area": 0.027703994,
+      "matched_area_shape": 0.097955626,
+      "windows": {
+        "rise": 0.106068812,
+        "middle": 0.127935908,
+        "late": 0.067641166
+      }
+    },
+    "bayes_proxy": {
+      "mean_normalized": 0.256823874,
+      "mean_mae": 12.612340983,
+      "mean_abs_net_area": 0.132210618,
+      "excess_over_net_area": 0.124613256,
+      "matched_area_shape": 0.193068906,
+      "windows": {
+        "rise": 0.088732841,
+        "middle": 0.107000433,
+        "late": 0.0610906
+      }
+    }
+  },
+  "peak": {
+    "kim_single": {
+      "reference": "Table 1",
+      "article": "10.2147/dddt.s404182",
+      "n": 28,
+      "reported_mean": 167.93,
+      "reported_sd": 54.24,
+      "observed_peak_of_mean": 141.622340426,
+      "observed_gap": 26.307659574,
+      "virtual_mean": 152.403342468,
+      "virtual_sd": 44.024550618,
+      "virtual_peak_of_mean": 125.732974112,
+      "virtual_gap": 26.670368356
+    },
+    "kim_fifth": {
+      "reference": "Table 3",
+      "article": "10.1111/cts.13566",
+      "n": 18,
+      "reported_mean": 170.56,
+      "reported_sd": 37.54,
+      "observed_peak_of_mean": 141.350751005,
+      "observed_gap": 29.209248995,
+      "virtual_mean": 156.941498605,
+      "virtual_sd": 43.04467735,
+      "virtual_peak_of_mean": 134.159535609,
+      "virtual_gap": 22.781962996
+    },
+    "cho": {
+      "reference": "Table 5",
+      "article": "10.3390/pharmaceutics13010070",
+      "n": 37,
+      "reported_mean": 223.44,
+      "reported_sd": 54.75,
+      "observed_peak_of_mean": 195.917980838,
+      "observed_gap": 27.522019162,
+      "virtual_mean": 149.38588296,
+      "virtual_sd": 43.741778889,
+      "virtual_peak_of_mean": 123.495510695,
+      "virtual_gap": 25.890372265
+    }
+  },
+  "reported_geometric_ratios": {
+    "kim_fifth": {
+      "peak": [
+        1.09,
+        0.95,
+        1.25
+      ],
+      "auc_tau": [
+        1.02,
+        0.99,
+        1.05
+      ]
+    },
+    "imamura": {
+      "peak": [
+        1.04,
+        0.899,
+        1.204
+      ],
+      "auc_inf": [
+        1.009,
+        0.954,
+        1.067
+      ]
+    }
+  },
+  "absolute_crcl_sensitivity": {
+    "kim_single": {
+      "60": 0.103335632,
+      "80": 0.117738187,
+      "100": 0.138557815,
+      "120": 0.160064624
+    },
+    "yang_single": {
+      "60": 0.081257319,
+      "80": 0.059653301,
+      "100": 0.073238422,
+      "120": 0.096418421
+    },
+    "jang_fifth": {
+      "60": 0.191070147,
+      "80": 0.13920425,
+      "100": 0.121642224,
+      "120": 0.131776524
+    },
+    "kim_fifth": {
+      "60": 0.233198442,
+      "80": 0.187950982,
+      "100": 0.179487454,
+      "120": 0.179747373
+    },
+    "cho": {
+      "60": 0.19417801,
+      "80": 0.224086473,
+      "100": 0.256513083,
+      "120": 0.286313128
+    },
+    "imamura": {
+      "60": 0.493765608,
+      "80": 0.426653793,
+      "100": 0.366171713,
+      "120": 0.312116527
+    }
+  }
+}
