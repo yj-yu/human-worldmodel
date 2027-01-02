@@ -13,9 +13,12 @@ NEURAL = {
     "geometry",
     "null",
     "balance",
-    "joint-e5",
-    "joint-full",
-    "joint-mini",
+    "source-language",
+    *(
+        f"{task}-{m}"
+        for task in ("joint", "positions", "order")
+        for m in ("e5", "mini", "full")
+    ),
 }
 CHECKS = (
     "reversal",
@@ -24,6 +27,8 @@ CHECKS = (
     "slack",
     "sources",
     "explicit",
+    "integrated",
+    "profiles",
     *sorted(NEURAL),
 )
 
@@ -89,14 +94,31 @@ def main():
         import explicit_codes
 
         reproduce.checked("explicit.json", explicit_codes.run(args.ist))
-    for item in sorted(todo):
-        if item.startswith("joint-"):
-            import joint_study
+    if "profiles" in todo:
+        import profile_study
 
-            reproduce.checked(
-                item + ".json",
-                joint_study.run(args.ist, args.notes, item.removeprefix("joint-")),
-            )
+        reproduce.checked("profiles.json", profile_study.run(args.ist))
+    if "integrated" in todo:
+        import integrated
+
+        reproduce.checked("integrated.json", integrated.run(args.ist))
+    if "source-language" in todo:
+        import source_language
+
+        reproduce.checked(
+            "source-language.json", source_language.run(args.ist, args.notes)
+        )
+    for item in sorted(todo):
+        key, _, model = item.partition("-")
+        if key == "joint":
+            import joint_study as analysis
+        elif key == "positions":
+            import position_study as analysis
+        elif key == "order":
+            import order_control as analysis
+        else:
+            continue
+        reproduce.checked(item + ".json", analysis.run(args.ist, args.notes, model))
     print("Checked", ", ".join(sorted(todo)), flush=True)
 
 

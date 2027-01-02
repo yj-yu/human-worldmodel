@@ -1,0 +1,795 @@
+{
+  "4753802": {
+    "estimates": {
+      "en.wording.bits": {
+        "high": 0.2198751631,
+        "low": 0.2174315142,
+        "mean": 0.218667369
+      },
+      "en.wording.tv": {
+        "high": 0.7902680573,
+        "low": 0.784335285,
+        "mean": 0.7872045943
+      },
+      "en_full.order.bits": {
+        "high": 0.2589612786,
+        "low": 0.2569805492,
+        "mean": 0.2579746264
+      },
+      "en_full.order.tv": {
+        "high": 0.853280613,
+        "low": 0.8495315357,
+        "mean": 0.8513763959
+      },
+      "en_full.ties": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "en_status.order.bits": {
+        "high": 0.2907581782,
+        "low": 0.2869183076,
+        "mean": 0.2888077827
+      },
+      "en_status.order.tv": {
+        "high": 0.905390332,
+        "low": 0.9014185933,
+        "mean": 0.903404396
+      },
+      "en_status.ties": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "full.kernel_minus_single.bits": {
+        "high": -0.1616169351,
+        "low": -0.1648675234,
+        "mean": -0.1632710502
+      },
+      "full.kernel_minus_single.tv": {
+        "high": -0.5585600022,
+        "low": -0.569922061,
+        "mean": -0.5645554454
+      },
+      "full.language.bits": {
+        "high": 0.1702832029,
+        "low": 0.1675969231,
+        "mean": 0.1689519294
+      },
+      "full.language.tv": {
+        "high": 0.595104971,
+        "low": 0.5886604323,
+        "mean": 0.5919889275
+      },
+      "full.language_minus_order.bits": {
+        "high": -0.0742336997,
+        "low": -0.0762385079,
+        "mean": -0.0752236938
+      },
+      "full.language_minus_order.tv": {
+        "high": -0.2234550054,
+        "low": -0.2293955394,
+        "mean": -0.226296716
+      },
+      "full.mean_kernel.bits": {
+        "high": 0.0065731615,
+        "low": 0.0048255429,
+        "mean": 0.0056808792
+      },
+      "full.mean_kernel.tv": {
+        "high": 0.0315689254,
+        "low": 0.0235566957,
+        "mean": 0.0274334821
+      },
+      "full.mean_winners.bits": {
+        "high": 0.1090399727,
+        "low": 0.1072986427,
+        "mean": 0.1081923442
+      },
+      "full.mean_winners.tv": {
+        "high": 0.4764906427,
+        "low": 0.4701568623,
+        "mean": 0.4733308544
+      },
+      "full.order.bits": {
+        "high": 0.2455314318,
+        "low": 0.2427517662,
+        "mean": 0.2441756233
+      },
+      "full.order.tv": {
+        "high": 0.8201046445,
+        "low": 0.8164434094,
+        "mean": 0.8182856435
+      },
+      "full.order0.bits": {
+        "high": 0.2992449634,
+        "low": 0.2934060614,
+        "mean": 0.2964179474
+      },
+      "full.order0.tv": {
+        "high": 0.9674598329,
+        "low": 0.9571375666,
+        "mean": 0.9624855396
+      },
+      "full.order1.bits": {
+        "high": 0.109243745,
+        "low": 0.1021167284,
+        "mean": 0.1055197488
+      },
+      "full.order1.tv": {
+        "high": 0.4515885759,
+        "low": 0.4262319418,
+        "mean": 0.4384399273
+      },
+      "full.order2.bits": {
+        "high": 0.0536065868,
+        "low": 0.048248248,
+        "mean": 0.0509626508
+      },
+      "full.order2.tv": {
+        "high": 0.2381466536,
+        "low": 0.219246013,
+        "mean": 0.2288877871
+      },
+      "full.order3.bits": {
+        "high": 0.2810789049,
+        "low": 0.2721139228,
+        "mean": 0.2766898033
+      },
+      "full.order3.tv": {
+        "high": 0.9196854147,
+        "low": 0.8966084652,
+        "mean": 0.9084448851
+      },
+      "full.order4.bits": {
+        "high": 0.1166050646,
+        "low": 0.1065580649,
+        "mean": 0.1116757561
+      },
+      "full.order4.tv": {
+        "high": 0.3907039859,
+        "low": 0.3658493225,
+        "mean": 0.378449843
+      },
+      "full.order5.bits": {
+        "high": 0.2158743199,
+        "low": 0.2037866538,
+        "mean": 0.2099239795
+      },
+      "full.order5.tv": {
+        "high": 0.7435674346,
+        "low": 0.7160307008,
+        "mean": 0.7302925136
+      },
+      "full.order6.bits": {
+        "high": 0.068180429,
+        "low": 0.0607400403,
+        "mean": 0.0643901834
+      },
+      "full.order6.tv": {
+        "high": 0.251335095,
+        "low": 0.2251160777,
+        "mean": 0.2381424558
+      },
+      "full.order7.bits": {
+        "high": 0.2419483814,
+        "low": 0.2302457507,
+        "mean": 0.2360353661
+      },
+      "full.order7.tv": {
+        "high": 0.8676219242,
+        "low": 0.8339114866,
+        "mean": 0.850768468
+      },
+      "full.winners_minus_single.bits": {
+        "high": -0.0594814139,
+        "low": -0.0620489688,
+        "mean": -0.0607595852
+      },
+      "full.winners_minus_single.tv": {
+        "high": -0.115730676,
+        "low": -0.1213835497,
+        "mean": -0.118658073
+      },
+      "ko.wording.bits": {
+        "high": 0.1812782087,
+        "low": 0.1765580248,
+        "mean": 0.1789244546
+      },
+      "ko.wording.tv": {
+        "high": 0.6020805796,
+        "low": 0.5905721079,
+        "mean": 0.5964303421
+      },
+      "ko_full.order.bits": {
+        "high": 0.232594002,
+        "low": 0.2279804106,
+        "mean": 0.2303766202
+      },
+      "ko_full.order.tv": {
+        "high": 0.7885486559,
+        "low": 0.7815275213,
+        "mean": 0.785194891
+      },
+      "ko_full.ties": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "ko_status.order.bits": {
+        "high": 0.3080685226,
+        "low": 0.3039828072,
+        "mean": 0.306026011
+      },
+      "ko_status.order.tv": {
+        "high": 0.9346322271,
+        "low": 0.9328660841,
+        "mean": 0.933729962
+      },
+      "ko_status.ties": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "status.kernel_minus_single.bits": {
+        "high": -0.2083158348,
+        "low": -0.2150480028,
+        "mean": -0.2115559412
+      },
+      "status.kernel_minus_single.tv": {
+        "high": -0.6267156793,
+        "low": -0.6474409875,
+        "mean": -0.6367749132
+      },
+      "status.language.bits": {
+        "high": 0.2266644995,
+        "low": 0.2215356005,
+        "mean": 0.2239712444
+      },
+      "status.language.tv": {
+        "high": 0.7266567465,
+        "low": 0.7178188129,
+        "mean": 0.7220500744
+      },
+      "status.language_minus_order.bits": {
+        "high": -0.0721113229,
+        "low": -0.0747041858,
+        "mean": -0.0734456524
+      },
+      "status.language_minus_order.tv": {
+        "high": -0.1913455805,
+        "low": -0.2013464285,
+        "mean": -0.1965171046
+      },
+      "status.mean_kernel.bits": {
+        "high": 0.0136142614,
+        "low": 0.0112162891,
+        "mean": 0.0124153033
+      },
+      "status.mean_kernel.tv": {
+        "high": 0.0926834543,
+        "low": 0.0775725312,
+        "mean": 0.0852751611
+      },
+      "status.mean_winners.bits": {
+        "high": 0.1342611244,
+        "low": 0.1313834719,
+        "mean": 0.1328034622
+      },
+      "status.mean_winners.tv": {
+        "high": 0.6045789266,
+        "low": 0.5923545686,
+        "mean": 0.5983101967
+      },
+      "status.order.bits": {
+        "high": 0.2993205604,
+        "low": 0.2955626042,
+        "mean": 0.2974168969
+      },
+      "status.order.tv": {
+        "high": 0.9197019315,
+        "low": 0.9174843767,
+        "mean": 0.918567179
+      },
+      "status.order0.bits": {
+        "high": 0.1457524898,
+        "low": 0.1328648463,
+        "mean": 0.1393158156
+      },
+      "status.order0.tv": {
+        "high": 0.5767674408,
+        "low": 0.534501638,
+        "mean": 0.5556106429
+      },
+      "status.order1.bits": {
+        "high": 0.1168232318,
+        "low": 0.1071867912,
+        "mean": 0.111923649
+      },
+      "status.order1.tv": {
+        "high": 0.4859360156,
+        "low": 0.4437789996,
+        "mean": 0.46422079
+      },
+      "status.order2.bits": {
+        "high": 0.0788906332,
+        "low": 0.0707438865,
+        "mean": 0.0747397124
+      },
+      "status.order2.tv": {
+        "high": 0.2903579022,
+        "low": 0.2646257247,
+        "mean": 0.2778053214
+      },
+      "status.order3.bits": {
+        "high": 0.3565331145,
+        "low": 0.3461038044,
+        "mean": 0.3513468848
+      },
+      "status.order3.tv": {
+        "high": 0.9700560587,
+        "low": 0.9621071182,
+        "mean": 0.9661213023
+      },
+      "status.order4.bits": {
+        "high": 0.3566179092,
+        "low": 0.3486920451,
+        "mean": 0.3527516113
+      },
+      "status.order4.tv": {
+        "high": 0.9897715157,
+        "low": 0.9844742399,
+        "mean": 0.9871095687
+      },
+      "status.order5.bits": {
+        "high": 0.3250451504,
+        "low": 0.2992546977,
+        "mean": 0.312097174
+      },
+      "status.order5.tv": {
+        "high": 0.7672496776,
+        "low": 0.7295165466,
+        "mean": 0.748636589
+      },
+      "status.order6.bits": {
+        "high": 0.2394820289,
+        "low": 0.2355821619,
+        "mean": 0.2376260122
+      },
+      "status.order6.tv": {
+        "high": 0.9499171071,
+        "low": 0.9347579878,
+        "mean": 0.9426541068
+      },
+      "status.order7.bits": {
+        "high": 0.2146529938,
+        "low": 0.2091998835,
+        "mean": 0.211969096
+      },
+      "status.order7.tv": {
+        "high": 0.8446299797,
+        "low": 0.8237503209,
+        "mean": 0.834242274
+      },
+      "status.winners_minus_single.bits": {
+        "high": -0.0895968418,
+        "low": -0.0927773775,
+        "mean": -0.0911677822
+      },
+      "status.winners_minus_single.tv": {
+        "high": -0.1206291963,
+        "low": -0.1267729642,
+        "mean": -0.1237398777
+      },
+      "wording.bits": {
+        "high": 0.200288458,
+        "low": 0.197340273,
+        "mean": 0.1987959118
+      },
+      "wording.tv": {
+        "high": 0.6944434293,
+        "low": 0.6891519604,
+        "mean": 0.6918174682
+      }
+    },
+    "n": 6051
+  },
+  "731421": {
+    "estimates": {
+      "en.wording.bits": {
+        "high": 0.2188361311,
+        "low": 0.2171520768,
+        "mean": 0.2180089035
+      },
+      "en.wording.tv": {
+        "high": 0.7884224736,
+        "low": 0.7826539278,
+        "mean": 0.7854486862
+      },
+      "en_full.order.bits": {
+        "high": 0.2593713631,
+        "low": 0.2569465905,
+        "mean": 0.2582166171
+      },
+      "en_full.order.tv": {
+        "high": 0.8550761774,
+        "low": 0.8503003945,
+        "mean": 0.8527339047
+      },
+      "en_full.ties": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "en_status.order.bits": {
+        "high": 0.2893703505,
+        "low": 0.2858519749,
+        "mean": 0.2876325047
+      },
+      "en_status.order.tv": {
+        "high": 0.9059163621,
+        "low": 0.9022039266,
+        "mean": 0.9040595415
+      },
+      "en_status.ties": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "full.kernel_minus_single.bits": {
+        "high": -0.1627882112,
+        "low": -0.1656753052,
+        "mean": -0.1642187242
+      },
+      "full.kernel_minus_single.tv": {
+        "high": -0.5614920625,
+        "low": -0.5718309629,
+        "mean": -0.5666418774
+      },
+      "full.language.bits": {
+        "high": 0.1720053314,
+        "low": 0.1694862314,
+        "mean": 0.1707259131
+      },
+      "full.language.tv": {
+        "high": 0.5999674304,
+        "low": 0.5937049436,
+        "mean": 0.5967195505
+      },
+      "full.language_minus_order.bits": {
+        "high": -0.0736475954,
+        "low": -0.0754044679,
+        "mean": -0.074559695
+      },
+      "full.language_minus_order.tv": {
+        "high": -0.2208273673,
+        "low": -0.2258372394,
+        "mean": -0.2234223387
+      },
+      "full.mean_kernel.bits": {
+        "high": 0.0073437569,
+        "low": 0.0056485329,
+        "mean": 0.0065071889
+      },
+      "full.mean_kernel.tv": {
+        "high": 0.0340557703,
+        "low": 0.0260138372,
+        "mean": 0.0300776731
+      },
+      "full.mean_winners.bits": {
+        "high": 0.1092114602,
+        "low": 0.1073638479,
+        "mean": 0.1082878863
+      },
+      "full.mean_winners.tv": {
+        "high": 0.4766000068,
+        "low": 0.4702112918,
+        "mean": 0.4734134854
+      },
+      "full.order.bits": {
+        "high": 0.2466159375,
+        "low": 0.2439540904,
+        "mean": 0.245285608
+      },
+      "full.order.tv": {
+        "high": 0.8219112861,
+        "low": 0.8182336595,
+        "mean": 0.8201418892
+      },
+      "full.order0.bits": {
+        "high": 0.2951576528,
+        "low": 0.2896763834,
+        "mean": 0.2923896877
+      },
+      "full.order0.tv": {
+        "high": 0.9595534379,
+        "low": 0.9504928388,
+        "mean": 0.9550487523
+      },
+      "full.order1.bits": {
+        "high": 0.1129700972,
+        "low": 0.106415864,
+        "mean": 0.109754586
+      },
+      "full.order1.tv": {
+        "high": 0.4654080825,
+        "low": 0.4395442345,
+        "mean": 0.452982978
+      },
+      "full.order2.bits": {
+        "high": 0.0553280352,
+        "low": 0.0499955401,
+        "mean": 0.0525946125
+      },
+      "full.order2.tv": {
+        "high": 0.2467776066,
+        "low": 0.2243390156,
+        "mean": 0.2353330028
+      },
+      "full.order3.bits": {
+        "high": 0.2852257255,
+        "low": 0.2742865835,
+        "mean": 0.2797884647
+      },
+      "full.order3.tv": {
+        "high": 0.9249908812,
+        "low": 0.902920987,
+        "mean": 0.9137332672
+      },
+      "full.order4.bits": {
+        "high": 0.1215596739,
+        "low": 0.1118672419,
+        "mean": 0.1167782185
+      },
+      "full.order4.tv": {
+        "high": 0.4036860825,
+        "low": 0.379112284,
+        "mean": 0.3913402743
+      },
+      "full.order5.bits": {
+        "high": 0.2184557136,
+        "low": 0.2080976822,
+        "mean": 0.2132705338
+      },
+      "full.order5.tv": {
+        "high": 0.7504838019,
+        "low": 0.7233322739,
+        "mean": 0.7369029912
+      },
+      "full.order6.bits": {
+        "high": 0.0676125982,
+        "low": 0.0603910963,
+        "mean": 0.0639357131
+      },
+      "full.order6.tv": {
+        "high": 0.2470983922,
+        "low": 0.2212081938,
+        "mean": 0.2340109073
+      },
+      "full.order7.bits": {
+        "high": 0.2433017189,
+        "low": 0.2315859247,
+        "mean": 0.2372954883
+      },
+      "full.order7.tv": {
+        "high": 0.8709900156,
+        "low": 0.8385468985,
+        "mean": 0.8544042307
+      },
+      "full.winners_minus_single.bits": {
+        "high": -0.0608180912,
+        "low": -0.064050283,
+        "mean": -0.0624380268
+      },
+      "full.winners_minus_single.tv": {
+        "high": -0.1206946039,
+        "low": -0.1259208507,
+        "mean": -0.1233060651
+      },
+      "ko.wording.bits": {
+        "high": 0.1804913454,
+        "low": 0.1768954254,
+        "mean": 0.1786946373
+      },
+      "ko.wording.tv": {
+        "high": 0.5988683952,
+        "low": 0.5909898889,
+        "mean": 0.5950049579
+      },
+      "ko_full.order.bits": {
+        "high": 0.2348790492,
+        "low": 0.2298100355,
+        "mean": 0.232354599
+      },
+      "ko_full.order.tv": {
+        "high": 0.7913346645,
+        "low": 0.7834834029,
+        "mean": 0.7875498737
+      },
+      "ko_full.ties": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "ko_status.order.bits": {
+        "high": 0.308015924,
+        "low": 0.3041759763,
+        "mean": 0.3060540466
+      },
+      "ko_status.order.tv": {
+        "high": 0.9346284987,
+        "low": 0.9329158849,
+        "mean": 0.9337417664
+      },
+      "ko_status.ties": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "status.kernel_minus_single.bits": {
+        "high": -0.2087577644,
+        "low": -0.2145870882,
+        "mean": -0.2116824698
+      },
+      "status.kernel_minus_single.tv": {
+        "high": -0.62414551,
+        "low": -0.6438850179,
+        "mean": -0.6340894067
+      },
+      "status.language.bits": {
+        "high": 0.2264301711,
+        "low": 0.2219052592,
+        "mean": 0.2241184308
+      },
+      "status.language.tv": {
+        "high": 0.723704091,
+        "low": 0.7154686276,
+        "mean": 0.7195298298
+      },
+      "status.language_minus_order.bits": {
+        "high": -0.0715103177,
+        "low": -0.073880407,
+        "mean": -0.0727248448
+      },
+      "status.language_minus_order.tv": {
+        "high": -0.1944755027,
+        "low": -0.2042694237,
+        "mean": -0.1993708242
+      },
+      "status.mean_kernel.bits": {
+        "high": 0.0136531414,
+        "low": 0.0112463144,
+        "mean": 0.012435961
+      },
+      "status.mean_kernel.tv": {
+        "high": 0.0933491974,
+        "low": 0.0776769342,
+        "mean": 0.0854404231
+      },
+      "status.mean_winners.bits": {
+        "high": 0.1345913776,
+        "low": 0.1320087217,
+        "mean": 0.1332966658
+      },
+      "status.mean_winners.tv": {
+        "high": 0.601206364,
+        "low": 0.5890783182,
+        "mean": 0.5951702198
+      },
+      "status.order.bits": {
+        "high": 0.2985016491,
+        "low": 0.2952100151,
+        "mean": 0.2968432756
+      },
+      "status.order.tv": {
+        "high": 0.9201274224,
+        "low": 0.9177139399,
+        "mean": 0.918900654
+      },
+      "status.order0.bits": {
+        "high": 0.1474076823,
+        "low": 0.1369073299,
+        "mean": 0.1420219798
+      },
+      "status.order0.tv": {
+        "high": 0.5818556007,
+        "low": 0.5467197973,
+        "mean": 0.5637084779
+      },
+      "status.order1.bits": {
+        "high": 0.1144094427,
+        "low": 0.1047683258,
+        "mean": 0.1095893241
+      },
+      "status.order1.tv": {
+        "high": 0.471151001,
+        "low": 0.432135596,
+        "mean": 0.4516608825
+      },
+      "status.order2.bits": {
+        "high": 0.0781433728,
+        "low": 0.0712824865,
+        "mean": 0.0746777392
+      },
+      "status.order2.tv": {
+        "high": 0.2877244329,
+        "low": 0.2668850197,
+        "mean": 0.2776400595
+      },
+      "status.order3.bits": {
+        "high": 0.3575899232,
+        "low": 0.3473026448,
+        "mean": 0.3524830607
+      },
+      "status.order3.tv": {
+        "high": 0.9709802887,
+        "low": 0.9593788021,
+        "mean": 0.9656255164
+      },
+      "status.order4.bits": {
+        "high": 0.3562735922,
+        "low": 0.3488037347,
+        "mean": 0.3525450339
+      },
+      "status.order4.tv": {
+        "high": 0.9867946609,
+        "low": 0.9787440235,
+        "mean": 0.9829780202
+      },
+      "status.order5.bits": {
+        "high": 0.3237023461,
+        "low": 0.3021587055,
+        "mean": 0.3128408528
+      },
+      "status.order5.tv": {
+        "high": 0.7575263876,
+        "low": 0.7243177026,
+        "mean": 0.7407040159
+      },
+      "status.order6.bits": {
+        "high": 0.2386925167,
+        "low": 0.2353060837,
+        "mean": 0.2369649645
+      },
+      "status.order6.tv": {
+        "high": 0.9465121146,
+        "low": 0.9331407399,
+        "mean": 0.9396793918
+      },
+      "status.order7.bits": {
+        "high": 0.2140045963,
+        "low": 0.2097496976,
+        "mean": 0.2118244918
+      },
+      "status.order7.tv": {
+        "high": 0.8424775127,
+        "low": 0.8265525236,
+        "mean": 0.834242274
+      },
+      "status.winners_minus_single.bits": {
+        "high": -0.0893088322,
+        "low": -0.0924099961,
+        "mean": -0.090821765
+      },
+      "status.winners_minus_single.tv": {
+        "high": -0.1211016011,
+        "low": -0.1276994863,
+        "mean": -0.12435961
+      },
+      "wording.bits": {
+        "high": 0.1993496084,
+        "low": 0.1973481923,
+        "mean": 0.1983517704
+      },
+      "wording.tv": {
+        "high": 0.6921905572,
+        "low": 0.6881763037,
+        "mean": 0.690226822
+      }
+    },
+    "n": 6051
+  },
+  "model": "full",
+  "templates": "024afc5954dc0f8211cabfd517bbac193804f86d7b2311cedd091d6801f0e894",
+  "vectors": "95041a790ca9a49cc2554032d74327bb4546d1939b6f658cc67fd780c9e7d21c"
+}

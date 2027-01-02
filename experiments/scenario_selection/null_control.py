@@ -10,7 +10,7 @@ import note_selection as ns
 METHODS = ("original", "centered")
 
 
-def permutation(pairs, groups, repeats, seed):
+def permutation_draws(groups, repeats, seed):
     """Use independent tie draws; resample both profile distributions jointly."""
     _, ix, sizes = np.unique(groups, return_inverse=True, return_counts=True)
     n = len(sizes)
@@ -44,8 +44,10 @@ def permutation(pairs, groups, repeats, seed):
         independent = (avg[:, 1 : d + 1] * avg[:, d + 1 : 2 * d + 1]).sum(axis=1)
         return np.stack([matched, independent, matched - independent], axis=1)
 
-    est = {k: stats(*pairs[k]) for k in METHODS}
-    est["change"] = est["centered"] - est["original"]
+    return stats
+
+
+def summarize(est):
     results = {}
     for k, v in est.items():
         lo, hi = np.quantile(v[1:], [0.025, 0.975], axis=0)
@@ -56,6 +58,13 @@ def permutation(pairs, groups, repeats, seed):
             )
         }
     return results
+
+
+def permutation(pairs, groups, repeats, seed):
+    stats = permutation_draws(groups, repeats, seed)
+    est = {k: stats(*pairs[k]) for k in METHODS}
+    est["change"] = est["centered"] - est["original"]
+    return summarize(est)
 
 
 def control(p, obs, m, sites):

@@ -131,3 +131,61 @@ def test_reports():
                 )
             m = [b["language.vector." + str(q)]["mean"] for q in (1e-9, 1e-7, 1e-5)]
             assert 0 <= m[0] <= m[1] <= m[2] <= 1
+
+
+def test_language_reports():
+    d = read("source-language")
+    null = read("null")
+    assert set(d) == {"731421", "4753802"}
+    for key, s in d.items():
+        assert s["seed"] == int(key) and s["n"] == 6051
+        assert 0 <= s["max_residual"] <= 1e-7
+        assert s["vectors"] == null["vectors"]
+        for m in ("e5", "full", "mini"):
+            baseline = read("wording-" + m)[key]["statistics"]
+            d0 = s["estimates"][m]
+            paired(d0)
+            for source in ss.SOURCES:
+                v = d0[source]
+                scores = s["pairs"][m][source]
+
+                def mean(name, r=v):
+                    return r[name]["mean"]
+
+                assert (
+                    0
+                    <= mean("common")
+                    <= mean("first") + 1e-8
+                    <= mean("second") + 2e-8
+                    <= 1 + 3e-8
+                )
+                assert abs(mean("extra") - mean("second") + mean("first")) < 1e-8
+                for tag in ("original", "centered"):
+                    z = scores[tag]
+                    assert abs(mean(tag + ".matched") - z["matched"]["mean"]) < 1e-8
+                    assert (
+                        abs(
+                            z["matched"]["mean"]
+                            - z["shuffled"]["mean"]
+                            - z["gap"]["mean"]
+                        )
+                        < 1e-8
+                    )
+                    assert (
+                        -1e-8
+                        <= 1 - mean(tag + ".tv") - mean(tag + ".matched")
+                        <= mean("en." + tag + ".tie")
+                        + mean("ko." + tag + ".tie")
+                        + 1e-8
+                    )
+                if source == "age_sex":
+                    ref = null[key][m]["pairs"]["full_forward"]
+                    assert scores == ref
+                    for name, b in (
+                        ("common", "common.mixture.cost"),
+                        ("first", "common.preserve.cost"),
+                        ("second", "extended.pairs"),
+                        ("original.tv", "language.full_forward.tv"),
+                    ):
+                        for stat in ("mean", "low", "high"):
+                            assert abs(v[name][stat] - baseline[b][stat]) < 2e-8

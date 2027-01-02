@@ -1,0 +1,1014 @@
+{
+  "4753802": {
+    "estimates": {
+      "full.average.both_zero": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "full.average.en.error": {
+        "high": 0.3088794799,
+        "low": 0.2879878669,
+        "mean": 0.2985663527
+      },
+      "full.average.en.tie": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "full.average.en.zero": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "full.average.ko.error": {
+        "high": 0.2756405692,
+        "low": 0.254285735,
+        "mean": 0.2649148901
+      },
+      "full.average.ko.tie": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "full.average.ko.zero": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "full.change.both_zero": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "full.change.en.error": {
+        "high": -0.0468274224,
+        "low": -0.0594048843,
+        "mean": -0.0530258428
+      },
+      "full.change.en.tie": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "full.change.en.zero": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "full.change.ko.error": {
+        "high": -0.0558601648,
+        "low": -0.0643445033,
+        "mean": -0.060093373
+      },
+      "full.change.ko.tie": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "full.change.ko.zero": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "full.single.both_zero": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "full.single.en.error": {
+        "high": 0.3575678849,
+        "low": 0.3453338176,
+        "mean": 0.3515921955
+      },
+      "full.single.en.tie": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "full.single.en.zero": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "full.single.ko.error": {
+        "high": 0.3322601521,
+        "low": 0.3175709708,
+        "mean": 0.3250082631
+      },
+      "full.single.ko.tie": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "full.single.ko.zero": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "status.average.both_zero": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "status.average.en.error": {
+        "high": 0.257878767,
+        "low": 0.2372895977,
+        "mean": 0.2475004132
+      },
+      "status.average.en.tie": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "status.average.en.zero": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "status.average.ko.error": {
+        "high": 0.2794472886,
+        "low": 0.2588840451,
+        "mean": 0.2692943315
+      },
+      "status.average.ko.tie": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "status.average.ko.zero": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "status.change.both_zero": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "status.change.en.error": {
+        "high": -0.0821234299,
+        "low": -0.0907713343,
+        "mean": -0.0864758924
+      },
+      "status.change.en.tie": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "status.change.en.zero": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "status.change.ko.error": {
+        "high": -0.0234547166,
+        "low": -0.0311255147,
+        "mean": -0.027278549
+      },
+      "status.change.ko.tie": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "status.change.ko.zero": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "status.single.both_zero": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "status.single.en.error": {
+        "high": 0.3403611761,
+        "low": 0.3275094861,
+        "mean": 0.3339763056
+      },
+      "status.single.en.tie": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "status.single.en.zero": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "status.single.ko.error": {
+        "high": 0.3051237809,
+        "low": 0.2879389756,
+        "mean": 0.2965728805
+      },
+      "status.single.ko.tie": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "status.single.ko.zero": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      }
+    },
+    "n": 6051,
+    "pairs": {
+      "full": {
+        "average": {
+          "gap": {
+            "high": 0.0160643513,
+            "low": 0.0106439567,
+            "mean": 0.0133757022
+          },
+          "matched": {
+            "high": 0.1242255647,
+            "low": 0.1007627654,
+            "mean": 0.1122128574
+          },
+          "shuffled": {
+            "high": 0.1109171586,
+            "low": 0.0871582846,
+            "mean": 0.0988371552
+          }
+        },
+        "change": {
+          "gap": {
+            "high": 0.0003925066,
+            "low": -0.005186048,
+            "mean": -0.0023983533
+          },
+          "matched": {
+            "high": 0.0350129533,
+            "low": 0.0152796566,
+            "mean": 0.0248306065
+          },
+          "shuffled": {
+            "high": 0.0376567592,
+            "low": 0.0171528171,
+            "mean": 0.0272289598
+          }
+        },
+        "single": {
+          "gap": {
+            "high": 0.0172778034,
+            "low": 0.0142097532,
+            "mean": 0.0157740555
+          },
+          "matched": {
+            "high": 0.0905895687,
+            "low": 0.0840713905,
+            "mean": 0.0873822509
+          },
+          "shuffled": {
+            "high": 0.0743010206,
+            "low": 0.0689693121,
+            "mean": 0.0716081953
+          }
+        }
+      },
+      "status": {
+        "average": {
+          "gap": {
+            "high": 0.1522298069,
+            "low": 0.1368913663,
+            "mean": 0.1448350618
+          },
+          "matched": {
+            "high": 0.5024596995,
+            "low": 0.4622407461,
+            "mean": 0.4819038176
+          },
+          "shuffled": {
+            "high": 0.3606832472,
+            "low": 0.3156909215,
+            "mean": 0.3370687557
+          }
+        },
+        "change": {
+          "gap": {
+            "high": 0.1266054224,
+            "low": 0.110793367,
+            "mean": 0.1189787955
+          },
+          "matched": {
+            "high": 0.4367679065,
+            "low": 0.4005901033,
+            "mean": 0.4183399438
+          },
+          "shuffled": {
+            "high": 0.321200599,
+            "low": 0.2797009934,
+            "mean": 0.2993611483
+          }
+        },
+        "single": {
+          "gap": {
+            "high": 0.0273401159,
+            "low": 0.0242534132,
+            "mean": 0.0258562663
+          },
+          "matched": {
+            "high": 0.0670247661,
+            "low": 0.0601529861,
+            "mean": 0.0635638737
+          },
+          "shuffled": {
+            "high": 0.0401150711,
+            "low": 0.035501506,
+            "mean": 0.0377076074
+          }
+        }
+      }
+    },
+    "peaks": {
+      "full.average.en.peak": 0.8049909106,
+      "full.average.ko.peak": 0.8935713105,
+      "full.change.en.peak": 0.3515328045,
+      "full.change.ko.peak": 0.3062923484,
+      "full.single.en.peak": 0.4534581061,
+      "full.single.ko.peak": 0.5872789622,
+      "status.average.en.peak": 0.5217319451,
+      "status.average.ko.peak": 0.721037845,
+      "status.change.en.peak": 0.071165923,
+      "status.change.ko.peak": -0.0272888779,
+      "status.single.en.peak": 0.4505660221,
+      "status.single.ko.peak": 0.7483267229
+    }
+  },
+  "731421": {
+    "estimates": {
+      "full.average.both_zero": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "full.average.en.error": {
+        "high": 0.309762085,
+        "low": 0.2887371739,
+        "mean": 0.2995372666
+      },
+      "full.average.en.tie": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "full.average.en.zero": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "full.average.ko.error": {
+        "high": 0.2752661071,
+        "low": 0.2537392265,
+        "mean": 0.2645637085
+      },
+      "full.average.ko.tie": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "full.average.ko.zero": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "full.change.both_zero": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "full.change.en.error": {
+        "high": -0.0468110352,
+        "low": -0.0599174769,
+        "mean": -0.0532814824
+      },
+      "full.change.en.tie": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "full.change.en.zero": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "full.change.ko.error": {
+        "high": -0.0568354537,
+        "low": -0.0661194289,
+        "mean": -0.061539415
+      },
+      "full.change.ko.tie": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "full.change.ko.zero": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "full.single.both_zero": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "full.single.en.error": {
+        "high": 0.3588974136,
+        "low": 0.3465627268,
+        "mean": 0.352818749
+      },
+      "full.single.en.tie": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "full.single.en.zero": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "full.single.ko.error": {
+        "high": 0.3333516647,
+        "low": 0.3187414056,
+        "mean": 0.3261031235
+      },
+      "full.single.ko.tie": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "full.single.ko.zero": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "status.average.both_zero": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "status.average.en.error": {
+        "high": 0.2584984111,
+        "low": 0.2382423073,
+        "mean": 0.2484300116
+      },
+      "status.average.en.tie": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "status.average.en.zero": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "status.average.ko.error": {
+        "high": 0.2802915199,
+        "low": 0.259126928,
+        "mean": 0.2697488019
+      },
+      "status.average.ko.tie": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "status.average.ko.zero": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "status.change.both_zero": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "status.change.en.error": {
+        "high": -0.08117354,
+        "low": -0.0893079869,
+        "mean": -0.0852209346
+      },
+      "status.change.en.tie": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "status.change.en.zero": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "status.change.ko.error": {
+        "high": -0.0232773154,
+        "low": -0.0308252285,
+        "mean": -0.027040985
+      },
+      "status.change.ko.tie": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "status.change.ko.zero": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "status.single.both_zero": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "status.single.en.error": {
+        "high": 0.3404730515,
+        "low": 0.326904178,
+        "mean": 0.3336509461
+      },
+      "status.single.en.tie": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "status.single.en.zero": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "status.single.ko.error": {
+        "high": 0.3054991869,
+        "low": 0.2880451603,
+        "mean": 0.2967897868
+      },
+      "status.single.ko.tie": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "status.single.ko.zero": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      }
+    },
+    "n": 6051,
+    "pairs": {
+      "full": {
+        "average": {
+          "gap": {
+            "high": 0.0158390253,
+            "low": 0.0101580189,
+            "mean": 0.0129877149
+          },
+          "matched": {
+            "high": 0.118187698,
+            "low": 0.0984983344,
+            "mean": 0.1087423566
+          },
+          "shuffled": {
+            "high": 0.1051137362,
+            "low": 0.0861623132,
+            "mean": 0.0957546417
+          }
+        },
+        "change": {
+          "gap": {
+            "high": -0.0001640441,
+            "low": -0.0065042932,
+            "mean": -0.003433777
+          },
+          "matched": {
+            "high": 0.0278790266,
+            "low": 0.0116415245,
+            "mean": 0.0203272186
+          },
+          "shuffled": {
+            "high": 0.0313722055,
+            "low": 0.0156050855,
+            "mean": 0.0237609956
+          }
+        },
+        "single": {
+          "gap": {
+            "high": 0.0178770472,
+            "low": 0.0149050621,
+            "mean": 0.0164214919
+          },
+          "matched": {
+            "high": 0.0917754148,
+            "low": 0.0850588875,
+            "mean": 0.088415138
+          },
+          "shuffled": {
+            "high": 0.0746901362,
+            "low": 0.0693343807,
+            "mean": 0.0719936461
+          }
+        }
+      },
+      "status": {
+        "average": {
+          "gap": {
+            "high": 0.146290024,
+            "low": 0.1317955497,
+            "mean": 0.1394442343
+          },
+          "matched": {
+            "high": 0.493333424,
+            "low": 0.4528330416,
+            "mean": 0.4733101967
+          },
+          "shuffled": {
+            "high": 0.3573887097,
+            "low": 0.3120637441,
+            "mean": 0.3338659624
+          }
+        },
+        "change": {
+          "gap": {
+            "high": 0.1215939294,
+            "low": 0.1062788484,
+            "mean": 0.1142932467
+          },
+          "matched": {
+            "high": 0.4273921621,
+            "low": 0.3918353629,
+            "mean": 0.4097256652
+          },
+          "shuffled": {
+            "high": 0.3166611324,
+            "low": 0.2753516899,
+            "mean": 0.2954324185
+          }
+        },
+        "single": {
+          "gap": {
+            "high": 0.0267128155,
+            "low": 0.023433542,
+            "mean": 0.0251509876
+          },
+          "matched": {
+            "high": 0.0673998781,
+            "low": 0.059716404,
+            "mean": 0.0635845315
+          },
+          "shuffled": {
+            "high": 0.0410688784,
+            "low": 0.0360152916,
+            "mean": 0.0384335439
+          }
+        }
+      }
+    },
+    "peaks": {
+      "full.average.en.peak": 0.8144108412,
+      "full.average.ko.peak": 0.8957197157,
+      "full.change.en.peak": 0.362481408,
+      "full.change.ko.peak": 0.3110642869,
+      "full.single.en.peak": 0.4519294332,
+      "full.single.ko.peak": 0.5846554289,
+      "status.average.en.peak": 0.522227731,
+      "status.average.ko.peak": 0.7256651793,
+      "status.change.en.peak": 0.0721574946,
+      "status.change.ko.peak": -0.0271029582,
+      "status.single.en.peak": 0.4500702363,
+      "status.single.ko.peak": 0.7527681375
+    }
+  },
+  "model": "mini",
+  "positions": "c316a48274116f8011754b1fdc3f143e10f6ac73c32dbe7fd1542ad390208fac",
+  "split": {
+    "centered": {
+      "bank": {
+        "high": 0.0020796738,
+        "low": 0.0006077117,
+        "mean": 0.0013220955
+      },
+      "cross": {
+        "high": 0.0021357065,
+        "low": 0.0006441876,
+        "mean": 0.0013220955
+      },
+      "en_self": {
+        "high": 0.0051975484,
+        "low": 0.0013960707,
+        "mean": 0.0031374096
+      },
+      "ko_self": {
+        "high": 0.1898647008,
+        "low": 0.1675540028,
+        "mean": 0.1791377161
+      },
+      "recipient": {
+        "high": 0.0009912007,
+        "low": -0.0003536367,
+        "mean": 0.0002788915
+      },
+      "same": {
+        "high": 0.0037470464,
+        "low": 0.0015778192,
+        "mean": 0.002644191
+      },
+      "shuffled": {
+        "high": 0.0013762132,
+        "low": 0.0007413894,
+        "mean": 0.001043204
+      }
+    },
+    "forward": {
+      "bank": {
+        "high": 0.0006770588,
+        "low": 0.0,
+        "mean": 0.0002478929
+      },
+      "cross": {
+        "high": 0.0002641787,
+        "low": 0.0,
+        "mean": 8.2631e-05
+      },
+      "en_self": {
+        "high": 0.2091494411,
+        "low": 0.1814686959,
+        "mean": 0.1953107996
+      },
+      "ko_self": {
+        "high": 0.0996731982,
+        "low": 0.0753516491,
+        "mean": 0.0876087111
+      },
+      "recipient": {
+        "high": -0.0002135661,
+        "low": -0.0007043509,
+        "mean": -0.0004485233
+      },
+      "same": {
+        "high": 0.0007830513,
+        "low": 0.0,
+        "mean": 0.0003305239
+      },
+      "shuffled": {
+        "high": 0.0007544983,
+        "low": 0.0003513534,
+        "mean": 0.0005311542
+      }
+    },
+    "full.average": {
+      "bank": {
+        "high": 0.0064247904,
+        "low": 0.0024636788,
+        "mean": 0.0044620724
+      },
+      "cross": {
+        "high": 0.1150069418,
+        "low": 0.0971972109,
+        "mean": 0.1060155346
+      },
+      "en_self": {
+        "high": 0.0539788414,
+        "low": 0.0326391697,
+        "mean": 0.0436061559
+      },
+      "ko_self": {
+        "high": 0.0667922043,
+        "low": 0.0510111855,
+        "mean": 0.0590461985
+      },
+      "recipient": {
+        "high": 0.0109260285,
+        "low": 0.0066086421,
+        "mean": 0.0087274473
+      },
+      "same": {
+        "high": 0.1198637854,
+        "low": 0.1013602581,
+        "mean": 0.110477607
+      },
+      "shuffled": {
+        "high": 0.1068249502,
+        "low": 0.0882599709,
+        "mean": 0.0972880873
+      }
+    },
+    "full.change": {
+      "bank": {
+        "high": -0.0088181844,
+        "low": -0.0129887249,
+        "mean": -0.0108969592
+      },
+      "cross": {
+        "high": 0.0408945032,
+        "low": 0.026072212,
+        "mean": 0.0334758718
+      },
+      "en_self": {
+        "high": -0.0479807429,
+        "low": -0.0682260285,
+        "mean": -0.058357177
+      },
+      "ko_self": {
+        "high": -0.0499737096,
+        "low": -0.0651025482,
+        "mean": -0.0578533923
+      },
+      "recipient": {
+        "high": 0.0102026702,
+        "low": 0.005803782,
+        "mean": 0.0079922095
+      },
+      "same": {
+        "high": 0.0299488157,
+        "low": 0.0152905221,
+        "mean": 0.0225789126
+      },
+      "shuffled": {
+        "high": 0.0332168118,
+        "low": 0.0179433669,
+        "mean": 0.0254836622
+      }
+    },
+    "full.single": {
+      "bank": {
+        "high": 0.0164244909,
+        "low": 0.0142045236,
+        "mean": 0.0153590316
+      },
+      "cross": {
+        "high": 0.0750777255,
+        "low": 0.0700382059,
+        "mean": 0.0725396629
+      },
+      "en_self": {
+        "high": 0.1073041658,
+        "low": 0.0963991735,
+        "mean": 0.1019633329
+      },
+      "ko_self": {
+        "high": 0.1214059701,
+        "low": 0.1121688462,
+        "mean": 0.1168995908
+      },
+      "recipient": {
+        "high": 0.0015816132,
+        "low": -4.69238e-05,
+        "mean": 0.0007352378
+      },
+      "same": {
+        "high": 0.0909198155,
+        "low": 0.0849939509,
+        "mean": 0.0878986944
+      },
+      "shuffled": {
+        "high": 0.0743196717,
+        "low": 0.0693327222,
+        "mean": 0.0718044251
+      }
+    },
+    "status.average": {
+      "bank": {
+        "high": 0.0388261125,
+        "low": 0.0312498648,
+        "mean": 0.0349529003
+      },
+      "cross": {
+        "high": 0.4610439125,
+        "low": 0.4243645087,
+        "mean": 0.4426541068
+      },
+      "en_self": {
+        "high": 0.2813707974,
+        "low": 0.2571936186,
+        "mean": 0.2695117721
+      },
+      "ko_self": {
+        "high": 0.1285509845,
+        "low": 0.1033477092,
+        "mean": 0.1162316913
+      },
+      "recipient": {
+        "high": 0.1141898595,
+        "low": 0.0996392239,
+        "mean": 0.1071703472
+      },
+      "same": {
+        "high": 0.4957802845,
+        "low": 0.4591359886,
+        "mean": 0.4776070071
+      },
+      "shuffled": {
+        "high": 0.3577535783,
+        "low": 0.3150190172,
+        "mean": 0.3354837596
+      }
+    },
+    "status.change": {
+      "bank": {
+        "high": 0.0283400553,
+        "low": 0.0200594868,
+        "mean": 0.0241075855
+      },
+      "cross": {
+        "high": 0.4064256197,
+        "low": 0.3736124116,
+        "mean": 0.389925219
+      },
+      "en_self": {
+        "high": 0.108934676,
+        "low": 0.0894602086,
+        "mean": 0.0991321672
+      },
+      "ko_self": {
+        "high": 0.0247749163,
+        "low": 0.0042758584,
+        "mean": 0.014589074
+      },
+      "recipient": {
+        "high": 0.0998533319,
+        "low": 0.0847223543,
+        "mean": 0.0925084401
+      },
+      "same": {
+        "high": 0.4302764664,
+        "low": 0.3978009059,
+        "mean": 0.4140328045
+      },
+      "shuffled": {
+        "high": 0.3177382086,
+        "low": 0.2788323429,
+        "mean": 0.2974167788
+      }
+    },
+    "status.single": {
+      "bank": {
+        "high": 0.0117752612,
+        "low": 0.0099290478,
+        "mean": 0.0108453148
+      },
+      "cross": {
+        "high": 0.0558509995,
+        "low": 0.0495250579,
+        "mean": 0.0527288878
+      },
+      "en_self": {
+        "high": 0.175947522,
+        "low": 0.1639256545,
+        "mean": 0.1703796048
+      },
+      "ko_self": {
+        "high": 0.1068908404,
+        "low": 0.0962244926,
+        "mean": 0.1016426172
+      },
+      "recipient": {
+        "high": 0.0157702903,
+        "low": 0.0134836318,
+        "mean": 0.014661907
+      },
+      "same": {
+        "high": 0.0669823381,
+        "low": 0.0601047411,
+        "mean": 0.0635742026
+      },
+      "shuffled": {
+        "high": 0.0404049579,
+        "low": 0.0359229541,
+        "mean": 0.0380669808
+      }
+    },
+    "uniform": {
+      "bank": {
+        "high": 0.0037514954,
+        "low": 0.0036943602,
+        "mean": 0.0037233917
+      },
+      "cross": {
+        "high": 0.0421737801,
+        "low": 0.040976635,
+        "mean": 0.0415789797
+      },
+      "en_self": {
+        "high": 0.0011951061,
+        "low": 0.001089921,
+        "mean": 0.001145783
+      },
+      "ko_self": {
+        "high": 0.0011951061,
+        "low": 0.001089921,
+        "mean": 0.001145783
+      },
+      "recipient": {
+        "high": 0.0011951061,
+        "low": 0.001089921,
+        "mean": 0.001145783
+      },
+      "same": {
+        "high": 0.0458954518,
+        "low": 0.0447121019,
+        "mean": 0.0453023714
+      },
+      "shuffled": {
+        "high": 0.0410590712,
+        "low": 0.0398324339,
+        "mean": 0.0404331967
+      }
+    }
+  },
+  "vectors": "d0243f8fed7fcd6ecaa87359051d9614bc27ebdae7010057641d1992f4c2709d"
+}

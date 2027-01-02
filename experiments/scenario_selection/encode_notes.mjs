@@ -28,7 +28,12 @@ function importCheckedSource(chunk) {
   return import('data:text/javascript;base64,' + chunk.toString('base64'))
 }
 
-async function load(name, packFile, extra, notes) {
+const positionDigests = {
+  e5: 'caaa5e4913a9d8f2338c8844acc19475556e575ae0fddbd5964db7c9be930d9a',
+  mini: '743a3b2dbee4841e7105dfa9b4fb8be247ca3bb2c886ad2d8a48064a910ee4e7',
+}
+
+async function load(name, packFile, extra, notes, positions) {
   const pack = checked(packFile, checksums.pack)
   let offset = 0
   const [runtime, encoder, wasm, vocabulary, weights] = [
@@ -50,7 +55,7 @@ async function load(name, packFile, extra, notes) {
   const tokenizer = new Tokenizer(JSON.parse(vocab.toString()), {})
   const ids = notes.map((s) => tokenizer.encode((mini ? '' : 'query: ') + s).ids)
   const digest = createHash('sha256').update(JSON.stringify(ids)).digest('hex')
-  assert.equal(digest, tokenDigests[mini ? 'mini' : 'e5'])
+  assert.equal(digest, (positions ? positionDigests : tokenDigests)[mini ? 'mini' : 'e5'])
   console.log('Token IDs verified', digest)
   const byNote = new Map(notes.map((s, i) => [s, ids[i]]))
   ort.env.wasm.numThreads = 1
@@ -190,24 +195,93 @@ function makeNotes() {
   return batches
 }
 
+// Balanced orders (each position and directed adjacent pair used once).
+const starts = [0, 1, 7, 2, 6, 3, 5, 4]
+const status = {
+  en: ['Not recorded', 'Recorded'],
+  ko: ['기록 없음', '기록 있음'],
+}
+function decodeStatus(text, lang) {
+  const lexicon = new Map()
+  words[lang].forEach((word, j) => {
+    for (const [b, value] of status[lang].entries())
+      lexicon.set(value + ': ' + word, [j, b])
+  })
+  assert.ok(text.endsWith('.'))
+  let code = 0
+  let seen = 0
+  for (const phrase of text.slice(0, -1).split('. ')) {
+    assert.ok(lexicon.has(phrase))
+    const [j, b] = lexicon.get(phrase)
+    assert.equal(seen & (1 << j), 0)
+    seen |= 1 << j
+    if (b) code |= 1 << j
+  }
+  assert.equal(seen, 255)
+  return code
+}
+
+function makePositions() {
+  const orders = starts.map((_, j) => starts.map((k) => (j + k) % 8))
+  const directed = new Set()
+  for (const order of orders) {
+    assert.equal(new Set(order).size, 8)
+    for (let t = 1; t < 8; t++) directed.add(8 * order[t - 1] + order[t])
+  }
+  assert.equal(directed.size, 56)
+  for (let t = 0; t < 8; t++) assert.equal(new Set(orders.map((x) => x[t])).size, 8)
+  const batches = {}
+  for (const lang of ['en', 'ko']) {
+    const item = format[lang]
+    for (const style of ['full', 'status']) {
+      for (const [t, order] of orders.entries()) {
+        const notes = Array.from({ length: 256 }, (_, i) => {
+          const text = order
+            .map((j) => {
+              const word = words[lang][j]
+              const b = (i >> j) & 1
+              return style === 'full'
+                ? word + (b ? item.positive : item.other)
+                : status[lang][b] + ': ' + word + '.'
+            })
+            .join(' ')
+          assert.equal(style === 'full' ? decode(text, lang, 'full') : decodeStatus(text, lang), i)
+          return text
+        })
+        batches[[lang, style, t].join('_')] = notes
+      }
+    }
+  }
+  assert.equal(new Set(Object.values(batches).flat()).size, 8192)
+  return batches
+}
+
 async function main() {
-  const [model, folder, pack] = process.argv.slice(2)
+  const args = process.argv.slice(2)
+  const positions = args[0] === '--positions'
+  const [model, folder, pack] = positions ? args.slice(1) : args
+  const prefix = positions ? 'positions-' : ''
   if (!['verify', 'notes', 'e5', 'mini', 'full'].includes(model))
     throw new Error('Expected verify, notes, e5, mini or full')
-  const batches = makeNotes()
+  const batches = positions ? makePositions() : makeNotes()
   const all = Object.values(batches).flat()
   const raw = JSON.stringify(batches) + '\n'
   const hash = (data) => createHash('sha256').update(data).digest('hex')
-  assert.equal(hash(raw), '7c0c740748353236d0f60aacff58343deb9c683acf00c939f56bd11653e60b91')
+  assert.equal(
+    hash(raw),
+    positions
+      ? '024afc5954dc0f8211cabfd517bbac193804f86d7b2311cedd091d6801f0e894'
+      : '7c0c740748353236d0f60aacff58343deb9c683acf00c939f56bd11653e60b91',
+  )
   console.log('All profiles round trip', all.length, hash(raw))
   if (model === 'verify') return
   if (model === 'notes') {
-    writeFileSync(join(folder, 'notes.json'), raw, { flag: 'wx' })
+    writeFileSync(join(folder, prefix + 'notes.json'), raw, { flag: 'wx' })
     return
   }
-  if (readFileSync(join(folder, 'notes.json'), 'utf8') !== raw)
+  if (readFileSync(join(folder, prefix + 'notes.json'), 'utf8') !== raw)
     throw new Error('Different note order or content')
-  const { vector, finish } = await load(model, pack || join(folder, 'e5.hwml'), folder, all)
+  const { vector, finish } = await load(model, pack || join(folder, 'e5.hwml'), folder, all, positions)
   const cache = new Map()
   const bytes = Buffer.alloc(all.length * 384 * 4)
   let n = 0
@@ -221,7 +295,7 @@ async function main() {
   await finish()
   assert.equal(n * 4, bytes.length)
   console.log('Pooled code vectors', model, hash(bytes))
-  writeFileSync(join(folder, model + '.f32'), bytes, { flag: 'wx' })
+  writeFileSync(join(folder, prefix + model + '.f32'), bytes, { flag: 'wx' })
 }
 
 main().catch((e) => {

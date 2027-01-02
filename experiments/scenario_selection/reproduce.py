@@ -49,7 +49,11 @@ def quick():
     import test_frontier
     import test_geometry
     import test_identification
+    import test_order
     import test_pairs
+    import test_positions
+    import test_probability
+    import test_profiles
     import test_reassignment
     import test_representation
     import test_shared
@@ -69,6 +73,25 @@ def quick():
     test_reassignment.test_report()
     print("  checked exact reassignments, bootstrap units and aggregate reconstruction")
     print("  verified slot scores, Hamming medoids and independent draws")
+    test_profiles.test_examples()
+    test_profiles.test_reports()
+    comparisons, valid = test_profiles.test_profiles()
+    print(
+        f"  checked {comparisons} profile laws against full pair programs, {valid} feasible"
+    )
+    test_order.test_between()
+    test_order.test_same_inputs()
+    test_order.test_reports()
+    test_positions.test_order_invariance()
+    test_positions.test_average_before_selecting()
+    test_positions.test_reports()
+    test_probability.test_groups()
+    test_probability.test_integration()
+    draws = test_probability.test_probability()
+    print(
+        f"  verified balanced orders, bank contrasts and {draws} occupancy probabilities"
+    )
+    test_sources.test_language_reports()
     test_sources.test_matching()
     test_sources.test_reports()
     banks = test_sources.test_explicit()
@@ -257,10 +280,12 @@ def main():
         import agreement_plot
         import identification_plot
         import language_plots
+        import order_plot
 
         language_plots.wording()
         agreement_plot.agreement()
         identification_plot.identification()
+        order_plot.position()
         print("  figures rendered", flush=True)
     print("Checks complete", flush=True)
 

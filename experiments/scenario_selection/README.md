@@ -31,7 +31,7 @@ python -m pip install -r "$pkg/requirements.txt"
 python "$pkg/reproduce.py" --plots "$study/plots"
 ```
 
-The quick run checks the stored analysis and source fingerprints, enumerates small banks, compares the categorical solution with 150 independent linear programs, tests 576 objectives for weighted pairs and 432 joint problems for shared choices, compares 480 exact pair problems, enumerates 192 feature ranges, verifies 288 objectives with bounded weights and renders eight vector figures from aggregate results. With the host repository present it also verifies masking, a finite-sample correction and a synthetic record's three forecasts (42.2%, 47.0%, 45.4%). The last check uses the structured edit, after parsing. No patient files are read in this mode.
+The quick run checks the stored analysis and source fingerprints, enumerates small banks, compares the categorical solution with 150 independent linear programs, tests 576 objectives for weighted pairs and 432 joint problems for shared choices, compares 480 exact pair problems, enumerates 192 feature ranges, verifies 288 objectives with bounded weights and renders nine vector figures from aggregate results. With the host repository present it also verifies masking, a finite-sample correction and a synthetic record's three forecasts (42.2%, 47.0%, 45.4%). The last check uses the structured edit, after parsing. No patient files are read in this mode.
 
 The plot layout uses Liberation Sans. A different font or Matplotlib build can change the PDF bytes. The numerical comparisons are separate. The standalone archive retains the same directory structure and skips checks that need the host model.
 
@@ -117,6 +117,29 @@ python "$pkg/linked.py" --ist "$study/ist" --notes "$notes" --check geometry --c
 * [geometry.json](report/geometry.json) separates constant-free score variation on the grid into first, second and higher orders. Its `bound` is a lower bound on the fraction of expected cosine distance lost when retaining 90% of the gain from selection, for each original scoring rule. All gains compare with a uniform candidate draw. No clinical outcomes are used to choose a scoring rule.
 * `reproduce.py --plots` renders the contrast and checks all statistical figures for out-of-bounds or overlapping text at print scale. See [illustrations](illustrations) for the independent five-case example and two synthetic traces.
 
+## What happens if the eight statements move?
+
+A language change is not the only way to change a description. We used a balanced set of eight orders. Each finding occupies each position once, and each ordered pair of distinct findings occurs once in adjacent positions. The [design](proofs/design-positions.md) was fixed before encoding these strings, after inspecting the original results.
+
+There are two languages and two forms. The full statements put the finding first. The short form puts its recorded status first. All 8,192 strings are distinct and decode back to their original eight entries. Run the following after the original encoder steps. The position files are additional local outputs in the same directory. As before, omit any model you do not need and use a fresh directory for a complete rebuild.
+
+```sh
+node "$pkg/encode_notes.mjs" --positions verify
+node "$pkg/encode_notes.mjs" --positions notes "$notes"
+for model in e5 mini full
+do
+  node "$pkg/encode_notes.mjs" --positions "$model" "$notes"
+  python "$pkg/linked.py" --ist "$study/ist" --notes "$notes" \
+    --check "positions-$model" --check "order-$model"
+done
+```
+
+* [position_study.py](position_study.py) compares languages with order fixed, then orders with language fixed. The second comparison averages all 28 unordered pairs in each language. We also switch form, keeping language and order fixed. Each analysis averages within a recipient before resampling hospitals. The `tv` entries measure total variation between selected profile laws. The `bits` entries average absolute changes in each of the eight positive rates. With unique winners these are the fraction of profiles and the fraction of individual entries that change.
+* In `report/positions-*.json`, `mean_kernel` averages the eight similarity matrices **before** selection. `mean_winners` chooses first and then averages the resulting profile distributions. The latter is a different operation. It cannot increase TV relative to the mean of paired orders. Neither comparison requires patient text.
+* [order_control.py](order_control.py) calculates agreement under independent draws within ties. For each seed, `pairs` measures agreement in the same bank and the expected agreement after permuting the Korean outputs within the same order. `peaks` gives the largest pooled profile share, averaged over orders for the single-order policy. For the full statements, averaging similarities increased agreement by 55.94 points for quantized E5 and 56.66 points for floating-point E5 in the first banks. The change in excess over random reassignment was +17.72 and -1.81 points respectively. These estimates are plotted in `hwm-orders.pdf`.
+* The `split` block in `report/order-*.json` reports the same-bank, independent-bank and reassigned independent-bank agreements, symmetrizing over seeds. Subtracting the second from the first measures the effect of sharing a bank. Subtracting the third from the second measures variation associated with recipients. This latter contrast uses the limited information supplied to the generator. It is not clinical validation. The [order control](proofs/design-order-control.md) and [split-bank](proofs/design-split-banks.md) comparisons followed the quantized E5 order results.
+* To change the source of the bank in the original forward experiment, run `python "$pkg/linked.py" --ist "$study/ist" --notes "$notes" --check source-language` with all three original sets of vectors. [source-language.json](report/source-language.json) includes hospital intervals paired across candidate sources.
+
 ## Can opposite accounts explain the same forecast?
 
 The five-case example works on real candidate banks, too. For each record we ask if the bank contains two different ways to reconstruct its mean risk. One uses two cases with a coded finding, the other uses two without it. In each pair, one risk must be strictly below the mean, the other strictly above. In IST, both displays exist for impaired consciousness in 5,100 of 6,051 banks, or 4,093 if both weights must be between 45% and 55%. Repeating the latter check on the same people with new candidates gives 4,051. This measures whether such a choice is possible. It does not measure how often any specific selection policy makes it.
@@ -148,6 +171,18 @@ In the raw trial coding an unassessed deficit is distinct from an explicit negat
 python "$pkg/linked.py" --ist "$study/ist" --check sources --check explicit
 ```
 
+## How different is a finite sample from the fitted distribution?
+
+After observing the six history inputs as well as age and sex, ten ternary entries remain. [integrated.py](integrated.py) enumerates all 59,049 states per record. It computes their conditional probabilities from the enrollment stages and integrates the five outcomes. A direct check compares probabilities with the original fitted components. This requires the full host checkout and IST files but no sentence encoder.
+
+```sh
+python "$pkg/linked.py" --ist "$study/ist" --check integrated
+```
+
+We hold the resulting integrated risk fixed. Matching seven other findings and requiring 45% weight per case gave two opposite pairs for dysphasia in 5,710 of 6,051 records in the support. When restricted to the 256 cases actually drawn per record, the corresponding counts were one and zero in the two runs. With each bank's **own** mean as target the two counts were both zero. These targets are different.
+
+[poisson_pairs.py](poisson_pairs.py) asks how often both pairs are available with a Poisson number of independent draws, keeping the exact target. [integrated.json](report/integrated.json) reports this probability on the 0 to 1 scale. The labels 64, 256, 1024 and 4096 in that file are the **expected** counts. The recursion uses the most recent occupied distance after sorting, with separate calculations for each of 128 possible ways of agreeing on seven entries. [test_probability.py](test_probability.py) compares it with every occupied subset in small examples. See the [analysis design](proofs/design-enumeration.md) for the distinctions between support, sampling and the original empirical-mean calculation.
+
 ## What do all five probabilities determine?
 
 Risk is a single number. The model also predicts five mutually exclusive outcome probabilities. Could the *whole vector* pin down an individual finding? [forecast_bounds.py](forecast_bounds.py) keeps the average forecast fixed, reweights the same candidates, and finds the smallest and largest probability of each code. The two endpoints can use different candidates. Feasibility for each finding in turn need not imply joint feasibility.
@@ -173,6 +208,25 @@ python "$pkg/linked.py" --ist "$study/ist" --notes "$notes" \
 ```
 
 These analyses can take hours on a single CPU. Repeat any one `--check` separately. The quick run exercises the mathematics and cross-checks the aggregates without these inputs.
+
+## Can every profile frequency be preserved?
+
+[profile_law.py](profile_law.py) finds an exact pair policy with the smallest total variation (TV) from the original group frequencies. Each draw gives the risk exactly. We count each of the two positions equally. Supplying eight-bit profile labels tests **all** properties of that profile at once, including higher-order interactions. You can instead keep unassessed values separate or give each candidate its own label.
+
+```python
+from profile_law import nearest
+
+p = [0., 0., 0., 1.]
+print(nearest(p).tv)                     # 0.25, tracking all four indices
+law = nearest(p, ["A", "B", "C", "C"])
+print(law.tv)                            # 0.0, tracking just the three labels
+print(law.plan.positions())              # marginal of a uniformly chosen slot
+print(nearest(p, floor=.45).plan)        # None, no eligible pair
+```
+
+Make two copies of the bank. Join a left copy to a right copy if an eligible pair exists with the two indicated labels. Let `d` be the fraction of left copies left unmatched by a maximum matching, and `i` the fraction with no neighbor. The optimum is `max(i, d/2)` whenever any edge exists. A matching and vertex cover certify the size, then the procedure constructs an actual distribution over eligible pairs. [test_profiles.py](test_profiles.py) compares this rule with 480 full linear programs on small examples.
+
+Under a 25% floor in the original IST banks, 6,036 of 6,051 records admitted all eight original rates and 28 co-occurrences. Exactly preserving the entire profile law was possible in 5,584. Distinguishing an unassessed item from a negative reduced this to 3,371. Tracking all 256 individual candidate indices reduced it to 36. The [design](proofs/design-profiles.md) explains the three resolutions. Run `python "$pkg/linked.py" --ist "$study/ist" --check profiles` to verify [profiles.json](report/profiles.json).
 
 ## Reuse the display rules
 
@@ -266,6 +320,10 @@ The constant comparator uses the most common diagnosis in the development split.
 | Does the full forecast identify a finding? | `forecast_bounds.py`, `bounded_weights.py` | `vector.json`, `balance.json` |
 | Can both languages receive the same exact pair? | `shared_pairs.py`, `joint_study.py`, `pair_slack.py` | `joint-*.json`, `slack.json` |
 | Which findings can be reversed with explicit observations? | `source_study.py`, `explicit_codes.py` | `sources.json`, `explicit.json` |
+| How does changing statement order affect selection? | `position_study.py`, `order_control.py` | `positions-*.json`, `order-*.json` |
+| Does the result depend on the source of cases? | `source_language.py` | `source-language.json` |
+| What is possible given all history completions? | `integrated.py`, `poisson_pairs.py` | `integrated.json` |
+| Can all profile frequencies stay fixed? | `profile_law.py`, `profile_study.py` | `profiles.json` |
 | Can a synthetic edit be replayed? | `trace_example.py` | `trace.json` |
 
 Use `reproduce.py` for the base studies and `linked.py` for the additional analyses listed above. The outputs called `integrated` in the finite pair reports refer to each bank's mean. The IST completion and sensitivity reports subtract the sample variance divided by the number of independent draws to estimate the loss of the ideal integrated forecast. The donor bank in SUPPORT2 is enumerated. No Monte Carlo correction applies there.
