@@ -36,9 +36,14 @@ def read_notes(folder):
     return notes
 
 
-def kernel(vectors):
+def kernel(vectors, *, profiles=N):
     x = np.asarray(vectors, float)
-    if x.ndim != 2 or x.shape[0] != N or not np.isfinite(x).all():
+    if (
+        x.ndim != 2
+        or x.shape[0] != profiles
+        or profiles < 1
+        or not np.isfinite(x).all()
+    ):
         raise ValueError("Expected one finite vector per profile")
     norm = np.linalg.norm(x, axis=1)
     if not norm.min() > 0:
@@ -71,7 +76,7 @@ def matrices(model, folder):
     )
 
 
-def distribution(bank):
+def distribution(bank, *, profiles=N):
     """Pool repeated codes without changing candidate probability."""
     x = np.asarray(bank)
     if (
@@ -79,25 +84,25 @@ def distribution(bank):
         or not x.size
         or not np.issubdtype(x.dtype, np.integer)
         or x.min() < 0
-        or x.max() >= N
+        or x.max() >= profiles
     ):
-        raise ValueError("Expected one row of eight-bit codes per bank")
+        raise ValueError("Expected one row of valid integer codes per bank")
     n, k = x.shape
-    ids = x + np.arange(n)[:, None] * N
-    return np.bincount(ids.ravel(), minlength=n * N).reshape(n, N) / k
+    ids = x + np.arange(n)[:, None] * profiles
+    return np.bincount(ids.ravel(), minlength=n * profiles).reshape(n, profiles) / k
 
 
-def select(p, similarity):
+def select(p, similarity, *, profiles=N):
     """Expected cosine utility, tie mass proportional to multiplicity."""
     p = np.asarray(p, float)
     s = np.asarray(similarity, float)
     if (
         p.ndim != 2
         or not p.size
-        or p.shape[1] != N
+        or p.shape[1] != profiles
         or (p < 0).any()
         or not np.allclose(p.sum(axis=1), 1, rtol=0, atol=1e-12)
-        or s.shape != (N, N)
+        or s.shape != (profiles, profiles)
         or not np.isfinite(s).all()
     ):
         raise ValueError("Invalid profile distribution or similarity")

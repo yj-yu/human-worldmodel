@@ -1,0 +1,120 @@
+{
+  "glucose_quartiles": [
+    104.0,
+    125.0,
+    153.0
+  ],
+  "intercepts": [
+    -0.1513983383,
+    0.0050909164,
+    -0.0646151605,
+    -0.0158468791,
+    0.0615516023,
+    -0.0269435168
+  ],
+  "labs": [
+    "Creatinine",
+    "BUN",
+    "Glucose",
+    "K",
+    "HCT",
+    "Platelets"
+  ],
+  "panels": {
+    "a": {
+      "all": 3434,
+      "any": 3857,
+      "lab": [
+        3810,
+        3806,
+        3529,
+        3603,
+        3804,
+        3751
+      ],
+      "total": 3994
+    },
+    "calibration": {
+      "all": 1747,
+      "any": 1942,
+      "lab": [
+        1911,
+        1910,
+        1795,
+        1834,
+        1920,
+        1886
+      ],
+      "total": 1998
+    },
+    "feedback": {
+      "all": 1747,
+      "any": 1930,
+      "lab": [
+        1914,
+        1913,
+        1787,
+        1820,
+        1902,
+        1883
+      ],
+      "total": 1994
+    }
+  },
+  "scale": [
+    0.2011942257,
+    4.4447582764,
+    35.2234344007,
+    0.4003816264,
+    2.4336553628,
+    31.2702079445
+  ],
+  "slopes": [
+    0.8467593164,
+    0.9568548577,
+    0.8208562213,
+    1.093122014,
+    0.9666167611,
+    0.8656272959
+  ],
+  "source": {
+    "a": {
+      "features": "6d3390adb46a3ac5adcc2b4eb636483923d5bf3bd090c98ca023611ed2f59f42",
+      "outcomes": "43bc7258afaf7a6149e14f2610f4b9469d13102f9063ff156c08fe24867b3d10",
+      "predictions": {
+        "glucose_mean": "14225a68e49501070e9308c812adfb975ae530fcbc21d92fe10f34bfb03077cf",
+        "last": "f28e9495f8d91a088cc1ea6ac0b9f48293b1d5c05cd084f45d18a37caee450ba",
+        "median": "8a155070ffc17417bcbb9e0bb29d2364989d0b2a2cd41d91f698ca54b9c54284",
+        "rise": "063c29b3c1e90b0cc4c7461b8fb610239bf55da54f3465d16f16554706efa0d2"
+      }
+    },
+    "calibration": {
+      "features": "c5b1797572981605972152eea89b30610e2965a19bc4a3be15fb1326fce79163",
+      "outcomes": "948e073334d6d5fbc0d4b9c9e6c3046699bd6386f733d99ae726b038ca203474",
+      "predictions": {
+        "glucose_mean": "7964bfdf0ecea96719fb00d506c5a9c14566c8099e66e485d22e3576c7893f8d",
+        "last": "58fe25c3e899752e4701948fe8812e6633a936273478697ae1f6689622c25d43",
+        "median": "275c9b2569a1a715dcb5a77acb200aea08c8e1c7ff36fac8e63df465334f0a4a",
+        "rise": "7ef1eb46016a3a0085b2ae8ad3f1e09f5bd0d134bf645ad7071e942634b45177"
+      }
+    },
+    "feedback": {
+      "features": "edcf2e7ce80469f552936f6fca42f06636cb959cb51d35b3398cdc31866ae5bd",
+      "outcomes": "148f0a43feb8b467567b71cda708b12131829c0ae253d78d01d4c66958f58ac7",
+      "predictions": {
+        "glucose_mean": "a6e815e5d6ea2ed8c95b30236af5eb1acc10fb1c73001273df5cf9737c24bd2d",
+        "last": "326195c7f9b33a006c5c8f091a95e508398b71c11462c7821d0332ddfcad79be",
+        "median": "fd3f7c250ab786ec440b6617748c109d10fa2a3d1c6960d341346917df8dbb57",
+        "rise": "19467506c917c80f4d49f7916a979a269f9a9d672ed4e56a13de74bf413c9ae6"
+      }
+    }
+  },
+  "units": [
+    "mg/dL",
+    "mg/dL",
+    "mg/dL",
+    "mmol/L",
+    "%",
+    "1000/uL"
+  ]
+}
