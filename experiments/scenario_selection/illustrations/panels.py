@@ -15,85 +15,69 @@ from example import examinations
 
 
 def concept(images, output, dpi):
+    """Compare the same two quantities in a bank and its nearest case."""
     cases = examinations()
     mean = math.fsum(v for v, _ in cases) / len(cases)
     closest = min(range(len(cases)), key=lambda j: abs(cases[j][0] - mean))
-    n = sum(flag for _, flag in cases)
-    p = Plate(images, 480, 160)
-    p.title(1, 120, "A", "Partial record")
-    p.title(137, 316, "B", "Five possible examinations")
-    p.title(337, 479, "C", "What the reader sees")
-    p.asset("body", 1, 21, height=136)
-    p.text(61, 43, "Observed", 9.0, INK, True)
-    p.text(61, 56, "Age and sex", 8.7, MUTED)
-    p.text(61, 84, "Missing", 9.0, INK, True)
-    p.text(61, 97, "Exam results", 8.7, MUTED)
-    p.text(163, 31, "One finding", 8.1, QUIET, True)
-    p.text(213, 31, "Risk of the outcome", 8.1, QUIET, True)
-    start, dy = 47, 18.2
-    end = start + dy * (len(cases) - 1)
-    mid = (start + end) / 2
-    x0, x1 = 209, 289
+    rate = sum(flag for _, flag in cases) / len(cases)
+    risk, finding = cases[closest]
+    p = Plate(images, 480, 147)
+    p.title(1, 115, "A", "Partial record")
+    p.title(133, 303, "B", "Candidate examinations")
+    p.title(322, 479, "C", "Effect of selection")
+    p.asset("body", 1, 22, height=124)
+    p.text(54, 53, "Observed", 9.0, INK, True)
+    p.text(54, 67, "Age and sex", 8.9, MUTED)
+    p.text(54, 95, "Unobserved", 9.0, INK, True)
+    p.text(54, 109, "Examination", 8.9, MUTED)
+
+    # The candidates and the aggregate have common probability axes.
+    start, step = 47, 19
+    x0, x1 = 184, 277
+    end = start + (len(cases) - 1) * step
+    p.text(133, 31, "Finding", 8.8, MUTED)
+    p.text(x0, 31, "Outcome risk", 8.8, MUTED)
 
     def scale(q):
-        return x0 + (x1 - x0) * q / 0.8
+        return x0 + (x1 - x0) * q
 
-    p.rule(scale(mean), start - 8, scale(mean), end + 8, BLUE, 0.85, ls=(0, (2.7, 2)))
-    p.text(scale(mean), end + 16, f"Mean {mean:.0%}", 8.3, BLUE, True, "center")
-    for i, (risk, flag) in enumerate(cases):
+    p.rule(
+        scale(mean), start - 7, scale(mean), end + 7, QUIET, 0.75, ls=(0, (2.1, 1.9))
+    )
+    p.text(scale(mean), end + 16, f"Mean {mean:.0%}", 8.6, MUTED, False, "center")
+    for i, (value, flag) in enumerate(cases):
         selected = i == closest
-        y = start + dy * i
-        x = scale(risk)
+        y = start + step * i
         col = RUST if selected else BLUE
-        p.curve((120, mid), (137, mid), (133, y), (153, y), c="#99B0BE", lw=0.8)
-        p.point(154, y, 2.35, c=col, hollow=not flag)
-        if selected:
-            p.block(160, y - 6.8, 155, 13.6, "#FAEDE6", 0)
-        p.text(
-            163,
-            y,
-            "Present" if flag else "Absent",
-            8.7,
-            RUST if selected else INK,
-            selected,
+        p.text(133, y, "Present" if flag else "Absent", 8.9, RUST if selected else INK)
+        p.rule(x0, y, x1, y, FINE, 0.45)
+        p.rule(x0, y, scale(value), y, col, 1.05)
+        p.point(
+            scale(value), y, 2.4, col, hollow=selected, kind="D" if selected else "o"
         )
-        p.rule(x0, y, x1, y, FINE, 0.5)
-        p.rule(x0, y, x, y, col, 1.4 if selected else 1.05)
-        p.point(x, y, 2.2, c=col, kind="D" if selected else "o")
-        p.text(312, y, f"{risk:.0%}", 8.8, col, True, "right")
-    p.point(120, mid, 1.75, QUIET)
-    p.trace([(318, start), (322, start), (322, end), (318, end)], BLUE, 0.8)
-    p.arrow(322, 50, 333, 50, BLUE, 0.85)
-    p.trace([(316, mid), (326, mid), (331, mid + 12)], RUST, 1.0)
-    p.arrow(331, mid + 12, 336, mid + 12, RUST, 0.95)
+        p.text(303, y, f"{value:.0%}", 8.9, col, False, "right")
 
-    p.text(341, 36, "Average risk", 9.5, BLUE, True)
-    p.text(478, 42, f"{mean:.0%}", 20, BLUE, True, "right")
-    p.text(341, 53, "All five cases", 8.7, INK)
-    p.text(341, 67, f"Finding present in {n} of {len(cases)}", 8.7, MUTED)
-    p.rule(340, 78, 479, 78)
-    p.text(341, 96, "Closest case", 9.5, RUST, True)
-    p.text(478, 102, f"{cases[closest][0]:.0%}", 20, RUST, True, "right")
-    p.text(341, 113, "One example", 8.7, INK)
-    p.text(
-        341,
-        127,
-        "Finding " + ("present" if cases[closest][1] else "absent"),
-        8.7,
-        MUTED,
-    )
-    p.trace([(471, 151), (364, 151)], TEAL, 0.75)
-    p.point(471, 151, r=1.85, c=TEAL, hollow=True)
-    p.text(
-        267, 151, "Observe a finding and update the cases", 8.3, TEAL, True, "center"
-    )
-    p.trace([(170, 151), (81, 151), (81, 119)], TEAL, 0.75)
-    p.arrow(81, 119, 81, 108, TEAL, 0.75)
+    # Represent both summaries at the same type size and on the same scale.
+    for j, (title, all_cases, one_case) in enumerate(
+        (
+            ("Outcome risk", mean, risk),
+            ("Frequency of finding", rate, float(finding)),
+        )
+    ):
+        base = 31 + 62 * j
+        p.text(322, base, title, 8.9, INK, True)
+        for k, (label, value, c) in enumerate(
+            (("All five", all_cases, BLUE), ("Nearest", one_case, RUST))
+        ):
+            y = base + 17 + 18 * k
+            x = 362 + (x1 - x0) * value
+            p.text(322, y, label, 8.9, INK)
+            p.rule(362, y, 455, y, FINE, 0.45)
+            p.rule(362, y, x, y, c, 1.05)
+            p.point(x, y, 2.4, c, hollow=k == 1, kind="D" if k else "o")
+            p.text(479, y, f"{value:.0%}", 8.9, c, False, "right")
     p.write(
-        output,
-        "hwm-observe",
-        "From a partial record to a risk and an illustration",
-        dpi,
+        output, "hwm-observe", "Case selection changes which findings are visible", dpi
     )
 
 
