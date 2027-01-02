@@ -452,3 +452,24 @@ The [report](report/flow_memory.json) contains aggregate comparisons only, inclu
 ```sh
 python "$pkg/flow_memory.py" --bath "$bath"
 ```
+
+## Can the same glucose curve accommodate a better rate?
+
+We changed the response equation after seeing the errors above. The [response plan](plans/flow_response.md) fixes the new class and the two training sizes. Each person's target visit stays completely hidden. The personal rate estimate starts with the mean of their source curves. A correction estimates the effect of changing conditions. We downweight it when histories disagree between training participants. The single learned weight averaged 0.389 for three training people and 0.777 for eleven. The [history estimator](flow_history.py) also implements the raw mean, full correction and scalar and time-specific linear regressions with condition intercepts.
+
+The population glucose change and its delayed average must survive the update at every minute. Therefore rate equals a linear combination of the glucose increment, current change and delayed state. The coefficients are effective volume in fixed units, and its products with the two gains. Let the gains interpolate between two endpoints within their previous intercept bounds. The [response model](flow_response_model.py) minimizes absolute distance to the personal estimate while respecting the dose available up to every minute. It then replays a 75 g input from the empty state. The forward computation receives a precomputed release fraction at each step, volume and gains. It has no access to either the desired rate or a glucose curve. The additional holding pool is a mathematical delay, without an anatomical interpretation.
+
+| Training people | Source visits | Raw | Full correction | Shrunk | Scalar | Time-specific | Scale replay | Response replay |
+|---|---|---|---|---|---|---|---|---|
+| 3 | 1 | 0.0681 | 0.0751 | 0.0681 | 0.0959 | 0.0875 | 0.1384 | 0.0960 |
+| 3 | 2 | 0.0612 | 0.0662 | 0.0606 | 0.0928 | 0.0823 | 0.1365 | 0.0900 |
+| 11 | 1 | 0.0681 | 0.0668 | 0.0644 | 0.0711 | 0.0666 | 0.1336 | 0.0926 |
+| 11 | 2 | 0.0612 | 0.0590 | 0.0569 | 0.0663 | 0.0591 | 0.1311 | 0.0859 |
+
+Entries are mean absolute errors in g/min. The [evaluation](flow_response.py) averages the two single-source choices after scoring. Both replays fit the same shrunk predictions. This explains the small change in scale-only error relative to the earlier coefficient. The shrinkage forecast by itself does not reproduce the fixed concentration curve. With three training people and two source visits its paired differences against the regressions were -0.0323 [-0.0446, -0.0199] and -0.0217 [-0.0292, -0.0130]. The contrast with raw averaging was -0.0006 [-0.0056, 0.0047]. Each participant received 165 evaluations, one for every permitted training subset. The resampling unit is still the person.
+
+With eleven training people and both source visits, the primary comparison of response versus scale was -0.0452 [-0.0774, -0.0164], ten people improving and two worsening. Static gains gave 0.0918. Response replay trailed both regressions. Projecting the scalar regression itself gave 0.0906. The optimistic rate error using the held answers to choose endpoint gains and volume was 0.0477. These levels cannot establish that any particular fitted parameter is the right one. The [report](report/flow_response.json) includes 18,180 replay checks across the two training sizes, including the oracle runs, with maximum absolute plasma difference below 1e-9 mg/dL.
+
+```sh
+python "$pkg/flow_response.py" --bath "$bath"
+```
