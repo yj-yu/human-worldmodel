@@ -16,7 +16,7 @@ From the root of the repository, run
 python experiments/scenario_selection/example.py
 ```
 
-This example uses only the Python standard library. The five fictional risks have mean 0.400. Every weighted pair returns that mean. Do not infer a treatment effect, diagnosis or individual prognosis from any of these examples.
+This example uses only the Python standard library. The five fictional risks have mean 0.400. The outputs show the exact weights for two pairs, one with the finding in both cases and one with it in neither. Both pairs return that mean. Do not infer a treatment effect, diagnosis or individual prognosis from any of these examples.
 
 ## Check the mathematics and regenerate the plots
 
@@ -31,7 +31,7 @@ python -m pip install -r "$pkg/requirements.txt"
 python "$pkg/reproduce.py" --plots "$study/plots"
 ```
 
-The quick run checks the stored analysis and source fingerprints, enumerates small banks, compares the categorical solution with 150 independent linear programs, tests 576 objectives for weighted pairs and renders five vector figures from aggregate results. With the host repository present it also verifies masking, a finite-sample correction and a synthetic record's three forecasts (42.2%, 47.0%, 45.4%). The last check uses the structured edit, after parsing. No patient files are read in this mode.
+The quick run checks the stored analysis and source fingerprints, enumerates small banks, compares the categorical solution with 150 independent linear programs, tests 576 objectives for weighted pairs and 432 joint problems for shared choices, and renders six vector figures from aggregate results. With the host repository present it also verifies masking, a finite-sample correction and a synthetic record's three forecasts (42.2%, 47.0%, 45.4%). The last check uses the structured edit, after parsing. No patient files are read in this mode.
 
 The plot layout uses Liberation Sans. A different font or Matplotlib build can change the PDF bytes. The numerical comparisons are separate. The standalone archive retains the same directory structure and skips checks that need the host model.
 
@@ -53,6 +53,54 @@ python "$pkg/reproduce.py" \
 A successful run ends with `Checks complete`. Both inputs trigger the joint budget, fidelity, exposure and withheld-finding checks. With just one input the script verifies its corresponding analysis. The program does not change report files. It refits the models, checks the masked forecast digests and compares regenerated summaries with the distributed JSON. The stroke analysis includes 18,153 linear programs. Expect several minutes on a CPU. No GPU is required. The script sets numerical thread counts before imports. Do not run it under Python optimization.
 
 If a public download URL changes, obtain the same release via the study links. The IST file must be named `IST_corrected.csv`. A fingerprint or version mismatch stops the reproduction. Do not overwrite the reference files to make a new environment pass. The SUPPORT2 lock records the Python patch version, NumPy, scikit-learn and rounded prediction fingerprints. Floating-point differences across platforms may require separate investigation. The pinned scikit-learn release emits a deprecation warning for the original logistic regression parameter.
+
+## Choosing by wording
+
+Keep a partial record, all candidate profiles and the outcome forecast fixed. Now let a text encoder choose the profile whose description has the highest average cosine similarity to the bank. The eight recorded positives concern consciousness, CT, facial deficit, arm or hand, leg or foot, dysphasia, hemianopia and visuospatial deficit. An unrecorded positive may be unassessed. The selector sees no clinical prose and no outcome. For each language, form and order there are 256 possible strings. All 2,048 entries decode exactly to their original bits.
+
+On the first stroke banks, multilingual E5 small (quantized) selected different profiles in 74.45% of records when switching between the complete English and Korean forms. Reversing the English statements alone changed 94.79%. The float E5 export from the same release gave 81.37% disagreement between languages, but its English choices differed from the quantized version in 96.99% of records. The change can depend on the implementation, order and syntax, even when all underlying codes are fixed. The mean gain in cosine from optimizing the quantized English score instead of drawing uniformly was just 0.00081.
+
+The simplest diagnostic has no patients. Give each possible profile mass 1/256. Exactly half the entries of each field are positive. The English and Korean E5 choices differ on six of eight findings. The trigram comparator makes the same choice distribution in both languages in this example. It distinguishes only nine vectors when all statements are present, one per positive count. The 70 profiles with exactly four positive entries are tied.
+
+### Reproduce the controls without any downloaded weights
+
+From the root of the checkout with the Python environment above and Node.js 24.22.3 on PATH, use a new folder outside the repository. If you just want to check the templates, the first Node command runs by itself.
+
+```sh
+node "$pkg/encode_notes.mjs" verify
+notes="$study/notes"
+mkdir "$notes"
+node "$pkg/encode_notes.mjs" notes "$notes"
+python "$pkg/reproduce.py" --notes "$notes" --encoder ham --encoder char
+```
+
+### Optional encoder verification
+
+These commands require explicit downloads to a local research directory. Use the complete repository for the pinned E5 pack builder. The two encoders need about 630 MB in total, plus 470 MB for the separate float check. Omit `--full`, the `full` Node call and `--encoder full` to skip that check. To use an existing project pack, pass `--pack PATH` at preparation and the same path after the folder at each encoding command. Without `--download`, the preparation step only checks local files. Encoding refuses to replace existing files.
+
+```sh
+python "$pkg/prepare_wording.py" "$notes" --download --full
+node "$pkg/encode_notes.mjs" e5 "$notes"
+node "$pkg/encode_notes.mjs" mini "$notes"
+node "$pkg/encode_notes.mjs" full "$notes"
+python "$pkg/reproduce.py" --notes "$notes" \
+  --encoder ham --encoder char --encoder e5 --encoder mini --encoder full
+```
+
+No clinical records are needed for the commands above. With the IST directory prepared as described earlier, supply the same encoders with `--ist "$study/ist"` to reconstruct every patient bank and check all report entries. This replays the original study first. Use only `--encoder e5` for the main template comparison. Each encoder adds 48,408 constrained programs on two sets of 6,051 banks. Running all checks and encoding all strings on one CPU can take tens of minutes. The reports and plots require no encoder downloads for inspection.
+
+The E5 exports use [intfloat/multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small/tree/614241f622f53c4eeff9890bdc4f31cfecc418b3) with the query prefix. The second encoder is [sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2](https://huggingface.co/sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2/tree/e8f8c211226b894fcb81acc59f3b34ba3efd5f42) without a prefix. All use mean pooling, unit length, no padding, the pinned Hugging Face tokenizer and ONNX Runtime Web 1.23.2 on single-threaded WASM. Input ID digests were cross-checked with the Rust tokenizer implementation from Python (tokenizers 0.22.2, no padding). Exact embedding bytes depend on the platform and backend. No model, runtime or embedding is redistributed. The model licenses are MIT for E5 and Apache 2.0 for MiniLM.
+
+### Read the results
+
+Each `report/wording-*.json` contains a balanced synthetic example and two clinical aggregate summaries. Key `731421` is the first candidate seed and `4753802` generates an independent second bank on the same recipients. Every contrast is computed per record before averaging. Bootstrap intervals resample the same 143 hospital identifiers in pairs, with fits and banks held fixed.
+
+* `language.full_forward.tv` is the least probability of a change in profile given both selection distributions. A unique winner in each language reduces this to a 0/1 comparison. When tied, each original candidate gets equal probability. `fields` averages absolute changes in eight probabilities and need not equal the minimum Hamming distance under a single coupling.
+* `common.mixture.cost` is the smallest possible worst expected regret for one shared draw. Normalize each language's loss from its own best score by the gain of that score over a uniform draw. A constant score imposes no constraint. `common.preserve.cost` adds eight equality constraints on positive frequencies. `extended.pairs` also preserves all 28 pairwise co-occurrences. A shared draw uses the same candidate in both languages. It need not be the same candidate every time.
+* `common.disagreement.10` sets a separate 10% expected regret limit in each language within each bank. For common-case optimum C above zero, the least disagreement at budget b is max(0, 1 - b/C). A shared optimum with zero loss always permits agreement. `common.outside_pct.10` uses deterministic choices. `common.outside_micro.100` uses a fixed absolute tolerance of 0.0001 in score units. The percentages concern model similarity gains, with no clinical interpretation.
+* `common.*.score` and the per-template scores use fixed-bank display probabilities. The independent-bank estimator in `heldout.json` targets a separate quantity on 14 findings. The two studies have different indicators and estimands. Neither scoring rule changes a person's outcome forecast.
+
+The notes in `proofs/wording-*.md` document the exploratory sequence. The first two were written before comparing text selections on these records, after other experiments on the cohorts. The last two describe follow-up checks motivated by the results. The hashes check file identity. They do not certify chronology, independent replication or preregistration.
 
 ## Reuse the display rules
 

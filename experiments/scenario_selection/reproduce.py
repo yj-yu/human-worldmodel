@@ -32,7 +32,7 @@ def checked(name, observed):
 
 
 def digest():
-    for manifest in ("plan.sha256", "source-fingerprints.txt"):
+    for manifest in ("plan.sha256", "source-fingerprints.txt", "wording.sha256"):
         for line in (HERE / "proofs" / manifest).read_text().splitlines():
             value, filename = line.split(maxsplit=1)
             if hashlib.sha256((HERE / filename).read_bytes()).hexdigest() != value:
@@ -46,6 +46,7 @@ def quick():
     import test_reassignment
     import test_representation
     import test_weighted
+    import test_wording
 
     example.main()
     test_pairs.test_contracts()
@@ -58,6 +59,13 @@ def quick():
     test_reassignment.test_report()
     print("  checked exact reassignments, bootstrap units and aggregate reconstruction")
     print("  verified slot scores, Hamming medoids and independent draws")
+    test_wording.test_profiles()
+    test_wording.test_preserving()
+    test_wording.test_reports()
+    trials = test_wording.joint_checks()
+    print(
+        f"  checked {trials} full joint laws, 72 dual problems and five wording reports"
+    )
     test_weighted.test_marginals()
     checks = test_weighted.lower_envelope()
     print(f"  matched {checks} display objectives to independent LPs")
@@ -148,7 +156,21 @@ def main():
         metavar="OUTPUT",
         help="render plots from the checked-in aggregate reports",
     )
+    p.add_argument(
+        "--notes",
+        type=external,
+        metavar="DIRECTORY",
+        help="verify a balanced synthetic example, and the clinical selection study if --ist is given",
+    )
+    p.add_argument(
+        "--encoder",
+        action="append",
+        choices=("e5", "mini", "ham", "char", "full"),
+        help="repeat to check specific encoders. Default excludes the optional float check",
+    )
     a = p.parse_args()
+    if a.encoder and not a.notes:
+        p.error("--encoder requires --notes")
     quick()
     if a.support:
         full_support(a.support)
@@ -173,6 +195,15 @@ def main():
                 11,
             ),
         )
+    if a.notes:
+        import test_wording
+        import wording_study
+
+        test_wording.check_controls(a.notes)
+        for name in a.encoder or ("ham", "char", "e5", "mini"):
+            test_wording.check_synthetic(name, a.notes)
+            if a.ist:
+                checked(f"wording-{name}.json", wording_study.run(a.ist, a.notes, name))
     if a.plots:
         os.environ["PAPER_OUT"] = str(a.plots.resolve())
         import plots
@@ -182,6 +213,9 @@ def main():
         plots.comparisons()
         plots.constraint_plot()
         plots.exposure_plot()
+        import language_plots
+
+        language_plots.wording()
         print("  figures rendered", flush=True)
     print("Checks complete", flush=True)
 

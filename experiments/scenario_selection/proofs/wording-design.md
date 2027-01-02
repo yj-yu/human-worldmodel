@@ -1,0 +1,17 @@
+# Choosing a case from its written findings
+
+Local analysis note written before encoding the text or computing the language contrasts. We have already seen the clinical, risk-selection, Hamming and record-reassignment results on these splits. These further analyses are exploratory, with no claim of independent confirmation.
+
+## Question
+
+On fixed IST banks, does an agreement rule operating on sentences choose the same findings if the same information is written in Korean or English? Does reversing the order inside one language have a similar effect? These are controlled changes to the input of a selector. No language model diagnoses a patient or generates the forecast.
+
+## Design
+
+- Keep the 6,051 eligible IST records in 143 held hospital identifiers, the fitted model and 256 candidates per person. Use seed 731421, then repeat on the same recipients with seed 4753802. The truth and outcome never enter the selector.
+- Take eight existing binary indicators in this order: impaired consciousness, visible infarct on CT, face, arm or hand, leg or foot, dysphasia, hemianopia and visuospatial deficit. A zero means that the positive code is absent, including an unassessed item. Do not turn unassessed items into negative clinical observations.
+- Encode every possible eight-bit vector, independently of patient frequencies. Use one fixed form that states whether each finding was recorded, and a second listing only recorded positives. Use both languages and both forward and reverse order in each form. Check exact recovery of all eight bits in every rendering. None of the 2,048 strings is taken from clinical free text.
+- Compare cosine agreement using the project's quantized multilingual E5 small (query prefix), full precision paraphrase multilingual MiniLM L12 v2 (no prefix), and unweighted character trigram count vectors. Include exact Hamming agreement as a language-independent control. Each rule selects a supported code that maximizes mean similarity to the full bank, counting duplicate candidates. Use all candidates including the diagonal. Split ties uniformly over original candidates.
+- The main contrast is the share of records whose selected eight-bit profile changes between English and Korean in the complete forward form with E5. Use total variation of the two selection distributions on codes, the smallest possible probability of unequal codes under any coupling. Also report per-field differences in selection probabilities and their average absolute value. Keep the mean risk fixed. Estimate individual-field agreement and Brier scores separately from the outcome score.
+- Check the same contrast with MiniLM, character trigrams, the second bank, positive lists and reversed order. Compare forward and reverse order within language. Character trigrams use original code points with punctuation, spaces and case retained. Summarize each policy's pooled frequencies and how much it changes findings from the original bank. The analysis concerns the specified templates, encoders and decision rules. It cannot establish differences between languages or the quality of free-text translation.
+- Use paired 95% percentile intervals with the same 4,000 bootstrap draws of hospital numbers as for the main IST study. The intervals condition on the original fit and realized banks. The multiple comparisons are descriptive. Do not redistribute any clinical text, record-level choices, fitted patient arrays or third-party weights.

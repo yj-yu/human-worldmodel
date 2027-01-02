@@ -1,0 +1,3 @@
+# Precision check after inspecting the fixed wording comparisons
+
+The mean full-form E5 gains in cosine were below 0.001 and small score changes could affect the chosen profiles. Repeat with the original float32 ONNX model from the same E5 revision. Use the same tokenizer IDs, pooling, execution provider, 2,048 strings, seeds, study records and thresholds. Report both results, including the probability of switching choices when only numerical format changes. The comparison is a sensitivity check, not an attribution of every change to rounding. The model export and its arithmetic kernels can also differ.

@@ -1,5 +1,6 @@
 """A self-contained display example. No patient data or external packages."""
 
+from fractions import Fraction
 from math import fsum, isclose
 from random import Random
 
@@ -36,15 +37,25 @@ def main():
     print(
         f"Five illustrative risks. Mean {mean:.3f}. Single-draw variance {spread:.5f}."
     )
-    rng = Random(83)
-    for _ in range(3):
-        i, j, w = display_pair(risks, rng)
-        p = w * risks[i] + (1 - w) * risks[j]
-        if not isclose(p, mean, abs_tol=1e-14):
-            raise ArithmeticError("Check pair weights")
+    cases = examinations()
+    for i, j in ((0, 4), (2, 3)):
+        assert cases[i][1] == cases[j][1]
+        lo, hi = (Fraction(str(risks[k])) for k in (i, j))
+        target = Fraction(str(mean))
+        w = (hi - target) / (hi - lo)
+        assert 0 < w < 1 and w * lo + (1 - w) * hi == target
+        label = "present" if cases[i][1] else "absent"
         print(
-            f"{w:.4f} x {risks[i]:.2f} + {1 - w:.4f} x {risks[j]:.2f} = {p:.3f} (rounded)"
+            f"Finding {label} in both. {w} x {float(lo):.0%} + {1 - w} x {float(hi):.0%} = {mean:.0%}"
         )
+    rng = Random(83)
+    for _ in range(100):
+        i, j, w = display_pair(risks, rng)
+        if not isclose(
+            w * risks[i] + (1 - w) * risks[j], mean, abs_tol=1e-14, rel_tol=0
+        ):
+            raise ArithmeticError("Check pair weights")
+    print("Verified the weighted risk in 100 random pairs.")
 
 
 if __name__ == "__main__":
