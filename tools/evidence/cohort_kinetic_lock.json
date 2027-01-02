@@ -1,0 +1,119 @@
+{
+  "status": "pre-score",
+  "credit": "Van der Aart-van der Beek et al., Fig. 3 (2020), via Nemitz, Elias & König (2026), doi:10.5281/zenodo.13987865. New aggregates CC BY-SA 4.0.",
+  "plan": "c9d4143f04cef4dfb961b9aadd905523c6ae643c",
+  "plan_sha256": "f1d733a89b96fb9e898f758e1000cd8179c14905a2387b9d3c80182b1a19346d",
+  "source": "10.1016/j.jchromb.2020.122257",
+  "n": 6,
+  "observations": 30,
+  "target_hours": [
+    2.5,
+    3.0,
+    3.5,
+    4.0
+  ],
+  "aggregate_predictions": {
+    "prior": {
+      "mean_ng_ml": [
+        81.5244109,
+        67.7679157,
+        56.6554205,
+        47.9929875
+      ],
+      "mean_width": 62.8840984
+    },
+    "carry": {
+      "mean_ng_ml": [
+        73.3050847,
+        73.3050847,
+        73.3050847,
+        73.3050847
+      ]
+    },
+    "scale": {
+      "mean_ng_ml": [
+        60.7425389,
+        50.4927936,
+        42.2130506,
+        35.7588099
+      ]
+    },
+    "all_five": {
+      "mean_ng_ml": [
+        76.5992976,
+        65.7733319,
+        57.2350102,
+        50.2986399
+      ],
+      "mean_width": 27.3970986,
+      "median_effective": 534.5034625,
+      "min_effective": 303.5502708,
+      "max_weight": 0.0368768
+    },
+    "trough": {
+      "mean_ng_ml": [
+        97.3219677,
+        82.9688442,
+        71.3441103,
+        61.9502859
+      ],
+      "mean_width": 54.2309796,
+      "median_effective": 20838.1597859,
+      "min_effective": 2607.9003667,
+      "max_weight": 0.000549
+    },
+    "early": {
+      "mean_ng_ml": [
+        79.6397267,
+        66.2815384,
+        55.6482667,
+        47.2246604
+      ],
+      "mean_width": 60.0635636,
+      "median_effective": 17591.8277337,
+      "min_effective": 8094.4866129,
+      "max_weight": 0.0001828
+    },
+    "latest": {
+      "mean_ng_ml": [
+        65.7629558,
+        54.3664397,
+        45.4874658,
+        38.5370566
+      ],
+      "mean_width": 37.2673915,
+      "median_effective": 34486.6371178,
+      "min_effective": 9818.317859,
+      "max_weight": 0.0002403
+    },
+    "pair": {
+      "mean_ng_ml": [
+        65.4258261,
+        54.1897091,
+        45.3931719,
+        38.4387507
+      ],
+      "mean_width": 34.8532301,
+      "median_effective": 6283.596123,
+      "min_effective": 3850.6210492,
+      "max_weight": 0.0009189
+    },
+    "rise": {
+      "mean_ng_ml": [
+        92.2019894,
+        79.3263727,
+        68.4850249,
+        59.7863215
+      ],
+      "mean_width": 41.7749122,
+      "median_effective": 2323.5583468,
+      "min_effective": 671.5961457,
+      "max_weight": 0.0037874
+    }
+  },
+  "sha256": {
+    "cohort_kinetic_methods.py": "4b5754a1a1700ff069283627448712e0b79a3502b211a5b5db7a90b9f9f93155",
+    "cohort_kinetic_source.py": "fa83332e8eef2fb0ed6a239b6c8ab6efd093a8df84d977a0f158f2e00c8509a8",
+    "cohort_kinetic_lock.py": "6bd0164feb391e10db24206477e2ed84870102d58a5cfbc1742b508a95f7b0f2"
+  }
+}
