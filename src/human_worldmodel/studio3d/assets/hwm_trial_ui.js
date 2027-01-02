@@ -270,6 +270,7 @@
     const records = S.TrialRecordUI.create({
       ...replayControls,
       section: initial.trialSection,
+      download,
       paint,
       on,
       patch: patchEditor,

@@ -94650,3 +94650,39 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #xp-cohort #xp-vp-rv-course .pk-switch>button{flex:1}
  #xp-cohort #xp-vp-rv-impact .rv-term{grid-template-columns:1.1fr 1fr 57px}
 }
+
+/* Compare arm means and individual holdout errors on separate grids. */
+#xp-cohort #xp-vp-records:is([data-kind=plasma-check],[data-kind=sampling-check]){grid-column:1/-1}
+#xp-cohort .pk-nav{display:flex;justify-content:center;border-bottom:1px solid var(--vp-line);padding-bottom:9px}
+#xp-cohort .pk-nav .xp-switch{display:flex;width:100%;max-width:546px}
+#xp-cohort .pk-nav button{flex:1}
+#xp-cohort #xp-vp-records .pk-white{color:#f6fbff}
+#xp-cohort .pk-curve>.rv-inline{padding:4px}
+#xp-cohort .pk-curve .rv-legend{margin:4px 0}
+#xp-cohort .pk-curve .rv-extent b{min-width:85px}
+#xp-cohort #xp-vp-rv-study-plot{touch-action:pan-y;cursor:crosshair}
+#xp-cohort #xp-vp-rv-study-plot svg{pointer-events:none;user-select:none}
+#xp-cohort .pk-bar{display:grid;grid-template-columns:1fr auto;align-items:center;gap:5px 10px;padding:5px 7px 7px;font-size:12px;color:#c3deed}
+#xp-cohort .pk-bar+.pk-bar{margin-top:3px}
+#xp-cohort .pk-bar b{font-size:13px;color:#e5f8ff;font-weight:610}
+#xp-cohort .pk-bar>div{grid-column:1/-1;height:7px;border-radius:4px;background:#203848;overflow:hidden}
+#xp-cohort .pk-bar>div i{display:block;height:100%;background:#7db2ef;border-radius:4px}
+#xp-cohort .pk-on{background:#113840;border-radius:8px}
+#xp-cohort .pk-on i,#xp-cohort #xp-vp-rv-by-time i{background:#64dec5}
+#xp-cohort #xp-vp-rv-regions i{background:var(--rv-peach)}
+#xp-cohort .pk-masks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#hwm-world #xp-shell #xp-cohort .pk-masks button{font-size:13px;border-radius:9px;padding:7px 4px}
+#hwm-world #xp-shell #xp-cohort .pk-masks button[aria-pressed=true]{background:#184447;color:#99f4df;border-color:#49ac9d}
+#xp-cohort #xp-vp-rv-single-test .rv-term{grid-template-columns:125px 1fr 62px;margin:9px 0}
+#xp-cohort #xp-vp-rv-sampling-check .rv-hero{padding:7px 2px}
+@container vpRecord (max-width:465px){
+ #xp-cohort #xp-vp-rv-plasma-check .rv-selects label{flex:1 1 100%}
+ #xp-cohort #xp-vp-rv-plasma-check .rv-selects{gap:6px;padding:8px}
+ #xp-cohort #xp-vp-rv-single-test .rv-term{grid-template-columns:90px 1fr 55px}
+ #xp-cohort .pk-masks{gap:3px}
+ #hwm-world #xp-shell #xp-cohort .pk-masks button{font-size:12px;padding:6px 1px;white-space:normal}
+ #xp-cohort .pk-nav button{white-space:normal}
+ #xp-cohort #xp-vp-rv-plasma-check .rv-stat span{font-size:11px}
+ #hwm-world #xp-shell #xp-cohort .pk-nav button{font-size:12px;padding:7px 2px}
+ #xp-cohort .pk-curve .rv-extent b{min-width:66px}
+}

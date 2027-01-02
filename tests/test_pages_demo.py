@@ -30892,3 +30892,71 @@ def test_virtual_patient_study_day_balance_profile_and_clock_offline(staged_page
     page.click('#w-dialog [data-w="dismiss"]')
     assert page.inner_text("#w-events") == before
     assert not any(event.is_set() for event in started.values())
+
+
+def test_virtual_patient_pk_checks_keep_arm_curves_and_personal_errors_separate(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page.goto(base + "?lang=en#world/trial/plasma-check", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#xp-vp-rv-study-plot svg:visible")
+    page.context.set_offline(True)
+
+    def el(k):
+        return page.locator("#xp-vp-rv-" + k)
+
+    def text(k):
+        return el(k).inner_text()
+
+    def press(k, v):
+        page.click(f'[data-xp-vp-rv-{k}="{v}"]')
+
+    def export(k):
+        with page.expect_download(timeout=8000) as info:
+            el(k + "-csv").click()
+        data = info.value.path().read_text()
+        assert "by-sa/4.0" in data and "zenodo.13987865" in data
+        return len(data.splitlines()) - 1
+
+    assert text("relative") == "13.86%"
+    assert "12.82%" in text("main-scores")
+    assert "167.93" in text("contrast-rows") and "141.62" in text("contrast-rows")
+    assert el("shared").is_hidden() and page.is_hidden("#xp-vp-view")
+    assert export("curve") == 163
+    press("window", "early")
+    assert el("draw-index").get_attribute("max") == "9"
+    assert text("relative") == "13.86%" and "full interval" in text("publication-note")
+    press("window", "full")
+    el("publication").select_option("yang_single_d3og")
+    assert text("relative") == "19.88%"
+    assert el("estimation").locator("option:enabled").count() == 2
+    el("draw-index").press("Home")
+    assert text("draw-kind") == "Assumed zero"
+    el("publication").select_option("imamura")
+    assert text("relative") == "36.62%"
+    el("estimation").select_option("lag")
+    assert text("relative") == "24.20%"
+    el("publication").select_option("kim_fifth_paired")
+    assert "1.193" in text("contrast-rows") and "1.090" in text("contrast-rows")
+    assert el("companion").is_visible()
+    el("other-condition").click()
+    assert el("publication").input_value() == "kim_fifth"
+    press("kinetics", "sampling-check")
+    assert el("study-plot").is_hidden()
+    assert text("held-mae") == "14.02" and "+7.90" in text("shift-test")
+    assert "−1.39" in text("shift-test")
+    el("use-0").click()
+    assert text("held-mae") == "6.12"
+    el("forecast-rule").select_option("scale")
+    assert text("fixed-error") == "5.14" and "17.83" in text("unlink")
+    assert text("held-mae") == "6.12"
+    press("presets", "0")
+    assert text("held-mae") == "19.30"
+    assert export("mask") == 32
+    page.set_viewport_size({"width": 320, "height": 750})
+    for part in ("plasma-check", "sampling-check", "transport"):
+        press("kinetics", part)
+        assert page.eval_on_selector("#xp-cohort", "e=>e.scrollWidth<=e.clientWidth+2")
+    assert el("route").is_visible() and text("live-plasma") == "110.14"
+    assert not any(event.is_set() for event in started.values())

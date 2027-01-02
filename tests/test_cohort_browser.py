@@ -1889,3 +1889,80 @@ def test_browser_decomposition_matches_all_twenty_four_switch_orders():
         print(true);
         """
     )
+
+
+def test_plasma_study_errors_and_held_summary_are_reproducible():
+    from tools.evidence import cohort_disposition_score as curves
+    from tools.evidence import cohort_kinetic_score as personal
+    from tools.evidence import cohort_pkcheck_browser as summary
+
+    assert summary.ASSET.read_text() == summary.render()
+    d = json.loads(curves.FILE.read_bytes())
+    estimates = json.loads(personal.FILE.read_bytes())["primary"]
+    tables = summary.build()
+    assert tables["mean"]["credit"] == d["credit"]
+    assert tables["mean"]["input"] == 165
+    assert tables["personal"]["n"] == 6
+    assert "per_person" not in summary.render()
+    report = node(
+        """
+        for(const k of ['pkcheck_data','pkcheck'])require('./hwm_trial_'+k+'.js');
+        const E=HWMStudio.TrialPKCheck,A=HWMStudio.TrialPKCheckData;
+        for(const [key,text] of [['plasma-check','혈장 검증'],['sampling-check','채혈 검증']])
+          assert.deepEqual(T.request('가상 임상시험 '+text),{tab:'cohort',trialPage:'records',trialSection:key});
+        const detail={};
+        for(const [id,arm] of Object.entries(A.mean.profiles)){
+          detail[id]={};
+          for(const k of Object.keys(arm.models)){
+            const s=E.evaluate(id,k);
+            assert.equal(Math.abs(s.delta[s.worst]),Math.max(...s.delta.map(Math.abs)));
+            detail[id][k]=[s.normalized,s.mae,s.relative,...s.windows];
+          }
+        }
+        assert.equal(E.area([0,3],[-1,2],0,3),2.5);
+        assert.equal(E.area([0,3],[-1,2],0,1),0.5);
+        assert.throws(()=>E.evaluate('constructor','virtual'),RangeError);
+        assert.throws(()=>E.evaluate('yang_single_d3og','lag'),RangeError);
+        for(const v of [-1,1.1,32])assert.throws(()=>E.select(v),RangeError);
+        const changes=Array.from({length:32},(_,i)=>E.select(i));
+        for(let i=0;i<32;i++){
+            const a=changes[i];
+            assert(a.change>0);
+            assert.equal(a.other,changes[i^1].mae);
+            a.predictions.forEach((v,j)=>assert.equal(v,-changes[i^1<<j].predictions[j]));
+        }
+        print({detail,changes,curves:E.curves(),subsets:E.combinations(),
+               scores:Object.fromEntries(E.modes.map(k=>[k,E.main(k).average]))});
+        """
+    )
+    for name, results in report["detail"].items():
+        arm = d["profiles"][name]
+        for method, arr in results.items():
+            s = arm["scores"][method]
+            windows = arm["windows"][method]
+            np.testing.assert_allclose(
+                arr,
+                [
+                    s["normalized"], s["mae"], s["relative_auc"],
+                    *[a["absolute_area"] for a in windows.values()],
+                ],
+                atol=8e-5,
+                rtol=1e-6,
+            )
+    for k, value in report["scores"].items():
+        assert value == pytest.approx(d["primary"]["mean_normalized"][k], abs=1e-7)
+    for i, k in ((0, "prior"), (31, "all_five"), (18, "pair"), (2, "early")):
+        assert report["changes"][i]["mae"] == pytest.approx(
+            estimates["summary"][k]["mae"], abs=1e-6
+        )
+    assert report["changes"][31]["change"] > 7.89
+    assert tables["personal"]["matched"]["predose_minus_omit"] < -1.38
+    rows = list(csv.DictReader(io.StringIO(report["curves"])))
+    assert len(rows) == 163
+    assert len({v["doi"] for v in rows}) == 7
+    assert sum(v["input"] == "inserted first-dose zero" for v in rows) == 2
+    subsets = list(csv.DictReader(io.StringIO(report["subsets"])))
+    assert len(subsets) == 32 and subsets[31]["included_minutes"] == "0|30|60|90|120"
+    for row in rows + subsets:
+        assert row["reuse"] == "creativecommons.org/licenses/by-sa/4.0/"
+        assert "zenodo.13987865" in row["credit"] and row["changes"]

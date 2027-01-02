@@ -14,7 +14,8 @@
   const pct = (x, n = 2) => num(x, n) + '%';
   const digits = (x) => String(x).padStart(2, '0');
   const clock = (m) => digits(floor(m / 60)) + ':' + digits(m % 60);
-  const sections = ['visits', 'equity', 'linkage', 'transport', 'oral', 'pilot'];
+  const pkPages = ['transport', 'plasma-check', 'sampling-check'];
+  const sections = ['visits', 'equity', 'linkage', ...pkPages, 'oral', 'pilot'];
   function create(a) {
     const { t, draw, on, patch, restore } = a;
     const node = (k) => a.node('rv-' + k),
@@ -71,7 +72,7 @@
     const transport = () => section === 'transport';
     const personal = () => section === 'visits' || section === 'oral' || transport();
     const description = node('prompt').placeholder;
-    const plasma = S.TrialDispositionUI.create({
+    const common = {
       t,
       bind,
       slide,
@@ -85,10 +86,11 @@
       range,
       listen: (k, e, f) => a.listen('rv-' + k, e, f),
       draw,
-      paint: a.paint,
-      go,
-      clock,
-    });
+      read,
+      download: a.download,
+    };
+    const plasma = S.TrialDispositionUI.create({ ...common, paint: a.paint, go, clock });
+    const pkCheck = S.TrialPKCheckUI.create(common);
     function stop() {
       plasma.stop();
       cells?.play(false);
@@ -123,6 +125,7 @@
       node('bar').scrollIntoView({ block: 'nearest' });
     }
     toggle('section', go);
+    toggle('kinetics', go);
     bind('groups', () => {
       audit.year = cfg.year;
       go('equity');
@@ -750,7 +753,10 @@
       person = q;
       source = original;
       show('problem', false);
-      mark('section', section === 'linkage' ? 'equity' : section);
+      const kinetic = pkPages.includes(section);
+      mark('section', kinetic ? 'transport' : section === 'linkage' ? 'equity' : section);
+      show('kinetics', kinetic);
+      mark('kinetics', section);
       show('experiment', section === 'linkage' || section === 'equity');
       mark('experiment', section);
       for (const k of sections) show(k, k === section);
@@ -767,6 +773,8 @@
         cells?.render(false, false);
         if (section === 'equity') equity();
         else if (section === 'linkage') linkage();
+        else if (section === 'plasma-check') pkCheck.studiesView();
+        else if (section === 'sampling-check') pkCheck.samplingView();
         else calibrate();
         return;
       }

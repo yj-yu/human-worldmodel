@@ -95,6 +95,47 @@ D3OG는 원약 환산량으로 수지에 한 번만 더한다. 혈장 농도는 
 보증하지 않는다. 별도의 **12주 혈당** 화면은 원래 약효식에 맞춘 기존
 흡수·제거 모형을 유지한다.
 
+## 연구 평균과 개인별 실측 오차
+
+[연구 평균 13개](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/plasma-check) · [6명 채혈](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/sampling-check)
+
+**연구 평균**에서 발표된 평균 농도, 4종의 모형, 채혈 시각을 고를 수 있다.
+D3OG에는 해당 대사체를 계산하는 두 모형만 적용한다. 점은 공개 그래프에서
+읽은 시각별 평균이다. 흰 선은 공통 시간격자에서의 선형 보간이다. 두 선의
+교차점에서 구간을 나누어 절대 오차를 적분하고 연구 평균의 면적으로 나눈다.
+**0–2 h** 확대는 점수를 바꾸지 않는다. 건강한 성인 기준군 4개의 평균과
+선택한 곡선의 점수는 별개다. 이 점수는 정확히 맞힌 환자 비율이 아니다.
+
+- **Kim HC**의 평균 곡선은 141.62 ng/mL에서 정점에 도달하지만 개인별
+  정점을 평균하면 167.93 ng/mL다. 정점 시각이 개인마다 다를 수 있다.
+- **Imamura**에서는 가상 집단 오차가 36.62%, 흡수 지연 모형이 24.20%였다.
+  당뇨병 성인에게서 관찰한 이 결과는 네 기준군의 모형 순위와 다르다.
+- **Kim D + 에보글립틴**의 단독 대비 면적 비는 1.002, 정점 비는 1.193이다.
+  논문이 개인의 로그 농도로 비교한 Cmax 기하평균비는 1.09였다.
+  현재 예측식은 병용으로 인한 변화를 0으로 둔다. 세 병용군 비교만으로
+  상호작용의 원인이나 안전성을 판단할 수 없다.
+
+원자료의 165개 점 중 사전에 정한 끝 시각 이후의 4개는 제외했다.
+첫 투여 전 농도가 없는 두 곡선에 시작값 0을 넣어 163행을 내보낸다.
+CSV의 `input` 열로 이 두 점을 식별할 수 있다.
+
+**6명 채혈**에서는 최초 2시간 동안 30분 간격으로 측정한 다섯 값을
+어떤 조합으로 사용할지 결정한다. 이후 2.5–4시간의 24개 측정값으로
+평가한다. 화면의 사전 지정 예측식은 조합 선택과 따로 조절한다.
+조합을 바꿀 때 나오는 막대는 하나를 제외하거나 추가했을 때의 MAE 차이다.
+
+- 복용 직전과 30·60·90·120분을 모두 사용한 오차는 14.02 ng/mL였다.
+  2시간 측정값으로 집단 중앙값 곡선의 높이만 맞춘 경우 5.14 ng/mL였다.
+- 32개 조합 전체는 결과를 본 뒤 분석했다. 다른 검사 구성이 같은 16쌍에서
+  직전 값까지 사용하면 오차가 모두 커졌다. 2,048명의 별도 모의자료에서는
+  네 개에서 다섯 개로 늘리면 평균 오차가 오히려 줄었다.
+- 6명의 개인별 인구학 자료와 실제 복용 간격은 확인할 수 없다. 사람별
+  결과 대신 공개 가능한 오차 집계와 출처를 내려받을 수 있다.
+
+[전처리와 이용 조건](../tools/evidence/EXPOSURE_COHORT_DISPOSITION.md) ·
+[개인별 예측 고정과 오차](../tools/evidence/EXPOSURE_COHORT_KINETIC.md) ·
+[화면 데이터 생성기](../tools/evidence/cohort_pkcheck_browser.py)
+
 ## 중간 검사 기록으로 개인 경과 바꾸기
 
 [검사 기록](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/visits) · [집단별 검증](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/equity) · [다파글리플로진](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/dapagliflozin) · [오차 보정](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/pilot) · [검사값 교환](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/linkage) · [시카고 연구 초안과 집계표](https://yj-yu.github.io/human-worldmodel/research/trial-records.html)

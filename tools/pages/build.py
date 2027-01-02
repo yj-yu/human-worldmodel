@@ -114,10 +114,6 @@ def table_groups(scripts: list[tuple[str, bytes]], limit: int) -> dict[str, str]
         "hwm_studies.js",
         "hwm_meal_sample.js",
         "hwm_dynamics_example.js",
-        # Stable numerical models can share the cache lifetime of their data.
-        # Leave frequently changed controls in the small code packs.
-        "hwm_wrist_model.js", "hwm_daily_model.js",
-        "hwm_cgm_resolution_model.js", "hwm_meal_update_model.js",
     }
     tables = [
         (name, len(data))

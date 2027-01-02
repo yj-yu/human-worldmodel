@@ -620,6 +620,8 @@
       ['equity', /^(?:집단별 검증|집단 오차 검증|group audit|equity)$/],
       ['linkage', /^(?:검사값 교환|기록 연결|shuffle labs|linkage)$/],
       ['transport', /^(?:혈장 추적|혈중 농도|plasma kinetics|blood pk|disposition)$/],
+      ['plasma-check', /^(?:혈장 검증|논문 평균|연구 평균|plasma check|mean profiles)$/],
+      ['sampling-check', /^(?:채혈 검증|채혈 오차|혈중 농도 검증|draw subsets|sampling check)$/],
       ['oral', /^(?:다파글리플로진|약물 경로|dapagliflozin)$/],
       ['pilot', /^(?:오차 보정|pilot|pilot calibration)$/],
     ]) {
