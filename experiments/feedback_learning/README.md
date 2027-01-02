@@ -97,6 +97,51 @@ python "$pkg/transport.py" score --data "$data" --eicu "$demo"
 
 The eICU transfer outputs contain information from [eICU Collaborative Research Database Demo 2.0.1](https://physionet.org/content/eicu-crd-demo/2.0.1/) by Alistair Johnson, Tom Pollard, Omar Badawi and Jesse Raffa (2021), made available by PhysioNet under the [Open Database License v1.0](https://opendatacommons.org/licenses/odbl/1-0/). The license of the software does not apply to this database. See Pollard et al., [The eICU Collaborative Research Database, a freely available multi-center database for critical care research](https://www.nature.com/articles/sdata2018178), Scientific Data 5, 180178 (2018). No row-level derivatives are distributed.
 
+### Transfer results
+
+The [forecast lock](https://github.com/yj-yu/human-worldmodel/tree/8861919b/experiments/feedback_learning/report) preceded both external scoring runs. The [transfer report](report/transfer.json) lists counts, units, signed and absolute errors, coverage, widths and paired intervals. Of 2,520 unit stays, 2,119 were first visits, 2,111 also met the adult criterion and 793 also lasted at least 48 hours. Choosing one per patient left 729 people. Among them 637 had a repeat of at least one of the eight assays. The seven-test comparison uses between 546 and 607 people per test. No eICU measurements are used to fit predictors or choose interval widths.
+
+| Population | Assays | Last | Masked | Refit |
+| --- | ---: | ---: | ---: | ---: |
+| Adult C | 7 | 1.0146 | 0.8866 | 0.8505 |
+| eICU | 7 | 1.1094 | 1.0000 | 0.9836 |
+| Adult C | 8 | 1.0098 | 0.8898 | 0.8535 |
+| eICU | 8 | 1.1030 | 1.0025 | 0.9854 |
+
+On seven tests the original hybrid given just the shared inputs (Masked) reduced scaled loss by 9.9% relative to carrying measurements forward in eICU. The difference was -0.1094 with a paired 95% interval from -0.1344 to -0.0847. Restricting inputs throughout training on source data (Refit) reduced loss by 11.3% relative to carry forward, a change of -0.0165 against Masked, with interval from -0.0228 to -0.0100. In masked transfer glucose MAE fell from 36.23 to 28.99 mg/dL while mean signed error changed from +4.43 to -13.03 mg/dL. An improvement in absolute error need not improve the mean bias. These exploratory intervals condition on the two sources and do not account for variation across hospitals.
+
+The [seven-test display results](report/pairs_transfer.json) use 3,457 complete stays in adult C and 512 people in eICU. The number 3,457 also occurs in the internal eight-test study but the masks differ. With Masked in eICU, the Hamming medoid reduced single-case mismatch from 42.20% to 35.05% and raised the frequency Brier score from 0.2216 to 0.3478. Pairing reduced the Brier score of the on-screen fractions from 0.3218 with two independent draws to 0.2642. The change was -0.0576 with a paired interval from -0.0589 to -0.0564. These are algorithmic comparisons, without user data on how people read a display.
+
+For Masked, seven simultaneous intervals using the source maximum score covered 89.38% of complete panels in adult C and 84.38% in eICU. For Refit, the corresponding rates were 89.24% and 83.40%. The source calibration guarantee need not carry over when the distribution changes. The repeated-test requirement itself changes the selected population.
+
+## Two examples and simultaneous coverage
+
+We wrote the [follow-up plan](plans/pairs.md) after studying C and before seeing eICU scores. The [screen calculations](paired_display.py) require no weights, models or clinical files. They take a matrix of binary features with one row per possible case, including repeats. An example using two features is shown below. Run it in this folder.
+
+```python
+import numpy as np
+from paired_display import partner
+
+bank = np.array([[0, 0], [1, 0], [1, 1], [0, 1]])
+order = partner(bank)
+i = np.random.default_rng(124).integers(len(bank))
+print(bank[[i, order[i]]])
+```
+
+The first and second slots each have the full original distribution. For the score of the fraction shown on a screen, the variance is the one-case variance minus a quarter of the expected squared distance between displayed cases. With binary features the distance is the number of differing fields. A maximum-distance permutation is optimal since any matrix with equal row and column sums is a mixture of scaled permutations. At equal distance minimize identical-profile matches. This also minimizes the sum of the category Brier scores for all possible joint profiles. Any avoidable match (h, h) can be exchanged with a match (u, v) excluding h. Replacing them by (h, v) and (u, h) cannot reduce total distance by the triangle inequality. The [exhaustive check](test_paired_display.py) tries every permutation on 121 small banks.
+
+With the [original banks in C](report/pairs.json), optimizing the two slots reduced the hybrid's expected mean Brier score from 0.2940 for two independent draws to 0.2424. The change was -0.0517 with a paired 95% interval from -0.0522 to -0.0511. Two draws without replacement gave 0.2933. Reporting the marginal frequencies directly gave 0.1996. The optimal pair reached the rounding bound for all eight tests on 3,309 of 3,457 complete stays. The variance with two slots equaled that of 4.41 independent examples for individual frequencies, but only 2.08 for exact patterns. This is a ratio of variances averaged across stays. The fractions are a specified reading of two examples. No study of people seeing them was conducted. The slots differ in 58.4% of fields compared with 37.8% under independent sampling.
+
+A separate experiment fits [simultaneous intervals](panel_coverage.py) on 1,743 complete calibration stays. Calibrating the maximum absolute error across tests after division by the A scales gave 3,111 complete hits out of 3,457 in C (90.0%). The mean full width in A units increased from 3.48 for the original marginal intervals to 7.20. Calibrating separate 90% intervals on the same complete calibration stays gave 51.3% simultaneous coverage with width 3.51. Bonferroni calibration gave 92.7% with width 8.73. No change to the clinical simulator or original prediction is involved.
+
+```sh
+python "$pkg/followup.py" --data "$data"
+python "$pkg/followup.py" --data "$data" --eicu "$demo"
+python "$pkg/forecast_plots.py" --out "$study/figures"
+```
+
+The first command verifies internal prediction, reference and candidate fingerprints. The second checks the original transfer forecasts and uses the seven specified tests. The figure command uses only the published aggregates and the plotting helpers in the accompanying experiment directory. It writes vector PDFs and checks text boundaries and collisions.
+
 ## Attribution
 
 We use [PhysioNet/Computing in Cardiology Challenge 2012 v1.0.0](https://physionet.org/content/challenge-2012/1.0.0/) by Ikaro Silva, George Moody, Roger Mark and Leo Anthony Celi, made available by PhysioNet under the [Open Data Commons Attribution License 1.0](https://opendatacommons.org/licenses/by/1-0/). This new task does not use original challenge outcomes. See the [challenge paper](https://www.cinc.org/archives/2012/pdf/0245.pdf) by Silva, Moody, Scott, Celi and Mark, Computing in Cardiology 39, 245 to 248 (2012), and [Pollard et al., PhysioNet as a Global Platform for Biomedical Research](https://doi.org/10.1038/s44360-026-00096-z), Nature Health 1, 792 to 795 (2026).
