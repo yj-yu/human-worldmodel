@@ -1,0 +1,150 @@
+{
+  "clock": [
+    6,
+    24
+  ],
+  "donor_indices": "5784e2b6244eb7415e10ef5c426685a14c5fe5a5cbead901c969755d86bab440",
+  "donors": 1013,
+  "embeddings": "f2cb6fc4c9a8abd4f3d70db2e89d56fc2b51e956281f66a5a8e4cacea1464ac1",
+  "labs": [
+    "Creatinine",
+    "BUN",
+    "Glucose",
+    "K",
+    "HCT",
+    "Platelets"
+  ],
+  "max_size": 8,
+  "positions": 128,
+  "recipients": {
+    "c": {
+      "early": "98e3ef83f190148a5a3b1e6d77bc7a912fdee1d955ff0b9d8deea407cecd3365",
+      "neighbors": "3465ed3691b136855c061325afd219461d7e48e9b459ac5acde9425abbc80139",
+      "recipients": 1992,
+      "rows": "6c5625962fdec548377fbc47e589b29a0773cfd04e08f1f8584b8d8147e5ae39",
+      "screens": {
+        "adaptive_24": {
+          "laws": {
+            "en": "5265fce5f487974294bcc4cdb76604bc04f0eba05347c6b7b5a5daf977ef9a82",
+            "en_mean": "f75e82a8ec664cb8a7c5670b89412c16fe4c69c0f6b17ccf808d1bba3fb47cd6",
+            "hamming": "4e8b883788c9e833cc3292bbc572c58ffb74936a7b62e0511b6a5217913487f9",
+            "ko": "dbaadb7355afe9ce3e8c32da4426474980f61dac6bf08c2fd793696a6c5394e5",
+            "ko_mean": "4047f500787e50b2d5f69c6734e8689258f6b7cc009021a23cc5e581aa90660f",
+            "uniform": "f79115f164e049795079a3f16a0c73ff59164923f37711bffa8d7c12157e45f2"
+          },
+          "profiles": "8e74896a2929c511fd430407ba2379f51b1af612035ba5deb88fd6f43741887f",
+          "variance": "d04b6fe2c6ad36498ce928e99d3746d65c9672ddb4adda31d8047f8e03df1755"
+        },
+        "adaptive_6": {
+          "laws": {
+            "en": "2b35e30d1bbbd4c6d31d823bbd1989a993beb09c37c60c70bca993fda79a5141",
+            "en_mean": "9d6320166b278a676766410d8943187a6ed7c50179b8b3ac5f38a6228c772657",
+            "hamming": "1e0c621af8c7c98a4a6bf1547eec2b24d62a1872cb227115c758d60b236c33ed",
+            "ko": "43221202332a61b5f6bc0fd0d7a77b40a1b41d98e554a78ed9bf701016a706e6",
+            "ko_mean": "f2cd442034870ff1386784e20b3bb5d27759230cc22de10065a9513fce7fd089",
+            "uniform": "04eec047baf6bd44678621710095c9644f4e56fa4d2bf0f6af1f1f779e09abda"
+          },
+          "profiles": "30b71794d621a8b6def7d6df5a5b2fb77b8c58b675449422a08a43ea47bae068",
+          "variance": "912ef7a5984be14fe8f05f39c56cfed3bb81fd70a2ca84cb9f4821f8d5efbde8"
+        },
+        "raw_24": {
+          "laws": {
+            "en": "aa8e1620a78d258816e2668ea22a10cbaba58564195cec02e40b1b093798d346",
+            "en_mean": "f3f9e489014a2ec3e20bf97243e52b114a85c4f3bb7bb5e31abc050518be49e3",
+            "hamming": "60565e6712fb2502260c92b7cbf3cf8bd7af1d1e659f0447046ff61e1628a52e",
+            "ko": "6a8f0b1c91d8886998d076cbd6e5ace5e0a35efe494a2b0acfc1c54c62512783",
+            "ko_mean": "205a45a1904cd4402d594a37d31933d80adad8aefabfbc735b3da5305b623986",
+            "uniform": "bf6022c9225b747bd72f37c11040ef9cb6250175f9332acb58bbc273c14dbf10"
+          },
+          "profiles": "f4bcc4013822f71f8cc0e97822980d69a2ba57f0a96230a633ae15a81d6e1510",
+          "variance": "0e736e759619fc3858e783e1751e41705e70266f0ea887e5188bc4b440495927"
+        },
+        "raw_6": {
+          "laws": {
+            "en": "4c3919063087fdfb072106c411bce51abc770a0a3b2419cef297c89721c7fa74",
+            "en_mean": "a6e7db86904d317e875400aa3424d18b1a6a1fd7d84b8406c58704635e7f0962",
+            "hamming": "94624c12f3ce229a0ceeadaf8e617f14fb77bae98b173b8093eaf5ec98b8adf2",
+            "ko": "efec51421def329043f100297d0d63e2a7418775d5ec3e19a4b188976983e3e8",
+            "ko_mean": "468afd3bc823e975bab21d3e694d33f4702ef3ea01b93ba53a55660a21ad0ebc",
+            "uniform": "b45a06bf98fd0f3e5235e730b518dff052ddc6c7ecfcbc2dc37e8af66e9d6cf9"
+          },
+          "profiles": "427b7ed8614ea76fac6bc85ba3f4050b30dec35a451300e7a052bd1866a11f12",
+          "variance": "657650c8fba570c0d4d9c3950754036e20211e6108795a2b71bb4bbff21b7e9e"
+        }
+      }
+    },
+    "eicu": {
+      "early": "ddd318ec96b9fb0155d0d73c018f53f144756937cad5c652b15c0f52bb903c34",
+      "neighbors": "32a0cdd2409a9e21510a78c91065500420509cf7695604e54aa0d8ca1940deab",
+      "recipients": 492,
+      "rows": "c51d4d6ace5a9eeced3bac49235ecd2a110bd390e8e96d1394be2b2fe9e7df3b",
+      "screens": {
+        "adaptive_24": {
+          "laws": {
+            "en": "07fc52ddbfe2e8529b182e87fd753065ec781cd4cda6d0cfc2bf0da61a897bcf",
+            "en_mean": "f14c68eedd9b6a4e588abc4095edf015d6549d397dd5bee13591209d61c4d37d",
+            "hamming": "60d2bb15c2753e71a0c651f9ddeebca7f1c977d0fcd6616eb90074c02c0bb1df",
+            "ko": "0d1d1426092b6b5e35ec8b14cb1fb2c2de0200dd0169f3a513307db3e1bc986b",
+            "ko_mean": "402c44f06f663401ce92675f53dd98b60daefd1007d1bf19dd49bf46d07fef47",
+            "uniform": "b4d26fb8ea1fe7cb9a66036659eba65b7ff3e258a762ab3979764f029264312b"
+          },
+          "profiles": "5a220953a8b3fe6c06518f2d4dbb8613ff967731ac7d604debb3445563a21eb7",
+          "variance": "0116b5736adf522dfda6670796f5cba2a5f568dab7214b5d9c954649fedac2b6"
+        },
+        "adaptive_6": {
+          "laws": {
+            "en": "9bed527d17c65e18d036f9948c9876091fabf30bce71a547c2e8654da7af2357",
+            "en_mean": "a62b5ad7f566d7eefbd881cc9a9bbc7252c68ca7d4e697e95fd41263feee1b00",
+            "hamming": "7acc0fb61694ff9aeabae8c06cf6146e49d50af37f98190bd3ef5c334e5acd3f",
+            "ko": "8365d5ed533c6b0c3c77157108fc1b0463f64639be00826d012a892890bdfb0d",
+            "ko_mean": "b9dfa907f9cf3d149a003175cb418748f96c893a6588b354b4a93c73f6f562a4",
+            "uniform": "6784259db1ace56cdf578942fafaa970d207f3433de0cdab29faaa6ca5638f07"
+          },
+          "profiles": "e893f493b01d86d079541e6a611c1b24f6e5a1c13cd9af11f9e34502b0953fca",
+          "variance": "caecde82c1bf73d37dd60fdf21e62b51b6bdf89bb09e89a6d85b3c03a68ee82f"
+        },
+        "raw_24": {
+          "laws": {
+            "en": "a04ee4632c09d2ce8320f98eb87bf7b0d9b2279cb51be031ebc32d0d13d4f879",
+            "en_mean": "1db13c0b0bc100ded46a6e49d813aa07770b60ecfcbba7873b89ec8cf5037c40",
+            "hamming": "db31caedd5685d68335516ce25d46f70fc8f3ff62c7e78344379af0688b54093",
+            "ko": "cf267b515025f439d4f031271a9d2d94adbec319c296c4a79184bf1b5f47a28a",
+            "ko_mean": "7eae95090cd344c3aa38ee7d8b0145a29730f587cd975eead27c9a054924714d",
+            "uniform": "d400a3ad17de58fd33979fd5e54f2b7c19ce413f71d55e5862e72f5f0b7b938a"
+          },
+          "profiles": "63c51f306e1ee0d3fd7a642baddd253c754af9498257ae2a6b36486b96f78e4b",
+          "variance": "065126f37b974ba8deaf3dd2898dee6cb429b23370900523f223d25c5cef04d6"
+        },
+        "raw_6": {
+          "laws": {
+            "en": "318cc8d58fe1cfc3770ee266665ad6ba3b2b3e59e0fbaeef016d654ac4948c05",
+            "en_mean": "da902f8083039d4c9bd18753afe852d0ddd4cb7d425bc4d82248e6543165fd33",
+            "hamming": "21e3c1b0f75e41492c04a6c971840289109013b22822e60408cdca403bec927e",
+            "ko": "9eca1fbc21e064c159bcd2f8b4949ef0bba0d70ab8dc40fbe097595d003745fd",
+            "ko_mean": "1e91148e3ac08a9170e2e0d0dfae036981c00949020e2313f5ece187aca2168e",
+            "uniform": "34bf9d7ddb017b266582928750c11475468382bf21015717d77c40d61c8c1912"
+          },
+          "profiles": "4bda4aa0a92de4e8a85588352cbca8b845919c90f3e0188a3e3e4ff9eaa0bd8a",
+          "variance": "a12b8d4ce0a1964152fa5443f6b8e6dfc3efcc5824a1d67dbc1665819aabbdb0"
+        }
+      }
+    }
+  },
+  "similarities": {
+    "en": "9ef81794bbb2dc982282970953c35143659d139a44ca15d0de04c849d1952d9a",
+    "en_mean": "7beca5503bf95f04f3391f1003bd48c34ff03b6077c7898c77601d8bc5ed6556",
+    "hamming": "8a5538d19369d5703e4ff633f9d05f536231161bdc7db1bd936fe923d56e40b0",
+    "ko": "2ffb348b9e7b4f94c6d7a6d0932752acd12f2f5c16a06eedd500c8cde8272151",
+    "ko_mean": "13db2965de7114c914937eb28c84bd8f1e6c26b42171d37d2ed6a4aba53df77e"
+  },
+  "text": "44b0b6dd402c3d2b1f021c8dfcf910bcfced5f2453375c92b04d6e7f4b9c3a1a",
+  "training": "31cb10a14895cbc095d8a7ff65c45612b58bd000e59095853c497697acc697ec",
+  "units": [
+    "mg/dL",
+    "mg/dL",
+    "mg/dL",
+    "mmol/L",
+    "%",
+    "1000/uL"
+  ]
+}
