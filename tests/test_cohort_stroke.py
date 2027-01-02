@@ -67,6 +67,11 @@ def test_stroke_state_definitions_and_allowed_inputs():
     y["final"][0] = 2
     with pytest.raises(ValueError, match="survival"):
         s.stages(y)
+    marginal = s.stages(y, separate_endpoints=True)
+    assert marginal["early"][0][0] and marginal["early"][1][0]
+    assert not marginal["later"][0][0]
+    assert marginal["dependence"][0][0] and marginal["dependence"][1][0]
+    assert not marginal["recovery"][0][0]
 
 
 def test_held_reader_does_not_access_labels_and_rejects_unknown_release():
@@ -180,3 +185,36 @@ def test_bounds_ties_and_effect_scores_in_a_known_toy_example():
     contrast = met.aspirin(a, a, truth, np.arange(len(a)) % 7, 0.0)
     assert contrast["all"]["balanced_rd"]["mean"] == 1.0
     assert contrast["r_loss"]["interactions"] > contrast["r_loss"]["main"]
+
+
+def test_locked_training_artifacts_and_virtual_enrollment():
+    params = json.loads(build.PARAMETERS.read_bytes())
+    lock = json.loads(build.FILE.read_bytes())
+    plan = build.plan()
+    assert plan["original"] == "33fc6e420d3a4d45db201f5b10a8bbb6f4866b97"
+    assert build.digest(build.PLAN.read_bytes()) == params["plan"] == lock["plan"]
+    assert build.digest(build.packed(params)) == lock["params"]
+    assert sum(v["participants"] for v in lock["sizes"].values()) == src.N
+    assert lock["sizes"]["held"] == {"participants": 6114, "sites": 145}
+    assert lock["training_visit_conflicts"] == 1
+    assert set(params) == {
+        "credit",
+        "license",
+        "outcomes",
+        "enrollment",
+        "plan",
+        "constant_rd",
+    }
+    assert lock["mean"]["clinical"] == pytest.approx(sum(lock["mean"]["states"][:3]))
+    assert (
+        lock["generator"]["shuffled"]["marginal"]
+        == lock["generator"]["generated"]["marginal"]
+    )
+    x = pop.generate(params["enrollment"], 1024, lo=68, hi=68, female=1)
+    assert np.all(x[:, 0] == 68) and np.all(x[:, 1] == 1)
+    # Even a single age/sex stratum contains distinct presentations.
+    simple = s.forward(params["outcomes"], x, 0, 0, method="demographic")
+    clinical = pop.states(params["outcomes"], x)
+    assert np.max(np.ptp(simple, axis=0)) < 1e-12
+    assert clinical[:, :3].sum(axis=1).std() > 0.10
+    assert np.allclose(clinical.sum(axis=1), 1)

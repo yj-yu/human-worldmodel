@@ -67,7 +67,10 @@ def plan():
         "size": src.SIZE,
         "n": src.N,
         "article": "10.1016/S0140-6736(97)04011-7",
-        "status": "Retrospective. Published summaries known. Freeze before downloading the corrected CSV.",
+        "status": "Retrospective. Published summaries known. Visit-conflict amendment before decoding held labels.",
+        "original": "33fc6e420d3a4d45db201f5b10a8bbb6f4866b97",
+        "original_plan": "adcf5822578ca83be563514af37f8f531bbcfdb6243b6ecd5303729785008d38",
+        "visit_rule": "Keep each recorded endpoint on its own visit. Survivor updates require a recorded day-14 survivor.",
         "primary": "Brier on OCCODE 1 or 2 at 6 months, clinical tree minus demographic tree, complete cases at held hospitals",
         "split": "First four bytes (big endian) of SHA-256 of "
         + src.SALT.decode()
@@ -100,7 +103,10 @@ def fit(directory):
         raise ValueError("Held outcomes must stay masked")
     tx, ta = x[~test], arms[~test]
     ty = {key: v[~test] for key, v in labels.items()}
-    model = simplify(stroke.learn(tx, *ta.T, ty), 10)
+    conflicts = int(((ty["early"] == 1) & (ty["final"] > 1)).sum())
+    if conflicts != 1:
+        raise ValueError("Recheck the documented training visit conflict")
+    model = simplify(stroke.learn(tx, *ta.T, ty, separate_endpoints=True), 10)
     gen = simplify(stroke_population.learn(tx), 10)
     first = stroke.outcomes(model, tx, *ta.T)
     pred = stroke.outcomes(model, x[test], *arms[test].T)
@@ -125,6 +131,7 @@ def fit(directory):
             for name, ix in [("train", ~test), ("held", test)]
         },
         "training_counts": {k: int((v >= 0).sum()) for k, v in ty.items()},
+        "training_visit_conflicts": conflicts,
         "training_endpoint": int((ty["final"] > 0).sum()),
         "training_constant_rd": constant,
         "held_forecasts_sha256": forecast_hash(pred),

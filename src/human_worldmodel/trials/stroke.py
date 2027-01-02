@@ -156,11 +156,15 @@ def fit(z, y, extra=0):
     raise ArithmeticError("Ridge logistic fit did not converge")
 
 
-def stages(y):
+def stages(y, *, separate_endpoints=False):
     """Derive the four conditional response labels and risk sets.
 
     Outcome 1 death, 2 dependent, 3 independent without full recovery,
     4 recovered, negative for unknown. Day 14 status coded 0, 1, -1.
+
+    Only after checking a visit conflict, separate_endpoints retains the
+    recorded visit-specific labels. Entry to the later-death stage still
+    requires an explicit record of survival at day 14.
     """
     early, final = (np.asarray(y[k]) for k in ("early", "final"))
     if (
@@ -170,7 +174,7 @@ def stages(y):
         raise ValueError("Invalid follow-up status")
     if early.ndim != 1 or early.shape != final.shape:
         raise ValueError("Status shape")
-    if ((early == 1) & (final > 1)).any():
+    if not separate_endpoints and ((early == 1) & (final > 1)).any():
         raise ValueError("Inconsistent survival")
     return {
         "early": (early >= 0, early == 1),
@@ -180,8 +184,8 @@ def stages(y):
     }
 
 
-def learn(x, aspirin, heparin, y):
-    risk = stages(y)
+def learn(x, aspirin, heparin, y, *, separate_endpoints=False):
+    risk = stages(y, separate_endpoints=separate_endpoints)
     complete = y["final"] > 0
     adverse = y["final"] <= 2
     out = {"version": VERSION}

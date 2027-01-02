@@ -204,3 +204,8 @@ OPENBLAS_NUM_THREADS=1 python -m tools.evidence.cohort_stroke_fit /tmp/hwm-ist-s
 
 The last check requires the next commit with the fit artifacts.
 Log any parsing changes or deviations before unmasking the outcomes.
+
+See the [training conflict and prediction lock](EXPOSURE_COHORT_STROKE_LOCK.md)
+for the single amendment made before scoring. The
+[original machine plan](https://github.com/yj-yu/human-worldmodel/blob/33fc6e420d3a4d45db201f5b10a8bbb6f4866b97/tools/evidence/cohort_stroke_plan.json)
+remains available.

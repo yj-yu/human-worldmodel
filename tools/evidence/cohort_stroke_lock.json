@@ -1,0 +1,155 @@
+{
+  "plan": "a04a02d983cbfc61364131531cb5bd97de2b98efd7f89015083ac79e0b535065",
+  "params": "dab35afdebc48cd75f8ad5be0a8eecfe8cf045f5a309a856df9da20d227faca9",
+  "source": "10.7488/ds/104",
+  "license": "https://opendatacommons.org/licenses/by/1-0/",
+  "credit": "Sandercock et al., International Stroke Trial database (version 2), University of Edinburgh, https://doi.org/10.7488/ds/104. ODC-By 1.0. New split, simulations and aggregate analysis by Human World Model.",
+  "status": "Training labels only, evaluation labels masked. Reproduce every prediction before opening later outcomes.",
+  "sizes": {
+    "train": {
+      "participants": 13321,
+      "sites": 321
+    },
+    "held": {
+      "participants": 6114,
+      "sites": 145
+    }
+  },
+  "training_counts": {
+    "early": 13319,
+    "final": 13234,
+    "ischaemic": 13321,
+    "cerebral_bleed": 13321,
+    "other_major_bleed": 13321
+  },
+  "training_visit_conflicts": 1,
+  "training_endpoint": 13234,
+  "training_constant_rd": -0.0230485229,
+  "held_forecasts_sha256": "f80afe113fd9fab745e4e3ca49b46f67754b536ee6e89fd49e822aa15fd342de",
+  "mean": {
+    "states": [
+      0.085482243,
+      0.124499455,
+      0.415252959,
+      0.201013191,
+      0.173752153
+    ],
+    "given_survival": [
+      0.0,
+      0.149403369,
+      0.458943084,
+      0.210587484,
+      0.181066063
+    ],
+    "clinical": 0.625234657,
+    "demographic": 0.635092582,
+    "constant": 0.63835575,
+    "day14": 0.085482243,
+    "death": 0.209981697,
+    "ischaemic": 0.018324581,
+    "cerebral_bleed": 0.009286892,
+    "other_major_bleed": 0.008719073,
+    "direct": 0.624673267,
+    "direct_center": 0.624638995,
+    "direct_difference": -0.023755777,
+    "interactions": 0.624740636,
+    "interactions_center": 0.624646571,
+    "interactions_difference": -0.024125854
+  },
+  "generator": {
+    "generated": {
+      "marginal": {
+        "age75": 0.462234497,
+        "female": 0.46647644,
+        "af": 0.166809082,
+        "sbp180": 0.275772095,
+        "delay24": 0.428161621,
+        "waking": 0.290740967,
+        "aspirin_before": 0.204345703,
+        "impaired": 0.241760254,
+        "visible": 0.335906982,
+        "face": 0.720428467,
+        "arm": 0.855941772,
+        "leg": 0.756652832,
+        "language": 0.445083618,
+        "visual": 0.159164429,
+        "spatial": 0.173049927,
+        "unknown_face": 0.013809204
+      },
+      "joint": {
+        "age75+female": 0.261947632,
+        "age75+af": 0.11529541,
+        "female+af": 0.092132568,
+        "af+impaired": 0.063919067,
+        "sbp180+impaired": 0.062301636,
+        "delay24+waking": 0.117172241,
+        "aspirin_before+af": 0.038955688,
+        "impaired+visible": 0.107849121,
+        "arm+leg": 0.737457275,
+        "face+arm": 0.671524048,
+        "language+arm": 0.374542236,
+        "visual+spatial": 0.071792603,
+        "impaired+leg": 0.211654663,
+        "leg+visible": 0.257797241,
+        "unknown_face+impaired": 0.008804321,
+        "impaired+language": 0.14944458
+      },
+      "states": [
+        0.093237819,
+        0.130645956,
+        0.416789674,
+        0.194175311,
+        0.16515124
+      ],
+      "adverse": 0.640673449,
+      "sd": 0.237682633
+    },
+    "shuffled": {
+      "marginal": {
+        "age75": 0.462234497,
+        "female": 0.46647644,
+        "af": 0.166809082,
+        "sbp180": 0.275772095,
+        "delay24": 0.428161621,
+        "waking": 0.290740967,
+        "aspirin_before": 0.204345703,
+        "impaired": 0.241760254,
+        "visible": 0.335906982,
+        "face": 0.720428467,
+        "arm": 0.855941772,
+        "leg": 0.756652832,
+        "language": 0.445083618,
+        "visual": 0.159164429,
+        "spatial": 0.173049927,
+        "unknown_face": 0.013809204
+      },
+      "joint": {
+        "age75+female": 0.261947632,
+        "age75+af": 0.077133179,
+        "female+af": 0.078735352,
+        "af+impaired": 0.039932251,
+        "sbp180+impaired": 0.066543579,
+        "delay24+waking": 0.123779297,
+        "aspirin_before+af": 0.034301758,
+        "impaired+visible": 0.080551147,
+        "arm+leg": 0.648468018,
+        "face+arm": 0.615066528,
+        "language+arm": 0.382293701,
+        "visual+spatial": 0.026824951,
+        "impaired+leg": 0.18208313,
+        "leg+visible": 0.255432129,
+        "unknown_face+impaired": 0.003112793,
+        "impaired+language": 0.10786438
+      },
+      "states": [
+        0.073540231,
+        0.124309866,
+        0.457818952,
+        0.190644664,
+        0.153686287
+      ],
+      "adverse": 0.65566905,
+      "sd": 0.185471667
+    }
+  }
+}

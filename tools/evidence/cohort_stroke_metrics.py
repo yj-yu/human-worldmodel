@@ -211,7 +211,7 @@ def aspirin(y, a, forecast, site, constant):
 
 def evaluate(x, arms, site, response, out, constant):
     """Evaluate one frozen, hospital-held set without fitting to its labels."""
-    stroke.stages(response)
+    stroke.stages(response, separate_endpoints=True)
     final = response["final"]
     complete = final > 0
     binary = np.where(complete, (final <= 2).astype(int), -1)
