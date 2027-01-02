@@ -1,0 +1,13 @@
+# Equal exposure with a sorted display
+
+The [screen curves](../report/budget.json) on the two cohorts are known. Three coupled positions had a slightly smaller mean score than eight independent positions. We now ask whether simpler, sorted sampling could give the same benefit. This is a secondary comparison chosen after inspecting the curves. It cannot confirm the screen size on new patients.
+
+Keep the same six events, eligible rows, 128-candidate banks, and the two late error schemes from [the previous experiment](budget.md). Verify the frozen report and all forecast digests. Read only the mask of available follow-up values when selecting evaluation rows. No observed directions, text similarities or recipient outcomes enter any design or variance calculation.
+
+## Primary comparison
+
+At three positions, compare the recursive assignment to systematic resampling from a lexicographically sorted array. Take a random phase U uniform on [0,1). For position j=0,1,2 take rank floor(K times the fractional part of U+j/3). Every position is uniform. Repeated profiles occupy consecutive ranks. Search all 720 permutations of the six fields in ascending lexicographic order and retain the **minimum expected variance for each bank**. Ties within a profile cannot change these scores. No outcome is used to choose an order. This comparator can use a different order on every patient. Also report the given field order, ordering first by the number of rises then the supplied order, and leaving donors in increasing distance order.
+
+The primary quantity is the mean per-test variance of the fractions on a screen, averaged over eligible people. With uniform exposure this is also excess expected Brier score relative to the full frequencies, for every possible truth vector. Compare the coupled triple to the best sorted triple, the three simpler triples and eight independent draws. Keep and report both signs of the paired difference, the fraction strictly favoring each method, ties, and the mean difference from the integer variance lower bound. Include eight independent draws only to characterize the difference seen previously. The exercise does not find the best possible sequence of all 128 entries, and allows a case to be repeated.
+
+Within each cohort and each scheme use 4,000 paired whole-row resamples (seed 409612). Use the 95th percentile of the maximum absolute standardized bootstrap deviation across the five pairwise differences to give simultaneous bands. These are conditional on fits and banks and do not adjust for prior exploration. Use a tolerance of 1e-12 for comparisons. Retain aggregate results only.

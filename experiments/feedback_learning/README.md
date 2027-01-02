@@ -197,6 +197,43 @@ python "$pkg/timing.py" forecast --data "$data" --eicu "$demo"
 python "$pkg/timing.py" score --data "$data" --eicu "$demo"
 ```
 
+## How many examples carry the gain from new measurements?
+
+The [history and display comparison](plans/budget.md) uses the same people, outcomes and reference measurements at both checkpoints. Sodium remains an input. The six displayed events are increases above the last reading before hour six. For each recipient the same 128 of 1,013 complete calibration stays supply signed error vectors at both times. Reproduction checks the original point and radius hashes, then the [bank and display fingerprints](report/budget_forecast.json) before scoring. The earlier results on these sources were known.
+
+| Mean Brier score for six events | C (1,897 stays) | eICU (142 people) |
+|---|---:|---:|
+| Early frequencies | 0.1847 | 0.2080 |
+| Late frequencies | 0.1463 | 0.1680 |
+| Late E5 medoid law | 0.2225 | 0.2553 |
+| Two coupled examples | 0.1834 | 0.2061 |
+| Three coupled examples | 0.1631 | 0.1846 |
+| Three independent examples | 0.1931 | 0.2166 |
+| Eight independent examples | 0.1639 | 0.1862 |
+
+The first three rows score frequencies across repeated displays. E5 averages over sentence orders before selection and over the two languages after scoring. The other rows score the fractions on an individual screen, averaging its score over all possible displays. The [report](report/budget.json) includes sign mismatch and separate language and assay results. No one was asked to interpret a screen.
+
+**An algorithm on any binary array.** Each column of the index array is a permutation. Pick a row uniformly to keep the entire distribution at each position, even if two possible cases share a profile. The first assignment maximizes Hamming distance. Recursively join two smaller screens, permuting rows to minimize the sum of cross products between their count vectors. The mean score cannot exceed that of independent draws, since random assignment would attain the sum of the two independent variance contributions. Exact optimality for two positions need not extend to three or more. Run this example from the experiment directory.
+
+```python
+import numpy as np
+from small_display import screens
+
+bank = np.array([[0, 0], [1, 0], [1, 1], [0, 1]])
+design = screens(bank, sizes=3)[3]
+row = np.random.default_rng(124).integers(len(bank))
+print(bank[design.indices[row]])
+```
+
+For m positions and one fraction p, every unbiased display pays at least r(1-r)/(m*m) in extra expected Brier score, with r the fractional part of mp. Three positions came within 0.00007 of this bound on average in both cohorts. Relative to the early probabilities, the three-position score changed by -0.0217 [-0.0254, -0.0179] in C and -0.0234 [-0.0381, -0.0087] in eICU. Bands adjust across all four curves and eight sizes within a source and scheme. Two coupled positions first beat the early probabilities on point estimates, three on upper bounds. Independent draws first cleared these criteria at four and five in C and four and six in eICU. The sensitivity that scales errors by predicted radii again needed three coupled positions on upper bounds. Results depend on the banks and observation process. If space permits, showing the probabilities directly avoids this sampling cost.
+
+From the root use the [six-field encoder commands](plans/hospital-replay.md) once with the same E5 files. The 2019 study and its records are separate. No additional patient data are needed here.
+
+```sh
+python "$pkg/budget.py" forecast --data "$data" --eicu "$demo" --notes "$notes"
+python "$pkg/budget.py" score --data "$data" --eicu "$demo" --notes "$notes"
+```
+
 ## Body measurements and errors across survey groups
 
 We audited the repository's [glucose challenge model](../../tools/evidence/LOAD_FORECAST.md). The 1,585 adult examinations in the 2015 to 2016 US National Health and Nutrition Examination Survey were a held period in the original analysis. We knew those results before this [domain audit](plans/survey.md). The endpoint is a second plasma glucose draw 105 to 135 minutes after the oral challenge. The survey weights and design units refer to this selected population, which requires complete measurements. See the [full output](report/survey.json) for age, sex, their intersections, BMI, fasting glucose and all six recorded race and Hispanic origin categories.
