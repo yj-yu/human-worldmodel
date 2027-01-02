@@ -70,6 +70,101 @@ def selection():
     put(fig, "hwm-direction")
 
 
+def transport_panel():
+    """Separate eligibility for levels and joint coverage on the same four rows."""
+    from language_plots import bar, page, title
+    from plots import blue, color, fine, muted, put, red, teal, txt
+
+    transfer = read("transfer")
+    follow = read("pairs_transfer")
+    fig, a = page(122)
+    title(a, 98, "A", "Reduction in scaled error")
+    title(a, 255, "B", "All seven tests covered")
+    txt(a, 2, 24, "Cohort", 8.15, muted)
+    txt(a, 52, 24, "Inputs", 8.15, muted)
+    for col in ((2, 90), (98, 242), (255, 438)):
+        bar(a, *col, 34, muted)
+        bar(a, *col, 120, muted)
+        bar(a, *col, 77, fine)
+
+    def sx(z):
+        return 101 + 530 * z
+
+    for k in (0, 0.05, 0.10, 0.15, 0.20):
+        x = sx(k)
+        txt(a, x, 24, str(int(k)) if k == 0 else f"{k:.2f}", 7.95, muted, "center")
+        a.plot([x, x], [34, 120], lw=0.5, c=fine, zorder=-3)
+
+    def cx(r):
+        return 267 + (r - 0.4) * 265
+
+    for k in (40, 50, 60, 70, 80, 90, 100):
+        x = cx(k / 100)
+        a.plot(
+            [x, x],
+            [34, 120],
+            lw=0.78 if k == 90 else 0.47,
+            c=muted if k == 90 else fine,
+            linestyle=(0, (2, 1.6)) if k == 90 else "-",
+            zorder=-3,
+        )
+        txt(
+            a,
+            x,
+            24,
+            str(k) + ("%" if k == 100 else ""),
+            7.95,
+            muted,
+            "center",
+            bold=k == 90,
+        )
+    for j, (cohort, method) in enumerate(
+        (("c", "masked"), ("c", "refit"), ("eicu", "masked"), ("eicu", "refit"))
+    ):
+        y = (45, 66, 88, 109)[j]
+        cells = transfer[cohort]["panels"]["seven"]
+        entry = cells["contrasts"][method + "-last"]
+        mean = -entry["difference"]
+        lo, hi = -entry["ci95"][1], -entry["ci95"][0]
+        if not 0 < lo < mean < hi < 0.2:
+            raise ValueError("Reduction out of bounds")
+        if j % 2 == 0:
+            txt(a, 2, y, "Adult C" if cohort == "c" else "eICU", 8.35, color, bold=True)
+        txt(a, 52, y, method.capitalize(), 8.3)
+        bar(a, sx(lo), sx(hi), y, blue, 1.2)
+        for x in (lo, hi):
+            a.plot([sx(x)] * 2, [y - 2.7, y + 2.7], c=blue, lw=0.8)
+        a.plot(sx(mean), y, marker="o", ms=5, mew=0.58, mfc=blue, mec="white")
+        txt(a, 242, y, f"{mean:.3f}", 8.15, blue, "right", bold=True)
+        values = follow[cohort]["coverage"][method]
+        left, right = (values[k]["joint_coverage"] for k in ("eligible", "maximum"))
+        if not 0.40 < left < 0.6 or not 0.80 < right < 0.90:
+            raise ValueError("Check coverage scale")
+        bar(a, cx(left), cx(right), y, muted, 0.8)
+        a.plot(cx(left), y, marker="D", mfc="white", mec=red, mew=1, ms=4.2)
+        a.plot(cx(right), y, marker="s", mfc=teal, mec="white", mew=0.55, ms=5)
+        txt(
+            a,
+            cx(left) - 6,
+            y,
+            f"{100 * left:.1f}",
+            8.25,
+            red,
+            "right",
+            bbox={"fc": "white", "ec": "none", "pad": 0.3},
+        )
+        txt(
+            a,
+            cx(right) + 6,
+            y,
+            f"{100 * right:.1f}",
+            8.25,
+            teal,
+            bbox={"fc": "white", "ec": "none", "pad": 0.3},
+        )
+    put(fig, "hwm-transport")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -78,6 +173,7 @@ def main():
     args = parser.parse_args()
     os.environ["PAPER_OUT"] = str(args.out.resolve())
     selection()
+    transport_panel()
 
 
 if __name__ == "__main__":

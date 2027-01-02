@@ -142,6 +142,8 @@ python "$pkg/forecast_plots.py" --out "$study/figures"
 
 The first command verifies internal prediction, reference and candidate fingerprints. The second checks the original transfer forecasts and uses the seven specified tests. The figure command uses only the published aggregates and the plotting helpers in the accompanying experiment directory. It writes vector PDFs and checks text boundaries and collisions.
 
+Figure generation reads [point transfer](report/transfer.json), [the same seven-test panels for the joint comparison](report/pairs_transfer.json) and [display losses](report/displays.json). It writes `hwm-direction.pdf` for the single-case decomposition and `hwm-transport.pdf` for error reduction and simultaneous coverage. The latter uses separate masks for the two panels. The error bars resample patients. The joint coverage comparison uses only complete repeats.
+
 ## Attribution
 
 We use [PhysioNet/Computing in Cardiology Challenge 2012 v1.0.0](https://physionet.org/content/challenge-2012/1.0.0/) by Ikaro Silva, George Moody, Roger Mark and Leo Anthony Celi, made available by PhysioNet under the [Open Data Commons Attribution License 1.0](https://opendatacommons.org/licenses/by/1-0/). This new task does not use original challenge outcomes. See the [challenge paper](https://www.cinc.org/archives/2012/pdf/0245.pdf) by Silva, Moody, Scott, Celi and Mark, Computing in Cardiology 39, 245 to 248 (2012), and [Pollard et al., PhysioNet as a Global Platform for Biomedical Research](https://doi.org/10.1038/s44360-026-00096-z), Nature Health 1, 792 to 795 (2026).
