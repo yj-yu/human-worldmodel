@@ -2,7 +2,7 @@
 
 이 목록은 저장소에서 인용한 자료와 관련 정정문을 다룹니다. 각 설명은 이 프로젝트에서 자료를 사용한 방식입니다. 논문을 모두 정독했거나 각 모형의 임상적 정확성이 입증됐다는 뜻은 아닙니다.
 
-전체 904건 · 논문 658건 · 임상시험 등록 결과 43건 · 임상시험 등록 계획 15건 · 규제기관 자료 9건 · 책의 장 1건 · 데이터셋 121건 · 소프트웨어 4건 · 모형 14건 · 보충자료 8건 · 정정문 15건 · 표준 1건 · 사전 공개 15건
+전체 905건 · 논문 659건 · 임상시험 등록 결과 43건 · 임상시험 등록 계획 15건 · 규제기관 자료 9건 · 책의 장 1건 · 데이터셋 121건 · 소프트웨어 4건 · 모형 14건 · 보충자료 8건 · 정정문 15건 · 표준 1건 · 사전 공개 15건
 
 [검사 범위와 재현 절차](../tools/evidence/SOURCES.md) · [실측 자료 분석](../tools/evidence/README.md) · [임상 지표](12-medical-evidence-and-literature-matrix.md) · [시뮬레이션 가정](14-world-state.md)
 
@@ -1085,5 +1085,6 @@
 | 1995 · 배경 | Chappell · [Structural identifiability and indistinguishability of certain two-compartment models incorporating nonlinear efflux from the peripheral compartment.](https://doi.org/10.1016/0025-5564(94)00023-s) · Math Biosci · [PMID 7881189](https://pubmed.ncbi.nlm.nih.gov/7881189/) · `10.1016/0025-5564(94)00023-s` | 비선형 유출을 가진 두 구획 모형의 식별성. 두 구획을 관측한 연구의 초록을 확인했다. |
 | 1978 · 계산 근거 | Koenker · [Regression Quantiles](https://doi.org/10.2307/1913643) · Econometrica · `10.2307/1913643` | 조건부 분위수를 추정하기 위한 회귀의 기초입니다. 세 분위수로 심박 분포를 요약합니다. |
 | 1965 · 계산 근거 | Strassen · [The Existence of Probability Measures with Given Marginals](https://doi.org/10.1214/aoms/1177700153) · The Annals of Mathematical Statistics · `10.1214/aoms/1177700153` | 두 시각의 분포가 주어졌을 때 시간 순서를 지키는 연결이 가능한지 살피는 수학적 배경이다. |
+| 1960 · 계산 근거 | Cohen · [A Coefficient of Agreement for Nominal Scales](https://doi.org/10.1177/001316446002000104) · Educational and Psychological Measurement · `10.1177/001316446002000104` | 환자와 사례의 연결을 섞었을 때의 기대 일치율을 빼서, 표시 빈도만으로 설명되는 부분을 분리했다. 카파 계수의 분자만 사용했다. |
 | 1956 · 계산 근거 | Hammersley · [A new Monte Carlo technique: antithetic variates](https://doi.org/10.1017/s0305004100031455) · Mathematical Proceedings of the Cambridge Philosophical Society · `10.1017/s0305004100031455` | 평균에서의 편차를 줄이기 위해 같은 후보 집합에서 위험 순위가 서로 반대인 두 사례를 짝지었다. |
 | 1953 · 계산 근거 | Shapley · [17. A Value for n-Person Games](https://doi.org/10.1515/9781400881970-018) · Contributions to the Theory of Games (AM-28), Volume II · `10.1515/9781400881970-018` | 입력 순서를 모두 고려해 전신 모형에서 조건별 한계 기여량을 배분한다. 생리적 인과 추정은 아니다. |

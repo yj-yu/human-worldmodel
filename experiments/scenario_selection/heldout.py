@@ -6,9 +6,11 @@ from pathlib import Path
 
 import numpy as np
 from tools.evidence import cohort_stroke_fit as fit
+from tools.evidence import cohort_stroke_metrics as ist_metrics
 
 import cohort_stroke_completion as cc
 import exposure
+import reassignment
 import representation
 import score
 import support
@@ -51,7 +53,17 @@ def audit(p, values, observed, names, groups, sites=None, *, diagnosis=False):
             a = f"{group}.sorted.{metric}"
             b = f"{group}.anchor.{metric}"
             rows[f"{group}.sorted_minus_anchor.{metric}"] = rows[a] - rows[b]
+    cols = groups["primary"]
+    permuted = reassignment.analyze(
+        {key: values[:, cols] for key, values in q.items()},
+        observed[:, cols],
+        groups=sites,
+        categorical=diagnosis,
+        seed=score.SEED if sites is None else ist_metrics.SEED,
+        repeats=score.TRIALS if sites is None else ist_metrics.B,
+    )
     summary = {
+        "reassignment": permuted,
         "n": len(p),
         "k": p.shape[1],
         "targets": {g: [names[i] for i in cols] for g, cols in groups.items()},
@@ -59,6 +71,11 @@ def audit(p, values, observed, names, groups, sites=None, *, diagnosis=False):
         "distances": gaps,
         "measures": score.boot(rows) if sites is None else cc.intervals(rows, sites),
     }
+    check = reassignment.from_report(summary, categorical=diagnosis)
+    for name, d in check.items():
+        for k, v in d.items():
+            if abs(v - permuted[name][k]["mean"]) > 2e-12:
+                raise ArithmeticError("Pooled and row-based computations disagree")
     return summary, q
 
 
@@ -123,7 +140,10 @@ def compute(study, csv):
         raise ValueError("Forecast lock mismatch")
     risks, mask, index = banks["age_sex"]
     categories = x["dzgroup"]
-    labels = np.unique(categories[~x["test"]])
+    labels, counts = np.unique(categories[~x["test"]], return_counts=True)
+    common = int(counts.argmax())
+    if (counts == counts[common]).sum() != 1:
+        raise ValueError("The most frequent training category must be unique")
     if len(labels) != 8 or not mask.all() or np.any(x["test"][index]):
         raise ValueError("Unexpected donor bank")
     bits = categories[index, None] == labels
@@ -141,6 +161,12 @@ def compute(study, csv):
             "stroke_secondary": second,
             "independent_banks": cross,
             "support": results,
+            "support_constant": {
+                "diagnosis": str(labels[common]),
+                "training_fraction": counts[common] / counts.sum(),
+                "agreement": truth[:, common].mean(),
+                "available_in_bank": bits[:, :, common].any(axis=1).mean(),
+            },
         },
         11,
     )

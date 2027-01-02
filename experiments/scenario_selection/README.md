@@ -122,6 +122,16 @@ For stroke, `independent_banks` also estimates the loss when a new set of candid
 
 The synthetic checks include exhaustive Hamming comparisons in 406 small banks and a separate enumeration over independent calls. The original sources and forecast fingerprints do not change.
 
+### How much agreement survives a change of recipient?
+
+Use `python reassignment.py` in this directory to reconstruct the comparisons from the aggregate report. This diagnostic reassigns whole displays across the test cohort. The roster of cases stays the same. Every permutation, including those with fixed points, has equal probability. This would allow a display to reach someone with different known inputs, so the permutation is a statistical reference only.
+
+For a diagnosis, the expected fraction correct after reassignment is the inner product of the pooled recorded and displayed frequencies. For each binary finding, add the analogous products for presence and absence, then average over findings. The difference between the original and reassigned agreement is the numerator of [Cohen's kappa](https://doi.org/10.1177/001316446002000104) for the corresponding comparison. We report it in percentage points, without dividing by the remaining headroom. It also equals the improvement in the Brier score over reassignment, since reassignment preserves the average within-display variance.
+
+In `report/heldout.json`, `reassignment` gives assigned agreement, its permutation expectation, the excess over that expectation and the paired change in excess from the bank. Stored values are fractions. The 4,000 paired bootstrap replicates recalculate both margins. They resample hospital numbers in IST and records in SUPPORT2. The quick checks reconstruct point estimates from saved margins, compare with exhaustive permutations of small examples and check intervals by resampling individual rows or unequal-sized clusters. Rebuilding the intervals for the real cohorts needs the two original studies.
+
+The constant comparator uses the most common diagnosis in the development split. That group was available in every test bank. No withheld patient field was used to pick it. This analysis followed inspection of the single-case match rates. The interval does not account for that exploratory choice, alternative generators or other study populations.
+
 ## Read the evidence
 
 | Question | Recompute with | Compare with files under `report/` |
@@ -132,7 +142,7 @@ The synthetic checks include exhaustive Hamming comparisons in 406 small banks a
 | Does the comparison repeat in serious illness? | `support.py`, `score.py` | `support.json` |
 | How close can one example get? | `fidelity.py`, `stroke_moments.py` | `fidelity.json`, `moments.json` |
 | What changes under equal counting of exact pairs? | `weighted.py`, `exposure.py` | `exposure.json` |
-| Which displays agree with the hidden fields? | `representation.py`, `heldout.py` | `heldout.json` |
+| Which displays agree with the hidden fields? | `representation.py`, `heldout.py`, `reassignment.py` | `heldout.json` |
 | Can a synthetic edit be replayed? | `trace_example.py` | `trace.json` |
 
 Use `reproduce.py` as the entry point. It runs the checked functions in sequence. The outputs called `integrated` in the finite pair reports refer to each bank's mean. The IST completion and sensitivity reports subtract the sample variance divided by the number of independent draws to estimate the loss of the ideal integrated forecast. The donor bank in SUPPORT2 is enumerated. No Monte Carlo correction applies there.

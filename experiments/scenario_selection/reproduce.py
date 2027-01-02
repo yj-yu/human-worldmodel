@@ -43,6 +43,7 @@ def quick():
     import example
     import test_frontier
     import test_pairs
+    import test_reassignment
     import test_representation
     import test_weighted
 
@@ -52,6 +53,10 @@ def quick():
     test_representation.test_visible()
     test_representation.test_reference()
     test_representation.test_regeneration()
+    test_reassignment.test_reassignment()
+    test_reassignment.test_intervals()
+    test_reassignment.test_report()
+    print("  checked exact reassignments, bootstrap units and aggregate reconstruction")
     print("  verified slot scores, Hamming medoids and independent draws")
     test_weighted.test_marginals()
     checks = test_weighted.lower_envelope()
