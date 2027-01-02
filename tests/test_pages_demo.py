@@ -345,7 +345,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "plasma-recovery.html", reports / "virtual-trials.html",
         reports / "trial-response.html", reports / "trial-followup.html",
         reports / "trial-pioneer.html", reports / "trial-contrast.html", reports / "trial-transfer.html",
-        reports / "trial-records.html",
+        reports / "trial-records.html", reports / "trial-plasma.html",
         reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
@@ -30843,6 +30843,7 @@ def test_virtual_patient_study_day_balance_profile_and_clock_offline(staged_page
     assert text("assay") == text("live-metabolite") == "316.55"
     assert text("crest-time") == "01:53"
     assert el("ref-title").is_visible()
+    assert "CrCl" in el("impact").text_content()
     el("factors").locator("summary").click()
     press("explain-pk", "auc")
     assert el("impact").locator(".rv-term").count() == 4
@@ -30879,8 +30880,11 @@ def test_virtual_patient_study_day_balance_profile_and_clock_offline(staged_page
     page.wait_for_function("document.querySelector('#xp-vp-rv-elapsed').valueAsNumber > 265")
     el("run").click()
     assert el("run").get_attribute("aria-pressed") == "false"
+    # A native toggle event can arrive after the disclosure first paints.
+    paused = el("accounts").text_content()
+    assert "D3OG" in paused
     el("flux").locator("summary").click()
-    assert "D3OG" in text("accounts")
+    assert "D3OG" in text("accounts") and el("accounts").text_content() == paused
     page.set_viewport_size({"width": 320, "height": 750})
     assert page.eval_on_selector("#xp-cohort", "e=>e.scrollWidth<=e.clientWidth+2")
     el("to-oral").click()
@@ -30988,6 +30992,7 @@ def test_virtual_patient_blood_draw_updates_only_from_early_samples_offline(stag
     results()
     page.context.set_offline(True)
     assert text("predict-value") == "36.87 ng/mL" and text("assay") == "37.64"
+    assert el("blood-draw").locator('a[href="./research/trial-plasma.html"]').is_visible()
     assert "929.5" in text("weight-summary") and el("actual").is_hidden()
     el("reveal-labs").click()
     assert "18.42" in text("actual-head") and "3 / 4" in text("actual-values")

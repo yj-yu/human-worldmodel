@@ -852,3 +852,100 @@ def test_records_csv_reproduces_person_weighted_errors_and_shuffle_decomposition
             assert b[0] == b[1] == extract("shuffled_minus_linked")
         else:
             assert b[0] < b[1]
+
+
+def test_plasma_draft_separates_traces_and_aggregate_individual_errors(monkeypatch):
+    from tools.evidence import cohort_plasma_paper as plasma
+    from tools.evidence import cohort_plasma_tables as tables
+
+    doc = plasma.render()
+    assert plasma.PAGE.read_text() == doc
+    assert "default-src 'none'" in doc and "&amp;lt;" not in doc
+    index = plasma.PAGE.with_name("index.html").read_text()
+    assert index.count('href="trial-plasma.html"') == 1
+    for title in (plasma.KOTITLE, plasma.ENTITLE):
+        assert title in index and title in doc
+    v = Review()
+    v.feed(doc)
+    assert v.languages == {"ko", "en"} and v.figures == 3
+    assert v.rows == [6, 6, 4, 7, 4, 10, 3, 4, 11]
+    assert len(v.ids) == 12
+    for part, _, _ in plasma.refs():
+        assert paper.SITE + part in v.links
+    for ref in tables.CHECKS.values():
+        assert paper.BASE + "/commit/" + ref in v.links
+    data = tables.read()
+    for row in data["disposition_score"]["profiles"].values():
+        assert "https://doi.org/" + row["article"] in v.links
+    assert "https://doi.org/" + data["kinetic_lock"]["source"] in v.links
+    csvs = []
+    for link in v.links:
+        if link.startswith(paper.ROOT):
+            assert (paper.HERE / link.removeprefix(paper.ROOT)).is_file()
+        elif link.startswith("./"):
+            assert plasma.PAGE.with_name(link.removeprefix("./")).is_file()
+        elif link.startswith("data:text/csv;charset=utf-8;base64,"):
+            csvs.append(base64.b64decode(link.split(",", 1)[1], validate=True).decode())
+        else:
+            assert link.startswith(("https://", "../?lang=auto#world/trial"))
+    assert csvs == [tables.render(k) for k in tables.TABLES]
+    assert "14.02" in plasma.lead(data) and "5.14" in plasma.lead(data)
+    assert "128.19" in plasma.means(data) and "12.82" in plasma.means(data)
+    assert all(x in plasma.shift(data) for x in ("7.30", "12.27", "14.65%"))
+    assert "1.193" in plasma.paired(data) and "36.62%" in plasma.paired(data)
+    assert "+11.91" in plasma.intervals(data) and "59.98" in plasma.intervals(data)
+    for key in tables.DIGEST:
+        with monkeypatch.context() as mp:
+            mp.setitem(tables.DIGEST, key, "stale")
+            with pytest.raises(ValueError, match=key):
+                plasma.render()
+
+
+def test_plasma_csvs_reconstruct_areas_and_all_sample_subsets():
+    from tools.evidence import cohort_plasma_tables as tables
+
+    curves, scores, held, subsets, bands = (
+        list(csv.DictReader(io.StringIO(tables.render(k)))) for k in tables.TABLES
+    )
+    assert list(map(len, [curves, scores, held, subsets, bands])) == [
+        163,
+        72,
+        9,
+        32,
+        10,
+    ]
+    for row in curves + scores + held + subsets + bands:
+        assert "by-sa/4.0" in row["license"] and "zenodo.13987865" in row["attribution"]
+    assert sum(int(row["structural_zero"]) for row in curves) == 2
+    primary = []
+    for row in scores:
+        stream = [s for s in curves if s["profile"] == row["profile"]]
+        t = np.array([float(s["hours"]) for s in stream])
+        y = np.array([float(s["mean_ng_ml"]) for s in stream])
+        yhat = np.array([float(s[row["method"] + "_ng_ml"]) for s in stream])
+        assert (np.diff(t) > 0).all()
+        obs = np.sum((y[1:] + y[:-1]) * np.diff(t) / 2)
+        assert obs == pytest.approx(float(row["auc_obs_ng_h_ml"]))
+        # Split each crossing at its interpolated zero and sum both triangles.
+        total = 0
+        for a, b, dt in zip((yhat - y)[:-1], (yhat - y)[1:], np.diff(t), strict=True):
+            if a * b >= 0:
+                total += dt * (abs(a) + abs(b)) / 2
+            else:
+                x = a / (a - b)
+                total += dt * (x * abs(a) + (1 - x) * abs(b)) / 2
+        assert total / obs == pytest.approx(float(row["normalized_error_fraction"]))
+        if row["primary"] == "1" and row["method"] == "virtual":
+            primary.append(total / obs)
+    assert len(primary) == 4 and np.mean(primary) == pytest.approx(0.128231479)
+    for row in held + subsets + bands:
+        assert row["people"] == "6" and row["draws"] == "24"
+    for row in held:
+        by_time = [float(row[f"mae_{t}min_ng_ml"]) for t in (150, 180, 210, 240)]
+        assert np.mean(by_time) == pytest.approx(float(row["mae_ng_ml"]))
+    costs = {int(row["mask"]): float(row["mae_ng_ml"]) for row in subsets}
+    assert set(costs) == set(range(32))
+    assert all(costs[m + 1] > costs[m] for m in range(0, 32, 2))
+    for row in bands:
+        assert int(row["inside"]) + int(row["below"]) + int(row["above"]) == 24
+        assert float(row["interval_score_ng_ml"]) >= float(row["width_ng_ml"])

@@ -97,7 +97,7 @@ D3OG는 원약 환산량으로 수지에 한 번만 더한다. 혈장 농도는 
 
 ## 같은 채혈 결과에서 프로필이 달라지면
 
-[가상 채혈 열기](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/blood-draw) · [Open in English](https://yj-yu.github.io/human-worldmodel/?lang=en#world/trial/blood-draw)
+[혈장 농도 연구 초안과 5개 표](https://yj-yu.github.io/human-worldmodel/research/trial-plasma.html) · [가상 채혈 열기](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/blood-draw) · [Open in English](https://yj-yu.github.io/human-worldmodel/?lang=en#world/trial/blood-draw)
 
 가상의 다파글리플로진 10 mg 반복 투여 연구에서 **2시간까지의 검사**로
 **2.5·3·3.5·4시간**을 예측한다. 입력은 브라우저 메모리에서만 처리한다.

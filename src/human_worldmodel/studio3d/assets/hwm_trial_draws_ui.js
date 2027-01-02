@@ -97,6 +97,7 @@
       <p>${t('고정 예시와 연구 대조만 지원합니다. 진단이나 투약 결정을 위한 기능이 아닙니다. 가상 수치만 사용하세요.', 'Use fictional data for research only. Unsuitable for diagnosis or treatment decisions.')}</p>
       <div class="rv-credit">${V.link('pmid:23887724', 'van der Walt · 2013')} ${V.link('pmid:32663790', 'Van der Aart-van der Beek · 2020')}</div>
      </details>
+     <div class="rv-credit">${S.WorldView.research(t, 'trialPlasma')}</div>
      <div class="rv-inline"><small>${t('실제 그래프에서 계산한 오차', 'Errors on published data')}</small>${btn('audit-draws', t('6명 결과 열기 →', 'Six people →'))}</div>
     </div>
    </div>`;

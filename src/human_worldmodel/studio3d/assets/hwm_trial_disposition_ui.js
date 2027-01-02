@@ -222,7 +222,9 @@
       const tag = clock(minute);
       for (const molecule of ['plasma', 'metabolite']) write('live-' + molecule, num(z[molecule], 2));
       const dots = [];
-      if (different() && node('factors').open && contribution) {
+      // Keep closed disclosure panels in sync with the visible clock.
+      // Native toggle events run after the panel can already be read.
+      if (different() && contribution) {
         const isAuc = breakdown === 'auc';
         html(
           'impact',
@@ -251,7 +253,7 @@
       range('elapsed', minute, tag);
       write('route-focus', current(k) + ' · ' + concentration(z[k]));
       html('balance', balance(t, names, z, model.initial));
-      if (node('flux').open) html('accounts', details(t, names, z, model.p, path.end));
+      html('accounts', details(t, names, z, model.p, path.end));
       write('phase', current(k));
       write('assay', num(z[k], 2));
       write('cell-tag', t('혈장 · ng/mL', 'Plasma · ng/mL'));
@@ -368,9 +370,6 @@
         crcl = input.valueAsNumber;
       });
     });
-    listen('flux', 'toggle', () => {
-      if (node('flux').open && model) update();
-    });
     toggle('span', (v) =>
       edit(() => {
         span = +v;
@@ -401,9 +400,6 @@
         compare = !compare;
       }),
     );
-    listen('factors', 'toggle', () => {
-      if (node('factors').open && model) update();
-    });
     toggle('explain-pk', (v) =>
       edit(() => {
         breakdown = v;

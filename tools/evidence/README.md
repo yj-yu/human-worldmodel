@@ -1,5 +1,7 @@
 # Public-data checks for the studio
 
+[Dapagliflozin plasma draft](../../docs/research/trial-plasma.html) · [Generate the five aggregate tables](cohort_plasma_tables.py) · [Numerical comparison](cohort_draws_verify.py) · [Predictive intervals](EXPOSURE_COHORT_ASSAY.md)
+
 [Six early plasma profiles](EXPOSURE_COHORT_KINETIC.md) · [Methods fixed before retrieval](EXPOSURE_COHORT_KINETIC_PLAN.md) · [Forecasts at hour two](EXPOSURE_COHORT_KINETIC_LOCK.md) · [All 32 combinations](cohort_kinetic_cases.py) · [Measurement intervals](EXPOSURE_COHORT_ASSAY.md)
 
 [Dapagliflozin plasma profiles and metabolites](EXPOSURE_COHORT_DISPOSITION.md) · [Fixed comparisons](EXPOSURE_COHORT_DISPOSITION_PLAN.md) · [Anchor predictions](cohort_disposition_lock.json) · [Score curves](cohort_disposition_score.py) · [Check peak and subgroup assumptions](cohort_disposition_cases.py)

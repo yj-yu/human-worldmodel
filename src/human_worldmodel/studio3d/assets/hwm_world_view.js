@@ -1211,6 +1211,7 @@
       tracer: ['tracer.html', t('혈장 표식 연구', 'Plasma tracer study')],
       visits: ['visits.html', t('실측 자료로 개인별 예측 비교', 'Compare predictions on measured visits')],
       clamp: ['clamp.html', t('요당 보정 연구', 'Excretion study')],
+      trialPlasma: ['trial-plasma.html', t('개인별 혈장 농도 예측 연구', 'Forecasting individual plasma concentrations')],
       trialRecords: ['trial-records.html', t('개인 검사와 예측 오차 연구', 'Follow-up and forecast errors')],
       trialTransfer: ['trial-transfer.html', t('혈장·혈당 연구 초안', 'Plasma and glucose study')],
       trialContrast: ['trial-contrast.html', t('집단 오차 연구 초안', 'Group contrast study')],

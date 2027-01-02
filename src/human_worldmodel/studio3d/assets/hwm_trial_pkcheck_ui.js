@@ -48,7 +48,7 @@
   const evidence = (
     t,
     k,
-  ) => `<div class="rv-credit">${ref('10.5281/zenodo.13987865', 'Nemitz, Elias & König · 2026')}
+  ) => `<div class="rv-credit">${S.WorldView.research(t, 'trialPlasma')} ${ref('10.5281/zenodo.13987865', 'Nemitz, Elias & König · 2026')}
   ${ref('pmid:23887724', 'van der Walt · 2013')}
   ${k === 'individual' ? ref('pmid:32663790', 'Van der Aart-van der Beek · Fig. 3') : ''}
   </div><small>${t('공개 그림에서 읽은 값을 시간·단위 정렬 후 재집계했습니다.', 'Digitized profiles aligned in time and units, then re-aggregated.')} ${k === 'individual' ? personal.credit : mean.credit}</small>`;
