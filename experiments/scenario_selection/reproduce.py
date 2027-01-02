@@ -61,6 +61,7 @@ def quick():
     import test_sampling
     import test_shared
     import test_sources
+    import test_target_source
     import test_visibility
     import test_weighted
     import test_wording
@@ -102,6 +103,10 @@ def quick():
     trials = test_sampling.test_candidates()
     print(f"  checked direct candidate searches on {trials} synthetic banks")
     test_sampling.test_report()
+    test_target_source.test_pairing()
+    test_target_source.test_blocks()
+    test_target_source.test_candidates()
+    test_target_source.test_report()
     test_counts.test_filters()
     test_counts.test_count_report()
     sequences = test_counts.test_enumeration()

@@ -30,6 +30,7 @@ CHECKS = (
     "integrated",
     "counts",
     "sampling-check",
+    "target-source",
     "precedent",
     "source-bounds",
     "profiles",
@@ -106,6 +107,10 @@ def main():
         import precedent
 
         reproduce.checked("precedent.json", precedent.run(args.ist))
+    if "target-source" in todo:
+        import target_source
+
+        reproduce.checked("target-source.json", target_source.run(args.ist))
     if "sampling-check" in todo:
         import sampling_check
 

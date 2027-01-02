@@ -207,6 +207,24 @@ See [pooled results](report/sampling-check.json) and [independent checks against
 python "$pkg/linked.py" --ist "$study/ist" --check sampling-check
 ```
 
+### What changes when the target is estimated?
+
+The [follow-up design](proofs/design-target-source.md) pairs independently drawn banks within each history. Each bank is evaluated against three risks. The first is the exact integrated risk. The second is the mean of its own 256 risks. The third is the mean of its partner's risks. The last two targets have exactly the same empirical distribution within each history. Switching them preserves all the sampled cases.
+
+| Weight floor | Expected at exact risk (SD) | Exact | Own | Partner | Partner minus exact (MC SE) | Own minus partner (MC SE) |
+|---|---:|---:|---:|---:|---:|---:|
+| 45% | 139.1 (11.7) | 139 | 289 | 275 | 136 (20.3) | 14 (23.4) |
+| 25% | 4,695.1 (67.3) | 4,599 | 4,994 | 5,056 | 457 (91.7) | -62 (94.3) |
+| Positive | 68,806.5 (243.2) | 68,716 | 69,883 | 69,657 | 941 (319.8) | 226 (317.0) |
+
+The [new run](report/target-source.json) uses another 12,392,448 banks. At the 45% floor a noisy target independent of the candidates nearly doubled the success count. The contrast due to reusing candidates was small relative to simulation uncertainty. Only 2 banks admitted the matched pairs both at their own risk and at their partner's risk. Six qualified at both the exact risk and their own risk. Risk estimates differed from the integrated risk by 0.895 percentage points on average in absolute value.
+
+The table counts banks containing two matching pairs with opposite binary dysphasia findings. It gives no patient incidence estimate. Monte Carlo standard errors use disjoint two-bank blocks within each of 6,051 fixed histories. Histograms use bits 1, 2 and 4 in the order Exact, Own and Partner. The simulation changes only which target must be explained. Run it from the full repository with the original IST file.
+
+```sh
+python "$pkg/linked.py" --ist "$study/ist" --check target-source
+```
+
 ## Was the combination ever observed?
 
 An examination here means the **joint values of ten coded entries**, including the two deficits omitted from the eight-bit descriptions. A combination counts as observed if it occurred in at least one development record. It need not have occurred for someone of the same age or history. The original 6,051 cases, the fitted generator, integrated risk and all draws remain fixed. Only the examinations eligible for display change.
@@ -356,6 +374,7 @@ The constant comparator uses the most common diagnosis in the development split.
 | What changes under equal counting of exact pairs? | `weighted.py`, `exposure.py` | `exposure.json` |
 | Which displays agree with the hidden fields? | `representation.py`, `heldout.py`, `reassignment.py` | `heldout.json` |
 | Do direct draws agree with the predicted frequencies? | `sampling_check.py` | `sampling-check.json` |
+| Does a noisy target explain the change? | `target_source.py` | `target-source.json` |
 | How many comparisons survive a development screen? | `precedent.py` | `precedent.json` |
 | Does the full forecast identify a finding? | `forecast_bounds.py`, `bounded_weights.py` | `vector.json`, `balance.json`, `source-bounds.json` |
 | Can both languages receive the same exact pair? | `shared_pairs.py`, `joint_study.py`, `pair_slack.py` | `joint-*.json`, `slack.json` |

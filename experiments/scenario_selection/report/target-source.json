@@ -1,0 +1,104 @@
+{
+  "absolute_error": 0.008949298131,
+  "banks": 12392448,
+  "events": {
+    "close": {
+      "contrasts": {
+        "other-integrated": {
+          "difference": 136,
+          "simulation_se": 20.251111744339
+        },
+        "own-integrated": {
+          "difference": 150,
+          "simulation_se": 20.400391003095
+        },
+        "own-other": {
+          "difference": 14,
+          "simulation_se": 23.365931704479
+        }
+      },
+      "counts": {
+        "integrated": 139,
+        "other": 275,
+        "own": 289
+      },
+      "histogram": [
+        12391755,
+        131,
+        281,
+        6,
+        271,
+        2,
+        2,
+        0
+      ]
+    },
+    "quarter": {
+      "contrasts": {
+        "other-integrated": {
+          "difference": 457,
+          "simulation_se": 91.734268150344
+        },
+        "own-integrated": {
+          "difference": 395,
+          "simulation_se": 91.863529833074
+        },
+        "own-other": {
+          "difference": -62,
+          "simulation_se": 94.265302280724
+        }
+      },
+      "counts": {
+        "integrated": 4599,
+        "other": 5056,
+        "own": 4994
+      },
+      "histogram": [
+        12379179,
+        3625,
+        4167,
+        421,
+        4172,
+        478,
+        331,
+        75
+      ]
+    },
+    "strict": {
+      "contrasts": {
+        "other-integrated": {
+          "difference": 941,
+          "simulation_se": 319.753587616688
+        },
+        "own-integrated": {
+          "difference": 1167,
+          "simulation_se": 320.184796653151
+        },
+        "own-other": {
+          "difference": 226,
+          "simulation_se": 317.048223079039
+        }
+      },
+      "counts": {
+        "integrated": 68716,
+        "other": 69657,
+        "own": 69883
+      },
+      "histogram": [
+        12221122,
+        43130,
+        47643,
+        10896,
+        47436,
+        10877,
+        7531,
+        3813
+      ]
+    }
+  },
+  "per_recipient": 2048,
+  "recipients": 6051,
+  "seed": 8331247,
+  "size": 256,
+  "squared_error": 0.000129685536
+}
