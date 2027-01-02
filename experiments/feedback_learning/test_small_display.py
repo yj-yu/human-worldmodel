@@ -64,7 +64,7 @@ def test_forecast_event_and_language_scores():
     base = np.array([[1, 2, 3, 4, 5, 6]], float)
     shift = np.zeros((1, 8, 6))
     shift[0, 0] = [0, 1, 1, -5, 3, 0]
-    _, laws, v = bf.build(base, base.copy(), shift, {"en": np.eye(hp.N)}, 24)
+    _, laws, v, _ = bf.build(base, base.copy(), shift, {"en": np.eye(hp.N)}, 24)
     np.testing.assert_allclose(laws["uniform"], [[0, 1 / 8, 1 / 8, 0, 1 / 8, 0]])
     assert v.shape == (1, len(sd.CURVES), 8)
     data = {"en": base * 0, "ko": base * 0 + 1}

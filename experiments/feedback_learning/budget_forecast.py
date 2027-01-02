@@ -27,6 +27,7 @@ class Bank:
     baseline: np.ndarray
     frequencies: dict
     variance: np.ndarray
+    codes: np.ndarray
 
 
 def build(baseline, center, residual, kernels, hour):
@@ -51,6 +52,7 @@ def build(baseline, center, residual, kernels, hour):
         },
         {name: law @ hp.PATTERNS for name, law in laws.items()},
         variance,
+        codes,
     )
 
 
@@ -116,10 +118,10 @@ def generate(train, populations, kernels):
                 residual = error[nn]
                 if scheme == "adaptive":
                     residual = residual * (radius[rows][:, None, COLS] / width[nn])
-                proof, frequencies, variance = build(
+                proof, frequencies, variance, codes = build(
                     baseline, p[rows][:, COLS], residual, kernels, hour
                 )
-                banks[scheme, hour] = Bank(rows, baseline, frequencies, variance)
+                banks[scheme, hour] = Bank(rows, baseline, frequencies, variance, codes)
                 evidence[site]["screens"][f"{scheme}_{hour}"] = proof
     lock = {
         "labs": ht.LABS,

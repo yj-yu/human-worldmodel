@@ -234,6 +234,26 @@ python "$pkg/budget.py" forecast --data "$data" --eicu "$demo" --notes "$notes"
 python "$pkg/budget.py" score --data "$data" --eicu "$demo" --notes "$notes"
 ```
 
+### Can sorting do as well?
+
+The [additional check](plans/sorted.md) compares three coupled cases with three equally spaced ranks from a random starting position. Try each of the 720 ways to prioritize the six fields, sort lexicographically and keep the best order for each bank. The search uses the bank alone. All three pairs have the same expected Hamming distance after averaging over phase. We evaluate this expectation by interpolating the distances at the two integer lags next to K/3. A synthetic test explicitly visits all phase cells.
+
+| Variance added to full Brier | C | eICU |
+|---|---:|---:|
+| Three ranks in donor order | 0.04603 | 0.04784 |
+| Three ranks in supplied field order | 0.03400 | 0.03640 |
+| Three ranks by number of rises | 0.03701 | 0.03872 |
+| Three ranks in best field order | 0.02491 | 0.02588 |
+| Three coupled | 0.01674 | 0.01669 |
+| Lower bound for three | 0.01668 | 0.01663 |
+| Eight independent | 0.01753 | 0.01824 |
+
+The coupled triples improved over the best lexicographic order in 1,670 of 1,897 banks in C and 122 of 142 in eICU, tying in all remaining banks. This is an empirical comparison with that particular family of orders. The advantage over eight independent draws was smaller on average and reversed in 901 and 55 banks. The [variance report](report/systematic.json) gives all five simultaneous comparisons and the radius-scaled sensitivity. Once the evaluation mask is fixed none of the comparisons needs the measured signs.
+
+```sh
+python "$pkg/systematic.py" --data "$data" --eicu "$demo" --notes "$notes"
+```
+
 ## Body measurements and errors across survey groups
 
 We audited the repository's [glucose challenge model](../../tools/evidence/LOAD_FORECAST.md). The 1,585 adult examinations in the 2015 to 2016 US National Health and Nutrition Examination Survey were a held period in the original analysis. We knew those results before this [domain audit](plans/survey.md). The endpoint is a second plasma glucose draw 105 to 135 minutes after the oral challenge. The survey weights and design units refer to this selected population, which requires complete measurements. See the [full output](report/survey.json) for age, sex, their intersections, BMI, fasting glucose and all six recorded race and Hispanic origin categories.
