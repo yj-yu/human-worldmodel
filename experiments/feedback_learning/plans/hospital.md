@@ -1,0 +1,40 @@
+# A held hospital for the direction of a result
+
+We examined the 2012 and eICU results at [7b399c4b](https://github.com/yj-yu/human-worldmodel/tree/7b399c4b/experiments/feedback_learning/report). The Hamming selector reduced mismatch and worsened Brier score in both sources. In the 2012 repeat panels the two text selectors also gave that reversal. Glucose forecasts from the transferred models had substantial negative mean errors despite gains in mean absolute error. Here we specify one new test of the language result, and two exploratory checks on learning the right target. This is a public analysis plan, without formal trial registration. We have consulted the 2019 release description, the paper including site summaries, the file listing and license, and no records from this release.
+
+## One new site and a fixed sample
+
+Use [PhysioNet Challenge 2019 version 1.0.0](https://physionet.org/content/challenge-2019/1.0.0/) by Reyna and colleagues under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [the source paper](https://physionet.org/files/challenge-2019/1.0.0/physionet_challenge_2019_ccm_manuscript.pdf), Section 2.2. Use only the public training set B from Emory University Hospital. The other public system overlaps institutionally with the source of the 2012 archives. We have no independent way to establish the absence of individual overlap with any deidentified source. The source excludes short stays and some early-onset cases and aggregates entries by hour. We never use the sepsis labels. No treatment response, physiologic mechanism or detection task is studied.
+
+Take a deterministic sample of 5,000 of the 20,000 published filenames to limit data access and reserve the remainder for future study. Sort by the SHA-256 digest of the ASCII bytes HWM-directions-1/ followed by the basename including .psv. Use the first 5,000 in this order with no replacements or added cases. The hash of the sorted complete filename listing with a newline after each entry is eb6b07b71efbe8d7a3539c06a9b84268708d30603d2cfc5b0b6603f006074e48. Use official public PhysioNet files or its documented unsigned S3 distribution. Cache only outside the checkout. Do not open the measurement contents when obtaining the sample. Publish a single digest of file contents in this order and document all access problems. Score only when the full sample has been obtained. Do not inspect or export rows or identifiers.
+
+## Horizon and shared information
+
+Make forecasts for any record with 24 hourly bins. Use only age, binary sex code and six hourly series. Evaluate records aged at least 18 with at least 48 bins, at most one record per released file. Require the clock to be consistent with hourly order. Handle irregularities explicitly before scoring. Ignore all later bins. Use the six tests in this order.
+
+1. Creatinine in mg/dL
+2. Blood urea nitrogen in mg/dL
+3. Glucose in mg/dL
+4. Potassium in mmol/L
+5. Hematocrit in percent
+6. Platelets in thousands per microliter
+
+The numerical scale of the last field follows the 2019 release's online variable table. Table 1 in the associated manuscript gives a conflicting unit. Report a separate five-field sensitivity omitting platelets from the direction loss and point summaries. No sodium column is shared. Omit bicarbonate, whose availability can vary by system. Use the six-field data for predictions, rendering and evaluation. No diagnostic or vital sign features. Ignore nonfinite or negative measurements. For each assay the last valid value in hours 1 to 24 is the baseline. The median of available values in hours 25 to 48 is the target. A strict increase is one. Ties and falls are zero. Evaluate point error for each assay on its own repeated cases. Score display losses on complete panels only, with at least 100 complete panels required. In the primary analysis report any shortfall without changing the rule.
+
+For source training use the 2012 sets A and B only. Use the original split of B. Retain adults with recorded age at least 18. Bin source measurements in 60-minute intervals starting at admission. Use the median of the minute values within each bin. End the second day before minute 2880 for 48 equal bins. This differs from the original inclusive boundary. Recompute training scales for these bins. Detailed fixed model specifications and synthetic input tests will be committed before reading any new measurements.
+
+## Single replication target
+
+Predict the median next-day level by gradient boosting with absolute loss. Add whole vectors of errors from the 128 nearest complete panels in calibration B, as in the earlier experiment, using the new features and scales. Compare uniform sampling from this bank with text selection. For each of 64 binary profiles use the existing wording with the six matching field names. Generate six position- and adjacency-balanced orders per language. Within each language average the cosine matrices of quantized multilingual E5 small over the six orders before choosing a medoid. Keep multiplicities and uniform ties. Average the losses from the English and Korean selectors equally, without averaging their probabilities first. Include a fixed-order rendering and Hamming selection as descriptive comparisons.
+
+The directional replication requires **both** a lower expected single-case mismatch and a higher Brier score of the displayed frequencies for the balanced text selectors versus uniform. Form differences as text minus uniform, with the same six fields and patients in both. Use a two-sided 95% percentile interval for each paired contrast by 4,000 resamples of complete records, PCG64 seed 409612, with linear interpolation. Require the upper limit for mismatch below zero and the lower limit for Brier above zero. This intersection criterion does not allow success on either comparison alone. Use a single joint test rather than searching across encoders, orders, labs or sites. Report scores, intervals and both directions regardless of outcome. All other comparisons are exploratory. The variance reduction of the two-slot assignment follows from construction and is not a hypothesis test.
+
+## Learning two targets
+
+First, estimate the six probabilities of a rise directly by binary classifiers on A with scalar logistic calibration per field on feedback B. Compare the probabilities with the residual bank. Project the probability vector to the convex hull of the candidate profiles by least squares. This yields the closest frequencies achievable by sampling existing candidates, without choosing any new candidates. Score each vector on its own, including a count of recorded profiles absent from the bank and the projection cost. No use of Emory outcomes to form the projection or to select its weights. Compare the original bank with the two-case assignment and with independent pairs using exactly the same six fields.
+
+Second, a forecast optimized for absolute loss targets a conditional median. For glucose compare an otherwise matched squared-loss fit for the conditional mean. Measure signed error, MAE and root mean squared error for carry forward and both learned models. Report the same errors by baseline glucose quartile using cut points fixed on A and no cell with fewer than 50 observations. Report the original eICU masked-forecast signed error beside this comparison with the protocol differences. Neither absence of bias nor an improvement in both losses is assumed. This is a diagnostic of the observed measurements.
+
+## Reporting boundary
+
+Before scoring, fix the implementation, encoder and source predictions, and publish fingerprints of the Emory forecasts and candidate panels generated from the first 24 bins. Reconstruct and verify these files before decoding later measurements. The content digest covers the whole source since each file contains both days. No record or observation goes to a remote predictor. Release only aggregate results, tests and verification digests. Never fit on the target hospital. A single historical hospital cannot establish transport across hospitals or current clinical validity.
