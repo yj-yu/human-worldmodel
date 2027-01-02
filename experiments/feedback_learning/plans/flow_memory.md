@@ -26,3 +26,7 @@ The primary comparison is the clipped scalar update from the two other **rate** 
 4. Compare a target contrast rather than its level. Predict the two within-person changes of a condition used by the previous study, holding out both sides and using only the third condition for the personal scale. Use the same slope as in the two-source fit. Include zero and population references. This prevents using the answer for one side to predict the other. A shared amplitude can help predict levels without helping to predict changes.
 
 Publish tests and aggregates. No visits, subject labels, fitted individual scales, masses, or individual losses leave the calculation. There is no claim that the input is routinely available. Both the negative controls and any failed comparisons will be retained.
+
+## Availability check before computing transfer
+
+The verified spreadsheet has 12 numerical BM entries in the breakfast and rest (BR) rows and none in the 24 exercise rows. The mass controls therefore use only the two exercise targets (FE and BE), with body mass from BR. Fit both mass-based slopes on those same two target histories of training people. Report all their comparisons against the other fits on this common evaluation subset. Pairing by mass is also only for FE and BE. The main analysis, all other comparisons and the six ordered transfers keep all three conditions. Never fill the missing masses. We inspected only availability for this decision, before computing any new cross-visit errors.
