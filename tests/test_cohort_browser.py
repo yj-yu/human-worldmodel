@@ -1719,3 +1719,173 @@ def test_unlinking_a_block_of_visits_preserves_measured_reference_and_interpolat
         print(true);
         """
     )
+
+
+DISPOSITION_ENGINE = (
+    REPLAY_ENGINE
+    + """
+require('./hwm_trial_disposition.js');
+const PK = globalThis.HWMStudio.TrialDisposition;
+"""
+)
+
+
+def test_personal_plasma_accepts_explicit_absolute_crcl_only():
+    node(
+        DISPOSITION_ENGINE
+        + r"""
+        for(const s of ['가상 환자 혈장 추적','virtual trial disposition','virtual patient blood pk'])
+            assert.deepEqual(T.request(s),{tab:'cohort',trialPage:'records',trialSection:'transport'});
+        const test=PK.parse('58세 여성, 체중 69 kg, 크레아티닌 청소율 46 mL/min');
+        assert.deepEqual(test,PK.parse('Female, age 58, weight 69 kg, CrCl-IBW 46'));
+        assert.deepEqual(test,{profile:{age:58,female:true,weight:69},values:{},crcl:46});
+        assert.equal(PK.parse('CrCl 32.75 mL/min').crcl,32.75);
+        assert.equal(PK.parse('age 40').crcl,undefined);
+        for(const text of ['','eGFR 80','CrCl 90 mL/min/1.73 m2','CrCl 80, eGFR 80',
+              'CrCl 20 CrCl 50','age 22 dose 12','CrCl 14.9','CrCl 141','CrCl -90',
+              '중간 검사 7.3%', 'HbA1c 8.7%, CrCl 100','age 65 <b>','CrCl .5'])
+           assert.throws(()=>PK.parse(text),RangeError);
+        const q=test.profile;
+        for (const patch of [{age:17},{age:86},{weight:NaN},{weight:39.99},{weight:161},{female:0}])
+            assert.throws(()=>PK.cycle({...q,...patch},80,1),RangeError);
+        for(const cr of [0,14,140.5,NaN,'100'])assert.throws(()=>PK.cycle(q,cr,1),RangeError);
+        for(const day of [-1,0,5.1,85])assert.throws(()=>PK.cycle(q,80,day),RangeError);
+        const base=PK.cycle(q,100,5);
+        for(const h of [-1e-8,25,Infinity])assert.throws(()=>base.read(h),RangeError);
+        for(const group of T.groups)
+           assert.deepEqual(PK.cycle({...q,group,egfr:15,a1c:9.2},100,5).read(4),base.read(4));
+        for(const mod of [{age:65},{female:false},{weight:77}])
+           assert.notEqual(PK.cycle({...q,...mod},100,5).read(4).plasma,base.read(4).plasma);
+        assert.notEqual(PK.cycle(q,40,5).read(4).plasma,base.read(4).plasma);
+        print(true);
+        """
+    )
+
+
+def test_browser_compartment_ledger_and_trajectories_match_python():
+    from human_worldmodel.trials import dapa_disposition as d
+
+    data = node(
+        DISPOSITION_ENGINE
+        + """
+        const keys=['gut','unavailable','central','tissue','urine','other','d3og','urineMet','plasma','metabolite','auc'];
+        const persons=[[18,40,false,140],[85,160,true,15],[20,65.9,true,47.2],
+                       [70,40,false,15],[53.5,70,false,80.14],[42.3,119,true,135.5]];
+        let lo=15,hi=90;
+        for(let j=0;j<58;j++){
+          const mid=(lo+hi)/2,p=PK.parameters({age:60,weight:120,female:true},mid);
+          if(p.elim>p.fast)hi=mid;
+          else lo=mid;
+        }
+        persons.push([60,120,true,lo]);
+        const rows=[];
+        const times=[0,1e-8,1/60,0.18,0.5,1,1.38,1.75,2,3,5,6,12,18.27,24];
+        for(const [age,weight,female,cl] of persons){
+          const q={age,weight,female};
+          for(const day of [1,5,42,84]){
+            const model=PK.cycle(q,cl,day);
+            const path=PK.series(model);
+            const sum=z=>keys.slice(0,8).reduce((a,k)=>a+z[k],0);
+            for(const z of path.points){
+              assert(Math.abs(sum(z)-model.initial)<2e-10);
+              assert(keys.every(k=>z[k]>=0));
+              assert(z.plasma<=path.peak.plasma&&z.metabolite<=path.metPeak.metabolite);
+            }
+            for(let i=0;i<=1440;i++){
+              const z=model.read(i/60);
+              assert(z.plasma<=path.peak.plasma&&z.metabolite<=path.metPeak.metabolite);
+            }
+            if(day>1){
+              const old=PK.cycle(q,cl,day-1).read(24);
+              for(const k of ['central','tissue','plasma','d3og','metabolite'])
+                  assert(Math.abs(model.read(0)[k]-old[k])<2e-9);
+            }
+            const measured=times.map(t=>{
+               const z=model.inventory(t);
+               assert(Math.abs(sum(z)-day*10)<2e-10);
+               return keys.map(k=>z[k]);
+            });
+            rows.push({day,measured,cycle:times.map(t=>keys.map(k=>model.read(t)[k]))});
+          }
+        }
+        print({persons,times,rows});
+        """
+    )
+    age, kg, sex, cl = zip(*data["persons"], strict=True)
+    p = d.cohort(age=age, kg=kg, female=sex, crcl_ibw=cl)
+    assert (
+        abs(
+            p.terminal_rates[0][-1, 0]
+            - (p.metabolite_clearance / p.metabolite_l)[-1, 0]
+        )
+        < 1e-13
+    )
+    for day in [1, 5, 42, 84]:
+        ref = d.profile(p, data["times"], history=range(24 * (1 - day), 1, 24))
+        expected = np.stack(
+            [
+                getattr(ref, k)
+                for k in (
+                    "gut_mg",
+                    "unavailable_mg",
+                    "central_mg",
+                    "tissue_mg",
+                    "urine_mg",
+                    "other_mg",
+                    "d3og_mg",
+                    "urine_d3og_mg",
+                    "plasma_ng_ml",
+                    "d3og_ng_ml",
+                    "auc_ng_h_ml",
+                )
+            ],
+            axis=-1,
+        )
+        js = [x for x in data["rows"] if x["day"] == day]
+        np.testing.assert_allclose(
+            [x["measured"] for x in js], expected, atol=2e-9, rtol=1e-11
+        )
+        for k in [1, 4, 5, 7, 10]:
+            expected[:, :, k] -= expected[:, :1, k].copy()
+        np.testing.assert_allclose(
+            [x["cycle"] for x in js], expected, atol=2e-9, rtol=1e-11
+        )
+
+
+def test_browser_decomposition_matches_all_twenty_four_switch_orders():
+    node(
+        DISPOSITION_ENGINE
+        + """
+        const a={age:40,female:false,weight:84.1,crcl:100};
+        const b={age:58,female:true,weight:69,crcl:46};
+        const permute=ks=>ks.length===0?[[]]:ks.flatMap(x=>
+              permute(ks.filter(k=>k!==x)).map(p=>[x,...p]));
+        const orders=permute(Object.keys(a));
+        assert.equal(orders.length,24);
+        for(const day of [1,42,84]){
+          const result=PK.decompose(a,b,day);
+          const delta={age:0,weight:0,female:0,crcl:0};
+          for(const order of orders){
+            const q={...a},calc=()=>PK.cycle(q,q.crcl,day).read(24).auc;
+            for(const key of order){
+              const prev=calc();
+              q[key]=b[key];
+              delta[key]+=(calc()-prev)/24;
+            }
+          }
+          for(const k of Object.keys(delta))
+            assert(Math.abs(delta[k]-result.auc.terms[k])<1e-9);
+          for(const t of [0,.25,1,1.8,8,24])for(const k of ['plasma','metabolite']){
+            const {before,after,terms}=result.at(t,k);
+            const total=Object.values(terms).reduce((acc,x)=>acc+x);
+            assert(Math.abs(after-before-total)<1e-10);
+            assert.deepEqual(Object.keys(terms).sort(),Object.keys(delta).sort());
+          }
+          assert.throws(()=>result.at(1,'kidney'),RangeError);
+          const own=PK.decompose(a,{...a,crcl:40,group:2},day);
+          assert(own.auc.terms.crcl>0);
+          for(const k of ['weight','female','age'])assert.equal(own.auc.terms[k],0);
+        }
+        print(true);
+        """
+    )

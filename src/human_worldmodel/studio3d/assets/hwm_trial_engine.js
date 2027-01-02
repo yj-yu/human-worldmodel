@@ -619,6 +619,7 @@
       ['visits', /^(?:경과 예측|검사 기록|visits?|follow[- ]up records?)$/],
       ['equity', /^(?:집단별 검증|집단 오차 검증|group audit|equity)$/],
       ['linkage', /^(?:검사값 교환|기록 연결|shuffle labs|linkage)$/],
+      ['transport', /^(?:혈장 추적|혈중 농도|plasma kinetics|blood pk|disposition)$/],
       ['oral', /^(?:다파글리플로진|약물 경로|dapagliflozin)$/],
       ['pilot', /^(?:오차 보정|pilot|pilot calibration)$/],
     ]) {

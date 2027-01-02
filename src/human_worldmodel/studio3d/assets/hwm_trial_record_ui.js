@@ -14,7 +14,7 @@
   const pct = (x, n = 2) => num(x, n) + '%';
   const digits = (x) => String(x).padStart(2, '0');
   const clock = (m) => digits(floor(m / 60)) + ':' + digits(m % 60);
-  const sections = ['visits', 'equity', 'linkage', 'oral', 'pilot'];
+  const sections = ['visits', 'equity', 'linkage', 'transport', 'oral', 'pilot'];
   function create(a) {
     const { t, draw, on, patch, restore } = a;
     const node = (k) => a.node('rv-' + k),
@@ -68,8 +68,29 @@
       moving = false,
       active = false;
     let width = 0;
-    const personal = () => section === 'visits' || section === 'oral';
+    const transport = () => section === 'transport';
+    const personal = () => section === 'visits' || section === 'oral' || transport();
+    const description = node('prompt').placeholder;
+    const plasma = S.TrialDispositionUI.create({
+      t,
+      bind,
+      slide,
+      toggle,
+      node,
+      write,
+      show,
+      mark,
+      html,
+      set,
+      range,
+      listen: (k, e, f) => a.listen('rv-' + k, e, f),
+      draw,
+      paint: a.paint,
+      go,
+      clock,
+    });
     function stop() {
+      plasma.stop();
       cells?.play(false);
       moving = false;
       node('flow').setAttribute('aria-pressed', 'false');
@@ -78,6 +99,7 @@
     function clear() {
       stop();
       expanded = false;
+      plasma.clear();
       cells?.render(false, false);
       person = source = h = protocol = sample = null;
       cfg = { ...R.defaults, program: cfg.program, year: cfg.year };
@@ -109,7 +131,9 @@
       Object.assign(pilot, { arm: 'dapagliflozin', key: 'a1c', model: 'kinetics' });
       go('pilot');
     });
-    bind('to-time', () => node('position').scrollIntoView({ block: 'center' }));
+    bind('to-plasma', () => go('transport'));
+    bind('to-d3og', () => go('transport'));
+    bind('to-time', () => node(transport() ? 'route' : 'position').scrollIntoView({ block: 'center' }));
     bind('go-body', () => a.node('view').scrollIntoView({ block: 'start' }));
     bind('cell', () => {
       expanded = !expanded;
@@ -174,7 +198,7 @@
       let parsed;
       write('status', '');
       try {
-        parsed = R.parse(node('prompt').value);
+        parsed = (transport() ? S.TrialDisposition : R).parse(node('prompt').value);
       } catch {
         write(
           'status',
@@ -185,7 +209,16 @@
         );
         return;
       }
-      if (!change(parsed.profile, parsed.values)) return;
+      const old = plasma.editCrcl(parsed.crcl);
+      if (!change(parsed.profile, parsed.values)) {
+        if (parsed.crcl !== undefined) {
+          plasma.editCrcl(old);
+          draw();
+          write('problem', invalid);
+          show('problem', true);
+        }
+        return;
+      }
       set('prompt', '');
       if (habitFields.some((k) => Object.hasOwn(parsed.values, k))) node('context').open = true;
       write('status', approved);
@@ -206,7 +239,8 @@
       set('female', q.female ? 'f' : 'm');
       set('category', T.groups[q.group]);
       range('start-slide', q.a1c, pct(q.a1c));
-      const outside = section === 'visits' ? h.outside : protocol.outside;
+      node('prompt').placeholder = transport() ? plasma.example : description;
+      const outside = section === 'visits' ? h.outside : section === 'oral' && protocol.outside;
       show('outside', outside);
       if (outside)
         write(
@@ -726,7 +760,8 @@
       show('side', one);
       show('shared', one);
       show('bottom', one);
-      show('time', section === 'oral');
+      show('starting', !transport());
+      show('time', section === 'oral' || transport());
       show('phases', section === 'visits');
       if (!one) {
         cells?.render(false, false);
@@ -735,22 +770,32 @@
         else calibrate();
         return;
       }
+      if (transport() && !plasma.render(q, original)) {
+        cells?.render(false, false);
+        a.node('view').classList.add('vp-z-outside');
+        show('side', false);
+        show('bottom', false);
+        profile();
+        return;
+      }
       a.node('view').dataset.cell = expanded ? 'zoom' : 'strip';
       show('cell-nav', expanded);
       show('detail', expanded);
       node('cell').setAttribute('aria-expanded', String(expanded));
       write('cell', expanded ? t('전신 보기', 'Back to body') : t('적혈구 확대', 'Red cells'));
       if (section === 'oral') oral();
-      else visits();
+      else if (section === 'visits') visits();
       profile();
     }
     // The atlas is hidden in the zoomed view. Its intersection signal
     // must never suppress a visible red-cell canvas.
     function paint(shown, focus) {
       if (!personal()) return null;
+      if (transport() && !S.TrialDisposition.accepts(person)) return null;
       cells ??= S.TrialRecordBlood.create(node('disc'));
       cells.render(true, expanded);
       if (!shown || expanded) return null;
+      if (transport()) return plasma.scene(focus);
       const medication = section === 'oral';
       const base = C.overlay(t, person, medication ? sample : { plasma: 0, depot: 0 });
       const value = medication ? sample.hba : [h.start, h.mid, h.current][phase];

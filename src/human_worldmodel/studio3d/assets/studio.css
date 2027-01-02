@@ -94585,3 +94585,68 @@ a.w-research-link:focus-visible { outline: 2px solid currentColor; }
  #xp-cohort #xp-vp-rv-linkage .rv-stat {padding-inline:5px}
  #xp-cohort #xp-vp-rv-linkage .rv-stat b{font-size:13px}
 }
+
+/* Study-day plasma kinetics. Colour and molecule labels stay paired
+   across the concentration plot and the mass-accounting strip. */
+#xp-cohort #xp-vp-rv-size-error{padding:15px;background:#422d25;color:#ffd7b6;border-radius:11px}
+#xp-cohort #xp-vp-rv-course .pk-daily{padding:1px 3px 0;color:#b1d1e0;font-size:12px}
+#xp-cohort .pk-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#xp-cohort .pk-plasma{--trace:var(--rv-mint)}
+#xp-cohort .pk-metabolite{--trace:var(--rv-peach)}
+#hwm-world #xp-shell #xp-cohort .pk-level{display:block;text-align:left;padding:10px 14px 12px;min-width:0;border:1px solid #2a465a;border-radius:12px;font-size:13px;letter-spacing:0;background:#0a2132;color:var(--trace);white-space:normal}
+#hwm-world #xp-shell #xp-cohort .pk-level[aria-pressed=true]{border-color:var(--trace);background:linear-gradient(110deg,color-mix(in srgb,var(--trace) 13%,#0a2132),#0a2132)}
+#hwm-world #xp-shell #xp-cohort .pk-level:hover{border-color:var(--trace)}
+#xp-cohort .pk-level span{display:block;font-weight:590}
+#xp-cohort .pk-level span:before{content:"";display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:currentColor}
+#xp-cohort .pk-level strong{display:inline-block;font-weight:650;line-height:1.14;margin:4px 3px 0 0;letter-spacing:-.032em;font-size:clamp(26px,5.4cqi,38px)}
+#xp-cohort #xp-vp-records .pk-level small{display:inline-block;color:#c1dbe8;font-size:12px;font-weight:480}
+#xp-cohort #xp-vp-rv-route{touch-action:pan-y;cursor:crosshair}
+#xp-cohort #xp-vp-rv-route svg{pointer-events:none;user-select:none}
+#xp-cohort .pk-time{display:flex;align-items:center;gap:11px;margin:4px 0}
+#xp-cohort .pk-time label{flex:1}
+#xp-cohort #xp-vp-rv-run{min-width:64px}
+#xp-cohort #xp-vp-rv-species{display:flex;flex-wrap:wrap;gap:7px 16px}
+#xp-cohort #xp-vp-rv-ref-title:before{border-radius:0;background:none;border-top:2px dashed currentColor;width:14px;height:0}
+#xp-cohort #xp-vp-rv-course .pk-chart>.rv-inline{padding:2px 3px}
+#xp-cohort #xp-vp-rv-course .pk-chart .rv-legend{padding:0}
+#xp-cohort .pk-base{grid-template-columns:minmax(124px,25%) 1fr}
+#xp-cohort #xp-vp-rv-reference{color:var(--rv-lilac);font-size:12px}
+#xp-cohort .pk-reference{border-top:1px solid #295067;padding-top:8px}
+#xp-cohort .pk-strip{height:14px;overflow:hidden;display:flex;gap:0;background:#081421;border-radius:6px;margin-bottom:10px}
+#xp-cohort .pk-strip i{display:block}
+#xp-cohort .pk-line{display:grid;grid-template-columns:1fr 80px 61px;gap:9px;align-items:center;padding:5px 0}
+#xp-cohort .pk-line span{font-weight:590}
+#xp-cohort .pk-line em{text-align:right;color:#b1ccdd;font-style:normal}
+#xp-cohort .pk-line b{text-align:right;color:#e6f6ff;font-weight:590}
+@container vpRecord (max-width:475px){
+ #hwm-world #xp-shell #xp-cohort .pk-level{padding:9px;font-size:12px}
+ #xp-cohort .pk-pair{gap:6px}
+ #xp-cohort .pk-level strong{font-size:clamp(21px,6.5cqi,30px)}
+ #xp-cohort #xp-vp-records .pk-level small{font-size:11px}
+ #xp-cohort #xp-vp-rv-course .pk-base{grid-template-columns:119px minmax(0,1fr)}
+ #xp-cohort .pk-chart .rv-inline{gap:4px}
+ #xp-cohort .pk-time{gap:5px;padding:0 3px}
+ #xp-cohort .pk-line{font-size:12px;grid-template-columns:1fr 72px 49px;gap:5px}
+ #xp-cohort #xp-vp-rv-route-focus{font-size:11px}
+ #xp-cohort #xp-vp-rv-course .rv-stat b{font-size:14px}
+}
+@container vpRecord (max-width:344px){
+ #xp-cohort #xp-vp-rv-course .pk-base .rv-extent span{display:none}
+ #xp-cohort .pk-level span:before{display:none}
+ #xp-cohort .pk-level strong{display:block}
+ #xp-cohort #xp-vp-rv-run{min-width:49px}
+ #xp-cohort .pk-time .rv-extent span{display:none}
+ #xp-cohort #xp-vp-rv-course .rv-inline>.xp-tools{margin-left:auto}
+ #xp-cohort .pk-pair{align-items:stretch}
+}
+#xp-cohort #xp-vp-rv-course .pk-base .rv-field small{flex:none;white-space:nowrap}
+#xp-cohort #xp-vp-rv-course .pk-base .rv-field input{appearance:textfield}
+#xp-cohort #xp-vp-rv-course .pk-base input::-webkit-inner-spin-button{appearance:none}
+#xp-cohort #xp-vp-rv-factors .rv-term{margin:8px 0}
+#xp-cohort #xp-vp-rv-impact .xp-pair{margin:6px 0}
+@container vpRecord (max-width:490px){
+ #hwm-world #xp-cohort #xp-vp-rv-course .pk-switch .xp-switch{display:grid;grid-template-columns:repeat(4,1fr);flex:1 1 100%}
+ #hwm-world #xp-cohort #xp-vp-rv-course .pk-switch button{white-space:nowrap;padding-inline:3px}
+ #xp-cohort #xp-vp-rv-course .pk-switch>button{flex:1}
+ #xp-cohort #xp-vp-rv-impact .rv-term{grid-template-columns:1.1fr 1fr 57px}
+}

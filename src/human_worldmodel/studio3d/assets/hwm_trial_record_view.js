@@ -11,7 +11,7 @@
 
   const bar = (t) => `<div id="xp-vp-rv-bar" class="vp-bar" hidden>
    <div class="rv-lockup"><b>${t('개인 경과', 'Visit records')}</b><small>${t('가상 인물과 임상 자료', 'Synthetic profile & trial data')}</small></div>
-   ${tabs('section', { visits: t('검사 기록', 'Follow-up'), equity: t('집단별 검증', 'Group audit'), oral: t('약물 경로', 'Exposure'), pilot: t('오차 보정', 'Calibration') })}
+   ${tabs('section', { visits: t('검사 기록', 'Follow-up'), equity: t('집단별 검증', 'Group audit'), transport: t('혈장 추적', 'Blood PK'), oral: t('12주 혈당', '12 weeks'), pilot: t('오차 보정', 'Calibration') })}
  </div>`;
   function side(t) {
     return `<div id="xp-vp-rv-side" hidden>
@@ -50,7 +50,7 @@
      ${field('bmi', 'BMI', 18, 48)}
      ${drop('category', t('미국 조사 집단', 'US survey group'), S.TrialView.groups(t))}
      </div>
-     <small>${t('집단명만 바꿔도 검사값은 같습니다. 두 모형 모두 조사 집단을 예측식에 넣지 않습니다.', 'Changing the survey label preserves all measurements. Neither model uses it as a predictor.')}</small>
+     <small>${t('집단명만 바꿔도 검사값은 같습니다. 모든 예측식에서 조사 집단을 제외합니다.', 'Changing the survey label preserves all measurements. All forecasts exclude this label.')}</small>
      <div class="rv-entry">
      <label for="xp-vp-rv-prompt">${t('가상 기록을 문장으로 입력', 'Describe a synthetic record')}</label>
      <div class="rv-inline"><textarea rows="2" id="xp-vp-rv-prompt" maxlength="256" spellcheck="false" autocomplete="off" placeholder="${t('58세 여성, BMI 27, HbA1c 8.5%, 중간 7.3%, 진단 6년', 'Female, age 58, BMI 27, HbA1c 8.5%, mid 7.3%, duration 6 years')}"></textarea>${btn('apply', t('적용', 'Apply'))}</div>
@@ -108,6 +108,7 @@
       </details>
       <div class="rv-inline"><small>${t('실제 검사값으로 검증', 'Scored on actual lab tests')}</small>${btn('groups', t('집단별 검증 →', 'Group audit →'))}</div>
     </div>
+    <div class="rv-inline"><small>${t('같은 가상 인물의 약물 분포', 'Follow a drug in this virtual participant')}</small>${btn('to-plasma', t('혈장 추적 →', 'Blood PK →'))}</div>
     <details id="xp-vp-rv-context">
      <summary>${t('생활 기록을 더하면 달라질까?', 'What changes with reported habits?')}</summary>
      ${strip('adherence', t('복약률', 'Adherence'), 0, 100)}
@@ -221,6 +222,7 @@
      <div><span>${t('12주 HbA1c 예측', 'Week 12 HbA1c')}</span><strong id="xp-vp-rv-end"></strong></div>
      <div class="rv-compare"><span>${t('다파글리플로진', 'Dapagliflozin')} · 10 mg</span><b id="xp-vp-rv-delta"></b></div>
     </div>
+    <div class="rv-inline"><small>${t('이 화면은 혈당 예측용 약물 모형입니다.', 'This plasma model drives the HbA1c forecast.')}</small>${btn('to-d3og', t('혈장과 대사체 추적 →', 'Trace plasma and D3OG →'))}</div>
     <div class="rv-controls" id="xp-vp-rv-position">
      ${strip('day', t('연구 일차', 'Study day'), 1, 84)}
      ${strip('hour', t('복용 후', 'Elapsed'), 0, 1440)}
@@ -286,7 +288,7 @@
     return `<section id="xp-vp-records" class="xp-card vp-pane" hidden>
     <div id="xp-vp-rv-shared" class="rv-stack">
      ${profile(t)}
-     <div class="rv-base">
+     <div class="rv-base" id="xp-vp-rv-starting">
       ${field('start', t('시작 HbA1c', 'Starting HbA1c'), 6.5, 10.5, 'any', '%')}
       ${strip('start-slide', t('시작 검사', 'Starting test'), 6.5, 10.5, 0.01)}
      </div>
@@ -294,7 +296,7 @@
      <small id="xp-vp-rv-outside" hidden></small>
     </div>
     <div id="xp-vp-rv-experiment" hidden>${tabs('experiment', { equity: t('집단별 오차', 'Group errors'), linkage: t('검사값 교환 실험', 'Shuffle labs') })}</div>
-    ${visits(t)}${equity(t)}${linkage(t)}${oral(t)}${pilot(t)}
+    ${visits(t)}${equity(t)}${linkage(t)}${S.TrialDispositionUI.markup(t, { btn, tabs, field, plot, strip, tag })}${oral(t)}${pilot(t)}
     <div id="xp-vp-rv-bottom" class="rv-inline rv-mobile">${btn('go-body', t('3D와 적혈구 보기 ↓', '3D and red cells ↓'))}</div>
    </section>`;
   }

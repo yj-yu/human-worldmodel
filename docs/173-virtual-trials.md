@@ -52,6 +52,49 @@
    [미리 고정한 예측](../tools/evidence/EXPOSURE_COHORT_LOCK.md)을 쓴다.
    위의 모집 조건이나 개인 입력을 바꿔도 역사적 검증 결과는 그대로 유지한다.
 
+## 한 사람의 혈장과 대사체 추적
+
+[한국어로 실행](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/transport) · [English](https://yj-yu.github.io/human-worldmodel/?lang=en#world/trial/transport) · [공개 연구와 대조](../tools/evidence/EXPOSURE_COHORT_DISPOSITION.md) · [6명의 오차 분석](../tools/evidence/EXPOSURE_COHORT_KINETIC.md)
+
+처음 열면 가상 인물 S0022의 **다파글리플로진 10 mg 연구 예시**가 나온다.
+조건 편집에서 가상 수치만 입력한다. 이름과 실제 개인 기록은 입력하지 않는다.
+
+1. 42일차에서 **비교 기준 고정**을 누른다. 40세, 남성, 체중 약 84.1 kg이다.
+   이상체중 기준 절대 크레아티닌 청소율(CrCl)은 100 mL/min으로 가정했다.
+2. CrCl만 40 mL/min으로 바꾸면 이 가상 인물의 24시간 원약 노출량(AUC)이
+   약 18.8% 커진다. D3OG를 누르면 점선과 실선이 모두 대사체를 가리킨다.
+   **정점**을 누르면 현 조건의 최고 농도 시점으로 이동한다. 곡선 위를
+   끌거나 슬라이더에 초점을 두고 방향키로 1분씩 움직일 수 있다.
+3. **조건 편집**에서 `58세 여성, 체중 69 kg, CrCl 46 mL/min`을 적용한다.
+   AUC가 원본 486.16에서 925.44 ng·h/mL로 변한다. 나이, 체중, 연구에서
+   기록한 성별, CrCl을 바꾸는 순서 24가지를 평균해 차이를 분해한다.
+   비선형 상호작용도 이 과정에서 나눈다. 기여량의 합은 반올림 전에 전체
+   차이와 같다. 이 분해로 실제 원인이나 치료 효과를 판단할 수 없다.
+4. 미국 조사 집단만 바꾸면 농도와 기여량은 유지된다. 모집에서 달라진
+   나이와 체중 분포는 가상 표본의 결과에 영향을 줄 수 있다. 인종이나
+   국가를 개인의 약물 대사 계수로 사용하지 않는다.
+
+혈장 모형은 [van der Walt 등의 2013년 모형](https://doi.org/10.1038/psp.2013.20)
+중 간 기능이 정상인 성인의 고정효과를 구현한다. 나이, 체중, 기록된 성별,
+CrCl이 같으면 계산도 같다. 청소율은 측정치가 없는 가상 입력이다.
+체표면적 보정 eGFR을 이 칸에 넣을 수 없다. 계산 허용 범위와 논문의 관찰
+범위는 다르다. 화면의 개인 조건을 진료 또는 용량 결정에 쓰지 않는다.
+
+하루마다 직전 잔여량을 이어받는다. 24시간은 다음 복용 직전이다.
+흡수 대기분, 이용되지 않은 양, 중심과 말초 구획의 원약, 체내 D3OG,
+두 물질의 소변 배설량, 기타 제거량을 모두 더해 확인할 수 있다.
+D3OG는 원약 환산량으로 수지에 한 번만 더한다. 혈장 농도는 분자량에 따라
+환산한다. 신장 표시는 하루 동안 배설된 합계이며 신장 조직 농도는 알 수 없다.
+적혈구의 위치와 개수는 예시다.
+
+혈장 검증은 두 질문을 구분한다. 건강한 성인의 시험군 4개에서는 위 모형의
+대표 조건으로 그린 평균 곡선의 면적 기준 절대오차가 17.78%였고,
+개인차를 따로 모의해 평균한 곡선은 12.82%였다. 6명의 신장 질환 자료에서는
+2시간 검사 한 번으로 집단 중앙값 곡선을 비례 조정하는 방법이 다섯 검사를
+사용한 모형보다 낮은 오차를 보였다. 두 비교 모두 개인의 임상 정확도를
+보증하지 않는다. 별도의 **12주 혈당** 화면은 원래 약효식에 맞춘 기존
+흡수·제거 모형을 유지한다.
+
 ## 중간 검사 기록으로 개인 경과 바꾸기
 
 [검사 기록](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/visits) · [집단별 검증](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/equity) · [다파글리플로진](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/dapagliflozin) · [오차 보정](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/pilot) · [검사값 교환](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/linkage) · [시카고 연구 초안과 집계표](https://yj-yu.github.io/human-worldmodel/research/trial-records.html)

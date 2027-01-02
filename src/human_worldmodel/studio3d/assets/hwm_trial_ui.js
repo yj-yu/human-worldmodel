@@ -270,6 +270,7 @@
     const records = S.TrialRecordUI.create({
       ...replayControls,
       section: initial.trialSection,
+      paint,
       on,
       patch: patchEditor,
       restore,
@@ -1051,9 +1052,9 @@
       if (page === 'records') {
         const view = records.paint(visible, selection);
         if (!view) return scene.set({}, false);
-        const { overlay, stamp, minute, focus } = view;
+        const { overlay, stamp, minute, focus, moving = false } = view;
         q('stamp').textContent = stamp;
-        return scene.set({ model: overlay, row: { overlay, minute }, focus, moving: false, filter: 'all' });
+        return scene.set({ model: overlay, row: { overlay, minute }, focus, moving, filter: 'all' });
       }
       if (!kinetic) return;
       const s = kinetic.read(min(24, minute / 60)),

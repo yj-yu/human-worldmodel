@@ -30802,3 +30802,93 @@ def test_synthetic_trial_anchors_edited_visits_to_separate_trial_audits_offline(
     page.click('#w-dialog [data-w="dismiss"]')
     assert page.inner_text("#w-events") == before
     assert not any(event.is_set() for event in started.values())
+
+
+def test_virtual_patient_study_day_balance_profile_and_clock_offline(staged_page):
+    page, base, hold, started = staged_page
+    for release in hold.values():
+        release.clear()
+    page.set_viewport_size({"width": 1390, "height": 944})
+    page.goto(base + "?lang=ko#world/trial/transport", wait_until="domcontentloaded")
+    page.wait_for_selector("#opening", state="hidden")
+    page.wait_for_selector("#xp-vp-rv-route svg:visible")
+    page.context.set_offline(True)
+    before = page.inner_text("#w-events")
+
+    def el(k):
+        return page.locator("#xp-vp-rv-" + k)
+
+    def text(k):
+        return el(k).inner_text()
+
+    def press(k, v):
+        page.click(f'[data-xp-vp-rv-{k}="{v}"]')
+
+    def change(k, value):
+        el(k).fill(str(value))
+        el(k).press("Tab")
+
+    assert text("live-plasma") == "110.14" and text("live-metabolite") == "201.12"
+    assert text("initial").endswith("10.000 mg")
+    assert text("crest-time") == "00:54"
+    assert el("starting").is_hidden() and el("factors").is_hidden()
+    assert text("assay") == text("live-plasma")
+    press("days", 42)
+    el("crest").click()
+    el("freeze").click()
+    change("crcl", 40)
+    assert "+18.8%" in text("change-auc")
+    press("drug", "metabolite")
+    el("crest").click()
+    assert text("assay") == text("live-metabolite") == "316.55"
+    assert text("crest-time") == "01:53"
+    assert el("ref-title").is_visible()
+    el("factors").locator("summary").click()
+    press("explain-pk", "auc")
+    assert el("impact").locator(".rv-term").count() == 4
+    assert "CrCl" in text("impact")
+    el("both").click()
+    assert not el("ref-title").is_visible()
+    el("profile").locator("summary").click()
+    el("example").click()
+    el("apply").click()
+    assert "58세" in text("summary") and el("crcl").input_value() == "46"
+    assert "+90.4%" in text("change-auc")
+    original = text("live-metabolite")
+    el("category").select_option("black")
+    assert text("live-metabolite") == original
+    el("prompt").fill("CrCl 35, eGFR 62")
+    el("apply").click()
+    assert "않았" in text("status") and el("crcl").input_value() == "46"
+    el("prompt").fill("CrCl 32, 체중 181 kg")
+    el("apply").click()
+    assert el("problem").is_visible() and el("crcl").input_value() == "46"
+    el("profile").locator("summary").click()
+    el("last").click()
+    assert el("elapsed").input_value() == "1440"
+    assert text("assay") == text("level-end")
+    press("span", 6)
+    assert el("elapsed").input_value() == "360"
+    el("begin").click()
+    assert float(text("live-plasma")) > 0
+    press("days", 1)
+    assert text("live-plasma") == text("live-metabolite") == "0.00"
+    el("route").click()
+    assert 100 < int(el("elapsed").input_value()) < 260
+    el("run").click()
+    page.wait_for_function("document.querySelector('#xp-vp-rv-elapsed').valueAsNumber > 265")
+    el("run").click()
+    assert el("run").get_attribute("aria-pressed") == "false"
+    el("flux").locator("summary").click()
+    assert "D3OG" in text("accounts")
+    page.set_viewport_size({"width": 320, "height": 750})
+    assert page.eval_on_selector("#xp-cohort", "e=>e.scrollWidth<=e.clientWidth+2")
+    el("to-oral").click()
+    assert el("starting").is_visible()
+    el("to-d3og").click()
+    page.click("#xp-vp-next")
+    assert el("crcl").input_value() == "100" and el("prompt").input_value() == ""
+    assert el("factors").is_hidden()
+    page.click('#w-dialog [data-w="dismiss"]')
+    assert page.inner_text("#w-events") == before
+    assert not any(event.is_set() for event in started.values())
