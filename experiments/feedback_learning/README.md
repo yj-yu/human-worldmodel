@@ -66,6 +66,19 @@ To save fresh aggregate outputs, add `--write "$study/results"` to a stage. The 
 
 Only the analysis code, pooled reports and fingerprints are part of this repository. See [evaluation details](plans/evaluation.md) for the mask, paired uncertainty estimates and exploratory display comparisons. Do not use the generated panels as physiological states or treatment simulations.
 
+## Testing transfer to the eICU demo
+
+Read the [separate plan](plans/transfer.md) and [unit map](plans/units.md). This check uses another public release. The forecast stage uses day-one measurements and audit metadata only from that release. Neither endpoint selection nor duration of stay is a feature. Models are fit on the 2012 source only. One keeps the original training and masks unavailable streams at prediction. The other uses only the same eight tests, age and recorded sex throughout. This comparison addresses a change in available information along with the change in source. The seven-test panel was specified before downloading eICU. The named bicarbonate assay enters an eight-test sensitivity.
+
+```sh
+demo="$study/eicu"
+python "$pkg/transport.py" fetch --eicu "$demo"
+python "$pkg/transport.py" forecast --data "$data" --eicu "$demo"
+python "$pkg/transport.py" score --data "$data" --eicu "$demo"
+```
+
+The eICU transfer outputs contain information from [eICU Collaborative Research Database Demo 2.0.1](https://physionet.org/content/eicu-crd-demo/2.0.1/) by Alistair Johnson, Tom Pollard, Omar Badawi and Jesse Raffa (2021), made available by PhysioNet under the [Open Database License v1.0](https://opendatacommons.org/licenses/odbl/1-0/). The license of the software does not apply to this database. See Pollard et al., [The eICU Collaborative Research Database, a freely available multi-center database for critical care research](https://www.nature.com/articles/sdata2018178), Scientific Data 5, 180178 (2018). No row-level derivatives are distributed.
+
 ## Attribution
 
 We use [PhysioNet/Computing in Cardiology Challenge 2012 v1.0.0](https://physionet.org/content/challenge-2012/1.0.0/) by Ikaro Silva, George Moody, Roger Mark and Leo Anthony Celi, made available by PhysioNet under the [Open Data Commons Attribution License 1.0](https://opendatacommons.org/licenses/by/1-0/). This new task does not use original challenge outcomes. See the [challenge paper](https://www.cinc.org/archives/2012/pdf/0245.pdf) by Silva, Moody, Scott, Celi and Mark, Computing in Cardiology 39, 245 to 248 (2012), and [Pollard et al., PhysioNet as a Global Platform for Biomedical Research](https://doi.org/10.1038/s44360-026-00096-z), Nature Health 1, 792 to 795 (2026).
