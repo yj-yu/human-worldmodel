@@ -102,6 +102,24 @@ Each `report/wording-*.json` contains a balanced synthetic example and two clini
 
 The notes in `proofs/wording-*.md` document the exploratory sequence. The first two were written before comparing text selections on these records, after other experiments on the cohorts. The last two describe follow-up checks motivated by the results. The hashes check file identity. They do not certify chronology, independent replication or preregistration.
 
+## Can opposite accounts explain the same forecast?
+
+The five-case example works on real candidate banks, too. For each record we ask if the bank contains two different ways to reconstruct its mean risk. One uses two cases with a coded finding, the other uses two without it. In each pair, one risk must be strictly below the mean, the other strictly above. In IST, both displays exist for impaired consciousness in 5,100 of 6,051 banks, or 4,093 if both weights must be between 45% and 55%. Repeating the latter check on the same people with new candidates gives 4,051. This measures whether such a choice is possible. It does not measure how often any specific selection policy makes it.
+
+[reversal.py](reversal.py) sorts each bank by absolute risk deviation. Among cases with the required flag, only adjacent deviations on opposite sides of the mean need checking. [exhaustive.py](exhaustive.py) independently visits all 218,079,589 strictly bracketing pairs across the two IST seeds and the two SUPPORT2 models. It checks four IST indicators and two SUPPORT2 diagnoses. The main [report](report/reversal.json) includes all the study indicators, with counts and bootstrap intervals.
+
+A different question constrains a *single* shared case. How close can it stay to the forecast if the expected loss in each language is at most 10% of its gain over a uniform draw? [case_tolerance.py](case_tolerance.py) restricts realized cases to a band around each bank mean. The similarity budget holds in expectation per bank and language. [tolerance.json](report/tolerance.json) reports coverage at each band, including banks with no eligible cases in the denominator. At a one percentage point band the quantized E5 result is 55.20% for a random shared case and 46.62% for a fixed case. With no band the figures are 64.07% and 50.88%. These are percentages of banks admitting agreement on every draw. The optimized probability of a disagreement in a draw is a separate calculation.
+
+Run these exploratory extensions after obtaining the original inputs above. The second command uses all three sets of encoded texts, including the floating-point E5 check.
+
+```sh
+python "$pkg/linked.py" --ist "$study/ist" --support "$study/support.csv" \
+  --check reversal --check enumerate
+python "$pkg/linked.py" --ist "$study/ist" --notes "$notes" --check tolerance
+```
+
+The tests in [test_visibility.py](test_visibility.py) also run without external inputs. The [design note](proofs/design-joint.md) records which analyses were added after inspecting the original results.
+
 ## Reuse the display rules
 
 From this folder, the following Python example compares two policies on one fictional bank.

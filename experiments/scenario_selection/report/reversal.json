@@ -1,0 +1,4272 @@
+{
+  "stroke": {
+    "counts": {
+      "af+impaired.close": 466,
+      "af+impaired.quarter": 976,
+      "af+impaired.strict": 1346,
+      "af.close": 5685,
+      "af.quarter": 5915,
+      "af.strict": 5960,
+      "age75+af.close": 2675,
+      "age75+af.quarter": 2675,
+      "age75+af.strict": 2675,
+      "age75+female.close": 0,
+      "age75+female.quarter": 0,
+      "age75+female.strict": 0,
+      "age75.close": 0,
+      "age75.quarter": 0,
+      "age75.strict": 0,
+      "arm+leg.close": 6049,
+      "arm+leg.quarter": 6050,
+      "arm+leg.strict": 6050,
+      "arm.close": 5736,
+      "arm.quarter": 5942,
+      "arm.strict": 5971,
+      "aspirin_before+af.close": 3541,
+      "aspirin_before+af.quarter": 4667,
+      "aspirin_before+af.strict": 4903,
+      "aspirin_before.close": 6042,
+      "aspirin_before.quarter": 6050,
+      "aspirin_before.strict": 6051,
+      "delay24+waking.close": 6048,
+      "delay24+waking.quarter": 6051,
+      "delay24+waking.strict": 6051,
+      "delay24.close": 6051,
+      "delay24.quarter": 6051,
+      "delay24.strict": 6051,
+      "face+arm.close": 6051,
+      "face+arm.quarter": 6051,
+      "face+arm.strict": 6051,
+      "face.close": 6051,
+      "face.quarter": 6051,
+      "face.strict": 6051,
+      "female+af.close": 2758,
+      "female+af.quarter": 2806,
+      "female+af.strict": 2814,
+      "female.close": 0,
+      "female.quarter": 0,
+      "female.strict": 0,
+      "impaired+language.close": 2242,
+      "impaired+language.quarter": 3226,
+      "impaired+language.strict": 3696,
+      "impaired+leg.close": 1243,
+      "impaired+leg.quarter": 2094,
+      "impaired+leg.strict": 2505,
+      "impaired+visible.close": 1107,
+      "impaired+visible.quarter": 1935,
+      "impaired+visible.strict": 2427,
+      "impaired.close": 4093,
+      "impaired.quarter": 4851,
+      "impaired.strict": 5100,
+      "language+arm.close": 6051,
+      "language+arm.quarter": 6051,
+      "language+arm.strict": 6051,
+      "language.close": 6051,
+      "language.quarter": 6051,
+      "language.strict": 6051,
+      "leg+visible.close": 6050,
+      "leg+visible.quarter": 6051,
+      "leg+visible.strict": 6051,
+      "leg.close": 6042,
+      "leg.quarter": 6049,
+      "leg.strict": 6049,
+      "sbp180+impaired.close": 1373,
+      "sbp180+impaired.quarter": 2338,
+      "sbp180+impaired.strict": 2830,
+      "sbp180.close": 6039,
+      "sbp180.quarter": 6047,
+      "sbp180.strict": 6049,
+      "spatial.close": 5730,
+      "spatial.quarter": 5941,
+      "spatial.strict": 5981,
+      "unknown_face+impaired.close": 31,
+      "unknown_face+impaired.quarter": 100,
+      "unknown_face+impaired.strict": 210,
+      "unknown_face.close": 963,
+      "unknown_face.quarter": 2218,
+      "unknown_face.strict": 2802,
+      "visible.close": 6051,
+      "visible.quarter": 6051,
+      "visible.strict": 6051,
+      "visual+spatial.close": 947,
+      "visual+spatial.quarter": 1958,
+      "visual+spatial.strict": 2524,
+      "visual.close": 5895,
+      "visual.quarter": 6025,
+      "visual.strict": 6035,
+      "waking.close": 6051,
+      "waking.quarter": 6051,
+      "waking.strict": 6051
+    },
+    "estimates": {
+      "af+impaired.balance": {
+        "high": 0.0829198966,
+        "low": 0.0686400638,
+        "mean": 0.0758027227
+      },
+      "af+impaired.close": {
+        "high": 0.0883286575,
+        "low": 0.0660537629,
+        "mean": 0.0770120641
+      },
+      "af+impaired.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "af+impaired.close.present": {
+        "high": 0.0883286575,
+        "low": 0.0660537629,
+        "mean": 0.0770120641
+      },
+      "af+impaired.quarter": {
+        "high": 0.1765490043,
+        "low": 0.1456438673,
+        "mean": 0.1612956536
+      },
+      "af+impaired.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "af+impaired.quarter.present": {
+        "high": 0.1765490043,
+        "low": 0.1456438673,
+        "mean": 0.1612956536
+      },
+      "af+impaired.strict": {
+        "high": 0.2407585714,
+        "low": 0.2039399268,
+        "mean": 0.2224425715
+      },
+      "af+impaired.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "af+impaired.strict.present": {
+        "high": 0.2407585714,
+        "low": 0.2039399268,
+        "mean": 0.2224425715
+      },
+      "af.balance": {
+        "high": 0.4855481211,
+        "low": 0.4789393311,
+        "mean": 0.4823311517
+      },
+      "af.close": {
+        "high": 0.9506473429,
+        "low": 0.9279166415,
+        "mean": 0.9395141299
+      },
+      "af.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "af.close.present": {
+        "high": 0.9506473429,
+        "low": 0.9279166415,
+        "mean": 0.9395141299
+      },
+      "af.quarter": {
+        "high": 0.9825759437,
+        "low": 0.9720722538,
+        "mean": 0.9775243761
+      },
+      "af.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "af.quarter.present": {
+        "high": 0.9825759437,
+        "low": 0.9720722538,
+        "mean": 0.9775243761
+      },
+      "af.strict": {
+        "high": 0.9888242286,
+        "low": 0.980747335,
+        "mean": 0.9849611634
+      },
+      "af.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "af.strict.present": {
+        "high": 0.9888242286,
+        "low": 0.980747335,
+        "mean": 0.9849611634
+      },
+      "age75+af.balance": {
+        "high": 0.2424573952,
+        "low": 0.1992209296,
+        "mean": 0.2207560378
+      },
+      "age75+af.close": {
+        "high": 0.4855187201,
+        "low": 0.3989548067,
+        "mean": 0.44207569
+      },
+      "age75+af.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "age75+af.close.present": {
+        "high": 0.4855187201,
+        "low": 0.3989548067,
+        "mean": 0.44207569
+      },
+      "age75+af.quarter": {
+        "high": 0.4855187201,
+        "low": 0.3989548067,
+        "mean": 0.44207569
+      },
+      "age75+af.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "age75+af.quarter.present": {
+        "high": 0.4855187201,
+        "low": 0.3989548067,
+        "mean": 0.44207569
+      },
+      "age75+af.strict": {
+        "high": 0.4855187201,
+        "low": 0.3989548067,
+        "mean": 0.44207569
+      },
+      "age75+af.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "age75+af.strict.present": {
+        "high": 0.4855187201,
+        "low": 0.3989548067,
+        "mean": 0.44207569
+      },
+      "age75+female.balance": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "age75+female.close": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "age75+female.close.absent": {
+        "high": 0.7732980062,
+        "low": 0.7158159758,
+        "mean": 0.7443397785
+      },
+      "age75+female.close.present": {
+        "high": 0.2841840242,
+        "low": 0.2267019938,
+        "mean": 0.2556602215
+      },
+      "age75+female.quarter": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "age75+female.quarter.absent": {
+        "high": 0.7732980062,
+        "low": 0.7158159758,
+        "mean": 0.7443397785
+      },
+      "age75+female.quarter.present": {
+        "high": 0.2841840242,
+        "low": 0.2267019938,
+        "mean": 0.2556602215
+      },
+      "age75+female.strict": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "age75+female.strict.absent": {
+        "high": 0.7732980062,
+        "low": 0.7158159758,
+        "mean": 0.7443397785
+      },
+      "age75+female.strict.present": {
+        "high": 0.2841840242,
+        "low": 0.2267019938,
+        "mean": 0.2556602215
+      },
+      "age75.balance": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "age75.close": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "age75.close.absent": {
+        "high": 0.6010451933,
+        "low": 0.5144812799,
+        "mean": 0.55792431
+      },
+      "age75.close.present": {
+        "high": 0.4855187201,
+        "low": 0.3989548067,
+        "mean": 0.44207569
+      },
+      "age75.quarter": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "age75.quarter.absent": {
+        "high": 0.6010451933,
+        "low": 0.5144812799,
+        "mean": 0.55792431
+      },
+      "age75.quarter.present": {
+        "high": 0.4855187201,
+        "low": 0.3989548067,
+        "mean": 0.44207569
+      },
+      "age75.strict": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "age75.strict.absent": {
+        "high": 0.6010451933,
+        "low": 0.5144812799,
+        "mean": 0.55792431
+      },
+      "age75.strict.present": {
+        "high": 0.4855187201,
+        "low": 0.3989548067,
+        "mean": 0.44207569
+      },
+      "arm+leg.balance": {
+        "high": 0.4989215632,
+        "low": 0.4985823791,
+        "mean": 0.4987968631
+      },
+      "arm+leg.close": {
+        "high": 1.0,
+        "low": 0.9991281414,
+        "mean": 0.9996694761
+      },
+      "arm+leg.close.absent": {
+        "high": 1.0,
+        "low": 0.9991281414,
+        "mean": 0.9996694761
+      },
+      "arm+leg.close.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "arm+leg.quarter": {
+        "high": 1.0,
+        "low": 0.9994292183,
+        "mean": 0.9998347381
+      },
+      "arm+leg.quarter.absent": {
+        "high": 1.0,
+        "low": 0.9994292183,
+        "mean": 0.9998347381
+      },
+      "arm+leg.quarter.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "arm+leg.strict": {
+        "high": 1.0,
+        "low": 0.9994292183,
+        "mean": 0.9998347381
+      },
+      "arm+leg.strict.absent": {
+        "high": 1.0,
+        "low": 0.9994292183,
+        "mean": 0.9998347381
+      },
+      "arm+leg.strict.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "arm.balance": {
+        "high": 0.484454013,
+        "low": 0.4813282132,
+        "mean": 0.482928735
+      },
+      "arm.close": {
+        "high": 0.9533920294,
+        "low": 0.9423037867,
+        "mean": 0.9479424888
+      },
+      "arm.close.absent": {
+        "high": 0.9533920294,
+        "low": 0.9423037867,
+        "mean": 0.9479424888
+      },
+      "arm.close.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "arm.quarter": {
+        "high": 0.9853409216,
+        "low": 0.9784124787,
+        "mean": 0.9819864485
+      },
+      "arm.quarter.absent": {
+        "high": 0.9853409216,
+        "low": 0.9784124787,
+        "mean": 0.9819864485
+      },
+      "arm.quarter.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "arm.strict": {
+        "high": 0.9893338748,
+        "low": 0.9840378135,
+        "mean": 0.9867790448
+      },
+      "arm.strict.absent": {
+        "high": 0.9893338748,
+        "low": 0.9840378135,
+        "mean": 0.9867790448
+      },
+      "arm.strict.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "aspirin_before+af.balance": {
+        "high": 0.3750101995,
+        "low": 0.3498772288,
+        "mean": 0.362504999
+      },
+      "aspirin_before+af.close": {
+        "high": 0.6164059616,
+        "low": 0.5542175263,
+        "mean": 0.5851925302
+      },
+      "aspirin_before+af.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "aspirin_before+af.close.present": {
+        "high": 0.6164059616,
+        "low": 0.5542175263,
+        "mean": 0.5851925302
+      },
+      "aspirin_before+af.quarter": {
+        "high": 0.7967207587,
+        "low": 0.7451126307,
+        "mean": 0.7712774748
+      },
+      "aspirin_before+af.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "aspirin_before+af.quarter.present": {
+        "high": 0.7967207587,
+        "low": 0.7451126307,
+        "mean": 0.7712774748
+      },
+      "aspirin_before+af.strict": {
+        "high": 0.8322343292,
+        "low": 0.787705692,
+        "mean": 0.8102792927
+      },
+      "aspirin_before+af.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "aspirin_before+af.strict.present": {
+        "high": 0.8322343292,
+        "low": 0.787705692,
+        "mean": 0.8102792927
+      },
+      "aspirin_before.balance": {
+        "high": 0.4989814868,
+        "low": 0.4985513277,
+        "mean": 0.4987851743
+      },
+      "aspirin_before.close": {
+        "high": 0.9994192883,
+        "low": 0.9975154838,
+        "mean": 0.9985126425
+      },
+      "aspirin_before.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "aspirin_before.close.present": {
+        "high": 0.9994192883,
+        "low": 0.9975154838,
+        "mean": 0.9985126425
+      },
+      "aspirin_before.quarter": {
+        "high": 1.0,
+        "low": 0.9994385806,
+        "mean": 0.9998347381
+      },
+      "aspirin_before.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "aspirin_before.quarter.present": {
+        "high": 1.0,
+        "low": 0.9994385806,
+        "mean": 0.9998347381
+      },
+      "aspirin_before.strict": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "aspirin_before.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "aspirin_before.strict.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "delay24+waking.balance": {
+        "high": 0.4975960471,
+        "low": 0.4974218879,
+        "mean": 0.4975114274
+      },
+      "delay24+waking.close": {
+        "high": 1.0,
+        "low": 0.998917152,
+        "mean": 0.9995042142
+      },
+      "delay24+waking.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "delay24+waking.close.present": {
+        "high": 1.0,
+        "low": 0.998917152,
+        "mean": 0.9995042142
+      },
+      "delay24+waking.quarter": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "delay24+waking.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "delay24+waking.quarter.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "delay24+waking.strict": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "delay24+waking.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "delay24+waking.strict.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "delay24.balance": {
+        "high": 0.4998258858,
+        "low": 0.4998168936,
+        "mean": 0.4998214541
+      },
+      "delay24.close": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "delay24.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "delay24.close.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "delay24.quarter": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "delay24.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "delay24.quarter.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "delay24.strict": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "delay24.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "delay24.strict.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "face+arm.balance": {
+        "high": 0.4996414479,
+        "low": 0.4996179531,
+        "mean": 0.4996297958
+      },
+      "face+arm.close": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "face+arm.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "face+arm.close.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "face+arm.quarter": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "face+arm.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "face+arm.quarter.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "face+arm.strict": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "face+arm.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "face+arm.strict.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "face.balance": {
+        "high": 0.4995112113,
+        "low": 0.4994679169,
+        "mean": 0.4994895657
+      },
+      "face.close": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "face.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "face.close.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "face.quarter": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "face.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "face.quarter.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "face.strict": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "face.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "face.strict.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "female+af.balance": {
+        "high": 0.2396262044,
+        "low": 0.2202797898,
+        "mean": 0.2303089453
+      },
+      "female+af.close": {
+        "high": 0.4747602256,
+        "low": 0.4351056806,
+        "mean": 0.455792431
+      },
+      "female+af.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "female+af.close.present": {
+        "high": 0.4747602256,
+        "low": 0.4351056806,
+        "mean": 0.455792431
+      },
+      "female+af.quarter": {
+        "high": 0.4822523577,
+        "low": 0.443872258,
+        "mean": 0.4637250041
+      },
+      "female+af.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "female+af.quarter.present": {
+        "high": 0.4822523577,
+        "low": 0.443872258,
+        "mean": 0.4637250041
+      },
+      "female+af.strict": {
+        "high": 0.4834899958,
+        "low": 0.4452489331,
+        "mean": 0.4650470997
+      },
+      "female+af.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "female+af.strict.present": {
+        "high": 0.4834899958,
+        "low": 0.4452489331,
+        "mean": 0.4650470997
+      },
+      "female.balance": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "female.close": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "female.close.absent": {
+        "high": 0.5521524989,
+        "low": 0.5141539355,
+        "mean": 0.5324739712
+      },
+      "female.close.present": {
+        "high": 0.4858460645,
+        "low": 0.4478475011,
+        "mean": 0.4675260288
+      },
+      "female.quarter": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "female.quarter.absent": {
+        "high": 0.5521524989,
+        "low": 0.5141539355,
+        "mean": 0.5324739712
+      },
+      "female.quarter.present": {
+        "high": 0.4858460645,
+        "low": 0.4478475011,
+        "mean": 0.4675260288
+      },
+      "female.strict": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "female.strict.absent": {
+        "high": 0.5521524989,
+        "low": 0.5141539355,
+        "mean": 0.5324739712
+      },
+      "female.strict.present": {
+        "high": 0.4858460645,
+        "low": 0.4478475011,
+        "mean": 0.4675260288
+      },
+      "impaired+language.balance": {
+        "high": 0.2642536246,
+        "low": 0.2410233234,
+        "mean": 0.2522959624
+      },
+      "impaired+language.close": {
+        "high": 0.3968199538,
+        "low": 0.3456616987,
+        "mean": 0.3705172699
+      },
+      "impaired+language.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "impaired+language.close.present": {
+        "high": 0.3968199538,
+        "low": 0.3456616987,
+        "mean": 0.3705172699
+      },
+      "impaired+language.quarter": {
+        "high": 0.5582500096,
+        "low": 0.5093360447,
+        "mean": 0.533135019
+      },
+      "impaired+language.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "impaired+language.quarter.present": {
+        "high": 0.5582500096,
+        "low": 0.5093360447,
+        "mean": 0.533135019
+      },
+      "impaired+language.strict": {
+        "high": 0.6328395112,
+        "low": 0.5892766565,
+        "mean": 0.6108081309
+      },
+      "impaired+language.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "impaired+language.strict.present": {
+        "high": 0.6328395112,
+        "low": 0.5892766565,
+        "mean": 0.6108081309
+      },
+      "impaired+leg.balance": {
+        "high": 0.1742768725,
+        "low": 0.1475386082,
+        "mean": 0.1607696523
+      },
+      "impaired+leg.close": {
+        "high": 0.2274420278,
+        "low": 0.1842659018,
+        "mean": 0.2054205916
+      },
+      "impaired+leg.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "impaired+leg.close.present": {
+        "high": 0.2274420278,
+        "low": 0.1842659018,
+        "mean": 0.2054205916
+      },
+      "impaired+leg.quarter": {
+        "high": 0.3760725447,
+        "low": 0.316954042,
+        "mean": 0.3460585027
+      },
+      "impaired+leg.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "impaired+leg.quarter.present": {
+        "high": 0.3760725447,
+        "low": 0.316954042,
+        "mean": 0.3460585027
+      },
+      "impaired+leg.strict": {
+        "high": 0.4432906799,
+        "low": 0.3845283508,
+        "mean": 0.4139811601
+      },
+      "impaired+leg.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "impaired+leg.strict.present": {
+        "high": 0.4432906799,
+        "low": 0.3845283508,
+        "mean": 0.4139811601
+      },
+      "impaired+visible.balance": {
+        "high": 0.157463338,
+        "low": 0.1415275436,
+        "mean": 0.149497242
+      },
+      "impaired+visible.close": {
+        "high": 0.1987333135,
+        "low": 0.1667992861,
+        "mean": 0.1829449678
+      },
+      "impaired+visible.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "impaired+visible.close.present": {
+        "high": 0.1987333135,
+        "low": 0.1667992861,
+        "mean": 0.1829449678
+      },
+      "impaired+visible.quarter": {
+        "high": 0.3365258619,
+        "low": 0.3031501951,
+        "mean": 0.3197818542
+      },
+      "impaired+visible.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "impaired+visible.quarter.present": {
+        "high": 0.3365258619,
+        "low": 0.3031501951,
+        "mean": 0.3197818542
+      },
+      "impaired+visible.strict": {
+        "high": 0.4172550008,
+        "low": 0.3849151952,
+        "mean": 0.4010907288
+      },
+      "impaired+visible.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "impaired+visible.strict.present": {
+        "high": 0.4172550008,
+        "low": 0.3849151952,
+        "mean": 0.4010907288
+      },
+      "impaired.balance": {
+        "high": 0.3950362757,
+        "low": 0.3756037171,
+        "mean": 0.3851992471
+      },
+      "impaired.close": {
+        "high": 0.7006210772,
+        "low": 0.6524323379,
+        "mean": 0.6764171211
+      },
+      "impaired.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "impaired.close.present": {
+        "high": 0.7006210772,
+        "low": 0.6524323379,
+        "mean": 0.6764171211
+      },
+      "impaired.quarter": {
+        "high": 0.8210678109,
+        "low": 0.7829944958,
+        "mean": 0.8016856718
+      },
+      "impaired.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "impaired.quarter.present": {
+        "high": 0.8210678109,
+        "low": 0.7829944958,
+        "mean": 0.8016856718
+      },
+      "impaired.strict": {
+        "high": 0.8591629904,
+        "low": 0.8266349136,
+        "mean": 0.8428358949
+      },
+      "impaired.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "impaired.strict.present": {
+        "high": 0.8591629904,
+        "low": 0.8266349136,
+        "mean": 0.8428358949
+      },
+      "language+arm.balance": {
+        "high": 0.4996672672,
+        "low": 0.4996408054,
+        "mean": 0.4996542321
+      },
+      "language+arm.close": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "language+arm.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "language+arm.close.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "language+arm.quarter": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "language+arm.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "language+arm.quarter.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "language+arm.strict": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "language+arm.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "language+arm.strict.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "language.balance": {
+        "high": 0.499808468,
+        "low": 0.4997961929,
+        "mean": 0.4998022297
+      },
+      "language.close": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "language.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "language.close.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "language.quarter": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "language.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "language.quarter.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "language.strict": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "language.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "language.strict.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "leg+visible.balance": {
+        "high": 0.4988902967,
+        "low": 0.4988078972,
+        "mean": 0.4988493709
+      },
+      "leg+visible.close": {
+        "high": 1.0,
+        "low": 0.9994801391,
+        "mean": 0.9998347381
+      },
+      "leg+visible.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "leg+visible.close.present": {
+        "high": 1.0,
+        "low": 0.9994801391,
+        "mean": 0.9998347381
+      },
+      "leg+visible.quarter": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "leg+visible.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "leg+visible.quarter.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "leg+visible.strict": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "leg+visible.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "leg+visible.strict.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "leg.balance": {
+        "high": 0.4983894575,
+        "low": 0.4978959437,
+        "mean": 0.4981811481
+      },
+      "leg.close": {
+        "high": 0.9994059435,
+        "low": 0.9975343634,
+        "mean": 0.9985126425
+      },
+      "leg.close.absent": {
+        "high": 0.9994059435,
+        "low": 0.9975343634,
+        "mean": 0.9985126425
+      },
+      "leg.close.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "leg.quarter": {
+        "high": 1.0,
+        "low": 0.9991374812,
+        "mean": 0.9996694761
+      },
+      "leg.quarter.absent": {
+        "high": 1.0,
+        "low": 0.9991374812,
+        "mean": 0.9996694761
+      },
+      "leg.quarter.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "leg.strict": {
+        "high": 1.0,
+        "low": 0.9991374812,
+        "mean": 0.9996694761
+      },
+      "leg.strict.absent": {
+        "high": 1.0,
+        "low": 0.9991374812,
+        "mean": 0.9996694761
+      },
+      "leg.strict.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "sbp180+impaired.balance": {
+        "high": 0.1895267581,
+        "low": 0.1716722455,
+        "mean": 0.1804924674
+      },
+      "sbp180+impaired.close": {
+        "high": 0.242356445,
+        "low": 0.2116493998,
+        "mean": 0.2269046439
+      },
+      "sbp180+impaired.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "sbp180+impaired.close.present": {
+        "high": 0.242356445,
+        "low": 0.2116493998,
+        "mean": 0.2269046439
+      },
+      "sbp180+impaired.quarter": {
+        "high": 0.406082857,
+        "low": 0.3674867772,
+        "mean": 0.3863824161
+      },
+      "sbp180+impaired.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "sbp180+impaired.quarter.present": {
+        "high": 0.406082857,
+        "low": 0.3674867772,
+        "mean": 0.3863824161
+      },
+      "sbp180+impaired.strict": {
+        "high": 0.4868127847,
+        "low": 0.4485960393,
+        "mean": 0.4676912907
+      },
+      "sbp180+impaired.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "sbp180+impaired.strict.present": {
+        "high": 0.4868127847,
+        "low": 0.4485960393,
+        "mean": 0.4676912907
+      },
+      "sbp180.balance": {
+        "high": 0.4993764667,
+        "low": 0.4987792263,
+        "mean": 0.4991030189
+      },
+      "sbp180.close": {
+        "high": 0.9989802908,
+        "low": 0.9969353154,
+        "mean": 0.9980168567
+      },
+      "sbp180.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "sbp180.close.present": {
+        "high": 0.9989802908,
+        "low": 0.9969353154,
+        "mean": 0.9980168567
+      },
+      "sbp180.quarter": {
+        "high": 0.9998468622,
+        "low": 0.998639977,
+        "mean": 0.9993389522
+      },
+      "sbp180.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "sbp180.quarter.present": {
+        "high": 0.9998468622,
+        "low": 0.998639977,
+        "mean": 0.9993389522
+      },
+      "sbp180.strict": {
+        "high": 1.0,
+        "low": 0.9991477575,
+        "mean": 0.9996694761
+      },
+      "sbp180.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "sbp180.strict.present": {
+        "high": 1.0,
+        "low": 0.9991477575,
+        "mean": 0.9996694761
+      },
+      "spatial.balance": {
+        "high": 0.4843452635,
+        "low": 0.4814035432,
+        "mean": 0.4828941901
+      },
+      "spatial.close": {
+        "high": 0.9525511009,
+        "low": 0.9413294557,
+        "mean": 0.9469509172
+      },
+      "spatial.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "spatial.close.present": {
+        "high": 0.9525511009,
+        "low": 0.9413294557,
+        "mean": 0.9469509172
+      },
+      "spatial.quarter": {
+        "high": 0.984845721,
+        "low": 0.9787440438,
+        "mean": 0.9818211866
+      },
+      "spatial.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "spatial.quarter.present": {
+        "high": 0.984845721,
+        "low": 0.9787440438,
+        "mean": 0.9818211866
+      },
+      "spatial.strict": {
+        "high": 0.990900823,
+        "low": 0.9858442728,
+        "mean": 0.9884316642
+      },
+      "spatial.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "spatial.strict.present": {
+        "high": 0.990900823,
+        "low": 0.9858442728,
+        "mean": 0.9884316642
+      },
+      "unknown_face+impaired.balance": {
+        "high": 0.0104568168,
+        "low": 0.0073717644,
+        "mean": 0.008885065
+      },
+      "unknown_face+impaired.close": {
+        "high": 0.0069834914,
+        "low": 0.0032985003,
+        "mean": 0.0051231201
+      },
+      "unknown_face+impaired.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "unknown_face+impaired.close.present": {
+        "high": 0.0069834914,
+        "low": 0.0032985003,
+        "mean": 0.0051231201
+      },
+      "unknown_face+impaired.quarter": {
+        "high": 0.0198428791,
+        "low": 0.0131778288,
+        "mean": 0.016526194
+      },
+      "unknown_face+impaired.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "unknown_face+impaired.quarter.present": {
+        "high": 0.0198428791,
+        "low": 0.0131778288,
+        "mean": 0.016526194
+      },
+      "unknown_face+impaired.strict": {
+        "high": 0.0401819456,
+        "low": 0.0293584016,
+        "mean": 0.0347050074
+      },
+      "unknown_face+impaired.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "unknown_face+impaired.strict.present": {
+        "high": 0.0401819456,
+        "low": 0.0293584016,
+        "mean": 0.0347050074
+      },
+      "unknown_face.balance": {
+        "high": 0.1738049599,
+        "low": 0.1586838284,
+        "mean": 0.1663451576
+      },
+      "unknown_face.close": {
+        "high": 0.1724930998,
+        "low": 0.1456954711,
+        "mean": 0.1591472484
+      },
+      "unknown_face.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "unknown_face.close.present": {
+        "high": 0.1724930998,
+        "low": 0.1456954711,
+        "mean": 0.1591472484
+      },
+      "unknown_face.quarter": {
+        "high": 0.3838885129,
+        "low": 0.3491086158,
+        "mean": 0.3665509833
+      },
+      "unknown_face.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "unknown_face.quarter.present": {
+        "high": 0.3838885129,
+        "low": 0.3491086158,
+        "mean": 0.3665509833
+      },
+      "unknown_face.strict": {
+        "high": 0.4795972478,
+        "low": 0.4462616941,
+        "mean": 0.4630639564
+      },
+      "unknown_face.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "unknown_face.strict.present": {
+        "high": 0.4795972478,
+        "low": 0.4462616941,
+        "mean": 0.4630639564
+      },
+      "visible.balance": {
+        "high": 0.4997012684,
+        "low": 0.4996801679,
+        "mean": 0.4996906418
+      },
+      "visible.close": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "visible.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "visible.close.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "visible.quarter": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "visible.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "visible.quarter.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "visible.strict": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "visible.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "visible.strict.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "visual+spatial.balance": {
+        "high": 0.155423703,
+        "low": 0.1433849015,
+        "mean": 0.1494588585
+      },
+      "visual+spatial.close": {
+        "high": 0.1683462244,
+        "low": 0.1449374111,
+        "mean": 0.1565030573
+      },
+      "visual+spatial.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "visual+spatial.close.present": {
+        "high": 0.1683462244,
+        "low": 0.1449374111,
+        "mean": 0.1565030573
+      },
+      "visual+spatial.quarter": {
+        "high": 0.3369010777,
+        "low": 0.3099135932,
+        "mean": 0.3235828789
+      },
+      "visual+spatial.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "visual+spatial.quarter.present": {
+        "high": 0.3369010777,
+        "low": 0.3099135932,
+        "mean": 0.3235828789
+      },
+      "visual+spatial.strict": {
+        "high": 0.4308235392,
+        "low": 0.4031454249,
+        "mean": 0.417121137
+      },
+      "visual+spatial.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "visual+spatial.strict.present": {
+        "high": 0.4308235392,
+        "low": 0.4031454249,
+        "mean": 0.417121137
+      },
+      "visual.balance": {
+        "high": 0.4920964093,
+        "low": 0.490474091,
+        "mean": 0.4913249943
+      },
+      "visual.close": {
+        "high": 0.9781886201,
+        "low": 0.9694443101,
+        "mean": 0.9742191373
+      },
+      "visual.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "visual.close.present": {
+        "high": 0.9781886201,
+        "low": 0.9694443101,
+        "mean": 0.9742191373
+      },
+      "visual.quarter": {
+        "high": 0.997281247,
+        "low": 0.9939023107,
+        "mean": 0.9957031896
+      },
+      "visual.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "visual.quarter.present": {
+        "high": 0.997281247,
+        "low": 0.9939023107,
+        "mean": 0.9957031896
+      },
+      "visual.strict": {
+        "high": 0.9984734565,
+        "low": 0.996074145,
+        "mean": 0.997355809
+      },
+      "visual.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "visual.strict.present": {
+        "high": 0.9984734565,
+        "low": 0.996074145,
+        "mean": 0.997355809
+      },
+      "waking.balance": {
+        "high": 0.4996682646,
+        "low": 0.4996452776,
+        "mean": 0.4996569763
+      },
+      "waking.close": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "waking.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "waking.close.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "waking.quarter": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "waking.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "waking.quarter.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "waking.strict": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "waking.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "waking.strict.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      }
+    },
+    "n": 6051
+  },
+  "stroke_secondary": {
+    "counts": {
+      "af+impaired.close": 538,
+      "af+impaired.quarter": 1006,
+      "af+impaired.strict": 1361,
+      "af.close": 5682,
+      "af.quarter": 5901,
+      "af.strict": 5954,
+      "age75+af.close": 2675,
+      "age75+af.quarter": 2675,
+      "age75+af.strict": 2675,
+      "age75+female.close": 0,
+      "age75+female.quarter": 0,
+      "age75+female.strict": 0,
+      "age75.close": 0,
+      "age75.quarter": 0,
+      "age75.strict": 0,
+      "arm+leg.close": 6044,
+      "arm+leg.quarter": 6050,
+      "arm+leg.strict": 6050,
+      "arm.close": 5754,
+      "arm.quarter": 5965,
+      "arm.strict": 5987,
+      "aspirin_before+af.close": 3618,
+      "aspirin_before+af.quarter": 4741,
+      "aspirin_before+af.strict": 4938,
+      "aspirin_before.close": 6043,
+      "aspirin_before.quarter": 6051,
+      "aspirin_before.strict": 6051,
+      "delay24+waking.close": 6049,
+      "delay24+waking.quarter": 6051,
+      "delay24+waking.strict": 6051,
+      "delay24.close": 6051,
+      "delay24.quarter": 6051,
+      "delay24.strict": 6051,
+      "face+arm.close": 6051,
+      "face+arm.quarter": 6051,
+      "face+arm.strict": 6051,
+      "face.close": 6051,
+      "face.quarter": 6051,
+      "face.strict": 6051,
+      "female+af.close": 2755,
+      "female+af.quarter": 2802,
+      "female+af.strict": 2818,
+      "female.close": 0,
+      "female.quarter": 0,
+      "female.strict": 0,
+      "impaired+language.close": 2236,
+      "impaired+language.quarter": 3217,
+      "impaired+language.strict": 3636,
+      "impaired+leg.close": 1276,
+      "impaired+leg.quarter": 2070,
+      "impaired+leg.strict": 2511,
+      "impaired+visible.close": 1139,
+      "impaired+visible.quarter": 1934,
+      "impaired+visible.strict": 2423,
+      "impaired.close": 4051,
+      "impaired.quarter": 4809,
+      "impaired.strict": 5035,
+      "language+arm.close": 6051,
+      "language+arm.quarter": 6051,
+      "language+arm.strict": 6051,
+      "language.close": 6051,
+      "language.quarter": 6051,
+      "language.strict": 6051,
+      "leg+visible.close": 6051,
+      "leg+visible.quarter": 6051,
+      "leg+visible.strict": 6051,
+      "leg.close": 6036,
+      "leg.quarter": 6049,
+      "leg.strict": 6049,
+      "sbp180+impaired.close": 1425,
+      "sbp180+impaired.quarter": 2328,
+      "sbp180+impaired.strict": 2807,
+      "sbp180.close": 6040,
+      "sbp180.quarter": 6049,
+      "sbp180.strict": 6050,
+      "spatial.close": 5733,
+      "spatial.quarter": 5954,
+      "spatial.strict": 5988,
+      "unknown_face+impaired.close": 29,
+      "unknown_face+impaired.quarter": 80,
+      "unknown_face+impaired.strict": 177,
+      "unknown_face.close": 936,
+      "unknown_face.quarter": 2196,
+      "unknown_face.strict": 2785,
+      "visible.close": 6051,
+      "visible.quarter": 6051,
+      "visible.strict": 6051,
+      "visual+spatial.close": 945,
+      "visual+spatial.quarter": 1921,
+      "visual+spatial.strict": 2499,
+      "visual.close": 5893,
+      "visual.quarter": 6003,
+      "visual.strict": 6016,
+      "waking.close": 6051,
+      "waking.quarter": 6051,
+      "waking.strict": 6051
+    },
+    "estimates": {
+      "af+impaired.balance": {
+        "high": 0.086343741,
+        "low": 0.0709070736,
+        "mean": 0.0786052804
+      },
+      "af+impaired.close": {
+        "high": 0.1006749972,
+        "low": 0.0775982947,
+        "mean": 0.0889109238
+      },
+      "af+impaired.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "af+impaired.close.present": {
+        "high": 0.1006749972,
+        "low": 0.0775982947,
+        "mean": 0.0889109238
+      },
+      "af+impaired.quarter": {
+        "high": 0.1829588721,
+        "low": 0.1495799422,
+        "mean": 0.1662535118
+      },
+      "af+impaired.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "af+impaired.quarter.present": {
+        "high": 0.1829588721,
+        "low": 0.1495799422,
+        "mean": 0.1662535118
+      },
+      "af+impaired.strict": {
+        "high": 0.2452949205,
+        "low": 0.2048104067,
+        "mean": 0.2249215006
+      },
+      "af+impaired.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "af+impaired.strict.present": {
+        "high": 0.2452949205,
+        "low": 0.2048104067,
+        "mean": 0.2249215006
+      },
+      "af.balance": {
+        "high": 0.4849333248,
+        "low": 0.4782071381,
+        "mean": 0.481543407
+      },
+      "af.close": {
+        "high": 0.9500940691,
+        "low": 0.9280129765,
+        "mean": 0.9390183441
+      },
+      "af.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "af.close.present": {
+        "high": 0.9500940691,
+        "low": 0.9280129765,
+        "mean": 0.9390183441
+      },
+      "af.quarter": {
+        "high": 0.9813308129,
+        "low": 0.96910835,
+        "mean": 0.975210709
+      },
+      "af.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "af.quarter.present": {
+        "high": 0.9813308129,
+        "low": 0.96910835,
+        "mean": 0.975210709
+      },
+      "af.strict": {
+        "high": 0.9878597775,
+        "low": 0.9799224862,
+        "mean": 0.9839695918
+      },
+      "af.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "af.strict.present": {
+        "high": 0.9878597775,
+        "low": 0.9799224862,
+        "mean": 0.9839695918
+      },
+      "age75+af.balance": {
+        "high": 0.2424426601,
+        "low": 0.1992262816,
+        "mean": 0.2207597202
+      },
+      "age75+af.close": {
+        "high": 0.4855187201,
+        "low": 0.3989548067,
+        "mean": 0.44207569
+      },
+      "age75+af.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "age75+af.close.present": {
+        "high": 0.4855187201,
+        "low": 0.3989548067,
+        "mean": 0.44207569
+      },
+      "age75+af.quarter": {
+        "high": 0.4855187201,
+        "low": 0.3989548067,
+        "mean": 0.44207569
+      },
+      "age75+af.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "age75+af.quarter.present": {
+        "high": 0.4855187201,
+        "low": 0.3989548067,
+        "mean": 0.44207569
+      },
+      "age75+af.strict": {
+        "high": 0.4855187201,
+        "low": 0.3989548067,
+        "mean": 0.44207569
+      },
+      "age75+af.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "age75+af.strict.present": {
+        "high": 0.4855187201,
+        "low": 0.3989548067,
+        "mean": 0.44207569
+      },
+      "age75+female.balance": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "age75+female.close": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "age75+female.close.absent": {
+        "high": 0.7732980062,
+        "low": 0.7158159758,
+        "mean": 0.7443397785
+      },
+      "age75+female.close.present": {
+        "high": 0.2841840242,
+        "low": 0.2267019938,
+        "mean": 0.2556602215
+      },
+      "age75+female.quarter": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "age75+female.quarter.absent": {
+        "high": 0.7732980062,
+        "low": 0.7158159758,
+        "mean": 0.7443397785
+      },
+      "age75+female.quarter.present": {
+        "high": 0.2841840242,
+        "low": 0.2267019938,
+        "mean": 0.2556602215
+      },
+      "age75+female.strict": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "age75+female.strict.absent": {
+        "high": 0.7732980062,
+        "low": 0.7158159758,
+        "mean": 0.7443397785
+      },
+      "age75+female.strict.present": {
+        "high": 0.2841840242,
+        "low": 0.2267019938,
+        "mean": 0.2556602215
+      },
+      "age75.balance": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "age75.close": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "age75.close.absent": {
+        "high": 0.6010451933,
+        "low": 0.5144812799,
+        "mean": 0.55792431
+      },
+      "age75.close.present": {
+        "high": 0.4855187201,
+        "low": 0.3989548067,
+        "mean": 0.44207569
+      },
+      "age75.quarter": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "age75.quarter.absent": {
+        "high": 0.6010451933,
+        "low": 0.5144812799,
+        "mean": 0.55792431
+      },
+      "age75.quarter.present": {
+        "high": 0.4855187201,
+        "low": 0.3989548067,
+        "mean": 0.44207569
+      },
+      "age75.strict": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "age75.strict.absent": {
+        "high": 0.6010451933,
+        "low": 0.5144812799,
+        "mean": 0.55792431
+      },
+      "age75.strict.present": {
+        "high": 0.4855187201,
+        "low": 0.3989548067,
+        "mean": 0.44207569
+      },
+      "arm+leg.balance": {
+        "high": 0.4989004807,
+        "low": 0.4985612996,
+        "mean": 0.4987659182
+      },
+      "arm+leg.close": {
+        "high": 0.999605803,
+        "low": 0.9979805369,
+        "mean": 0.9988431664
+      },
+      "arm+leg.close.absent": {
+        "high": 0.999605803,
+        "low": 0.9979805369,
+        "mean": 0.9988431664
+      },
+      "arm+leg.close.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "arm+leg.quarter": {
+        "high": 1.0,
+        "low": 0.999444537,
+        "mean": 0.9998347381
+      },
+      "arm+leg.quarter.absent": {
+        "high": 1.0,
+        "low": 0.999444537,
+        "mean": 0.9998347381
+      },
+      "arm+leg.quarter.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "arm+leg.strict": {
+        "high": 1.0,
+        "low": 0.999444537,
+        "mean": 0.9998347381
+      },
+      "arm+leg.strict.absent": {
+        "high": 1.0,
+        "low": 0.999444537,
+        "mean": 0.9998347381
+      },
+      "arm+leg.strict.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "arm.balance": {
+        "high": 0.486045027,
+        "low": 0.4828996882,
+        "mean": 0.4845037838
+      },
+      "arm.close": {
+        "high": 0.9563115616,
+        "low": 0.945701983,
+        "mean": 0.9509172038
+      },
+      "arm.close.absent": {
+        "high": 0.9563115616,
+        "low": 0.945701983,
+        "mean": 0.9509172038
+      },
+      "arm.close.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "arm.quarter": {
+        "high": 0.9891304348,
+        "low": 0.9821662177,
+        "mean": 0.9857874731
+      },
+      "arm.quarter.absent": {
+        "high": 0.9891304348,
+        "low": 0.9821662177,
+        "mean": 0.9857874731
+      },
+      "arm.quarter.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "arm.strict": {
+        "high": 0.9922794194,
+        "low": 0.9863213401,
+        "mean": 0.9894232358
+      },
+      "arm.strict.absent": {
+        "high": 0.9922794194,
+        "low": 0.9863213401,
+        "mean": 0.9894232358
+      },
+      "arm.strict.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "aspirin_before+af.balance": {
+        "high": 0.3796301184,
+        "low": 0.3560908989,
+        "mean": 0.367863212
+      },
+      "aspirin_before+af.close": {
+        "high": 0.6259543734,
+        "low": 0.5696622598,
+        "mean": 0.5979176996
+      },
+      "aspirin_before+af.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "aspirin_before+af.close.present": {
+        "high": 0.6259543734,
+        "low": 0.5696622598,
+        "mean": 0.5979176996
+      },
+      "aspirin_before+af.quarter": {
+        "high": 0.8069038068,
+        "low": 0.7602838631,
+        "mean": 0.7835068584
+      },
+      "aspirin_before+af.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "aspirin_before+af.quarter.present": {
+        "high": 0.8069038068,
+        "low": 0.7602838631,
+        "mean": 0.7835068584
+      },
+      "aspirin_before+af.strict": {
+        "high": 0.8372130506,
+        "low": 0.7945954161,
+        "mean": 0.8160634606
+      },
+      "aspirin_before+af.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "aspirin_before+af.strict.present": {
+        "high": 0.8372130506,
+        "low": 0.7945954161,
+        "mean": 0.8160634606
+      },
+      "aspirin_before.balance": {
+        "high": 0.4990600588,
+        "low": 0.4987352333,
+        "mean": 0.4989138306
+      },
+      "aspirin_before.close": {
+        "high": 0.9996450849,
+        "low": 0.9974443062,
+        "mean": 0.9986779045
+      },
+      "aspirin_before.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "aspirin_before.close.present": {
+        "high": 0.9996450849,
+        "low": 0.9974443062,
+        "mean": 0.9986779045
+      },
+      "aspirin_before.quarter": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "aspirin_before.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "aspirin_before.quarter.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "aspirin_before.strict": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "aspirin_before.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "aspirin_before.strict.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "delay24+waking.balance": {
+        "high": 0.4976963828,
+        "low": 0.4975462196,
+        "mean": 0.4976218245
+      },
+      "delay24+waking.close": {
+        "high": 1.0,
+        "low": 0.9991789786,
+        "mean": 0.9996694761
+      },
+      "delay24+waking.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "delay24+waking.close.present": {
+        "high": 1.0,
+        "low": 0.9991789786,
+        "mean": 0.9996694761
+      },
+      "delay24+waking.quarter": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "delay24+waking.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "delay24+waking.quarter.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "delay24+waking.strict": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "delay24+waking.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "delay24+waking.strict.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "delay24.balance": {
+        "high": 0.499829772,
+        "low": 0.4998214848,
+        "mean": 0.499825668
+      },
+      "delay24.close": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "delay24.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "delay24.close.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "delay24.quarter": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "delay24.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "delay24.quarter.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "delay24.strict": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "delay24.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "delay24.strict.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "face+arm.balance": {
+        "high": 0.499641093,
+        "low": 0.4996154935,
+        "mean": 0.4996288597
+      },
+      "face+arm.close": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "face+arm.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "face+arm.close.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "face+arm.quarter": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "face+arm.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "face+arm.quarter.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "face+arm.strict": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "face+arm.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "face+arm.strict.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "face.balance": {
+        "high": 0.4995098997,
+        "low": 0.4994775622,
+        "mean": 0.4994943817
+      },
+      "face.close": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "face.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "face.close.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "face.quarter": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "face.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "face.quarter.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "face.strict": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "face.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "face.strict.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "female+af.balance": {
+        "high": 0.2393805162,
+        "low": 0.2201746938,
+        "mean": 0.2300906713
+      },
+      "female+af.close": {
+        "high": 0.4744278654,
+        "low": 0.4348825303,
+        "mean": 0.4552966452
+      },
+      "female+af.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "female+af.close.present": {
+        "high": 0.4744278654,
+        "low": 0.4348825303,
+        "mean": 0.4552966452
+      },
+      "female+af.quarter": {
+        "high": 0.4815495167,
+        "low": 0.4431284686,
+        "mean": 0.4630639564
+      },
+      "female+af.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "female+af.quarter.present": {
+        "high": 0.4815495167,
+        "low": 0.4431284686,
+        "mean": 0.4630639564
+      },
+      "female+af.strict": {
+        "high": 0.4837830421,
+        "low": 0.4462333245,
+        "mean": 0.4657081474
+      },
+      "female+af.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "female+af.strict.present": {
+        "high": 0.4837830421,
+        "low": 0.4462333245,
+        "mean": 0.4657081474
+      },
+      "female.balance": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "female.close": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "female.close.absent": {
+        "high": 0.5521524989,
+        "low": 0.5141539355,
+        "mean": 0.5324739712
+      },
+      "female.close.present": {
+        "high": 0.4858460645,
+        "low": 0.4478475011,
+        "mean": 0.4675260288
+      },
+      "female.quarter": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "female.quarter.absent": {
+        "high": 0.5521524989,
+        "low": 0.5141539355,
+        "mean": 0.5324739712
+      },
+      "female.quarter.present": {
+        "high": 0.4858460645,
+        "low": 0.4478475011,
+        "mean": 0.4675260288
+      },
+      "female.strict": {
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0
+      },
+      "female.strict.absent": {
+        "high": 0.5521524989,
+        "low": 0.5141539355,
+        "mean": 0.5324739712
+      },
+      "female.strict.present": {
+        "high": 0.4858460645,
+        "low": 0.4478475011,
+        "mean": 0.4675260288
+      },
+      "impaired+language.balance": {
+        "high": 0.2610809692,
+        "low": 0.2389273868,
+        "mean": 0.2501211865
+      },
+      "impaired+language.close": {
+        "high": 0.3905427119,
+        "low": 0.3470773438,
+        "mean": 0.3695256982
+      },
+      "impaired+language.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "impaired+language.close.present": {
+        "high": 0.3905427119,
+        "low": 0.3470773438,
+        "mean": 0.3695256982
+      },
+      "impaired+language.quarter": {
+        "high": 0.5546783145,
+        "low": 0.5082317077,
+        "mean": 0.5316476615
+      },
+      "impaired+language.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "impaired+language.quarter.present": {
+        "high": 0.5546783145,
+        "low": 0.5082317077,
+        "mean": 0.5316476615
+      },
+      "impaired+language.strict": {
+        "high": 0.6220007431,
+        "low": 0.5798038939,
+        "mean": 0.6008924145
+      },
+      "impaired+language.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "impaired+language.strict.present": {
+        "high": 0.6220007431,
+        "low": 0.5798038939,
+        "mean": 0.6008924145
+      },
+      "impaired+leg.balance": {
+        "high": 0.1751185749,
+        "low": 0.1462726284,
+        "mean": 0.160542386
+      },
+      "impaired+leg.close": {
+        "high": 0.2323448714,
+        "low": 0.1888258452,
+        "mean": 0.2108742357
+      },
+      "impaired+leg.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "impaired+leg.close.present": {
+        "high": 0.2323448714,
+        "low": 0.1888258452,
+        "mean": 0.2108742357
+      },
+      "impaired+leg.quarter": {
+        "high": 0.3740880215,
+        "low": 0.3114370165,
+        "mean": 0.3420922162
+      },
+      "impaired+leg.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "impaired+leg.quarter.present": {
+        "high": 0.3740880215,
+        "low": 0.3114370165,
+        "mean": 0.3420922162
+      },
+      "impaired+leg.strict": {
+        "high": 0.4488965694,
+        "low": 0.3811422394,
+        "mean": 0.4149727318
+      },
+      "impaired+leg.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "impaired+leg.strict.present": {
+        "high": 0.4488965694,
+        "low": 0.3811422394,
+        "mean": 0.4149727318
+      },
+      "impaired+visible.balance": {
+        "high": 0.156898831,
+        "low": 0.1426267373,
+        "mean": 0.1499364312
+      },
+      "impaired+visible.close": {
+        "high": 0.2018575488,
+        "low": 0.1736972666,
+        "mean": 0.1882333499
+      },
+      "impaired+visible.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "impaired+visible.close.present": {
+        "high": 0.2018575488,
+        "low": 0.1736972666,
+        "mean": 0.1882333499
+      },
+      "impaired+visible.quarter": {
+        "high": 0.3358817272,
+        "low": 0.3029474014,
+        "mean": 0.3196165923
+      },
+      "impaired+visible.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "impaired+visible.quarter.present": {
+        "high": 0.3358817272,
+        "low": 0.3029474014,
+        "mean": 0.3196165923
+      },
+      "impaired+visible.strict": {
+        "high": 0.4147620711,
+        "low": 0.3851782167,
+        "mean": 0.400429681
+      },
+      "impaired+visible.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "impaired+visible.strict.present": {
+        "high": 0.4147620711,
+        "low": 0.3851782167,
+        "mean": 0.400429681
+      },
+      "impaired.balance": {
+        "high": 0.3911961916,
+        "low": 0.3724696622,
+        "mean": 0.3819552246
+      },
+      "impaired.close": {
+        "high": 0.6917041407,
+        "low": 0.6458953727,
+        "mean": 0.6694761196
+      },
+      "impaired.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "impaired.close.present": {
+        "high": 0.6917041407,
+        "low": 0.6458953727,
+        "mean": 0.6694761196
+      },
+      "impaired.quarter": {
+        "high": 0.8129333161,
+        "low": 0.7761690671,
+        "mean": 0.7947446703
+      },
+      "impaired.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "impaired.quarter.present": {
+        "high": 0.8129333161,
+        "low": 0.7761690671,
+        "mean": 0.7947446703
+      },
+      "impaired.strict": {
+        "high": 0.8482671361,
+        "low": 0.8160006441,
+        "mean": 0.8320938688
+      },
+      "impaired.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "impaired.strict.present": {
+        "high": 0.8482671361,
+        "low": 0.8160006441,
+        "mean": 0.8320938688
+      },
+      "language+arm.balance": {
+        "high": 0.4996733284,
+        "low": 0.4996430391,
+        "mean": 0.4996590386
+      },
+      "language+arm.close": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "language+arm.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "language+arm.close.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "language+arm.quarter": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "language+arm.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "language+arm.quarter.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "language+arm.strict": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "language+arm.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "language+arm.strict.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "language.balance": {
+        "high": 0.4998137392,
+        "low": 0.4998026651,
+        "mean": 0.4998083389
+      },
+      "language.close": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "language.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "language.close.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "language.quarter": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "language.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "language.quarter.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "language.strict": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "language.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "language.strict.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "leg+visible.balance": {
+        "high": 0.4988470776,
+        "low": 0.498772697,
+        "mean": 0.4988091882
+      },
+      "leg+visible.close": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "leg+visible.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "leg+visible.close.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "leg+visible.quarter": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "leg+visible.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "leg+visible.quarter.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "leg+visible.strict": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "leg+visible.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "leg+visible.strict.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "leg.balance": {
+        "high": 0.4983497033,
+        "low": 0.4978612268,
+        "mean": 0.4981379505
+      },
+      "leg.close": {
+        "high": 0.998581655,
+        "low": 0.9963393502,
+        "mean": 0.9975210709
+      },
+      "leg.close.absent": {
+        "high": 0.998581655,
+        "low": 0.9963393502,
+        "mean": 0.9975210709
+      },
+      "leg.close.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "leg.quarter": {
+        "high": 1.0,
+        "low": 0.9991544055,
+        "mean": 0.9996694761
+      },
+      "leg.quarter.absent": {
+        "high": 1.0,
+        "low": 0.9991544055,
+        "mean": 0.9996694761
+      },
+      "leg.quarter.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "leg.strict": {
+        "high": 1.0,
+        "low": 0.9991544055,
+        "mean": 0.9996694761
+      },
+      "leg.strict.absent": {
+        "high": 1.0,
+        "low": 0.9991544055,
+        "mean": 0.9996694761
+      },
+      "leg.strict.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "sbp180+impaired.balance": {
+        "high": 0.1894830932,
+        "low": 0.1706802358,
+        "mean": 0.1804716151
+      },
+      "sbp180+impaired.close": {
+        "high": 0.2526093166,
+        "low": 0.2172823413,
+        "mean": 0.2354982647
+      },
+      "sbp180+impaired.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "sbp180+impaired.close.present": {
+        "high": 0.2526093166,
+        "low": 0.2172823413,
+        "mean": 0.2354982647
+      },
+      "sbp180+impaired.quarter": {
+        "high": 0.4040804546,
+        "low": 0.3640168167,
+        "mean": 0.3847297967
+      },
+      "sbp180+impaired.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "sbp180+impaired.quarter.present": {
+        "high": 0.4040804546,
+        "low": 0.3640168167,
+        "mean": 0.3847297967
+      },
+      "sbp180+impaired.strict": {
+        "high": 0.482516438,
+        "low": 0.4434622368,
+        "mean": 0.4638902661
+      },
+      "sbp180+impaired.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "sbp180+impaired.strict.present": {
+        "high": 0.482516438,
+        "low": 0.4434622368,
+        "mean": 0.4638902661
+      },
+      "sbp180.balance": {
+        "high": 0.499433188,
+        "low": 0.498980174,
+        "mean": 0.4992302502
+      },
+      "sbp180.close": {
+        "high": 0.9991867478,
+        "low": 0.9969598539,
+        "mean": 0.9981821187
+      },
+      "sbp180.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "sbp180.close.present": {
+        "high": 0.9991867478,
+        "low": 0.9969598539,
+        "mean": 0.9981821187
+      },
+      "sbp180.quarter": {
+        "high": 1.0,
+        "low": 0.9991742157,
+        "mean": 0.9996694761
+      },
+      "sbp180.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "sbp180.quarter.present": {
+        "high": 1.0,
+        "low": 0.9991742157,
+        "mean": 0.9996694761
+      },
+      "sbp180.strict": {
+        "high": 1.0,
+        "low": 0.9994801391,
+        "mean": 0.9998347381
+      },
+      "sbp180.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "sbp180.strict.present": {
+        "high": 1.0,
+        "low": 0.9994801391,
+        "mean": 0.9998347381
+      },
+      "spatial.balance": {
+        "high": 0.4852131358,
+        "low": 0.4820825121,
+        "mean": 0.4837438483
+      },
+      "spatial.close": {
+        "high": 0.9530397995,
+        "low": 0.9418488409,
+        "mean": 0.947446703
+      },
+      "spatial.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "spatial.close.present": {
+        "high": 0.9530397995,
+        "low": 0.9418488409,
+        "mean": 0.947446703
+      },
+      "spatial.quarter": {
+        "high": 0.9871140574,
+        "low": 0.9804822464,
+        "mean": 0.9839695918
+      },
+      "spatial.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "spatial.quarter.present": {
+        "high": 0.9871140574,
+        "low": 0.9804822464,
+        "mean": 0.9839695918
+      },
+      "spatial.strict": {
+        "high": 0.9920172958,
+        "low": 0.9866706049,
+        "mean": 0.9895884978
+      },
+      "spatial.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "spatial.strict.present": {
+        "high": 0.9920172958,
+        "low": 0.9866706049,
+        "mean": 0.9895884978
+      },
+      "unknown_face+impaired.balance": {
+        "high": 0.0085217676,
+        "low": 0.0060256903,
+        "mean": 0.007214203
+      },
+      "unknown_face+impaired.close": {
+        "high": 0.006664416,
+        "low": 0.0032040459,
+        "mean": 0.0047925963
+      },
+      "unknown_face+impaired.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "unknown_face+impaired.close.present": {
+        "high": 0.006664416,
+        "low": 0.0032040459,
+        "mean": 0.0047925963
+      },
+      "unknown_face+impaired.quarter": {
+        "high": 0.0161348138,
+        "low": 0.0104835128,
+        "mean": 0.0132209552
+      },
+      "unknown_face+impaired.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "unknown_face+impaired.quarter.present": {
+        "high": 0.0161348138,
+        "low": 0.0104835128,
+        "mean": 0.0132209552
+      },
+      "unknown_face+impaired.strict": {
+        "high": 0.0336549308,
+        "low": 0.0250993079,
+        "mean": 0.0292513634
+      },
+      "unknown_face+impaired.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "unknown_face+impaired.strict.present": {
+        "high": 0.0336549308,
+        "low": 0.0250993079,
+        "mean": 0.0292513634
+      },
+      "unknown_face.balance": {
+        "high": 0.1699354701,
+        "low": 0.1590792495,
+        "mean": 0.1644306336
+      },
+      "unknown_face.close": {
+        "high": 0.1653116653,
+        "low": 0.1449569645,
+        "mean": 0.154685176
+      },
+      "unknown_face.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "unknown_face.close.present": {
+        "high": 0.1653116653,
+        "low": 0.1449569645,
+        "mean": 0.154685176
+      },
+      "unknown_face.quarter": {
+        "high": 0.3754127989,
+        "low": 0.3503015962,
+        "mean": 0.3629152206
+      },
+      "unknown_face.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "unknown_face.quarter.present": {
+        "high": 0.3754127989,
+        "low": 0.3503015962,
+        "mean": 0.3629152206
+      },
+      "unknown_face.strict": {
+        "high": 0.47337022,
+        "low": 0.4463815539,
+        "mean": 0.4602545034
+      },
+      "unknown_face.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "unknown_face.strict.present": {
+        "high": 0.47337022,
+        "low": 0.4463815539,
+        "mean": 0.4602545034
+      },
+      "visible.balance": {
+        "high": 0.4997090976,
+        "low": 0.4996932168,
+        "mean": 0.4997012683
+      },
+      "visible.close": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "visible.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "visible.close.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "visible.quarter": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "visible.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "visible.quarter.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "visible.strict": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "visible.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "visible.strict.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "visual+spatial.balance": {
+        "high": 0.153424255,
+        "low": 0.1416066073,
+        "mean": 0.1474124278
+      },
+      "visual+spatial.close": {
+        "high": 0.1672018883,
+        "low": 0.1451611723,
+        "mean": 0.1561725335
+      },
+      "visual+spatial.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "visual+spatial.close.present": {
+        "high": 0.1672018883,
+        "low": 0.1451611723,
+        "mean": 0.1561725335
+      },
+      "visual+spatial.quarter": {
+        "high": 0.3311191557,
+        "low": 0.3043763727,
+        "mean": 0.3174681871
+      },
+      "visual+spatial.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "visual+spatial.quarter.present": {
+        "high": 0.3311191557,
+        "low": 0.3043763727,
+        "mean": 0.3174681871
+      },
+      "visual+spatial.strict": {
+        "high": 0.4264630368,
+        "low": 0.4002421329,
+        "mean": 0.4129895885
+      },
+      "visual+spatial.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "visual+spatial.strict.present": {
+        "high": 0.4264630368,
+        "low": 0.4002421329,
+        "mean": 0.4129895885
+      },
+      "visual.balance": {
+        "high": 0.4917540545,
+        "low": 0.489251794,
+        "mean": 0.4904552321
+      },
+      "visual.close": {
+        "high": 0.9783699948,
+        "low": 0.9695009169,
+        "mean": 0.9738886135
+      },
+      "visual.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "visual.close.present": {
+        "high": 0.9783699948,
+        "low": 0.9695009169,
+        "mean": 0.9738886135
+      },
+      "visual.quarter": {
+        "high": 0.9944752334,
+        "low": 0.9897943399,
+        "mean": 0.9920674269
+      },
+      "visual.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "visual.quarter.present": {
+        "high": 0.9944752334,
+        "low": 0.9897943399,
+        "mean": 0.9920674269
+      },
+      "visual.strict": {
+        "high": 0.9960791802,
+        "low": 0.9923424649,
+        "mean": 0.9942158321
+      },
+      "visual.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "visual.strict.present": {
+        "high": 0.9960791802,
+        "low": 0.9923424649,
+        "mean": 0.9942158321
+      },
+      "waking.balance": {
+        "high": 0.4996792051,
+        "low": 0.4996592748,
+        "mean": 0.4996694827
+      },
+      "waking.close": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "waking.close.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "waking.close.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "waking.quarter": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "waking.quarter.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "waking.quarter.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "waking.strict": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "waking.strict.absent": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      },
+      "waking.strict.present": {
+        "high": 1.0,
+        "low": 1.0,
+        "mean": 1.0
+      }
+    },
+    "n": 6051
+  },
+  "support": {
+    "ridge": {
+      "counts": {
+        "ARF/MOSF w/Sepsis.close": 2907,
+        "ARF/MOSF w/Sepsis.quarter": 2907,
+        "ARF/MOSF w/Sepsis.strict": 2907,
+        "CHF.close": 620,
+        "CHF.quarter": 1160,
+        "CHF.strict": 1453,
+        "COPD.close": 1357,
+        "COPD.quarter": 1792,
+        "COPD.strict": 1886,
+        "Cirrhosis.close": 1446,
+        "Cirrhosis.quarter": 1952,
+        "Cirrhosis.strict": 2147,
+        "Colon Cancer.close": 1658,
+        "Colon Cancer.quarter": 2229,
+        "Colon Cancer.strict": 2316,
+        "Coma.close": 600,
+        "Coma.quarter": 1266,
+        "Coma.strict": 1448,
+        "Lung Cancer.close": 331,
+        "Lung Cancer.quarter": 655,
+        "Lung Cancer.strict": 770,
+        "MOSF w/Malig.close": 169,
+        "MOSF w/Malig.quarter": 413,
+        "MOSF w/Malig.strict": 660
+      },
+      "estimates": {
+        "ARF/MOSF w/Sepsis.balance": {
+          "high": 0.4992188569,
+          "low": 0.4991561155,
+          "mean": 0.499188236
+        },
+        "ARF/MOSF w/Sepsis.close": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "ARF/MOSF w/Sepsis.close.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "ARF/MOSF w/Sepsis.close.present": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "ARF/MOSF w/Sepsis.quarter": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "ARF/MOSF w/Sepsis.quarter.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "ARF/MOSF w/Sepsis.quarter.present": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "ARF/MOSF w/Sepsis.strict": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "ARF/MOSF w/Sepsis.strict.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "ARF/MOSF w/Sepsis.strict.present": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "CHF.balance": {
+          "high": 0.194284739,
+          "low": 0.1794784461,
+          "mean": 0.1867807542
+        },
+        "CHF.close": {
+          "high": 0.2280787754,
+          "low": 0.1984864121,
+          "mean": 0.2132782938
+        },
+        "CHF.close.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "CHF.close.present": {
+          "high": 0.2280787754,
+          "low": 0.1984864121,
+          "mean": 0.2132782938
+        },
+        "CHF.quarter": {
+          "high": 0.4165806674,
+          "low": 0.3814929481,
+          "mean": 0.3990368077
+        },
+        "CHF.quarter.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "CHF.quarter.present": {
+          "high": 0.4165806674,
+          "low": 0.3814929481,
+          "mean": 0.3990368077
+        },
+        "CHF.strict": {
+          "high": 0.5177244582,
+          "low": 0.4819401445,
+          "mean": 0.4998280014
+        },
+        "CHF.strict.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "CHF.strict.present": {
+          "high": 0.5177244582,
+          "low": 0.4819401445,
+          "mean": 0.4998280014
+        },
+        "COPD.balance": {
+          "high": 0.2977020175,
+          "low": 0.2814400466,
+          "mean": 0.2897252148
+        },
+        "COPD.close": {
+          "high": 0.484004128,
+          "low": 0.4489164087,
+          "mean": 0.4668042656
+        },
+        "COPD.close.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "COPD.close.present": {
+          "high": 0.484004128,
+          "low": 0.4489164087,
+          "mean": 0.4668042656
+        },
+        "COPD.quarter": {
+          "high": 0.6339869281,
+          "low": 0.5985466116,
+          "mean": 0.6164430685
+        },
+        "COPD.quarter.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "COPD.quarter.present": {
+          "high": 0.6339869281,
+          "low": 0.5985466116,
+          "mean": 0.6164430685
+        },
+        "COPD.strict": {
+          "high": 0.6659872721,
+          "low": 0.6312349501,
+          "mean": 0.6487788098
+        },
+        "COPD.strict.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "COPD.strict.present": {
+          "high": 0.6659872721,
+          "low": 0.6312349501,
+          "mean": 0.6487788098
+        },
+        "Cirrhosis.balance": {
+          "high": 0.3256708488,
+          "low": 0.3104109074,
+          "mean": 0.3180996485
+        },
+        "Cirrhosis.close": {
+          "high": 0.5163398693,
+          "low": 0.4788441692,
+          "mean": 0.4974200206
+        },
+        "Cirrhosis.close.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "Cirrhosis.close.present": {
+          "high": 0.5163398693,
+          "low": 0.4788441692,
+          "mean": 0.4974200206
+        },
+        "Cirrhosis.quarter": {
+          "high": 0.6883384933,
+          "low": 0.654626763,
+          "mean": 0.6714826281
+        },
+        "Cirrhosis.quarter.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "Cirrhosis.quarter.present": {
+          "high": 0.6883384933,
+          "low": 0.654626763,
+          "mean": 0.6714826281
+        },
+        "Cirrhosis.strict": {
+          "high": 0.7547299622,
+          "low": 0.7230822153,
+          "mean": 0.7385620915
+        },
+        "Cirrhosis.strict.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "Cirrhosis.strict.present": {
+          "high": 0.7547299622,
+          "low": 0.7230822153,
+          "mean": 0.7385620915
+        },
+        "Colon Cancer.balance": {
+          "high": 0.3635393483,
+          "low": 0.349334655,
+          "mean": 0.3564509352
+        },
+        "Colon Cancer.close": {
+          "high": 0.588243894,
+          "low": 0.5517715858,
+          "mean": 0.5703474372
+        },
+        "Colon Cancer.close.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "Colon Cancer.close.present": {
+          "high": 0.588243894,
+          "low": 0.5517715858,
+          "mean": 0.5703474372
+        },
+        "Colon Cancer.quarter": {
+          "high": 0.782249742,
+          "low": 0.7512899897,
+          "mean": 0.7667698658
+        },
+        "Colon Cancer.quarter.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "Colon Cancer.quarter.present": {
+          "high": 0.782249742,
+          "low": 0.7512899897,
+          "mean": 0.7667698658
+        },
+        "Colon Cancer.strict": {
+          "high": 0.8114895081,
+          "low": 0.7819057448,
+          "mean": 0.7966976264
+        },
+        "Colon Cancer.strict.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "Colon Cancer.strict.present": {
+          "high": 0.8114895081,
+          "low": 0.7819057448,
+          "mean": 0.7966976264
+        },
+        "Coma.balance": {
+          "high": 0.1986313568,
+          "low": 0.1833211944,
+          "mean": 0.1910372903
+        },
+        "Coma.close": {
+          "high": 0.2211902305,
+          "low": 0.1916064671,
+          "mean": 0.2063983488
+        },
+        "Coma.close.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "Coma.close.present": {
+          "high": 0.2211902305,
+          "low": 0.1916064671,
+          "mean": 0.2063983488
+        },
+        "Coma.quarter": {
+          "high": 0.4537323701,
+          "low": 0.4176040592,
+          "mean": 0.435500516
+        },
+        "Coma.quarter.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "Coma.quarter.present": {
+          "high": 0.4537323701,
+          "low": 0.4176040592,
+          "mean": 0.435500516
+        },
+        "Coma.strict": {
+          "high": 0.5163398693,
+          "low": 0.4795235638,
+          "mean": 0.4981080151
+        },
+        "Coma.strict.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "Coma.strict.present": {
+          "high": 0.5163398693,
+          "low": 0.4795235638,
+          "mean": 0.4981080151
+        },
+        "Lung Cancer.balance": {
+          "high": 0.1093711707,
+          "low": 0.0962355735,
+          "mean": 0.1026415692
+        },
+        "Lung Cancer.close": {
+          "high": 0.1252149983,
+          "low": 0.1028551772,
+          "mean": 0.1138630891
+        },
+        "Lung Cancer.close.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "Lung Cancer.close.present": {
+          "high": 0.1252149983,
+          "low": 0.1028551772,
+          "mean": 0.1138630891
+        },
+        "Lung Cancer.quarter": {
+          "high": 0.2407980736,
+          "low": 0.210870313,
+          "mean": 0.2253181975
+        },
+        "Lung Cancer.quarter.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "Lung Cancer.quarter.present": {
+          "high": 0.2407980736,
+          "low": 0.210870313,
+          "mean": 0.2253181975
+        },
+        "Lung Cancer.strict": {
+          "high": 0.2813897489,
+          "low": 0.2487100103,
+          "mean": 0.264877881
+        },
+        "Lung Cancer.strict.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "Lung Cancer.strict.present": {
+          "high": 0.2813897489,
+          "low": 0.2487100103,
+          "mean": 0.264877881
+        },
+        "MOSF w/Malig.balance": {
+          "high": 0.0740336027,
+          "low": 0.063707438,
+          "mean": 0.0689049117
+        },
+        "MOSF w/Malig.close": {
+          "high": 0.0663914689,
+          "low": 0.049879601,
+          "mean": 0.0581355349
+        },
+        "MOSF w/Malig.close.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "MOSF w/Malig.close.present": {
+          "high": 0.0663914689,
+          "low": 0.049879601,
+          "mean": 0.0581355349
+        },
+        "MOSF w/Malig.quarter": {
+          "high": 0.1544547644,
+          "low": 0.1293429653,
+          "mean": 0.1420708634
+        },
+        "MOSF w/Malig.quarter.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "MOSF w/Malig.quarter.present": {
+          "high": 0.1544547644,
+          "low": 0.1293429653,
+          "mean": 0.1420708634
+        },
+        "MOSF w/Malig.strict": {
+          "high": 0.2421826625,
+          "low": 0.2119023048,
+          "mean": 0.2270381837
+        },
+        "MOSF w/Malig.strict.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "MOSF w/Malig.strict.present": {
+          "high": 0.2421826625,
+          "low": 0.2119023048,
+          "mean": 0.2270381837
+        }
+      },
+      "n": 2907
+    },
+    "tree": {
+      "counts": {
+        "ARF/MOSF w/Sepsis.close": 2907,
+        "ARF/MOSF w/Sepsis.quarter": 2907,
+        "ARF/MOSF w/Sepsis.strict": 2907,
+        "CHF.close": 1251,
+        "CHF.quarter": 1582,
+        "CHF.strict": 1795,
+        "COPD.close": 1726,
+        "COPD.quarter": 1877,
+        "COPD.strict": 1974,
+        "Cirrhosis.close": 1489,
+        "Cirrhosis.quarter": 2050,
+        "Cirrhosis.strict": 2209,
+        "Colon Cancer.close": 1717,
+        "Colon Cancer.quarter": 2340,
+        "Colon Cancer.strict": 2451,
+        "Coma.close": 697,
+        "Coma.quarter": 1775,
+        "Coma.strict": 1978,
+        "Lung Cancer.close": 1677,
+        "Lung Cancer.quarter": 2086,
+        "Lung Cancer.strict": 2210,
+        "MOSF w/Malig.close": 32,
+        "MOSF w/Malig.quarter": 39,
+        "MOSF w/Malig.strict": 103
+      },
+      "estimates": {
+        "ARF/MOSF w/Sepsis.balance": {
+          "high": 0.499247137,
+          "low": 0.4991853279,
+          "mean": 0.4992165382
+        },
+        "ARF/MOSF w/Sepsis.close": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "ARF/MOSF w/Sepsis.close.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "ARF/MOSF w/Sepsis.close.present": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "ARF/MOSF w/Sepsis.quarter": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "ARF/MOSF w/Sepsis.quarter.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "ARF/MOSF w/Sepsis.quarter.present": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "ARF/MOSF w/Sepsis.strict": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "ARF/MOSF w/Sepsis.strict.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "ARF/MOSF w/Sepsis.strict.present": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "CHF.balance": {
+          "high": 0.270934823,
+          "low": 0.2543832917,
+          "mean": 0.2627812024
+        },
+        "CHF.close": {
+          "high": 0.4478844169,
+          "low": 0.4121087031,
+          "mean": 0.4303405573
+        },
+        "CHF.close.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "CHF.close.present": {
+          "high": 0.4478844169,
+          "low": 0.4121087031,
+          "mean": 0.4303405573
+        },
+        "CHF.quarter": {
+          "high": 0.5620915033,
+          "low": 0.525627795,
+          "mean": 0.5442036464
+        },
+        "CHF.quarter.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "CHF.quarter.present": {
+          "high": 0.5620915033,
+          "low": 0.525627795,
+          "mean": 0.5442036464
+        },
+        "CHF.strict": {
+          "high": 0.6353629171,
+          "low": 0.5992432061,
+          "mean": 0.6174750602
+        },
+        "CHF.strict.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "CHF.strict.present": {
+          "high": 0.6353629171,
+          "low": 0.5992432061,
+          "mean": 0.6174750602
+        },
+        "COPD.balance": {
+          "high": 0.3221789962,
+          "low": 0.3054154344,
+          "mean": 0.313797655
+        },
+        "COPD.close": {
+          "high": 0.6112831097,
+          "low": 0.5761953904,
+          "mean": 0.5937392501
+        },
+        "COPD.close.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "COPD.close.present": {
+          "high": 0.6112831097,
+          "low": 0.5761953904,
+          "mean": 0.5937392501
+        },
+        "COPD.quarter": {
+          "high": 0.6632266942,
+          "low": 0.6284743722,
+          "mean": 0.6456828345
+        },
+        "COPD.quarter.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "COPD.quarter.present": {
+          "high": 0.6632266942,
+          "low": 0.6284743722,
+          "mean": 0.6456828345
+        },
+        "COPD.strict": {
+          "high": 0.6965944272,
+          "low": 0.6621947024,
+          "mean": 0.6790505676
+        },
+        "COPD.strict.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "COPD.strict.present": {
+          "high": 0.6965944272,
+          "low": 0.6621947024,
+          "mean": 0.6790505676
+        },
+        "Cirrhosis.balance": {
+          "high": 0.3407568409,
+          "low": 0.3255630671,
+          "mean": 0.333237386
+        },
+        "Cirrhosis.close": {
+          "high": 0.5304437564,
+          "low": 0.4946680427,
+          "mean": 0.5122119023
+        },
+        "Cirrhosis.close.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "Cirrhosis.close.present": {
+          "high": 0.5304437564,
+          "low": 0.4946680427,
+          "mean": 0.5122119023
+        },
+        "Cirrhosis.quarter": {
+          "high": 0.7217062264,
+          "low": 0.6883384933,
+          "mean": 0.7051943584
+        },
+        "Cirrhosis.quarter.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "Cirrhosis.quarter.present": {
+          "high": 0.7217062264,
+          "low": 0.6883384933,
+          "mean": 0.7051943584
+        },
+        "Cirrhosis.strict": {
+          "high": 0.775369797,
+          "low": 0.7440660475,
+          "mean": 0.7598899209
+        },
+        "Cirrhosis.strict.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "Cirrhosis.strict.present": {
+          "high": 0.775369797,
+          "low": 0.7440660475,
+          "mean": 0.7598899209
+        },
+        "Colon Cancer.balance": {
+          "high": 0.383708781,
+          "low": 0.3708318392,
+          "mean": 0.3773758024
+        },
+        "Colon Cancer.close": {
+          "high": 0.6078431373,
+          "low": 0.5724114207,
+          "mean": 0.5906432749
+        },
+        "Colon Cancer.close.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "Colon Cancer.close.present": {
+          "high": 0.6078431373,
+          "low": 0.5724114207,
+          "mean": 0.5906432749
+        },
+        "Colon Cancer.quarter": {
+          "high": 0.8194014448,
+          "low": 0.790505676,
+          "mean": 0.8049535604
+        },
+        "Colon Cancer.quarter.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "Colon Cancer.quarter.present": {
+          "high": 0.8194014448,
+          "low": 0.790505676,
+          "mean": 0.8049535604
+        },
+        "Colon Cancer.strict": {
+          "high": 0.8558651531,
+          "low": 0.8297213622,
+          "mean": 0.8431372549
+        },
+        "Colon Cancer.strict.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "Colon Cancer.strict.present": {
+          "high": 0.8558651531,
+          "low": 0.8297213622,
+          "mean": 0.8431372549
+        },
+        "Coma.balance": {
+          "high": 0.2659335381,
+          "low": 0.2510472427,
+          "mean": 0.2584783556
+        },
+        "Coma.close": {
+          "high": 0.255245958,
+          "low": 0.224630203,
+          "mean": 0.2397660819
+        },
+        "Coma.close.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "Coma.close.present": {
+          "high": 0.255245958,
+          "low": 0.224630203,
+          "mean": 0.2397660819
+        },
+        "Coma.quarter": {
+          "high": 0.6281389749,
+          "low": 0.5923632611,
+          "mean": 0.6105951152
+        },
+        "Coma.quarter.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "Coma.quarter.present": {
+          "high": 0.6281389749,
+          "low": 0.5923632611,
+          "mean": 0.6105951152
+        },
+        "Coma.strict": {
+          "high": 0.697626419,
+          "low": 0.6632266942,
+          "mean": 0.6804265566
+        },
+        "Coma.strict.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "Coma.strict.present": {
+          "high": 0.697626419,
+          "low": 0.6632266942,
+          "mean": 0.6804265566
+        },
+        "Lung Cancer.balance": {
+          "high": 0.35094135,
+          "low": 0.335885546,
+          "mean": 0.3434702233
+        },
+        "Lung Cancer.close": {
+          "high": 0.5947712418,
+          "low": 0.5586429309,
+          "mean": 0.5768833849
+        },
+        "Lung Cancer.close.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "Lung Cancer.close.present": {
+          "high": 0.5947712418,
+          "low": 0.5586429309,
+          "mean": 0.5768833849
+        },
+        "Lung Cancer.quarter": {
+          "high": 0.73374613,
+          "low": 0.7007223942,
+          "mean": 0.7175782594
+        },
+        "Lung Cancer.quarter.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "Lung Cancer.quarter.present": {
+          "high": 0.73374613,
+          "low": 0.7007223942,
+          "mean": 0.7175782594
+        },
+        "Lung Cancer.strict": {
+          "high": 0.7757137943,
+          "low": 0.7444100447,
+          "mean": 0.7602339181
+        },
+        "Lung Cancer.strict.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "Lung Cancer.strict.present": {
+          "high": 0.7757137943,
+          "low": 0.7444100447,
+          "mean": 0.7602339181
+        },
+        "MOSF w/Malig.balance": {
+          "high": 0.0095359936,
+          "low": 0.0055847279,
+          "mean": 0.0074734117
+        },
+        "MOSF w/Malig.close": {
+          "high": 0.0147918817,
+          "low": 0.0072239422,
+          "mean": 0.0110079119
+        },
+        "MOSF w/Malig.close.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "MOSF w/Malig.close.present": {
+          "high": 0.0147918817,
+          "low": 0.0072239422,
+          "mean": 0.0110079119
+        },
+        "MOSF w/Malig.quarter": {
+          "high": 0.0178878569,
+          "low": 0.0092879257,
+          "mean": 0.0134158927
+        },
+        "MOSF w/Malig.quarter.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "MOSF w/Malig.quarter.present": {
+          "high": 0.0178878569,
+          "low": 0.0092879257,
+          "mean": 0.0134158927
+        },
+        "MOSF w/Malig.strict": {
+          "high": 0.0423116615,
+          "low": 0.0288957688,
+          "mean": 0.0354317165
+        },
+        "MOSF w/Malig.strict.absent": {
+          "high": 1.0,
+          "low": 1.0,
+          "mean": 1.0
+        },
+        "MOSF w/Malig.strict.present": {
+          "high": 0.0423116615,
+          "low": 0.0288957688,
+          "mean": 0.0354317165
+        }
+      },
+      "n": 2907
+    }
+  }
+}

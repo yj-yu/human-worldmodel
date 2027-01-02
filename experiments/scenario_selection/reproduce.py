@@ -32,7 +32,12 @@ def checked(name, observed):
 
 
 def digest():
-    for manifest in ("plan.sha256", "source-fingerprints.txt", "wording.sha256"):
+    for manifest in (
+        "plan.sha256",
+        "source-fingerprints.txt",
+        "wording.sha256",
+        "linked.sha256",
+    ):
         for line in (HERE / "proofs" / manifest).read_text().splitlines():
             value, filename = line.split(maxsplit=1)
             if hashlib.sha256((HERE / filename).read_bytes()).hexdigest() != value:
@@ -45,6 +50,7 @@ def quick():
     import test_pairs
     import test_reassignment
     import test_representation
+    import test_visibility
     import test_weighted
     import test_wording
 
@@ -65,6 +71,12 @@ def quick():
     trials = test_wording.joint_checks()
     print(
         f"  checked {trials} full joint laws, 72 dual problems and five wording reports"
+    )
+    pairs_checked = test_visibility.test_limits()
+    bands = test_visibility.test_tolerance()
+    test_visibility.test_reports()
+    print(
+        f"  compared {pairs_checked} opposing pairs and {bands} independent band problems"
     )
     test_weighted.test_marginals()
     checks = test_weighted.lower_envelope()
