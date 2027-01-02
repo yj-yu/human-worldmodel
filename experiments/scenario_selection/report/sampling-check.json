@@ -1,0 +1,34 @@
+{
+  "bank_size": 256,
+  "banks": 12392448,
+  "banks_per_recipient": 2048,
+  "candidates": 3172466688,
+  "events": {
+    "close": {
+      "both": 1,
+      "empirical": 287,
+      "integrated": 127
+    },
+    "quarter": {
+      "both": 575,
+      "empirical": 5137,
+      "integrated": 4716
+    },
+    "strict": {
+      "both": 14844,
+      "empirical": 69866,
+      "integrated": 68933
+    }
+  },
+  "max_cdf_error": 0.0,
+  "means": {
+    "absolute_error": 0.008949907829,
+    "complete": 0.477066349744,
+    "sample_complete": 0.47707353799,
+    "sample_mean": 0.636739714151,
+    "squared_error": 0.00012968049,
+    "target": 0.636742017958
+  },
+  "n": 6051,
+  "seed": 41729736
+}

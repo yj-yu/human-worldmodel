@@ -58,6 +58,7 @@ def quick():
     import test_profiles
     import test_reassignment
     import test_representation
+    import test_sampling
     import test_shared
     import test_sources
     import test_visibility
@@ -97,6 +98,10 @@ def quick():
     print(
         f"  verified balanced orders, bank contrasts and {draws} occupancy probabilities"
     )
+    test_sampling.test_inputs()
+    trials = test_sampling.test_candidates()
+    print(f"  checked direct candidate searches on {trials} synthetic banks")
+    test_sampling.test_report()
     test_counts.test_filters()
     test_counts.test_count_report()
     sequences = test_counts.test_enumeration()

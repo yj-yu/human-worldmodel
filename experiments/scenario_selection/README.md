@@ -189,6 +189,24 @@ How often does a bank of **exactly** 256 candidates admit both pairs? [count_pai
 python "$pkg/linked.py" --ist "$study/ist" --check counts
 ```
 
+## Independent check with sampled banks
+
+We committed [three predicted counts](proofs/design-sampling-check.md) before a direct simulation. Each of 6,051 records has 2,048 new banks of 256, giving 12,392,448 banks and 3,172,466,688 candidates. The independent sampler evaluates the original logits on all 59,049 states and draws from the cumulative law. It checks candidate pairs directly. It reads neither count results nor event probabilities. The simulations check a calculation within the fitted model. They provide no new clinical observations.
+
+| Smaller weight in each pair | Predicted banks | Simulation SD | Observed | Deviation in SD | Own mean | Both targets |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| At least 45% | 139.10 | 11.74 | 127 | -1.03 | 287 | 1 |
+| At least 25% | 4,695.06 | 67.30 | 4,716 | 0.31 | 5,137 | 575 |
+| Positive | 68,806.47 | 243.20 | 68,933 | 0.52 | 69,866 | 14,844 |
+
+The first four numerical columns hold each record's integrated risk fixed. The next changes the target to the mean of the same 256 risks used to find the pairs. The last counts banks that worked under both targets, possibly using different pairs. The three floors share the same draws. The prediction and SD do not apply to the own-mean comparison. The mean absolute difference between the two risk targets was 0.895 percentage points.
+
+See [pooled results](report/sampling-check.json) and [independent checks against 3,456 artificial banks](test_sampling.py). Full replay takes about an hour on one CPU core in the reference environment.
+
+```sh
+python "$pkg/linked.py" --ist "$study/ist" --check sampling-check
+```
+
 ## Was the combination ever observed?
 
 An examination here means the **joint values of ten coded entries**, including the two deficits omitted from the eight-bit descriptions. A combination counts as observed if it occurred in at least one development record. It need not have occurred for someone of the same age or history. The original 6,051 cases, the fitted generator, integrated risk and all draws remain fixed. Only the examinations eligible for display change.
@@ -337,6 +355,7 @@ The constant comparator uses the most common diagnosis in the development split.
 | How close can one example get? | `fidelity.py`, `stroke_moments.py` | `fidelity.json`, `moments.json` |
 | What changes under equal counting of exact pairs? | `weighted.py`, `exposure.py` | `exposure.json` |
 | Which displays agree with the hidden fields? | `representation.py`, `heldout.py`, `reassignment.py` | `heldout.json` |
+| Do direct draws agree with the predicted frequencies? | `sampling_check.py` | `sampling-check.json` |
 | How many comparisons survive a development screen? | `precedent.py` | `precedent.json` |
 | Does the full forecast identify a finding? | `forecast_bounds.py`, `bounded_weights.py` | `vector.json`, `balance.json`, `source-bounds.json` |
 | Can both languages receive the same exact pair? | `shared_pairs.py`, `joint_study.py`, `pair_slack.py` | `joint-*.json`, `slack.json` |
