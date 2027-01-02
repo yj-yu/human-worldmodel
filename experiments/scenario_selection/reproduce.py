@@ -53,6 +53,7 @@ def quick():
     import test_order
     import test_pairs
     import test_positions
+    import test_precedent
     import test_probability
     import test_profiles
     import test_reassignment
@@ -86,6 +87,10 @@ def quick():
     test_positions.test_order_invariance()
     test_positions.test_average_before_selecting()
     test_positions.test_reports()
+    test_precedent.test_sites()
+    test_precedent.test_precedent_report()
+    count = test_precedent.test_bottleneck()
+    print(f"  checked {count} synthetic matches restricted to recorded examinations")
     test_probability.test_groups()
     test_probability.test_integration()
     draws = test_probability.test_probability()

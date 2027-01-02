@@ -189,6 +189,18 @@ How often does a bank of **exactly** 256 candidates admit both pairs? [count_pai
 python "$pkg/linked.py" --ist "$study/ist" --check counts
 ```
 
+## Was the combination ever observed?
+
+An examination here means the **joint values of ten coded entries**, including the two deficits omitted from the eight-bit descriptions. A combination counts as observed if it occurred in at least one development record. It need not have occurred for someone of the same age or history. The original 6,051 cases, the fitted generator, integrated risk and all draws remain fixed. Only the examinations eligible for display change.
+
+```sh
+python "$pkg/linked.py" --ist "$study/ist" --check precedent
+```
+
+With the seven codes matched and a 45% weight floor, 5,710 records admitted opposing pairs in the fitted model. Requiring all four examinations to have a precedent left just 36. The expected count in a million banks of 256 fell from 11.22 to 10.68. Most mathematically possible comparisons involve a state that is extremely unlikely to be drawn. The two results use different denominators. A precedent cannot certify a particular clinical presentation.
+
+[precedent.json](report/precedent.json) includes all combinations of the three assessment and development screens, including a stricter count of distinct hospital identifiers. The `at_256`, `at_4096` and `at_65536` entries require each of the four examinations to have at least the reciprocal probability. [The design](proofs/design-precedent.md) gives the denominators and timing.
+
 ## What do all five probabilities determine?
 
 Risk is a single number. The model also predicts five mutually exclusive outcome probabilities. Could the *whole vector* pin down an individual finding? [forecast_bounds.py](forecast_bounds.py) keeps the average forecast fixed, reweights the same candidates, and finds the smallest and largest probability of each code. The two endpoints can use different candidates. Feasibility for each finding in turn need not imply joint feasibility.
@@ -325,6 +337,7 @@ The constant comparator uses the most common diagnosis in the development split.
 | How close can one example get? | `fidelity.py`, `stroke_moments.py` | `fidelity.json`, `moments.json` |
 | What changes under equal counting of exact pairs? | `weighted.py`, `exposure.py` | `exposure.json` |
 | Which displays agree with the hidden fields? | `representation.py`, `heldout.py`, `reassignment.py` | `heldout.json` |
+| How many comparisons survive a development screen? | `precedent.py` | `precedent.json` |
 | Does the full forecast identify a finding? | `forecast_bounds.py`, `bounded_weights.py` | `vector.json`, `balance.json`, `source-bounds.json` |
 | Can both languages receive the same exact pair? | `shared_pairs.py`, `joint_study.py`, `pair_slack.py` | `joint-*.json`, `slack.json` |
 | Which findings can be reversed with explicit observations? | `source_study.py`, `explicit_codes.py` | `sources.json`, `explicit.json` |

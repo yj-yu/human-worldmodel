@@ -29,6 +29,7 @@ CHECKS = (
     "explicit",
     "integrated",
     "counts",
+    "precedent",
     "source-bounds",
     "profiles",
     *sorted(NEURAL),
@@ -100,6 +101,10 @@ def main():
         import source_bounds
 
         reproduce.checked("source-bounds.json", source_bounds.run(args.ist))
+    if "precedent" in todo:
+        import precedent
+
+        reproduce.checked("precedent.json", precedent.run(args.ist))
     if "counts" in todo:
         import count_study
 

@@ -213,6 +213,159 @@ def replay(images, output, dpi):
     )
 
 
+def combined(images, output, dpi):
+    """Two independent examples. The five-case bank has no anatomical rendering."""
+    p = Plate(images, 480, 259)
+    cases = examinations()
+    risk = [Fraction(str(v)) for v, _ in cases]
+    mean = sum(risk) / len(risk)
+    closest = min(range(len(cases)), key=lambda j: abs(risk[j] - mean))
+    p.title(1, 191, "A", "Five fictional examinations")
+    p.text(205, 8, "How often is the finding shown?", 10.4, INK, True)
+    p.rule(205, 17, 479, 17, QUIET, 0.62)
+    x0, x1 = 87, 157
+
+    def scale(q):
+        return x0 + (x1 - x0) * float(q)
+
+    for x, col in (
+        (2, "Case"),
+        (36, "Finding"),
+        (205, "Display"),
+        (290, "Cases"),
+        (340, "Weights"),
+    ):
+        p.text(x, 27, col, 8.9, MUTED)
+    p.text(scale(mean), 27, f"Mean {float(mean):.0%}", 8.9, MUTED, False, "center")
+    p.text(191, 27, "Risk", 8.9, MUTED, False, "right")
+    p.text(424, 27, "Risk", 8.9, MUTED, False, "right")
+    p.text(478, 27, "Positive", 8.9, MUTED, False, "right")
+    p.rule(scale(mean), 34, scale(mean), 94, QUIET, 0.68, ls=(0, (2.1, 1.8)))
+    for i, (value, flag) in enumerate(cases):
+        nearest = i == closest
+        y = 40 + 12.3 * i
+        col = RUST if nearest else BLUE
+        ink = RUST if nearest else INK
+        p.text(12, y, str(i + 1), 9.05, ink, False, "center")
+        p.text(36, y, "Present" if flag else "Absent", 9.05, ink)
+        p.rule(x0, y, x1, y, FINE, 0.48)
+        p.rule(x0, y, scale(value), y, col, 1.05)
+        p.point(
+            scale(value), y, 2.35, col, hollow=nearest, kind="D" if nearest else "o"
+        )
+        p.text(191, y, f"{value:.0%}", 9.05, col, False, "right")
+
+    def row(y, label, names, weights, val, rate, ink=INK):
+        p.text(205, y, label, 9.05, ink)
+        p.text(290, y, names, 9.05, ink)
+        p.text(340, y, weights, 9.05, ink)
+        p.text(424, y, f"{float(val):.0%}", 9.05, ink, False, "right")
+        p.text(478, y, f"{rate:.0%}", 9.05, ink, False, "right")
+
+    row(
+        41,
+        "All cases",
+        "1 to 5",
+        "1/5 each",
+        mean,
+        sum(f for _, f in cases) / len(cases),
+    )
+    row(
+        55,
+        "Nearest risk",
+        str(closest + 1),
+        "1",
+        risk[closest],
+        cases[closest][1],
+        RUST,
+    )
+    p.rule(205, 64, 479, 64, FINE, 0.58)
+    for y, (i, j) in zip((74, 88), ((0, 4), (2, 3)), strict=True):
+        w = (risk[j] - mean) / (risk[j] - risk[i])
+        pair = w * risk[i] + (1 - w) * risk[j]
+        assert 0 < w < 1 and pair == mean and cases[i][1] == cases[j][1]
+        row(
+            y,
+            "Both positive" if cases[i][1] else "Both negative",
+            f"{i + 1} and {j + 1}",
+            f"{w}, {1 - w}",
+            pair,
+            cases[i][1],
+        )
+    edited, states, risks = trace_data()
+    p.title(1, 191, "B", "Edited stroke record", 109)
+    p.text(205, 109, "Six-month outcome probabilities", 10.4, INK, True)
+    p.rule(205, 118, 479, 118, QUIET, 0.62)
+    pts = p.asset("body", 69, 122, height=136)
+    p.asset("brain", 2, 126, height=43)
+    p.asset("heart", 153, 125, height=46)
+    pointer(p, pts["head"], [(67, pts["head"][1]), (51, 144), (36, 144)])
+    pointer(p, pts["chest"], [(133, pts["chest"][1]), (149, 148), (155, 148)], RUST)
+    pointer(p, pts["arm"], [(64, pts["arm"][1]), (52, 189), (2, 189)])
+    pointer(p, pts["leg"], [(114, pts["leg"][1]), (126, 189), (189, 189)])
+    p.text(20, 176, "Alert", 8.85, INK, True, "center")
+    p.text(190, 177, "Atrial fibrillation", 8.6, RUST, True, "right")
+    p.text(2, 199, "Arm weakness", 8.8, INK, True)
+    p.text(190, 199, "Leg weakness", 8.8, INK, True, "right")
+    p.rule(2, 216, 58, 216)
+    p.rule(134, 216, 190, 216)
+    p.text(2, 228, "Woman", 8.85, INK, True)
+    p.text(2, 241, f"{edited['age']} years", 8.8, MUTED)
+    p.text(190, 228, "Systolic BP", 8.85, INK, True, "right")
+    p.text(190, 241, f"{edited['sbp']} mmHg", 8.8, MUTED, False, "right")
+    colors = ("#873523", "#C25938", "#EDAC82", "#86B8B5", "#235C7A")
+    for i, (label, ps, risk) in enumerate(
+        zip(
+            ("Starting record", "Edit four fields", "Observe survival to day 14"),
+            states,
+            risks,
+            strict=True,
+        )
+    ):
+        y = 130 + 27 * i
+        p.text(205, y, label, 9.15, INK, True)
+        if i:
+            delta = (risk - risks[i - 1]) * 100
+            p.text(
+                423,
+                y,
+                f"{delta:+.2f} pp".replace("-", "−"),
+                8.6,
+                RUST if delta > 0 else TEAL,
+                False,
+                "right",
+            )
+        p.text(478, y, f"{risk:.2%}", 11.5, RUST, True, "right")
+        left = 205
+        for color, prob in zip(colors, ps, strict=True):
+            if prob > 0:
+                p.block(left, y + 7, prob * 273, 8.3, color)
+                if left != 205:
+                    p.rule(left, y + 7, left, y + 15.3, PAPER, 0.56)
+                left += prob * 273
+        boundary = 205 + risk * 273
+        p.rule(boundary, y + 5, boundary, y + 17, INK, 1.05)
+        p.point(boundary, y + 5, 1.53, INK, edge=PAPER)
+    p.rule(205, 207, 478, 207)
+    p.text(205, 216, "Death or dependence", 8.95, RUST, True)
+    p.text(349, 216, "Independence", 8.95, BLUE, True)
+    for x, y, j, name in (
+        (205, 229, 0, "Death by day 14"),
+        (205, 241, 1, "Later death"),
+        (205, 253, 2, "Dependence"),
+        (349, 229, 3, "Incomplete recovery"),
+        (349, 241, 4, "Full recovery"),
+    ):
+        p.block(x, y - 3, 7, 6, colors[j])
+        p.text(x + 11, y, name, 8.55, MUTED)
+    p.write(
+        output,
+        "hwm-examination",
+        "Case selection at fixed risk and changes in a stroke forecast",
+        dpi,
+    )
+
+
 def model_trace(path):
     data = json.loads(path.read_text())
     if not data["synthetic"] or (
@@ -344,6 +497,7 @@ def main():
     )
     parser.add_argument("--dpi", type=int, default=360)
     opts = parser.parse_args()
+    combined(opts.images, opts.output, opts.dpi)
     concept(opts.images, opts.output, opts.dpi)
     replay(opts.images, opts.output, opts.dpi)
     if opts.trajectory:

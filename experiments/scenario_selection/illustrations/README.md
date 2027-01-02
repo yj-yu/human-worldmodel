@@ -44,6 +44,7 @@ The three PDF, SVG and PNG sets have transparent backgrounds. Text and statistic
 
 | Figure | Input | Reading |
 | --- | --- | --- |
+| `hwm-examination` | [Fictional bank](../example.py) and [synthetic stroke record](../report/trace.json) | Composite for print. The first row shows case selection with the forecast fixed. The second is a separate example in which new information changes the forecast. Only the second example has a body rendering. |
 | `hwm-observe` | [Five fictional examinations](../example.py) | Read the risk with the displayed weights and count the positive positions equally. Two pairs give the same 40% risk with opposite findings. |
 | `hwm-replay` | [One synthetic stroke record](../report/trace.json) | Each bar partitions the entire probability. The indicated outcome sums the first three branches. Changes refer to the preceding row. |
 | `hwm-clock` | [Two virtual event schedules](context.cjs) | Compare rest with cycling, then compare blood with an ideal tissue compartment within the cycling branch. |
