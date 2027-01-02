@@ -24,9 +24,13 @@ def display_pair(risks, rng):
     return i, j, w
 
 
+def examinations():
+    """Fictional (risk, finding present) pairs for the worked example."""
+    return ((0.12, True), (0.22, True), (0.39, False), (0.55, False), (0.72, True))
+
+
 def main():
-    # Intentionally fictional scores for arithmetic, not model forecasts.
-    risks = [0.12, 0.22, 0.39, 0.55, 0.72]
+    risks = [risk for risk, _ in examinations()]
     mean = fsum(risks) / len(risks)
     spread = fsum((v - mean) ** 2 for v in risks) / len(risks)
     print(

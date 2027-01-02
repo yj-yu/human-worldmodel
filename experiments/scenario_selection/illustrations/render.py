@@ -189,13 +189,13 @@ def linear(s):
     ) + (1.0,)
 
 
-def shader(label):
+def shader(label, color=None):
     mat = bpy.data.materials.new(label)
     mat.use_nodes = True
     nodes = mat.node_tree.nodes
     connect = mat.node_tree.links.new
     matbase = nodes.get("Principled BSDF")
-    matbase.inputs["Base Color"].default_value = linear(COLORS[label])
+    matbase.inputs["Base Color"].default_value = linear(color or COLORS[label])
     matbase.inputs["Roughness"].default_value = (
         0.42 if label in {"artery", "vein"} else 0.64
     )
@@ -227,7 +227,7 @@ def place(obj):
     return obj
 
 
-def surface(label, xyz, ijk):
+def surface(label, xyz, ijk, color=None):
     mesh = bpy.data.meshes.new(label)
     mesh.vertices.add(len(xyz))
     mesh.vertices.foreach_set("co", xyz.ravel())
@@ -237,7 +237,7 @@ def surface(label, xyz, ijk):
     mesh.polygons.foreach_set("loop_start", np.arange(0, ijk.size, 3, dtype=np.int32))
     mesh.polygons.foreach_set("use_smooth", np.ones(len(ijk), bool))
     mesh.update(calc_edges=True)
-    mesh.materials.append(shader(label))
+    mesh.materials.append(shader(label, color))
     obj = place(bpy.data.objects.new(label, mesh))
     if label in ("veil", "outline"):
         obj.visible_shadow = False
@@ -270,7 +270,7 @@ def lighting(center, side, axes):
         lamp.rotation_euler = Vector(-pos).to_track_quat("-Z", "Y").to_euler()
 
 
-def camera(scene, limits, axes, pixels):
+def camera(scene, limits, axes, pixels, anchors=LANDMARKS):
     low, high = limits
     span = high - low
     side = max(span[:2]) * 1.055
@@ -296,7 +296,7 @@ def camera(scene, limits, axes, pixels):
             k: (
                 0.5 + ((axes[:2] @ xyz) - midpoint[:2]) * pixels / (side * dims)
             ).tolist()
-            for k, xyz in LANDMARKS.items()
+            for k, xyz in anchors.items()
         },
     }
 
