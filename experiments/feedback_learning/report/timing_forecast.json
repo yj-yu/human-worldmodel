@@ -1,0 +1,37 @@
+{
+  "labs": [
+    "Creatinine",
+    "BUN",
+    "Glucose",
+    "Na",
+    "K",
+    "HCT",
+    "Platelets"
+  ],
+  "models": {
+    "c": {
+      "both": "81178e308d1c9b165bcc3f2acab05eb3e084877f999378f9e6b2f2074de3392d",
+      "early": "88d4ab14a43116b582a8df7bd752353322cfabd1686e57509fd00f195758100b",
+      "others": "4593e2539d42ce75e85e1fb827ca602e260b74a2ee4817bc4150b90c74598573",
+      "own": "c303c19dee93190d09535112929c59f3c033568ba3bbc118993653666cb99530",
+      "timing": "68c2f0e39dff1ad93bd434830345d26c7356a6a719d09223e5dcac0069f07584"
+    },
+    "eicu": {
+      "both": "68a245ab7ddf57f4e93f07a2ed0f5ee5b82f682c25c6ec9e726560e38ca5b3c0",
+      "early": "65cfda8461e9b2c4bb28d498c785b39e8d41f884096bdf0294084e13ea5d5390",
+      "others": "b6c77788048b112cc7587ba606e29f26cea5847ff49fe1f1088bfa49b1449201",
+      "own": "b482c0124dab8317800ac1653fb1dcd2dc318515cdeb70fc6b06d6f2ad6a3c8d",
+      "timing": "d90220ae717b91b75ab5a2c6eec4776ec596973171dcc9ba90751c23d31fb4e2"
+    }
+  },
+  "parent": "31cb10a14895cbc095d8a7ff65c45612b58bd000e59095853c497697acc697ec",
+  "units": [
+    "mg/dL",
+    "mg/dL",
+    "mg/dL",
+    "mEq/L",
+    "mEq/L",
+    "%",
+    "cells/nL"
+  ]
+}

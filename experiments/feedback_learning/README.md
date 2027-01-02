@@ -179,6 +179,24 @@ python "$pkg/personal.py" score --data "$data" --eicu "$demo"
 
 The second command rechecks the first. The original 24-hour analyses predate this follow-up. No result from the separate held hospital is used here. See [that study's reconstruction guide](plans/hospital-replay.md).
 
+## Is retesting alone enough?
+
+The [follow-up](plans/timing.md) holds the prediction time fixed at hour 24. It uses [the original six-hour histories and exact forecast checksums](report/timing_forecast.json), then adds information in blocks. Every version keeps the original six-hour inputs. Consequently Both and the original 24-hour model use different summaries. Timing adds only the final test counts, spans and recencies. Own and Others also reveal the patient's measured values for the target assay and for the six other assays, respectively.
+
+| History | Early | Timing | Own | Others | Both |
+|---|---:|---:|---:|---:|---:|
+| C | 0.7585 | 0.7535 | 0.5918 | 0.7184 | 0.5892 |
+| eICU | 0.9222 | 0.9150 | 0.7118 | 0.8552 | 0.7079 |
+
+For the [fixed models and test sets](report/timing.json), Timing accounts for 3.0% and 3.3% of the respective gains from Early to Both. The remaining reductions after adding values were 0.1643 [0.1542, 0.1744] and 0.2071 [0.1659, 0.2514]. Averaging over both addition orders assigns 88.5% and 84.6% of these last gains to measurements of the target assay. Adding the six other assays last reduced error by a further 0.0026 [0.0008, 0.0044] and 0.0039 [-0.0024, 0.0101]. These are prediction comparisons. The content of a test is affected by care and sampling.
+
+**Preserve the retesting schedule.** Each member keeps their Timing prediction. Exchange only the change from Timing to Both. Match on the age band, sex, initial forecast and additional target-assay count (0, 1, at least 2). The average losses for Timing, own and exchanged updates were 0.7170, 0.5608 and 0.8327 in C and 0.7960, 0.6031 and 0.8700 in eICU. All 14 per-assay contrasts favored the correct update. For eICU glucose, own minus exchanged gave -3.93 mg/dL [-5.79, -2.22] over 117 pairs. The same person can contribute to several tests. Conditioning on a coarse count of later readings does not hold every treatment or measurement decision fixed.
+
+```sh
+python "$pkg/timing.py" forecast --data "$data" --eicu "$demo"
+python "$pkg/timing.py" score --data "$data" --eicu "$demo"
+```
+
 ## Body measurements and errors across survey groups
 
 We audited the repository's [glucose challenge model](../../tools/evidence/LOAD_FORECAST.md). The 1,585 adult examinations in the 2015 to 2016 US National Health and Nutrition Examination Survey were a held period in the original analysis. We knew those results before this [domain audit](plans/survey.md). The endpoint is a second plasma glucose draw 105 to 135 minutes after the oral challenge. The survey weights and design units refer to this selected population, which requires complete measurements. See the [full output](report/survey.json) for age, sex, their intersections, BMI, fasting glucose and all six recorded race and Hispanic origin categories.
