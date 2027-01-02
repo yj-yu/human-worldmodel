@@ -1,0 +1,94 @@
+{
+  "display": {
+    "e5": "07b2404f94794f3d64e7cb0e87fa6419a7ad7f786aab5c3f4561ce2da9fd93e4",
+    "hybrid": {
+      "laws": {
+        "en": "d9e4d213841875847def65f9d42112a69158ea1ae7d8f2b49dd7d5d699d74849",
+        "en_mean": "29e462615bd85a2a9d82d158c5c95e1473f69d361b8d91aa30246b21c6d0eb92",
+        "hamming": "34b437f444e5c3bbcc2c7271c3beca76f2ccd0e8dbef949d8ade939c98b47085",
+        "ko": "89a8e843bf6ef027b97e2f3aa94a124af71b32c963a169bb86b1e23680aca7d6",
+        "ko_mean": "694dfa8d6c2a597168232101a25a256cd6440d2cc16e5e3296214fabb0262f39",
+        "uniform": "b78781a0049920ec90baf4fffd491dcf95f0e16535de8b6d2bf58019239df179"
+      },
+      "profiles": "9f443d7b28ae54476f16aa714a75efe28001e9786a988c6816732f80cd776e6d"
+    },
+    "last": {
+      "laws": {
+        "en": "7efe0df51b4d70fb2ee70897202f17db4cfaf077c9a5ace09ffcffc3bdf85172",
+        "en_mean": "4cd0b0cbec5c0bb33263ac601e188462d095be332a24a751f1edb00326a4bb64",
+        "hamming": "0ce5443a63a251e8764b560fe2affd45a2a37f9753fe7a57830e5bf9438205c6",
+        "ko": "3e8d366cc3edaebf2529d9d3f6bbde03a0883349ac8517846cbcddecbff6504f",
+        "ko_mean": "f2f4c104b141d4944e164126d166c682e2e143c8a46e862f68c781bef7ab542f",
+        "uniform": "04ae08840cb65438ba6bbfb8ba20b521be1e3b4a6ff6a968a800ef48c92cbfd6"
+      },
+      "profiles": "33c0d872851f42e15ce5f114c5c2c2c7f76a0e68f36416fa19bb4253a4956180"
+    },
+    "neighbors": "df7a5c7fb977f1cb9281bd2a4476a4c4ebd5ba9f0a2525b9bcd1f1ceb652c684",
+    "positions": 128,
+    "recipient_rows": "6c1f3deb8703dbb5f3f3a5a53f6882cd6867da1336c724522300df4e534f6c69",
+    "recipients": 3703,
+    "reference_rows": "62367ad7c1edbabfb55fe3e06a9d9a5297ac830f29ee489f66d69cecd0edbd65",
+    "references": 1743
+  },
+  "forecasts": {
+    "boost": "cb7f910b64c0e6c548c2e7c703fc7c160468d5ed41f57ba974c3f705c486dd3b",
+    "boost_change": "a3c0ce9b13dd7c4aabd7e91d1e46e904a69c84e303c9f1cddf221c224e91c024",
+    "elapsed": "50609cde1b0d3ea9fd1db5ba666c1b89b8a0b810fd8a8eba61c81475d8bc367c",
+    "hybrid": "86d28c56f2b8af4d2fc5e50d1720f03402641d4cf817773f6aa8588b2b5ff43f",
+    "last": "d940c58a1a8cf8e04c9991f48166f5be104f18705a9b74836987a0a389a509cb",
+    "learned": "6aa4c1551caa0b520889d15f60c39a8a3e75e96c5b4355920e07bce2660bc71b",
+    "levels": "ff906d4d521473fb641d3c4eab7d403b4c3d6348e4915953f98df60793aec633",
+    "matched": "16d565be69c92ab1808cf94bcb5d7216f75988650fc63bc79c0b734217d1ab4e",
+    "median": "c0d32d13fe07ac7bbcd54d61a3500414579ce614856f14330fade07c2f859fe2",
+    "midpoint": "5326d114d9fc8f2276833c73f008a965ad7ff12f5b0df1dfbd00135b7d35033e",
+    "midpoint_boost": "6e3d8e44da57157c481b44b61db8647620975652f4f2692bbd95edaa27c52f04",
+    "mlp": "f5074de27d5547bd12e23c92bcec04ebf5cd1b9d3b1d00717c3f64062865c041",
+    "mlp_change": "5b121bb8607d9010875e998f50199c6d13f2649b68e53fb73c97a06cc715d979",
+    "previous_test": "380e78e7d2f0249dc637233bc54824b14cd1958f8fdf4bfac73c6176bc788073",
+    "renal": "19420c8faca6a2fac391036573c867a57feab65722df066f5afedc3db7821232",
+    "ridge": "fde78b147852381692174a453d68770760a0e1d5d2ba2c8b62ea22fe05cfff89",
+    "ridge_change": "2468f22d40e0a9a127e73e1edd0088b6c55119721ffdcdadf854dd050f453077",
+    "rule": "380e78e7d2f0249dc637233bc54824b14cd1958f8fdf4bfac73c6176bc788073",
+    "rule_boost": "1ee41966c11f9d711e8d1df03f0d72992398a3543f9f259db2b61f220dc5d555",
+    "ward": "9dd155ee269c7571377a5c326f7378482b3ac07937b714dc7026ab7d3c40d91b"
+  },
+  "ids": "757ee9c753747c56daa043ee8b4d1beabffbad8ff1d3a80975de94416e41c0e0",
+  "input": "f3493b91d1fb0170c0a38bf1fcf143dbb4c85138a71a4530a2cf7fd83cbd5baf",
+  "labs": [
+    "Creatinine",
+    "BUN",
+    "Glucose",
+    "Na",
+    "K",
+    "HCO3",
+    "HCT",
+    "Platelets"
+  ],
+  "last": "d940c58a1a8cf8e04c9991f48166f5be104f18705a9b74836987a0a389a509cb",
+  "observed": {
+    "any": 3921,
+    "complete": 3703,
+    "first_day": [
+      3900,
+      3901,
+      3751,
+      3851,
+      3811,
+      3874,
+      3892,
+      3875
+    ],
+    "n": 4000
+  },
+  "source": "a4a56b95bcee4d50a3874fe298bf2998f2ed0dd98a676579573dc10419329ee1",
+  "units": [
+    "mg/dL",
+    "mg/dL",
+    "mg/dL",
+    "mEq/L",
+    "mEq/L",
+    "mmol/L",
+    "%",
+    "cells/nL"
+  ]
+}

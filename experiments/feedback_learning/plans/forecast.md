@@ -1,0 +1,7 @@
+# Predicting C before scoring
+
+At revision [fb41a3c5](https://github.com/yj-yu/human-worldmodel/tree/fb41a3c5/experiments/feedback_learning) the models, weights, calibration, synthetic text vectors, scoring code and procedure were fixed. We then downloaded set-c.tar.gz. The [external transfer plan](transfer.md) was added during this forecast run. It does not change any of these predictions.
+
+The first run of the forecast command reconstructed both the development and calibration reports. [forecast.json](../report/forecast.json) records the archive SHA-256 and numerical digests of all 20 named predictions in C. The accepted rule duplicates step four. Of 4,000 stays, 3,921 have at least one of the eight tests and 3,703 have them all on day one. The complete first-day stays each get a bank of 128 candidates from the same 1,743 eligible calibration neighbors under each method. The file fixes the neighbors, codes and display probability matrices. The day-two results are unknown at this checkpoint.
+
+The numerical digests include no individual predictions or identifiers. The score command must reproduce this file from the first-day inputs before parsing later measurements. The forecast code reads the timestamp and discards future rows before decoding either the parameter name or value. No challenge mortality labels enter any step. This records the sequence of work. The underlying public release itself contains both days.
