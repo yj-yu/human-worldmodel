@@ -1,0 +1,171 @@
+{
+  "status": "pre-score",
+  "training": "no study curves",
+  "article": "10.1016/j.jchromb.2020.122257",
+  "background_only": "10.1007/s40262-020-00956-1",
+  "version": "3ecbb902b09fee2b3b0990d430bc82bd50d26b8a",
+  "credit": "Van der Aart-van der Beek et al., Fig. 3 (2020), via Nemitz, Elias & König (2026), doi:10.5281/zenodo.13987865. New aggregates CC BY-SA 4.0.",
+  "git_blobs": {
+    "simulations/vanderAartvanderBeek2020/datasets/vanderAartvanderBeek2020_dapagliflozin_DAP_S1.tsv": "fb51a9881c4af6724af91590fe5d031468b67b64",
+    "simulations/vanderAartvanderBeek2020/datasets/vanderAartvanderBeek2020_dapagliflozin_DAP_S2.tsv": "95665e0e66cd31ba86b1d744c460ff56c006bef9",
+    "simulations/vanderAartvanderBeek2020/datasets/vanderAartvanderBeek2020_dapagliflozin_DAP_S3.tsv": "c4cf671468e6cb9aa0dd389a9ca7701660e5671a",
+    "simulations/vanderAartvanderBeek2020/datasets/vanderAartvanderBeek2020_dapagliflozin_DAP_S4.tsv": "b34f989fe920311f7fe0f3fa0107048ce8c74c00",
+    "simulations/vanderAartvanderBeek2020/datasets/vanderAartvanderBeek2020_dapagliflozin_DAP_S5.tsv": "ed02cc4770eac20f35c8f52ba4e85f3313ddc73d",
+    "simulations/vanderAartvanderBeek2020/datasets/vanderAartvanderBeek2020_dapagliflozin_DAP_S6.tsv": "7d78c1fe7b06a4fa3d79b513b703bd87fcdeceac"
+  },
+  "source_figure": "a4eac369044abb0e46a2bb5062bb60965698f7f5",
+  "source_description": "88406124ac8ebbd28a0537abd3eeeb8cde131531",
+  "seed": 5487230,
+  "regimen_hours": [
+    -984,
+    -960,
+    -936,
+    -912,
+    -888,
+    -864,
+    -840,
+    -816,
+    -792,
+    -768,
+    -744,
+    -720,
+    -696,
+    -672,
+    -648,
+    -624,
+    -600,
+    -576,
+    -552,
+    -528,
+    -504,
+    -480,
+    -456,
+    -432,
+    -408,
+    -384,
+    -360,
+    -336,
+    -312,
+    -288,
+    -264,
+    -240,
+    -216,
+    -192,
+    -168,
+    -144,
+    -120,
+    -96,
+    -72,
+    -48,
+    -24,
+    0
+  ],
+  "early_hours": [
+    0.0,
+    0.5,
+    1.0,
+    1.5,
+    2.0
+  ],
+  "target_hours": [
+    2.5,
+    3.0,
+    3.5,
+    4.0
+  ],
+  "rules": {
+    "all_five": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "trough": [
+      0
+    ],
+    "early": [
+      1
+    ],
+    "latest": [
+      4
+    ],
+    "pair": [
+      1,
+      4
+    ],
+    "rise": [
+      0,
+      1,
+      2
+    ]
+  },
+  "primary": "mean person MAE, all_five posterior medians minus prior medians",
+  "population": {
+    "n": 65536,
+    "mean": [
+      6.9087172,
+      91.3616354,
+      131.7427797,
+      122.1048215,
+      103.54449,
+      86.0982582,
+      71.6649418,
+      60.179416,
+      51.1407931
+    ],
+    "sd": [
+      4.899501,
+      72.4905822,
+      56.6129719,
+      42.3755575,
+      35.1718962,
+      30.5748362,
+      27.0091824,
+      24.076232,
+      21.6220665
+    ],
+    "quantiles": [
+      [
+        2.2471107,
+        11.3500377,
+        62.5823157,
+        74.8805801,
+        64.1684431,
+        51.6961382,
+        41.2611651,
+        33.0415598,
+        26.7362024
+      ],
+      [
+        5.6882521,
+        77.0387857,
+        128.2588702,
+        116.5053947,
+        98.3849862,
+        81.5244109,
+        67.7679157,
+        56.6554205,
+        47.9929875
+      ],
+      [
+        13.0436017,
+        191.6845995,
+        203.7615066,
+        177.4572454,
+        149.7765621,
+        126.3821148,
+        107.0604001,
+        91.4887834,
+        79.3401608
+      ]
+    ],
+    "fingerprint": "9da50b27612aa906aa56f82bd80c9c6653d4db0be5a2a868eb5912c2ba2ccb79"
+  },
+  "sha256": {
+    "cohort_kinetic_plan.py": "edbeaacfb174d9f858f977a28620c761089bffa117c87c2f06342996d345ed25",
+    "dapa_disposition.py": "3fbfe399e7b50b8593286ad200d1a439246f423ec6dfbbd30283f7662afc3ee4",
+    "cohort_disposition_numeric.py": "42e7de61da79e24b3b514f71b8cd9c7f51672b1a5c2cb90319c07034eb206c37",
+    "kinetic_update.py": "e6dfc5b5f8a32e06393e2c4230a2bc9b27740abe8035bad811cffade2ebd80cb"
+  }
+}
