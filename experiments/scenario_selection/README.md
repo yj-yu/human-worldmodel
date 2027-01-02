@@ -4,6 +4,8 @@ A predictor returns 256 possible examinations and a risk for each one. Which exa
 
 The tools work with uniform banks of probabilities from any source. They can be used without a simulator, a language model or clinical records. The study scripts reproduce separate retrospective analyses of IST and SUPPORT2. All clinical outputs here are aggregates. The complete example in `report/trace.json` is synthetic.
 
+For transparent anatomical plates from the reference atlas, see [figure rendering](illustrations/README.md). The optional Blender step is independent of the statistical analysis.
+
 ## Run the small example
 
 From the root of the repository, run
