@@ -289,6 +289,14 @@ python "$pkg/dimensions.py" --data "$study/nhanes" --download
 
 The source is the US CDC National Center for Health Statistics [NHANES public-use release](https://wwwn.cdc.gov/nchs/nhanes/). We never attempt to identify anyone. No NCHS endorsement is implied. These analyses do not validate a medication response, a meal simulation or an individual's future health.
 
+### Render the figures from these tables
+
+```sh
+python "$pkg/personal_plots.py" --out "$study/figures"
+```
+
+This offline command does not open clinical files. It uses the same rendering settings and collision checks as the other figures. The history panels show the seven-test errors, the matched subsets and the separate six-event comparison. The reliability panels show nested training sets and artificial changes to later observations. The survey figure shows all six reported categories in the median model, with intervals that reflect the survey design.
+
 ## Attribution
 
 We use [PhysioNet/Computing in Cardiology Challenge 2012 v1.0.0](https://physionet.org/content/challenge-2012/1.0.0/) by Ikaro Silva, George Moody, Roger Mark and Leo Anthony Celi, made available by PhysioNet under the [Open Data Commons Attribution License 1.0](https://opendatacommons.org/licenses/by/1-0/). This new task does not use original challenge outcomes. See the [challenge paper](https://www.cinc.org/archives/2012/pdf/0245.pdf) by Silva, Moody, Scott, Celi and Mark, Computing in Cardiology 39, 245 to 248 (2012), and [Pollard et al., PhysioNet as a Global Platform for Biomedical Research](https://doi.org/10.1038/s44360-026-00096-z), Nature Health 1, 792 to 795 (2026).
