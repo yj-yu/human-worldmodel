@@ -1,5 +1,7 @@
 # Public-data checks for the studio
 
+[IST hospital validation](EXPOSURE_COHORT_STROKE.md) · [Original design](EXPOSURE_COHORT_STROKE_PLAN.md) · [Prediction lock](EXPOSURE_COHORT_STROKE_LOCK.md) · [Aggregate results](cohort_stroke_score.json)
+
 [Dapagliflozin plasma draft](../../docs/research/trial-plasma.html) · [Generate the five aggregate tables](cohort_plasma_tables.py) · [Numerical comparison](cohort_draws_verify.py) · [Predictive intervals](EXPOSURE_COHORT_ASSAY.md)
 
 [Six early plasma profiles](EXPOSURE_COHORT_KINETIC.md) · [Methods fixed before retrieval](EXPOSURE_COHORT_KINETIC_PLAN.md) · [Forecasts at hour two](EXPOSURE_COHORT_KINETIC_LOCK.md) · [All 32 combinations](cohort_kinetic_cases.py) · [Measurement intervals](EXPOSURE_COHORT_ASSAY.md)

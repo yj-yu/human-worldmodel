@@ -218,3 +218,65 @@ def test_locked_training_artifacts_and_virtual_enrollment():
     assert np.max(np.ptp(simple, axis=0)) < 1e-12
     assert clinical[:, :3].sum(axis=1).std() > 0.10
     assert np.allclose(clinical.sum(axis=1), 1)
+
+
+def test_score_rebuilds_digest_before_any_held_outcome_is_available(monkeypatch):
+    from tools.evidence import cohort_stroke_score as score
+
+    params, lock = score.artifacts()
+    assert params["plan"] == lock["plan"]
+    x, a, site, y = fake(150, 15)
+    test = site % 3 == 1
+    groups = {
+        k: {"participants": int(ix.sum()), "sites": len(set(site[ix]))}
+        for k, ix in [("train", ~test), ("held", test)]
+    }
+    passes = []
+
+    def masked(directory, *, score=False):
+        passes.append(score)
+        assert not score
+        return x, a, site, test, {k: np.where(test, -1, v) for k, v in y.items()}
+
+    monkeypatch.setattr(src, "load", masked)
+    monkeypatch.setattr(score, "artifacts", lambda: (params, {**lock, "sizes": groups}))
+    with pytest.raises(ValueError, match="Forecasts changed"):
+        score.score(None)
+    assert passes == [False]
+
+
+def test_score_matches_its_release_and_aggregate_identities():
+    from tools.evidence import cohort_stroke_score as score
+
+    _, lock = score.artifacts()
+    data = json.loads(build.SCORE.read_bytes())
+    assert data["lock"] == score.LOCK
+    assert data["held_forecasts_sha256"] == lock["held_forecasts_sha256"]
+    m = data["evaluation"]
+    assert m["all"] == m["complete"] + m["missing_bounds"]["missing"] == 6114
+    assert m["hospitals"] == lock["sizes"]["held"]["sites"]
+    assert m["models"]["clinical"]["events"] == 3677
+    assert all(r["agrees"] for r in data["full_study"].values())
+    for arm in ("aspirin", "heparin"):
+        rows = [data["full_study"][v] for v in (arm, "avoid_" + arm)]
+        assert sum(r["n"] for r in rows) == src.N
+        assert sum(r["n6"] for r in rows) == lock["training_endpoint"] + m["complete"]
+        assert sum(r["day14_deaths"] for r in rows) == 1781
+    for key in ("observed", "predicted"):
+        assert sum(m["status"][key][:2]) == pytest.approx(m["models"]["clinical"][key])
+        assert sum(m["status"][key]) == pytest.approx(1)
+    for tab in ("groups", "calibration"):
+        assert min(v["n"] for v in m[tab].values()) >= met.MINIMUM
+    primary = m["brier_difference"]["clinical-demographic"]
+    loss = m["models"]["demographic"]["brier"]
+    assert primary["mean"] == pytest.approx(m["models"]["clinical"]["brier"] - loss)
+    assert data["relative_reduction"] == pytest.approx(-primary["mean"] / loss)
+    assert primary["high"] < 0 and m["missing_bounds"]["high"] < 0
+    assert (
+        m["aspirin"]["paired"]["interaction_minus_main"]["low"]
+        < 0
+        < m["aspirin"]["paired"]["interaction_minus_main"]["high"]
+    )
+    en = data["enrollment"]
+    assert en["generated"]["marginal"] == en["shuffled"]["marginal"]
+    assert en["generated"]["joint"]["rmse"] < en["shuffled"]["joint"]["rmse"]
