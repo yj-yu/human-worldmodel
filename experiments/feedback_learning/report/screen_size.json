@@ -1,0 +1,372 @@
+{
+  "baseline": "a4a9558c1d79a214eeddbcc5be1911aace85b31eb7fef9973093ea242f16b4f5",
+  "benchmark": 8,
+  "bootstrap": {
+    "replicates": 4000,
+    "seed": 409612
+  },
+  "cohorts": {
+    "c": {
+      "adaptive": {
+        "each": {
+          "achieved_histogram": [
+            0,
+            0,
+            55,
+            181,
+            285,
+            241,
+            528,
+            607
+          ],
+          "certified": 1897,
+          "certified_interval": [
+            1.0,
+            1.0
+          ],
+          "fraction_certified": 1.0,
+          "lower_bound_histogram": [
+            0,
+            0,
+            55,
+            181,
+            285,
+            241,
+            528,
+            607
+          ],
+          "mean_gap": 0.0,
+          "mean_lower": 6.4902477596,
+          "mean_size": 6.4902477596,
+          "mean_size_interval": [
+            6.4238270954,
+            6.5566684238
+          ],
+          "method_counts": {
+            "recursive": 1897
+          },
+          "three_failed": 1842,
+          "three_impossible": 1842
+        },
+        "mean": {
+          "achieved_histogram": [
+            0,
+            13,
+            1083,
+            712,
+            63,
+            18,
+            7,
+            1
+          ],
+          "certified": 1896,
+          "certified_interval": [
+            0.9984185556,
+            1.0
+          ],
+          "fraction_certified": 0.9994728519,
+          "lower_bound_histogram": [
+            0,
+            13,
+            1084,
+            711,
+            63,
+            18,
+            7,
+            1
+          ],
+          "mean_gap": 0.0005271481,
+          "mean_lower": 3.4802319452,
+          "mean_size": 3.4807590933,
+          "mean_size_interval": [
+            3.4512387981,
+            3.5113336848
+          ],
+          "method_counts": {
+            "recursive": 1897
+          },
+          "three_failed": 804,
+          "three_impossible": 803
+        },
+        "n": 1897
+      },
+      "raw": {
+        "each": {
+          "achieved_histogram": [
+            0,
+            0,
+            47,
+            170,
+            295,
+            239,
+            500,
+            646
+          ],
+          "certified": 1897,
+          "certified_interval": [
+            1.0,
+            1.0
+          ],
+          "fraction_certified": 1.0,
+          "lower_bound_histogram": [
+            0,
+            0,
+            47,
+            170,
+            295,
+            239,
+            500,
+            646
+          ],
+          "mean_gap": 0.0,
+          "mean_lower": 6.5355824987,
+          "mean_size": 6.5355824987,
+          "mean_size_interval": [
+            6.471270427,
+            6.5999077491
+          ],
+          "method_counts": {
+            "recursive": 1897
+          },
+          "three_failed": 1850,
+          "three_impossible": 1850
+        },
+        "mean": {
+          "achieved_histogram": [
+            0,
+            7,
+            990,
+            800,
+            77,
+            19,
+            4,
+            0
+          ],
+          "certified": 1895,
+          "certified_interval": [
+            0.9973642594,
+            1.0
+          ],
+          "fraction_certified": 0.9989457037,
+          "lower_bound_histogram": [
+            0,
+            7,
+            992,
+            798,
+            77,
+            19,
+            4,
+            0
+          ],
+          "mean_gap": 0.0010542963,
+          "mean_lower": 3.5366367949,
+          "mean_size": 3.5376910912,
+          "mean_size_interval": [
+            3.5097390617,
+            3.5672113864
+          ],
+          "method_counts": {
+            "recursive": 1897
+          },
+          "three_failed": 901,
+          "three_impossible": 899
+        },
+        "n": 1897
+      }
+    },
+    "eicu": {
+      "adaptive": {
+        "each": {
+          "achieved_histogram": [
+            0,
+            0,
+            5,
+            16,
+            24,
+            22,
+            38,
+            37
+          ],
+          "certified": 142,
+          "certified_interval": [
+            1.0,
+            1.0
+          ],
+          "fraction_certified": 1.0,
+          "lower_bound_histogram": [
+            0,
+            0,
+            5,
+            16,
+            24,
+            22,
+            38,
+            37
+          ],
+          "mean_gap": 0.0,
+          "mean_lower": 6.2887323944,
+          "mean_size": 6.2887323944,
+          "mean_size_interval": [
+            6.0492957746,
+            6.5352112676
+          ],
+          "method_counts": {
+            "recursive": 142
+          },
+          "three_failed": 137,
+          "three_impossible": 137
+        },
+        "mean": {
+          "achieved_histogram": [
+            0,
+            0,
+            92,
+            42,
+            5,
+            2,
+            1,
+            0
+          ],
+          "certified": 142,
+          "certified_interval": [
+            1.0,
+            1.0
+          ],
+          "fraction_certified": 1.0,
+          "lower_bound_histogram": [
+            0,
+            0,
+            92,
+            42,
+            5,
+            2,
+            1,
+            0
+          ],
+          "mean_gap": 0.0,
+          "mean_lower": 3.4366197183,
+          "mean_size": 3.4366197183,
+          "mean_size_interval": [
+            3.3309859155,
+            3.5563380282
+          ],
+          "method_counts": {
+            "recursive": 142
+          },
+          "three_failed": 50,
+          "three_impossible": 50
+        },
+        "n": 142
+      },
+      "raw": {
+        "each": {
+          "achieved_histogram": [
+            0,
+            0,
+            1,
+            16,
+            26,
+            23,
+            34,
+            42
+          ],
+          "certified": 142,
+          "certified_interval": [
+            1.0,
+            1.0
+          ],
+          "fraction_certified": 1.0,
+          "lower_bound_histogram": [
+            0,
+            0,
+            1,
+            16,
+            26,
+            23,
+            34,
+            42
+          ],
+          "mean_gap": 0.0,
+          "mean_lower": 6.4014084507,
+          "mean_size": 6.4014084507,
+          "mean_size_interval": [
+            6.176056338,
+            6.6338028169
+          ],
+          "method_counts": {
+            "recursive": 142
+          },
+          "three_failed": 141,
+          "three_impossible": 141
+        },
+        "mean": {
+          "achieved_histogram": [
+            0,
+            0,
+            87,
+            46,
+            7,
+            1,
+            1,
+            0
+          ],
+          "certified": 142,
+          "certified_interval": [
+            1.0,
+            1.0
+          ],
+          "fraction_certified": 1.0,
+          "lower_bound_histogram": [
+            0,
+            0,
+            87,
+            46,
+            7,
+            1,
+            1,
+            0
+          ],
+          "mean_gap": 0.0,
+          "mean_lower": 3.4718309859,
+          "mean_size": 3.4718309859,
+          "mean_size_interval": [
+            3.3732394366,
+            3.5915492958
+          ],
+          "method_counts": {
+            "recursive": 142
+          },
+          "three_failed": 55,
+          "three_impossible": 55
+        },
+        "n": 142
+      }
+    }
+  },
+  "labs": [
+    "Creatinine",
+    "BUN",
+    "Glucose",
+    "K",
+    "HCT",
+    "Platelets"
+  ],
+  "sizes": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "units": [
+    "mg/dL",
+    "mg/dL",
+    "mg/dL",
+    "mmol/L",
+    "%",
+    "1000/uL"
+  ]
+}

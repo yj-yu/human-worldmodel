@@ -254,6 +254,33 @@ The coupled triples improved over the best lexicographic order in 1,670 of 1,897
 python "$pkg/systematic.py" --data "$data" --eicu "$demo" --notes "$notes"
 ```
 
+### How many cases does this forecast need?
+
+A triple has a lower mean variance than eight independent draws in each of the two primary cohorts. Yet it does worse in 901 of 1,897 individual banks in C and 55 of 142 in eICU. The [individual size calculation](plans/screen_size.md) keeps the same 128 candidates, with the same probability at every position. It finds a sufficient number of cases for each bank, before observing the answer. Conditional on that bank, the expected Brier score is no higher than for the frequency in eight independent draws, for any outcome vector. This does not guarantee a small error on one screen.
+
+| Requirement for the original residuals | C | eICU |
+|---|---:|---:|
+| Mean size for the average of six losses | 3.54 | 3.47 |
+| Proven minimum attained for the average | 1,895 / 1,897 | 142 / 142 |
+| Mean size if every test must pass | 6.54 | 6.40 |
+| Proven minimum attained for every test | 1,897 / 1,897 | 142 / 142 |
+| Banks where three cannot meet every limit | 1,850 | 141 |
+| Banks where eight are necessary | 646 | 42 |
+
+Here is an exact lower bound for the requirement on every test. Drop signs that are constant in the bank. Let *r* be the smallest proportion in the minority across the remaining signs. The display must have at least **ceil(8 / (1 + 7r))** positions. If no sign varies, one position suffices. A rare sign present just once or twice in 128 can thus require all eight. A prediction with no candidates showing a sign can never reveal it.
+
+To see this, take any nonconstant field with minority fraction *p*. At size *m* the minority count is integral with mean *mp*. Write *s* for the fractional part. The variance of its visible proportion is at least *s(1 - s) / m²*. If *mp* is below one, comparing this with *p(1 - p) / 8* gives *m ≥ 8 / (1 + 7p)*. If *mp* is at least one and *m* is at least three, then *m² p(1 - p) ≥ m - 1 ≥ 2*, enough since *s(1 - s) ≤ 1/4*. At size two with *mp* at least one we have *p = 1/2* and the bound vanishes. This proves the formula for passing the separate necessary conditions.
+
+Correlations may prevent joint attainment. With equal mass on 000, 011, 101 and 110 each sign has frequency one half. Every pair agrees on at least one sign. Its mean excess squared error is at least 1/12, above 1/32 for eight independent cases. Taking three distinct profiles uniformly gives 1/36 on each field. The actual minimum is three although the formula gives two.
+
+For each feasible size we first check the original recursive screens with exact integer arithmetic. For the separate limits a second step can change the final matching of half screens with an integer transportation program. If needed the algorithm can revert to eight independent positions. Neither step was needed on these data. For averaged losses we use only the recursive designs. The [full results](report/screen_size.json) include both residual schemes, size histograms and conditional percentile intervals. The [additional checks](plans/screen_triples.md) specify how to examine the few gaps and test generalization of the formula.
+
+```sh
+python "$pkg/screen_report.py" --data "$data" --eicu "$demo" --notes "$notes"
+```
+
+The `choose` and `draw` functions in [screen_size.py](screen_size.py) take a binary bank and a local random generator. They need no patient outcomes or remote services. This is a guarantee about frequency estimates under a prescribed loss. It does not extend to the accuracy of the bank, joint pattern counts, human decisions or hand-selected examples.
+
 ## Body measurements and errors across survey groups
 
 We audited the repository's [glucose challenge model](../../tools/evidence/LOAD_FORECAST.md). The 1,585 adult examinations in the 2015 to 2016 US National Health and Nutrition Examination Survey were a held period in the original analysis. We knew those results before this [domain audit](plans/survey.md). The endpoint is a second plasma glucose draw 105 to 135 minutes after the oral challenge. The survey weights and design units refer to this selected population, which requires complete measurements. See the [full output](report/survey.json) for age, sex, their intersections, BMI, fasting glucose and all six recorded race and Hispanic origin categories.
