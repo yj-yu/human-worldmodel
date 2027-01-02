@@ -1,0 +1,346 @@
+{
+  "version": 1,
+  "status": "posthoc",
+  "target": "future observed parent ng/mL",
+  "score_sha256": "3e1651867f949babde2ebe728874ab9e546ec0a1bcf3b13c7340209cbdfb633e",
+  "credit": "Van der Aart-van der Beek et al., Fig. 3 (2020), via Nemitz, Elias & König (2026), doi:10.5281/zenodo.13987865. New aggregates CC BY-SA 4.0.",
+  "reuse": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "changes": "Marginal measurement quantiles, coverage and interval scoring.",
+  "inputs": 65536,
+  "n": 6,
+  "targets": 24,
+  "hours": [
+    2.5,
+    3.0,
+    3.5,
+    4.0
+  ],
+  "rules": {
+    "prior": [],
+    "all_five": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "omit_first": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "pair": [
+      1,
+      4
+    ],
+    "latest": [
+      4
+    ]
+  },
+  "summary": {
+    "prior": {
+      "latent": {
+        "inside": 17,
+        "below": 7,
+        "above": 0,
+        "width": 62.8840984,
+        "mae": 19.3042988,
+        "bias": 13.6758616,
+        "interval_score": 81.4287447,
+        "score_by_time": [
+          113.957628,
+          92.037017,
+          65.493891,
+          54.2264427
+        ],
+        "width_by_time": [
+          74.6859767,
+          65.799235,
+          58.4472235,
+          52.6039584
+        ]
+      },
+      "measurement": {
+        "inside": 20,
+        "below": 4,
+        "above": 0,
+        "width": 71.7733875,
+        "mae": 18.7845819,
+        "bias": 12.4498001,
+        "interval_score": 80.4769811,
+        "score_by_time": [
+          105.8052895,
+          89.3470896,
+          68.0571526,
+          58.6983929
+        ],
+        "width_by_time": [
+          86.7529163,
+          75.4191337,
+          66.2231072,
+          58.6983929
+        ]
+      },
+      "paired": {
+        "difference": -0.9517635,
+        "better": 2,
+        "worse": 4,
+        "drop_one": [
+          -2.9199741,
+          3.827204
+        ]
+      }
+    },
+    "all_five": {
+      "latent": {
+        "inside": 7,
+        "below": 17,
+        "above": 0,
+        "width": 27.3970986,
+        "mae": 14.0159222,
+        "bias": 12.6672478,
+        "interval_score": 59.9820367,
+        "score_by_time": [
+          90.6888424,
+          59.0145045,
+          52.2565495,
+          37.9682502
+        ],
+        "width_by_time": [
+          28.7609715,
+          28.2633022,
+          27.1848393,
+          25.3792812
+        ]
+      },
+      "measurement": {
+        "inside": 22,
+        "below": 2,
+        "above": 0,
+        "width": 43.4323575,
+        "mae": 13.5442516,
+        "bias": 11.9148415,
+        "interval_score": 46.1650884,
+        "score_by_time": [
+          52.8913014,
+          53.8030515,
+          40.8647263,
+          37.1012746
+        ],
+        "width_by_time": [
+          50.5143467,
+          45.2490824,
+          40.8647263,
+          37.1012746
+        ]
+      },
+      "paired": {
+        "difference": -13.8169482,
+        "better": 4,
+        "worse": 2,
+        "drop_one": [
+          -20.386447,
+          -7.9173911
+        ]
+      }
+    },
+    "omit_first": {
+      "latent": {
+        "inside": 22,
+        "below": 2,
+        "above": 0,
+        "width": 30.9275715,
+        "mae": 6.1175551,
+        "bias": 0.1383728,
+        "interval_score": 32.1940976,
+        "score_by_time": [
+          33.1816947,
+          34.8234488,
+          30.9582251,
+          29.8130219
+        ],
+        "width_by_time": [
+          31.3763433,
+          31.5626957,
+          30.9582251,
+          29.8130219
+        ]
+      },
+      "measurement": {
+        "inside": 24,
+        "below": 0,
+        "above": 0,
+        "width": 41.2004223,
+        "mae": 6.1744114,
+        "bias": -0.6617729,
+        "interval_score": 41.2004223,
+        "score_by_time": [
+          47.0744093,
+          42.7033528,
+          39.0991478,
+          35.9247794
+        ],
+        "width_by_time": [
+          47.0744093,
+          42.7033528,
+          39.0991478,
+          35.9247794
+        ]
+      },
+      "paired": {
+        "difference": 9.0063247,
+        "better": 0,
+        "worse": 6,
+        "drop_one": [
+          7.6496413,
+          10.784097
+        ]
+      }
+    },
+    "pair": {
+      "latent": {
+        "inside": 23,
+        "below": 1,
+        "above": 0,
+        "width": 34.8532301,
+        "mae": 5.5113149,
+        "bias": 1.0525424,
+        "interval_score": 36.0270829,
+        "score_by_time": [
+          37.013446,
+          40.4237606,
+          34.211592,
+          32.4595331
+        ],
+        "width_by_time": [
+          37.013446,
+          35.7283495,
+          34.211592,
+          32.4595331
+        ]
+      },
+      "measurement": {
+        "inside": 24,
+        "below": 0,
+        "above": 0,
+        "width": 44.6720851,
+        "mae": 5.5323729,
+        "bias": 0.4529764,
+        "interval_score": 44.6720851,
+        "score_by_time": [
+          51.3487706,
+          46.3896456,
+          42.2737571,
+          38.6761671
+        ],
+        "width_by_time": [
+          51.3487706,
+          46.3896456,
+          42.2737571,
+          38.6761671
+        ]
+      },
+      "paired": {
+        "difference": 8.6450022,
+        "better": 0,
+        "worse": 6,
+        "drop_one": [
+          7.3754287,
+          10.2404477
+        ]
+      }
+    },
+    "latest": {
+      "latent": {
+        "inside": 22,
+        "below": 2,
+        "above": 0,
+        "width": 37.2673915,
+        "mae": 6.3569011,
+        "bias": 1.2291574,
+        "interval_score": 38.7810958,
+        "score_by_time": [
+          39.9636364,
+          43.4072308,
+          36.9093697,
+          34.8441462
+        ],
+        "width_by_time": [
+          38.9200698,
+          38.3959801,
+          36.9093697,
+          34.8441462
+        ]
+      },
+      "measurement": {
+        "inside": 24,
+        "below": 0,
+        "above": 0,
+        "width": 46.8292753,
+        "mae": 6.3358988,
+        "bias": 0.6109406,
+        "interval_score": 46.8292753,
+        "score_by_time": [
+          52.9475196,
+          48.7174128,
+          44.7238685,
+          40.9283002
+        ],
+        "width_by_time": [
+          52.9475196,
+          48.7174128,
+          44.7238685,
+          40.9283002
+        ]
+      },
+      "paired": {
+        "difference": 8.0481795,
+        "better": 1,
+        "worse": 5,
+        "drop_one": [
+          6.7852796,
+          9.9879704
+        ]
+      }
+    }
+  },
+  "relative_to_prior": {
+    "all_five": {
+      "difference": -34.3118927,
+      "better": 6,
+      "worse": 0,
+      "drop_one": [
+        -38.1362725,
+        -29.5125654
+      ]
+    },
+    "omit_first": {
+      "difference": -39.2765588,
+      "better": 6,
+      "worse": 0,
+      "drop_one": [
+        -43.8655994,
+        -32.5815484
+      ]
+    },
+    "pair": {
+      "difference": -35.804896,
+      "better": 6,
+      "worse": 0,
+      "drop_one": [
+        -41.2783057,
+        -28.4089079
+      ]
+    },
+    "latest": {
+      "difference": -33.6477059,
+      "better": 6,
+      "worse": 0,
+      "drop_one": [
+        -37.2743925,
+        -26.9455605
+      ]
+    }
+  }
+}
