@@ -6,6 +6,8 @@ The tools work with uniform banks of probabilities from any source. They can be 
 
 For transparent anatomical plates from the reference atlas, see [figure rendering](illustrations/README.md). The optional Blender step is independent of the statistical analysis.
 
+The first plot, `hwm-selection.pdf`, compares recorded frequencies with all candidates and with the cases shown. It reads `pooled` in `report/heldout.json`. In IST, selection uses the nearest risk. In SUPPORT2, selection uses the most common diagnosis among matched cases. This second rule is independent of the mortality predictor. The other plots show the effect of candidate count, constraints on finding frequencies, exposure at different risk thresholds and the value of recorded inputs.
+
 ## Run the small example
 
 From the root of the repository, run
