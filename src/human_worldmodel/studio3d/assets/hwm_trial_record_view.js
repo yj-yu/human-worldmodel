@@ -65,7 +65,7 @@
   const strip = (k, name, min, max, step = 1) =>
     `<label class="rv-extent"><span id="xp-vp-rv-${k}-name">${name}</span><input aria-label="${name}" id="xp-vp-rv-${k}" type="range" min="${min}" max="${max}" step="${step}"><b id="xp-vp-rv-${k}-value"></b></label>`;
   function careCitations(t) {
-    return `<div class="rv-credit">${V.link('pmid:37773498', 'Gerber et al. · 2023')} ${V.link(care.source, 'Sharp · UIC INDIGO v1')} ${V.link('NCT02990299', 'NCT02990299')}</div>`;
+    return `<div class="rv-credit">${S.WorldView.research(t, 'trialRecords')} ${V.link('pmid:37773498', 'Gerber et al. · 2023')} ${V.link(care.source, 'Sharp · UIC INDIGO v1')} ${V.link('NCT02990299', 'NCT02990299')}</div>`;
   }
   function drugCitations(t) {
     return `<div class="rv-credit">${V.link('pmid:40386055', 'Kobuchi et al. · 2025')} ${V.link('pmid:41888924', 'ADDENDA · 2026')} ${V.link(drug.source.toLowerCase(), 'REDU v1 · CC BY-NC 4.0')} ${V.link('NCT02919345', 'NCT02919345')}</div>`;
@@ -119,8 +119,8 @@
     <details><summary>${t('검사 시점과 모형의 한계', 'Timing and limitations')}</summary>
       <p>${t('시카고에서 성인 221명이 통상 진료와 약사·건강 코치 지원을 1년씩 순서를 바꿔 받았습니다. 선택한 기간의 진료를 바꾸면 이전·이후의 순서도 바뀝니다. 비교는 실제 개인의 인과효과를 뜻하지 않습니다.', 'In Chicago, 221 adults were assigned a year each of usual care and pharmacist and health coach support in random order. Changing current care switches the assigned sequence. Predictions cannot identify individual treatment effects.')}</p>
       <p>${t('나이와 유병기간은 등록 시점 값입니다. 2년차에는 각각 1년을 더합니다. 시작 검사는 선택한 기간의 첫 검사입니다. 화면 예측은 1년차 174명, 중간 검사 예시는 195명으로 학습했습니다. 실제 오차는 해당 인물의 자료를 학습에서 모두 뺀 뒤 계산했습니다.', 'Age and duration refer to enrollment. Year 2 adds one year to both. The starting test opens the selected year. The display uses 174 first years for forecasts and 195 for example midpoints. Each scored fit excluded the test participant entirely.')}</p>
-      ${careCitations(t)}
     </details>
+    ${careCitations(t)}
    </div>`;
   }
 

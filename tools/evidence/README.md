@@ -1,5 +1,7 @@
 # Public-data checks for the studio
 
+[Chicago follow-up and linkage study](../../docs/research/trial-records.html) · [Generate three aggregate CSVs](cohort_records_tables.py) · [Check the numerical analysis](cohort_chicago_linkage_verify.py) · [Render the bilingual paper](cohort_records_paper.py)
+
 [Does an interim lab help at month 24?](EXPOSURE_COHORT_CHICAGO.md) · [Scores by group](cohort_chicago_score.json) · [Check missingness](cohort_chicago_cases.py) · [Reproduce the HbA1c trial contrasts](cohort_chicago_replication.py)
 
 [Chicago, predicting the second year after care switches](EXPOSURE_COHORT_CHICAGO_PLAN.md) · [Enrollment and design](cohort_chicago_plan.json) · [Prediction engine](../../src/human_worldmodel/trials/landmark.py) · [Person-level resampling](cohort_chicago_metrics.py)

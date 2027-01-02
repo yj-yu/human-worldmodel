@@ -345,6 +345,7 @@ def test_demo_contains_only_the_synthetic_studio_and_verified_assets(demo):
         reports / "plasma-recovery.html", reports / "virtual-trials.html",
         reports / "trial-response.html", reports / "trial-followup.html",
         reports / "trial-pioneer.html", reports / "trial-contrast.html", reports / "trial-transfer.html",
+        reports / "trial-records.html",
         reports / "index.html",
     }
     manuscripts = Path(__file__).resolve().parents[1] / "docs" / "research"
@@ -30719,6 +30720,7 @@ def test_synthetic_trial_anchors_edited_visits_to_separate_trial_audits_offline(
 
     assert page.inner_text("#xp-vp-id") == "S0022"
     assert page.is_hidden("#xp-vp-protocol") and page.is_hidden("#xp-vp-now")
+    assert el("visits").locator('a[href="./research/trial-records.html"]').is_visible()
     assert text("result") == "8.08%" and "47/156" in text("quality")
     assert [text("mae-" + k) for k in ("entry", "example", "update")] == [
         "1.147", "1.138", "0.952"

@@ -17,6 +17,8 @@ from tools.evidence import cohort_paper as paper
 from tools.evidence import cohort_pioneer_paper as pioneer
 from tools.evidence import cohort_rates_paper as rates
 from tools.evidence import cohort_rates_tables as summaries
+from tools.evidence import cohort_records_paper as records
+from tools.evidence import cohort_records_tables as records_tables
 from tools.evidence import cohort_safepak_rates as hits
 from tools.evidence import cohort_transfer_paper as transfer
 from tools.evidence import cohort_transfer_tables as transfer_tables
@@ -728,3 +730,125 @@ def test_replay_csv_preserves_different_analysis_populations_and_scales():
         assert area(yhat) == pytest.approx(scores["profile"]["area"])
         assert abs(err[t > 12]).mean() == pytest.approx(scores["evening"]["mae"])
         assert abs(err).mean() == pytest.approx(scores["all"]["mae"])
+
+
+def test_records_paper_links_verified_aggregates_and_three_offline_csvs(monkeypatch):
+    d = records_tables.read()
+    html = records.render()
+    assert records.PAGE.read_text() == html
+    assert "default-src 'none'" in html and "&amp;lt;" not in html
+    v = Review()
+    v.feed(html)
+    assert v.languages == {"ko", "en"}
+    assert v.figures == 3 and v.rows == [6, 10, 4, 5, 6, 9, 4, 4]
+    assert v.ids == {
+        "ko",
+        "en",
+        "design",
+        "models",
+        "synthetic",
+        "shuffle",
+        "missing",
+        "groups",
+        "metric",
+        "limits",
+        "sources",
+    }
+    index = records.PAGE.with_name("index.html").read_text()
+    assert index.count('href="trial-records.html"') == 1
+    for h in (records.KOTITLE, records.ENTITLE):
+        assert h in index and h in html
+    csvs = []
+    for link in v.links:
+        if link.startswith(paper.ROOT):
+            assert (paper.HERE / link.removeprefix(paper.ROOT)).is_file()
+        elif link.startswith("./"):
+            assert records.PAGE.with_name(link.removeprefix("./")).is_file()
+        elif link.startswith("data:text/csv;charset=utf-8;base64,"):
+            csvs.append(base64.b64decode(link.split(",", 1)[1], validate=True).decode())
+        else:
+            assert link.startswith(("https://", "../?lang=auto#world/trial"))
+    assert csvs == [records_tables.render(k) for k in ("visits", "linkage", "groups")]
+    assert all(paper.SITE + k in v.links for k, _, _ in records.refs())
+    for key in ["PLAN", "FORECAST", "RESULT", "EXAMPLE", "SWAP"]:
+        assert paper.BASE + "/commit/" + getattr(records_tables, key) in v.links
+    for field in ("article", "data"):
+        assert "https://doi.org/" + d["plan"][field] in v.links
+    assert all(
+        x in records.lead(d) for x in ("1.147", "1.138", "0.952", "0.974", "17.0%")
+    )
+    assert all(x in records.models(d) for x in ("−0.195", "−0.320", "−0.083"))
+    assert all(x in records.simulated(d) for x in ("−0.186", "−0.078"))
+    assert all(x in records.shuffled(d) for x in ("1.199", "0.171", "0.076", "65.7%"))
+    assert all(x in records.bounds(d) for x in ("−0.247", "−0.107", "+0.187", "+0.274"))
+    assert all(x in records.groups(d) for x in ("+0.050", "−0.176", "+0.276"))
+    assert all(x in records.effects(d) for x in ("−0.022",))
+    for k in records_tables.DIGEST:
+        with monkeypatch.context() as mp:
+            mp.setitem(records_tables.DIGEST, k, "invalid")
+            with pytest.raises(ValueError, match=k):
+                records.render()
+
+
+def test_records_csv_reproduces_person_weighted_errors_and_shuffle_decomposition():
+    def rows(key):
+        return list(csv.DictReader(io.StringIO(records_tables.render(key))))
+
+    visits, groups, link = map(rows, ("visits", "groups", "linkage"))
+    assert (len(visits), len(groups), len(link)) == (18, 46, 16)
+    assert all(
+        x["source_doi"] == "10.25417/uic.24002007.v1" for x in visits + groups + link
+    )
+    assert all(int(x["complete_n"]) >= 15 for x in groups)
+    for year, count in (("1", 174), ("2", 156)):
+        v = {x["method"]: x for x in visits if x["year"] == year}
+        assert len(v) == 9
+        assert all(int(x["complete_n"]) == count for x in v.values())
+        assert (
+            v["example"]["midpoint"] == "generated"
+            and v["example"]["status"] == "posthoc"
+        )
+        assert (
+            v["update"]["midpoint"] == "observed" and v["entry"]["midpoint"] == "unused"
+        )
+        for x in v.values():
+            if x["forecast_hba1c_pct"]:
+                assert float(x["bias_pp"]) == pytest.approx(
+                    float(x["forecast_hba1c_pct"]) - float(x["observed_hba1c_pct"]),
+                    abs=1.6e-7,
+                )
+        parts = [
+            x
+            for x in groups
+            if x["year"] == year
+            and x["subgroup"] in ("african_american", "latino_hispanic")
+        ]
+        assert sum(int(x["complete_n"]) for x in parts) == count
+        for k in ("entry", "latest", "update"):
+            err = (
+                sum(int(x["complete_n"]) * float(x[k + "_mae_pp"]) for x in parts)
+                / count
+            )
+            assert err == pytest.approx(float(v[k]["mae_pp"]), abs=1.2e-7)
+    for x in link:
+
+        def extract(key, row=x):
+            return float(row["scored_" + key + "_pp"])
+
+        assert x["status"] == "posthoc" and int(x["scored_n"]) == 156
+        assert int(x["pool_n"]) == (156 if x["pool"] == "complete" else 172)
+        assert (
+            0 <= float(x["changed_value_fraction"]) <= float(x["moved_fraction"]) <= 1
+        )
+        assert extract("jensen") >= 0
+        assert extract("shuffled_mae") - extract("linked_mae") == pytest.approx(
+            extract("centroid_minus_linked") + extract("jensen"), abs=2.1e-7
+        )
+        b = (
+            float(x["pool_excess_lower_bound_pp"]),
+            float(x["pool_excess_upper_bound_pp"]),
+        )
+        if x["pool"] == "complete":
+            assert b[0] == b[1] == extract("shuffled_minus_linked")
+        else:
+            assert b[0] < b[1]

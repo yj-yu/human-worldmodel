@@ -54,7 +54,7 @@
 
 ## 중간 검사 기록으로 개인 경과 바꾸기
 
-[검사 기록](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/visits) · [집단별 검증](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/equity) · [다파글리플로진](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/dapagliflozin) · [오차 보정](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/pilot)
+[검사 기록](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/visits) · [집단별 검증](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/equity) · [다파글리플로진](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/dapagliflozin) · [오차 보정](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/pilot) · [검사값 교환](https://yj-yu.github.io/human-worldmodel/?lang=ko#world/trial/linkage) · [시카고 연구 초안과 집계표](https://yj-yu.github.io/human-worldmodel/research/trial-records.html)
 
 **경과 예측 → 검사 기록**에서 선택한 가상 성인을 따로 편집할 수 있다.
 직접 링크는 시연을 위해 35–68세, HbA1c 8–8.8%, 체중 49–118 kg에
