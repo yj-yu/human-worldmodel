@@ -1,0 +1,22 @@
+# Model choices before inspecting B
+
+The official set A supplies 4,000 stays, of which 3,427 have all eight repeated tests. We checked the marginal distributions and errors of last observation carried forward on A. We checked the membership counts and uniqueness of B identifiers. No measurements from B or C have been used for these design choices.
+
+## Information at prediction
+
+Use [features.py](../features.py) and [records.py](../records.py). Encode age, sex code, height, four unit indicators, eleven summaries of each of 29 first-day series and summed urine volume. This gives 327 raw columns. Include missingness flags even for fields imputed to the training median. Keep features with NaNs well defined in rare empty columns. Clip learned inputs to the 0.5 and 99.5 sample percentiles in A. Median impute and standardize each feature on A, then append the flags. Counts, ranges, elapsed time and the last six hours can convey the observation process as well as a physiological trajectory. No identifier is a feature.
+
+For each endpoint j, score stays with a valid last first-day level and a later observation. Retain all such labels even when extreme. Train separate direct and residual models. Direct models predict the level. Residual models add a fitted change to the last available reading. Project final levels to nonnegative values. Use a placeholder at missing first-day levels only internally. These predictions have no score and cannot supply neighbors.
+
+* Ridge with squared error and penalty 100, with an unpenalized intercept.
+* Histogram gradient boosting with absolute loss, learning rate 0.055, 125 stages, at most 12 leaves, 48 observations per leaf, L2 penalty 2, at most 127 bins, no early stopping, seed 17617. Fit to the target divided by the A error scale. Each lab has its own trees.
+* A joint two-layer neural network with 64 and 32 ReLU units and eight linear outputs. Minimize the smoothed absolute error sqrt(error squared + 0.01) in scaled units, masking unobserved labels and weighting fields by inverse observation rates. For the direct model center outcomes on the training medians. Use He initialization for the hidden layers, normal output weights (SD 0.03), zero biases and Adam with batches of 128. Use 24 shuffled epochs with learning rates 0.002 for the first 16 and 0.0005 for the remainder. Report the mean prediction of three fits with PCG64 seeds 9001, 9002 and 9003. Implement and test the masked gradients directly in NumPy.
+* For the hybrid fit the same boosted trees against the last accepted rule. In addition to a learned combination without agent edits, use a control with the same number of new inputs. Substitute the midpoint of the last level and the median first-day level in A for the rule. Fit the same residual tree against this fixed midpoint. This control addresses extra flexibility, not whether a human would have written a better rule.
+
+Optimize nonnegative weights summing to one separately for each endpoint by linear programming. Use the feedback part of B, minimize unpenalized absolute error and check the objective. Use the learned combination, matched control and hybrid in parallel, with no winner selection. Evaluate every accepted or rejected edit on C as an exploratory check on how far the feedback trajectory generalizes.
+
+## Secondary reporting
+
+Use the same 4,000 stay resamples for all model contrasts. Summarize signed errors as forecast minus observation. Compare all eligible stays with complete panels, age below 65 versus at least 65, recorded sex codes 0 and 1 and the four ICU types. Only show subgroup summaries with at least 100 eligible stays for each endpoint. The symmetric interval is centered on the point prediction and is not truncated at zero. Score it empirically. A prediction interval is not a physiological reference interval.
+
+For complete panels select the 128 calibration rows closest in sum of absolute differences of first-day last levels divided by A persistence MAE. Break distance ties by ascending archive key and use the same identifiers for all methods. Project simulated levels to nonnegative values. Mask missing targets when defining complete panels for the reference set and when scoring. C eligibility for selection at prediction uses first-day values alone. Encode a strict rise over last, ties are non-rises. Break case selection ties uniformly over positions. Text comparisons use the same profile multiplicities. The language model sees only fixed synthetic strings and never a participant record.
